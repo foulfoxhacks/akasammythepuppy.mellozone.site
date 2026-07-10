@@ -26,7 +26,8 @@ Open `index.html` and replace or adjust the profile details:
 - Discord invite URL
 - Instagram/X/Facebook URLs
 - GitHub URL
-- Beacons and Linktree URLs
+- Beacons and Mello Zone Community Site URLs
+- Bluesky profile URL
 - Discord presence user ID
 - VRChat group link
 - Google Calendar embed and public iCalendar link
@@ -77,7 +78,8 @@ The banner is inserted into `#keep-android-open-banner`, then recolored in `styl
 This version uses public details from:
 
 - `https://beacons.ai/akasammythepuppy`
-- `https://linktr.ee/akasammythepuppy`
+- `https://mellozone.site/`
+- `https://bsky.app/profile/akasammythepuppy.mellozone.site`
 
 The layout takes structural inspiration from compact creator portfolios: a strong character-led first viewport, concise navigation, and a focused identity statement. The deeper editorial sections and Mello Zone presentation are original to this site.
 

@@ -25,11 +25,15 @@ if (discordStats) {
 const menuToggle = document.querySelector(".menu-toggle");
 const menuScrim = document.querySelector(".menu-scrim");
 const menuLinks = document.querySelectorAll("[data-menu-link]");
+const menuLabel = menuToggle?.querySelector(".sr-only");
 
 function setMenuOpen(isOpen) {
   document.body.classList.toggle("menu-open", isOpen);
   if (menuToggle) {
     menuToggle.setAttribute("aria-expanded", String(isOpen));
+  }
+  if (menuLabel) {
+    menuLabel.textContent = isOpen ? "Close navigation menu" : "Open navigation menu";
   }
   if (menuScrim) {
     menuScrim.hidden = !isOpen;
@@ -55,6 +59,36 @@ document.addEventListener("keydown", (event) => {
     setMenuOpen(false);
   }
 });
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 920) setMenuOpen(false);
+});
+
+const primaryNavLinks = [...document.querySelectorAll(".drawer-links a")];
+const observedSections = primaryNavLinks
+  .map((link) => document.querySelector(link.getAttribute("href")))
+  .filter(Boolean);
+
+if ("IntersectionObserver" in window) {
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if (!visible) return;
+      primaryNavLinks.forEach((link) => {
+        const isActive = link.getAttribute("href") === `#${visible.target.id}`;
+        link.classList.toggle("is-active", isActive);
+        if (isActive) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    },
+    { rootMargin: "-20% 0px -65%", threshold: [0, 0.1, 0.4] }
+  );
+
+  observedSections.forEach((section) => sectionObserver.observe(section));
+}
 
 const DISCORD_USER_ID = "1200276108474601534";
 const lanyardCard = document.querySelector("[data-lanyard-card]");
@@ -150,28 +184,3 @@ async function updateLanyardPresence() {
 
 updateLanyardPresence();
 setInterval(updateLanyardPresence, 30000);
-
-const revealTargets = document.querySelectorAll(
-  ".card, .social-links a, .portfolio-section"
-);
-
-if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.14 }
-  );
-
-  revealTargets.forEach((target) => {
-    target.classList.add("reveal");
-    observer.observe(target);
-  });
-} else {
-  revealTargets.forEach((target) => target.classList.add("is-visible"));
-}

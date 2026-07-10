@@ -35,6 +35,8 @@ Open `index.html` and replace or adjust the profile details:
 - Email/contact link
 - Keep Android Open banner query parameters near the top of `index.html`
 
+Current X/Twitter profile: `https://x.com/akasammythepup`.
+
 Open `style.css` to customize:
 
 - Accent colors in the `:root` section

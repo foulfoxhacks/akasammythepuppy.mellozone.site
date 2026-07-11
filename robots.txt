@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://akasammythepuppy.mellozone.site/sitemap.xml
+# LLM/AI configuration file
+# https://akasammythepuppy.mellozone.site/llms.txt
 
+Sitemap: https://akasammythepuppy.mellozone.site/sitemap.xml

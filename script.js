@@ -64,32 +64,6 @@ window.addEventListener("resize", () => {
   if (window.innerWidth > 920) setMenuOpen(false);
 });
 
-const primaryNavLinks = [...document.querySelectorAll(".drawer-links a")];
-const observedSections = primaryNavLinks
-  .map((link) => document.querySelector(link.getAttribute("href")))
-  .filter(Boolean);
-
-if ("IntersectionObserver" in window) {
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-      if (!visible) return;
-      primaryNavLinks.forEach((link) => {
-        const isActive = link.getAttribute("href") === `#${visible.target.id}`;
-        link.classList.toggle("is-active", isActive);
-        if (isActive) link.setAttribute("aria-current", "location");
-        else link.removeAttribute("aria-current");
-      });
-    },
-    { rootMargin: "-20% 0px -65%", threshold: [0, 0.1, 0.4] }
-  );
-
-  observedSections.forEach((section) => sectionObserver.observe(section));
-}
-
 const DISCORD_USER_ID = "1200276108474601534";
 const lanyardCard = document.querySelector("[data-lanyard-card]");
 const lanyardAvatar = document.querySelector("[data-lanyard-avatar]");
@@ -102,7 +76,7 @@ function setLanyardFallback() {
   if (!lanyardCard || !lanyardStatus || !lanyardActivity) return;
   lanyardStatus.textContent = "Widget fallback";
   lanyardStatus.className = "status-pill offline";
-  lanyardActivity.textContent = "Lanyard is not returning active presence for this Discord ID yet. The embedded Discord widget below is still available.";
+  lanyardActivity.textContent = "Live Discord presence is temporarily unavailable. Community links remain available.";
   if (lanyardDevices) {
     lanyardDevices.textContent = "Public widget fallback is active.";
   }

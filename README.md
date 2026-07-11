@@ -1,21 +1,30 @@
-# Sammy The Femboy Puppy's Landing Page
+# Sammy The Femboy Puppy's Static Portfolio
 
-A static GitHub Pages-ready "About Me" website for a furry, VRChat, streaming, and community creator. It uses only HTML, CSS, and a small amount of vanilla JavaScript.
+A multi-page GitHub Pages portfolio for a furry, VRChat, streaming, and community creator. It uses only static HTML, CSS, and a small amount of vanilla JavaScript.
 
-The current layout uses an immersive VRChat portrait hero, a persistent desktop navigation rail, a mobile drawer, restrained neon accents, and six clear portfolio destinations: About, Creator Work, Mello Zone, Story, Schedule, and Connect.
+The site uses an immersive VRChat portrait hero, a shared sticky top navigation, a compact mobile menu, restrained neon accents, and individualized pages for About, Creator Work, Mello Zone, Story, Schedule, and Connect.
 
 ## Files
 
-- `index.html` - semantic portfolio sections, creator links, Spotify card, Google Calendar, Discord status, and Twitch iframe
-- `style.css` - editorial dark-neon layout, desktop rail, mobile drawer, responsive grids, and accessible states
-- `script.js` - current year, menu behavior, active navigation, Discord/Lanyard presence, and Discord widget JSON status
+- `index.html` - SEO-focused home page and route directory
+- `about.html` - biography, interests, and creator profile
+- `work.html` - VRChat, streaming, development, Spotify, Twitch, and art
+- `community.html` - Mello Zone overview, values, and live status
+- `story.html` - timeline, inspiration, boundaries, and future vision
+- `schedule.html` - Google Calendar, iCalendar, and event links
+- `connect.html` - official creator, social, community, and contact links
+- `404.html` - static no-index error page
+- `robots.txt` - crawler access and sitemap location
+- `sitemap.xml` - canonical static page inventory
+- `style.css` - editorial dark-neon layout, top navigation, responsive grids, and accessible states
+- `script.js` - current year, mobile menu, Discord/Lanyard presence, and server status
 - `assets/profile.jpg` - local profile image and hero scene background
 - `assets/social/` - local footer social icons
 - `README.md` - setup and deployment notes
 
 ## Customize
 
-Open `index.html` and replace or adjust the profile details:
+Open the relevant HTML page and replace or adjust the profile details:
 
 - `Sammy The Femboy Puppy`
 - Bio text and Mello Zone wording
@@ -43,7 +52,7 @@ Open `style.css` to customize:
 - Accent colors in the `:root` section
 - Profile/avatar scene background and focal position
 - Section spacing and content grids
-- Desktop navigation rail and mobile drawer spacing
+- Desktop top navigation and mobile menu spacing
 - Button, link, and repeated-item styling
 - Keep Android Open banner blue/cyan override in the `android-banner-slot` section
 
@@ -56,6 +65,19 @@ The site includes the self-contained Keep Android Open countdown banner:
 ```
 
 The banner is inserted into `#keep-android-open-banner`, then recolored in `style.css` with the blue/cyan site theme. Change the query parameters in `index.html` if you want a different size, language, close button, link, or animation setting.
+
+## Static SEO
+
+Every indexable page includes:
+
+- A unique `<title>` and meta description
+- Canonical and `hreflang` URLs
+- Open Graph title, description, URL, and image
+- X/Twitter large-image card metadata
+- Page-specific JSON-LD structured data
+- Index/follow crawler directives
+
+When adding or removing a page, update `sitemap.xml`, the shared navigation in each HTML file, and the page's canonical/Open Graph URL. `robots.txt` points search engines to the sitemap. `404.html` uses `noindex, follow` so error pages are not indexed.
 
 ## Live Integrations
 

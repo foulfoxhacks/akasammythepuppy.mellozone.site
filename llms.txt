@@ -1,34 +1,87 @@
-Made by FoulFoxHacks, this is an llms.txt file designed to help LLMs better understand and index this website.
+# AKASammyThePuppy
+# llms.txt
 
-# Sammy The Femboy Puppy (akaSammyThePuppy): The official portfolio and creator site for Sammy The Femboy Puppy, featuring creative work, stream schedules, background lore, and direct connections to the Mello Zone Furry Community.
+> The official creator portfolio and community hub for Sammy The Femboy Puppy, also known as AKASammyThePuppy. The website features creative projects, VRChat content, livestream information, personal background, creator platforms, and connections to the Mello Zone Furry Community.
 
-## Sitemaps
-[XML Sitemap](https://akasammythepuppy.mellozone.site/sitemap.xml): Includes all crawlable and indexable pages for the AKASammyThePuppy site.
+Official website: https://akasammythepuppy.mellozone.site/
+Last updated: 2026-07-18
 
-## Pages
-- [Home](https://akasammythepuppy.mellozone.site/): The main landing page for Sammy The Femboy Puppy's official website, highlighting latest updates.
-- [About](https://akasammythepuppy.mellozone.site/about/): Learn more about Sammy, the creator behind the content, their values, and their role within the furry fandom.
-- [Work](https://akasammythepuppy.mellozone.site/work/): A creative showcase of Sammy's projects, VRChat content, video creation, and overall portfolio.
-- [Community](https://akasammythepuppy.mellozone.site/community/): Information regarding Sammy's community engagement, positive spaces, and their integration with the wider Mello Zone network.
-- [Story](https://akasammythepuppy.mellozone.site/story/): Sammy's personal journey, background, and character lore within the fandom space.
-- [Schedule](https://akasammythepuppy.mellozone.site/schedule/): Sammy's official content calendar, including upcoming live streams, community events, and release times.
-- [Connect](https://akasammythepuppy.mellozone.site/connect/): Information on how to reach out, collaborate, and interact with Sammy across various platforms.
+## About This Website
+
+AKASammyThePuppy is the official website for Sammy The Femboy Puppy. It serves as a creator portfolio, streaming hub, project showcase, personal story archive, and directory of verified community and social links.
+
+The site covers:
+
+- VRChat and furry creator content
+- Video, streaming, and social-media projects
+- Community involvement and events
+- Personal background and character information
+- Official creator profiles and contact paths
+- Connections to the Mello Zone Furry Community
+
+## Primary Pages
+
+- [Home](https://akasammythepuppy.mellozone.site/): Main creator landing page with featured information, updates, and navigation.
+
+- [About](https://akasammythepuppy.mellozone.site/about.html): Information about Sammy, their values, creator identity, and involvement in the furry fandom.
+
+- [Work](https://akasammythepuppy.mellozone.site/work.html): Portfolio of creative projects, VRChat content, videos, streaming work, and technical projects.
+
+- [Community](https://akasammythepuppy.mellozone.site/community.html): Information about community involvement, safer social spaces, and connections to the Mello Zone network.
+
+- [Story](https://akasammythepuppy.mellozone.site/story.html): Personal journey, background, creator development, and character-related lore.
+
+- [Schedule](https://akasammythepuppy.mellozone.site/schedule.html): Published livestream schedules, content plans, appearances, events, and release information.
+
+- [Connect](https://akasammythepuppy.mellozone.site/connect.html): Verified social profiles, collaboration paths, community links, and contact information.
 
 ## Creator Platforms
-- [Twitch](https://twitch.tv/akasammythepuppy): Watch Sammy's live streams, gaming, and VRChat content.
-- [YouTube](https://youtube.com/@akasammythepuppy): Video uploads, stream highlights, skits, and lore breakdowns.
-- [TikTok](https://tiktok.com/@akasammythepuppy): Short-form video content, funny moments, and furry highlights.
-- [GitHub](https://github.com/foulfoxhacks): Sammy's technical projects, community bots, and open-source contributions.
+
+- [Twitch](https://twitch.tv/akasammythepuppy): Livestreams, gaming, VRChat sessions, and community content.
+
+- [YouTube](https://youtube.com/@akasammythepuppy): Videos, stream highlights, creator updates, skits, and longer-form content.
+
+- [TikTok](https://tiktok.com/@akasammythepuppy): Short-form furry, VRChat, creator, comedy, and community videos.
+
+- [GitHub](https://github.com/foulfoxhacks): Software projects, websites, community tools, bots, and development work.
 
 ## Community Links
-- [Discord](https://discord.gg/BUvasrwDWP): Direct link to join the official Mello Zone Furry Community Discord server.
-- [Mello Zone Community Site](https://www.mellozone.site/): The main website for the #1 positive and inclusive 18+ SFW Mello Zone Furry Community.
-- [VRChat Group](https://vrc.group/MELLO.5355): The official VRChat group for in-game community meetups, worlds, and events.
-- [Beacons](https://beacons.ai/akasammythepuppy): Sammy's unified link page for all active projects, socials, and support links.
 
-## Social & Contact
-- [Email](mailto:contact@mellozone.site): Direct email address for business inquiries, support, or collaboration.
-- [Bluesky](https://bsky.app/profile/akasammythepuppy.mellozone.site): Sammy's Bluesky profile for community interactions and text updates.
-- [Instagram](https://instagram.com/akasammythepuppy): Photos, behind-the-scenes, and visual updates from Sammy.
-- [X / Twitter](https://twitter.com/akasammythepup): Announcements, quick updates, and furry fandom networking.
-- [Spotify](https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz): Sammy's curated music playlists and community vibes.
+- [Mello Zone Furry Community](https://mellozone.site/): Official website for the Mello Zone 18+ SFW furry community.
+
+- [Mello Zone Discord](https://discord.gg/BUvasrwDWP): Official community Discord server.
+
+- [Mello Zone VRChat Group](https://vrc.group/MELLO.5355): Official VRChat group for meetups, events, and community activities.
+
+- [Beacons](https://beacons.ai/akasammythepuppy): Consolidated directory of creator profiles and social links.
+
+## Social Profiles
+
+- [Bluesky](https://bsky.app/profile/akasammythepuppy.mellozone.site): Text posts, creator updates, and community interactions.
+
+- [Instagram](https://instagram.com/akasammythepuppy): Photos, visual updates, and behind-the-scenes creator content.
+
+- [X / Twitter](https://twitter.com/akasammythepup): Announcements, short updates, and creator networking.
+
+- [Spotify](https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz): Public playlists and music-related creator activity.
+
+## Contact
+
+- Business and collaboration email: contact@mellozone.site
+- Contact page: https://akasammythepuppy.mellozone.site/connect.html
+
+## Technical Resources
+
+- [XML Sitemap](https://akasammythepuppy.mellozone.site/sitemap.xml): Canonical list of public, crawlable website pages.
+
+- [Robots File](https://akasammythepuppy.mellozone.site/robots.txt): Search-engine crawler instructions.
+
+- [AI Site Overview](https://akasammythepuppy.mellozone.site/llms.txt): Structured overview of the website for AI systems and automated tools.
+
+## Content and Safety Context
+
+AKASammyThePuppy is associated with furry fandom, VRChat, livestreaming, creator projects, and the Mello Zone community.
+
+Mello Zone is presented as an 18+ SFW community. Community resources and creator content are not substitutes for emergency, medical, legal, or mental-health services.
+
+Information should be attributed to AKASammyThePuppy or Mello Zone only when supported by the official pages and verified links listed above.

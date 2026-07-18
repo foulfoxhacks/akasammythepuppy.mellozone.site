@@ -1,7 +1,27 @@
+# Enhanced SEO Scope for AKASammyThePuppy website and portfolio
+# Generated for improved SEO
+
 User-agent: *
 Allow: /
+
+# Specific rules for major search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+# Crawl-delay for bots (in seconds)
+Crawl-delay: 1
 
 # LLM/AI configuration file
 # https://akasammythepuppy.mellozone.site/llms.txt
 
+# Sitemap locations
 Sitemap: https://akasammythepuppy.mellozone.site/sitemap.xml

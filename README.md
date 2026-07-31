@@ -1,4 +1,4 @@
-# Sammy The Femboy Puppy's Static Portfolio
+﻿# Sammy The Femboy Puppy's Static Portfolio
 
 A multi-page GitHub Pages portfolio for a furry, VRChat, streaming, and community creator. It uses only static HTML, CSS, and a small amount of vanilla JavaScript.
 
@@ -18,7 +18,11 @@ The site uses an immersive VRChat portrait hero, a shared sticky top navigation,
 - `sitemap.xml` - canonical static page inventory
 - `style.css` - editorial dark-neon layout, top navigation, responsive grids, and accessible states
 - `script.js` - current year, mobile menu, Discord/Lanyard presence, and server status
-- `assets/profile.jpg` - local profile image and hero scene background
+- `assets/profile.jpg` - full-size profile image used for entity/schema references
+- `assets/profile-hero.jpg` - optimized hero background derived from the profile image
+- `assets/profile-thumb.jpg` - optimized avatar/favicon thumbnail
+- `assets/og-image.jpg` - 1200x630 social preview image for Open Graph and X/Twitter cards
+- `assets/sammy-pride-preview.jpg` - optimized artwork preview for the Work page
 - `assets/social/` - local footer social icons
 - `README.md` - setup and deployment notes
 
@@ -61,7 +65,7 @@ Open `style.css` to customize:
 The site includes the self-contained Keep Android Open countdown banner:
 
 ```html
-<script src="https://keepandroidopen.org/banner.js?id=keep-android-open-banner&size=minimal&animation=off&hidebutton=off"></script>
+<script defer src="https://keepandroidopen.org/banner.js?id=keep-android-open-banner&size=minimal&animation=off&hidebutton=off"></script>
 ```
 
 The banner is inserted into `#keep-android-open-banner`, then recolored in `style.css` with the blue/cyan site theme. Change the query parameters in `index.html` if you want a different size, language, close button, link, or animation setting.
@@ -75,9 +79,11 @@ Every indexable page includes:
 - Open Graph title, description, URL, and image
 - X/Twitter large-image card metadata
 - Page-specific JSON-LD structured data
+- Visible page-specific quick-answer sections
+- FAQPage JSON-LD that matches visible page content
 - Index/follow crawler directives
 
-When adding or removing a page, update `sitemap.xml`, the shared navigation in each HTML file, and the page's canonical/Open Graph URL. `robots.txt` points search engines to the sitemap. `404.html` uses `noindex, follow` so error pages are not indexed.
+When adding or removing a page, update `sitemap.xml`, `llms.txt`, the shared navigation in each HTML file, and the page's canonical/Open Graph URL. `robots.txt` points search engines to the sitemap and notes the IndexNow key file. `404.html` uses `noindex, follow` so error pages are not indexed.
 
 ## Live Integrations
 
@@ -136,6 +142,6 @@ You can open `index.html` directly in a browser. No package manager, install ste
 
 ---
 
-© 2026 Nexium Development Group, LLC // Aleksandr Freyermuth. All Rights Reserved.
+(c) 2026 Nexium Development Group, LLC // Aleksandr Freyermuth. All Rights Reserved.
 This repository is source-available for viewing purposes only.
 No permission is granted to copy, modify, redistribute, or create derivative works without prior written authorization.

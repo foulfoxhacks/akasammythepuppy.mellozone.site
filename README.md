@@ -1,4 +1,4 @@
-﻿# Sammy The Femboy Puppy's Static Portfolio
+# Sammy The Femboy Puppy's Static Portfolio
 
 A multi-page GitHub Pages portfolio for a furry, VRChat, streaming, and community creator. It uses only static HTML, CSS, and a small amount of vanilla JavaScript.
 
@@ -23,7 +23,7 @@ The site uses an immersive VRChat portrait hero, a shared sticky top navigation,
 - `assets/profile-thumb.jpg` - optimized avatar/favicon thumbnail
 - `assets/og-image.jpg` - 1200x630 social preview image for Open Graph and X/Twitter cards
 - `assets/sammy-pride-preview.jpg` - optimized artwork preview for the Work page
-- `assets/social/` - local footer social icons
+- `assets/social/` - local platform icons for the Connect and Work pages
 - `README.md` - setup and deployment notes
 
 ## Customize
@@ -37,19 +37,18 @@ Open the relevant HTML page and replace or adjust the profile details:
 - Twitch URL
 - YouTube URL
 - Discord invite URL
-- Instagram/X/Facebook URLs
+- Instagram/X/Facebook/Linktree URLs
 - GitHub URL
-- Beacons and Mello Zone Community Site URLs
+- Linktree and Mello Zone Community Site URLs
 - Bluesky profile URL
 - Discord presence user ID
 - VRChat group link
 - Google Calendar embed and public iCalendar link
 - Spotify profile and recently played image URL
-- Footer icon links and files in `assets/social/`
+- Platform icon links and files in `assets/social/`
 - Email/contact link
-- Keep Android Open banner query parameters near the top of `index.html`
 
-Current X/Twitter profile: `https://x.com/akasammythepup`.
+Current X/Twitter profile: `https://x.com/xitscutiesammyx`.
 
 Open `style.css` to customize:
 
@@ -58,17 +57,6 @@ Open `style.css` to customize:
 - Section spacing and content grids
 - Desktop top navigation and mobile menu spacing
 - Button, link, and repeated-item styling
-- Keep Android Open banner blue/cyan override in the `android-banner-slot` section
-
-## Keep Android Open Banner
-
-The site includes the self-contained Keep Android Open countdown banner:
-
-```html
-<script defer src="https://keepandroidopen.org/banner.js?id=keep-android-open-banner&size=minimal&animation=off&hidebutton=off"></script>
-```
-
-The banner is inserted into `#keep-android-open-banner`, then recolored in `style.css` with the blue/cyan site theme. Change the query parameters in `index.html` if you want a different size, language, close button, link, or animation setting.
 
 ## Static SEO
 
@@ -105,7 +93,13 @@ When adding or removing a page, update `sitemap.xml`, `llms.txt`, the shared nav
 
 This version uses public details from:
 
-- `https://beacons.ai/akasammythepuppy`
+- `https://linktr.ee/akasammythepuppy`
+- `https://www.facebook.com/akasammythepuppy`
+- `https://instagram.com/akasammythepuppy`
+- `https://tiktok.com/@akasammythepuppy`
+- `https://www.youtube.com/@akasammythepuppy`
+- `https://www.twitch.tv/akasammythepuppy`
+- `https://x.com/xitscutiesammyx`
 - `https://mellozone.site/`
 - `https://bsky.app/profile/akasammythepuppy.mellozone.site`
 
@@ -142,6 +136,6 @@ You can open `index.html` directly in a browser. No package manager, install ste
 
 ---
 
-(c) 2026 Nexium Development Group, LLC // Aleksandr Freyermuth. All Rights Reserved.
+© 2026 Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.
 This repository is source-available for viewing purposes only.
 No permission is granted to copy, modify, redistribute, or create derivative works without prior written authorization.

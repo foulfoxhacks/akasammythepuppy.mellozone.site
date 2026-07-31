@@ -1,4 +1,4 @@
-Contact: mailto:contact@mellozone.site
+Contact: mailto:sammy.belcastro@mellozone.site
 Expires: 2027-07-18T00:00:00Z
 Canonical: https://akasammythepuppy.mellozone.site/.well-known/security.txt
 Policy: https://akasammythepuppy.mellozone.site/connect.html

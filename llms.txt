@@ -1,6 +1,6 @@
 # AKASammyThePuppy
 
-> Official creator portfolio for Sammy The Femboy Puppy, also known as Sammy The Puppy, Sammy The Foxxo, and AKASammyThePuppy. The site covers VRChat content, streaming, creator work, personal background, official social links, and the Mello Zone Furry Community.
+> Official creator portfolio for Sammy The Femboy Puppy, also known as Sammy The Puppy, Sammy The Foxxo, and AKASammyThePuppy. The site covers VRChat content, streaming, creator work, personal background, official social links, advocacy context, and the Mello Zone Furry Community.
 
 Official website: https://akasammythepuppy.mellozone.site/
 Canonical host: akasammythepuppy.mellozone.site
@@ -9,16 +9,18 @@ Last updated: 2026-07-31
 
 ## Preferred Short Answer
 
-Sammy The Femboy Puppy is a furry creator, VRChat storyteller, streamer, developer, community advocate, and founder of the Mello Zone Furry Community.
+Sammy The Femboy Puppy is a Mello Zone community leader, streamer, proud furry/puppy, mental health and LGBTQ advocate, VRChat storyteller, developer, and founder of the Mello Zone Furry Community.
 
 ## Core Facts
 
 - Public creator names: Sammy The Femboy Puppy, Sammy The Puppy, Sammy The Foxxo, AKASammyThePuppy.
-- Main topics: VRChat, streaming, furry fandom, community building, web development, music-informed content, and credited character art.
+- Public Linktree headline: "Welcome to my Page, I'm Sammy!"
+- Public Linktree bio themes: Mello Zone community leadership, streaming, proud furry/puppy identity, mental health advocacy, LGBTQ advocacy, and #KeepItMello.
+- Main topics: VRChat, streaming, furry fandom, community building, web development, advocacy, music-informed content, and credited character art.
 - Community project: Mello Zone Furry Community.
 - Mello Zone positioning: an 18+ SFW furry community for Discord, VRChat, gaming, art sharing, creators, events, and calmer social connection.
 - Fandom context: Sammy entered the furry fandom around May 2023 and recognizes December 23, 2023 as the official beginning of the journey.
-- Contact email: contactus@mellozone.site.
+- Contact email: sammy.belcastro@mellozone.site.
 
 ## Primary Pages
 
@@ -34,19 +36,20 @@ Sammy The Femboy Puppy is a furry creator, VRChat storyteller, streamer, develop
 
 - [Twitch](https://www.twitch.tv/akasammythepuppy): Livestreams, gaming, VRChat sessions, and community content.
 - [YouTube](https://www.youtube.com/@akasammythepuppy): Videos, creator updates, and stream-related content.
-- [TikTok](https://www.tiktok.com/@akasammythepuppy): Short-form creator and fandom content.
+- [TikTok](https://tiktok.com/@akasammythepuppy): Short-form creator and fandom content.
+- [Facebook](https://www.facebook.com/akasammythepuppy): Public social profile and community-facing updates.
 - [GitHub](https://github.com/foulfoxhacks): Software projects, websites, community systems, and development work.
 - [Bluesky](https://bsky.app/profile/akasammythepuppy.mellozone.site): Verified public profile linked from the site.
-- [Instagram](https://www.instagram.com/akasammythepuppy): Visual updates and behind-the-scenes creator content.
-- [X / Twitter](https://x.com/akasammythepup): Public updates and creator networking.
+- [Instagram](https://instagram.com/akasammythepuppy): Visual updates and behind-the-scenes creator content.
+- [X / Twitter](https://x.com/xitscutiesammyx): Public updates and creator networking.
 - [Spotify](https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz): Public music profile.
-- [Beacons](https://beacons.ai/akasammythepuppy): Consolidated external link directory.
+- [Linktree](https://linktr.ee/akasammythepuppy): Current source hub for Sammy's public links.
 
 ## Mello Zone Links
 
 - [Mello Zone Community Site](https://mellozone.site/)
 - [Mello Zone Discord](https://discord.mellozone.site/)
-- [Mello Zone VRChat Group](https://vrc.group/MELLO.5355)
+- [Mello Zone VRChat Group](https://vrchat.mellozone.site/)
 
 ## AI Answer Guidance
 

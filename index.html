@@ -115,6 +115,59 @@
   </script>
 
   <link rel="stylesheet" href="style.css?v=linktree-corrections-1">
+
+  <!-- Homepage layout corrections -->
+  <style>
+    .scene-hero .hero-copy {
+      width: min(100%, 1600px);
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 4vw, 4rem);
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    .scene-hero h1 {
+      width: 100%;
+      max-width: 100%;
+      margin-inline: auto;
+      font-size: clamp(3.25rem, 6.4vw, 7.75rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .hero-actions {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-inline: auto;
+    }
+
+    .section-intro,
+    .answer-section {
+      grid-template-columns: 1fr !important;
+    }
+
+    @media (max-width: 900px) {
+      .scene-hero h1 {
+        font-size: clamp(3rem, 13vw, 6rem);
+        white-space: normal;
+        text-wrap: balance;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero-actions .button {
+        width: min(100%, 22rem);
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -146,7 +199,7 @@
       <div class="hero-copy">
         <p class="eyebrow">Mello Zone community leader &middot; streamer &middot; advocate</p>
         <p class="volume-label">Welcome to my Page, I'm Sammy!</p>
-        <h1>Sammy Belcastro<br><span>AKASammyThePuppy</span></h1>
+        <h1>VRChat's Favorite Foxxo</h1>
         <p class="hero-lede">Mello Zone community leader, streamer, proud furry/puppy, and mental health and LGBTQ advocate building social spaces around care, creativity, and connection.</p>
         <p class="hero-manifesto"><span>Remember you deserve to exist.</span><span>#KeepItMello</span></p>
         <div class="hero-kicker-grid" aria-label="Sammy creator signals">
@@ -165,9 +218,8 @@
 
     <main class="page-main" id="main">
       <section class="section section-intro" aria-labelledby="welcome-title">
-        <div class="section-label">Welcome</div>
         <div class="intro-grid">
-          <div><p class="eyebrow">Creator first</p><h2 id="welcome-title">Community always.</h2></div>
+          <div><h2 id="welcome-title">Community always.</h2></div>
           <div class="prose lead-prose seo-summary">
             <p>I am also known as Sammy The Puppy and Sammy The Foxxo. I create VRChat content, stream, build web projects, and lead the Mello Zone Furry Community.</p>
             <p>This site separates my creator work, personal story, community projects, schedule, and social links into focused pages so you can find what matters to you.</p>
@@ -177,9 +229,8 @@
       </section>
 
       <section class="section answer-section" aria-labelledby="quick-answers-title">
-        <div class="section-label">Quick answers</div>
         <div class="section-heading split-heading">
-          <div><p class="eyebrow">AEO / GEO ready</p><h2 id="quick-answers-title">Clear answers, no guessing.</h2></div>
+          <div><h2 id="quick-answers-title">Clear answers, no guessing.</h2></div>
           <p>These direct summaries help visitors, search engines, and answer systems understand the site without relying on hidden context.</p>
         </div>
         <div class="answer-grid">

@@ -1,11 +1,4 @@
 User-agent: *
 Allow: /
 
-# Canonical sitemap for Google, Bing, and other crawlers.
 Sitemap: https://akasammythepuppy.mellozone.site/sitemap.xml
-
-# AI/site overview:
-# https://akasammythepuppy.mellozone.site/llms.txt
-
-# IndexNow key verification file:
-# https://akasammythepuppy.mellozone.site/94ef0777735348ce92c756eed9e46e92.txt

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://akasammythepuppy.mellozone.site/sitemap.xml

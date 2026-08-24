@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-24T09:03:30.301Z",
+  "generatedAt": "2026-08-24T09:44:55.958Z",
   "itemCount": 6,
   "sources": {
     "tiktok": {
@@ -9,9 +9,10 @@
       "count": 12
     },
     "instagram": {
-      "ok": true,
-      "configured": false,
-      "count": 0
+      "ok": false,
+      "configured": true,
+      "count": 0,
+      "error": "400 Access token does not contain a valid app ID"
     },
     "bluesky": {
       "ok": true,

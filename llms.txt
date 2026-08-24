@@ -8,10 +8,9 @@ Language: en-US
 
 ## Primary pages
 - Home: https://akasammythepuppy.mellozone.site/
-- About: https://akasammythepuppy.mellozone.site/about.html
+- About / personal story: https://akasammythepuppy.mellozone.site/about.html
 - Work: https://akasammythepuppy.mellozone.site/work.html
 - Community: https://akasammythepuppy.mellozone.site/community.html
-- Story: https://akasammythepuppy.mellozone.site/story.html
 - Schedule: https://akasammythepuppy.mellozone.site/schedule.html
 - Connect: https://akasammythepuppy.mellozone.site/connect.html
 

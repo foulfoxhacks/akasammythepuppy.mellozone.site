@@ -1,8 +1,14 @@
-# Sammy Creator Page V10
+# Sammy Creator Page V11
 
 This build extends V6 with a real portfolio/content structure rather than generic project cards.
 
-## V10 highlights
+## V11 highlights
+
+- Fully merges the former Story route into `about.html`; `story.html` is intentionally removed with no redirect or compatibility stub.
+- About is now the single canonical personal/profile page and combines present-day identity with the full furry, VRChat, community, and creator journey.
+- Story is removed from every navigation surface, footer, sitemap entry, and LLM route inventory.
+- About uses an editorial memoir layout with large dates, typography breaks, photography, and line-based sections rather than repeated cards.
+- Shared frontend assets are fingerprinted as `site-v11.css` and `site-v11.js`.
 
 - Community page redesigned into a more editorial, photographic layout rather than repeated boxed cards.
 - Community hero now uses an explicit VRChat group photograph so the lead image stays visibly present.
@@ -25,7 +31,7 @@ This package is a full static rebuild of HTML5 UP's **Big Picture** around the S
 ## What is implemented
 
 - Cinematic one-page homepage with exactly **1 H1 + 6 H2 sections**.
-- Existing crawl-friendly `.html` routes preserved: `about.html`, `story.html`, `work.html`, `community.html`, `schedule.html`, and `connect.html`.
+- Existing crawl-friendly `.html` routes preserved: `about.html`, `work.html`, `community.html`, `schedule.html`, and `connect.html`.
 - Self-canonical URLs, explicit robots meta, Open Graph, Twitter cards, `ProfilePage`/`Person` JSON-LD, breadcrumbs on secondary pages, `robots.txt`, and `sitemap.xml` with image entries.
 - Direct, crawlable HTML links to Mello Zone and key official creator/community destinations.
 - Meaningful image `alt` and selected `title` attributes where the image is content. Decorative full-screen art intentionally uses `alt=""`.
@@ -101,7 +107,7 @@ The public site loads only `assets/data/social-feed.json` and locally cached pre
 
 - Uses the supplied orange/red fox artwork as the site-wide brand mark, favicon, app icon, and social card identity.
 - Rebuilds `about.html` around Sammy's personal path from placement and discovering the furry fandom through community leadership experiments and the creation of Mello Zone.
-- Keeps the deeper chronological biography routed to `story.html` while giving About enough context to stand on its own.
+- The former Story material is now merged into `about.html`; there is no separate Story route.
 
 ## V10 community expansion
 
@@ -113,3 +119,10 @@ The public site loads only `assets/data/social-feed.json` and locally cached pre
 - Social and community feed writers share one GitHub Actions concurrency group to reduce push collisions.
 
 See `COMMUNITY-FEED-SETUP.md` for the feed architecture and manual run commands.
+
+## V11 About + Story merge
+
+- `about.html` is the only canonical biography/profile route.
+- `story.html` is deleted and intentionally returns the normal site 404 when requested.
+- No redirect, meta refresh, JavaScript redirect, or rewrite is included for the retired Story URL.
+- The site-wide inner navigation is now Home, About, Work, Community, Schedule, Connect, and Join Discord.

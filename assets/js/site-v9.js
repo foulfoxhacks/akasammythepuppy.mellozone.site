@@ -292,6 +292,101 @@
     }
   }
 
+  // Mello Zone blog cache. GitHub Actions refreshes a small local JSON file,
+  // so the community page never needs to call the Mello Zone feed from a visitor's browser.
+  const communityBlogContainers = [...document.querySelectorAll('[data-mellozone-blog]')];
+  const communityBlogUpdated = [...document.querySelectorAll('[data-mellozone-blog-updated]')];
+  let communityBlogPromise = null;
+
+  const renderCommunityBlogCard = (item, index) => {
+    const link = document.createElement('a');
+    link.className = `community-blog-card${index === 0 ? ' is-featured' : ''}`;
+    link.href = item.url || 'https://mellozone.site/blog';
+
+    const media = document.createElement('div');
+    media.className = 'community-blog-media';
+    if (item.image) {
+      const img = document.createElement('img');
+      img.src = item.image;
+      img.alt = item.imageAlt || '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      media.appendChild(img);
+    } else {
+      const mark = document.createElement('span');
+      mark.textContent = 'MZ BLOG';
+      mark.setAttribute('aria-hidden', 'true');
+      media.appendChild(mark);
+    }
+
+    const copy = document.createElement('div');
+    copy.className = 'community-blog-copy';
+
+    const taxonomy = document.createElement('p');
+    taxonomy.className = 'community-blog-taxonomy';
+    taxonomy.textContent = escapeText(item.category || (Array.isArray(item.tags) ? item.tags.slice(0, 2).join(' / ') : '') || 'Mello Zone Blog');
+
+    const title = document.createElement('h3');
+    title.textContent = escapeText(item.title || 'Mello Zone article');
+
+    const summary = document.createElement('p');
+    summary.textContent = escapeText(item.summary || 'Open the latest guide from the Mello Zone editorial library.');
+
+    const meta = document.createElement('div');
+    meta.className = 'community-blog-meta';
+    const date = document.createElement('time');
+    date.dateTime = item.published || '';
+    date.textContent = formatFeedDate(item.published);
+    const reading = document.createElement('span');
+    reading.textContent = item.readingTime || 'Read article';
+    meta.append(date, reading);
+
+    copy.append(taxonomy, title, summary, meta);
+    link.append(media, copy);
+    return link;
+  };
+
+  const loadCommunityBlog = async () => {
+    if (communityBlogPromise) return communityBlogPromise;
+    communityBlogPromise = fetch('assets/data/mellozone-blog.json', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Mello Zone blog cache unavailable');
+        return response.json();
+      })
+      .then((data) => {
+        const items = Array.isArray(data.items) ? data.items.filter((item) => item?.url && item?.title).slice(0, 3) : [];
+        if (items.length) {
+          communityBlogContainers.forEach((container) => container.replaceChildren(...items.map(renderCommunityBlogCard)));
+        }
+        if (data.generatedAt) {
+          const generated = new Date(data.generatedAt);
+          if (!Number.isNaN(generated.getTime())) {
+            const label = `Blog cache refreshed ${generated.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`;
+            communityBlogUpdated.forEach((element) => { element.textContent = label; });
+          }
+        }
+        return data;
+      })
+      .catch((error) => {
+        console.info('[mellozone-blog]', error.message);
+        communityBlogUpdated.forEach((element) => { element.textContent = 'Showing the last packaged Mello Zone articles while the feed cache refreshes.'; });
+        return null;
+      });
+    return communityBlogPromise;
+  };
+
+  if (communityBlogContainers.length) {
+    if (!('IntersectionObserver' in window)) loadCommunityBlog();
+    else {
+      const communityBlogObserver = new IntersectionObserver((entries, observer) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        loadCommunityBlog();
+        observer.disconnect();
+      }, { rootMargin: '500px 0px', threshold: 0 });
+      communityBlogObserver.observe(communityBlogContainers[0]);
+    }
+  }
+
   // Generic horizontal carousels. Controls can be inside the carousel or in the
   // immediately preceding heading row.
   document.querySelectorAll('[data-scroll-carousel]').forEach((carousel) => {

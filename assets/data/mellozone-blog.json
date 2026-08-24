@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-24T07:10:00.000Z",
+  "source": "https://mellozone.site/blog/feed.json",
+  "fallbackSource": "https://mellozone.site/blog/feed.xml",
+  "items": [
+    {
+      "id": "https://mellozone.site/blog/new-anthrodam-2026-nyc-furry-convention-guide",
+      "title": "New Anthrodam 2026: What NYC's First Furry Convention Must Get Right",
+      "url": "https://mellozone.site/blog/new-anthrodam-2026-nyc-furry-convention-guide",
+      "summary": "New Anthrodam 2026 brings a first-year furry convention to Brooklyn. Review dates, costs, transit, accessibility, safety, and planning questions.",
+      "category": "Conventions / Convention Analysis",
+      "tags": ["Conventions", "Convention Analysis"],
+      "published": "2026-08-21T00:00:00.000Z",
+      "modified": "2026-08-21T00:00:00.000Z",
+      "readingTime": "17 min read",
+      "image": null,
+      "imageAlt": ""
+    },
+    {
+      "id": "https://mellozone.site/blog/vr-chat-age-verification-cannot-see-the-avatar-coppa-persona-and-the-moderation-gap",
+      "title": "VRChat Age Verification Cannot See the Avatar: COPPA, Persona, and the Moderation Gap",
+      "url": "https://mellozone.site/blog/vr-chat-age-verification-cannot-see-the-avatar-coppa-persona-and-the-moderation-gap",
+      "summary": "VRChat uses Persona to verify age, but identity verification alone does not solve every moderation and content-gating problem.",
+      "category": "Community Safety / Policy & Privacy Analysis",
+      "tags": ["Community Safety", "Policy & Privacy Analysis"],
+      "published": "2026-08-18T00:00:00.000Z",
+      "modified": "2026-08-18T00:00:00.000Z",
+      "readingTime": "29 min read",
+      "image": null,
+      "imageAlt": ""
+    },
+    {
+      "id": "https://mellozone.site/blog/fur-squared-2027-registration-open",
+      "title": "Fur Squared 2027 Opens Registration for Its Y2K-Themed \"F2K\" Weekend",
+      "url": "https://mellozone.site/blog/fur-squared-2027-registration-open",
+      "summary": "Fur Squared 2027 registration is open for the Feb. 4–7 F2K convention in Milwaukee. See badge availability, hotel details, travel tips, and attendee updates.",
+      "category": "Conventions / Registration Open",
+      "tags": ["Conventions", "Registration Open"],
+      "published": "2026-08-11T00:00:00.000Z",
+      "modified": "2026-08-11T00:00:00.000Z",
+      "readingTime": "~18 min read",
+      "image": null,
+      "imageAlt": ""
+    },
+    {
+      "id": "https://mellozone.site/blog/the-reality-of-hope-vrchat-furry-friendship",
+      "title": "The Reality of Hope: How a VRChat Friendship Became Life-Saving",
+      "url": "https://mellozone.site/blog/the-reality-of-hope-vrchat-furry-friendship",
+      "summary": "The Reality of Hope shows how a VRChat furry friendship became a life-saving kidney donation and what it reveals about online community.",
+      "category": "Community Culture / Documentary Analysis",
+      "tags": ["Community Culture", "Documentary Analysis"],
+      "published": "2026-08-10T00:00:00.000Z",
+      "modified": "2026-08-10T00:00:00.000Z",
+      "readingTime": "14 min read",
+      "image": null,
+      "imageAlt": ""
+    },
+    {
+      "id": "https://mellozone.site/blog/furry-fandom-myths-vs-facts",
+      "title": "Furry Fandom Myths vs. Facts: What the Rumors Get Wrong",
+      "url": "https://mellozone.site/blog/furry-fandom-myths-vs-facts",
+      "summary": "Explore furry fandom myths and the evidence behind them, from identity and fursuit stereotypes to the school litter-box hoax and everyday community life.",
+      "category": "Community Culture / MZ238STFP",
+      "tags": ["Community Culture", "MZ238STFP"],
+      "published": "2026-08-09T00:00:00.000Z",
+      "modified": "2026-08-10T00:00:00.000Z",
+      "readingTime": "18 min read",
+      "image": null,
+      "imageAlt": ""
+    },
+    {
+      "id": "https://mellozone.site/blog/understanding-identity-based-subcultures-furries-therians-petre",
+      "title": "Exploring Identity-Based Subcultures: Furries, Therians, and Pet Regressors",
+      "url": "https://mellozone.site/blog/understanding-identity-based-subcultures-furries-therians-petre",
+      "summary": "Compare identity-based subcultures through a sourced guide to furry fandom, therianthropy, otherkin, pet regression, their differences, and their overlaps.",
+      "category": "Community Education / Deep Dive",
+      "tags": ["Community Education", "Deep Dive"],
+      "published": "2026-08-09T00:00:00.000Z",
+      "modified": "2026-08-10T00:00:00.000Z",
+      "readingTime": "30 min read",
+      "image": null,
+      "imageAlt": ""
+    }
+  ]
+}

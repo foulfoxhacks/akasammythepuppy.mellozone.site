@@ -24,3 +24,6 @@
 
 /assets/social-cache/*
   Cache-Control: public, max-age=86400
+
+/assets/community-cache/*
+  Cache-Control: public, max-age=86400

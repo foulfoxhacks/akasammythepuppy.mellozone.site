@@ -21,9 +21,9 @@
   ExpiresByType application/javascript "access plus 0 seconds"
 </IfModule>
 
-# V6 generated social feed should revalidate, while locally cached previews can live for a day.
+# Generated social/community feeds should revalidate, while locally cached previews can live for a day.
 <IfModule mod_headers.c>
-  <FilesMatch "social-feed\.json$">
+  <FilesMatch "(social-feed|mellozone-blog)\.json$">
     Header set Cache-Control "no-cache, max-age=0, must-revalidate"
   </FilesMatch>
 </IfModule>

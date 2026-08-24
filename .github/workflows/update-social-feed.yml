@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sammy-social-feed
+  group: sammy-content-feed-writes
   cancel-in-progress: true
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Poll TikTok, Instagram and Bluesky
         env:

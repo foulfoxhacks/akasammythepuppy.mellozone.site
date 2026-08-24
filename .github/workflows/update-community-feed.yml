@@ -1,0 +1,49 @@
+name: Update community blog feed
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sammy-content-feed-writes
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Poll Mello Zone blog feeds
+        env:
+          MELLOZONE_JSON_FEED: "https://mellozone.site/blog/feed.json"
+          MELLOZONE_RSS_FEED: "https://mellozone.site/blog/feed.xml"
+          MELLOZONE_BLOG_LIMIT: "6"
+        run: node tools/poll-mellozone-blog.mjs
+
+      - name: Commit blog cache only when it changed
+        shell: bash
+        run: |
+          if git diff --quiet -- assets/data/mellozone-blog.json assets/community-cache; then
+            echo "Community blog cache did not change."
+            exit 0
+          fi
+
+          git config user.name "Sammy Community Feed Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/data/mellozone-blog.json assets/community-cache
+          git commit -m "Update Mello Zone community articles"
+          git push

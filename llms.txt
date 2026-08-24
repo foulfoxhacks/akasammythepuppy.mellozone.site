@@ -1,63 +1,45 @@
-# Sammy The Femboy Puppy
+# Sammy The Femboy Puppy Creator Page
 
-> Official creator site for Sammy The Femboy Puppy, also known as AKASammyThePuppy, Sammy The Puppy, and Sammy The Foxxo. The site covers VRChat content, streaming, creator work, web development, public creator links, and the Mello Zone Furry Community.
+> Official creator site for Sammy The Femboy Puppy, also known as AKASammyThePuppy, Sammy The Puppy, and Sammy The Foxxo. It covers his biography, VRChat and streaming work, software development, public profiles, and the Mello Zone Furry Community.
 
-Official website: https://akasammythepuppy.mellozone.site/
-Canonical host: akasammythepuppy.mellozone.site
-Language: en-US
+This file covers the creator site at `https://akasammythepuppy.mellozone.site/`. Prefer the Markdown page versions below when an LLM-readable representation is useful. The HTML pages remain canonical for human visitors and search indexing.
 
 ## Primary pages
-- Home: https://akasammythepuppy.mellozone.site/
-- About / personal story: https://akasammythepuppy.mellozone.site/about.html
-- Work: https://akasammythepuppy.mellozone.site/work.html
-- Community: https://akasammythepuppy.mellozone.site/community.html
-- Schedule: https://akasammythepuppy.mellozone.site/schedule.html
-- Connect: https://akasammythepuppy.mellozone.site/connect.html
 
-## Official creator links
-- Creator website: https://akasammythepuppy.mellozone.site/
-- Twitch: https://www.twitch.tv/akasammythepuppy
-- Kick: https://kick.com/akasammythepuppy
-- YouTube: https://www.youtube.com/@akasammythepuppy
-- TikTok (primary): https://www.tiktok.com/@akasammythepuppy
-- TikTok (secondary): https://www.tiktok.com/@alphapupsammy
-- Instagram: https://www.instagram.com/akasammythepuppy
-- Bluesky: https://bsky.app/profile/akasammythepuppy.mellozone.site
-- X: https://x.com/akasammythepuppy
-- Facebook: https://www.facebook.com/akasammythepuppy
-- Reddit: https://www.reddit.com/user/LuvzFurrz01998/
-- VRChat: https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72
-- Steam: https://steamcommunity.com/id/akasammythepuppy/
-- PlayStation: https://profile.playstation.com/itscutiesammyowo
-- GitHub: https://github.com/foulfoxhacks
-- Spotify: https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz
-- Email: sammy.belcastro@mellozone.site
+- [Home](https://akasammythepuppy.mellozone.site/index.md): Creator identity, site overview, and routes into the rest of the site.
+- [About Sammy](https://akasammythepuppy.mellozone.site/about.md): Biography, furry-fandom journey, community history, values, and current direction.
+- [Projects and content](https://akasammythepuppy.mellozone.site/work.md): Streaming, VRChat avatar portfolio, software development, community projects, and music experiments.
+- [Community](https://akasammythepuppy.mellozone.site/community.md): Mello Zone platform model, Discord and VRChat presence, community standards, events, and editorial feed.
+- [Schedule](https://akasammythepuppy.mellozone.site/schedule.md): Public stream and community-event planning information in America/New_York.
+- [Connect](https://akasammythepuppy.mellozone.site/connect.md): Canonical directory of Sammy's official public profiles and contact routes.
+
+## Site data and discovery
+
+- [Latest creator content feed](https://akasammythepuppy.mellozone.site/assets/data/social-feed.json): Cached public feed used by Home and Work; currently combines TikTok, Instagram, and Bluesky when configured.
+- [Mello Zone editorial feed](https://akasammythepuppy.mellozone.site/assets/data/mellozone-blog.json): Cached recent Mello Zone Blog items shown on the Community page.
+- [XML sitemap](https://akasammythepuppy.mellozone.site/sitemap.xml): Canonical indexable HTML inventory and image references.
+- [Robots policy](https://akasammythepuppy.mellozone.site/robots.txt): Crawler access policy and sitemap location.
 
 ## Mello Zone
-- Community site: https://mellozone.site/
-- Discord: https://discord.mellozone.site/
-- Telegram: https://telegram.mellozone.site/
-- VRChat group: https://vrc.group/MELLO.5355
 
-## Technical resources
-- Sitemap: https://akasammythepuppy.mellozone.site/sitemap.xml
-- Robots: https://akasammythepuppy.mellozone.site/robots.txt
-- IndexNow key: https://akasammythepuppy.mellozone.site/94ef0777735348ce92c756eed9e46e92.txt
+- [Mello Zone Furry Community](https://mellozone.site/): Public community website, resources, editorial work, standards, events, and official links.
+- [Mello Zone Discord](https://discord.mellozone.site/): Primary community conversation and onboarding hub.
+- [Mello Zone Telegram](https://telegram.mellozone.site/): Secondary community communication route.
+- [Mello Zone VRChat group](https://vrc.group/MELLO.5355): Official VRChat group for community activity.
 
-## Latest Content Feed
+## Optional
 
-- The homepage and Work page expose a cached six-item latest-content feed.
-- Feed sources: TikTok, Instagram, and Bluesky.
-- TikTok and Instagram are read server-side by a scheduled GitHub Action when authorized; Bluesky uses its public author-feed API.
-- The public browser reads `assets/data/social-feed.json`; API secrets are not exposed to visitors.
-
-
-## Work page
-- /work.html contains current social content, streaming/community-night photography, a VRChat avatar portfolio, software/development projects, a Mello Zone community-project teaser, and curated music/experiment videos.
-- Avatar portfolio entries include Twilight The Novabeast, Marshmello Masculine Canine, Marshmello Mini Canine, Dakota, Jacob Wolfblitzer, Ottie the Otter, Protofloof / Protodragon, Cooper the Pup, Nightmare Fang (WIP), and Caretaker Little Xavier.
-
-## Community page and Mello Zone editorial feed
-- /community.html explains how Mello Zone connects Discord, VRChat, Telegram, the public website, events, creators, and safety infrastructure.
-- The page includes a locally cached selection of recent Mello Zone Blog articles.
-- GitHub Actions reads https://mellozone.site/blog/feed.json with https://mellozone.site/blog/feed.xml as a fallback and writes assets/data/mellozone-blog.json.
-- Feed images are cached only when served from a mellozone.site host; arbitrary third-party editorial images are not copied into this repository.
+- [Twitch](https://www.twitch.tv/akasammythepuppy): Primary livestream profile.
+- [Kick](https://kick.com/akasammythepuppy): Additional livestream profile.
+- [YouTube](https://www.youtube.com/@akasammythepuppy): Videos, music, and longer creator experiments.
+- [TikTok primary](https://www.tiktok.com/@akasammythepuppy): Primary short-form creator profile.
+- [TikTok secondary](https://www.tiktok.com/@alphapupsammy): Secondary short-form creator profile.
+- [Instagram](https://www.instagram.com/akasammythepuppy): Visual creator profile.
+- [Bluesky](https://bsky.app/profile/akasammythepuppy.mellozone.site): Public social profile.
+- [X](https://x.com/akasammythepuppy): Public social profile.
+- [Reddit](https://www.reddit.com/user/LuvzFurrz01998/): Reddit profile.
+- [VRChat](https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72): Personal VRChat profile.
+- [Steam](https://steamcommunity.com/id/akasammythepuppy/): Steam profile.
+- [PlayStation](https://profile.playstation.com/itscutiesammyowo): PlayStation profile.
+- [GitHub](https://github.com/foulfoxhacks): Development repositories and source projects.
+- [Spotify](https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz): Music profile.

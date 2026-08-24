@@ -4,6 +4,8 @@
   <url>
     <loc>https://akasammythepuppy.mellozone.site/</loc>
     <lastmod>2026-08-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-hero-1920.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/social-card-v8.jpg</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/site-logo-512.webp</image:loc></image:image>
@@ -22,12 +24,16 @@
   <url>
     <loc>https://akasammythepuppy.mellozone.site/about.html</loc>
     <lastmod>2026-08-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-about-1920.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/site-logo-512.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/work.html</loc>
     <lastmod>2026-08-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-beach.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-picnic.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-space.webp</image:loc></image:image>
@@ -45,16 +51,22 @@
   <url>
     <loc>https://akasammythepuppy.mellozone.site/community.html</loc>
     <lastmod>2026-08-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/mello-zone-community-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/schedule.html</loc>
     <lastmod>2026-08-24</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.80</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-live-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/connect.html</loc>
     <lastmod>2026-08-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-links-1920.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-about.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-live.webp</image:loc></image:image>

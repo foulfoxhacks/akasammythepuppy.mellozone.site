@@ -1,19 +1,27 @@
-# Sammy Creator Page V13
+# Sammy Creator Page V14
 
 This build extends V6 with a real portfolio/content structure rather than generic project cards.
 
-## V13 highlights
+## V14 highlights
 
-### Connect refinement
+### LLM discovery, sitemap metadata, and shared layout polish
 
-V13 refactors the Connect page into a shorter editorial directory. The previous sequence of many oversized sections is condensed into five deliberate zones: primary watch/post channels, an elsewhere directory, build/listen, Mello Zone, and contact/identity verification. The fox mark is now a watermark rather than a separate hero card, and social/gaming identities use compact rails instead of repeated card-like blocks.
+V14 aligns `llms.txt` with the current llms.txt v2 proposal: one H1, a short blockquote summary, curated H2 file lists, and standard Markdown links. Each indexable HTML page now has a clean `.md` companion plus `rel="alternate" type="text/markdown"` and `rel="describedby"` discovery links.
+
+The XML sitemap now includes explicit `lastmod`, `changefreq`, and `priority` values for every canonical HTML page while retaining image entries. `lastmod` is kept as the meaningful freshness signal; `changefreq` and `priority` are included as protocol metadata for compatible consumers even though Google Search ignores them.
+
+The footer is now one identical component across Home, About, Work, Community, Schedule, Connect, and the 404 page. V14 also smooths mobile anchor navigation, long-link wrapping, page rhythm, and Connect/Schedule small-screen behavior. Shared assets are fingerprinted as `site-v14.css` and `site-v14.js`.
+
+### Connect refinement carried forward
+
+The Connect page remains the shorter editorial directory introduced in V13: primary watch/post channels, an elsewhere directory, build/listen, Mello Zone, and contact/identity verification. The fox mark is a watermark rather than a separate hero card, and social/gaming identities use compact rails instead of repeated card-like blocks.
 
 
 - Fully merges the former Story route into `about.html`; `story.html` is intentionally removed with no redirect or compatibility stub.
 - About is now the single canonical personal/profile page and combines present-day identity with the full furry, VRChat, community, and creator journey.
 - Story is removed from every navigation surface, footer, sitemap entry, and LLM route inventory.
 - About uses an editorial memoir layout with large dates, typography breaks, photography, and line-based sections rather than repeated cards.
-- Shared frontend assets are fingerprinted as `site-v13.css` and `site-v13.js`.
+- Shared frontend assets are fingerprinted as `site-v14.css` and `site-v14.js`.
 
 - Community page redesigned into a more editorial, photographic layout rather than repeated boxed cards.
 - Community hero now uses an explicit VRChat group photograph so the lead image stays visibly present.
@@ -37,7 +45,7 @@ This package is a full static rebuild of HTML5 UP's **Big Picture** around the S
 
 - Cinematic one-page homepage with exactly **1 H1 + 6 H2 sections**.
 - Existing crawl-friendly `.html` routes preserved: `about.html`, `work.html`, `community.html`, `schedule.html`, and `connect.html`.
-- Self-canonical URLs, explicit robots meta, Open Graph, Twitter cards, `ProfilePage`/`Person` JSON-LD, breadcrumbs on secondary pages, `robots.txt`, and `sitemap.xml` with image entries.
+- Self-canonical URLs, explicit robots meta, Open Graph, Twitter cards, `ProfilePage`/`Person` JSON-LD, breadcrumbs on secondary pages, `robots.txt`, and `sitemap.xml` with image entries plus lastmod/changefreq/priority metadata.
 - Direct, crawlable HTML links to Mello Zone and key official creator/community destinations.
 - Meaningful image `alt` and selected `title` attributes where the image is content. Decorative full-screen art intentionally uses `alt=""`.
 - No meta keywords. Google does not use the keywords meta tag for ranking.
@@ -46,7 +54,7 @@ This package is a full static rebuild of HTML5 UP's **Big Picture** around the S
 - Responsive WebP art, explicit width/height, eager high-priority hero, lazy below-the-fold images, reduced-motion support, accessible nav, focus states, skip link, and mobile navigation.
 - `_headers` and `.htaccess.example` include optional `X-Robots-Tag` and security/cache headers.
 - `lighthouserc.json` records performance targets.
-- `tools/audit.py` checks the static HTML structure before deploy.
+- `tools/audit.py` checks HTML structure, Markdown companions, llms.txt v2 shape, sitemap metadata, internal targets, and exact footer consistency before deploy.
 
 ## Replace the temporary art
 
@@ -140,3 +148,12 @@ See `COMMUNITY-FEED-SETUP.md` for the feed architecture and manual run commands.
 - Added Kick, secondary TikTok @alphapupsammy, Reddit, personal VRChat, Steam, and PlayStation.
 - Updated X to @akasammythepuppy and removed Linktree, Beacons, and the legacy X handle from public site files.
 - Expanded Person.sameAs and rel=me identity signals.
+
+## V14 discovery and layout consistency
+
+- `llms.txt` follows the current llms.txt v2 proposal and links to curated Markdown companions for each primary page.
+- Added `index.md`, `about.md`, `work.md`, `community.md`, `schedule.md`, and `connect.md`.
+- Primary HTML pages advertise both the Markdown alternate and `/llms.txt`.
+- Sitemap entries now carry `lastmod`, `changefreq`, and `priority`; Google uses accurate `lastmod` but ignores the other two fields.
+- Unified the footer markup and responsive layout across every HTML page.
+- Updated optional host cache policies for fingerprinted CSS/JS and static images. Hosts such as GitHub Pages may not consume `_headers`, so cache behavior must still be verified at the serving layer.

@@ -113,7 +113,7 @@ The workflow then runs at minute 17 of each hour.
 
 ## Public page behavior
 
-Both the homepage **Latest Content** section and `work.html` load the same local JSON cache. The browser does not contact TikTok, Instagram, or Bluesky directly.
+Both the homepage **Latest Content** section and `/work/` load the same local JSON cache. The browser does not contact TikTok, Instagram, or Bluesky directly.
 
 If the cache is empty or unavailable, crawlable direct links to all three platforms remain visible.
 

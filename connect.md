@@ -2,7 +2,7 @@
 
 > Canonical directory of public creator, social, gaming, development, community, and contact links for Sammy The Femboy Puppy / AKASammyThePuppy.
 
-Canonical page: https://akasammythepuppy.mellozone.site/connect.html
+Canonical page: https://akasammythepuppy.mellozone.site/connect/
 
 ## Watch
 

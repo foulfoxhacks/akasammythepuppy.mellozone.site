@@ -2,7 +2,7 @@
 
 > Creator, VRChat, streaming, development, community, and music work by Sammy The Femboy Puppy.
 
-Canonical page: https://akasammythepuppy.mellozone.site/work.html
+Canonical page: https://akasammythepuppy.mellozone.site/work/
 
 ## Latest content
 

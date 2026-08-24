@@ -2,7 +2,7 @@
 
 > Official creator site for Sammy The Femboy Puppy, also known as AKASammyThePuppy, Sammy The Puppy, and Sammy The Foxxo. It covers his biography, VRChat and streaming work, software development, public profiles, and the Mello Zone Furry Community.
 
-This file covers the creator site at `https://akasammythepuppy.mellozone.site/`. Prefer the Markdown page versions below when an LLM-readable representation is useful. The HTML pages remain canonical for human visitors and search indexing.
+This file covers the creator site at `https://akasammythepuppy.mellozone.site/`. Prefer the Markdown page versions below when an LLM-readable representation is useful. The HTML pages remain canonical for human visitors and search indexing. Canonical human routes use clean directory URLs such as `/about/`, `/work/`, `/community/`, `/schedule/`, and `/connect/`; the Markdown files below are alternate machine-readable representations.
 
 ## Primary pages
 

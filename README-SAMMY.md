@@ -1,27 +1,27 @@
-# Sammy Creator Page V15
+# Sammy Creator Page V16
 
 This build extends V6 with a real portfolio/content structure rather than generic project cards.
 
-## V15 highlights
+## V16 highlights
 
 ### LLM discovery, sitemap metadata, and shared layout polish
 
-V15 aligns `llms.txt` with the current llms.txt v2 proposal: one H1, a short blockquote summary, curated H2 file lists, and standard Markdown links. Each indexable HTML page now has a clean `.md` companion plus `rel="alternate" type="text/markdown"` and `rel="describedby"` discovery links.
+V16 aligns `llms.txt` with the current llms.txt v2 proposal: one H1, a short blockquote summary, curated H2 file lists, and standard Markdown links. Each indexable HTML page now has a clean `.md` companion plus `rel="alternate" type="text/markdown"` and `rel="describedby"` discovery links.
 
 The XML sitemap now includes explicit `lastmod`, `changefreq`, and `priority` values for every canonical HTML page while retaining image entries. `lastmod` is kept as the meaningful freshness signal; `changefreq` and `priority` are included as protocol metadata for compatible consumers even though Google Search ignores them.
 
-The footer is now one identical component across Home, About, Work, Community, Schedule, Connect, and the 404 page. V15 also smooths mobile anchor navigation, long-link wrapping, page rhythm, and Connect/Schedule small-screen behavior. Shared assets are fingerprinted as `site-v15.min.css` and `site-v15.js`.
+The footer is now one identical component across Home, About, Work, Community, Schedule, Connect, and the 404 page. V16 also smooths mobile anchor navigation, long-link wrapping, page rhythm, and Connect/Schedule small-screen behavior. Shared assets are fingerprinted as `site-v16.min.css` and `site-v16.js`.
 
 ### Connect refinement carried forward
 
 The Connect page remains the shorter editorial directory introduced in V13: primary watch/post channels, an elsewhere directory, build/listen, Mello Zone, and contact/identity verification. The fox mark is a watermark rather than a separate hero card, and social/gaming identities use compact rails instead of repeated card-like blocks.
 
 
-- Fully merges the former Story route into `about.html`; `story.html` is intentionally removed with no redirect or compatibility stub.
+- Fully merges the former Story route into `/about/`; `story.html` is intentionally removed with no redirect or compatibility stub.
 - About is now the single canonical personal/profile page and combines present-day identity with the full furry, VRChat, community, and creator journey.
 - Story is removed from every navigation surface, footer, sitemap entry, and LLM route inventory.
 - About uses an editorial memoir layout with large dates, typography breaks, photography, and line-based sections rather than repeated cards.
-- Shared frontend assets are fingerprinted as `site-v15.min.css` and `site-v15.js`.
+- Shared frontend assets are fingerprinted as `site-v16.min.css` and `site-v16.js`.
 
 - Community page redesigned into a more editorial, photographic layout rather than repeated boxed cards.
 - Community hero now uses an explicit VRChat group photograph so the lead image stays visibly present.
@@ -44,7 +44,7 @@ This package is a full static rebuild of HTML5 UP's **Big Picture** around the S
 ## What is implemented
 
 - Cinematic one-page homepage with exactly **1 H1 + 6 H2 sections**.
-- Existing crawl-friendly `.html` routes preserved: `about.html`, `work.html`, `community.html`, `schedule.html`, and `connect.html`.
+- Existing crawl-friendly `.html` routes preserved: `/about/`, `/work/`, `/community/`, `/schedule/`, and `/connect/`.
 - Self-canonical URLs, explicit robots meta, Open Graph, Twitter cards, `ProfilePage`/`Person` JSON-LD, breadcrumbs on secondary pages, `robots.txt`, and `sitemap.xml` with image entries plus lastmod/changefreq/priority metadata.
 - Direct, crawlable HTML links to Mello Zone and key official creator/community destinations.
 - Meaningful image `alt` and selected `title` attributes where the image is content. Decorative full-screen art intentionally uses `alt=""`.
@@ -109,7 +109,7 @@ V5 fingerprints the shared stylesheet and JavaScript as `site-v5.css` and `site-
 
 ## V6 live social feed
 
-The homepage `Latest Content` section and the top of `work.html` now share a six-item local feed generated from TikTok, Instagram, and Bluesky.
+The homepage `Latest Content` section and the top of `/work/` now share a six-item local feed generated from TikTok, Instagram, and Bluesky.
 
 See `SOCIAL-FEED-SETUP.md` for the GitHub Actions secrets/variables and first-run steps.
 
@@ -119,12 +119,12 @@ The public site loads only `assets/data/social-feed.json` and locally cached pre
 ## V8 identity + About update
 
 - Uses the supplied orange/red fox artwork as the site-wide brand mark, favicon, app icon, and social card identity.
-- Rebuilds `about.html` around Sammy's personal path from placement and discovering the furry fandom through community leadership experiments and the creation of Mello Zone.
-- The former Story material is now merged into `about.html`; there is no separate Story route.
+- Rebuilds `/about/` around Sammy's personal path from placement and discovering the furry fandom through community leadership experiments and the creation of Mello Zone.
+- The former Story material is now merged into `/about/`; there is no separate Story route.
 
 ## V10 community expansion
 
-- Rebuilds `community.html` around why Mello Zone exists, how Discord, VRChat, Telegram, and the public website fit together, and what kind of community experience Sammy is trying to build.
+- Rebuilds `/community/` around why Mello Zone exists, how Discord, VRChat, Telegram, and the public website fit together, and what kind of community experience Sammy is trying to build.
 - Adds clearer public boundaries around 18+ SFW participation, consent, privacy, moderation, the Safety Center, and private reporting routes.
 - Adds a locally cached Mello Zone blog section backed by JSON Feed with an RSS fallback.
 - Adds `.github/workflows/update-community-feed.yml`, `tools/poll-mellozone-blog.mjs`, `assets/data/mellozone-blog.json`, and `assets/community-cache/`.
@@ -135,7 +135,7 @@ See `COMMUNITY-FEED-SETUP.md` for the feed architecture and manual run commands.
 
 ## V11 About + Story merge
 
-- `about.html` is the only canonical biography/profile route.
+- `/about/` is the only canonical biography/profile route.
 - `story.html` is deleted and intentionally returns the normal site 404 when requested.
 - No redirect, meta refresh, JavaScript redirect, or rewrite is included for the retired Story URL.
 - The site-wide inner navigation is now Home, About, Work, Community, Schedule, Connect, and Join Discord.
@@ -149,7 +149,7 @@ See `COMMUNITY-FEED-SETUP.md` for the feed architecture and manual run commands.
 - Updated X to @akasammythepuppy and removed Linktree, Beacons, and the legacy X handle from public site files.
 - Expanded Person.sameAs and rel=me identity signals.
 
-## V15 discovery and layout consistency
+## V16 discovery and layout consistency
 
 - `llms.txt` follows the current llms.txt v2 proposal and links to curated Markdown companions for each primary page.
 - Added `index.md`, `about.md`, `work.md`, `community.md`, `schedule.md`, and `connect.md`.

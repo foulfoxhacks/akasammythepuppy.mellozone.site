@@ -2,7 +2,7 @@
 
 > A concise, LLM-readable version of Sammy's combined biography and personal story.
 
-Canonical page: https://akasammythepuppy.mellozone.site/about.html
+Canonical page: https://akasammythepuppy.mellozone.site/about/
 
 Sammy The Femboy Puppy is also known publicly as AKASammyThePuppy, Sammy The Puppy, and Sammy The Foxxo. He creates furry and VRChat content, streams, develops software and websites, customizes VRChat avatars, experiments with music, and founded the Mello Zone Furry Community.
 

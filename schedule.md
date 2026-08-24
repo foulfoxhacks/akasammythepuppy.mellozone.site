@@ -2,7 +2,7 @@
 
 > Public planning information for Sammy's streams, VRChat activity, gaming, and Mello Zone community events.
 
-Canonical page: https://akasammythepuppy.mellozone.site/schedule.html
+Canonical page: https://akasammythepuppy.mellozone.site/schedule/
 Timezone: America/New_York
 
 The Schedule page is a planning surface rather than a promise that every listed activity will occur exactly as shown. The public calendar is the best source for planned items. Discord is used for last-minute community changes, cancellations, or spontaneous VRChat nights. Twitch and Kick are the clearest signals that a stream is actually live.

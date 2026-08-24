@@ -33,3 +33,21 @@
 
 /assets/community-cache/*
   Cache-Control: public, max-age=86400
+
+/
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/about/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/work/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/community/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/schedule/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/connect/*
+  Cache-Control: no-cache, max-age=0, must-revalidate

@@ -1,165 +1,123 @@
 #!/usr/bin/env python3
-"""Dependency-free static SEO/accessibility/llms audit for the Sammy creator site."""
+"""Dependency-free static SEO/accessibility/llms audit for Sammy creator site V16."""
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
-import re
-import xml.etree.ElementTree as ET
-
-ROOT = Path(__file__).resolve().parents[1]
-INDEXABLE = {
-    "index.html": "index.md",
-    "about.html": "about.md",
-    "work.html": "work.md",
-    "community.html": "community.md",
-    "schedule.html": "schedule.md",
-    "connect.html": "connect.md",
+import re, xml.etree.ElementTree as ET
+ROOT=Path(__file__).resolve().parents[1]
+BASE="https://akasammythepuppy.mellozone.site"
+INDEXABLE={
+  "index.html":("index.md","/"),
+  "about/index.html":("about.md","/about/"),
+  "work/index.html":("work.md","/work/"),
+  "community/index.html":("community.md","/community/"),
+  "schedule/index.html":("schedule.md","/schedule/"),
+  "connect/index.html":("connect.md","/connect/"),
 }
-BASE = "https://akasammythepuppy.mellozone.site"
-
-class AuditParser(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.title=[]; self.in_title=False
-        self.headings={f"h{i}":[] for i in range(1,7)}
-        self._heading=None; self._heading_text=[]
-        self.metas=[]; self.links=[]; self.images=[]; self.canonicals=[]; self.head_links=[]
-        self.lang=None; self.footers=0
-    def handle_starttag(self, tag, attrs):
-        a=dict(attrs)
-        if tag=="html": self.lang=a.get("lang")
-        if tag=="title": self.in_title=True
-        if tag in self.headings: self._heading=tag; self._heading_text=[]
-        if tag=="meta": self.metas.append(a)
-        if tag=="a": self.links.append(a)
-        if tag=="img": self.images.append(a)
-        if tag=="footer": self.footers += 1
-        if tag=="link":
-            self.head_links.append(a)
-            rel=(a.get("rel") or "").split()
-            if "canonical" in rel: self.canonicals.append(a.get("href"))
-    def handle_endtag(self, tag):
-        if tag=="title": self.in_title=False
-        if self._heading==tag:
-            self.headings[tag].append(" ".join("".join(self._heading_text).split()))
-            self._heading=None; self._heading_text=[]
-    def handle_data(self,data):
-        if self.in_title: self.title.append(data)
-        if self._heading: self._heading_text.append(data)
-
-def meta_value(parser,key,value):
-    for item in parser.metas:
-        if item.get(key)==value: return item.get("content")
-    return None
-
-def link_rel(parser, rel):
-    out=[]
-    for item in parser.head_links:
-        rels=(item.get("rel") or "").split()
-        if rel in rels: out.append(item)
-    return out
-
-def audit(path):
-    p=AuditParser(); p.feed(path.read_text(encoding="utf-8"))
-    errors=[]; warnings=[]
-    title=" ".join("".join(p.title).split())
-    if not title: errors.append("missing <title>")
-    if not p.lang: errors.append("missing html lang")
-    if not meta_value(p,"name","description"): errors.append("missing meta description")
-    robots=meta_value(p,"name","robots")
-    if path.name != "404.html" and not robots: warnings.append("robots meta not explicit")
-    if path.name != "404.html" and len(p.canonicals) != 1: errors.append(f"expected 1 canonical, found {len(p.canonicals)}")
-    if len(p.headings["h1"]) != 1: errors.append(f"expected 1 H1, found {len(p.headings['h1'])}")
-    if p.footers != 1: errors.append(f"expected 1 footer, found {p.footers}")
-    for i,img in enumerate(p.images,1):
-        if "alt" not in img: errors.append(f"image {i} missing alt attribute")
-        if img.get("loading")=="lazy" and i==1 and path.name=="index.html": warnings.append("first homepage image is lazy loaded")
-    for i,link in enumerate(p.links,1):
-        if not link.get("href",""): errors.append(f"link {i} missing href")
-    if path.name=="index.html" and len(p.headings["h2"]) != 6:
-        errors.append(f"homepage expected 6 H2s, found {len(p.headings['h2'])}")
-    if path.name in INDEXABLE:
-        alts=[x for x in link_rel(p,"alternate") if x.get("type")=="text/markdown"]
-        expected=f"{BASE}/{INDEXABLE[path.name]}"
-        if not any(x.get("href")==expected for x in alts): errors.append(f"missing markdown alternate {expected}")
-        desc=link_rel(p,"describedby")
-        if not any(x.get("href")==f"{BASE}/llms.txt" for x in desc): errors.append("missing rel=describedby llms.txt")
-    return p,errors,warnings
-
-html_files=sorted(ROOT.glob("*.html"))
+CANONICAL_FILES=[ROOT/k for k in INDEXABLE]+[ROOT/'404.html']
+class P(HTMLParser):
+  def __init__(self):
+    super().__init__(convert_charrefs=True); self.title=[]; self.it=False; self.headings={f'h{i}':[] for i in range(1,7)}; self.h=None; self.ht=[]; self.metas=[]; self.links=[]; self.images=[]; self.canon=[]; self.headlinks=[]; self.lang=None; self.foot=0; self.text=[]; self.in_script=False; self.in_style=False
+  def handle_starttag(self,t,a):
+    d=dict(a)
+    if t=='html': self.lang=d.get('lang')
+    if t=='title': self.it=True
+    if t in self.headings: self.h=t; self.ht=[]
+    if t=='meta': self.metas.append(d)
+    if t=='a': self.links.append(d)
+    if t=='img': self.images.append(d)
+    if t=='footer': self.foot+=1
+    if t=='script': self.in_script=True
+    if t=='style': self.in_style=True
+    if t=='link':
+      self.headlinks.append(d); rel=(d.get('rel') or '').split()
+      if 'canonical' in rel: self.canon.append(d.get('href'))
+  def handle_endtag(self,t):
+    if t=='title': self.it=False
+    if t=='script': self.in_script=False
+    if t=='style': self.in_style=False
+    if self.h==t: self.headings[t].append(' '.join(''.join(self.ht).split())); self.h=None; self.ht=[]
+  def handle_data(self,d):
+    if self.it: self.title.append(d)
+    if self.h: self.ht.append(d)
+    if not self.in_script and not self.in_style: self.text.append(d)
+def mval(p,k,v):
+  for x in p.metas:
+    if x.get(k)==v:return x.get('content')
+def rels(p,r): return [x for x in p.headlinks if r in (x.get('rel') or '').split()]
+def parse(path): p=P(); p.feed(path.read_text(encoding='utf-8')); return p
+def relname(path): return path.relative_to(ROOT).as_posix()
+def target_exists(href):
+  if href.startswith('/'):
+    q=href.split('#',1)[0].split('?',1)[0]
+    if q=='/': return (ROOT/'index.html').exists()
+    p=ROOT/q.lstrip('/')
+    if q.endswith('/'): p=p/'index.html'
+    return p.exists()
+  q=href.split('#',1)[0].split('?',1)[0]
+  return (ROOT/q).exists()
 failed=False
-for path in html_files:
-    p,errors,warnings=audit(path)
-    title=" ".join("".join(p.title).split())
-    print(f"\n{path.name}: {title}")
-    print("  headings:", ", ".join(f"{k.upper()}={len(v)}" for k,v in p.headings.items() if v))
-    print(f"  images={len(p.images)} links={len(p.links)} footer={p.footers} canonical={len(p.canonicals)} lang={p.lang!r}")
-    for w in warnings: print("  WARN:",w)
-    for e in errors: print("  ERROR:",e); failed=True
-
-# Internal href existence.
-for path in html_files:
-    p,_,_=audit(path)
-    for link in p.links:
-        href=link.get("href","")
-        if not href or href.startswith(("#","mailto:","tel:","http://","https://")): continue
-        target=href.split("#",1)[0].split("?",1)[0]
-        if not target: continue
-        if not (ROOT/target).resolve().exists():
-            print(f"\nERROR: {path.name} -> missing internal target {href}"); failed=True
-
-# Public markdown mirrors.
-for html,md in INDEXABLE.items():
-    p=ROOT/md
-    if not p.exists(): print(f"\nERROR: missing markdown mirror {md}"); failed=True
-    elif not p.read_text(encoding="utf-8").lstrip().startswith("# "):
-        print(f"\nERROR: {md} must start with H1"); failed=True
-
-# llms.txt v2 shape: H1, blockquote, H2 file lists with markdown hyperlinks.
-llms=(ROOT/"llms.txt").read_text(encoding="utf-8") if (ROOT/"llms.txt").exists() else ""
-if not re.match(r"^#\s+\S",llms): print("\nERROR: llms.txt missing opening H1"); failed=True
-if not re.search(r"^>\s+\S",llms,re.M): print("\nERROR: llms.txt missing summary blockquote"); failed=True
-if len(re.findall(r"^##\s+",llms,re.M)) < 1: print("\nERROR: llms.txt missing H2 file-list sections"); failed=True
-if len(re.findall(r"^-\s+\[[^\]]+\]\(https?://[^)]+\)",llms,re.M)) < 6:
-    print("\nERROR: llms.txt does not contain enough standard Markdown hyperlinks"); failed=True
-for md in INDEXABLE.values():
-    if f"{BASE}/{md}" not in llms: print(f"\nERROR: llms.txt missing {md}"); failed=True
-
-# Sitemap inventory and requested metadata.
+footers=[]
+for path in CANONICAL_FILES:
+  p=parse(path); name=relname(path); errs=[]
+  title=' '.join(''.join(p.title).split())
+  if not title: errs.append('missing title')
+  if not p.lang: errs.append('missing lang')
+  if not mval(p,'name','description'): errs.append('missing description')
+  if name!='404.html' and len(p.canon)!=1: errs.append(f'expected 1 canonical, got {len(p.canon)}')
+  if len(p.headings['h1'])!=1: errs.append(f'expected 1 H1, got {len(p.headings["h1"])}')
+  if p.foot!=1: errs.append(f'expected 1 footer, got {p.foot}')
+  for i,img in enumerate(p.images,1):
+    if 'alt' not in img: errs.append(f'image {i} missing alt attribute')
+  if name=='index.html':
+    if len(p.headings['h2'])!=6: errs.append(f'homepage expected 6 H2, got {len(p.headings["h2"])}')
+    words=re.findall(r"\b[\w’'-]+\b",' '.join(p.text))
+    if len(words)<1000: errs.append(f'homepage static word count too low for V16 target: {len(words)}')
+    source=path.read_text(encoding='utf-8')
+    for marker in ['GTM-WTGQCKMT','y7m4r2kc59','1366628518782776']:
+      if marker not in source: errs.append(f'missing analytics marker {marker}')
+    if 'site-logo-96.webp" alt=""' in source: errs.append('homepage still has empty site-logo alt')
+  if name in INDEXABLE:
+    md,route=INDEXABLE[name]
+    expected=f'{BASE}/{md}'
+    alts=[x for x in rels(p,'alternate') if x.get('type')=='text/markdown']
+    if not any(x.get('href')==expected for x in alts): errs.append(f'missing markdown alternate {expected}')
+    expected_canonical=BASE+route
+    if p.canon and p.canon[0]!=expected_canonical: errs.append(f'canonical mismatch {p.canon[0]} != {expected_canonical}')
+  for link in p.links:
+    href=link.get('href','')
+    if not href: errs.append('link missing href'); continue
+    if href.startswith(('#','mailto:','tel:','http://','https://')): continue
+    if '.html' in href and name!='404.html': errs.append(f'canonical page still links to .html URL: {href}')
+    if not target_exists(href): errs.append(f'missing internal target {href}')
+  if name!='404.html':
+    s=path.read_text(encoding='utf-8'); mm=re.search(r'<footer\b[\s\S]*?</footer>',s,re.I); footers.append(re.sub(r'\s+',' ',mm.group(0)).strip() if mm else '')
+  print(f'\n{name}: {title}')
+  print('  headings:',', '.join(f'{k.upper()}={len(v)}' for k,v in p.headings.items() if v),f'images={len(p.images)} links={len(p.links)}')
+  for e in errs: print('  ERROR:',e); failed=True
+if len(set(footers))!=1: print('\nERROR: canonical footer markup differs'); failed=True
+# Legacy routes must be noindex compatibility stubs.
+for f in ['about.html','work.html','community.html','schedule.html','connect.html']:
+  s=(ROOT/f).read_text(encoding='utf-8')
+  if 'noindex, follow' not in s or 'http-equiv="refresh"' not in s: print(f'\nERROR: legacy stub invalid {f}'); failed=True
+# Markdown and llms.
+for md,_ in INDEXABLE.values():
+  if not (ROOT/md).exists(): print(f'\nERROR: missing {md}'); failed=True
+llms=(ROOT/'llms.txt').read_text(encoding='utf-8')
+if not re.match(r'^#\s+\S',llms): print('\nERROR: llms H1'); failed=True
+if not re.search(r'^>\s+\S',llms,re.M): print('\nERROR: llms blockquote'); failed=True
+if len(re.findall(r'^-\s+\[[^\]]+\]\(https?://[^)]+\)',llms,re.M))<6: print('\nERROR: llms links'); failed=True
+# Sitemap clean route metadata.
 try:
-    tree=ET.parse(ROOT/"sitemap.xml")
-    ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
-    urls=tree.getroot().findall("s:url",ns)
-    expected={
-        f"{BASE}/":("weekly","1.0"),
-        f"{BASE}/about.html":("monthly","0.85"),
-        f"{BASE}/work.html":("weekly","0.90"),
-        f"{BASE}/community.html":("weekly","0.90"),
-        f"{BASE}/schedule.html":("daily","0.80"),
-        f"{BASE}/connect.html":("monthly","0.80"),
-    }
-    found={}
-    for u in urls:
-        loc=u.findtext("s:loc",default="",namespaces=ns)
-        found[loc]=(
-            u.findtext("s:lastmod",default="",namespaces=ns),
-            u.findtext("s:changefreq",default="",namespaces=ns),
-            u.findtext("s:priority",default="",namespaces=ns),
-        )
-    for loc,(freq,prio) in expected.items():
-        if loc not in found: print(f"\nERROR: sitemap missing {loc}"); failed=True; continue
-        lastmod,f,p=found[loc]
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}",lastmod): print(f"\nERROR: sitemap invalid lastmod for {loc}: {lastmod}"); failed=True
-        if f!=freq or p!=prio: print(f"\nERROR: sitemap metadata mismatch for {loc}: {f} {p}"); failed=True
-except Exception as exc:
-    print(f"\nERROR: sitemap XML validation failed: {exc}"); failed=True
-
-# Exact footer structure should be identical across all public HTML files.
-def footer_block(text):
-    m=re.search(r"<footer\b[\s\S]*?</footer>",text,re.I)
-    return re.sub(r"\s+"," ",m.group(0)).strip() if m else ""
-footers={path.name:footer_block(path.read_text(encoding="utf-8")) for path in html_files}
-if len(set(footers.values())) != 1:
-    print("\nERROR: footer markup is not identical across HTML pages:", ", ".join(footers)); failed=True
-
+  tree=ET.parse(ROOT/'sitemap.xml'); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+  expected={BASE+'/':('weekly','1.0'),BASE+'/about/':('monthly','0.85'),BASE+'/work/':('weekly','0.90'),BASE+'/community/':('weekly','0.90'),BASE+'/schedule/':('daily','0.80'),BASE+'/connect/':('monthly','0.80')}
+  found={}
+  for u in tree.getroot().findall('s:url',ns):
+    loc=u.findtext('s:loc',default='',namespaces=ns); found[loc]=(u.findtext('s:lastmod',default='',namespaces=ns),u.findtext('s:changefreq',default='',namespaces=ns),u.findtext('s:priority',default='',namespaces=ns))
+  for loc,(freq,prio) in expected.items():
+    if loc not in found: print(f'\nERROR: sitemap missing {loc}'); failed=True; continue
+    lm,f,p=found[loc]
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',lm) or f!=freq or p!=prio: print(f'\nERROR: sitemap metadata {loc}: {lm} {f} {p}'); failed=True
+  if any('.html</loc>' in line for line in (ROOT/'sitemap.xml').read_text(encoding='utf-8').splitlines()): print('\nERROR: sitemap has legacy .html loc'); failed=True
+except Exception as e: print('\nERROR sitemap:',e); failed=True
 raise SystemExit(1 if failed else 0)

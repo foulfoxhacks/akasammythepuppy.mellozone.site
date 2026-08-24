@@ -30,3 +30,15 @@
     Header set Cache-Control "no-cache, max-age=0, must-revalidate"
   </FilesMatch>
 </IfModule>
+
+
+# Optional clean-URL redirects if hosted on Apache.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^index\.html$ / [R=301,L]
+  RewriteRule ^about\.html$ /about/ [R=301,L]
+  RewriteRule ^work\.html$ /work/ [R=301,L]
+  RewriteRule ^community\.html$ /community/ [R=301,L]
+  RewriteRule ^schedule\.html$ /schedule/ [R=301,L]
+  RewriteRule ^connect\.html$ /connect/ [R=301,L]
+</IfModule>

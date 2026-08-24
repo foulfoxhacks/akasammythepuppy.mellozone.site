@@ -174,7 +174,7 @@
       const user = presence.discord_user || {};
       const avatar = user.avatar
         ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
-        : 'assets/images/site-logo-96.webp';
+        : '/assets/images/site-logo-96.webp';
 
       if (lanyardAvatar) lanyardAvatar.src = avatar;
       if (lanyardName) lanyardName.textContent = user.global_name || user.username || 'Sammy';
@@ -268,7 +268,7 @@
 
   const loadSocialFeed = async () => {
     if (socialFeedPromise) return socialFeedPromise;
-    socialFeedPromise = fetch('assets/data/social-feed.json', { cache: 'no-store' })
+    socialFeedPromise = fetch('/assets/data/social-feed.json', { cache: 'no-store' })
       .then((response) => { if (!response.ok) throw new Error('Social feed cache unavailable'); return response.json(); })
       .then((data) => {
         const items = Array.isArray(data.items) ? data.items : [];
@@ -357,7 +357,7 @@
 
   const loadCommunityBlog = async () => {
     if (communityBlogPromise) return communityBlogPromise;
-    communityBlogPromise = fetch('assets/data/mellozone-blog.json', { cache: 'no-store' })
+    communityBlogPromise = fetch('/assets/data/mellozone-blog.json', { cache: 'no-store' })
       .then((response) => {
         if (!response.ok) throw new Error('Mello Zone blog cache unavailable');
         return response.json();

@@ -12,8 +12,8 @@
   <meta name="theme-color" content="#120b18">
   <meta name="format-detection" content="telephone=no">
 
-  <title>Sammy The Femboy Puppy | VRChat Creator &amp; Community Builder</title>
-  <meta name="description" content="Creator page for AKASammyThePuppy, furry streamer, VRChat creator, Mello Zone owner, developer, and puppy-minded community builder.">
+  <title>Sammy The Femboy Puppy | Creator, VRChat &amp; Mello Zone</title>
+  <meta name="description" content="Official creator page for Sammy The Femboy Puppy: VRChat creator, streamer, developer, and founder of the Mello Zone Furry Community.">
   <meta name="keywords" content="Sammy The Femboy Puppy, AKASammyThePuppy, Sammy The Puppy, Sammy The Foxxo, furry creator, VRChat creator, furry streamer, Mello Zone, furry community">
   <meta name="author" content="Sammy The Femboy Puppy">
   <meta name="publisher" content="Sammy The Femboy Puppy">
@@ -22,13 +22,13 @@
   <link rel="alternate" type="text/markdown" href="https://akasammythepuppy.mellozone.site/index.md">
   <link rel="describedby" href="https://akasammythepuppy.mellozone.site/llms.txt">
   <link rel="alternate" hreflang="en-US" href="https://akasammythepuppy.mellozone.site/">
-  <link rel="author" href="about.html">
+  <link rel="author" href="/about/">
 
   <meta property="og:type" content="profile">
   <meta property="og:site_name" content="Sammy The Femboy Puppy">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Sammy The Femboy Puppy | VRChat Creator &amp; Community Builder">
-  <meta property="og:description" content="VRChat stories, streams, development, personal growth, and the Mello Zone Furry Community.">
+  <meta property="og:title" content="Sammy The Femboy Puppy | Creator, VRChat &amp; Mello Zone">
+  <meta property="og:description" content="Official creator page for Sammy The Femboy Puppy, covering VRChat, streaming, development, and the Mello Zone Furry Community.">
   <meta property="og:url" content="https://akasammythepuppy.mellozone.site/">
   <meta property="og:image" content="https://akasammythepuppy.mellozone.site/assets/images/social-card-v8.jpg">
   <meta property="og:image:secure_url" content="https://akasammythepuppy.mellozone.site/assets/images/social-card-v8.jpg">
@@ -42,16 +42,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@akasammythepuppy">
   <meta name="twitter:creator" content="@akasammythepuppy">
-  <meta name="twitter:title" content="Sammy The Femboy Puppy | VRChat Creator &amp; Community Builder">
-  <meta name="twitter:description" content="VRChat creator, streamer, developer, community advocate, and founder of Mello Zone.">
+  <meta name="twitter:title" content="Sammy The Femboy Puppy | Creator, VRChat &amp; Mello Zone">
+  <meta name="twitter:description" content="Sammy The Femboy Puppy is a VRChat creator, streamer, developer, and founder of the Mello Zone Furry Community.">
   <meta name="twitter:image" content="https://akasammythepuppy.mellozone.site/assets/images/social-card-v8.jpg">
   <meta name="twitter:image:alt" content="Sammy The Femboy Puppy creator page preview">
 
-  <link rel="icon" href="assets/images/favicon-v8.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon-v8.png">
-  <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" as="image" href="assets/images/scene-hero-portrait-600.webp" media="(max-width: 680px)" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/images/sammy-hero-1280.webp" media="(min-width: 681px)" imagesrcset="assets/images/sammy-hero-768.webp 768w, assets/images/sammy-hero-1280.webp 1280w, assets/images/sammy-hero-1920.webp 1920w" imagesizes="100vw" type="image/webp" fetchpriority="high">
+  <link rel="icon" href="/assets/images/favicon-v8.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon-v8.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" as="image" href="/assets/images/scene-hero-portrait-600.webp" media="(max-width: 680px)" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/assets/images/sammy-hero-1280.webp" media="(min-width: 681px)" imagesrcset="assets/images/sammy-hero-768.webp 768w, assets/images/sammy-hero-1280.webp 1280w, assets/images/sammy-hero-1920.webp 1920w" imagesizes="100vw" type="image/webp" fetchpriority="high">
   <link rel="me" href="https://www.twitch.tv/akasammythepuppy">
   <link rel="me" href="https://kick.com/akasammythepuppy">
   <link rel="me" href="https://www.youtube.com/@akasammythepuppy">
@@ -68,9 +68,59 @@
   <link rel="me" href="https://github.com/foulfoxhacks">
   <link rel="me" href="https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz">
 
+  <!-- Performance-scheduled analytics: identifiers are public container/project IDs. -->
+  <script>
+  (() => {
+    const runWhenIdle = (callback) => {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(callback, { timeout: 3000 });
+      } else {
+        window.setTimeout(callback, 1500);
+      }
+    };
+
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+    window.addEventListener('load', () => runWhenIdle(() => {
+      if (!document.querySelector('script[data-sammy-gtm]')) {
+        const gtm = document.createElement('script');
+        gtm.async = true;
+        gtm.dataset.sammyGtm = 'true';
+        gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WTGQCKMT';
+        document.head.appendChild(gtm);
+      }
+
+      if (!window.clarity) {
+        window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
+        const clarity = document.createElement('script');
+        clarity.async = true;
+        clarity.src = 'https://www.clarity.ms/tag/y7m4r2kc59';
+        document.head.appendChild(clarity);
+      }
+
+      if (!window.fbq) {
+        const fbq = function(){ fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
+        window.fbq = fbq;
+        if (!window._fbq) window._fbq = fbq;
+        fbq.push = fbq;
+        fbq.loaded = true;
+        fbq.version = '2.0';
+        fbq.queue = [];
+        const meta = document.createElement('script');
+        meta.async = true;
+        meta.src = 'https://connect.facebook.net/en_US/fbevents.js';
+        document.head.appendChild(meta);
+        fbq('init', '1366628518782776');
+        fbq('track', 'PageView');
+      }
+    }), { once: true });
+  })();
+  </script>
+
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="assets/css/site-v15.min.css?v=20260824-1">
-  <script src="assets/js/site-v15.js?v=20260824-1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-v16.min.css?v=20260824-1">
+  <script src="/assets/js/site-v16.js?v=20260824-1" defer></script>
 
   <script type="application/ld+json">
   {
@@ -90,7 +140,7 @@
         "@type": "ProfilePage",
         "@id": "https://akasammythepuppy.mellozone.site/#profile",
         "url": "https://akasammythepuppy.mellozone.site/",
-        "name": "Sammy The Femboy Puppy | VRChat Creator & Community Builder",
+        "name": "Sammy The Femboy Puppy | Creator, VRChat & Mello Zone",
         "headline": "Sammy The Femboy Puppy",
         "inLanguage": "en-US",
         "isPartOf": { "@id": "https://akasammythepuppy.mellozone.site/#website" },
@@ -161,12 +211,16 @@
   </script>
 </head>
 <body class="creator-home">
+  <!-- Google Tag Manager fallback for browsers with JavaScript disabled. -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WTGQCKMT" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+  <!-- Meta Pixel fallback for browsers with JavaScript disabled. -->
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1366628518782776&amp;ev=PageView&amp;noscript=1" alt="Meta Pixel tracking request" aria-hidden="true"></noscript>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header creator-header" aria-label="Site header">
     <div class="header-inner">
       <a class="brand" href="#home" aria-label="Sammy The Femboy Puppy's Creator Page home">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/images/site-logo-96.webp" width="96" height="96" alt="" role="presentation"></span>
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/images/site-logo-96.webp" width="96" height="96" alt="Sammy The Femboy Puppy fox logo" role="presentation"></span>
         <span class="brand-copy"><strong>Sammy The Femboy Puppy</strong><small>Creator Page</small></span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
@@ -180,8 +234,8 @@
           <li><a href="#community">Community</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#links">Links</a></li>
-          <li><a href="about.html">Full About</a></li>
-          <li><a href="schedule.html">Schedule</a></li>
+          <li><a href="/about/">Full About</a></li>
+          <li><a href="/schedule/">Schedule</a></li>
           <li><a class="nav-cta" href="https://discord.mellozone.site/">Join Discord</a></li>
         </ul>
       </nav>
@@ -193,7 +247,7 @@
       <picture class="hero-backdrop" aria-hidden="true">
         <source media="(max-width: 680px)" srcset="assets/images/scene-hero-portrait-600.webp" type="image/webp">
         <source srcset="assets/images/sammy-hero-768.webp 768w, assets/images/sammy-hero-1280.webp 1280w, assets/images/sammy-hero-1920.webp 1920w" sizes="100vw" type="image/webp">
-        <img src="assets/images/sammy-hero-1280.webp" alt="Sammy The Femboy Puppy in a VRChat scene at sunset" width="1280" height="720" fetchpriority="high" decoding="async">
+        <img src="/assets/images/sammy-hero-1280.webp" alt="Sammy The Femboy Puppy in a VRChat scene at sunset" width="1280" height="720" fetchpriority="high" decoding="async">
       </picture>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-content reveal is-visible">
@@ -207,15 +261,17 @@
 
     <section class="creator-scene split-scene media-first" id="about" aria-labelledby="about-title">
       <figure class="scene-visual reveal">
-        <img src="assets/images/scene-about.webp" width="900" height="1600" loading="lazy" decoding="async" alt="Sammy and another VRChat furry avatar together in a purple flower field" title="Sammy in VRChat">
+        <img src="/assets/images/scene-about.webp" width="900" height="1600" loading="lazy" decoding="async" alt="Sammy and another VRChat furry avatar together in a purple flower field" title="Sammy in VRChat">
       </figure>
       <div class="scene-copy reveal">
         <h2 id="about-title">About Me</h2>
         <p>I am Sammy, also known as <strong>Sammy The Puppy</strong> or <strong>Sammy The Foxxo</strong>. I create content, build web projects, spend a lot of time in VRChat, and keep trying to turn difficult experiences into something useful instead of letting them be the end of the story.</p>
         <p>I found the furry fandom during a difficult chapter of my life in 2023. What began with one friendship eventually grew into streaming, avatar work, development, community leadership, and the long series of experiments that became Mello Zone.</p>
         <p>Most of what I do now sits where those interests overlap. VRChat gives me a place to create and meet people, streaming turns those moments into shared stories, and development lets me build tools when the existing workflow gets in the way.</p>
+        <p>I do not treat creator work as a single lane. A stream can turn into a VRChat community night, an avatar problem can turn into a Unity tool, and a website problem can turn into a reusable development project. That crossover is a big part of why this creator page exists: it gives the work one home without pretending every project belongs to the same platform.</p>
+        <p>The deeper About page carries the personal timeline, including how I found the furry fandom, the community experiences that shaped me, and why the idea of building spaces people can return to became important.</p>
         <p class="scene-quote">Greatness is never a finished product, and healing is a process.</p>
-        <a class="scene-button" href="about.html"><span>Read more about me</span><span aria-hidden="true">→</span></a>
+        <a class="scene-button" href="/about/"><span>Read more about me</span><span aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -224,8 +280,9 @@
         <h2 id="live-title">Watch Me Live</h2>
         <p>VRChat, gaming, conversations, community nights, reactions, creator experiments, and whatever the puppy brain decides to do next. Twitch is the main place to catch it live.</p>
         <p>Planned broadcasts land on the public schedule, while spontaneous community nights are usually announced closer to start time. The goal is less "perfect show" and more creating something worth being part of while it is happening.</p>
+        <p>Most live sessions are intentionally social. VRChat streams may turn into world hopping, avatar conversations, group photos, or a Mello Zone community night, while gaming streams lean more toward hanging out with chat than forcing every session into a competitive format. If a stream depends on a specific event or VRChat instance, I try to publish the context before people commit time to showing up.</p>
         <div class="presence-line" data-lanyard-card>
-          <img data-lanyard-avatar src="assets/images/site-logo-96.webp" alt="" width="96" height="96">
+          <img data-lanyard-avatar src="/assets/images/site-logo-96.webp" alt="Sammy The Femboy Puppy Discord profile image" width="96" height="96">
           <div>
             <div class="presence-name"><strong data-lanyard-name>Sammy</strong><span class="status-pill" data-lanyard-status>Checking...</span></div>
             <p data-lanyard-activity>Live status loads when this section comes into view.</p>
@@ -233,10 +290,10 @@
           </div>
         </div>
         <a class="scene-button" href="https://www.twitch.tv/akasammythepuppy" rel="me"><span>Go watch</span><span aria-hidden="true">↗</span></a>
-        <a class="text-route" href="schedule.html">See the public schedule</a>
+        <a class="text-route" href="/schedule/">See the public schedule</a>
       </div>
       <figure class="scene-visual reveal">
-        <img src="assets/images/scene-live.webp" width="720" height="1280" loading="lazy" decoding="async" alt="VRChat furry avatar sitting at sunset" title="Sammy creator stream imagery">
+        <img src="/assets/images/scene-live.webp" width="720" height="1280" loading="lazy" decoding="async" alt="VRChat furry avatar sitting at sunset" title="Sammy creator stream imagery">
       </figure>
     </section>
 
@@ -247,6 +304,7 @@
           <h2 id="content-title">Latest Creator Content</h2>
           <p>One current piece from each place I actually use: TikTok, Instagram, and Bluesky. The feed is refreshed automatically and cached locally so the landing page stays light.</p>
           <p>The deeper Work page keeps the longer trail: stream projects, VRChat avatar builds, software, community experiments, and music that would be lost if this homepage tried to carry everything at once.</p>
+        <p>That separation keeps the landing page useful for people who only want the newest post while still preserving a real portfolio for anyone looking for avatar development, software repositories, streaming experiments, or the creative projects behind the public social feed.</p>
         </header>
 
         <div class="social-feed-grid" data-social-feed data-feed-limit="3" data-feed-mode="one-per-source" aria-live="polite">
@@ -261,7 +319,7 @@
         </div>
 
         <div class="feed-footer reveal">
-          <a class="scene-button" href="work.html"><span>Explore all creator work</span><span aria-hidden="true">→</span></a>
+          <a class="scene-button" href="/work/"><span>Explore all creator work</span><span aria-hidden="true">→</span></a>
           <p class="feed-updated" data-social-feed-updated></p>
         </div>
       </div>
@@ -269,43 +327,47 @@
 
     <section class="creator-scene split-scene copy-first" id="community" aria-labelledby="community-title">
       <div class="scene-copy reveal">
-        <h2 id="community-title">Our Community</h2>
+        <h2 id="community-title">Mello Zone Furry Community</h2>
         <p><strong>Mello Zone Furry Community</strong> is an 18+ SFW community built around Discord, VRChat, gaming, creators, events, friendship, and a calmer way to meet people online.</p>
+        <p>The community grew out of several earlier experiments and the lessons that came with them. I care less about making a member counter look impressive than about whether people can recognize names, return after being away, share work without being mocked, and understand the boundaries of the space before something goes wrong.</p>
         <p>It is designed as more than one server: Discord carries everyday conversation, VRChat gives people a place to actually gather, and the public Mello Zone site keeps resources, standards, events, and editorial work available outside a disappearing chat history.</p>
+        <p>That multi-platform structure also means nobody has to participate everywhere. Someone can mostly use VRChat, another person can prefer Discord, and somebody else can simply read the public Mello Zone guides. The goal is to create several doors into the same community rather than turning one app into a requirement for belonging.</p>
         <p class="community-status" data-discord-stats>Community status loads when this section comes into view.</p>
         <a class="scene-button" href="https://discord.mellozone.site/"><span>Join Mello Zone</span><span aria-hidden="true">↗</span></a>
-        <div class="inline-routes"><a href="https://mellozone.site/">Community site</a><a href="community.html">Why I built it</a></div>
+        <div class="inline-routes"><a href="https://mellozone.site/">Community site</a><a href="/community/">Why I built it</a></div>
       </div>
       <figure class="scene-visual reveal">
-        <img src="assets/images/scene-community.webp" width="900" height="1600" loading="lazy" decoding="async" alt="A group of furry VRChat avatars gathered together on a beach" title="Mello Zone community moment">
+        <img src="/assets/images/scene-community.webp" width="900" height="1600" loading="lazy" decoding="async" alt="A group of furry VRChat avatars gathered together on a beach" title="Mello Zone community moment">
       </figure>
     </section>
 
     <section class="creator-scene split-scene media-first" id="projects" aria-labelledby="projects-title">
       <figure class="scene-visual reveal scene-visual-landscape">
-        <img src="assets/images/scene-projects.webp" width="385" height="316" loading="lazy" decoding="async" alt="Furry VRChat avatars gathered in a social space" title="Sammy's community and development projects">
+        <img src="/assets/images/scene-projects.webp" width="385" height="316" loading="lazy" decoding="async" alt="Furry VRChat avatars gathered in a social space" title="Sammy's community and development projects">
       </figure>
       <div class="scene-copy reveal">
         <h2 id="projects-title">Creator Projects &amp; Development</h2>
         <p>I build around problems I actually run into: technical SEO and indexing diagnostics, community websites, Unity and VRChat editor tooling, streaming integrations, and small automation projects that remove repetitive work.</p>
         <p>Projects such as SEO-INDEX VariScripts, UnityCord, TikCord, PearConnect, and the Mello Zone codebase all came from the same habit: noticing a repetitive or confusing workflow and deciding I would rather understand it than keep working around it.</p>
+        <p>The development portfolio includes technical SEO and indexing diagnostics, Unity and Discord Rich Presence work, TikTok streaming integrations, local music-request tooling, static-site architecture, and the maintenance systems behind Mello Zone. I try to label experiments honestly so a concept is not presented as a finished product simply because it has a repository or a screenshot.</p>
         <div class="plain-link-list" aria-label="Explore the creator site">
-          <a href="work.html#development"><h3>Development</h3><span>SEO-INDEX, UnityCord, TikCord, PearConnect and web work</span></a>
-          <a href="work.html#vrchat"><h3>VRChat Portfolio</h3><span>Avatar customization and reference-to-avatar work</span></a>
-          <a href="work.html#music"><h3>Music &amp; Experiments</h3><span>Songs, edits, remixes and creative tests</span></a>
+          <a href="/work/#development"><h3>Creator Work &amp; Development</h3><span>SEO-INDEX, UnityCord, TikCord, PearConnect and web work</span></a>
+          <a href="/work/#vrchat"><h3>VRChat Portfolio</h3><span>Avatar customization and reference-to-avatar work</span></a>
+          <a href="/work/#music"><h3>Music &amp; Experiments</h3><span>Songs, edits, remixes and creative tests</span></a>
         </div>
-        <a class="scene-button" href="work.html#development"><span>See what I'm building</span><span aria-hidden="true">→</span></a>
+        <a class="scene-button" href="/work/#development"><span>See what I'm building</span><span aria-hidden="true">→</span></a>
       </div>
     </section>
 
     <section class="creator-scene links-scene" id="links" aria-labelledby="links-title">
       <picture class="links-backdrop" aria-hidden="true">
-        <img src="assets/images/scene-links.webp" alt="Sammy's VRChat furry avatar used as the backdrop for official creator links" width="900" height="1600" loading="lazy" decoding="async">
+        <img src="/assets/images/scene-links.webp" alt="Sammy's VRChat furry avatar used as the backdrop for official creator links" width="900" height="1600" loading="lazy" decoding="async">
       </picture>
       <div class="links-shade" aria-hidden="true"></div>
       <div class="links-content reveal">
         <h2 id="links-title">Official Creator &amp; Community Links</h2>
         <p>Pick the platform you actually use and meet me there. This page is the short version; the Connect directory keeps the full list of verified creator, gaming, development, VRChat, and community profiles in one canonical place.</p>
+        <p>The directory exists partly because creator identities get copied, renamed, abandoned, and impersonated over time. If a TikTok, Instagram, Bluesky, X, Reddit, Steam, VRChat, Twitch, Kick, YouTube, GitHub, or community account is presented as mine, the Connect page is the place to verify whether I actually link to it.</p>
         <nav class="social-rail" aria-label="Official Sammy and Mello Zone links">
           <a href="https://discord.mellozone.site/" aria-label="Mello Zone Discord"><span>Discord</span></a>
           <a href="https://www.twitch.tv/akasammythepuppy" rel="me"><span>Twitch</span></a>
@@ -318,7 +380,7 @@
           <a href="https://github.com/foulfoxhacks" rel="me"><span>GitHub</span></a>
           <a href="https://mellozone.site/"><span>Mello Zone</span></a>
         </nav>
-        <a class="scene-button" href="connect.html"><span>Open every official link</span><span aria-hidden="true">→</span></a>
+        <a class="scene-button" href="/connect/"><span>Open every official link</span><span aria-hidden="true">→</span></a>
         <div class="faq-stack compact-faq" aria-label="Quick answers">
           <details><summary>Who is Sammy The Femboy Puppy?</summary><p>Sammy, also known as AKASammyThePuppy, Sammy The Puppy, and Sammy The Foxxo, is a furry creator, VRChat storyteller, streamer, developer, community advocate, and founder of Mello Zone.</p></details>
           <details><summary>What is Mello Zone?</summary><p>Mello Zone is an 18+ SFW furry community for Discord, VRChat, gaming, creators, events, and social connection.</p></details>
@@ -337,12 +399,12 @@
       <span>Creator Page</span>
     </div>
     <nav class="footer-links" aria-label="Footer navigation">
-      <a href="index.html">Home</a>
-      <a href="about.html">About</a>
-      <a href="work.html">Work</a>
-      <a href="community.html">Community</a>
-      <a href="schedule.html">Schedule</a>
-      <a href="connect.html">Connect</a>
+      <a href="/">Home</a>
+      <a href="/about/">About</a>
+      <a href="/work/">Work</a>
+      <a href="/community/">Community</a>
+      <a href="/schedule/">Schedule</a>
+      <a href="/connect/">Connect</a>
       <a href="https://mellozone.site/">Mello Zone</a>
     </nav>
     <p class="footer-legal">

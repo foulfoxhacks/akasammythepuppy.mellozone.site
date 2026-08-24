@@ -2,7 +2,7 @@
 
 > Sammy's creator-site overview of the Mello Zone Furry Community and how its public platforms fit together.
 
-Canonical page: https://akasammythepuppy.mellozone.site/community.html
+Canonical page: https://akasammythepuppy.mellozone.site/community/
 Community website: https://mellozone.site/
 
 Mello Zone Furry Community is Sammy's largest community project. It is structured across several platforms rather than treating a single Discord server as the entire community.

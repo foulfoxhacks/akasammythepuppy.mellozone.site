@@ -198,4 +198,127 @@
       presenceObserver.observe(lanyardCard);
     }
   }
+
+
+  const feedContainers = [...document.querySelectorAll('[data-social-feed]')];
+  const feedUpdatedLabels = [...document.querySelectorAll('[data-social-feed-updated]')];
+  let socialFeedPromise = null;
+
+  const escapeText = (value = '') => String(value).replace(/\s+/g, ' ').trim();
+  const formatFeedDate = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).format(date);
+  };
+  const platformLabel = (platform) => ({ tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky' }[platform] || platform || 'Post');
+  const platformGlyph = (platform) => ({ tiktok: 'TT', instagram: 'IG', bluesky: 'BS' }[platform] || 'POST');
+  const platformUrl = (platform) => ({
+    tiktok: 'https://www.tiktok.com/@akasammythepuppy',
+    instagram: 'https://www.instagram.com/akasammythepuppy',
+    bluesky: 'https://bsky.app/profile/akasammythepuppy.mellozone.site'
+  }[platform] || 'connect.html');
+
+  const renderFeedCard = (item) => {
+    const link = document.createElement('a');
+    link.className = 'social-feed-card';
+    link.href = item.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', `${platformLabel(item.platform)}: ${escapeText(item.title || item.text || 'Open post')}`);
+    const media = document.createElement('div');
+    media.className = 'feed-card-media';
+    if (item.image) {
+      const img = document.createElement('img'); img.src = item.image; img.alt = item.imageAlt || ''; img.loading = 'lazy'; img.decoding = 'async'; media.appendChild(img);
+    } else {
+      const noImage = document.createElement('div'); noImage.className = 'feed-card-no-image'; noImage.setAttribute('aria-hidden', 'true'); noImage.textContent = platformGlyph(item.platform); media.appendChild(noImage);
+    }
+    const badge = document.createElement('span'); badge.className = 'feed-platform'; badge.dataset.platform = item.platform || ''; badge.textContent = platformLabel(item.platform); media.appendChild(badge);
+    const body = document.createElement('div'); body.className = 'feed-card-body';
+    const title = document.createElement('h3'); title.className = 'feed-card-title'; title.textContent = escapeText(item.title || item.text || `${platformLabel(item.platform)} post`); body.appendChild(title);
+    if (item.text && escapeText(item.text) !== escapeText(item.title)) { const text = document.createElement('p'); text.className = 'feed-card-text'; text.textContent = escapeText(item.text); body.appendChild(text); }
+    const meta = document.createElement('div'); meta.className = 'feed-card-meta';
+    const date = document.createElement('time'); date.dateTime = item.published || ''; date.textContent = formatFeedDate(item.published);
+    const open = document.createElement('span'); open.className = 'feed-card-open'; open.textContent = 'Open ↗'; meta.append(date, open); body.appendChild(meta); link.append(media, body); return link;
+  };
+
+  const renderSourceFallback = (platform) => {
+    const item = { platform, url: platformUrl(platform), title: `${platformLabel(platform)} feed pending`, text: `Open my ${platformLabel(platform)} profile while this source is being connected.` };
+    const card = renderFeedCard(item); card.classList.add('is-fallback'); return card;
+  };
+
+  const renderContainerFeed = (container, items) => {
+    const limit = Math.max(1, Math.min(12, Number(container.dataset.feedLimit || 6)));
+    if (container.dataset.feedMode === 'one-per-source') {
+      const platforms = ['tiktok', 'instagram', 'bluesky'];
+      const selected = platforms.map((platform) => items.find((item) => item.platform === platform));
+      container.replaceChildren(...selected.map((item, i) => item ? renderFeedCard(item) : renderSourceFallback(platforms[i])));
+      return;
+    }
+    if (items.length) container.replaceChildren(...items.slice(0, limit).map(renderFeedCard));
+  };
+
+  const loadSocialFeed = async () => {
+    if (socialFeedPromise) return socialFeedPromise;
+    socialFeedPromise = fetch('assets/data/social-feed.json', { cache: 'no-store' })
+      .then((response) => { if (!response.ok) throw new Error('Social feed cache unavailable'); return response.json(); })
+      .then((data) => {
+        const items = Array.isArray(data.items) ? data.items : [];
+        feedContainers.forEach((container) => renderContainerFeed(container, items));
+        if (data.generatedAt) {
+          const generated = new Date(data.generatedAt);
+          if (!Number.isNaN(generated.getTime())) {
+            const label = `Feed refreshed ${generated.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`;
+            feedUpdatedLabels.forEach((element) => { element.textContent = label; });
+          }
+        }
+        return data;
+      })
+      .catch((error) => {
+        console.info('[social-feed]', error.message);
+        feedContainers.forEach((container) => {
+          if (container.dataset.feedMode === 'one-per-source') container.replaceChildren(...['tiktok','instagram','bluesky'].map(renderSourceFallback));
+        });
+        feedUpdatedLabels.forEach((element) => { element.textContent = 'A social source may be temporarily unavailable; official profile links remain active.'; });
+        return null;
+      });
+    return socialFeedPromise;
+  };
+
+  if (feedContainers.length) {
+    if (!('IntersectionObserver' in window)) loadSocialFeed();
+    else {
+      const feedObserver = new IntersectionObserver((entries, observer) => { if (!entries.some((entry) => entry.isIntersecting)) return; loadSocialFeed(); observer.disconnect(); }, { rootMargin: '500px 0px', threshold: 0 });
+      feedObserver.observe(feedContainers[0]);
+    }
+  }
+
+  // Generic horizontal carousels. Controls can be inside the carousel or in the
+  // immediately preceding heading row.
+  document.querySelectorAll('[data-scroll-carousel]').forEach((carousel) => {
+    const track = carousel.querySelector('[data-carousel-track]');
+    if (!track) return;
+    const scope = carousel.parentElement || carousel;
+    const findControl = (selector) => carousel.querySelector(selector) || scope.querySelector(selector);
+    const prev = findControl('[data-carousel-prev]');
+    const next = findControl('[data-carousel-next]');
+    const move = (direction) => track.scrollBy({ left: direction * Math.max(track.clientWidth * .82, 280), behavior: reduceMotion ? 'auto' : 'smooth' });
+    prev?.addEventListener('click', () => move(-1));
+    next?.addEventListener('click', () => move(1));
+  });
+
+  // Each avatar card has its own lightweight local image gallery.
+  document.querySelectorAll('[data-gallery]').forEach((gallery) => {
+    const slides = [...gallery.querySelectorAll('.project-gallery-slide')];
+    const count = gallery.querySelector('[data-gallery-count]');
+    let index = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+    const show = (nextIndex) => {
+      index = (nextIndex + slides.length) % slides.length;
+      slides.forEach((slide, i) => { const active = i === index; slide.classList.toggle('is-active', active); slide.setAttribute('aria-hidden', String(!active)); });
+      if (count) count.textContent = `${index + 1} / ${slides.length}`;
+    };
+    gallery.querySelector('[data-gallery-prev]')?.addEventListener('click', () => show(index - 1));
+    gallery.querySelector('[data-gallery-next]')?.addEventListener('click', () => show(index + 1));
+    gallery.addEventListener('keydown', (event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); show(index - 1); } if (event.key === 'ArrowRight') { event.preventDefault(); show(index + 1); } });
+    show(index);
+  });
 })();

@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://akasammythepuppy.mellozone.site/</loc>
-    <lastmod>2026-08-23</lastmod>
+    <lastmod>2026-08-24</lastmod>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-hero-1920.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/social-card.jpg</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/creator-avatar-512.webp</image:loc></image:image>
@@ -21,31 +21,43 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/about.html</loc>
-    <lastmod>2026-08-23</lastmod>
+    <lastmod>2026-08-24</lastmod>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-about-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/story.html</loc>
-    <lastmod>2026-08-23</lastmod>
+    <lastmod>2026-08-24</lastmod>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/work.html</loc>
-    <lastmod>2026-08-23</lastmod>
+    <lastmod>2026-08-24</lastmod>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-beach.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-picnic.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-space.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/progressive-geek.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/portfolio/dakota-ref.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/portfolio/jacob-ref.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/portfolio/ottie-ref.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/portfolio/protofloof-ref.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/portfolio/cooper-showcase.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/portfolio/nightmare-front.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/music/we-were-forever.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/music/everything-black.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-projects-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/community.html</loc>
-    <lastmod>2026-08-23</lastmod>
+    <lastmod>2026-08-24</lastmod>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/mello-zone-community-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/schedule.html</loc>
-    <lastmod>2026-08-23</lastmod>
+    <lastmod>2026-08-24</lastmod>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-live-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/connect.html</loc>
-    <lastmod>2026-08-23</lastmod>
+    <lastmod>2026-08-24</lastmod>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-links-1920.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-about.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-live.webp</image:loc></image:image>

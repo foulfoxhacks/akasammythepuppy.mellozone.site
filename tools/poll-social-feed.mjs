@@ -411,6 +411,10 @@ async function main() {
     .filter((item) => item?.url && item?.published)
     .sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
 
+  // Keep the normal newest-first mixed feed for the Work page, but also retain
+  // the newest item from every configured source. This guarantees the homepage
+  // can render one TikTok + one Instagram + one Bluesky card even when one source
+  // posts less frequently than the others.
   const unique = [];
   const seen = new Set();
   for (const item of merged) {
@@ -419,6 +423,14 @@ async function main() {
     seen.add(key);
     unique.push(item);
     if (unique.length >= FEED_LIMIT) break;
+  }
+  for (const platform of ['tiktok', 'instagram', 'bluesky']) {
+    const latest = merged.find((item) => item.platform === platform);
+    if (!latest) continue;
+    const key = itemKey(latest);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(latest);
   }
 
   for (const item of unique) {

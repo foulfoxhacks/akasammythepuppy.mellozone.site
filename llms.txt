@@ -45,3 +45,8 @@ Language: en-US
 - Feed sources: TikTok, Instagram, and Bluesky.
 - TikTok and Instagram are read server-side by a scheduled GitHub Action when authorized; Bluesky uses its public author-feed API.
 - The public browser reads `assets/data/social-feed.json`; API secrets are not exposed to visitors.
+
+
+## Work page
+- /work.html contains current social content, streaming/community-night photography, a VRChat avatar portfolio, software/development projects, a Mello Zone community-project teaser, and curated music/experiment videos.
+- Avatar portfolio entries include Twilight The Novabeast, Marshmello Masculine Canine, Marshmello Mini Canine, Dakota, Jacob Wolfblitzer, Ottie the Otter, Protofloof / Protodragon, Cooper the Pup, Nightmare Fang (WIP), and Caretaker Little Xavier.

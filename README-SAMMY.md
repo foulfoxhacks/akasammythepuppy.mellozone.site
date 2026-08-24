@@ -1,3 +1,17 @@
+# Sammy Creator Page V7
+
+This build extends V6 with a real portfolio/content structure rather than generic project cards.
+
+## V7 highlights
+
+- Homepage Latest Content shows one TikTok, one Instagram, and one Bluesky item when available.
+- Work page keeps the six-item mixed latest feed, then adds Streaming, community-night photos, Progressive Geek recommendation, VRChat avatar portfolio carousels, Development, Community Projects, and Music & Experiments.
+- Ten VRChat avatar portfolio entries use the supplied screenshots/reference art and local optimized WebP assets.
+- Development highlights SEO-INDEX VariScripts, Mello Zone, UnityCord Presence, TikCord Presence, and PearConnect Song Requests.
+- Music uses a curated non-Short YouTube carousel rather than six heavy embedded players.
+- Social feed generator retains the newest item from each source in addition to the mixed newest-six cache.
+- GitHub Actions workflow is updated to Node 24-native checkout/setup actions.
+
 # Sammy The Femboy Puppy: Big Picture rebuild
 
 This package is a full static rebuild of HTML5 UP's **Big Picture** around the Sammy creator-site brief.

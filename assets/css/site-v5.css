@@ -1154,3 +1154,56 @@ main { display: block; }
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+
+/* ================================================================
+   V5 live-layout corrections
+   Fresh fingerprinted stylesheet prevents stale V3/V4 homepage CSS.
+   ================================================================ */
+
+/* Preserve portrait VRChat shots instead of cropping them into wide panels. */
+.creator-home .scene-visual:not(.scene-visual-landscape) {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(153, 92, 181, .12), transparent 24rem),
+    linear-gradient(160deg, #171015, #0b080b);
+}
+.creator-home .scene-visual:not(.scene-visual-landscape) img {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* The creator homepage intentionally uses a compact menu instead of a desktop link wall. */
+.creator-home .creator-header .header-inner {
+  width: min(100% - 1.25rem, 76rem);
+}
+.creator-home .brand-copy strong {
+  max-width: min(44vw, 19rem);
+}
+.creator-home .nav-toggle {
+  flex: 0 0 auto;
+}
+
+/* Keep text panels readable without feeling like dashboard cards. */
+.creator-home .scene-copy {
+  min-width: 0;
+}
+.creator-home .scene-copy h2 {
+  max-width: 12ch;
+}
+.creator-home .scene-copy > p {
+  max-width: 38rem;
+}
+
+/* Make the hero copy breathe on large desktop screens. */
+@media (min-width: 881px) {
+  .creator-home .hero-content {
+    margin-left: max(0rem, calc((100vw - 76rem) / 2));
+  }
+}
+
+/* At tablet widths the menu stays compact before sections stack. */
+@media (max-width: 1100px) {
+  .inner-page .site-nav a {
+    padding-inline: .5rem;
+    font-size: .78rem;
+  }
+}

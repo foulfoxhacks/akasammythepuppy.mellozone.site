@@ -1,0 +1,58 @@
+name: Update social feed
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sammy-social-feed
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Poll TikTok, Instagram and Bluesky
+        env:
+          BLUESKY_HANDLE: ${{ vars.BLUESKY_HANDLE }}
+          TIKTOK_USERNAME: ${{ vars.TIKTOK_USERNAME }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_API_VERSION: ${{ vars.INSTAGRAM_API_VERSION }}
+          SOCIAL_FEED_STATE_KEY: ${{ secrets.SOCIAL_FEED_STATE_KEY }}
+          SOCIAL_FEED_LIMIT: "6"
+          SOCIAL_FEED_SOURCE_LIMIT: "12"
+        run: node tools/poll-social-feed.mjs
+
+      - name: Commit feed only when it changed
+        shell: bash
+        run: |
+          if git diff --quiet -- assets/data assets/social-cache; then
+            echo "Social feed did not change."
+            exit 0
+          fi
+
+          git config user.name "Sammy Social Feed Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/data assets/social-cache
+          git commit -m "Update latest social content"
+          git push

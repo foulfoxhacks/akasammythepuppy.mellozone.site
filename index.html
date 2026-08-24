@@ -60,8 +60,8 @@
   <link rel="me" href="https://github.com/foulfoxhacks">
 
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="assets/css/site-v5.css?v=20260823-1">
-  <script src="assets/js/site-v5.js?v=20260823-1" defer></script>
+  <link rel="stylesheet" href="assets/css/site-v6.css?v=20260823-2">
+  <script src="assets/js/site-v6.js?v=20260823-2" defer></script>
 
   <script type="application/ld+json">
   {
@@ -150,7 +150,7 @@
   <header class="site-header creator-header" aria-label="Site header">
     <div class="header-inner">
       <a class="brand" href="#home" aria-label="Sammy The Femboy Puppy's Creator Page home">
-        <span class="brand-mark" aria-hidden="true"><img src="assets/images/favicon.png" width="96" height="96" alt=""></span>
+        <span class="brand-mark" aria-hidden="true"><img src="assets/images/creator-avatar-96.webp" width="96" height="96" alt=""></span>
         <span class="brand-copy"><strong>Sammy The Femboy Puppy</strong><small>Creator Page</small></span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
@@ -160,7 +160,7 @@
         <ul>
           <li><a href="#about">About</a></li>
           <li><a href="#live">Live</a></li>
-          <li><a href="#content">Content</a></li>
+          <li><a href="#content">Latest</a></li>
           <li><a href="#community">Community</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#links">Links</a></li>
@@ -207,7 +207,7 @@
         <h2 id="live-title">Watch Me Live</h2>
         <p>VRChat, gaming, conversations, community nights, reactions, creator experiments, and whatever the puppy brain decides to do next. Twitch is the main place to catch it live.</p>
         <div class="presence-line" data-lanyard-card>
-          <img data-lanyard-avatar src="assets/images/favicon.png" alt="" width="96" height="96">
+          <img data-lanyard-avatar src="assets/images/creator-avatar-96.webp" alt="" width="96" height="96">
           <div>
             <div class="presence-name"><strong data-lanyard-name>Sammy</strong><span class="status-pill" data-lanyard-status>Checking...</span></div>
             <p data-lanyard-activity>Live status loads when this section comes into view.</p>
@@ -222,19 +222,29 @@
       </figure>
     </section>
 
-    <section class="creator-scene split-scene media-first" id="content" aria-labelledby="content-title">
-      <figure class="scene-visual reveal scene-visual-landscape">
-        <img src="assets/images/scene-content.webp" width="1280" height="720" loading="lazy" decoding="async" alt="VRChat friends gathered together in a social world" title="Sammy's VRChat creator content">
-      </figure>
-      <div class="scene-copy reveal">
-        <h2 id="content-title">My Content</h2>
-        <p>VRChat stories, furry creator moments, streams, videos, technical builds, music experiments, commissioned art, and community memories. The platform is not the identity. The point is making something worth remembering.</p>
-        <div class="plain-link-list" aria-label="Creator content platforms">
-          <a href="https://www.youtube.com/@akasammythepuppy" rel="me"><strong>YouTube</strong><span>Videos and longer creator uploads</span></a>
-          <a href="https://www.tiktok.com/@akasammythepuppy" rel="me"><strong>TikTok</strong><span>Short-form VRChat and furry content</span></a>
-          <a href="work.html"><strong>Creator work</strong><span>Projects, development, art, and experiments</span></a>
+    <section class="creator-scene feed-scene" id="content" aria-labelledby="content-title">
+      <div class="feed-shell">
+        <header class="feed-heading reveal">
+          <p class="feed-kicker">TikTok • Instagram • Bluesky</p>
+          <h2 id="content-title">Latest Content</h2>
+          <p>The newest six videos and posts from the places I actually use. This feed is refreshed automatically and cached locally so the page stays fast.</p>
+        </header>
+
+        <div class="social-feed-grid" data-social-feed data-feed-limit="6" aria-live="polite">
+          <div class="social-feed-fallback">
+            <p>Loading the latest posts. If the live feed is unavailable, you can still jump straight to the source.</p>
+            <div class="feed-source-links">
+              <a href="https://www.tiktok.com/@akasammythepuppy" rel="me">TikTok</a>
+              <a href="https://www.instagram.com/akasammythepuppy" rel="me">Instagram</a>
+              <a href="https://bsky.app/profile/akasammythepuppy.mellozone.site" rel="me">Bluesky</a>
+            </div>
+          </div>
         </div>
-        <a class="scene-button" href="work.html"><span>Explore my work</span><span aria-hidden="true">→</span></a>
+
+        <div class="feed-footer reveal">
+          <a class="scene-button" href="work.html"><span>Explore all creator work</span><span aria-hidden="true">→</span></a>
+          <p class="feed-updated" data-social-feed-updated></p>
+        </div>
       </div>
     </section>
 

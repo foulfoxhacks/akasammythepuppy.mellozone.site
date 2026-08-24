@@ -67,3 +67,11 @@ The original Big Picture template is by HTML5 UP and is used under its CC BY 3.0
 ## V5 live-layout fix
 
 V5 fingerprints the shared stylesheet and JavaScript as `site-v5.css` and `site-v5.js` and adds cache-busting query values in HTML. This was required because the V4 homepage HTML could be served alongside a stale cached `main.css`, which made the new creator-scene markup appear mostly unstyled while older inner pages still looked correct. CSS and JavaScript cache headers are now set to revalidate, while images retain a seven-day cache.
+
+## V6 live social feed
+
+The homepage `Latest Content` section and the top of `work.html` now share a six-item local feed generated from TikTok, Instagram, and Bluesky.
+
+See `SOCIAL-FEED-SETUP.md` for the GitHub Actions secrets/variables and first-run steps.
+
+The public site loads only `assets/data/social-feed.json` and locally cached previews. API credentials never ship to the browser.

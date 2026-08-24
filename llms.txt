@@ -38,3 +38,10 @@ Language: en-US
 - Sitemap: https://akasammythepuppy.mellozone.site/sitemap.xml
 - Robots: https://akasammythepuppy.mellozone.site/robots.txt
 - IndexNow key: https://akasammythepuppy.mellozone.site/94ef0777735348ce92c756eed9e46e92.txt
+
+## Latest Content Feed
+
+- The homepage and Work page expose a cached six-item latest-content feed.
+- Feed sources: TikTok, Instagram, and Bluesky.
+- TikTok and Instagram are read server-side by a scheduled GitHub Action when authorized; Bluesky uses its public author-feed API.
+- The public browser reads `assets/data/social-feed.json`; API secrets are not exposed to visitors.

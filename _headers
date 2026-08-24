@@ -18,3 +18,9 @@
 
 /*.html
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+/assets/data/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/assets/social-cache/*
+  Cache-Control: public, max-age=86400

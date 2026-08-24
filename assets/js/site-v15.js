@@ -10,9 +10,18 @@
   const sections = [...document.querySelectorAll('main .creator-scene[id], main .section[id]')];
   const hashNavLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
 
+  let headerFrame = 0;
   const setHeaderState = () => {
-    if (header) header.classList.toggle('scrolled', window.scrollY > 24);
-    document.body.classList.toggle('show-top', window.scrollY > Math.max(650, window.innerHeight * 0.8));
+    if (headerFrame) return;
+    headerFrame = window.requestAnimationFrame(() => {
+      headerFrame = 0;
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const headerScrolled = scrollY > 24;
+      const showTop = scrollY > Math.max(650, viewportHeight * 0.8);
+      if (header) header.classList.toggle('scrolled', headerScrolled);
+      document.body.classList.toggle('show-top', showTop);
+    });
   };
 
   const closeNav = () => {

@@ -1547,3 +1547,114 @@ main { display: block; }
   .photo-carousel-track, .portfolio-track, .music-track { scroll-behavior: auto; }
   .project-gallery-slide { transition: none; }
 }
+
+
+/* V8 About story + creator identity */
+.about-page-content { max-width: 72rem; }
+.about-page-content .page-section { max-width: 62rem; }
+.about-lead {
+  max-width: 72rem !important;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(15rem, .55fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.about-logo-card {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 1.35rem;
+  background: #16101e;
+  box-shadow: 0 1.4rem 4rem rgba(0,0,0,.28);
+}
+.about-logo-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.about-logo-card figcaption {
+  padding: .9rem 1rem 1rem;
+  color: #bfb6ca;
+  font-size: .83rem;
+  font-weight: 750;
+  text-align: center;
+  letter-spacing: .02em;
+}
+.section-kicker {
+  margin: 0 0 .55rem !important;
+  color: #ff8ad9 !important;
+  font-size: .76rem;
+  font-weight: 900;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.about-timeline {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin-top: 2rem;
+  border-top: 1px solid rgba(255,255,255,.13);
+}
+.timeline-entry {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, .32fr) minmax(0, 1fr);
+  gap: 1.4rem;
+  padding: 1.65rem 0;
+  border-bottom: 1px solid rgba(255,255,255,.13);
+}
+.timeline-date {
+  color: #ff8ad9;
+  font-weight: 900;
+  letter-spacing: -.01em;
+}
+.timeline-entry h3 { margin: 0 0 .45rem; font-size: 1.12rem; }
+.timeline-entry p { margin: 0; }
+.timeline-entry p + p { margin-top: .75rem; }
+.mello-origin-card {
+  margin: 2rem 0;
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 1.35rem;
+  background:
+    linear-gradient(135deg, rgba(124,82,255,.12), rgba(255,95,207,.08)),
+    #15101c;
+}
+.mello-origin-card h3 {
+  margin: .25rem 0 .75rem;
+  font-size: clamp(1.8rem, 4vw, 2.65rem);
+}
+.mello-origin-card .button { margin-top: 1.1rem; }
+.about-pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+.about-pillar {
+  min-height: 12rem;
+  padding: 1.35rem;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 1.15rem;
+  background: rgba(255,255,255,.035);
+}
+.about-pillar h3 { margin: 0 0 .55rem; font-size: 1.32rem; }
+.about-pillar p { margin-bottom: .9rem; }
+.about-pillar a { font-weight: 800; }
+.about-signoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .65rem;
+  margin: 1.8rem 0 0;
+  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+}
+.about-signoff span { color: #ff5fcf; font-weight: 900; }
+
+@media (max-width: 760px) {
+  .about-lead { grid-template-columns: 1fr; }
+  .about-logo-card { max-width: 23rem; }
+  .timeline-entry { grid-template-columns: 1fr; gap: .45rem; }
+  .about-pillar-grid { grid-template-columns: 1fr; }
+}

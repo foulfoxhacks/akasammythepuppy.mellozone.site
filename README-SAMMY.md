@@ -1,8 +1,8 @@
-# Sammy Creator Page V7
+# Sammy Creator Page V8
 
 This build extends V6 with a real portfolio/content structure rather than generic project cards.
 
-## V7 highlights
+## V8 highlights
 
 - Homepage Latest Content shows one TikTok, one Instagram, and one Bluesky item when available.
 - Work page keeps the six-item mixed latest feed, then adds Streaming, community-night photos, Progressive Geek recommendation, VRChat avatar portfolio carousels, Development, Community Projects, and Music & Experiments.
@@ -44,7 +44,7 @@ Key sets:
 - `mello-zone-community-*` : community section
 - `sammy-projects-*` : development/projects
 - `sammy-links-*` : optional connect art
-- `social-card.jpg` : 1200x630 social share card
+- `social-card-v8.jpg` : 1200x630 social share card
 
 For real artwork, preserve meaningful alt text on content images. Full-screen section backgrounds are presentation-only and should generally remain `alt=""` because the nearby HTML already contains the useful text.
 
@@ -89,3 +89,10 @@ The homepage `Latest Content` section and the top of `work.html` now share a six
 See `SOCIAL-FEED-SETUP.md` for the GitHub Actions secrets/variables and first-run steps.
 
 The public site loads only `assets/data/social-feed.json` and locally cached previews. API credentials never ship to the browser.
+
+
+## V8 identity + About update
+
+- Uses the supplied orange/red fox artwork as the site-wide brand mark, favicon, app icon, and social card identity.
+- Rebuilds `about.html` around Sammy's personal path from placement and discovering the furry fandom through community leadership experiments and the creation of Mello Zone.
+- Keeps the deeper chronological biography routed to `story.html` while giving About enough context to stand on its own.

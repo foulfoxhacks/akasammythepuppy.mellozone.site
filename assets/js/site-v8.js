@@ -165,7 +165,7 @@
       const user = presence.discord_user || {};
       const avatar = user.avatar
         ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
-        : 'assets/images/favicon.png';
+        : 'assets/images/site-logo-96.webp';
 
       if (lanyardAvatar) lanyardAvatar.src = avatar;
       if (lanyardName) lanyardName.textContent = user.global_name || user.username || 'Sammy';

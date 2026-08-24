@@ -1,6 +1,6 @@
 # Mello Zone community blog feed
 
-V9 adds a locally cached Mello Zone article feed to `community.html`.
+V10 keeps a locally cached Mello Zone article feed to `community.html`.
 
 Visitors never call `mellozone.site/blog/feed.json` directly. GitHub Actions fetches the feed, normalizes a small article record, and writes:
 

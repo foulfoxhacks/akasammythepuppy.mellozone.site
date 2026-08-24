@@ -1,8 +1,14 @@
-# Sammy Creator Page V9
+# Sammy Creator Page V10
 
 This build extends V6 with a real portfolio/content structure rather than generic project cards.
 
-## V9 highlights
+## V10 highlights
+
+- Community page redesigned into a more editorial, photographic layout rather than repeated boxed cards.
+- Community hero now uses an explicit VRChat group photograph so the lead image stays visibly present.
+- Discord server widget is embedded as a live community window with the public member/voice-channel view.
+- Platform presence, standards, future goals, and entry paths use line-based editorial layouts instead of repeated card grids.
+- Mello Zone blog cache remains locally rendered and is restyled into a magazine-like feature + secondary story layout.
 
 - Homepage Latest Content shows one TikTok, one Instagram, and one Bluesky item when available.
 - Work page keeps the six-item mixed latest feed, then adds Streaming, community-night photos, Progressive Geek recommendation, VRChat avatar portfolio carousels, Development, Community Projects, and Music & Experiments.
@@ -97,7 +103,7 @@ The public site loads only `assets/data/social-feed.json` and locally cached pre
 - Rebuilds `about.html` around Sammy's personal path from placement and discovering the furry fandom through community leadership experiments and the creation of Mello Zone.
 - Keeps the deeper chronological biography routed to `story.html` while giving About enough context to stand on its own.
 
-## V9 community expansion
+## V10 community expansion
 
 - Rebuilds `community.html` around why Mello Zone exists, how Discord, VRChat, Telegram, and the public website fit together, and what kind of community experience Sammy is trying to build.
 - Adds clearer public boundaries around 18+ SFW participation, consent, privacy, moderation, the Safety Center, and private reporting routes.

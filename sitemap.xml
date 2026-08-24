@@ -12,6 +12,11 @@
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/mello-zone-community-1920.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-projects-1920.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-links-1920.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-about.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-live.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-content.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-community.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-projects.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/about.html</loc>
@@ -41,5 +46,10 @@
     <loc>https://akasammythepuppy.mellozone.site/connect.html</loc>
     <lastmod>2026-08-23</lastmod>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-links-1920.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-about.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-live.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-content.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-community.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-projects.webp</image:loc></image:image>
   </url>
 </urlset>

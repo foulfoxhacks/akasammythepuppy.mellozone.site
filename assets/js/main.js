@@ -1,17 +1,18 @@
 /*
   Sammy creator-page interaction layer.
-  Vanilla JS only: navigation, section reveal, Lanyard presence, and public Discord status.
+  Vanilla JS only: navigation, section transitions, lazy public presence data.
 */
 (() => {
   const header = document.querySelector('.site-header');
   const nav = document.querySelector('.site-nav');
   const toggle = document.querySelector('.nav-toggle');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sections = [...document.querySelectorAll('main .section[id]')];
+  const sections = [...document.querySelectorAll('main .creator-scene[id], main .section[id]')];
   const hashNavLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
 
   const setHeaderState = () => {
     if (header) header.classList.toggle('scrolled', window.scrollY > 24);
+    document.body.classList.toggle('show-top', window.scrollY > Math.max(650, window.innerHeight * 0.8));
   };
 
   const closeNav = () => {
@@ -68,7 +69,7 @@
         entry.target.classList.add('is-visible');
         revealObserver.unobserve(entry.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     revealItems.forEach((item) => revealObserver.observe(item));
 
     const sectionObserver = new IntersectionObserver((entries) => {
@@ -76,29 +77,39 @@
         entry.target.classList.toggle('is-active', entry.isIntersecting);
         if (entry.isIntersecting) setCurrentHashNav(entry.target.id);
       });
-    }, { rootMargin: '-35% 0px -35% 0px', threshold: 0 });
+    }, { rootMargin: '-38% 0px -38% 0px', threshold: 0 });
     sections.forEach((section) => sectionObserver.observe(section));
   }
 
-  /* Public Mello Zone server status. */
   const discordStats = document.querySelector('[data-discord-stats]');
+  let discordLoaded = false;
+  const loadDiscordStatus = async () => {
+    if (!discordStats || discordLoaded) return;
+    discordLoaded = true;
+    try {
+      const response = await fetch('https://discord.com/api/guilds/1483048984745345099/widget.json');
+      if (!response.ok) throw new Error('Discord widget request failed');
+      const data = await response.json();
+      const online = Number(data.presence_count || 0);
+      const visible = Array.isArray(data.members) ? data.members.length : 0;
+      discordStats.textContent = `${data.name || 'Mello Zone'}: ${online} online now, ${visible} members visible through the public widget.`;
+    } catch {
+      discordStats.textContent = 'Live community status is available through the official Mello Zone Discord.';
+    }
+  };
+
   if (discordStats) {
-    fetch('https://discord.com/api/guilds/1483048984745345099/widget.json')
-      .then((response) => {
-        if (!response.ok) throw new Error('Discord widget request failed');
-        return response.json();
-      })
-      .then((data) => {
-        const online = Number(data.presence_count || 0);
-        const visible = Array.isArray(data.members) ? data.members.length : 0;
-        discordStats.textContent = `${data.name || 'Mello Zone'}: ${online} online now, ${visible} members visible through the public widget.`;
-      })
-      .catch(() => {
-        discordStats.textContent = 'Live community status is available through the Mello Zone Discord widget.';
-      });
+    if (!('IntersectionObserver' in window)) loadDiscordStatus();
+    else {
+      const discordObserver = new IntersectionObserver((entries, observer) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        loadDiscordStatus();
+        observer.disconnect();
+      }, { rootMargin: '300px 0px', threshold: 0 });
+      discordObserver.observe(discordStats);
+    }
   }
 
-  /* Public Sammy Discord presence through Lanyard. */
   const DISCORD_USER_ID = '1200276108474601534';
   const lanyardCard = document.querySelector('[data-lanyard-card]');
   const lanyardAvatar = document.querySelector('[data-lanyard-avatar]');
@@ -106,6 +117,8 @@
   const lanyardStatus = document.querySelector('[data-lanyard-status]');
   const lanyardActivity = document.querySelector('[data-lanyard-activity]');
   const lanyardDevices = document.querySelector('[data-lanyard-devices]');
+  let presenceTimer = null;
+  let presenceLoaded = false;
 
   const titleCase = (value) => value ? value.charAt(0).toUpperCase() + value.slice(1) : 'Offline';
 
@@ -127,7 +140,7 @@
       presence.active_on_discord_embedded ? 'embedded' : null,
       presence.active_on_discord_vr ? 'VR' : null
     ].filter(Boolean);
-    if (!devices.length) return 'No active Discord platform is being shared right now.';
+    if (!devices.length) return '';
     return `Active on Discord ${devices.join(', ')}.`;
   };
 
@@ -137,11 +150,12 @@
       lanyardStatus.className = 'status-pill offline';
     }
     if (lanyardActivity) lanyardActivity.textContent = 'Live Discord presence is temporarily unavailable.';
-    if (lanyardDevices) lanyardDevices.textContent = 'Creator and community links are still available below.';
+    if (lanyardDevices) lanyardDevices.textContent = '';
   };
 
   const updatePresence = async () => {
     if (!lanyardCard) return;
+    presenceLoaded = true;
     try {
       const response = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`);
       if (!response.ok) throw new Error('Lanyard user unavailable');
@@ -167,7 +181,21 @@
   };
 
   if (lanyardCard) {
-    updatePresence();
-    window.setInterval(updatePresence, 30000);
+    if (!('IntersectionObserver' in window)) {
+      updatePresence();
+      presenceTimer = window.setInterval(updatePresence, 60000);
+    } else {
+      const presenceObserver = new IntersectionObserver((entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) {
+          if (!presenceLoaded) updatePresence();
+          if (!presenceTimer) presenceTimer = window.setInterval(updatePresence, 60000);
+        } else if (presenceTimer) {
+          window.clearInterval(presenceTimer);
+          presenceTimer = null;
+        }
+      }, { rootMargin: '250px 0px', threshold: 0 });
+      presenceObserver.observe(lanyardCard);
+    }
   }
 })();

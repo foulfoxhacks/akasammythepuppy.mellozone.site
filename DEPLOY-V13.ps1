@@ -1,42 +1,42 @@
 param(
   [string]$RepoDir = "$env:LOCALAPPDATA\Temp\akasammythepuppy-v6-deploy",
-  [string]$ZipPath = "$env:USERPROFILE\Downloads\sammy-creator-site-v12.zip"
+  [string]$ZipPath = "$env:USERPROFILE\Downloads\sammy-creator-site-v13.zip"
 )
 
 $ErrorActionPreference = "Stop"
 
 if (-not (Test-Path $RepoDir)) { throw "Repo folder not found: $RepoDir" }
-if (-not (Test-Path $ZipPath)) { throw "V12 ZIP not found: $ZipPath" }
+if (-not (Test-Path $ZipPath)) { throw "V13 ZIP not found: $ZipPath" }
 if (-not (Test-Path (Join-Path $RepoDir '.git'))) { throw "RepoDir is not a Git repository: $RepoDir" }
 
-$stage = Join-Path $env:TEMP "sammy-creator-v12-stage"
-$preserve = Join-Path $env:TEMP "sammy-generated-content-preserve-v12"
+$stage = Join-Path $env:TEMP "sammy-creator-v13-stage"
+$preserve = Join-Path $env:TEMP "sammy-generated-content-preserve-v13"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item $preserve -Recurse -Force -ErrorAction SilentlyContinue
 New-Item $stage -ItemType Directory | Out-Null
 New-Item $preserve -ItemType Directory | Out-Null
 
 Expand-Archive -LiteralPath $ZipPath -DestinationPath $stage -Force
-$src = Join-Path $stage 'sammy-big-picture-build-v12'
+$src = Join-Path $stage 'sammy-big-picture-build-v13'
 
 $required = @(
   'index.html', 'about.html', 'community.html', 'work.html', 'schedule.html', 'connect.html',
-  'sitemap.xml', 'assets\css\site-v12.css', 'assets\js\site-v12.js',
+  'sitemap.xml', 'assets\css\site-v13.css', 'assets\js\site-v13.js',
   'assets\data\mellozone-blog.json', 'tools\poll-mellozone-blog.mjs',
   '.github\workflows\update-community-feed.yml', 'assets\images\site-logo-96.webp'
 )
 foreach ($item in $required) {
-  if (-not (Test-Path (Join-Path $src $item))) { throw "V12 package missing required file: $item" }
+  if (-not (Test-Path (Join-Path $src $item))) { throw "V13 package missing required file: $item" }
 }
-if (Test-Path (Join-Path $src 'story.html')) { throw "V12 package unexpectedly contains story.html. Aborting." }
+if (Test-Path (Join-Path $src 'story.html')) { throw "V13 package unexpectedly contains story.html. Aborting." }
 
-$legacyPattern = 'linktr\.ee|beacons\.ai|xitscutiesammyx'
+$legacyPattern = 'linktr\.ee|beacons\.ai|xitscutiesammyx|site-v12\.(?:css|js)'
 $legacyHits = Get-ChildItem $src -Recurse -File | Where-Object {
   $_.Extension -in '.html','.txt','.md','.json','.xml','.js','.mjs','.css','.yml','.yaml'
 } | Select-String -Pattern $legacyPattern
 if ($legacyHits) {
   $legacyHits | Format-Table Path,LineNumber,Line -AutoSize
-  throw "V12 contains a retired creator-link identity. Aborting."
+  throw "V13 contains retired creator-link or asset references. Aborting."
 }
 
 Set-Location $RepoDir
@@ -71,7 +71,7 @@ $liveLegacyHits = Get-ChildItem . -Recurse -File | Where-Object {
 } | Select-String -Pattern $legacyPattern
 if ($liveLegacyHits) {
   $liveLegacyHits | Format-Table Path,LineNumber,Line -AutoSize
-  throw "Retired creator links survived replacement. Aborting before commit."
+  throw "Retired creator links or asset references survived replacement. Aborting before commit."
 }
 
 python tools/audit.py
@@ -82,17 +82,16 @@ git status --short
 
 git diff --cached --quiet
 if ($LASTEXITCODE -eq 0) {
-  Write-Host "No V12 changes to commit."
+  Write-Host "No V13 changes to commit."
   exit 0
 }
 
-git commit -m "Redesign Schedule and Connect identity directory"
+git commit -m "Refine Connect into compact creator directory"
 if ($LASTEXITCODE -ne 0) { throw "git commit failed." }
 git push origin main
 if ($LASTEXITCODE -ne 0) { throw "git push failed." }
 
 Write-Host ""
-Write-Host "V12 pushed successfully."
-Write-Host "Schedule and Connect were redesigned."
-Write-Host "Legacy Linktree, Beacons, and X handle references were rejected by validation."
+Write-Host "V13 pushed successfully."
+Write-Host "Connect was refactored into a shorter editorial identity directory."
 Write-Host "Existing social, token, and community feed caches were preserved when present."

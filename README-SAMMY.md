@@ -1,14 +1,19 @@
-# Sammy Creator Page V12
+# Sammy Creator Page V13
 
 This build extends V6 with a real portfolio/content structure rather than generic project cards.
 
-## V12 highlights
+## V13 highlights
+
+### Connect refinement
+
+V13 refactors the Connect page into a shorter editorial directory. The previous sequence of many oversized sections is condensed into five deliberate zones: primary watch/post channels, an elsewhere directory, build/listen, Mello Zone, and contact/identity verification. The fox mark is now a watermark rather than a separate hero card, and social/gaming identities use compact rails instead of repeated card-like blocks.
+
 
 - Fully merges the former Story route into `about.html`; `story.html` is intentionally removed with no redirect or compatibility stub.
 - About is now the single canonical personal/profile page and combines present-day identity with the full furry, VRChat, community, and creator journey.
 - Story is removed from every navigation surface, footer, sitemap entry, and LLM route inventory.
 - About uses an editorial memoir layout with large dates, typography breaks, photography, and line-based sections rather than repeated cards.
-- Shared frontend assets are fingerprinted as `site-v12.css` and `site-v12.js`.
+- Shared frontend assets are fingerprinted as `site-v13.css` and `site-v13.js`.
 
 - Community page redesigned into a more editorial, photographic layout rather than repeated boxed cards.
 - Community hero now uses an explicit VRChat group photograph so the lead image stays visibly present.

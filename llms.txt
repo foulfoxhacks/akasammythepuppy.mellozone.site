@@ -15,23 +15,29 @@ Language: en-US
 - Connect: https://akasammythepuppy.mellozone.site/connect.html
 
 ## Official creator links
+- Creator website: https://akasammythepuppy.mellozone.site/
 - Twitch: https://www.twitch.tv/akasammythepuppy
+- Kick: https://kick.com/akasammythepuppy
 - YouTube: https://www.youtube.com/@akasammythepuppy
-- TikTok: https://www.tiktok.com/@akasammythepuppy
+- TikTok (primary): https://www.tiktok.com/@akasammythepuppy
+- TikTok (secondary): https://www.tiktok.com/@alphapupsammy
 - Instagram: https://www.instagram.com/akasammythepuppy
-- Facebook: https://www.facebook.com/akasammythepuppy
 - Bluesky: https://bsky.app/profile/akasammythepuppy.mellozone.site
-- X: https://x.com/xitscutiesammyx
+- X: https://x.com/akasammythepuppy
+- Facebook: https://www.facebook.com/akasammythepuppy
+- Reddit: https://www.reddit.com/user/LuvzFurrz01998/
+- VRChat: https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72
+- Steam: https://steamcommunity.com/id/akasammythepuppy/
+- PlayStation: https://profile.playstation.com/itscutiesammyowo
 - GitHub: https://github.com/foulfoxhacks
 - Spotify: https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz
-- Linktree: https://linktr.ee/akasammythepuppy
 - Email: sammy.belcastro@mellozone.site
 
 ## Mello Zone
 - Community site: https://mellozone.site/
 - Discord: https://discord.mellozone.site/
 - Telegram: https://telegram.mellozone.site/
-- VRChat group: https://vrchat.com/home/group/grp_1741e680-d563-4c53-a784-b17af5954a54
+- VRChat group: https://vrc.group/MELLO.5355
 
 ## Technical resources
 - Sitemap: https://akasammythepuppy.mellozone.site/sitemap.xml

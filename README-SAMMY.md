@@ -1,14 +1,14 @@
-# Sammy Creator Page V11
+# Sammy Creator Page V12
 
 This build extends V6 with a real portfolio/content structure rather than generic project cards.
 
-## V11 highlights
+## V12 highlights
 
 - Fully merges the former Story route into `about.html`; `story.html` is intentionally removed with no redirect or compatibility stub.
 - About is now the single canonical personal/profile page and combines present-day identity with the full furry, VRChat, community, and creator journey.
 - Story is removed from every navigation surface, footer, sitemap entry, and LLM route inventory.
 - About uses an editorial memoir layout with large dates, typography breaks, photography, and line-based sections rather than repeated cards.
-- Shared frontend assets are fingerprinted as `site-v11.css` and `site-v11.js`.
+- Shared frontend assets are fingerprinted as `site-v12.css` and `site-v12.js`.
 
 - Community page redesigned into a more editorial, photographic layout rather than repeated boxed cards.
 - Community hero now uses an explicit VRChat group photograph so the lead image stays visibly present.
@@ -126,3 +126,12 @@ See `COMMUNITY-FEED-SETUP.md` for the feed architecture and manual run commands.
 - `story.html` is deleted and intentionally returns the normal site 404 when requested.
 - No redirect, meta refresh, JavaScript redirect, or rewrite is included for the retired Story URL.
 - The site-wide inner navigation is now Home, About, Work, Community, Schedule, Connect, and Join Discord.
+
+
+## V12 schedule and identity update
+
+- Rebuilt Schedule as an editorial broadcast/planning page around the public Google Calendar, certainty levels, recurring activity types, iCalendar subscription, Twitch, Kick, and Discord.
+- Rebuilt Connect as the canonical first-party identity directory rather than a card-based Linktree substitute.
+- Added Kick, secondary TikTok @alphapupsammy, Reddit, personal VRChat, Steam, and PlayStation.
+- Updated X to @akasammythepuppy and removed Linktree, Beacons, and the legacy X handle from public site files.
+- Expanded Person.sameAs and rel=me identity signals.

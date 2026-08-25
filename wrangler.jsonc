@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "akasammythepuppy-mellozone-site",
+  "main": "edge/src/worker.js",
+  "compatibility_date": "2026-08-25",
+  "workers_dev": false,
+  "keep_vars": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/about/",
+      "/work/",
+      "/community/",
+      "/schedule/",
+      "/connect/",
+      "/live/",
+      "/api/*"
+    ],
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "vars": {
+    "SITE_ORIGIN": "https://akasammythepuppy.mellozone.site",
+    "META_PIXEL_ID": "1366628518782776",
+    "META_API_VERSION": "v25.0"
+  },
+  "secrets": {
+    "required": ["META_CAPI_ACCESS_TOKEN"]
+  }
+}

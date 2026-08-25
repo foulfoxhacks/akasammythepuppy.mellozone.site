@@ -1,10 +1,29 @@
 /*
-  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000
 
 /404.html
+  X-Robots-Tag: noindex, follow
+
+/about.html
+  X-Robots-Tag: noindex, follow
+
+/work.html
+  X-Robots-Tag: noindex, follow
+
+/community.html
+  X-Robots-Tag: noindex, follow
+
+/schedule.html
+  X-Robots-Tag: noindex, follow
+
+/connect.html
+  X-Robots-Tag: noindex, follow
+
+/live.html
   X-Robots-Tag: noindex, follow
 
 /assets/css/*
@@ -14,16 +33,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/images/*
-  Cache-Control: public, max-age=2592000
-
-/*.html
-  Cache-Control: no-cache, max-age=0, must-revalidate
-
-/*.md
-  Cache-Control: public, max-age=3600
-
-/llms.txt
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
 /assets/data/*
   Cache-Control: no-cache, max-age=0, must-revalidate
@@ -51,3 +61,51 @@
 
 /connect/*
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+/live/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/index.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.mellozone.site/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/about.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.mellozone.site/about/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/work.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.mellozone.site/work/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/community.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.mellozone.site/community/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/schedule.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.mellozone.site/schedule/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/connect.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.mellozone.site/connect/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/live.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.mellozone.site/live/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/llms.txt
+  Cache-Control: public, max-age=3600, must-revalidate

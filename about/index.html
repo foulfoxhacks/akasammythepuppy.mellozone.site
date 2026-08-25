@@ -117,7 +117,7 @@
     const META_CAPI_ENDPOINT = '/api/meta/events';
     const canonicalUrl = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
     const pageTitle = document.title;
-    const pageCategory = document.body?.dataset?.metaCategory || document.body?.className || 'creator-site';
+    const getPageCategory = () => document.body?.dataset?.metaCategory || document.body?.className || 'creator-site';
 
     const isTrackingOptOut = () =>
       navigator.globalPrivacyControl === true ||
@@ -218,7 +218,7 @@
       trackMeta('PageView', { page_title: pageTitle });
       trackMeta('ViewContent', {
         content_name: pageTitle,
-        content_category: pageCategory,
+        content_category: getPageCategory(),
         content_type: 'website'
       });
     }), { once: true });

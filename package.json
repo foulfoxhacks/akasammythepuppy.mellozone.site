@@ -1,0 +1,13 @@
+{
+  "name": "akasammythepuppy-mellozone-site",
+  "private": true,
+  "version": "17.2.0",
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "4.118.0"
+  },
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "deploy:dry": "wrangler deploy --dry-run"
+  }
+}

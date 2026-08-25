@@ -42,5 +42,6 @@ This file covers the creator site at `https://akasammythepuppy.mellozone.site/`.
 - [VRChat](https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72): Personal VRChat profile.
 - [Steam](https://steamcommunity.com/id/akasammythepuppy/): Steam profile.
 - [PlayStation](https://profile.playstation.com/itscutiesammyowo): PlayStation profile.
-- [GitHub](https://github.com/foulfoxhacks): Development repositories and source projects.
+- [GitHub](https://github.com/foulfoxhacks)
+- [LinkedIn](https://www.linkedin.com/in/foulfoxhacks/): Development repositories and source projects.
 - [Spotify](https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz): Music profile.

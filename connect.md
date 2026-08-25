@@ -41,3 +41,14 @@ Canonical page: https://akasammythepuppy.mellozone.site/connect/
 ## Direct contact
 
 Email: sammy.belcastro@mellozone.site
+
+
+## Professional and business verification
+
+- [LinkedIn](https://www.linkedin.com/in/foulfoxhacks/) — professional developer/creator profile.
+- Mello Zone Furry Community — DBA / brand: Nexium Development Group.
+- Business mailing contact: 682 Deer Lane Extension, Rochester, Pennsylvania 15074, United States.
+- Business phone: +1 (614) 924-0610.
+- Business email: contactus@mellozone.site.
+
+The mailing address is published for professional verification and correspondence and is not represented as a public storefront.

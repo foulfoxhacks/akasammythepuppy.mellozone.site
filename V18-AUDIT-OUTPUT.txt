@@ -1,0 +1,34 @@
+
+index.html: Sammy The Femboy Puppy | Creator, VRChat & Mello Zone
+  headings: H1=1, H2=6, H3=3 images=9 links=47
+
+about/index.html: About Sammy The Puppy | Furry Creator & Mello Zone Founder
+  headings: H1=1, H2=14 images=4 links=25
+
+work/index.html: Sammy's Projects & Content | VRChat, Streaming & Development
+  headings: H1=1, H2=6, H3=21 images=46 links=47
+
+community/index.html: Mello Zone Community | Discord, VRChat & Furry Events
+  headings: H1=1, H2=7, H3=8 images=6 links=40
+
+schedule/index.html: Sammy's Schedule | Streams, VRChat & Mello Zone Events
+  headings: H1=1, H2=5, H3=3 images=2 links=26
+
+connect/index.html: Official Sammy Links | Streaming, Social, Gaming & VRChat
+  headings: H1=1, H2=7, H3=3 images=3 links=48
+
+live/index.html: Sammy Live | Twitch & VRChat Streams
+  headings: H1=1, H2=1 images=3 links=24
+
+404.html: Page not found | Sammy The Femboy Puppy
+  headings: H1=1 images=1 links=10
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.L2TH2Y5coc/artifact_tool_v2-2.8.22/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.L2TH2Y5coc/artifact_tool_v2-2.8.22/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.L2TH2Y5coc/artifact_tool_v2-2.8.22/artifact_tool/spreadsheet_warmup.py", line 720, in _warm_feature_flows
+  File "/tmp/tmp.L2TH2Y5coc/artifact_tool_v2-2.8.22/artifact_tool/spreadsheet_warmup.py", line 704, in _warm_collaboration_flows
+  File "/tmp/tmp.L2TH2Y5coc/artifact_tool_v2-2.8.22/artifact_tool/generated/interface/models.py", line 32317, in hydrate_crdt_from_proto
+  File "/tmp/tmp.L2TH2Y5coc/artifact_tool_v2-2.8.22/artifact_tool/rpc/remote.py", line 749, in __call__
+  File "/tmp/tmp.L2TH2Y5coc/artifact_tool_v2-2.8.22/artifact_tool/rpc/client.py", line 150, in call
+artifact_tool.rpc.client.RemoteError: hydrateCrdtFromProto requires an empty collaborative document.

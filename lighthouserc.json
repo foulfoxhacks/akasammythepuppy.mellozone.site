@@ -11,19 +11,19 @@
         "categories:performance": [
           "error",
           {
-            "minScore": 0.95
+            "minScore": 0.98
           }
         ],
         "categories:accessibility": [
           "error",
           {
-            "minScore": 0.98
+            "minScore": 1.0
           }
         ],
         "categories:best-practices": [
           "error",
           {
-            "minScore": 0.98
+            "minScore": 1.0
           }
         ],
         "categories:seo": [
@@ -33,19 +33,19 @@
           }
         ],
         "largest-contentful-paint": [
-          "warn",
+          "error",
           {
             "maxNumericValue": 2500
           }
         ],
         "cumulative-layout-shift": [
-          "warn",
+          "error",
           {
             "maxNumericValue": 0.1
           }
         ],
         "total-blocking-time": [
-          "warn",
+          "error",
           {
             "maxNumericValue": 200
           }

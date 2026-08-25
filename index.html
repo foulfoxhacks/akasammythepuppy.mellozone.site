@@ -48,7 +48,7 @@
 <link href="/assets/images/apple-touch-icon-v8.png" rel="apple-touch-icon"/>
 <link href="/site.webmanifest" rel="manifest"/>
 <link as="image" fetchpriority="high" href="/assets/images/scene-hero-portrait-600.webp" media="(max-width: 680px)" rel="preload" type="image/webp"/>
-<link as="image" fetchpriority="high" href="/assets/images/sammy-hero-1280.webp" imagesizes="100vw" imagesrcset="assets/images/sammy-hero-768.webp 768w, assets/images/sammy-hero-1280.webp 1280w, assets/images/sammy-hero-1920.webp 1920w" media="(min-width: 681px)" rel="preload" type="image/webp"/>
+<link as="image" fetchpriority="high" href="/assets/images/sammy-hero-1280.webp" imagesizes="100vw" imagesrcset="/assets/images/sammy-hero-768.webp 768w, /assets/images/sammy-hero-1280.webp 1280w, /assets/images/sammy-hero-1920.webp 1920w" media="(min-width: 681px)" rel="preload" type="image/webp"/>
 <link href="https://www.twitch.tv/akasammythepuppy" rel="me"/>
 <link href="https://kick.com/akasammythepuppy" rel="me"/>
 <link href="https://www.youtube.com/@akasammythepuppy" rel="me"/>
@@ -142,15 +142,6 @@
         gtm.dataset.sammyGtm = 'true';
         gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WTGQCKMT';
         document.head.appendChild(gtm);
-      }
-
-      if (!window.clarity) {
-        window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
-        const clarity = document.createElement('script');
-        clarity.async = true;
-        clarity.dataset.sammyClarity = 'true';
-        clarity.src = 'https://www.clarity.ms/tag/y7m4r2kc59';
-        document.head.appendChild(clarity);
       }
 
       if (!window.fbq) {
@@ -346,7 +337,7 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header aria-label="Site header" class="site-header creator-header">
 <div class="header-inner">
-<a aria-label="Sammy The Femboy Puppy's Creator Page home" class="brand" href="#home">
+<a aria-label="Sammy The Femboy Puppy Creator Page home" class="brand" href="#home">
 <span aria-hidden="true" class="brand-mark"><img alt="Sammy The Femboy Puppy fox logo" height="96" role="presentation" src="/assets/images/site-logo-96.webp" width="96"/></span>
 <span class="brand-copy"><strong>Sammy The Femboy Puppy</strong><small>Creator Page</small></span>
 </a>
@@ -371,8 +362,8 @@
 <main id="main-content">
 <section aria-labelledby="home-title" class="creator-scene hero-scene" id="home">
 <picture aria-hidden="true" class="hero-backdrop">
-<source media="(max-width: 680px)" srcset="assets/images/scene-hero-portrait-600.webp" type="image/webp"/>
-<source sizes="100vw" srcset="assets/images/sammy-hero-768.webp 768w, assets/images/sammy-hero-1280.webp 1280w, assets/images/sammy-hero-1920.webp 1920w" type="image/webp"/>
+<source media="(max-width: 680px)" srcset="/assets/images/scene-hero-portrait-600.webp" type="image/webp"/>
+<source sizes="100vw" srcset="/assets/images/sammy-hero-768.webp 768w, /assets/images/sammy-hero-1280.webp 1280w, /assets/images/sammy-hero-1920.webp 1920w" type="image/webp"/>
 <img alt="Sammy The Femboy Puppy in a VRChat scene at sunset" decoding="async" fetchpriority="high" height="720" src="/assets/images/sammy-hero-1280.webp" width="1280"/>
 </picture>
 <div aria-hidden="true" class="hero-shade"></div>
@@ -521,6 +512,7 @@
 <a href="/work/">Work</a>
 <a href="/community/">Community</a>
 <a href="/schedule/">Schedule</a>
+<a href="/live/">Live</a>
 <a href="/connect/">Connect</a>
 <a href="https://mellozone.site/">Mello Zone</a>
 </nav>

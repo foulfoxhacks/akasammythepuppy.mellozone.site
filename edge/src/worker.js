@@ -2,6 +2,7 @@ const SITE_ORIGIN = 'https://akasammythepuppy.mellozone.site';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
 const SAFE_CUSTOM_DATA = new Set(['content_name','content_category','content_type','search_string','status','method','page_title']);
 const CRAWLER_RE = /(Googlebot|bingbot|OAI-SearchBot|ChatGPT-User|GPTBot|ClaudeBot|PerplexityBot|Applebot|YandexBot)/i;
+const MAX_EVENT_BODY_BYTES = 12000;
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -47,6 +48,36 @@ function makeFbc(sourceUrl, eventTime) {
   return `fb.1.${eventTime * 1000}.${fbclid.slice(0, 500)}`;
 }
 
+async function readBodyWithinLimit(request) {
+  const contentLength = request.headers.get('content-length');
+  if (contentLength && Number(contentLength) > MAX_EVENT_BODY_BYTES) {
+    return { tooLarge: true };
+  }
+  if (!request.body) return { raw: '' };
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let raw = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_EVENT_BODY_BYTES) {
+        await reader.cancel();
+        return { tooLarge: true };
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+    return { raw };
+  } catch {
+    try { await reader.cancel(); } catch {}
+    return { invalid: true };
+  }
+}
+
 async function handleMetaCapi(request, env) {
   if (request.method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, 405);
 
@@ -62,15 +93,12 @@ async function handleMetaCapi(request, env) {
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
   }
 
-  let raw;
-  try {
-    raw = await request.text();
-  } catch {
-    return jsonResponse({ error: 'invalid_body' }, 400);
-  }
-  if (new TextEncoder().encode(raw).byteLength > 12000) {
+  const bodyRead = await readBodyWithinLimit(request);
+  if (bodyRead.tooLarge) {
     return jsonResponse({ error: 'payload_too_large' }, 413);
   }
+  if (bodyRead.invalid) return jsonResponse({ error: 'invalid_body' }, 400);
+  const raw = bodyRead.raw;
 
   let body;
   try {
@@ -146,19 +174,36 @@ async function handleMetaCapi(request, env) {
     `${encodeURIComponent(pixelId)}/events?access_token=` +
     encodeURIComponent(env.META_CAPI_ACCESS_TOKEN);
 
-  const meta = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
+  let meta;
+  try {
+    meta = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch {
+    console.error(JSON.stringify({
+      type: 'meta_capi_network_error',
+      event_name: eventName
+    }));
+    return jsonResponse({ error: 'meta_unavailable' }, 502);
+  }
 
   if (!meta.ok) {
-    const text = (await meta.text()).slice(0, 800);
+    let metaError = {};
+    try {
+      const data = await meta.json();
+      metaError = {
+        code: data?.error?.code ?? null,
+        subcode: data?.error?.error_subcode ?? null,
+        type: String(data?.error?.type || '').slice(0, 80)
+      };
+    } catch {}
     console.error(JSON.stringify({
       type: 'meta_capi_error',
       status: meta.status,
       event_name: eventName,
-      body: text
+      ...metaError
     }));
     return jsonResponse({ error: 'meta_rejected_event' }, 502);
   }

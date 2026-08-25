@@ -10,6 +10,9 @@ for(const inspectionUrl of urls){
   const data=await res.json(); const r=data?.inspectionResult?.indexStatusResult||{};
   const out={url:inspectionUrl,coverageState:r.coverageState,indexingState:r.indexingState,pageFetchState:r.pageFetchState,robotsTxtState:r.robotsTxtState,lastCrawlTime:r.lastCrawlTime,userCanonical:r.userCanonical,googleCanonical:r.googleCanonical,crawledAs:r.crawledAs};
   console.log(JSON.stringify(out));
-  if(r.userCanonical&&r.googleCanonical&&r.userCanonical!==r.googleCanonical) console.log(`::warning title=Canonical mismatch::${inspectionUrl} user=${r.userCanonical} google=${r.googleCanonical}`);
+  if(r.userCanonical&&r.userCanonical!==inspectionUrl) console.log(`::warning title=User canonical mismatch::${inspectionUrl} user=${r.userCanonical}`);
+  if(r.googleCanonical&&r.googleCanonical!==inspectionUrl) console.log(`::warning title=Google canonical mismatch::${inspectionUrl} google=${r.googleCanonical}`);
   if(r.indexingState&&r.indexingState!=='INDEXING_ALLOWED') console.log(`::warning title=Indexing state::${inspectionUrl} ${r.indexingState}`);
+  if(r.pageFetchState&&r.pageFetchState!=='SUCCESSFUL') console.log(`::warning title=Page fetch state::${inspectionUrl} ${r.pageFetchState}`);
+  if(r.robotsTxtState&&r.robotsTxtState!=='ALLOWED') console.log(`::warning title=Robots state::${inspectionUrl} ${r.robotsTxtState}`);
 }

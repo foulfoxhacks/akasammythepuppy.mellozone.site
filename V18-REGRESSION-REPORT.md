@@ -55,3 +55,82 @@ The supplied company block included Rochester, PA with ZIP 15003, while a separa
 ## Local SEO scope
 
 The address is treated as a business/mailing contact and **not** as a customer-facing storefront. The structured data therefore uses `Organization`, `PostalAddress`, `ContactPoint`, and `areaServed: United States`, rather than claiming a `LocalBusiness` location that users can visit.
+
+## Production hardening audit — 2026-08-24
+
+### P0 — duplicate Worker deployment path
+
+- Regression discovered: `edge/wrangler.toml`, `edge/package.json`, and `SETUP-V17-EDGE.ps1` could deploy `sammy-creator-edge-v17` with `workers_dev = true` instead of updating the existing production Worker.
+- Fix: removed the second Wrangler config; all edge scripts now explicitly use the repository-root `wrangler.jsonc`; the setup script refuses to continue unless the Worker name is `akasammythepuppy-mellozone-site`, `workers_dev` is false, the `ASSETS` binding exists, and no second edge config exists.
+- New invariant: the repository has exactly one deployable Wrangler config, at `/wrangler.jsonc`; the production custom domain remains dashboard-managed.
+- Regression checks: Worker syntax, JSON/JSONC parsing, PowerShell parsing, forbidden legacy-name/config scan, and the final Wrangler 4.125.0 production-config dry run all pass.
+
+### P1 — V18 regression gates were unreachable
+
+- Regression discovered: `tools/audit.py` exited immediately after the V17 checks, so the V18 inline-style and stale-asset gates never ran even though the audit returned success.
+- Fix: removed the premature exit, retained one final exit after every gate, and updated the Worker-config check to enforce the single root production config.
+- New invariant: `tools/audit.py` has one final `SystemExit`, after all versioned regression gates.
+- Regression checks: the full static audit passes and a control-flow check confirms the V18 gate precedes the script's sole exit.
+
+### P1 — directory-route media URLs were broken
+
+- Regression discovered: V15-relative `assets/...` media URLs were carried into V16 clean directory routes. Work social cards resolved below `/work/`, Community blog cards resolved below `/community/`, and the Community hero `<source>` overrode its valid `<img>` fallback with a 404 URL.
+- Fix: current social/community JSON caches and both feed generators now emit `/assets/...`; legacy cached values are normalized without deleting encrypted state or cached media; HTML `srcset`/preload candidates are root-relative.
+- New invariant: every local feed image and HTML `source` candidate is root-relative and resolves to a real repository asset.
+- Regression checks: generator syntax, cache JSON parsing, relative-asset scans, the full static audit, and rendered localhost checks pass. Six Work feed images, three Community blog images, and the Community hero load with non-zero intrinsic dimensions and no broken images.
+
+### P1 — internal deployment and audit files were publishable assets
+
+- Regression discovered: production returned `200` for internal PowerShell, email/DNS setup, backlink-planning, and audit-output files because the root Static Assets directory did not exclude their filename families.
+- Fix: `.assetsignore` now excludes all PowerShell scripts, internal agent/config directories, audit outputs, backlink plans, and email setup documentation while retaining the intentional public Markdown mirrors and discovery files.
+- New invariant: deployment source, automation source, local agent configuration, credentials/state, and internal operational documentation must match `.assetsignore`; public `.md` mirrors remain an explicit exception by filename.
+- Regression checks: the static audit validates the required exclusion patterns; Wrangler debug output confirms each known exposed file plus `package.json` and `edge/src/worker.js` is reported as `Ignoring asset`; and the final Wrangler 4.125.0 bundle succeeds. Production will continue serving the old uploaded copies until the corrected asset manifest is deployed.
+
+### P1 — multi-commit IndexNow and scheduled-writer race gaps
+
+- Regression discovered: the IndexNow workflow checked out only two commits even though its script correctly prefers `github.event.before..github.sha`; a multi-commit push could therefore fall back to `HEAD^..HEAD`. Scheduled writers shared a non-cancelling concurrency group, but each still pushed a checkout that could become stale while queued.
+- Fix: IndexNow and every main-writing workflow now fetch full history. Each writer rebases on `origin/main` immediately before an explicit `HEAD:main` push and retries a rejected push up to three times. IndexNow gained a network-free dry-run mode for range testing.
+- New invariant: every scheduled workflow that writes feed/live state uses `sammy-content-feed-writes`, `cancel-in-progress: false`, `fetch-depth: 0`, and rebase/push retry logic; IndexNow always has enough history to inspect the complete push.
+- Regression checks: the full static audit and Node syntax check pass. A dry run from V15 (`aeff843`) through current (`165e0ac`) selects all seven canonical URLs and no `.html` or Markdown mirror URLs.
+
+### P2 — CAPI body buffering and upstream error-detail logging
+
+- Regression discovered: `/api/meta/events` read the entire request into memory before applying its 12 KB limit, and a rejected Meta response could be copied into logs. Meta error bodies can contain diagnostics that do not belong in operational logs.
+- Fix: the Worker now rejects an oversized declared body before reading and enforces the byte limit while streaming otherwise. Meta network failures return a controlled `502`; rejected responses log only status, event name, numeric codes, and a bounded error type—never the upstream message/body.
+- New invariant: CAPI request memory is bounded before JSON parsing, the secret is never logged or returned, custom data remains allowlisted, and browser/server deduplication retains the same `event_name` and `event_id`.
+- Regression checks: the new mock-only Worker suite covers method/origin/content-type/privacy guards, streaming oversize rejection, successful payload construction and deduplication fields, `fbp`/derived `fbc`, custom-data filtering, non-sensitive Meta error logs, Static Assets delegation, and response headers. Worker syntax, the full static audit, and Wrangler 4.125.0 dry-run with the `ASSETS` binding all pass. No real conversion event was sent.
+
+### P2 — Clarity initialized twice
+
+- Regression discovered: each page directly loaded Clarity project `y7m4r2kc59`, while the live GTM container also loaded the same project (`?ref=gtm`). This doubled Clarity initialization and avoidable third-party work without adding analytics coverage.
+- Fix: removed only the direct Clarity loader and retained GTM as the canonical Clarity owner. GTM and the direct Meta Pixel remain single owners. The 404 analytics path now honors the same GPC/DNT opt-out used by canonical pages.
+- New invariant: static HTML contains one GTM loader, one Meta Pixel loader, no direct `clarity.ms/tag/` loader, and all analytics initialization paths honor GPC/DNT. Clarity project changes are owned in GTM.
+- Regression checks: the full static audit checks all eight HTML pages, every inline executable script parses, and a rendered localhost page contains one GTM script, one Meta Pixel script, and exactly one GTM-owned Clarity tag plus its runtime library.
+
+### P2 — canonical navigation, footer, and slashless-route drift
+
+- Regression discovered: Schedule and Connect omitted the canonical `/live/` route from primary navigation; every footer omitted it; slashless routes other than `/live` depended on platform normalization and returned temporary `307` redirects in production. The homepage brand's accessible name also inserted a possessive not present in its visible name.
+- Fix: all inner-page primary navigation and every footer now include Live, all six slashless inner routes have explicit `301` rules, and the homepage brand accessible name matches its visible wording.
+- New invariant: each inner primary navigation and canonical footer links all seven canonical routes; one current-page state is present per inner page; slashless inner routes and legacy `.html` routes are permanent redirects.
+- Regression checks: the full static audit validates route completeness, one current state, identical canonical footers, and explicit slashless `301` rules. Rendered checks at desktop and 390×844 confirm one H1, Live in nav/footer, no horizontal scrolling, and the mobile menu opens and closes with Escape. Production redirect status will remain `307` until the updated `_redirects` is deployed.
+
+### P2 — Search Console canonical and crawl-state blind spots
+
+- Regression discovered: the watchdog warned only when `userCanonical` and `googleCanonical` disagreed, so it could miss both fields agreeing on the same wrong URL. It reported—but did not warn on—failed page fetch or blocked robots states.
+- Fix: each returned canonical is compared independently with the inspected canonical URL, with additional warnings for non-successful fetch and non-allowed robots states. All requested inspection fields remain in the JSON report.
+- New invariant: the watchdog inspects exactly the seven canonical pages; reports coverage, indexing, fetch, robots, crawl time, both canonicals, and crawler type; and treats missing credentials as an explicit successful skip.
+- Regression checks: Node syntax and the full static audit pass, and a credentials-absent execution exits successfully with the expected skip message. Live URL Inspection results still require the repository secret and Google API access.
+
+### P2 — deleted dependency lock and vulnerable Wrangler toolchain
+
+- Regression discovered: current had deleted `package-lock.json`, making deploy tooling non-reproducible. Regenerating the old 4.118.0 pin exposed three advisory findings through Miniflare/Undici, including one high severity.
+- Fix: restored the lockfile and pinned both root and edge helper packages to the registry-confirmed current stable Wrangler 4.125.0, which resolves the advisory chain without changing site runtime dependencies.
+- New invariant: root/edge Wrangler pins and the root lockfile must match exactly; deploy tooling changes require a current-version dry run and advisory check.
+- Regression checks: package/lock JSON parsing and version-consistency gates pass; `npm audit --package-lock-only` reports zero vulnerabilities; Wrangler 4.125.0 dry-runs the existing production Worker successfully with `workers_dev = false` and the `ASSETS` binding.
+
+### P3 — Live Markdown mirror lacked an explicit canonical declaration
+
+- Regression discovered: all other public Markdown mirrors named their canonical HTML page in content, but `live.md` did not. Its edge `Link` header was already correct, so this was an LLM/document-consumption consistency gap rather than an indexing duplicate.
+- Fix: added the `/live/` canonical declaration to `live.md`.
+- New invariant: every Markdown mirror begins with one H1 and contains the exact canonical HTML URL; edge headers continue to enforce `noindex, follow` and `rel="canonical"`.
+- Regression checks: the full static audit now validates the H1 and canonical declaration for all seven mirrors and passes.

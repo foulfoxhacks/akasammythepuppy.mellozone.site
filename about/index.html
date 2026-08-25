@@ -190,15 +190,6 @@
         document.head.appendChild(gtm);
       }
 
-      if (!window.clarity) {
-        window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
-        const clarity = document.createElement('script');
-        clarity.async = true;
-        clarity.dataset.sammyClarity = 'true';
-        clarity.src = 'https://www.clarity.ms/tag/y7m4r2kc59';
-        document.head.appendChild(clarity);
-      }
-
       if (!window.fbq) {
         const fbq = function(){ fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
         window.fbq = fbq;
@@ -440,6 +431,7 @@
 <a href="/work/">Work</a>
 <a href="/community/">Community</a>
 <a href="/schedule/">Schedule</a>
+<a href="/live/">Live</a>
 <a href="/connect/">Connect</a>
 <a href="https://mellozone.site/">Mello Zone</a>
 </nav>

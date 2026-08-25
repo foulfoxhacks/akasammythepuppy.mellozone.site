@@ -23,6 +23,7 @@ const DATA_DIR = path.join(ROOT, 'assets', 'data');
 const CACHE_DIR = path.join(ROOT, 'assets', 'social-cache');
 const FEED_FILE = path.join(DATA_DIR, 'social-feed.json');
 const STATE_FILE = path.join(DATA_DIR, 'social-token-state.enc.json');
+const CACHE_PUBLIC_PREFIX = '/assets/social-cache/';
 
 const FEED_LIMIT = clampInt(process.env.SOCIAL_FEED_LIMIT, 6, 1, 12);
 const SOURCE_LIMIT = clampInt(process.env.SOCIAL_FEED_SOURCE_LIMIT, 12, 6, 20);
@@ -43,6 +44,12 @@ function log(message) {
 
 function warn(message) {
   console.warn(`[social-feed] ${message}`);
+}
+
+function normalizeCachePublicPath(value) {
+  const relative = String(value || '').replace(/^\/+/, '');
+  if (!relative.startsWith('assets/social-cache/') || relative.includes('..')) return null;
+  return `/${relative}`;
 }
 
 async function readJson(file, fallback) {
@@ -330,9 +337,9 @@ async function fetchBluesky() {
 }
 
 async function downloadPreview(item, previousItem) {
-  const previousPath = previousItem?.image;
-  if (previousPath?.startsWith('assets/social-cache/')) {
-    const existing = path.join(ROOT, previousPath);
+  const previousPath = normalizeCachePublicPath(previousItem?.image);
+  if (previousPath) {
+    const existing = path.join(ROOT, previousPath.slice(1));
     try {
       await fs.access(existing);
       return previousPath;
@@ -355,7 +362,7 @@ async function downloadPreview(item, previousItem) {
     const digest = crypto.createHash('sha256').update(itemKey(item)).digest('hex').slice(0, 16);
     const filename = `${item.platform}-${digest}.${ext}`;
     await fs.writeFile(path.join(CACHE_DIR, filename), data);
-    return `assets/social-cache/${filename}`;
+    return `${CACHE_PUBLIC_PREFIX}${filename}`;
   } catch (error) {
     warn(`${item.platform} preview download failed: ${error.message}`);
     return null;
@@ -435,7 +442,10 @@ async function main() {
 
   for (const item of unique) {
     const previousItem = previousByKey.get(itemKey(item));
-    if (!item.image || !item.image.startsWith('assets/social-cache/')) {
+    const normalizedImage = normalizeCachePublicPath(item.image);
+    if (normalizedImage) {
+      item.image = normalizedImage;
+    } else {
       item.image = await downloadPreview(item, previousItem);
     }
     delete item.imageRemote;

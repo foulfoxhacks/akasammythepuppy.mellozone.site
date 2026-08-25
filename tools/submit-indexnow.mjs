@@ -60,6 +60,11 @@ const body={
   urlList:[...urls]
 };
 
+if(process.env.INDEXNOW_DRY_RUN==='1'){
+  console.log(`[indexnow] dry run ${urls.size} URL(s):\n${[...urls].join('\n')}`);
+  process.exit(0);
+}
+
 const res=await fetch('https://api.indexnow.org/indexnow',{
   method:'POST',
   headers:{'content-type':'application/json; charset=utf-8'},

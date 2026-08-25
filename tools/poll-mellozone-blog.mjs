@@ -28,7 +28,7 @@ const RSS_FEED_URL = process.env.MELLOZONE_RSS_FEED || 'https://mellozone.site/b
 const ITEM_LIMIT = clampInt(process.env.MELLOZONE_BLOG_LIMIT, 6, 3, 12);
 const MAX_FEED_BYTES = 5 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 7 * 1024 * 1024;
-const USER_AGENT = 'AKASammyThePuppy-CommunityFeed/1.0 (+https://akasammythepuppy.mellozone.site/community.html)';
+const USER_AGENT = 'AKASammyThePuppy-CommunityFeed/1.0 (+https://akasammythepuppy.mellozone.site/community/)';
 
 function clampInt(value, fallback, min, max) {
   const parsed = Number.parseInt(value ?? '', 10);
@@ -243,7 +243,7 @@ async function cacheImage(remoteUrl) {
     const hash = crypto.createHash('sha256').update(remoteUrl).digest('hex').slice(0, 18);
     const filename = `blog-${hash}.${ext}`;
     await fs.writeFile(path.join(CACHE_DIR, filename), buffer);
-    return `assets/community-cache/${filename}`;
+    return `/assets/community-cache/${filename}`;
   } catch (error) {
     warn(`image cache skipped: ${error.message}`);
     return null;

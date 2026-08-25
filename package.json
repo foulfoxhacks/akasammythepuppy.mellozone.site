@@ -4,10 +4,11 @@
   "version": "17.2.0",
   "type": "module",
   "devDependencies": {
-    "wrangler": "4.118.0"
+    "wrangler": "4.125.0"
   },
   "scripts": {
     "deploy": "wrangler deploy",
-    "deploy:dry": "wrangler deploy --dry-run"
+    "deploy:dry": "wrangler deploy --dry-run",
+    "test:worker": "node tools/test-worker.mjs"
   }
 }

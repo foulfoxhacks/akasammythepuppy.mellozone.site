@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import worker from '../edge/src/worker.js';
+
+const SITE = 'https://akasammythepuppy.mellozone.site';
+
+function request(body, headers = {}) {
+  return new Request(`${SITE}/api/meta/events`, {
+    method: 'POST',
+    headers: {
+      origin: SITE,
+      'content-type': 'application/json',
+      'user-agent': 'worker-regression-test',
+      ...headers
+    },
+    body: typeof body === 'string' ? body : JSON.stringify(body)
+  });
+}
+
+async function expectStatus(responsePromise, status) {
+  const response = await responsePromise;
+  assert.equal(response.status, status);
+  return response;
+}
+
+const env = {
+  ASSETS: { fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) }
+};
+
+await expectStatus(worker.fetch(new Request(`${SITE}/api/meta/events`), env), 405);
+await expectStatus(worker.fetch(request('{}', { origin: 'https://example.com' }), env), 403);
+await expectStatus(worker.fetch(request('{}', { 'content-type': 'text/plain' }), env), 415);
+await expectStatus(worker.fetch(request('{}', { dnt: '1' }), env), 204);
+await expectStatus(worker.fetch(request('x'.repeat(12001)), env), 413);
+await expectStatus(worker.fetch(request('{'), env), 400);
+
+const eventTime = Math.floor(Date.now() / 1000);
+const event = {
+  event_name: 'ViewContent',
+  event_time: eventTime,
+  event_id: 'vc_worker_test_1234',
+  event_source_url: `${SITE}/work/?fbclid=test-click-id`,
+  custom_data: {
+    content_name: 'Work',
+    unsupported_private_field: 'must-not-pass'
+  }
+};
+
+let capturedPayload;
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, init) => {
+  assert.match(String(url), /^https:\/\/graph\.facebook\.com\/v25\.0\/1366628518782776\/events\?/);
+  assert.match(String(url), /access_token=unit-test-secret/);
+  capturedPayload = JSON.parse(init.body);
+  return new Response(null, { status: 200 });
+};
+try {
+  const response = await worker.fetch(request(event, {
+    cookie: '_fbp=fb.1.123.test',
+    referer: `${SITE}/`,
+    'CF-Connecting-IP': '203.0.113.10'
+  }), { ...env, META_CAPI_ACCESS_TOKEN: 'unit-test-secret' });
+  assert.equal(response.status, 204);
+} finally {
+  globalThis.fetch = realFetch;
+}
+
+const sent = capturedPayload.data[0];
+assert.equal(sent.event_name, event.event_name);
+assert.equal(sent.event_id, event.event_id);
+assert.equal(sent.action_source, 'website');
+assert.equal(sent.event_source_url, event.event_source_url);
+assert.equal(sent.referrer_url, `${SITE}/`);
+assert.equal(sent.user_data.fbp, 'fb.1.123.test');
+assert.match(sent.user_data.fbc, /^fb\.1\.[0-9]+\.test-click-id$/);
+assert.equal(sent.custom_data.content_name, 'Work');
+assert.equal('unsupported_private_field' in sent.custom_data, false);
+
+let logged = '';
+const realError = console.error;
+console.error = value => { logged += String(value); };
+globalThis.fetch = async () => new Response(JSON.stringify({
+  error: {
+    message: 'private@example.com must never be logged',
+    type: 'OAuthException',
+    code: 190,
+    error_subcode: 463
+  }
+}), { status: 400, headers: { 'content-type': 'application/json' } });
+try {
+  await expectStatus(worker.fetch(request(event), { ...env, META_CAPI_ACCESS_TOKEN: 'unit-test-secret' }), 502);
+} finally {
+  globalThis.fetch = realFetch;
+  console.error = realError;
+}
+assert.match(logged, /"code":190/);
+assert.doesNotMatch(logged, /private@example\.com/);
+
+const page = await worker.fetch(new Request(`${SITE}/about/`), env);
+assert.equal(page.status, 200);
+assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+assert.equal(page.headers.get('cache-control'), 'no-cache, max-age=0, must-revalidate');
+
+console.log('Worker regression tests passed.');

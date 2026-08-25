@@ -25,7 +25,8 @@ $required = @(
 )
 foreach ($item in $required) { if (-not (Test-Path (Join-Path $src $item))) { throw "V17 package missing required file: $item" } }
 $homepageHtml = Get-Content (Join-Path $src 'index.html') -Raw
-foreach ($marker in @('GTM-WTGQCKMT','y7m4r2kc59','1366628518782776','META_CAPI_ENDPOINT','eventID')) { if ($homepageHtml -notmatch [regex]::Escape($marker)) { throw "Homepage missing V17 marker $marker" } }
+foreach ($marker in @('https://www.clarity.ms/tag/y7m4r2kc59','1366628518782776','META_CAPI_ENDPOINT','eventID')) { if ($homepageHtml -notmatch [regex]::Escape($marker)) { throw "Homepage missing V17 marker $marker" } }
+if ($homepageHtml -match 'GTM-WTGQCKMT|googletagmanager\.com') { throw 'Obsolete Clarity-only GTM loader is still present' }
 if ($homepageHtml -match 'META_CAPI_ACCESS_TOKEN') { throw 'Secret name should not appear in public homepage.' }
 $sitemap=Get-Content (Join-Path $src 'sitemap.xml') -Raw
 if ($sitemap -match '<loc>[^<]+\.html</loc>') { throw 'V17 sitemap still contains .html canonical URLs.' }

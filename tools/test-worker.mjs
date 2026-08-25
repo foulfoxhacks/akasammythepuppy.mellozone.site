@@ -98,6 +98,7 @@ assert.doesNotMatch(logged, /private@example\.com/);
 const page = await worker.fetch(new Request(`${SITE}/about/`), env);
 assert.equal(page.status, 200);
 assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+assert.equal(page.headers.get('strict-transport-security'), 'max-age=63072000; includeSubDomains; preload');
 assert.equal(page.headers.get('cache-control'), 'no-cache, max-age=0, must-revalidate');
 
 console.log('Worker regression tests passed.');

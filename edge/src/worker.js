@@ -220,7 +220,7 @@ function applyPageHeaders(response) {
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   headers.set('X-Frame-Options', 'SAMEORIGIN');
-  headers.set('Strict-Transport-Security', 'max-age=31536000');
+  headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   headers.set('Cache-Control', 'no-cache, max-age=0, must-revalidate');
   return new Response(response.body, {
     status: response.status,

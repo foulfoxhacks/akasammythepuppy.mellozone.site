@@ -134,3 +134,33 @@ The address is treated as a business/mailing contact and **not** as a customer-f
 - Fix: added the `/live/` canonical declaration to `live.md`.
 - New invariant: every Markdown mirror begins with one H1 and contains the exact canonical HTML URL; edge headers continue to enforce `noindex, follow` and `rel="canonical"`.
 - Regression checks: the full static audit now validates the H1 and canonical declaration for all seven mirrors and passes.
+
+## Lighthouse performance follow-up — 2026-08-25
+
+### P2 — GTM wrapped only the existing Clarity tag
+
+- Regression discovered: the published `GTM-WTGQCKMT` container contained exactly one tag—Microsoft Clarity project `y7m4r2kc59`, fired on `gtm.js`. Keeping GTM as Clarity's owner added about 119 KiB of transfer plus measurable main-thread work without providing another active tag.
+- Fix: removed the GTM loader and no-script iframe from all eight HTML documents and made the already verified Clarity project the single direct owner. Meta Pixel and first-party CAPI event IDs are unchanged.
+- New invariant: each HTML document loads Clarity project `y7m4r2kc59` exactly once, loads Meta Pixel exactly once, and contains no GTM hostname or container ID. Deployment preflight enforces the same rule.
+- Regression checks: the full static audit, Worker regression suite, PowerShell parser check, and a rendered localhost check pass. The rendered homepage contains one Clarity tag/runtime, one Meta Pixel script, zero GTM scripts, one H1, and no horizontal overflow.
+
+### P2 — the homepage About image lacked a responsive candidate
+
+- Regression discovered: `scene-about.webp` was always delivered at 900×1600 and 134,436 bytes even when Lighthouse rendered it near 720 physical pixels wide, producing an estimated 47 KiB image-delivery opportunity.
+- Fix: added a visually verified 756×1344 WebP candidate at 91,590 bytes and a media-selected `<picture>` source for viewports through 1500px while keeping the original as the large-viewport fallback. An initial 720w candidate was rejected because Lighthouse's 1.75× mobile DPR requested about 721 physical pixels and therefore selected the 900w fallback; a width-descriptor `srcset` was also rejected after Lighthouse treated its density-corrected natural width as only 412px.
+- New invariant: every local `<source srcset>` candidate must resolve to a repository asset; the homepage About picture must retain both its 756px source and 900px fallback with the original 9:16 aspect ratio, and the smaller source must cover the Lighthouse mobile DPR requirement without width-descriptor downscaling.
+- Regression checks: the full static audit now validates image `srcset` assets; the generated file passes dimension, aspect-ratio, and size assertions; and the visually equivalent candidate passes direct inspection. The final local Lighthouse selection is rechecked with the stylesheet performance test.
+
+### P2 — homepage paid for every inner-page stylesheet rule
+
+- Regression discovered: the one shared 113,650-byte source stylesheet included several generations of inner About, Work, Community, Schedule, Connect, and Live layouts. Lighthouse measured 81.7% of its transferred homepage CSS as unused and identified it as the only render-blocking request.
+- Fix: retained the existing shared stylesheet unchanged for all inner routes and added one PurgeCSS-derived homepage stylesheet built from `index.html`, `404.html`, and every dynamic class token in `site-v18.js`. The homepage source CSS is now 30,185 bytes, a 73% raw reduction, without adding another request or splitting critical styles across files.
+- New invariant: the homepage uses exactly `site-home-v19.min.css`; the file stays below a 40 KB source budget and retains the creator layout, open-navigation, reveal, social-card, presence-status, and responsive breakpoint selectors. Inner pages continue using the full shared stylesheet.
+- Regression checks: the full static audit and `git diff --check` pass. Local Lighthouse 13.4.1 reports the unused-CSS audit as passed. Rendered desktop and 390×844 checks cover the hero, About image/copy, live/presence state, dynamic social cards, community section, mobile menu open/Escape close, one H1, all seven sections, no broken loaded images, and no horizontal overflow. A single necessary stylesheet remains render-blocking; its production transfer/latency must be remeasured after Cloudflare deployment and compression.
+
+### P3 — HSTS policy did not meet Lighthouse's strong-policy guidance
+
+- Regression discovered: Static Assets and Worker HTML responses set HSTS for one year but omitted `includeSubDomains` and `preload`, so Lighthouse reported the strong-HSTS item as informational guidance.
+- Fix: both response paths now use `max-age=63072000; includeSubDomains; preload`. This only declares preload eligibility; no preload-list submission was made.
+- New invariant: `_headers` and `edge/src/worker.js` must emit the same two-year HSTS policy. Worker tests and the static audit enforce the exact value.
+- Regression checks: Worker syntax, the mock-only Worker regression suite, the full static audit, and `git diff --check` pass. CSP, COOP, and Trusted Types remain deliberately unchanged because the site uses cross-origin analytics and embeds; those policies require a separate report-only compatibility rollout rather than an untested score-oriented change.

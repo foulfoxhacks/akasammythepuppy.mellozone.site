@@ -74,21 +74,24 @@ for path in CANONICAL_FILES:
     if 'alt' not in img: errs.append(f'image {i} missing alt attribute')
     src=img.get('src','')
     if src.startswith('/') and not target_exists(src): errs.append(f'image {i} missing asset {src}')
+    for candidate in img.get('srcset','').split(','):
+      candidate_src=candidate.strip().split(' ',1)[0]
+      if candidate_src.startswith('/') and not target_exists(candidate_src): errs.append(f'image {i} missing srcset asset {candidate_src}')
   for i,source in enumerate(p.sources,1):
     for candidate in source.get('srcset','').split(','):
       src=candidate.strip().split(' ',1)[0]
       if src.startswith('assets/'): errs.append(f'source {i} must use root-relative asset URL: {src}')
       if src.startswith('/') and not target_exists(src): errs.append(f'source {i} missing asset {src}')
   if p.inline_styles: errs.append(f'inline style attributes forbidden: {len(p.inline_styles)}')
-  if 'https://www.clarity.ms/tag/' in html: errs.append('direct Clarity loader duplicates the GTM-owned tag')
-  if html.count('https://www.googletagmanager.com/gtm.js?id=GTM-WTGQCKMT')!=1: errs.append('expected one GTM script loader')
+  if html.count('https://www.clarity.ms/tag/y7m4r2kc59')!=1: errs.append('expected one direct Clarity loader')
+  if 'googletagmanager.com' in html or 'GTM-WTGQCKMT' in html: errs.append('obsolete Clarity-only GTM container still present')
   if html.count('https://connect.facebook.net/en_US/fbevents.js')!=1: errs.append('expected one browser Meta Pixel loader')
   if name=='404.html' and 'isTrackingOptOut' not in html: errs.append('404 analytics missing GPC/DNT guard')
   if name=='index.html':
     if len(p.headings['h2'])!=6: errs.append(f'homepage expected 6 H2, got {len(p.headings["h2"])}')
     words=re.findall(r"\b[\w’'-]+\b",' '.join(p.text))
     if len(words)<1000: errs.append(f'homepage static word count too low for V17 target: {len(words)}')
-    for marker in ['GTM-WTGQCKMT','1366628518782776','https://www.linkedin.com/in/foulfoxhacks/']:
+    for marker in ['y7m4r2kc59','1366628518782776','https://www.linkedin.com/in/foulfoxhacks/']:
       if marker not in html: errs.append(f'missing analytics marker {marker}')
     if 'site-logo-96.webp" alt=""' in html: errs.append('homepage still has empty site-logo alt')
   if name=='connect/index.html':
@@ -165,6 +168,11 @@ for marker in ['META_CAPI_ACCESS_TOKEN','event_id','action_source','PageView','V
   if marker not in worker: print(f'\nERROR: edge worker missing {marker}'); failed=True
 for marker in ['X-Robots-Tag: noindex, follow','rel="canonical"']:
   if marker not in headers: print(f'\nERROR: _headers missing {marker}'); failed=True
+expected_hsts='max-age=63072000; includeSubDomains; preload'
+if f'Strict-Transport-Security: {expected_hsts}' not in headers:
+  print('\nERROR: _headers must define the strong HSTS policy'); failed=True
+if f"headers.set('Strict-Transport-Security', '{expected_hsts}')" not in worker:
+  print('\nERROR: Worker and static-asset HSTS policies must match'); failed=True
 for marker in ['"name": "akasammythepuppy-mellozone-site"','"workers_dev": false','"binding": "ASSETS"']:
   if marker not in wrangler: print(f'\nERROR: production wrangler config missing {marker}'); failed=True
 if (ROOT/'edge/wrangler.toml').exists(): print('\nERROR: second deployable edge/wrangler.toml must not exist'); failed=True
@@ -191,6 +199,13 @@ for stale in ['site-v17.min.css','site-v17.js']:
     if stale in path.read_text(encoding='utf-8'):
       print(f'\nERROR: stale V17 asset ref {stale} in {relname(path)}'); failed=True
 if not (ROOT/'assets/css/site-v18.min.css').exists(): print('\nERROR: missing site-v18.min.css'); failed=True
+home_css_path=ROOT/'assets/css/site-home-v19.min.css'
+if not home_css_path.exists(): print('\nERROR: missing site-home-v19.min.css'); failed=True
+else:
+  home_css=home_css_path.read_text(encoding='utf-8')
+  if len(home_css)>40000: print(f'\nERROR: homepage CSS exceeds 40 KB regression budget: {len(home_css)}'); failed=True
+  for marker in ['.creator-home','.site-nav.open','.js .reveal.is-visible','.social-feed-card','.status-pill.online','@media(max-width: 58rem)']:
+    if marker not in home_css: print(f'\nERROR: homepage CSS missing dynamic/responsive marker {marker}'); failed=True
 if not (ROOT/'assets/js/site-v18.js').exists(): print('\nERROR: missing site-v18.js'); failed=True
 
 # Repository-root Static Assets must never publish source, automation, secrets,

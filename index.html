@@ -130,18 +130,16 @@
       leadSubmitted: (data = {}, extra = {}) => trackMeta('LeadSubmitted', data, extra)
     };
 
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-
     window.addEventListener('load', () => runWhenIdle(() => {
       if (isTrackingOptOut()) return;
 
-      if (!document.querySelector('script[data-sammy-gtm]')) {
-        const gtm = document.createElement('script');
-        gtm.async = true;
-        gtm.dataset.sammyGtm = 'true';
-        gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WTGQCKMT';
-        document.head.appendChild(gtm);
+      if (!window.clarity && !document.querySelector('script[data-sammy-clarity]')) {
+        window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
+        const clarity = document.createElement('script');
+        clarity.async = true;
+        clarity.dataset.sammyClarity = 'true';
+        clarity.src = 'https://www.clarity.ms/tag/y7m4r2kc59';
+        document.head.appendChild(clarity);
       }
 
       if (!window.fbq) {
@@ -180,7 +178,7 @@
   })();
   </script>
 <script>document.documentElement.classList.add('js');</script>
-<link href="/assets/css/site-v18.min.css?v=20260824-1" rel="stylesheet"/>
+<link href="/assets/css/site-home-v19.min.css?v=20260825-1" rel="stylesheet"/>
 <script defer="" src="/assets/js/site-v18.js?v=20260824-1"></script>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -330,8 +328,6 @@
 }</script>
 </head>
 <body class="creator-home" data-meta-category="home">
-<!-- Google Tag Manager fallback for browsers with JavaScript disabled. -->
-<noscript><iframe height="0" src="https://www.googletagmanager.com/ns.html?id=GTM-WTGQCKMT" class="tracking-noscript-frame" title="Google Tag Manager" width="0"></iframe></noscript>
 <!-- Meta Pixel fallback for browsers with JavaScript disabled. -->
 <noscript><img alt="Meta Pixel tracking request" aria-hidden="true" height="1" src="https://www.facebook.com/tr?id=1366628518782776&amp;ev=PageView&amp;noscript=1" class="tracking-noscript-pixel" width="1"/></noscript>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -377,7 +373,10 @@
 </section>
 <section aria-labelledby="about-title" class="creator-scene split-scene media-first" id="about">
 <figure class="scene-visual reveal">
+<picture>
+<source media="(max-width: 1500px)" srcset="/assets/images/scene-about-756.webp" type="image/webp"/>
 <img alt="Sammy and another VRChat furry avatar together in a purple flower field" decoding="async" height="1600" loading="lazy" src="/assets/images/scene-about.webp" title="Sammy in VRChat" width="900"/>
+</picture>
 </figure>
 <div class="scene-copy reveal">
 <h2 id="about-title">About Me</h2>

@@ -14,18 +14,16 @@
       }
     };
 
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-
     window.addEventListener('load', () => runWhenIdle(() => {
       if (isTrackingOptOut()) return;
 
-      if (!document.querySelector('script[data-sammy-gtm]')) {
-        const gtm = document.createElement('script');
-        gtm.async = true;
-        gtm.dataset.sammyGtm = 'true';
-        gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WTGQCKMT';
-        document.head.appendChild(gtm);
+      if (!window.clarity && !document.querySelector('script[data-sammy-clarity]')) {
+        window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
+        const clarity = document.createElement('script');
+        clarity.async = true;
+        clarity.dataset.sammyClarity = 'true';
+        clarity.src = 'https://www.clarity.ms/tag/y7m4r2kc59';
+        document.head.appendChild(clarity);
       }
 
       if (!window.fbq) {
@@ -47,8 +45,6 @@
   })();
   </script>
 </head><body class="inner-page">
-  <!-- Google Tag Manager fallback for browsers with JavaScript disabled. -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WTGQCKMT" height="0" width="0" class="tracking-noscript-frame" title="Google Tag Manager"></iframe></noscript>
   <!-- Meta Pixel fallback for browsers with JavaScript disabled. -->
   <noscript><img height="1" width="1" class="tracking-noscript-pixel" src="https://www.facebook.com/tr?id=1366628518782776&amp;ev=PageView&amp;noscript=1" alt="Meta Pixel tracking request" aria-hidden="true"></noscript><main id="main-content"><header class="page-hero"><div class="page-hero-inner"><p class="eyebrow">That page wandered off the path</p><h1>Page not found</h1><p>This link does not point to a live page. The puppy may have carried it somewhere else.</p><div class="button-row"><a class="button primary" href="/">Go home</a><a class="button" href="/connect/">Find Sammy</a></div></div></header></main><footer class="site-footer">
 <div class="site-footer-inner">

@@ -42,19 +42,19 @@
 - Removes every static inline style attribute.
 - Cache-busts shared CSS/JS to V18.
 - Adds LinkedIn as a canonical identity (`rel=me` and `sameAs`).
-- Adds a visible disclosure for professional/business contact information.
-- Uses `Organization` + `PostalAddress` + `ContactPoint`; intentionally does not mislabel a mailing address as a walk-in `LocalBusiness`.
+- Originally added a visible disclosure for professional/business contact information; the street-address and phone disclosure was removed by the privacy hardening documented below.
+- Retains `Organization` + `ContactPoint` without publishing a residential `PostalAddress` or claiming a walk-in `LocalBusiness`.
 - Corrects the visible Connect canonical from `/connect.html` to `/connect/`.
 - Raises Lighthouse CI category gates to the current target scores.
 - Extends the static audit to fail on inline styles, stale V17 assets, missing LinkedIn, missing professional disclosure, missing NAP data, or legacy Connect canonical text.
 
-## Postal-code consistency
+## Historical postal-code consistency — superseded
 
-The supplied company block included Rochester, PA with ZIP 15003, while a separate supplied address used 15074. Rochester's ZIP is 15074, so V18 uses `Rochester, Pennsylvania 15074` consistently. Confirm this before production if the mailing record itself differs.
+The original V18 contact block reconciled conflicting postal-code inputs. That implementation is no longer public: the privacy hardening below removes the residential street address, locality, postal code, and phone from public HTML, Markdown, and structured data.
 
 ## Local SEO scope
 
-The address is treated as a business/mailing contact and **not** as a customer-facing storefront. The structured data therefore uses `Organization`, `PostalAddress`, `ContactPoint`, and `areaServed: United States`, rather than claiming a `LocalBusiness` location that users can visit.
+The site does not claim a customer-facing storefront. Current structured data uses `Organization`, email-only `ContactPoint`, and `areaServed: United States`; it intentionally publishes neither `PostalAddress` nor `LocalBusiness` data.
 
 ## Production hardening audit — 2026-08-24
 
@@ -164,3 +164,59 @@ The address is treated as a business/mailing contact and **not** as a customer-f
 - Fix: both response paths now use `max-age=63072000; includeSubDomains; preload`. This only declares preload eligibility; no preload-list submission was made.
 - New invariant: `_headers` and `edge/src/worker.js` must emit the same two-year HSTS policy. Worker tests and the static audit enforce the exact value.
 - Regression checks: Worker syntax, the mock-only Worker regression suite, the full static audit, and `git diff --check` pass. CSP, COOP, and Trusted Types remain deliberately unchanged because the site uses cross-origin analytics and embeds; those policies require a separate report-only compatibility rollout rather than an untested score-oriented change.
+
+## Evidence-led portfolio follow-up — 2026-08-25
+
+### P0 — a private residential address and phone remained public
+
+- Regression discovered: the homepage affiliation schema, Connect schema, visible Connect disclosure, and `connect.md` published a full residential street address, postal code, and phone. The old regression test required those values, so it would have reintroduced them after a manual removal.
+- Fix: removed the street address, postal code, locality, and phone from public HTML, Markdown, and JSON-LD. The public professional contact now contains only `Pennsylvania, United States`, LinkedIn, and the established Mello Zone business email. No `LocalBusiness` or `PostalAddress` claim was substituted.
+- New invariant: public HTML and Markdown must not contain the private street address, postal code, phone, `streetAddress`, or `PostalAddress`; the Connect page must retain an evidence-backed professional identity, coarse public location, LinkedIn, and business email.
+- Regression checks: the full static audit passes with the reversed privacy gate; both affected JSON-LD blocks parse; a repository-wide public HTML/Markdown scan finds none of the private markers; and `git diff --check` passes.
+
+### P2 — professional capability claims had no public evidence layer
+
+- Regression discovered: `/work/` documented technical and creator projects well but did not expose the supplied employment evidence for operations, logistics, construction and renovation, customer service, food service, safety, or hands-on workflow discipline. Adding those terms as detached skills would have created unsupported résumé-style claims.
+- Fix: added one consolidated `Professional Experience` section after the technical project record. Four professional capability groups point to two detailed roles and five concise earlier roles; the full résumé was not reproduced. Dates and responsibilities use only the supplied professional-profile evidence, `Construction & Renovation` replaces the broader unsupported `Construction Management` label, and no employer metric, outcome, seniority, or private contact detail was invented.
+- New invariant: professional skills on `/work/` must connect to a named role on the same page; FedEx and LMT Properties remain the two featured experience cards; the earlier timeline remains consolidated; no skill percentages, employment-specific routes, or private résumé contact block may be added.
+- Regression checks: the full static audit enforces the professional heading, featured-role count, role IDs, supplied date ranges, and evidence labels. All 17 same-page fragments resolve, the page retains exactly one H1, the Markdown mirror carries the same seven-role record, the immutable stylesheet query is cache-busted, and `git diff --check` passes.
+
+### P2 — supported credentials and education were absent; supplied media was oversized
+
+- Regression discovered: the supplied professional profile supports three exact credential names and one diploma, but none appeared in the portfolio. Four supplied radio photos offered first-party media evidence, but three were 7.8–11 MB originals whose direct publication would add disproportionate transfer weight.
+- Fix: added exactly three credential cards—`OSHA 10-Hour`, `Amateur Radio Operator`, and `General Mobile Radio Service Operator`—plus `High School Diploma — Harborcreek Youth Services High School`. Every card states the evidence boundary; no issuer, ID, call sign, radio license class, issue date, expiration date, or graduation year was inferred. Published only the 1280×754, 1,030,280-byte original radio collection image below the fold with native lazy loading, async decoding, explicit dimensions, descriptive alt text, and a caption separating equipment ownership from credential scope. The three 7.8–11 MB photos remain unpublished.
+- New invariant: `/work/` has exactly three supported credential cards and one education entry; credential metadata not present in the supplied source must remain visibly unclaimed. Radio media must remain first-party, have an alt attribute and dimensions, load lazily, contain no GPS fields, and must not be treated as proof of a license class. The Work sitemap `lastmod` changes only for meaningful content updates and includes the published radio image.
+- Regression checks: the full static audit enforces all credential and education names, card count, image attributes, evidence boundaries, forbidden unsupported claims, and stylesheet cache bust. The sitemap parses as XML with `lastmod` 2026-08-25; all 19 Work fragments resolve; the copied image hash matches the supplied original, has the expected dimensions and no GPS fields; and `git diff --check` passes.
+
+### P2 — sitemap dates did not reflect the pending meaningful content changes
+
+- Regression discovered: the Work date was updated for the expanded portfolio, but the pending homepage evidence preview and the Connect privacy rewrite still carried 2026-08-24 even though all three pages had materially changed.
+- Fix: set only Home, Work, and Connect to `lastmod` 2026-08-25. Untouched canonical pages retain their existing dates; `changefreq` and `priority` remain intentionally unchanged.
+- New invariant: the static audit requires 2026-08-25 only for the three materially changed canonical routes and continues validating clean canonical URLs, date syntax, change frequency, priority, and the Work image sitemap entry.
+- Regression checks: the full static audit and XML parser pass, and `git diff --check` remains clean.
+
+### P2 — capability claims were disconnected from their strongest evidence
+
+- Regression discovered: `/work/` contained substantial first-party source code, creator-system, community, and ten-project VRChat evidence, but visitors had to infer the capability relationships from separate sections. The page title and H1 also described the collection without identifying it as the creator's work portfolio.
+- Fix: reframed the existing page as `Work & Skills Portfolio`; added six evidence-backed capability groups, a short first-person build process, technology labels attached to verified projects, and explicit capability-to-project links. All original portfolio, streaming, creator-feed, community, and music content remains. No skill-percentage UI, employment history, certifications, testimonials, unverifiable outcomes, new route, JavaScript, dependency, or library was added. The Work page uses a new stylesheet query version so the one-year immutable asset policy cannot retain the pre-portfolio CSS.
+- New invariant: every capability card on `/work/` must contain a visible evidence block with at least one project, original-media, or first-party-infrastructure link. The page keeps one `Work & Skills Portfolio` H1, six capability cards, the Markdown evidence summary, no `/skills/` route or percentage/progress control, and a cache-busted URL whenever its immutable stylesheet changes.
+- Regression checks: `tools/audit.py` now enforces the H1, evidence-led headings, six capability cards, evidence links, forbidden skill-meter patterns, required Markdown markers, portfolio CSS selectors, and absence of `/skills/` links. The full static audit, Worker regression suite, all JavaScript/MJS syntax checks, and `git diff --check` pass. Rendered desktop and emulated 390×844 checks confirm all anchors resolve, cards change from two columns to one, horizontal page overflow remains zero, and no new script is loaded. The local static server's only console error is its expected `501` response to the production-only CAPI `POST` route.
+
+### P2 — homepage project links did not expose the claim-to-evidence relationship
+
+- Regression discovered: the homepage Project section named the software and VRChat portfolio but presented three broad destination categories. A visitor could see what existed without immediately seeing which real artifacts supported the corresponding capability claims.
+- Fix: replaced the three generic rows with a compact Web & Search, Unity & VRChat, and Automation & Creator Systems preview. Each row names only repository-verified technologies and identifies the project, original-media, or first-party-infrastructure evidence behind them. The existing six-section homepage structure, project narrative, visual media, navigation, analytics, and full `/work/` destination remain intact. The Markdown mirror now carries the same evidence summary.
+- New invariant: the homepage keeps exactly three evidence-backed capability preview links inside its existing Project section, keeps six H2s, loads no portfolio JavaScript, and cache-busts `site-home-v19.min.css` whenever the immutable file changes. The homepage stylesheet remains below 40 KB.
+- Regression checks: the full static audit now enforces all three evidence strings, the Markdown summary, homepage CSS selector, cache-busted stylesheet URL, six-H2 structure, valid JSON-LD, valid internal fragment targets, no inline styles, and the CSS size budget. JavaScript/MJS syntax and `git diff --check` pass. Rendered 1280×720 and 390×844 checks show all three previews, zero page-level horizontal overflow, readable wrapping, and unchanged one-H1/six-H2 structure; the homepage stylesheet is 30,356 bytes and no new script is loaded.
+
+### Local Lighthouse validation note
+
+- Mobile navigation audits of the changed Home and Work pages each score Accessibility 100, SEO 100, and Agentic Browsing 3/3.
+- Their local Best Practices score is not a production result: Python's static server returns `501` for the Worker-only CAPI `POST`, while Meta creates third-party-cookie and related DevTools issues against `127.0.0.1`. Those are the three reported failures. Production must be retested after deployment against the real Worker route; no production score is claimed from localhost.
+
+### Professional portfolio visual and deployment validation note
+
+- Rendered `/work/` at 1280×720 and 390×844. Professional capability, experience, credential, radio evidence, and education layouts retain one-column mobile behavior, readable wrapping, zero page-level horizontal overflow, resolved anchors, one H1, and semantic heading structure. The radio image remains unloaded at the top of the desktop page and loads when its below-the-fold section is approached.
+- Rendered the privacy-safe Connect disclosure at 390×844. It exposes only the coarse public location, established business email, LinkedIn identity, and organization name; no `PostalAddress`, street address, postal code, or phone appears. The expanded disclosure has no horizontal overflow.
+- The final Work browser log contains no warnings or errors. The static server separately records its expected `501` responses for the production-only CAPI route; Worker mock tests cover that route and pass.
+- Wrangler 4.125.0 dry-runs the existing `akasammythepuppy-mellozone-site` Worker with `env.ASSETS`, `workers_dev = false`, and no deployment. It reads 2,317 eligible assets and reports an 8.47 KiB Worker upload (2.96 KiB gzip). `npm audit --package-lock-only --audit-level=high` reports zero vulnerabilities.

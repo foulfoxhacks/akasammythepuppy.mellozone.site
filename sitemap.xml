@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://akasammythepuppy.mellozone.site/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-08-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-hero-1920.webp</image:loc></image:image>
@@ -31,10 +31,11 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/work/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-08-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-beach.webp</image:loc></image:image>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/professional/radio-equipment-collection.png</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-picnic.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-space.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/progressive-geek.webp</image:loc></image:image>
@@ -64,7 +65,7 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/connect/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-08-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-links-1920.webp</image:loc></image:image>

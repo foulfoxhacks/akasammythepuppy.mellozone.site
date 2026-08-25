@@ -68,6 +68,11 @@ for path in CANONICAL_FILES:
   if not p.lang: errs.append('missing lang')
   if not mval(p,'name','description'): errs.append('missing description')
   if name!='404.html' and len(p.canon)!=1: errs.append(f'expected 1 canonical, got {len(p.canon)}')
+  json_ld_blocks=re.findall(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>',html,re.I)
+  if name!='404.html' and not json_ld_blocks: errs.append('missing JSON-LD')
+  for i,block in enumerate(json_ld_blocks,1):
+    try: json.loads(block)
+    except Exception as e: errs.append(f'invalid JSON-LD block {i}: {e}')
   if len(p.headings['h1'])!=1: errs.append(f'expected 1 H1, got {len(p.headings["h1"])}')
   if p.foot!=1: errs.append(f'expected 1 footer, got {p.foot}')
   for i,img in enumerate(p.images,1):
@@ -94,10 +99,40 @@ for path in CANONICAL_FILES:
     for marker in ['y7m4r2kc59','1366628518782776','https://www.linkedin.com/in/foulfoxhacks/']:
       if marker not in html: errs.append(f'missing analytics marker {marker}')
     if 'site-logo-96.webp" alt=""' in html: errs.append('homepage still has empty site-logo alt')
+    for marker in ['home-skills-preview','Evidence: this creator site, Mello Zone, SEO-INDEX and Web Workbench','Evidence: ten documented avatar builds and UnityCord Presence','Evidence: TikCord Presence, PearConnect and locally cached creator feeds']:
+      if marker not in html: errs.append(f'homepage missing evidence-backed work preview marker {marker}')
+    if '/assets/css/site-home-v19.min.css?v=20260825-portfolio1' not in html:
+      errs.append('homepage missing immutable portfolio CSS cache-bust')
   if name=='connect/index.html':
-    for marker in ['id="professional"','682 Deer Lane Extension','Rochester, Pennsylvania 15074','+1 (614) 924-0610','https://www.linkedin.com/in/foulfoxhacks/','PostalAddress']:
-      if marker not in html: errs.append(f'connect page missing professional/local marker {marker}')
+    for marker in ['id="professional"','Pennsylvania, United States','contactus@mellozone.site','https://www.linkedin.com/in/foulfoxhacks/']:
+      if marker not in html: errs.append(f'connect page missing professional/public-contact marker {marker}')
     if 'connect.html</code>' in html: errs.append('connect page still displays legacy .html canonical')
+  for private_marker in ['682 Deer Lane Extension','Rochester, Pennsylvania 15074','+1 (614) 924-0610','+1-614-924-0610','"@type": "PostalAddress"']:
+    if private_marker in html: errs.append(f'public page exposes private contact marker {private_marker}')
+  if name=='work/index.html':
+    if p.headings['h1']!=['Work & Skills Portfolio']:
+      errs.append(f'work page H1 regression: {p.headings["h1"]}')
+    for heading in ['Core Skills & Capabilities','How I Build','Development','VRChat','Professional Experience','Certifications & Credentials','Education']:
+      if heading not in p.headings['h2']: errs.append(f'work page missing evidence-led H2: {heading}')
+    capability_cards=re.findall(r'<article\b[^>]*class="[^"]*\bcapability-card\b[^"]*"[^>]*>([\s\S]*?)</article>',html,re.I)
+    if len(capability_cards)!=6: errs.append(f'work page expected 6 evidence-backed capability cards, got {len(capability_cards)}')
+    for i,card in enumerate(capability_cards,1):
+      if not re.search(r'class="[^"]*\bcapability-proof\b[^"]*"',card,re.I): errs.append(f'capability card {i} missing evidence block')
+      if not re.search(r'<a\b[^>]+href=',card,re.I): errs.append(f'capability card {i} missing evidence link')
+    for forbidden in ['skill-level','<meter','<progress']:
+      if forbidden in html: errs.append(f'work page contains unsupported skill-level UI: {forbidden}')
+    for marker in ['id="experience-fedex"','id="experience-lmt"','id="experience-tiger-pause"','October–December 2025','June–July 2024','Construction &amp; Renovation','Safety &amp; Workflow Discipline']:
+      if marker not in html: errs.append(f'work page missing professional evidence marker {marker}')
+    if len(re.findall(r'class="[^"\n]*\bexperience-card\b',html,re.I))!=2:
+      errs.append('work page must retain two featured professional experience cards')
+    credential_cards=re.findall(r'<article\b[^>]*class="[^"]*\bcredential-card\b[^"]*"[^>]*>([\s\S]*?)</article>',html,re.I)
+    if len(credential_cards)!=3: errs.append(f'work page expected 3 exact credential cards, got {len(credential_cards)}')
+    for marker in ['OSHA 10-Hour','Amateur Radio Operator','General Mobile Radio Service Operator','Harborcreek Youth Services High School','radio-equipment-collection.png','loading="lazy"','width="1280"','height="754"']:
+      if marker not in html: errs.append(f'work page missing credential/education evidence marker {marker}')
+    for unsupported in ['Construction Management','Advanced TypeScript','license class:','credential ID:']:
+      if unsupported in html: errs.append(f'work page contains unsupported professional claim {unsupported}')
+    if '/assets/css/site-v18.min.css?v=20260825-portfolio3' not in html:
+      errs.append('work page missing immutable portfolio CSS cache-bust')
   if name in INDEXABLE:
     md,route=INDEXABLE[name]
     expected=f'{BASE}/{md}'
@@ -115,9 +150,19 @@ for path in CANONICAL_FILES:
   for link in p.links:
     href=link.get('href','')
     if not href: errs.append('link missing href'); continue
-    if href.startswith(('#','mailto:','tel:','http://','https://')): continue
+    if href.startswith('#'):
+      fragment=href[1:]
+      if fragment and f'id="{fragment}"' not in html: errs.append(f'missing same-page fragment target {href}')
+      continue
+    if href.startswith(('mailto:','tel:','http://','https://')): continue
     if '.html' in href and name!='404.html': errs.append(f'canonical page still links to .html URL: {href}')
     if not target_exists(href): errs.append(f'missing internal target {href}')
+    if href.startswith('/') and '#' in href:
+      route,fragment=href.split('#',1)
+      target=ROOT/'index.html' if route=='/' else ROOT/route.lstrip('/')
+      if route.endswith('/'): target=target/'index.html'
+      if fragment and target.exists() and f'id="{fragment}"' not in target.read_text(encoding='utf-8'):
+        errs.append(f'missing cross-page fragment target {href}')
   if name!='404.html':
     s=path.read_text(encoding='utf-8'); mm=re.search(r'<footer\b[\s\S]*?</footer>',s,re.I); footers.append(re.sub(r'\s+',' ',mm.group(0)).strip() if mm else '')
   print(f'\n{name}: {title}')
@@ -141,13 +186,18 @@ for md,route in INDEXABLE.values():
   markdown=md_path.read_text(encoding='utf-8')
   if not re.match(r'^#\s+\S',markdown): print(f'\nERROR: {md} missing H1'); failed=True
   if f'Canonical page: {BASE}{route}' not in markdown: print(f'\nERROR: {md} missing canonical declaration'); failed=True
+  if md=='work.md':
+    for marker in ['# Sammy Work and Skills Portfolio','## Core skills and evidence','## How Sammy builds','## Professional experience','## Certifications and credentials','## Education','FedEx — Package Handler, October–December 2025','Harborcreek Youth Services High School']:
+      if marker not in markdown: print(f'\nERROR: work.md missing evidence-led marker {marker}'); failed=True
+  if md=='index.md' and '## Work and capability evidence' not in markdown:
+    print('\nERROR: index.md missing work evidence summary'); failed=True
 llms=(ROOT/'llms.txt').read_text(encoding='utf-8')
 if not re.match(r'^#\s+\S',llms): print('\nERROR: llms H1'); failed=True
 if not re.search(r'^>\s+\S',llms,re.M): print('\nERROR: llms blockquote'); failed=True
 if len(re.findall(r'^-\s+\[[^\]]+\]\(https?://[^)]+\)',llms,re.M))<6: print('\nERROR: llms links'); failed=True
 # Sitemap clean route metadata.
 try:
-  tree=ET.parse(ROOT/'sitemap.xml'); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+  tree=ET.parse(ROOT/'sitemap.xml'); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','image':'http://www.google.com/schemas/sitemap-image/1.1'}
   expected={BASE+'/':('weekly','1.0'),BASE+'/about/':('monthly','0.85'),BASE+'/work/':('weekly','0.90'),BASE+'/community/':('weekly','0.90'),BASE+'/schedule/':('daily','0.80'),BASE+'/connect/':('monthly','0.80'),BASE+'/live/':('daily','0.85')}
   found={}
   for u in tree.getroot().findall('s:url',ns):
@@ -156,6 +206,12 @@ try:
     if loc not in found: print(f'\nERROR: sitemap missing {loc}'); failed=True; continue
     lm,f,p=found[loc]
     if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',lm) or f!=freq or p!=prio: print(f'\nERROR: sitemap metadata {loc}: {lm} {f} {p}'); failed=True
+  for loc in [BASE+'/',BASE+'/work/',BASE+'/connect/']:
+    if found.get(loc,('', '', ''))[0]!='2026-08-25': print(f'\nERROR: sitemap lastmod does not match meaningful 2026-08-25 content update for {loc}'); failed=True
+  work_url=next((u for u in tree.getroot().findall('s:url',ns) if u.findtext('s:loc',default='',namespaces=ns)==BASE+'/work/'),None)
+  if work_url is None or work_url.findtext('s:lastmod',default='',namespaces=ns)!='2026-08-25': print('\nERROR: Work sitemap lastmod must match the meaningful portfolio update'); failed=True
+  work_images=[] if work_url is None else [x.findtext('image:loc',default='',namespaces=ns) for x in work_url.findall('image:image',ns)]
+  if BASE+'/assets/images/professional/radio-equipment-collection.png' not in work_images: print('\nERROR: Work sitemap missing published first-party radio image'); failed=True
   if any('.html</loc>' in line for line in (ROOT/'sitemap.xml').read_text(encoding='utf-8').splitlines()): print('\nERROR: sitemap has legacy .html loc'); failed=True
 except Exception as e: print('\nERROR sitemap:',e); failed=True
 # V17 edge/CAPI/discovery checks.
@@ -206,7 +262,15 @@ else:
   if len(home_css)>40000: print(f'\nERROR: homepage CSS exceeds 40 KB regression budget: {len(home_css)}'); failed=True
   for marker in ['.creator-home','.site-nav.open','.js .reveal.is-visible','.social-feed-card','.status-pill.online','@media(max-width: 58rem)']:
     if marker not in home_css: print(f'\nERROR: homepage CSS missing dynamic/responsive marker {marker}'); failed=True
+  if '.home-skills-preview small' not in home_css: print('\nERROR: homepage CSS missing work preview styling'); failed=True
 if not (ROOT/'assets/js/site-v18.js').exists(): print('\nERROR: missing site-v18.js'); failed=True
+for path in CANONICAL_FILES:
+  src=path.read_text(encoding='utf-8')
+  if re.search(r'href=["\']\/skills(?:\/|["\'])',src,re.I):
+    print(f'\nERROR: thin /skills/ route linked from {relname(path)}'); failed=True
+portfolio_css=(ROOT/'assets/css/site-v18.min.css').read_text(encoding='utf-8')
+for marker in ['.work-capability-grid','.capability-proof','.build-steps']:
+  if marker not in portfolio_css: print(f'\nERROR: portfolio CSS missing {marker}'); failed=True
 
 # Repository-root Static Assets must never publish source, automation, secrets,
 # local agent metadata, deployment scripts, or internal audit/setup documents.

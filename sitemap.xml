@@ -74,4 +74,11 @@
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-community.webp</image:loc></image:image>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/scene-projects.webp</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://akasammythepuppy.mellozone.site/live/</loc>
+    <lastmod>2026-08-24</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-live-1920.webp</image:loc></image:image>
+  </url>
 </urlset>

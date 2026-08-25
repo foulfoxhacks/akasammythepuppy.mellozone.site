@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://akasammythepuppy.mellozone.site/sitemap.xml
+
+Sitemap: https://akasammythepuppy.mellozone.site/video-sitemap.xml

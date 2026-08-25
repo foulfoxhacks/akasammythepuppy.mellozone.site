@@ -11,6 +11,7 @@ This file covers the creator site at `https://akasammythepuppy.mellozone.site/`.
 - [Projects and content](https://akasammythepuppy.mellozone.site/work.md): Streaming, VRChat avatar portfolio, software development, community projects, and music experiments.
 - [Community](https://akasammythepuppy.mellozone.site/community.md): Mello Zone platform model, Discord and VRChat presence, community standards, events, and editorial feed.
 - [Schedule](https://akasammythepuppy.mellozone.site/schedule.md): Public stream and community-event planning information in America/New_York.
+- [Live status](https://akasammythepuppy.mellozone.site/live.md): Current Twitch live state, canonical watch page, and stream-discovery route.
 - [Connect](https://akasammythepuppy.mellozone.site/connect.md): Canonical directory of Sammy's official public profiles and contact routes.
 
 ## Site data and discovery

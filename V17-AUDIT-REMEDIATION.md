@@ -1,6 +1,6 @@
-# V16 audit remediation
+# V17 audit remediation
 
-V16 addresses the actionable items from the second SEOoptimer pass while protecting the existing Lighthouse/PageSpeed profile.
+V17 addresses the actionable items from the second SEOoptimer pass while protecting the existing Lighthouse/PageSpeed profile.
 
 ## Implemented
 

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120b18">
+<title>Sammy Live | Twitch &amp; VRChat Streams</title>
+<meta name="description" content="Current live status for Sammy The Femboy Puppy, with Twitch, VRChat, gaming, and Mello Zone stream links.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://akasammythepuppy.mellozone.site/live/">
+<link rel="alternate" type="text/markdown" href="https://akasammythepuppy.mellozone.site/live.md">
+<link rel="describedby" href="https://akasammythepuppy.mellozone.site/llms.txt">
+<meta property="og:site_name" content="Sammy The Femboy Puppy"><meta property="og:title" content="Sammy Live | Twitch &amp; VRChat Streams"><meta property="og:description" content="Current live status for Sammy The Femboy Puppy."><meta property="og:type" content="website"><meta property="og:url" content="https://akasammythepuppy.mellozone.site/live/"><meta property="og:image" content="https://akasammythepuppy.mellozone.site/assets/images/social-card-v8.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Sammy Live | Twitch & VRChat Streams"><meta name="twitter:description" content="Current live status for Sammy The Femboy Puppy."><meta name="twitter:image" content="https://akasammythepuppy.mellozone.site/assets/images/social-card-v8.jpg">
+<link rel="icon" href="/assets/images/favicon-v8.png" type="image/png"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon-v8.png"><link rel="manifest" href="/site.webmanifest">
+<script>document.documentElement.classList.add('js');</script><link rel="stylesheet" href="/assets/css/site-v17.min.css?v=20260824-1"><script src="/assets/js/site-v17.js?v=20260824-1" defer></script>
+<!-- LIVE_STATUS_JSONLD_START --><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://akasammythepuppy.mellozone.site/live/#webpage",
+      "url": "https://akasammythepuppy.mellozone.site/live/",
+      "name": "Sammy Live | Twitch & VRChat Streams",
+      "description": "Current live status for Sammy The Femboy Puppy, with Twitch, VRChat and creator-stream links.",
+      "inLanguage": "en-US",
+      "about": {
+        "@id": "https://akasammythepuppy.mellozone.site/#sammy"
+      },
+      "isPartOf": {
+        "@id": "https://akasammythepuppy.mellozone.site/#website"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://akasammythepuppy.mellozone.site/assets/images/sammy-live-1920.webp",
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://akasammythepuppy.mellozone.site/#sammy",
+      "name": "Sammy The Femboy Puppy",
+      "url": "https://akasammythepuppy.mellozone.site/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://akasammythepuppy.mellozone.site/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Live",
+          "item": "https://akasammythepuppy.mellozone.site/live/"
+        }
+      ]
+    }
+  ]
+}</script><!-- LIVE_STATUS_JSONLD_END -->
+  <!-- Performance-scheduled analytics + Meta Pixel/CAPI deduplication. -->
+  <script>
+  (() => {
+    const META_PIXEL_ID = '1366628518782776';
+    const META_CAPI_ENDPOINT = '/api/meta/events';
+    const canonicalUrl = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
+    const pageTitle = document.title;
+    const pageCategory = document.body?.dataset?.metaCategory || document.body?.className || 'creator-site';
+
+    const isTrackingOptOut = () =>
+      navigator.globalPrivacyControl === true ||
+      navigator.doNotTrack === '1' ||
+      window.doNotTrack === '1';
+
+    const runWhenIdle = (callback) => {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(callback, { timeout: 3000 });
+      } else {
+        window.setTimeout(callback, 1500);
+      }
+    };
+
+    const eventId = () => {
+      if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+      return `sammy-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    };
+
+    const sendServerEvent = (eventName, id, customData = {}, extra = {}) => {
+      if (isTrackingOptOut()) return Promise.resolve();
+      const payload = {
+        event_name: eventName,
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: id,
+        event_source_url: window.location.href,
+        custom_data: customData,
+        ...extra
+      };
+      return fetch(META_CAPI_ENDPOINT, {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    };
+
+    const trackMeta = (eventName, customData = {}, extra = {}) => {
+      if (isTrackingOptOut()) return null;
+      const id = eventId();
+      if (window.fbq) window.fbq('track', eventName, customData, { eventID: id });
+      sendServerEvent(eventName, id, customData, extra);
+      return id;
+    };
+
+    // Public hooks for real future actions. They are not auto-fired when the site
+    // does not actually contain the corresponding user action.
+    window.sammyConversions = {
+      track: trackMeta,
+      contact: (data = {}) => trackMeta('Contact', data),
+      lead: (data = {}) => trackMeta('Lead', data),
+      subscribe: (data = {}) => trackMeta('Subscribe', data),
+      search: (searchString, data = {}) => trackMeta('Search', { ...data, search_string: String(searchString || '').slice(0, 200) }),
+      leadSubmitted: (data = {}, extra = {}) => trackMeta('LeadSubmitted', data, extra)
+    };
+
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+    window.addEventListener('load', () => runWhenIdle(() => {
+      if (isTrackingOptOut()) return;
+
+      if (!document.querySelector('script[data-sammy-gtm]')) {
+        const gtm = document.createElement('script');
+        gtm.async = true;
+        gtm.dataset.sammyGtm = 'true';
+        gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WTGQCKMT';
+        document.head.appendChild(gtm);
+      }
+
+      if (!window.clarity) {
+        window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
+        const clarity = document.createElement('script');
+        clarity.async = true;
+        clarity.dataset.sammyClarity = 'true';
+        clarity.src = 'https://www.clarity.ms/tag/y7m4r2kc59';
+        document.head.appendChild(clarity);
+      }
+
+      if (!window.fbq) {
+        const fbq = function(){ fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
+        window.fbq = fbq;
+        if (!window._fbq) window._fbq = fbq;
+        fbq.push = fbq;
+        fbq.loaded = true;
+        fbq.version = '2.0';
+        fbq.queue = [];
+        const meta = document.createElement('script');
+        meta.async = true;
+        meta.dataset.sammyMeta = 'true';
+        meta.src = 'https://connect.facebook.net/en_US/fbevents.js';
+        document.head.appendChild(meta);
+        fbq('init', META_PIXEL_ID);
+      }
+
+      // Browser + server share the same event ID so Meta can deduplicate them.
+      trackMeta('PageView', { page_title: pageTitle });
+      trackMeta('ViewContent', {
+        content_name: pageTitle,
+        content_category: pageCategory,
+        content_type: 'website'
+      });
+    }), { once: true });
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest?.('a[href^="mailto:"]');
+      if (!link) return;
+      window.sammyConversions?.contact({
+        content_name: 'Direct email contact',
+        content_category: 'contact'
+      });
+    }, { passive: true });
+  })();
+  </script>
+</head>
+<body class="inner-page live-page" data-meta-category="live">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WTGQCKMT" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1366628518782776&amp;ev=PageView&amp;noscript=1" alt="Meta Pixel tracking request" aria-hidden="true"></noscript>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header aria-label="Site header" class="site-header"><div class="header-inner">
+<a aria-label="Sammy The Femboy Puppy home" class="brand" href="/"><span aria-hidden="true" class="brand-mark"><img alt="Sammy The Femboy Puppy fox logo" height="96" role="presentation" src="/assets/images/site-logo-96.webp" width="96"/></span><span class="brand-copy"><strong>Sammy The Femboy Puppy</strong><small>Creator Page</small></span></a>
+<button aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" class="nav-toggle" type="button"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<nav aria-label="Primary navigation" class="site-nav" id="site-nav"><ul><li><a href="/">Home</a></li><li><a  href="/about/">About</a></li><li><a href="/work/">Work</a></li><li><a href="/community/">Community</a></li><li><a href="/schedule/">Schedule</a></li><li><a href="/live/" aria-current="page">Live</a></li><li><a href="/connect/">Connect</a></li><li><a class="nav-cta" href="https://discord.mellozone.site/">Join Discord</a></li></ul></nav>
+</div></header>
+<main id="main-content">
+<section class="live-status-hero" aria-labelledby="live-page-title">
+  <div class="live-status-copy">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Live</span></nav>
+    <p class="eyebrow">Current stream status</p>
+    <h1 id="live-page-title">Is Sammy live?</h1>
+    <!-- LIVE_STATUS_COPY_START -->
+    <p class="live-state-label" data-live-state="offline">Offline right now</p>
+    <p class="live-state-deck">No active Twitch stream is recorded at the moment. Planned streams stay on the public schedule, and spontaneous community nights are usually announced close to start time.</p>
+    <!-- LIVE_STATUS_COPY_END -->
+    <div class="live-actions"><a class="scene-button" href="https://www.twitch.tv/akasammythepuppy" rel="me"><span>Open Twitch</span><span aria-hidden="true">↗</span></a><a class="scene-button secondary" href="https://kick.com/akasammythepuppy" rel="me"><span>Open Kick</span><span aria-hidden="true">↗</span></a></div>
+    <div class="inline-routes"><a href="/schedule/">Public schedule</a><a href="/community/">Community nights</a><a href="/connect/">All official profiles</a></div>
+  </div>
+  <figure class="live-status-visual"><img src="/assets/images/scene-live.webp" width="720" height="1280" alt="Sammy's VRChat furry avatar sitting at sunset" loading="eager" decoding="async"></figure>
+</section>
+<section class="live-explainer"><p class="eyebrow">How this page works</p><h2>One URL for current live status.</h2><p>This page is designed to become the canonical watch page when a Twitch broadcast is active. The site's automation can update the visible status, add livestream structured data, publish a video sitemap entry, and notify supported search systems when the live state changes.</p><p>When no stream is active, the page stays useful as a stable route into Twitch, Kick, the public schedule, and Mello Zone community activity without pretending a broadcast is live.</p></section>
+</main>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<div class="footer-brand">
+<strong>Sammy The Femboy Puppy</strong>
+<span>Creator Page</span>
+</div>
+<nav aria-label="Footer navigation" class="footer-links">
+<a href="/">Home</a>
+<a href="/about/">About</a>
+<a href="/work/">Work</a>
+<a href="/community/">Community</a>
+<a href="/schedule/">Schedule</a>
+<a href="/connect/">Connect</a>
+<a href="https://mellozone.site/">Mello Zone</a>
+</nav>
+<p class="footer-legal">
+<span>© <span data-current-year="">2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span>
+<span>Design foundation: <a href="https://html5up.net/big-picture">Big Picture by HTML5 UP</a>.</span>
+</p>
+</div>
+</footer>
+</body></html>

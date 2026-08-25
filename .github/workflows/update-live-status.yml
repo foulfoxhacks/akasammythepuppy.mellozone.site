@@ -1,0 +1,41 @@
+name: Update live stream status
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sammy-content-feed-writes
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+      TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+      TWITCH_USERNAME: akasammythepuppy
+      GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node tools/update-live-status.mjs
+      - name: Commit live state only when changed
+        run: |
+          git config user.name "sammy-live-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/data/live-status.json live/index.html live.md video-sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No live-state change."
+            exit 0
+          fi
+          git commit -m "Update creator live status"
+          git push

@@ -1,16 +1,16 @@
-# Sammy Creator Page V16
+# Sammy Creator Page V17
 
 This build extends V6 with a real portfolio/content structure rather than generic project cards.
 
-## V16 highlights
+## V17 highlights
 
 ### LLM discovery, sitemap metadata, and shared layout polish
 
-V16 aligns `llms.txt` with the current llms.txt v2 proposal: one H1, a short blockquote summary, curated H2 file lists, and standard Markdown links. Each indexable HTML page now has a clean `.md` companion plus `rel="alternate" type="text/markdown"` and `rel="describedby"` discovery links.
+V17 aligns `llms.txt` with the current llms.txt v2 proposal: one H1, a short blockquote summary, curated H2 file lists, and standard Markdown links. Each indexable HTML page now has a clean `.md` companion plus `rel="alternate" type="text/markdown"` and `rel="describedby"` discovery links.
 
 The XML sitemap now includes explicit `lastmod`, `changefreq`, and `priority` values for every canonical HTML page while retaining image entries. `lastmod` is kept as the meaningful freshness signal; `changefreq` and `priority` are included as protocol metadata for compatible consumers even though Google Search ignores them.
 
-The footer is now one identical component across Home, About, Work, Community, Schedule, Connect, and the 404 page. V16 also smooths mobile anchor navigation, long-link wrapping, page rhythm, and Connect/Schedule small-screen behavior. Shared assets are fingerprinted as `site-v16.min.css` and `site-v16.js`.
+The footer is now one identical component across Home, About, Work, Community, Schedule, Connect, and the 404 page. V17 also smooths mobile anchor navigation, long-link wrapping, page rhythm, and Connect/Schedule small-screen behavior. Shared assets are fingerprinted as `site-v16.min.css` and `site-v16.js`.
 
 ### Connect refinement carried forward
 
@@ -149,7 +149,7 @@ See `COMMUNITY-FEED-SETUP.md` for the feed architecture and manual run commands.
 - Updated X to @akasammythepuppy and removed Linktree, Beacons, and the legacy X handle from public site files.
 - Expanded Person.sameAs and rel=me identity signals.
 
-## V16 discovery and layout consistency
+## V17 discovery and layout consistency
 
 - `llms.txt` follows the current llms.txt v2 proposal and links to curated Markdown companions for each primary page.
 - Added `index.md`, `about.md`, `work.md`, `community.md`, `schedule.md`, and `connect.md`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free static SEO/accessibility/llms audit for Sammy creator site V16."""
+"""Dependency-free static SEO/accessibility/llms audit for Sammy creator site V17."""
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
@@ -13,6 +13,7 @@ INDEXABLE={
   "community/index.html":("community.md","/community/"),
   "schedule/index.html":("schedule.md","/schedule/"),
   "connect/index.html":("connect.md","/connect/"),
+  "live/index.html":("live.md","/live/"),
 }
 CANONICAL_FILES=[ROOT/k for k in INDEXABLE]+[ROOT/'404.html']
 class P(HTMLParser):
@@ -72,7 +73,7 @@ for path in CANONICAL_FILES:
   if name=='index.html':
     if len(p.headings['h2'])!=6: errs.append(f'homepage expected 6 H2, got {len(p.headings["h2"])}')
     words=re.findall(r"\b[\w’'-]+\b",' '.join(p.text))
-    if len(words)<1000: errs.append(f'homepage static word count too low for V16 target: {len(words)}')
+    if len(words)<1000: errs.append(f'homepage static word count too low for V17 target: {len(words)}')
     source=path.read_text(encoding='utf-8')
     for marker in ['GTM-WTGQCKMT','y7m4r2kc59','1366628518782776']:
       if marker not in source: errs.append(f'missing analytics marker {marker}')
@@ -97,7 +98,7 @@ for path in CANONICAL_FILES:
   for e in errs: print('  ERROR:',e); failed=True
 if len(set(footers))!=1: print('\nERROR: canonical footer markup differs'); failed=True
 # Legacy routes must be noindex compatibility stubs.
-for f in ['about.html','work.html','community.html','schedule.html','connect.html']:
+for f in ['about.html','work.html','community.html','schedule.html','connect.html','live.html']:
   s=(ROOT/f).read_text(encoding='utf-8')
   if 'noindex, follow' not in s or 'http-equiv="refresh"' not in s: print(f'\nERROR: legacy stub invalid {f}'); failed=True
 # Markdown and llms.
@@ -110,7 +111,7 @@ if len(re.findall(r'^-\s+\[[^\]]+\]\(https?://[^)]+\)',llms,re.M))<6: print('\nE
 # Sitemap clean route metadata.
 try:
   tree=ET.parse(ROOT/'sitemap.xml'); ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
-  expected={BASE+'/':('weekly','1.0'),BASE+'/about/':('monthly','0.85'),BASE+'/work/':('weekly','0.90'),BASE+'/community/':('weekly','0.90'),BASE+'/schedule/':('daily','0.80'),BASE+'/connect/':('monthly','0.80')}
+  expected={BASE+'/':('weekly','1.0'),BASE+'/about/':('monthly','0.85'),BASE+'/work/':('weekly','0.90'),BASE+'/community/':('weekly','0.90'),BASE+'/schedule/':('daily','0.80'),BASE+'/connect/':('monthly','0.80'),BASE+'/live/':('daily','0.85')}
   found={}
   for u in tree.getroot().findall('s:url',ns):
     loc=u.findtext('s:loc',default='',namespaces=ns); found[loc]=(u.findtext('s:lastmod',default='',namespaces=ns),u.findtext('s:changefreq',default='',namespaces=ns),u.findtext('s:priority',default='',namespaces=ns))
@@ -120,4 +121,14 @@ try:
     if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',lm) or f!=freq or p!=prio: print(f'\nERROR: sitemap metadata {loc}: {lm} {f} {p}'); failed=True
   if any('.html</loc>' in line for line in (ROOT/'sitemap.xml').read_text(encoding='utf-8').splitlines()): print('\nERROR: sitemap has legacy .html loc'); failed=True
 except Exception as e: print('\nERROR sitemap:',e); failed=True
+# V17 edge/CAPI/discovery checks.
+for required in ['edge/src/worker.js','edge/wrangler.toml','META-CAPI-V17.md','video-sitemap.xml','tools/submit-indexnow.mjs','tools/search-console-watch.mjs','tools/update-live-status.mjs','.github/workflows/indexnow.yml','.github/workflows/search-console-watch.yml','.github/workflows/update-live-status.yml']:
+  if not (ROOT/required).exists(): print(f'\nERROR: missing V17 file {required}'); failed=True
+worker=(ROOT/'edge/src/worker.js').read_text(encoding='utf-8')
+for marker in ['META_CAPI_ACCESS_TOKEN','event_id','action_source','X-Robots-Tag','noindex, follow','PageView','ViewContent']:
+  if marker not in worker: print(f'\nERROR: edge worker missing {marker}'); failed=True
+for path in [ROOT/'index.html',ROOT/'about/index.html',ROOT/'work/index.html',ROOT/'community/index.html',ROOT/'schedule/index.html',ROOT/'connect/index.html',ROOT/'live/index.html']:
+  src=path.read_text(encoding='utf-8')
+  for marker in ['META_CAPI_ENDPOINT','eventID','ViewContent']:
+    if marker not in src: print(f'\nERROR: {relname(path)} missing CAPI marker {marker}'); failed=True
 raise SystemExit(1 if failed else 0)

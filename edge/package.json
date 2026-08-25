@@ -1,0 +1,12 @@
+{
+  "name": "sammy-creator-edge-v17",
+  "private": true,
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "type": "module"
+}

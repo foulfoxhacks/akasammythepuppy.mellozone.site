@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-26T13:15:58.754Z",
+  "generatedAt": "2026-08-26T14:05:04.215Z",
   "itemCount": 6,
   "sources": {
     "tiktok": {
@@ -21,6 +21,18 @@
     }
   },
   "items": [
+    {
+      "id": "7678333889974111518",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "R.I.P @Dolly Parton This message stands out...",
+      "text": "R.I.P @Dolly Parton This message stands out... #ripdolly #bewhoyouare #vrchat #beyourself #viral",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7678333889974111518?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-08-26T13:37:14.000Z",
+      "duration": 33,
+      "image": "/assets/social-cache/tiktok-febf87822ad29a7f.jpg",
+      "imageAlt": ""
+    },
     {
       "id": "7677557320775191838",
       "platform": "tiktok",
@@ -79,18 +91,6 @@
       "published": "2026-08-14T23:01:06.458Z",
       "author": "akasammythepuppy.mellozone.site",
       "image": "/assets/social-cache/bluesky-0c81c29979bee7cb.jpg",
-      "imageAlt": ""
-    },
-    {
-      "id": "7674025563559972110",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "I'm just a small fox puppy 🐾 #fox #vrchat #trend #meme #furryfyp",
-      "text": "I'm just a small fox puppy 🐾 #fox #vrchat #trend #meme #furryfyp",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7674025563559972110?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-08-14T22:58:37.000Z",
-      "duration": 6,
-      "image": "/assets/social-cache/tiktok-64b29bff2caa2eae.jpg",
       "imageAlt": ""
     }
   ]

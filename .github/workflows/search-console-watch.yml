@@ -1,6 +1,24 @@
-name: Search Console indexing watch
+name: Search discovery watch
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "robots.txt"
+      - "sitemap.xml"
+      - "_headers"
+      - "_redirects"
+      - "index.html"
+      - "about/**"
+      - "work/**"
+      - "community/**"
+      - "schedule/**"
+      - "live/**"
+      - "connect/**"
+      - "tools/audit.py"
+      - "tools/audit-search-discovery.py"
+      - "tools/live-search-audit.mjs"
+      - ".github/workflows/search-console-watch.yml"
   schedule:
     - cron: "17 10 * * *"
   workflow_dispatch:
@@ -8,15 +26,31 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: creator-search-discovery
+  cancel-in-progress: true
+
 jobs:
   inspect:
     runs-on: ubuntu-latest
-    env:
-      GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON }}
-      GSC_SITE_URL: ${{ vars.GSC_SITE_URL }}
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node tools/search-console-watch.mjs
+      - name: Run complete static regression audit
+        run: python tools/audit.py
+      - name: Validate Cloudflare-managed discovery contracts
+        run: python tools/audit-search-discovery.py
+      - name: Verify the deployed crawl surface
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if node tools/live-search-audit.mjs; then
+              exit 0
+            fi
+            echo "Live search surface is not ready yet (attempt ${attempt}/6)."
+            sleep 30
+          done
+          exit 1

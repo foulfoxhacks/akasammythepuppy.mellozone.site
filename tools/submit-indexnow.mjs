@@ -49,7 +49,14 @@ for(const file of changedFiles()){
   if(file==='assets/data/live-status.json'||file==='video-sitemap.xml'){
     urls.add(BASE+'/live/');
   }
-  if(file==='sitemap.xml'||file==='robots.txt'||file==='tools/live-search-audit.mjs'||file==='tools/audit-search-discovery.py'){
+  if([
+    'sitemap.xml',
+    'robots.txt',
+    'tools/live-search-audit.mjs',
+    'tools/audit-search-discovery.py',
+    'tools/submit-indexnow.mjs',
+    '.github/workflows/indexnow.yml'
+  ].includes(file)){
     for(const url of allCanonicalUrls) urls.add(url);
   }
 }

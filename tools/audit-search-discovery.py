@@ -55,9 +55,22 @@ index_html = (ROOT / "index.html").read_text(encoding="utf-8")
 community_html = (ROOT / "community/index.html").read_text(encoding="utf-8")
 if "Mello Zone" in EXPECTED_TITLES["index.html"]:
     errors.append("creator homepage title must not target the Mello Zone community query")
+for marker in [
+    "VRChat creator, streamer, developer, community builder",
+    "Mello Zone is one of my largest community projects",
+    "The canonical community information belongs on",
+    "Official Creator Links",
+]:
+    if marker not in index_html:
+        errors.append(f"creator homepage separation marker missing: {marker}")
 if "Mello Zone Community |" in community_html:
     errors.append("creator community-work page regressed into a duplicate Mello Zone community landing page")
-for marker in ["Community leadership portfolio", "The community property explains what Mello Zone is.", "Community publishing belongs on the community property."]:
+for marker in [
+    "Community leadership portfolio",
+    "The community property explains what Mello Zone is.",
+    "Community publishing belongs on the community property.",
+    "The community property is the place to participate.",
+]:
     if marker not in community_html:
         errors.append(f"creator community-work separation marker missing: {marker}")
 
@@ -69,11 +82,16 @@ if "search-console-watch.mjs" in workflow:
     errors.append("creator workflow still treats its unconfigured Search Console secret as authoritative")
 
 live_audit = (ROOT / "tools/live-search-audit.mjs").read_text(encoding="utf-8")
+if 'assertCrawlerRootAllowed("googlebot")' not in live_audit:
+    errors.append("live search audit does not verify Googlebot root crawl permission")
 if 'assertCrawlerRootAllowed("bingbot")' not in live_audit:
     errors.append("live search audit does not verify Bingbot root crawl permission")
 indexnow = (ROOT / "tools/submit-indexnow.mjs").read_text(encoding="utf-8")
 if "INDEXNOW_FORCE_BASELINE" not in indexnow:
     errors.append("IndexNow submitter cannot force a complete canonical baseline")
+for marker in ["tools/submit-indexnow.mjs", ".github/workflows/indexnow.yml"]:
+    if marker not in indexnow:
+        errors.append(f"IndexNow full-baseline recovery does not react to {marker}")
 indexnow_workflow = (ROOT / ".github/workflows/indexnow.yml").read_text(encoding="utf-8")
 if "INDEXNOW_FORCE_BASELINE" not in indexnow_workflow:
     errors.append("IndexNow workflow does not expose the force-baseline path")
@@ -83,4 +101,4 @@ if errors:
         print(f"ERROR: {error}")
     raise SystemExit(1)
 
-print("Search-discovery repository audit passed for the Cloudflare-managed robots model and 7 canonical creator routes.")
+print("Search-discovery repository audit passed for distinct creator intent, Cloudflare-managed robots, Bing/Google crawlability, and 7 canonical creator routes.")

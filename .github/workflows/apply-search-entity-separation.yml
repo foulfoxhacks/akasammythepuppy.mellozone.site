@@ -1,0 +1,42 @@
+name: Apply creator search entity separation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/apply-search-entity-separation.mjs"
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Apply creator search-intent separation
+        run: node tools/apply-search-entity-separation.mjs
+      - name: Run static site audit
+        run: python tools/audit.py
+      - name: Run search-discovery contract audit
+        run: python tools/audit-search-discovery.py
+      - name: Run Worker regression tests
+        run: node tools/test-worker.mjs
+      - name: Commit the bounded source transformation
+        shell: bash
+        run: |
+          if git diff --quiet; then
+            echo "No source changes produced."
+            exit 0
+          fi
+          git config user.name "Sammy Search Repair Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Separate creator search intent and Bing discovery"
+          git push origin HEAD:main

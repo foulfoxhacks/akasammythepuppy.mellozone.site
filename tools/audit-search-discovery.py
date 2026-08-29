@@ -18,6 +18,9 @@ EXPECTED_TITLES = {
     "connect/index.html": "Official Sammy Links | Streaming, Social, Gaming & VRChat",
 }
 
+def visible_text(source: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", source)).strip()
+
 errors = []
 robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
 if f"Sitemap: {BASE}/sitemap.xml" not in robots:
@@ -53,6 +56,8 @@ for path in ["index.html", "about/index.html", "work/index.html", "community/ind
 
 index_html = (ROOT / "index.html").read_text(encoding="utf-8")
 community_html = (ROOT / "community/index.html").read_text(encoding="utf-8")
+index_text = visible_text(index_html)
+community_text = visible_text(community_html)
 if "Mello Zone" in EXPECTED_TITLES["index.html"]:
     errors.append("creator homepage title must not target the Mello Zone community query")
 for marker in [
@@ -61,7 +66,7 @@ for marker in [
     "The canonical community information belongs on",
     "Official Creator Links",
 ]:
-    if marker not in index_html:
+    if marker not in index_text:
         errors.append(f"creator homepage separation marker missing: {marker}")
 if "Mello Zone Community |" in community_html:
     errors.append("creator community-work page regressed into a duplicate Mello Zone community landing page")
@@ -71,7 +76,7 @@ for marker in [
     "Community publishing belongs on the community property.",
     "The community property is the place to participate.",
 ]:
-    if marker not in community_html:
+    if marker not in community_text:
         errors.append(f"creator community-work separation marker missing: {marker}")
 
 workflow = (ROOT / ".github/workflows/search-console-watch.yml").read_text(encoding="utf-8")

@@ -4,7 +4,7 @@
 
 Canonical page: https://akasammythepuppy.mellozone.site/
 
-Sammy is a furry creator, VRChat storyteller, streamer, developer, and founder of the Mello Zone Furry Community. The site connects his current creator identity with longer-form biography, streaming, VRChat avatar work, software development, music experiments, community projects, schedule information, and verified public profiles.
+Sammy is a furry creator, VRChat storyteller, streamer, developer, and founder of the Community Leadership & Mello Zone. The site connects his current creator identity with longer-form biography, streaming, VRChat avatar work, software development, music experiments, community projects, schedule information, and verified public profiles.
 
 ## Main areas
 

@@ -8,6 +8,15 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://akasammythepuppy.mellozone.site"
 PATHS = ["/", "/about/", "/work/", "/community/", "/schedule/", "/live/", "/connect/"]
 EXPECTED = {BASE + path for path in PATHS}
+EXPECTED_TITLES = {
+    "index.html": "Sammy The Femboy Puppy | VRChat Creator & Developer",
+    "about/index.html": "About Sammy The Femboy Puppy | Creator Biography",
+    "work/index.html": "Sammy's Work & Skills | VRChat, Web & Creator Systems",
+    "community/index.html": "Sammy's Community Work | Mello Zone & VRChat",
+    "schedule/index.html": "Sammy's Schedule | Streams, VRChat & Creator Events",
+    "live/index.html": "Sammy Live | Twitch & VRChat Streams",
+    "connect/index.html": "Official Sammy Links | Streaming, Social, Gaming & VRChat",
+}
 
 errors = []
 robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
@@ -33,6 +42,24 @@ for path in ["index.html", "about/index.html", "work/index.html", "community/ind
     html = (ROOT / path).read_text(encoding="utf-8")
     if 'name="robots"' not in html or "index, follow" not in html:
         errors.append(f"{path} does not explicitly remain index/follow")
+    title_match = re.search(r"<title>(.*?)</title>", html, re.I | re.S)
+    title = re.sub(r"\s+", " ", title_match.group(1)).replace("&amp;", "&").strip() if title_match else ""
+    if title != EXPECTED_TITLES[path]:
+        errors.append(f"{path} search title drifted: {title!r}")
+    if len(title) > 65:
+        errors.append(f"{path} search title exceeds 65 characters")
+    if len(re.findall(r"<h1\b", html, re.I)) != 1:
+        errors.append(f"{path} must expose exactly one H1")
+
+index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+community_html = (ROOT / "community/index.html").read_text(encoding="utf-8")
+if "Mello Zone" in EXPECTED_TITLES["index.html"]:
+    errors.append("creator homepage title must not target the Mello Zone community query")
+if "Mello Zone Community |" in community_html:
+    errors.append("creator community-work page regressed into a duplicate Mello Zone community landing page")
+for marker in ["Community leadership portfolio", "The community property explains what Mello Zone is.", "Community publishing belongs on the community property."]:
+    if marker not in community_html:
+        errors.append(f"creator community-work separation marker missing: {marker}")
 
 workflow = (ROOT / ".github/workflows/search-console-watch.yml").read_text(encoding="utf-8")
 for marker in ["python tools/audit.py", "python tools/audit-search-discovery.py", "node tools/live-search-audit.mjs"]:
@@ -40,6 +67,16 @@ for marker in ["python tools/audit.py", "python tools/audit-search-discovery.py"
         errors.append(f"search discovery workflow missing: {marker}")
 if "search-console-watch.mjs" in workflow:
     errors.append("creator workflow still treats its unconfigured Search Console secret as authoritative")
+
+live_audit = (ROOT / "tools/live-search-audit.mjs").read_text(encoding="utf-8")
+if 'assertCrawlerRootAllowed("bingbot")' not in live_audit:
+    errors.append("live search audit does not verify Bingbot root crawl permission")
+indexnow = (ROOT / "tools/submit-indexnow.mjs").read_text(encoding="utf-8")
+if "INDEXNOW_FORCE_BASELINE" not in indexnow:
+    errors.append("IndexNow submitter cannot force a complete canonical baseline")
+indexnow_workflow = (ROOT / ".github/workflows/indexnow.yml").read_text(encoding="utf-8")
+if "INDEXNOW_FORCE_BASELINE" not in indexnow_workflow:
+    errors.append("IndexNow workflow does not expose the force-baseline path")
 
 if errors:
     for error in errors:

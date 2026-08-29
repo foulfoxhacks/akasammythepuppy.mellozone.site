@@ -34,6 +34,9 @@ const map=new Map([
 ]);
 
 const urls=new Set();
+const allCanonicalUrls=[...map.values()].map(path=>BASE+path);
+const forceBaseline=process.env.INDEXNOW_FORCE_BASELINE==='1';
+if(forceBaseline) for(const url of allCanonicalUrls) urls.add(url);
 for(const file of changedFiles()){
   if(map.has(file)) urls.add(BASE+map.get(file));
   if(file.startsWith('assets/data/social-')){
@@ -45,6 +48,9 @@ for(const file of changedFiles()){
   }
   if(file==='assets/data/live-status.json'||file==='video-sitemap.xml'){
     urls.add(BASE+'/live/');
+  }
+  if(file==='sitemap.xml'||file==='robots.txt'||file==='tools/live-search-audit.mjs'||file==='tools/audit-search-discovery.py'){
+    for(const url of allCanonicalUrls) urls.add(url);
   }
 }
 

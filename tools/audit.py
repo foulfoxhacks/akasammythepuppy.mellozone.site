@@ -206,10 +206,10 @@ try:
     if loc not in found: print(f'\nERROR: sitemap missing {loc}'); failed=True; continue
     lm,f,p=found[loc]
     if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',lm) or f!=freq or p!=prio: print(f'\nERROR: sitemap metadata {loc}: {lm} {f} {p}'); failed=True
-  for loc in [BASE+'/',BASE+'/work/',BASE+'/connect/']:
-    if found.get(loc,('', '', ''))[0]!='2026-08-25': print(f'\nERROR: sitemap lastmod does not match meaningful 2026-08-25 content update for {loc}'); failed=True
+  for loc in expected:
+    if found.get(loc,('', '', ''))[0]!='2026-08-29': print(f'\nERROR: sitemap lastmod does not match meaningful 2026-08-29 creator entity update for {loc}'); failed=True
   work_url=next((u for u in tree.getroot().findall('s:url',ns) if u.findtext('s:loc',default='',namespaces=ns)==BASE+'/work/'),None)
-  if work_url is None or work_url.findtext('s:lastmod',default='',namespaces=ns)!='2026-08-25': print('\nERROR: Work sitemap lastmod must match the meaningful portfolio update'); failed=True
+  if work_url is None or work_url.findtext('s:lastmod',default='',namespaces=ns)!='2026-08-29': print('\nERROR: Work sitemap lastmod must match the meaningful creator portfolio update'); failed=True
   work_images=[] if work_url is None else [x.findtext('image:loc',default='',namespaces=ns) for x in work_url.findall('image:image',ns)]
   if BASE+'/assets/images/professional/radio-equipment-collection.png' not in work_images: print('\nERROR: Work sitemap missing published first-party radio image'); failed=True
   if any('.html</loc>' in line for line in (ROOT/'sitemap.xml').read_text(encoding='utf-8').splitlines()): print('\nERROR: sitemap has legacy .html loc'); failed=True

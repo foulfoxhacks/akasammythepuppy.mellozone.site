@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://akasammythepuppy.mellozone.site/</loc>
-    <lastmod>2026-08-25</lastmod>
+    <lastmod>2026-08-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-hero-1920.webp</image:loc></image:image>
@@ -23,7 +23,7 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/about/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-08-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-about-1920.webp</image:loc></image:image>
@@ -31,7 +31,7 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/work/</loc>
-    <lastmod>2026-08-25</lastmod>
+    <lastmod>2026-08-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/streaming/community-night-beach.webp</image:loc></image:image>
@@ -51,21 +51,21 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/community/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-08-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/mello-zone-community-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/schedule/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-08-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.80</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-live-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/connect/</loc>
-    <lastmod>2026-08-25</lastmod>
+    <lastmod>2026-08-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-links-1920.webp</image:loc></image:image>
@@ -77,7 +77,7 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.mellozone.site/live/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-08-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image><image:loc>https://akasammythepuppy.mellozone.site/assets/images/sammy-live-1920.webp</image:loc></image:image>

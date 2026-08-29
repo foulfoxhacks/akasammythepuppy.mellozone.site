@@ -86,13 +86,17 @@ if (/^Content-Signal:\s*[^\r\n]*\bsearch\s*=\s*no\b/gmi.test(robots.body)) {
   fail("Cloudflare Content-Signal disables search use");
 }
 const groups = parseRobotsGroups(robots.body);
-const googleGroups = groups.filter((group) => group.agents.includes("googlebot"));
-const applicableGroups = googleGroups.length
-  ? googleGroups
-  : groups.filter((group) => group.agents.includes("*"));
-if (applicableGroups.some(groupBlocksRoot)) {
-  fail("live robots.txt blocks Googlebot from the site root");
+function assertCrawlerRootAllowed(agent) {
+  const exactGroups = groups.filter((group) => group.agents.includes(agent));
+  const applicableGroups = exactGroups.length
+    ? exactGroups
+    : groups.filter((group) => group.agents.includes("*"));
+  if (applicableGroups.some(groupBlocksRoot)) {
+    fail(`live robots.txt blocks ${agent} from the site root`);
+  }
 }
+assertCrawlerRootAllowed("googlebot");
+assertCrawlerRootAllowed("bingbot");
 
 const sitemap = await get(CANONICAL_SITEMAP);
 if (sitemap.response.status !== 200) fail(`sitemap.xml returned HTTP ${sitemap.response.status}`);
@@ -125,5 +129,5 @@ if (ownership.response.status !== 200) fail(`IndexNow ownership file returned HT
 if (ownership.body.trim() !== INDEXNOW_KEY) fail("IndexNow ownership file contents do not match the configured key");
 
 console.log(
-  `[search-discovery] PASS: Cloudflare-managed robots permits Google search crawling, ${expectedUrls.length} canonical URLs are present in the live sitemap and source HTML, and IndexNow ownership is valid.`,
+  `[search-discovery] PASS: Cloudflare-managed robots permits Googlebot and Bingbot search crawling, ${expectedUrls.length} canonical URLs are present in the live sitemap and source HTML, and IndexNow ownership is valid.`,
 );

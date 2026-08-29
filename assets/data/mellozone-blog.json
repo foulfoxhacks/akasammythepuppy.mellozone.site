@@ -1,9 +1,28 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-28T12:14:47.705Z",
+  "generatedAt": "2026-08-29T16:52:31.055Z",
   "source": "https://mellozone.site/blog/feed.json",
   "fallbackSource": "https://mellozone.site/blog/feed.xml",
   "items": [
+    {
+      "id": "https://mellozone.site/blog/uk-furry-documentary-outreach",
+      "title": "UK Furry Documentary Outreach: What We Know So Far",
+      "url": "https://mellozone.site/blog/uk-furry-documentary-outreach",
+      "summary": "UK furry documentary outreach is drawing concern after a Furry TMZ warning. See what is verified, what remains unconfirmed, and how to vet a media request.",
+      "category": "Furry News / United Kingdom",
+      "tags": [
+        "Furry News",
+        "United Kingdom",
+        "Documentary",
+        "Media Outreach",
+        "Furry Community"
+      ],
+      "published": "2026-08-29T06:46:00.000Z",
+      "modified": "2026-08-29T11:04:00.000Z",
+      "readingTime": "1 min read",
+      "imageAlt": "",
+      "image": null
+    },
     {
       "id": "https://mellozone.site/blog/tiktok-live-agencies-what-can-they-actually-do",
       "title": "TikTok LIVE Agencies: What Can They Actually Do That You Cannot?",
@@ -37,7 +56,7 @@
         "Event Safety"
       ],
       "published": "2026-08-24T06:45:00.000Z",
-      "modified": "2026-08-25T05:40:00.000Z",
+      "modified": "2026-08-29T08:27:00.000Z",
       "readingTime": "1 min read",
       "imageAlt": "",
       "image": "/assets/community-cache/blog-dc0da33a8bfd57a92f.webp"
@@ -95,25 +114,6 @@
       "readingTime": "1 min read",
       "imageAlt": "",
       "image": "/assets/community-cache/blog-27b49c40c66c673195.webp"
-    },
-    {
-      "id": "https://mellozone.site/blog/the-reality-of-hope-vrchat-furry-friendship",
-      "title": "The Reality of Hope: How a VRChat Friendship Became Life-Saving",
-      "url": "https://mellozone.site/blog/the-reality-of-hope-vrchat-furry-friendship",
-      "summary": "The Reality of Hope shows how a VRChat furry friendship became a life-saving kidney donation and what it reveals about online community.",
-      "category": "The Reality of Hope / VRChat",
-      "tags": [
-        "The Reality of Hope",
-        "VRChat",
-        "Furry Community",
-        "Furality",
-        "Documentary"
-      ],
-      "published": "2026-08-10T00:00:00.000Z",
-      "modified": "2026-08-25T05:40:00.000Z",
-      "readingTime": "1 min read",
-      "imageAlt": "",
-      "image": "/assets/community-cache/blog-322ed906e1705d0fda.webp"
     }
   ]
 }

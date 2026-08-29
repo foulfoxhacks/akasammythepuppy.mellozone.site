@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "tools/apply-search-entity-separation.mjs"
+      - "tools/patch-search-audit-date.mjs"
+      - ".github/workflows/apply-search-entity-separation.yml"
 
 permissions:
   contents: write
@@ -22,6 +24,8 @@ jobs:
           node-version: 24
       - name: Apply creator search-intent separation
         run: node tools/apply-search-entity-separation.mjs
+      - name: Refresh sitemap freshness invariant
+        run: node tools/patch-search-audit-date.mjs
       - name: Run static site audit
         run: python tools/audit.py
       - name: Run search-discovery contract audit

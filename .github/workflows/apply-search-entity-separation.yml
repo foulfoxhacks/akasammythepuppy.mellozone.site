@@ -35,6 +35,11 @@ jobs:
       - name: Commit the bounded source transformation
         shell: bash
         run: |
+          # GitHub workflow tokens cannot modify workflow files without the
+          # special workflows permission. Preserve those files here; ChatGPT's
+          # authorized repository connection handles their separate update.
+          git restore .github/workflows/indexnow.yml
+          git restore .github/workflows/apply-search-entity-separation.yml
           if git diff --quiet; then
             echo "No source changes produced."
             exit 0

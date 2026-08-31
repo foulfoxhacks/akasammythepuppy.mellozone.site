@@ -309,7 +309,7 @@
     }
     const badge = document.createElement('span'); badge.className = 'feed-platform'; badge.dataset.platform = item.platform || '';
     const iconUrl = platformIconUrl(item.platform);
-    if (iconUrl) { const icon = document.createElement('img'); icon.src = iconUrl; icon.alt = ''; icon.width = 15; icon.height = 15; icon.setAttribute('aria-hidden', 'true'); badge.appendChild(icon); }
+    if (iconUrl) { const icon = document.createElement('img'); icon.src = iconUrl; icon.alt = platformLabel(item.platform); icon.width = 15; icon.height = 15; icon.setAttribute('aria-hidden', 'true'); badge.appendChild(icon); }
     badge.append(document.createTextNode(platformLabel(item.platform))); media.appendChild(badge);
     const body = document.createElement('div'); body.className = 'feed-card-body';
     const title = document.createElement('h3'); title.className = 'feed-card-title'; title.textContent = escapeText(item.title || item.text || `${platformLabel(item.platform)} post`); body.appendChild(title);

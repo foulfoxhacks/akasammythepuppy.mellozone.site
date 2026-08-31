@@ -1,0 +1,28 @@
+{
+  "name": "akasammythepuppy-astro",
+  "private": true,
+  "version": "18.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "node tools/generate-sitemap.mjs && npm run minify:assets",
+    "build": "astro build",
+    "postbuild": "node tools/finalize-html.mjs",
+    "preview": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "minify:assets": "node tools/minify-assets.mjs",
+    "optimize:images": "node tools/optimize-cached-images.mjs",
+    "feed:social": "node tools/poll-social-feed.mjs",
+    "feed:community": "node tools/poll-mellozone-blog.mjs",
+    "test:worker": "node tools/test-worker.mjs"
+  },
+  "dependencies": {
+    "astro": "7.2.9",
+    "gray-matter": "4.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "sharp": "0.35.4",
+    "wrangler": "4.127.1"
+  }
+}

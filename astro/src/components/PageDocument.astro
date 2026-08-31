@@ -1,0 +1,10 @@
+---
+interface Props {
+  source: string;
+}
+
+const { source } = Astro.props;
+const document = source.replace(/^\s*<!doctype html>\s*/i, '').trim();
+---
+<!doctype html>
+<Fragment set:html={document} />

@@ -1,0 +1,126 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+
+/404.html
+  X-Robots-Tag: noindex, follow
+
+/about.html
+  X-Robots-Tag: noindex, follow
+
+/work.html
+  X-Robots-Tag: noindex, follow
+
+/community.html
+  X-Robots-Tag: noindex, follow
+
+/schedule.html
+  X-Robots-Tag: noindex, follow
+
+/connect.html
+  X-Robots-Tag: noindex, follow
+
+/live.html
+  X-Robots-Tag: noindex, follow
+
+/assets/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/images/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/assets/data/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/assets/social-cache/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/community-cache/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/about/*
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/work/*
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/community/*
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/schedule/*
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/connect/*
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/live/*
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/blog/*
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/changelog/*
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/index.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.me/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/about.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.me/about/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/work.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.me/work/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/community.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.me/community/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/schedule.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.me/schedule/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/connect.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.me/connect/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/live.md
+  X-Robots-Tag: noindex, follow
+  Link: <https://akasammythepuppy.me/live/>; rel="canonical"
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/llms.txt
+  Cache-Control: public, max-age=3600, must-revalidate

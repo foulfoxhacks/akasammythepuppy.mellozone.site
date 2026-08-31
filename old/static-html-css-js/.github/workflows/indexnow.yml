@@ -1,0 +1,26 @@
+name: Submit changed URLs to IndexNow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Submit changed canonical URLs
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          GITHUB_EVENT_AFTER: ${{ github.sha }}
+          INDEXNOW_FORCE_BASELINE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: node tools/submit-indexnow.mjs

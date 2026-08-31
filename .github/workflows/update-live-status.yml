@@ -27,12 +27,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node tools/update-live-status.mjs
+      - run: node astro/tools/update-live-status.mjs
       - name: Commit live state only when changed
         run: |
           git config user.name "sammy-live-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add assets/data/live-status.json live/index.html live.md video-sitemap.xml
+          git add astro/public/assets/data/live-status.json astro/src/page-source/live.html astro/public/live.md astro/public/video-sitemap.xml
           if git diff --cached --quiet; then
             echo "No live-state change."
             exit 0

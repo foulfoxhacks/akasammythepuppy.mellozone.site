@@ -1,0 +1,20 @@
+{
+  "name": "Sammy The Femboy Puppy Creator Page",
+  "short_name": "Sammy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080715",
+  "theme_color": "#100d24",
+  "icons": [
+    {
+      "src": "/assets/images/icon-v8-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/images/icon-v8-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

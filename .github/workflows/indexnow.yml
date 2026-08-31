@@ -22,5 +22,4 @@ jobs:
         env:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
           GITHUB_EVENT_AFTER: ${{ github.sha }}
-          INDEXNOW_FORCE_BASELINE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
-        run: node tools/submit-indexnow.mjs
+        run: node astro/tools/submit-indexnow.mjs

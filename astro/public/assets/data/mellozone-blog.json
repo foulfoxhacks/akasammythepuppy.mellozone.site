@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-24T11:02:32.136Z",
+  "source": "https://mellozone.site/blog/feed.json",
+  "fallbackSource": "https://mellozone.site/blog/feed.xml",
+  "items": [
+    {
+      "id": "https://mellozone.site/blog/mephit-fur-meet-2026-postponed-to-2027",
+      "title": "Mephit Fur Meet 2026 Postponed: What Attendees Need to Know",
+      "url": "https://mellozone.site/blog/mephit-fur-meet-2026-postponed-to-2027",
+      "summary": "Mephit Fur Meet 2026 is postponed after its host hotel closed and a replacement venue search failed. See refund, rollover and 2027 guidance.",
+      "category": "Mephit Fur Meet / MFM 2026",
+      "tags": [
+        "Mephit Fur Meet",
+        "MFM 2026",
+        "Furry Convention",
+        "Memphis",
+        "Event Safety"
+      ],
+      "published": "2026-08-24T06:45:00.000Z",
+      "modified": "2026-08-24T06:45:00.000Z",
+      "readingTime": "1 min read",
+      "imageAlt": "",
+      "image": "/assets/community-cache/blog-2844a2e3c5ad377627.webp",
+      "imageWidth": 834,
+      "imageHeight": 615
+    },
+    {
+      "id": "https://mellozone.site/blog/new-anthrodam-2026-nyc-furry-convention-guide",
+      "title": "New Anthrodam 2026: What NYC's First Furry Convention Must Get Right",
+      "url": "https://mellozone.site/blog/new-anthrodam-2026-nyc-furry-convention-guide",
+      "summary": "New Anthrodam 2026 brings a first-year furry convention to Brooklyn. Review dates, costs, transit, accessibility, safety, and planning questions.",
+      "category": "New Anthrodam / New York City",
+      "tags": [
+        "New Anthrodam",
+        "New York City",
+        "Furry Convention",
+        "Accessibility",
+        "Event Safety"
+      ],
+      "published": "2026-08-21T21:00:00.000Z",
+      "modified": "2026-08-21T21:00:00.000Z",
+      "readingTime": "1 min read",
+      "imageAlt": "",
+      "image": "/assets/community-cache/blog-0ca14b81a796daf166.webp",
+      "imageWidth": 900,
+      "imageHeight": 729
+    },
+    {
+      "id": "https://mellozone.site/blog/vr-chat-age-verification-cannot-see-the-avatar-coppa-persona-and-the-moderation-gap",
+      "title": "VRChat Age Verification Cannot See the Avatar: COPPA, Persona, and the Moderation Gap",
+      "url": "https://mellozone.site/blog/vr-chat-age-verification-cannot-see-the-avatar-coppa-persona-and-the-moderation-gap",
+      "summary": "VRChat uses Persona to verify age, but COPPA, retained identity hashes, public NSFW avatars, and content gating expose a larger moderation gap.",
+      "category": "VRChat / COPPA",
+      "tags": [
+        "VRChat",
+        "COPPA",
+        "Persona",
+        "Age Assurance",
+        "Child Safety"
+      ],
+      "published": "2026-08-18T17:00:00.000Z",
+      "modified": "2026-08-20T22:00:00.000Z",
+      "readingTime": "1 min read",
+      "imageAlt": "",
+      "image": "/assets/community-cache/blog-da0753505542d3ad5d.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
+      "id": "https://mellozone.site/blog/fur-squared-2027-registration-open",
+      "title": "Fur Squared 2027 Opens Registration for Its Y2K-Themed \"F2K\" Weekend",
+      "url": "https://mellozone.site/blog/fur-squared-2027-registration-open",
+      "summary": "Fur Squared 2027 registration is open for the Feb. 4–7 F2K convention in Milwaukee. See badge availability, hotel details, travel tips, and attendee updates.",
+      "category": "Fur Squared / Furry Convention",
+      "tags": [
+        "Fur Squared",
+        "Furry Convention"
+      ],
+      "published": "2026-08-11T18:09:00.000Z",
+      "modified": "2026-08-11T18:09:00.000Z",
+      "readingTime": "1 min read",
+      "imageAlt": "",
+      "image": "/assets/community-cache/blog-fa3e965b207d518238.webp",
+      "imageWidth": 760,
+      "imageHeight": 760
+    },
+    {
+      "id": "https://mellozone.site/blog/the-reality-of-hope-vrchat-furry-friendship",
+      "title": "The Reality of Hope: How a VRChat Friendship Became Life-Saving",
+      "url": "https://mellozone.site/blog/the-reality-of-hope-vrchat-furry-friendship",
+      "summary": "The Reality of Hope shows how a VRChat furry friendship became a life-saving kidney donation and what it reveals about online community.",
+      "category": "The Reality of Hope / VRChat",
+      "tags": [
+        "The Reality of Hope",
+        "VRChat",
+        "Furry Community",
+        "Furality",
+        "Documentary"
+      ],
+      "published": "2026-08-10T00:00:00.000Z",
+      "modified": "2026-08-10T00:00:00.000Z",
+      "readingTime": "1 min read",
+      "imageAlt": "",
+      "image": "/assets/community-cache/blog-da69250f60d4990314.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
+      "id": "https://mellozone.site/blog/furry-fandom-myths-vs-facts",
+      "title": "Furry Fandom Myths vs. Facts: What the Rumors Get Wrong",
+      "url": "https://mellozone.site/blog/furry-fandom-myths-vs-facts",
+      "summary": "Explore furry fandom myths and the evidence behind them, from identity and fursuit stereotypes to the school litter-box hoax and everyday community life.",
+      "category": "furry culture / furry community",
+      "tags": [
+        "furry culture",
+        "furry community",
+        "furry rumors",
+        "furry myths",
+        "Myths & Facts"
+      ],
+      "published": "2026-08-09T19:01:00.000Z",
+      "modified": "2026-08-10T00:00:00.000Z",
+      "readingTime": "1 min read",
+      "imageAlt": "",
+      "image": "/assets/community-cache/blog-4fe7cb1cb0d225e6f2.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    }
+  ]
+}

@@ -20,7 +20,7 @@ Canonical page: https://akasammythepuppy.me/connect/
 
 ## Social and gaming
 
-- [Bluesky](https://bsky.app/profile/akasammythepuppy.mellozone.site)
+- [Bluesky](https://bsky.app/profile/akasammythepuppy.me)
 - [X](https://x.com/akasammythepuppy)
 - [Facebook](https://www.facebook.com/akasammythepuppy)
 - [Reddit](https://www.reddit.com/user/LuvzFurrz01998/)

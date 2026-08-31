@@ -38,7 +38,7 @@ This file covers the creator site at `https://akasammythepuppy.me/`. Prefer the 
 - [TikTok primary](https://www.tiktok.com/@akasammythepuppy): Primary short-form creator profile.
 - [TikTok secondary](https://www.tiktok.com/@alphapupsammy): Secondary short-form creator profile.
 - [Instagram](https://www.instagram.com/akasammythepuppy): Visual creator profile.
-- [Bluesky](https://bsky.app/profile/akasammythepuppy.mellozone.site): Public social profile.
+- [Bluesky](https://bsky.app/profile/akasammythepuppy.me): Public social profile.
 - [X](https://x.com/akasammythepuppy): Public social profile.
 - [Reddit](https://www.reddit.com/user/LuvzFurrz01998/): Reddit profile.
 - [VRChat](https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72): Personal VRChat profile.

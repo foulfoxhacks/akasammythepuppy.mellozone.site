@@ -29,7 +29,7 @@ const CACHE_PUBLIC_PREFIX = '/assets/social-cache/';
 
 const FEED_LIMIT = clampInt(process.env.SOCIAL_FEED_LIMIT, 16, 4, 16);
 const SOURCE_LIMIT = clampInt(process.env.SOCIAL_FEED_SOURCE_LIMIT, 12, 6, 20);
-const BLUESKY_HANDLE = process.env.BLUESKY_HANDLE || 'akasammythepuppy.mellozone.site';
+const BLUESKY_HANDLE = process.env.BLUESKY_HANDLE || 'akasammythepuppy.me';
 const TIKTOK_USERNAME = process.env.TIKTOK_USERNAME || 'akasammythepuppy';
 const INSTAGRAM_API_VERSION = process.env.INSTAGRAM_API_VERSION || 'v25.0';
 const INSTAGRAM_AUTH_MODE = String(process.env.INSTAGRAM_AUTH_MODE || 'auto').toLowerCase();

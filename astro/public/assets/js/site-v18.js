@@ -260,7 +260,7 @@
   const platformUrl = (platform) => ({
     tiktok: 'https://www.tiktok.com/@akasammythepuppy',
     instagram: 'https://www.instagram.com/akasammythepuppy',
-    bluesky: 'https://bsky.app/profile/akasammythepuppy.mellozone.site',
+    bluesky: 'https://bsky.app/profile/akasammythepuppy.me',
     youtube: 'https://www.youtube.com/@akasammythepuppy/shorts'
   }[platform] || '/connect/');
   const platformIconUrl = (platform) => ({

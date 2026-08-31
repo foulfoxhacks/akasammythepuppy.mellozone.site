@@ -61,6 +61,7 @@ const event = {
 const unconfigured = await worker.fetch(request(event), env);
 assert.equal(unconfigured.status, 204);
 assert.equal(unconfigured.headers.get('x-capi-status'), 'not-configured');
+assert.equal(unconfigured.headers.get('cache-control'), 'private, no-cache, max-age=0, must-revalidate');
 
 let capturedPayload;
 const realFetch = globalThis.fetch;
@@ -116,7 +117,8 @@ const page = await worker.fetch(new Request(`${SITE}/about/`), env);
 assert.equal(page.status, 200);
 assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
 assert.equal(page.headers.get('strict-transport-security'), 'max-age=63072000; includeSubDomains; preload');
-assert.equal(page.headers.get('cache-control'), 'no-store, max-age=0');
+assert.equal(page.headers.get('cache-control'), 'public, no-cache, max-age=0, must-revalidate');
+assert.doesNotMatch(page.headers.get('cache-control'), /no-store/);
 assert.equal(page.headers.get('vary'), 'Accept-Encoding');
 
 console.log('Worker regression tests passed.');

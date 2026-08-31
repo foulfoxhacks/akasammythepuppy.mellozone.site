@@ -3,13 +3,15 @@ const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subsc
 const SAFE_CUSTOM_DATA = new Set(['content_name','content_category','content_type','search_string','status','method','page_title']);
 const CRAWLER_RE = /(Googlebot|bingbot|OAI-SearchBot|ChatGPT-User|GPTBot|ClaudeBot|PerplexityBot|Applebot|YandexBot)/i;
 const MAX_EVENT_BODY_BYTES = 12000;
+const PAGE_CACHE_CONTROL = 'public, no-cache, max-age=0, must-revalidate';
+const PRIVATE_REVALIDATE = 'private, no-cache, max-age=0, must-revalidate';
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store'
+      'cache-control': PRIVATE_REVALIDATE
     }
   });
 }
@@ -90,7 +92,7 @@ async function handleMetaCapi(request, env) {
   }
 
   if (request.headers.get('sec-gpc') === '1' || request.headers.get('dnt') === '1') {
-    return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+    return new Response(null, { status: 204, headers: { 'cache-control': PRIVATE_REVALIDATE } });
   }
 
   const bodyRead = await readBodyWithinLimit(request);
@@ -166,7 +168,7 @@ async function handleMetaCapi(request, env) {
     return new Response(null, {
       status: 204,
       headers: {
-        'cache-control': 'no-store',
+        'cache-control': PRIVATE_REVALIDATE,
         'x-capi-status': 'not-configured'
       }
     });
@@ -218,7 +220,7 @@ async function handleMetaCapi(request, env) {
 
   return new Response(null, {
     status: 204,
-    headers: { 'cache-control': 'no-store' }
+    headers: { 'cache-control': PRIVATE_REVALIDATE }
   });
 }
 
@@ -237,7 +239,7 @@ function applyPageHeaders(response) {
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-  headers.set('Cache-Control', 'no-store, max-age=0');
+  headers.set('Cache-Control', PAGE_CACHE_CONTROL);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

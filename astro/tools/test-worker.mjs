@@ -26,6 +26,19 @@ const env = {
   ASSETS: { fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) }
 };
 
+const httpsRedirect = await worker.fetch(
+  new Request('http://akasammythepuppy.me/about/?source=header-test'),
+  env
+);
+assert.equal(httpsRedirect.status, 308);
+assert.equal(
+  httpsRedirect.headers.get('location'),
+  'https://akasammythepuppy.me/about/?source=header-test'
+);
+
+const localDevelopmentPage = await worker.fetch(new Request('http://127.0.0.1:8787/about/'), env);
+assert.equal(localDevelopmentPage.status, 200);
+
 await expectStatus(worker.fetch(new Request(`${SITE}/api/meta/events`), env), 405);
 await expectStatus(worker.fetch(request('{}', { origin: 'https://example.com' }), env), 403);
 await expectStatus(worker.fetch(request('{}', { 'content-type': 'text/plain' }), env), 415);
@@ -103,6 +116,7 @@ const page = await worker.fetch(new Request(`${SITE}/about/`), env);
 assert.equal(page.status, 200);
 assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
 assert.equal(page.headers.get('strict-transport-security'), 'max-age=63072000; includeSubDomains; preload');
-assert.equal(page.headers.get('cache-control'), 'no-cache, max-age=0, must-revalidate');
+assert.equal(page.headers.get('cache-control'), 'no-store, max-age=0');
+assert.equal(page.headers.get('vary'), 'Accept-Encoding');
 
 console.log('Worker regression tests passed.');

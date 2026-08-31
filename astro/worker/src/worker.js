@@ -224,12 +224,20 @@ async function handleMetaCapi(request, env) {
 
 function applyPageHeaders(response) {
   const headers = new Headers(response.headers);
+  const vary = new Set(
+    (headers.get('Vary') || '')
+      .split(',')
+      .map(value => value.trim())
+      .filter(Boolean)
+  );
+  vary.add('Accept-Encoding');
+  headers.set('Vary', Array.from(vary).join(', '));
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-  headers.set('Cache-Control', 'no-cache, max-age=0, must-revalidate');
+  headers.set('Cache-Control', 'no-store, max-age=0');
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -240,6 +248,14 @@ function applyPageHeaders(response) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const isLocalHost = url.hostname === 'localhost' ||
+      url.hostname === '127.0.0.1' ||
+      url.hostname === '[::1]';
+
+    if (url.protocol === 'http:' && !isLocalHost) {
+      url.protocol = 'https:';
+      return Response.redirect(url, 308);
+    }
 
     if (url.pathname === '/api/meta/events') {
       return handleMetaCapi(request, env);

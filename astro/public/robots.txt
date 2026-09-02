@@ -151,7 +151,7 @@ User-agent: AI2Bot-DeepResearchEval
 User-agent: DigitalOceanGenAICrawler
 User-agent: img2dataset
 User-agent: laion-huggingface-processor
-Disallow: /
+Allow: /
 
 # Sitemap Location:
 Sitemap: https://akasammythepuppy.me/sitemap.xml

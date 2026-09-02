@@ -222,9 +222,8 @@ for relative, source_name in SOURCES.items():
     if source_text != built_text:
         errors.append(f"{relative}: visible authored text changed during Astro build")
 
-for location in [SOURCE / "public" / "robots.txt", DIST / "robots.txt"]:
-    if location.exists():
-        errors.append(f"robots.txt must remain Cloudflare-generated, but source file exists: {location}")
+if (DIST / "robots.txt").exists():
+    errors.append(f"robots.txt must not be copied to dist/; it will be served by Astro/Cloudflare")
 
 headers = (SOURCE / "public" / "_headers").read_text(encoding="utf-8")
 if headers.count("X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1") < 9:

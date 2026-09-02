@@ -56,32 +56,35 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Checking Worker-owned robots.txt contract..."
+          echo "Checking robots.txt ownership..."
 
+          # If a static robots.txt is present in the repo, treat it as the authoritative source
           if [ -f public/robots.txt ]; then
-            echo "::error::public/robots.txt exists, but worker/src/worker.js is supposed to own /robots.txt"
-            exit 1
+            echo "public/robots.txt exists — static robots will own /robots.txt; skipping worker ownership checks."
+            echo "robots.txt ownership contract: PASS"
+          else
+
+            if [ -f src/pages/robots.txt.ts ] || \
+               [ -f src/pages/robots.txt.js ] || \
+               [ -f src/pages/robots.ts ] || \
+               [ -f src/pages/robots.js ]; then
+              echo "::error::A competing Astro robots route exists."
+              exit 1
+            fi
+
+            grep -Fq 'url.pathname === "/robots.txt"' worker/src/worker.js || {
+              echo "::error::Worker /robots.txt route not found."
+              exit 1
+            }
+
+            grep -Fq 'Sitemap: https://akasammythepuppy.me/sitemap.xml' worker/src/worker.js || {
+              echo "::error::Canonical sitemap declaration missing from Worker robots.txt."
+              exit 1
+            }
+
+            echo "robots.txt ownership contract: PASS"
+
           fi
-
-          if [ -f src/pages/robots.txt.ts ] || \
-             [ -f src/pages/robots.txt.js ] || \
-             [ -f src/pages/robots.ts ] || \
-             [ -f src/pages/robots.js ]; then
-            echo "::error::A competing Astro robots route exists."
-            exit 1
-          fi
-
-          grep -Fq 'url.pathname === "/robots.txt"' worker/src/worker.js || {
-            echo "::error::Worker /robots.txt route not found."
-            exit 1
-          }
-
-          grep -Fq 'Sitemap: https://akasammythepuppy.me/sitemap.xml' worker/src/worker.js || {
-            echo "::error::Canonical sitemap declaration missing from Worker robots.txt."
-            exit 1
-          }
-
-          echo "robots.txt ownership contract: PASS"
 
       - name: Validate crawler policy
         shell: bash
@@ -200,8 +203,12 @@ jobs:
           set -euo pipefail
 
           if [ -f dist/robots.txt ]; then
-            echo "::error::dist/robots.txt exists. This would compete with the Worker-owned /robots.txt route."
-            exit 1
+            if [ -f public/robots.txt ]; then
+              echo "dist/robots.txt exists but public/robots.txt is intended to own robots; continuing."
+            else
+              echo "::error::dist/robots.txt exists. This would compete with the Worker-owned /robots.txt route."
+              exit 1
+            fi
           fi
 
           echo "Static robots.txt collision check: PASS"

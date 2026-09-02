@@ -1,0 +1,224 @@
+name: Validate Astro Cloudflare Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "astro/**"
+      - ".github/workflows/deploy.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "astro/**"
+      - ".github/workflows/deploy.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-cloudflare-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate Astro + Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: astro
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate Worker JavaScript
+        run: node --check worker/src/worker.js
+
+      - name: Validate robots.txt ownership
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Checking Worker-owned robots.txt contract..."
+
+          if [ -f public/robots.txt ]; then
+            echo "::error::public/robots.txt exists, but worker/src/worker.js is supposed to own /robots.txt"
+            exit 1
+          fi
+
+          if [ -f src/pages/robots.txt.ts ] || \
+             [ -f src/pages/robots.txt.js ] || \
+             [ -f src/pages/robots.ts ] || \
+             [ -f src/pages/robots.js ]; then
+            echo "::error::A competing Astro robots route exists."
+            exit 1
+          fi
+
+          grep -Fq 'url.pathname === "/robots.txt"' worker/src/worker.js || {
+            echo "::error::Worker /robots.txt route not found."
+            exit 1
+          }
+
+          grep -Fq 'Sitemap: https://akasammythepuppy.me/sitemap.xml' worker/src/worker.js || {
+            echo "::error::Canonical sitemap declaration missing from Worker robots.txt."
+            exit 1
+          }
+
+          echo "robots.txt ownership contract: PASS"
+
+      - name: Validate crawler policy
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Checking finalized crawler policy..."
+
+          if grep -Fq 'ai-input=yes' worker/src/worker.js; then
+            echo "::error::Regression detected: ai-input=yes returned to the active Content-Signal."
+            exit 1
+          fi
+
+          count="$(grep -Fc 'Content-Signal: search=yes,ai-train=no,use=reference' worker/src/worker.js || true)"
+
+          if [ "$count" -ne 4 ]; then
+            echo "::error::Expected 4 finalized Content-Signal declarations; found $count."
+            exit 1
+          fi
+
+          grep -Fq 'User-agent: OAI-SearchBot' worker/src/worker.js || {
+            echo "::error::OAI-SearchBot policy missing."
+            exit 1
+          }
+
+          grep -Fq 'User-agent: Claude-SearchBot' worker/src/worker.js || {
+            echo "::error::Claude-SearchBot policy missing."
+            exit 1
+          }
+
+          grep -Fq 'User-agent: PerplexityBot' worker/src/worker.js || {
+            echo "::error::PerplexityBot policy missing."
+            exit 1
+          }
+
+          grep -Fq 'User-agent: GPTBot' worker/src/worker.js || {
+            echo "::error::GPTBot policy missing."
+            exit 1
+          }
+
+          echo "Crawler policy contract: PASS"
+
+      - name: Validate Worker cache regression guard
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          grep -Fq 'if (!headers.has("Cache-Control"))' worker/src/worker.js || {
+            echo "::error::Regression detected: Worker may be overwriting asset Cache-Control headers."
+            exit 1
+          }
+
+          echo "Cache-Control preservation: PASS"
+
+      - name: Validate canonical domain migration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Scanning source for stale production hostname..."
+
+          if grep -RIn \
+            --exclude-dir=node_modules \
+            --exclude-dir=dist \
+            --exclude='*.map' \
+            'akasammythepuppy\.mellozone\.site' \
+            .; then
+            echo "::error::Old production hostname remains in the Astro project."
+            exit 1
+          fi
+
+          echo "Canonical-domain migration scan: PASS"
+
+      - name: Run lint if configured
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if npm pkg get scripts.lint | grep -vq '^{}$' &&
+             npm pkg get scripts.lint | grep -vq '^null$'; then
+            npm run lint
+          else
+            echo "No lint script configured; skipping."
+          fi
+
+      - name: Run typecheck if configured
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if npm pkg get scripts.typecheck | grep -vq '^{}$' &&
+             npm pkg get scripts.typecheck | grep -vq '^null$'; then
+            npm run typecheck
+          else
+            echo "No typecheck script configured; skipping."
+          fi
+
+      - name: Run tests if configured
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if npm pkg get scripts.test | grep -vq '^{}$' &&
+             npm pkg get scripts.test | grep -vq '^null$'; then
+            npm test
+          else
+            echo "No test script configured; skipping."
+          fi
+
+      - name: Build Astro site
+        run: npm run build
+
+      - name: Confirm robots.txt was not emitted as a static asset
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -f dist/robots.txt ]; then
+            echo "::error::dist/robots.txt exists. This would compete with the Worker-owned /robots.txt route."
+            exit 1
+          fi
+
+          echo "Static robots.txt collision check: PASS"
+
+      - name: Validate Wrangler configuration
+        run: npx wrangler deploy --dry-run
+
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: astro-cloudflare-validation-${{ github.run_id }}
+          path: |
+            astro/dist/
+            astro/package.json
+            astro/package-lock.json
+            astro/wrangler.jsonc
+            astro/worker/src/worker.js
+          if-no-files-found: warn
+          retention-days: 7

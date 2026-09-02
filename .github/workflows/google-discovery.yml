@@ -1,0 +1,406 @@
+name: Google Search Discovery
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "astro/**"
+      - ".github/workflows/google-discovery.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-search-discovery-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SITE_ORIGIN: https://akasammythepuppy.me
+  SITEMAP_URL: https://akasammythepuppy.me/sitemap.xml
+
+  # Domain property in Google Search Console.
+  #
+  # If you instead use a URL-prefix property, change this to:
+  # https://akasammythepuppy.me/
+  GSC_SITE_URL: sc-domain:akasammythepuppy.me
+
+jobs:
+  google-discovery:
+    name: Validate and notify Google
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: astro
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Build Astro site
+        run: npm run build
+
+      - name: Require generated sitemap
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -f dist/sitemap.xml ]; then
+            echo "::error::dist/sitemap.xml was not generated."
+            exit 1
+          fi
+
+          echo "Generated sitemap:"
+          grep -oE '<loc>[^<]+' dist/sitemap.xml \
+            | sed 's#<loc>##' \
+            | head -50
+
+      - name: Verify sitemap contains only canonical production host
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if grep -q 'akasammythepuppy\.mellozone\.site' dist/sitemap.xml; then
+            echo "::error::Old mellozone.site hostname found in generated sitemap."
+            exit 1
+          fi
+
+          if grep -qE '<loc>https?://([^<]*\.)?workers\.dev' dist/sitemap.xml; then
+            echo "::error::workers.dev URL found in production sitemap."
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from urllib.parse import urlparse
+
+          expected = "akasammythepuppy.me"
+
+          tree = ET.parse("dist/sitemap.xml")
+          root = tree.getroot()
+
+          urls = []
+
+          for element in root.iter():
+              if element.tag.endswith("loc") and element.text:
+                  urls.append(element.text.strip())
+
+          if not urls:
+              raise SystemExit("ERROR: sitemap contains no <loc> URLs")
+
+          bad = []
+
+          for url in urls:
+              parsed = urlparse(url)
+
+              if parsed.scheme != "https" or parsed.hostname != expected:
+                  bad.append(url)
+
+          if bad:
+              print("ERROR: non-canonical sitemap URLs:")
+              for url in bad:
+                  print(" -", url)
+              raise SystemExit(1)
+
+          print(f"PASS: {len(urls)} canonical sitemap URLs")
+          PY
+
+      # Cloudflare's Git integration deploys independently from this workflow.
+      # Do not submit the sitemap until production exposes the same URL set
+      # produced by this commit.
+      - name: Wait for Cloudflare production deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import time
+          import urllib.request
+          import xml.etree.ElementTree as ET
+
+          LOCAL = "dist/sitemap.xml"
+          LIVE = "https://akasammythepuppy.me/sitemap.xml"
+
+          def urls_from_bytes(data):
+              root = ET.fromstring(data)
+
+              return {
+                  node.text.strip()
+                  for node in root.iter()
+                  if node.tag.endswith("loc") and node.text
+              }
+
+          with open(LOCAL, "rb") as handle:
+              expected = urls_from_bytes(handle.read())
+
+          print(f"Expected canonical URL count: {len(expected)}")
+
+          attempts = 30
+
+          for attempt in range(1, attempts + 1):
+              try:
+                  request = urllib.request.Request(
+                      LIVE,
+                      headers={
+                          "User-Agent":
+                              "AKASammyThePuppy-GitHub-Deployment-Validator/1.0"
+                      },
+                  )
+
+                  with urllib.request.urlopen(
+                      request,
+                      timeout=20,
+                  ) as response:
+                      if response.status != 200:
+                          raise RuntimeError(
+                              f"HTTP {response.status}"
+                          )
+
+                      live = urls_from_bytes(
+                          response.read()
+                      )
+
+                  if live == expected:
+                      print(
+                          "PASS: production sitemap matches "
+                          "the current build."
+                      )
+                      break
+
+                  print(
+                      f"Attempt {attempt}/{attempts}: "
+                      f"production has {len(live)} URLs; "
+                      f"current build has {len(expected)}."
+                  )
+
+              except Exception as error:
+                  print(
+                      f"Attempt {attempt}/{attempts}: "
+                      f"{error}"
+                  )
+
+              if attempt == attempts:
+                  raise SystemExit(
+                      "Production never matched the current "
+                      "build. Google was NOT notified."
+                  )
+
+              time.sleep(20)
+          PY
+
+      - name: Verify production discovery endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for url in \
+            "https://akasammythepuppy.me/" \
+            "https://akasammythepuppy.me/robots.txt" \
+            "https://akasammythepuppy.me/sitemap.xml"
+          do
+            code="$(
+              curl \
+                --silent \
+                --show-error \
+                --output /dev/null \
+                --write-out '%{http_code}' \
+                "$url"
+            )"
+
+            echo "$code  $url"
+
+            if [ "$code" != "200" ]; then
+              echo "::error::$url returned HTTP $code"
+              exit 1
+            fi
+          done
+
+      - name: Require sitemap declaration in live robots.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          robots="$(
+            curl \
+              --silent \
+              --show-error \
+              https://akasammythepuppy.me/robots.txt
+          )"
+
+          echo "$robots"
+
+          if ! grep -Fq \
+            'Sitemap: https://akasammythepuppy.me/sitemap.xml' \
+            <<< "$robots"
+          then
+            echo "::error::Live robots.txt does not declare the canonical sitemap."
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install Google authentication dependency
+        run: |
+          python -m pip install \
+            --disable-pip-version-check \
+            google-auth \
+            requests
+
+      - name: Submit sitemap to Google Search Console
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import json
+          import os
+          from urllib.parse import quote
+
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+
+          site = os.environ["GSC_SITE_URL"]
+          sitemap = os.environ["SITEMAP_URL"]
+
+          raw_credentials = os.environ.get(
+              "GOOGLE_SERVICE_ACCOUNT_JSON"
+          )
+
+          if not raw_credentials:
+              raise SystemExit(
+                  "GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON "
+                  "secret is not configured."
+              )
+
+          info = json.loads(raw_credentials)
+
+          credentials = (
+              service_account.Credentials
+              .from_service_account_info(
+                  info,
+                  scopes=[
+                      "https://www.googleapis.com/auth/webmasters"
+                  ],
+              )
+          )
+
+          session = AuthorizedSession(credentials)
+
+          endpoint = (
+              "https://www.googleapis.com/"
+              "webmasters/v3/sites/"
+              + quote(site, safe="")
+              + "/sitemaps/"
+              + quote(sitemap, safe="")
+          )
+
+          print("Search Console property:", site)
+          print("Submitting sitemap:", sitemap)
+
+          response = session.put(
+              endpoint,
+              timeout=30,
+          )
+
+          print("HTTP:", response.status_code)
+
+          if response.status_code not in (200, 204):
+              print(response.text[:2000])
+              raise SystemExit(
+                  "Google sitemap submission failed."
+              )
+
+          print("PASS: sitemap submitted to Google Search Console.")
+          PY
+
+      - name: Verify sitemap registration
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import json
+          import os
+          from urllib.parse import quote
+
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+
+          site = os.environ["GSC_SITE_URL"]
+          sitemap = os.environ["SITEMAP_URL"]
+
+          info = json.loads(
+              os.environ[
+                  "GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON"
+              ]
+          )
+
+          credentials = (
+              service_account.Credentials
+              .from_service_account_info(
+                  info,
+                  scopes=[
+                      "https://www.googleapis.com/auth/webmasters"
+                  ],
+              )
+          )
+
+          session = AuthorizedSession(credentials)
+
+          endpoint = (
+              "https://www.googleapis.com/"
+              "webmasters/v3/sites/"
+              + quote(site, safe="")
+              + "/sitemaps/"
+              + quote(sitemap, safe="")
+          )
+
+          response = session.get(
+              endpoint,
+              timeout=30,
+          )
+
+          print("HTTP:", response.status_code)
+
+          if response.status_code != 200:
+              print(response.text[:2000])
+              raise SystemExit(
+                  "Unable to verify sitemap registration."
+              )
+
+          data = response.json()
+
+          print("Path:", data.get("path"))
+          print("Last submitted:", data.get("lastSubmitted"))
+          print("Last downloaded:", data.get("lastDownloaded"))
+          print("Warnings:", data.get("warnings"))
+          print("Errors:", data.get("errors"))
+
+          if data.get("path") != sitemap:
+              raise SystemExit(
+                  "Search Console returned a different sitemap."
+              )
+
+          print("PASS: Google Search Console knows this sitemap.")
+          PY

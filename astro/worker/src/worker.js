@@ -1,7 +1,7 @@
 const SITE_ORIGIN = "https://akasammythepuppy.me";
 const ALLOWED_EVENTS = new Set(["PageView", "ViewContent", "Contact", "Lead", "Subscribe", "Search", "LeadSubmitted"]);
 const SAFE_CUSTOM_DATA = new Set(["content_name", "content_category", "content_type", "search_string", "status", "method", "page_title"]);
-const CRAWLER_RE = /(Googlebot|bingbot|OAI-SearchBot|ChatGPT-User|GPTBot|ClaudeBot|PerplexityBot|Applebot|YandexBot)/i;
+const CRAWLER_RE = /(bot|crawler|spider|slurp|facebookexternalhit|chatgpt-user|claude-user|perplexity-user|amzn-user|gemini-deep-research|google-inspectiontool|chrome-lighthouse)/i;
 const MAX_EVENT_BODY_BYTES = 12000;
 const PAGE_CACHE_CONTROL = "public, no-cache, max-age=0, must-revalidate";
 const PRIVATE_REVALIDATE = "private, no-cache, max-age=0, must-revalidate";
@@ -46,6 +46,10 @@ const ROBOTS_TXT = `# Sammy The Femboy Puppy - AKASammyThePuppy - Creator Page r
 #           generative AI search answers).
 # ai-train: training or fine-tuning AI models.
 # use:      how AI systems may consume the content (immediate, reference, or full).
+#
+# ai-input is intentionally omitted from the active Content-Signal. The site
+# neither grants nor restricts that use through Content-Signal; access for named
+# AI-search and user-directed retrieval agents is handled by Allow rules below.
 
 # ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF
 # RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT
@@ -82,7 +86,7 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: DuckAssistBot
 User-agent: Gemini-Deep-Research
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+Content-Signal: search=yes,ai-train=no,use=reference
 Allow: /
 
 # Brave Search does not expose a distinct robots.txt product token. Keeping
@@ -105,7 +109,7 @@ User-agent: Slackbot
 User-agent: TelegramBot
 User-agent: WhatsApp
 User-agent: ViberBot
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+Content-Signal: search=yes,ai-train=no,use=reference
 Allow: /
 
 # ---------------------------------------------------------------------------
@@ -127,7 +131,7 @@ User-agent: MJ12bot
 User-agent: DotBot
 User-agent: DataForSeoBot
 User-agent: Chrome-Lighthouse
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+Content-Signal: search=yes,ai-train=no,use=reference
 Allow: /
 
 # ---------------------------------------------------------------------------
@@ -135,7 +139,7 @@ Allow: /
 # This also permits legitimate crawlers not yet named above.
 # ---------------------------------------------------------------------------
 User-agent: *
-Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+Content-Signal: search=yes,ai-train=no,use=reference
 Allow: /
 
 # ---------------------------------------------------------------------------
@@ -384,7 +388,7 @@ function applyPageHeaders(response) {
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   headers.set("X-Frame-Options", "SAMEORIGIN");
   headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
-  headers.set("Cache-Control", PAGE_CACHE_CONTROL);
+  if (!headers.has("Cache-Control")) headers.set("Cache-Control", PAGE_CACHE_CONTROL);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -406,22 +410,8 @@ export default {
       return Response.redirect(url, 308);
     }
 
-    // ── NEW: Serve custom robots.txt at the edge ──
-    if (url.pathname === "/robots.txt") {
-      return new Response(ROBOTS_TXT, {
-        headers: {
-          "content-type": "text/plain; charset=utf-8",
-          "cache-control": "public, max-age=3600"
-        }
-      });
-    }
-
-    // Meta CAPI endpoint (unchanged)
-    if (url.pathname === "/api/meta/events") {
-      return handleMetaCapi(request, env);
-    }
-
-    // Crawler logging (unchanged)
+    // Crawler logging is observational only. It does not allow, block, challenge,
+    // redirect, or otherwise modify crawler requests.
     const ua = request.headers.get("user-agent") || "";
     if (CRAWLER_RE.test(ua)) {
       console.log(JSON.stringify({
@@ -431,6 +421,35 @@ export default {
         method: request.method,
         ray: request.headers.get("cf-ray") || null
       }));
+    }
+
+    // Serve the site-owned robots.txt before API and asset routing.
+    if (url.pathname === "/robots.txt") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return new Response("Method Not Allowed", {
+          status: 405,
+          headers: {
+            "allow": "GET, HEAD",
+            "content-type": "text/plain; charset=utf-8",
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff"
+          }
+        });
+      }
+
+      return new Response(request.method === "HEAD" ? null : ROBOTS_TXT, {
+        status: 200,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "public, max-age=300, must-revalidate",
+          "x-content-type-options": "nosniff"
+        }
+      });
+    }
+
+    // Meta CAPI endpoint (unchanged)
+    if (url.pathname === "/api/meta/events") {
+      return handleMetaCapi(request, env);
     }
 
     // Static assets (unchanged)

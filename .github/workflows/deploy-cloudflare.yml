@@ -58,33 +58,21 @@ jobs:
 
           echo "Checking robots.txt ownership..."
 
-          # If a static robots.txt is present in the repo, treat it as the authoritative source
-          if [ -f public/robots.txt ]; then
-            echo "public/robots.txt exists — static robots will own /robots.txt; skipping worker ownership checks."
-            echo "robots.txt ownership contract: PASS"
-          else
-
-            if [ -f src/pages/robots.txt.ts ] || \
-               [ -f src/pages/robots.txt.js ] || \
-               [ -f src/pages/robots.ts ] || \
-               [ -f src/pages/robots.js ]; then
-              echo "::error::A competing Astro robots route exists."
-              exit 1
-            fi
-
-            grep -Fq 'url.pathname === "/robots.txt"' worker/src/worker.js || {
-              echo "::error::Worker /robots.txt route not found."
-              exit 1
-            }
-
-            grep -Fq 'Sitemap: https://akasammythepuppy.me/sitemap.xml' worker/src/worker.js || {
-              echo "::error::Canonical sitemap declaration missing from Worker robots.txt."
-              exit 1
-            }
-
-            echo "robots.txt ownership contract: PASS"
-
+          if [ ! -f public/robots.txt ]; then
+            echo "::error::The authoritative public/robots.txt source is missing."
+            exit 1
           fi
+
+          if [ -f src/pages/robots.txt.ts ] || \
+             [ -f src/pages/robots.txt.js ] || \
+             [ -f src/pages/robots.ts ] || \
+             [ -f src/pages/robots.js ]; then
+            echo "::error::A competing Astro robots route exists."
+            exit 1
+          fi
+
+          echo "public/robots.txt is the sole repository-owned crawler policy."
+          echo "robots.txt ownership contract: PASS"
 
       - name: Validate crawler policy
         shell: bash
@@ -92,36 +80,42 @@ jobs:
           set -euo pipefail
 
           echo "Checking finalized crawler policy..."
+          policy_file="public/robots.txt"
 
-          if grep -Fq 'ai-input=yes' worker/src/worker.js; then
+          if grep -Fq 'ai-input=yes' "$policy_file"; then
             echo "::error::Regression detected: ai-input=yes returned to the active Content-Signal."
             exit 1
           fi
 
-          count="$(grep -Fc 'Content-Signal: search=yes,ai-train=no,use=reference' worker/src/worker.js || true)"
+          count="$(grep -Fc 'Content-Signal: search=yes,ai-train=no,use=reference' "$policy_file" || true)"
 
           if [ "$count" -ne 4 ]; then
             echo "::error::Expected 4 finalized Content-Signal declarations; found $count."
             exit 1
           fi
 
-          grep -Fq 'User-agent: OAI-SearchBot' worker/src/worker.js || {
+          grep -Fq 'User-agent: OAI-SearchBot' "$policy_file" || {
             echo "::error::OAI-SearchBot policy missing."
             exit 1
           }
 
-          grep -Fq 'User-agent: Claude-SearchBot' worker/src/worker.js || {
+          grep -Fq 'User-agent: Claude-SearchBot' "$policy_file" || {
             echo "::error::Claude-SearchBot policy missing."
             exit 1
           }
 
-          grep -Fq 'User-agent: PerplexityBot' worker/src/worker.js || {
+          grep -Fq 'User-agent: PerplexityBot' "$policy_file" || {
             echo "::error::PerplexityBot policy missing."
             exit 1
           }
 
-          grep -Fq 'User-agent: GPTBot' worker/src/worker.js || {
+          grep -Fq 'User-agent: GPTBot' "$policy_file" || {
             echo "::error::GPTBot policy missing."
+            exit 1
+          }
+
+          grep -Fq 'Sitemap: https://akasammythepuppy.me/sitemap.xml' "$policy_file" || {
+            echo "::error::Canonical sitemap declaration missing from robots.txt."
             exit 1
           }
 
@@ -197,21 +191,22 @@ jobs:
       - name: Build Astro site
         run: npm run build
 
-      - name: Confirm robots.txt was not emitted as a static asset
+      - name: Confirm the built robots.txt matches its source
         shell: bash
         run: |
           set -euo pipefail
 
-          if [ -f dist/robots.txt ]; then
-            if [ -f public/robots.txt ]; then
-              echo "dist/robots.txt exists but public/robots.txt is intended to own robots; continuing."
-            else
-              echo "::error::dist/robots.txt exists. This would compete with the Worker-owned /robots.txt route."
-              exit 1
-            fi
+          if [ ! -f dist/robots.txt ]; then
+            echo "::error::The Astro build did not emit public/robots.txt."
+            exit 1
           fi
 
-          echo "Static robots.txt collision check: PASS"
+          cmp -s public/robots.txt dist/robots.txt || {
+            echo "::error::dist/robots.txt differs from the authoritative public/robots.txt source."
+            exit 1
+          }
+
+          echo "Built robots.txt source match: PASS"
 
       - name: Validate Wrangler configuration
         run: npx wrangler deploy --dry-run
@@ -226,6 +221,7 @@ jobs:
             astro/package.json
             astro/package-lock.json
             astro/wrangler.jsonc
+            astro/public/robots.txt
             astro/worker/src/worker.js
           if-no-files-found: warn
           retention-days: 7

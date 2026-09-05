@@ -67,4 +67,5 @@ keywords:
 - Constrained the expanded navigation to the available viewport height and kept it internally scrollable when zoom reduces the visible area.
 - Kept the Work, Community, and Connect horizontal carousels inside their own boundaries.
 - Adjusted long display headings and social-card titles so they wrap inside their sections instead of clipping or crossing into adjacent content.
+- Kept the homepage feed footer inside the feed content shell after build-rendered cards replace the loading fallback and reduced its trailing padding, removing the empty band below the cards.
 - Added the responsive boundary contract to the release audit.

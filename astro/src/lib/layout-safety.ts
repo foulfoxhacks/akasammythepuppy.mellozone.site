@@ -9,6 +9,7 @@ body>:where(header,main,footer){max-width:100%}
 .hero-content h1{max-width:min(9ch,100%)}
 .feed-card-title{overflow-wrap:anywhere}
 .feed-card-meta{flex-wrap:wrap}
+.creator-home .feed-shell{padding-block-end:clamp(2.5rem,4vw,4rem)}
 @media(min-width:64.01rem){.schedule-patterns-lead h2{font-size:clamp(2.7rem,5vw,4.35rem)}}
 @media(max-width:64rem){.creator-home .site-nav{max-width:calc(100vw - 1.2rem);max-height:calc(100dvh - var(--header-height) - 1rem);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}}
 @media(max-width:58rem){.inner-page .site-nav{max-width:calc(100vw - 1.2rem);max-height:calc(100dvh - var(--header-height) - 1rem);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}}

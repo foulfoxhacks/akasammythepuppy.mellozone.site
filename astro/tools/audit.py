@@ -193,6 +193,33 @@ class SocialFeedParser(HTMLParser):
             self.current = None
 
 
+class HomepageFeedStructureParser(HTMLParser):
+    VOID_TAGS = AuthoredTextParser.VOID_TAGS
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.footer_count = 0
+        self.footer_inside_shell_count = 0
+
+    def handle_starttag(self, tag, attrs):
+        classes = set((dict(attrs).get("class") or "").split())
+        if "feed-footer" in classes:
+            self.footer_count += 1
+            if any("feed-shell" in ancestor_classes for _, ancestor_classes in self.stack):
+                self.footer_inside_shell_count += 1
+        if tag not in self.VOID_TAGS:
+            self.stack.append((tag, classes))
+
+    def handle_endtag(self, tag):
+        if tag in self.VOID_TAGS:
+            return
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                return
+
+
 def parse(path):
     parser = DocumentParser()
     parser.feed(path.read_text(encoding="utf-8"))
@@ -209,6 +236,12 @@ def social_feed_counts(path):
     parser = SocialFeedParser()
     parser.feed(path.read_text(encoding="utf-8"))
     return parser.container_counts
+
+
+def homepage_feed_structure(path):
+    parser = HomepageFeedStructureParser()
+    parser.feed(path.read_text(encoding="utf-8"))
+    return parser.footer_count, parser.footer_inside_shell_count
 
 
 def meta(parser, key, value):
@@ -497,6 +530,8 @@ for relative, expected_containers in [("index.html", 1), ("work/index.html", 4)]
         errors.append(f"{relative}: a social-feed container has no build-rendered card")
 if (DIST / "index.html").exists() and social_feed_counts(DIST / "index.html") != [3]:
     errors.append("index.html: homepage must contain one build-rendered card for each primary social source")
+if (DIST / "index.html").exists() and homepage_feed_structure(DIST / "index.html") != (1, 1):
+    errors.append("index.html: homepage feed footer must remain inside the feed content shell")
 
 source_robots = SOURCE / "public" / "robots.txt"
 built_robots = DIST / "robots.txt"

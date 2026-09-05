@@ -155,6 +155,7 @@ Allow: /
 
 # Sitemap Location:
 Sitemap: https://akasammythepuppy.me/sitemap.xml
+Sitemap: https://akasammythepuppy.me/video-sitemap.xml
 
 # ---------------------------------------------------------------------------
 # END SAMMY MANAGED CONTENT [MODIFIED CONTENT FOR OPTIMIZATION]

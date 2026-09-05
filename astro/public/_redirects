@@ -14,3 +14,4 @@
 /live /live/ 301
 /blog /blog/ 301
 /changelog /changelog/ 301
+/security.txt /.well-known/security.txt 301

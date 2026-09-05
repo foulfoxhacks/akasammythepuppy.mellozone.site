@@ -1,4 +1,12 @@
 const SITE = 'https://akasammythepuppy.me';
+const AUTHOR = 'Sammy The Femboy Puppy';
+const ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const DEFAULT_IMAGE = `${SITE}/assets/images/social-card-v8.jpg`;
+const DEFAULT_IMAGE_ALT = 'Sammy The Femboy Puppy creator page preview';
+const XFN_PROFILES = [
+  'https://bsky.app/profile/akasammythepuppy.me',
+  'https://github.com/foulfoxhacks'
+];
 
 const PAGE_KEYWORDS: Record<string, readonly string[]> = {
   [`${SITE}/`]: [
@@ -87,6 +95,62 @@ const PAGE_KEYWORDS: Record<string, readonly string[]> = {
 };
 
 const PAGE_TYPES = new Set(['WebPage', 'ProfilePage', 'CollectionPage', 'Blog']);
+const PAGE_LABELS: Record<string, string> = {
+  [`${SITE}/about/`]: 'About',
+  [`${SITE}/work/`]: 'Work',
+  [`${SITE}/community/`]: 'Community',
+  [`${SITE}/schedule/`]: 'Schedule',
+  [`${SITE}/live/`]: 'Live',
+  [`${SITE}/connect/`]: 'Connect',
+  [`${SITE}/blog/`]: 'Blog',
+  [`${SITE}/changelog/`]: 'Changelog'
+};
+
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeAttribute = (value: string) => value
+  .replace(/&(?!(?:[a-z]+|#\d+|#x[\da-f]+);)/gi, '&amp;')
+  .replace(/"/g, '&quot;');
+const attributeFrom = (tag: string, name: string) =>
+  tag.match(new RegExp(`\\b${escapeRegex(name)}=["']([^"']*)["']`, 'i'))?.[1] || '';
+const headTags = (source: string, tag: string) => source.match(new RegExp(`<${tag}\\b[^>]*>`, 'gi')) || [];
+const metaFrom = (source: string, attribute: 'name' | 'property', key: string) => {
+  const tag = headTags(source, 'meta').find((candidate) => attributeFrom(candidate, attribute).toLowerCase() === key.toLowerCase());
+  return tag ? attributeFrom(tag, 'content') : '';
+};
+const titleFrom = (source: string) => source.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1].trim() || '';
+const insertIntoHead = (source: string, value: string) => source.replace(/<\/head>/i, `${value}</head>`);
+const upsertMeta = (source: string, attribute: 'name' | 'property', key: string, content: string) => {
+  const matcher = new RegExp(`<meta\\b(?=[^>]*\\b${attribute}=["']${escapeRegex(key)}["'])[^>]*\\/?>`, 'i');
+  const tag = `<meta ${attribute}="${escapeAttribute(key)}" content="${escapeAttribute(content)}"/>`;
+  return matcher.test(source) ? source.replace(matcher, tag) : insertIntoHead(source, tag);
+};
+const ensureHeadLink = (source: string, rel: string, href: string, extra = '') => {
+  const exists = headTags(source, 'link').some((tag) => {
+    const rels = attributeFrom(tag, 'rel').toLowerCase().split(/\s+/).filter(Boolean);
+    return rels.includes(rel.toLowerCase()) && attributeFrom(tag, 'href') === href;
+  });
+  return exists ? source : insertIntoHead(source, `<link rel="${rel}" href="${escapeAttribute(href)}"${extra}/>`);
+};
+const ensureTagAttribute = (tag: string, name: string, value?: string) => {
+  if (new RegExp(`\\b${escapeRegex(name)}(?:=|\\s|>)`, 'i').test(tag)) return tag;
+  const attribute = value === undefined ? name : `${name}="${escapeAttribute(value)}"`;
+  return tag.replace(/>$/, ` ${attribute}>`);
+};
+const addMicrodata = (source: string, canonical: string) => {
+  let document = source.replace(/<body\b[^>]*>/i, (tag) => {
+    let updated = ensureTagAttribute(tag, 'itemscope');
+    updated = ensureTagAttribute(updated, 'itemtype', 'https://schema.org/WebPage');
+    return ensureTagAttribute(updated, 'itemid', `${canonical}#page`);
+  });
+  document = document.replace(/<main\b[^>]*>/i, (tag) => ensureTagAttribute(tag, 'itemprop', 'mainContentOfPage'));
+  return document.replace(/<h1\b[^>]*>/i, (tag) => ensureTagAttribute(tag, 'itemprop', 'name'));
+};
+const imageTypeFrom = (url: string) => {
+  const pathname = new URL(url, SITE).pathname.toLowerCase();
+  if (pathname.endsWith('.webp')) return 'image/webp';
+  if (pathname.endsWith('.png')) return 'image/png';
+  return 'image/jpeg';
+};
 
 const typeMatches = (value: unknown) => {
   const types = Array.isArray(value) ? value : [value];
@@ -106,8 +170,44 @@ export const injectPageKeywords = (source: string) => {
   const keywords = PAGE_KEYWORDS[canonical];
   if (!keywords) throw new Error(`No evidence-backed page keywords configured for ${canonical}`);
 
+  const pageTitle = titleFrom(source);
+  const description = metaFrom(source, 'name', 'description');
+  const image = metaFrom(source, 'property', 'og:image') || DEFAULT_IMAGE;
+  const imageWidth = Number(metaFrom(source, 'property', 'og:image:width') || 1200);
+  const imageHeight = Number(metaFrom(source, 'property', 'og:image:height') || 630);
+  const imageAlt = metaFrom(source, 'property', 'og:image:alt') || DEFAULT_IMAGE_ALT;
+
+  let enriched = upsertMeta(source, 'name', 'keywords', keywords.join(', '));
+  enriched = upsertMeta(enriched, 'name', 'author', AUTHOR);
+  enriched = upsertMeta(enriched, 'name', 'publisher', AUTHOR);
+  enriched = upsertMeta(enriched, 'name', 'robots', ROBOTS);
+  enriched = upsertMeta(enriched, 'name', 'googlebot', ROBOTS);
+  enriched = upsertMeta(enriched, 'name', 'bingbot', ROBOTS);
+  enriched = upsertMeta(enriched, 'property', 'og:site_name', AUTHOR);
+  enriched = upsertMeta(enriched, 'property', 'og:locale', 'en_US');
+  enriched = upsertMeta(enriched, 'property', 'og:title', metaFrom(enriched, 'property', 'og:title') || pageTitle);
+  enriched = upsertMeta(enriched, 'property', 'og:description', metaFrom(enriched, 'property', 'og:description') || description);
+  enriched = upsertMeta(enriched, 'property', 'og:url', canonical);
+  enriched = upsertMeta(enriched, 'property', 'og:image', image);
+  enriched = upsertMeta(enriched, 'property', 'og:image:secure_url', image);
+  enriched = upsertMeta(enriched, 'property', 'og:image:type', imageTypeFrom(image));
+  enriched = upsertMeta(enriched, 'property', 'og:image:width', String(imageWidth));
+  enriched = upsertMeta(enriched, 'property', 'og:image:height', String(imageHeight));
+  enriched = upsertMeta(enriched, 'property', 'og:image:alt', imageAlt);
+  enriched = upsertMeta(enriched, 'name', 'twitter:card', 'summary_large_image');
+  enriched = upsertMeta(enriched, 'name', 'twitter:site', '@akasammythepuppy');
+  enriched = upsertMeta(enriched, 'name', 'twitter:creator', '@akasammythepuppy');
+  enriched = upsertMeta(enriched, 'name', 'twitter:title', metaFrom(enriched, 'name', 'twitter:title') || pageTitle);
+  enriched = upsertMeta(enriched, 'name', 'twitter:description', metaFrom(enriched, 'name', 'twitter:description') || description);
+  enriched = upsertMeta(enriched, 'name', 'twitter:image', image);
+  enriched = upsertMeta(enriched, 'name', 'twitter:image:alt', imageAlt);
+  enriched = ensureHeadLink(enriched, 'author', '/about/');
+  enriched = ensureHeadLink(enriched, 'describedby', `${SITE}/llms.txt`);
+  enriched = ensureHeadLink(enriched, 'image_src', image);
+  for (const profile of XFN_PROFILES) enriched = ensureHeadLink(enriched, 'me', profile);
+
   let injected = false;
-  const document = source.replace(
+  const document = enriched.replace(
     /(<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>)([\s\S]*?)(<\/script>)/gi,
     (block, open, raw, close) => {
       try {
@@ -116,6 +216,37 @@ export const injectPageKeywords = (source: string) => {
         const page = graph.find((node: any) => node?.url === canonical && typeMatches(node?.['@type']));
         if (!page) return block;
         page.keywords = [...keywords];
+        page.author = { '@id': `${SITE}/#sammy` };
+        page.publisher = { '@id': `${SITE}/#sammy` };
+        page.isPartOf ||= { '@id': `${SITE}/#website` };
+        const imageId = `${canonical}#primaryimage`;
+        const imageObject = {
+          '@type': 'ImageObject',
+          '@id': imageId,
+          url: image,
+          contentUrl: image,
+          width: imageWidth,
+          height: imageHeight,
+          caption: imageAlt
+        };
+        page.primaryImageOfPage = { ...imageObject, ...(typeof page.primaryImageOfPage === 'object' ? page.primaryImageOfPage : {}) };
+        page.image ||= { '@id': imageId };
+
+        const website = graph.find((node: any) => node?.['@type'] === 'WebSite');
+        if (website) website.publisher = { '@id': `${SITE}/#sammy` };
+
+        const label = PAGE_LABELS[canonical];
+        const breadcrumb = graph.find((node: any) => node?.['@type'] === 'BreadcrumbList');
+        if (canonical !== `${SITE}/` && label && !breadcrumb && Array.isArray(data?.['@graph'])) {
+          data['@graph'].push({
+            '@type': 'BreadcrumbList',
+            '@id': `${canonical}#breadcrumb`,
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+              { '@type': 'ListItem', position: 2, name: label, item: canonical }
+            ]
+          });
+        }
         injected = true;
         return `${open}${JSON.stringify(data).replace(/</g, '\\u003c')}${close}`;
       } catch {
@@ -125,7 +256,7 @@ export const injectPageKeywords = (source: string) => {
   );
 
   if (!injected) throw new Error(`Could not attach page keywords to the main JSON-LD entity for ${canonical}`);
-  return document;
+  return addMicrodata(document, canonical);
 };
 
 export { PAGE_KEYWORDS };

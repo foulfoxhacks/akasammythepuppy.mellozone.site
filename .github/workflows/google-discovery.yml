@@ -281,6 +281,9 @@ jobs:
           check_url "https://akasammythepuppy.me/"
           check_url "https://akasammythepuppy.me/robots.txt"
           check_url "https://akasammythepuppy.me/sitemap.xml"
+          check_url "https://akasammythepuppy.me/video-sitemap.xml"
+          check_url "https://akasammythepuppy.me/llms.txt"
+          check_url "https://akasammythepuppy.me/.well-known/security.txt"
 
       - name: Validate live robots.txt sitemap declaration
         shell: bash
@@ -302,6 +305,14 @@ jobs:
             <<< "$robots"
           then
             echo "::error::Live robots.txt does not declare the canonical sitemap."
+            exit 1
+          fi
+
+          if ! grep -Fq \
+            'Sitemap: https://akasammythepuppy.me/video-sitemap.xml' \
+            <<< "$robots"
+          then
+            echo "::error::Live robots.txt does not declare the video sitemap."
             exit 1
           fi
 
@@ -564,8 +575,11 @@ jobs:
             echo "✅ robots.txt returned HTTP 200"
             echo
             echo "✅ sitemap.xml returned HTTP 200"
+            echo "✅ video-sitemap.xml returned HTTP 200"
+            echo "✅ llms.txt returned HTTP 200"
+            echo "✅ security.txt returned HTTP 200"
             echo
-            echo "✅ robots.txt declares sitemap.xml"
+            echo "✅ robots.txt declares both XML sitemaps"
             echo
             echo "✅ Homepage is not noindex"
             echo

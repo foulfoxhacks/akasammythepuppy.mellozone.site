@@ -5,6 +5,13 @@ const CRAWLER_RE = /(Googlebot|bingbot|OAI-SearchBot|ChatGPT-User|GPTBot|ClaudeB
 const MAX_EVENT_BODY_BYTES = 12000;
 const PAGE_CACHE_CONTROL = 'public, no-cache, max-age=0, must-revalidate';
 const PRIVATE_REVALIDATE = 'private, no-cache, max-age=0, must-revalidate';
+const INDEXABLE_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const NON_INDEXABLE_ROBOTS = 'noindex, follow';
+const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/blog/', '/changelog/']);
+
+function isIndexablePath(pathname) {
+  return INDEXABLE_PATHS.has(pathname) || /^\/(?:blog|changelog)\/[^/]+\/$/.test(pathname);
+}
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -224,8 +231,9 @@ async function handleMetaCapi(request, env) {
   });
 }
 
-function applyPageHeaders(response) {
+function applyPageHeaders(response, pathname) {
   const headers = new Headers(response.headers);
+  const isHtml = (headers.get('Content-Type') || '').toLowerCase().includes('text/html');
   const vary = new Set(
     (headers.get('Vary') || '')
       .split(',')
@@ -239,7 +247,13 @@ function applyPageHeaders(response) {
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-  headers.set('Cache-Control', PAGE_CACHE_CONTROL);
+  if (isHtml) {
+    headers.set('Cache-Control', PAGE_CACHE_CONTROL);
+    const robots = response.status >= 200 && response.status < 300 && isIndexablePath(pathname)
+      ? INDEXABLE_ROBOTS
+      : NON_INDEXABLE_ROBOTS;
+    headers.set('X-Robots-Tag', robots);
+  }
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -275,6 +289,6 @@ export default {
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
-    return applyPageHeaders(assetResponse);
+    return applyPageHeaders(assetResponse, url.pathname);
   }
 };

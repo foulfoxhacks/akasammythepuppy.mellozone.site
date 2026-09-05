@@ -21,7 +21,8 @@ This file covers the creator site at `https://akasammythepuppy.me/`. Prefer the 
 - [Latest creator content feed](https://akasammythepuppy.me/assets/data/social-feed.json): Cached public feed used by Home and Work; currently separates TikTok, Instagram, Bluesky, and YouTube when configured.
 - [Mello Zone editorial feed](https://akasammythepuppy.me/assets/data/mellozone-blog.json): Cached recent Mello Zone Blog items shown on the Community page.
 - [XML sitemap](https://akasammythepuppy.me/sitemap.xml): Canonical indexable HTML inventory and image references.
-- [Robots policy](https://akasammythepuppy.me/robots.txt): Cloudflare-served crawler access policy and sitemap location; the repository intentionally does not publish a competing static robots file.
+- [Robots policy](https://akasammythepuppy.me/robots.txt): Repository-owned crawler access policy and sitemap locations served through Cloudflare.
+- [Security contact](https://akasammythepuppy.me/.well-known/security.txt): Canonical vulnerability-reporting contact file.
 
 ## Mello Zone
 
@@ -44,6 +45,6 @@ This file covers the creator site at `https://akasammythepuppy.me/`. Prefer the 
 - [VRChat](https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72): Personal VRChat profile.
 - [Steam](https://steamcommunity.com/id/akasammythepuppy/): Steam profile.
 - [PlayStation](https://profile.playstation.com/itscutiesammyowo): PlayStation profile.
-- [GitHub](https://github.com/foulfoxhacks)
-- [LinkedIn](https://www.linkedin.com/in/foulfoxhacks/): Development repositories and source projects.
+- [GitHub](https://github.com/foulfoxhacks): Development repositories and source projects.
+- [LinkedIn](https://www.linkedin.com/in/foulfoxhacks/): Professional profile.
 - [Spotify](https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz): Music profile.

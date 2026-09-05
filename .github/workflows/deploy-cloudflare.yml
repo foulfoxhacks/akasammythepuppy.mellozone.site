@@ -119,6 +119,18 @@ jobs:
             exit 1
           }
 
+          grep -Fq 'Sitemap: https://akasammythepuppy.me/video-sitemap.xml' "$policy_file" || {
+            echo "::error::Video sitemap declaration missing from robots.txt."
+            exit 1
+          }
+
+          for required_file in public/llms.txt public/.well-known/security.txt public/sitemap.xml public/video-sitemap.xml; do
+            if [ ! -f "$required_file" ]; then
+              echo "::error::Required discovery file is missing: $required_file"
+              exit 1
+            fi
+          done
+
           echo "Crawler policy contract: PASS"
 
       - name: Run Worker regression tests
@@ -213,6 +225,10 @@ jobs:
             astro/package-lock.json
             astro/wrangler.jsonc
             astro/public/robots.txt
+            astro/public/llms.txt
+            astro/public/sitemap.xml
+            astro/public/video-sitemap.xml
+            astro/public/.well-known/security.txt
             astro/worker/src/worker.js
           if-no-files-found: warn
           retention-days: 7

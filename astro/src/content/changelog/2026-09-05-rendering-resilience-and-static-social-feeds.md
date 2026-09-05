@@ -41,3 +41,21 @@ keywords:
 
 - Added evidence-backed Schema.org keywords to each canonical page and published content entry.
 - Kept each topic set limited to subjects already present on its page without changing the visible page language.
+
+## Page metadata and identity contract
+
+- Added evidence-backed page keywords to the HTML metadata while keeping the same topics in each page's JSON-LD.
+- Completed Googlebot, Bingbot, robots, author, publisher, Open Graph, social-image, Twitter card, and image-source metadata on canonical pages.
+- Connected canonical pages to the About page, `llms.txt`, and verified Bluesky and GitHub identity profiles with relationship attributes.
+- Added WebPage microdata and first-party Person, WebSite, page, image, and publisher relationships to the structured-data graph.
+- Added ordered breadcrumb structured data to every canonical page below the homepage and every published Blog or Changelog entry.
+- Kept the homepage without a fabricated parent breadcrumb and kept the error page explicitly excluded from indexing.
+
+## Crawler and disclosure endpoints
+
+- Added explicit Worker `X-Robots-Tag` handling for canonical HTML, published content entries, and non-indexable error responses.
+- Preserved immutable static-asset caching while routing HTML and unknown paths through the Worker.
+- Added the canonical RFC 9116 security contact at `/.well-known/security.txt` with a compatibility redirect from `/security.txt`.
+- Added explicit content types and cache policies for `robots.txt`, both XML sitemaps, `llms.txt`, and `security.txt`.
+- Declared both the canonical sitemap and video sitemap in `robots.txt` and linked the security contact from `llms.txt`.
+- Expanded the release audit and Worker regression suite to enforce the metadata, identity, XFN, link, image, schema, breadcrumb, sitemap, crawler-header, and machine-readable-file contracts.

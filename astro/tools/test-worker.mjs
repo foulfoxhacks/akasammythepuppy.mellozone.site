@@ -23,7 +23,23 @@ async function expectStatus(responsePromise, status) {
 }
 
 const env = {
-  ASSETS: { fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) }
+  ASSETS: {
+    fetch: async (assetRequest) => {
+      const pathname = new URL(assetRequest.url).pathname;
+      if (pathname.endsWith('.css')) {
+        return new Response('body{}', {
+          headers: {
+            'content-type': 'text/css',
+            'cache-control': 'public, max-age=31536000, immutable'
+          }
+        });
+      }
+      return new Response('<!doctype html>', {
+        status: pathname === '/missing/' ? 404 : 200,
+        headers: { 'content-type': 'text/html' }
+      });
+    }
+  }
 };
 
 const httpsRedirect = await worker.fetch(
@@ -120,5 +136,19 @@ assert.equal(page.headers.get('strict-transport-security'), 'max-age=63072000; i
 assert.equal(page.headers.get('cache-control'), 'public, no-cache, max-age=0, must-revalidate');
 assert.doesNotMatch(page.headers.get('cache-control'), /no-store/);
 assert.equal(page.headers.get('vary'), 'Accept-Encoding');
+assert.equal(page.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+
+const articlePage = await worker.fetch(new Request(`${SITE}/changelog/creator-site-foundation/`), env);
+assert.equal(articlePage.status, 200);
+assert.equal(articlePage.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+
+const missingPage = await worker.fetch(new Request(`${SITE}/missing/`), env);
+assert.equal(missingPage.status, 404);
+assert.equal(missingPage.headers.get('x-robots-tag'), 'noindex, follow');
+
+const staticAsset = await worker.fetch(new Request(`${SITE}/assets/css/site-v18.min.css`), env);
+assert.equal(staticAsset.status, 200);
+assert.equal(staticAsset.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+assert.equal(staticAsset.headers.get('x-robots-tag'), null);
 
 console.log('Worker regression tests passed.');

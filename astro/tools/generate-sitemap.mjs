@@ -50,7 +50,7 @@ async function loadEntries(section) {
 }
 
 const entries = [...await loadEntries('blog'), ...await loadEntries('changelog')];
-const fallbackDate = '2026-08-31';
+const fallbackDate = '2026-09-05';
 const routes = [
   { loc: `${SITE}/blog/`, lastmod: entries.find((entry) => entry.section === 'blog')?.updated || fallbackDate, changefreq: 'weekly', priority: '0.75' },
   { loc: `${SITE}/changelog/`, lastmod: entries.find((entry) => entry.section === 'changelog')?.updated || fallbackDate, changefreq: 'monthly', priority: '0.70' },

@@ -9,8 +9,11 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const animate = (target, keyframes, options) => target?.animate?.(keyframes, { fill: 'both', ...options });
   const after = (delay, callback) => window.setTimeout(callback, delay);
+  let loaderFinished = false;
 
   const finishLoader = () => {
+    if (loaderFinished) return;
+    loaderFinished = true;
     root.classList.remove('loader-running');
     document.body.classList.remove('loader-lock');
     loader?.remove();
@@ -81,8 +84,10 @@
         { transform: 'translateY(0)' },
         { transform: 'translateY(-105%)' }
       ], { duration: 680, easing: 'cubic-bezier(.76,0,.24,1)' });
-      drop?.finished.then(finishLoader, finishLoader);
+      if (drop?.finished) drop.finished.then(finishLoader, finishLoader);
+      else finishLoader();
     });
+    after(4200, finishLoader);
   };
 
   const addGoldTrail = () => {
@@ -108,56 +113,6 @@
     }, { passive: true });
   };
 
-  const installRevealMotion = () => {
-    if (!('IntersectionObserver' in window)) return;
-    const selectors = [
-      '.scene-copy h2',
-      '.scene-copy > *:not(h2)',
-      '.feed-heading > *',
-      '.links-content > *',
-      '.social-feed-card',
-      '.inner-page main h1',
-      '.inner-page main h2',
-      '.inner-page .photo-card',
-      '.inner-page .portfolio-card',
-      '.inner-page .featured-dev-card',
-      '.inner-page .dev-project-card',
-      '.inner-page .music-card',
-      '.inner-page .community-blog-card',
-      '.inner-page main article',
-      '.inner-page main details'
-    ];
-    const targets = [...document.querySelectorAll(selectors.join(','))];
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        observer.unobserve(entry.target);
-        const index = Number(entry.target.dataset.motionOrder || 0);
-        animate(entry.target, [
-          { opacity: 0, transform: 'translateY(34px) rotate(.7deg)', clipPath: 'inset(0 0 14% 0)' },
-          { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0 0)' }
-        ], {
-          duration: 760,
-          delay: Math.min(index * 45, 270),
-          easing: 'cubic-bezier(.16,1,.3,1)'
-        });
-      });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: .06 });
-    targets.forEach((target, index) => {
-      target.dataset.motionOrder = String(index % 7);
-      observer.observe(target);
-    });
-
-    const feed = document.querySelector('[data-social-feed]');
-    if (feed) {
-      new MutationObserver((records) => records.forEach((record) => {
-        record.addedNodes.forEach((node) => {
-          if (node.nodeType === 1 && node.matches?.('.social-feed-card')) observer.observe(node);
-        });
-      })).observe(feed, { childList: true });
-    }
-  };
-
   if (reduced) {
     loader?.remove();
     return;
@@ -172,6 +127,5 @@
     loader?.remove();
     startHeroMotion();
   }
-  installRevealMotion();
   addGoldTrail();
 })();

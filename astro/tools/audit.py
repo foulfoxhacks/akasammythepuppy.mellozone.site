@@ -22,6 +22,12 @@ ROUTES = {
     "blog/index.html": "/blog/",
     "changelog/index.html": "/changelog/",
 }
+for section in ("blog", "changelog"):
+    section_root = DIST / section
+    if section_root.exists():
+        for entry in section_root.glob("*/index.html"):
+            relative = entry.relative_to(DIST).as_posix()
+            ROUTES[relative] = f"/{section}/{entry.parent.name}/"
 SOURCES = {
     "index.html": "home.html",
     "about/index.html": "about.html",
@@ -103,10 +109,94 @@ class DocumentParser(HTMLParser):
             self.text.append(data)
 
 
+class AuthoredTextParser(HTMLParser):
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.text = []
+        self.in_script = False
+        self.in_style = False
+        self.ignored_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        data = dict(attrs)
+        if self.ignored_depth:
+            if tag not in self.VOID_TAGS:
+                self.ignored_depth += 1
+            return
+        classes = set((data.get("class") or "").split())
+        if "data-social-feed" in data or "data-social-feed-updated" in data or "content-list" in classes:
+            if tag not in self.VOID_TAGS:
+                self.ignored_depth = 1
+            return
+        if tag == "script":
+            self.in_script = True
+        elif tag == "style":
+            self.in_style = True
+
+    def handle_endtag(self, tag):
+        if tag in self.VOID_TAGS:
+            return
+        if self.ignored_depth:
+            self.ignored_depth -= 1
+            return
+        if tag == "script":
+            self.in_script = False
+        elif tag == "style":
+            self.in_style = False
+
+    def handle_data(self, data):
+        if not self.ignored_depth and not self.in_script and not self.in_style:
+            self.text.append(data)
+
+
+class SocialFeedParser(HTMLParser):
+    VOID_TAGS = AuthoredTextParser.VOID_TAGS
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.current = None
+        self.container_counts = []
+
+    def handle_starttag(self, tag, attrs):
+        data = dict(attrs)
+        classes = set((data.get("class") or "").split())
+        if self.current:
+            if "social-feed-card" in classes:
+                self.current[1] += 1
+            if tag not in self.VOID_TAGS:
+                self.current[0] += 1
+        elif "data-social-feed" in data:
+            self.current = [1, 0]
+
+    def handle_endtag(self, tag):
+        if tag in self.VOID_TAGS:
+            return
+        if not self.current:
+            return
+        self.current[0] -= 1
+        if self.current[0] == 0:
+            self.container_counts.append(self.current[1])
+            self.current = None
+
+
 def parse(path):
     parser = DocumentParser()
     parser.feed(path.read_text(encoding="utf-8"))
     return parser
+
+
+def authored_text(path):
+    parser = AuthoredTextParser()
+    parser.feed(path.read_text(encoding="utf-8"))
+    return " ".join(" ".join(parser.text).split())
+
+
+def social_feed_counts(path):
+    parser = SocialFeedParser()
+    parser.feed(path.read_text(encoding="utf-8"))
+    return parser.container_counts
 
 
 def meta(parser, key, value):
@@ -213,17 +303,48 @@ for relative, route in ROUTES.items():
                 errors.append(f"{relative}: source target missing {src}")
 
 for relative, source_name in SOURCES.items():
-    source_parser = parse(SOURCE / "src" / "page-source" / source_name)
-    built_parser = parsers.get(relative)
-    if not built_parser:
+    if relative not in parsers:
         continue
-    source_text = " ".join(" ".join(source_parser.text).split())
-    built_text = " ".join(" ".join(built_parser.text).split())
+    source_text = authored_text(SOURCE / "src" / "page-source" / source_name)
+    built_text = authored_text(DIST / relative)
     if source_text != built_text:
         errors.append(f"{relative}: visible authored text changed during Astro build")
 
-if (DIST / "robots.txt").exists():
-    errors.append(f"robots.txt must not be copied to dist/; it will be served by Astro/Cloudflare")
+for relative, expected_containers in [("index.html", 1), ("work/index.html", 4)]:
+    counts = social_feed_counts(DIST / relative)
+    if len(counts) != expected_containers:
+        errors.append(f"{relative}: expected {expected_containers} static social-feed container(s), found {len(counts)}")
+    elif any(count < 1 for count in counts):
+        errors.append(f"{relative}: a social-feed container has no build-rendered card")
+if (DIST / "index.html").exists() and social_feed_counts(DIST / "index.html") != [3]:
+    errors.append("index.html: homepage must contain one build-rendered card for each primary social source")
+
+source_robots = SOURCE / "public" / "robots.txt"
+built_robots = DIST / "robots.txt"
+if not source_robots.exists() or not built_robots.exists():
+    errors.append("robots.txt must be served from astro/public/robots.txt")
+elif source_robots.read_bytes() != built_robots.read_bytes():
+    errors.append("dist/robots.txt does not match astro/public/robots.txt")
+else:
+    robots_text = built_robots.read_text(encoding="utf-8")
+    for marker in ["User-agent: *", "Allow: /", "Sitemap: https://akasammythepuppy.me/sitemap.xml"]:
+        if marker not in robots_text:
+            errors.append(f"robots.txt missing {marker}")
+
+interaction_source = (SOURCE / "public" / "assets" / "js" / "site-v18.js").read_text(encoding="utf-8")
+motion_source = (SOURCE / "public" / "assets" / "js" / "site-motion.js").read_text(encoding="utf-8")
+for marker in ["reveal-pending", "staticSocialFeedsReady", "revealFallback"]:
+    if marker not in interaction_source:
+        errors.append(f"interaction script missing rendering-resilience marker {marker}")
+if "installRevealMotion" in motion_source:
+    errors.append("motion script must not install a second reveal observer")
+for marker in ["loaderFinished", "after(4200, finishLoader)", "else finishLoader()"]:
+    if marker not in motion_source:
+        errors.append(f"motion script missing loader fail-safe marker {marker}")
+for relative in ROUTES:
+    html = (DIST / relative).read_text(encoding="utf-8")
+    if ".reveal:not(.reveal-pending){opacity:1;transform:none}" not in html:
+        errors.append(f"{relative}: missing fail-open reveal styling")
 
 headers = (SOURCE / "public" / "_headers").read_text(encoding="utf-8")
 if headers.count("X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1") < 9:

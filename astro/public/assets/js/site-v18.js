@@ -91,6 +91,9 @@
     sections.forEach((section, index) => section.classList.toggle('is-active', index === 0));
     if (sections[0]) setCurrentHashNav(sections[0].id);
   } else {
+    const revealFallback = window.setTimeout(() => {
+      revealItems.forEach((item) => item.classList.add('is-visible'));
+    }, 2400);
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
@@ -98,7 +101,12 @@
         revealObserver.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    revealItems.forEach((item) => revealObserver.observe(item));
+    revealItems.forEach((item) => {
+      if (item.classList.contains('is-visible')) return;
+      item.classList.add('reveal-pending');
+      revealObserver.observe(item);
+    });
+    window.addEventListener('pagehide', () => window.clearTimeout(revealFallback), { once: true });
 
     const sectionObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -369,7 +377,9 @@
   // Work is the feed destination, so its categorized sections should be ready as
   // soon as the page opens. On other pages the feed sits below the fold; waiting
   // until it is near the viewport avoids post-load DOM work competing with LCP/TBT.
-  if (feedContainers.length) {
+  const staticSocialFeedsReady = feedContainers.length > 0
+    && feedContainers.every((container) => container.querySelector('.social-feed-card'));
+  if (feedContainers.length && !staticSocialFeedsReady) {
     if (document.body.classList.contains('work-page') || !('IntersectionObserver' in window)) {
       loadSocialFeed();
     } else {

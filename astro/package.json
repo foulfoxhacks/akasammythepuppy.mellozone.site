@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "prebuild": "node tools/generate-sitemap.mjs && npm run minify:assets",
     "build": "astro build",
-    "postbuild": "node tools/finalize-html.mjs && node tools/optimize-delivery.mjs",
+    "postbuild": "node tools/responsive-media.mjs && node tools/finalize-html.mjs && node tools/optimize-delivery.mjs",
     "preview": "wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "minify:assets": "node tools/minify-assets.mjs",
@@ -15,7 +15,7 @@
     "feed:social": "node tools/poll-social-feed.mjs",
     "feed:community": "node tools/poll-mellozone-blog.mjs",
     "test:worker": "node tools/test-worker.mjs",
-    "test:delivery": "node --test tools/test-delivery.mjs"
+    "test:delivery": "node --test tools/test-delivery.mjs tools/test-responsive-media.mjs"
   },
   "dependencies": {
     "astro": "7.2.9",

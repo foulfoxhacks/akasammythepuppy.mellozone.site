@@ -79,3 +79,12 @@ keywords:
 - Constrain homepage platform icons to badge size so preview-image styling cannot enlarge them over the feed cards.
 - Add stylesheet regression tests for responsive states, complex selectors, and relative asset paths.
 - Match the Community website link's accessible name to its visible Open label.
+
+## Connect directory and responsive media
+
+- Redesigned Connect with a fox-emblem hero, recognizable platform marks, grouped destination cards, and a highlighted email contact panel in the existing gold, orange, bronze, brown, and black palette.
+- Preserved the directory's wording, destinations, professional disclosure, and canonical route.
+- Kept the directory responsive, keyboard-accessible, and readable without JavaScript; added no browser libraries or icon fonts.
+- Added opt-in build-time responsive WebP variants using the existing Sharp dependency, starting with the Connect emblem.
+- Retained original media, skipped animated and EXIF-oriented inputs, avoided enlargement, and published variants only when smaller than their source.
+- Added content-hashed image URLs, immutable asset caching, a reusable build cache, and regression tests for image bounds, aspect ratio, transparency, and original-file preservation.

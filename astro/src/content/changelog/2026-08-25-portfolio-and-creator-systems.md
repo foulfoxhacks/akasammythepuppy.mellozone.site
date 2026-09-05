@@ -3,6 +3,15 @@ title: "Portfolio, creator systems, and professional evidence"
 summary: "About, Work, Community, Schedule, Live, and Connect were expanded around first-party projects, creator media, community systems, and verified professional experience."
 date: "2026-08-25"
 slug: "portfolio-creator-systems-and-professional-evidence"
+keywords:
+  - "Sammy work portfolio"
+  - "creator projects"
+  - "technical SEO"
+  - "Unity"
+  - "VRChat avatars"
+  - "creator systems"
+  - "professional experience"
+  - "Mello Zone"
 ---
 
 ## Creator and project content

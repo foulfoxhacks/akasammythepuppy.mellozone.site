@@ -3,6 +3,15 @@ title: "Creator page redesign and local social feed"
 summary: "The site moved to the image-led creator design, added real Sammy media, section transitions, and a locally cached social feed."
 date: "2026-08-23"
 slug: "creator-page-redesign-and-local-social-feed"
+keywords:
+  - "creator page redesign"
+  - "Sammy creator media"
+  - "section transitions"
+  - "local social feed"
+  - "TikTok"
+  - "Instagram"
+  - "Bluesky"
+  - "YouTube"
 ---
 
 ## Design and motion

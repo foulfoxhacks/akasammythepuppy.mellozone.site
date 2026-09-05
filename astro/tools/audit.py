@@ -260,6 +260,26 @@ for relative, route in ROUTES.items():
             types = {node.get("@type") for node in nodes if isinstance(node, dict)}
             if "WebSite" not in types or "Person" not in types:
                 errors.append(f"{relative}: JSON-LD graph lacks WebSite or Person")
+            page_types = {"WebPage", "ProfilePage", "CollectionPage", "Blog", "BlogPosting", "Article"}
+            page_nodes = [
+                node for node in nodes
+                if isinstance(node, dict)
+                and node.get("url") == f"{BASE}{route}"
+                and (
+                    (isinstance(node.get("@type"), str) and node.get("@type") in page_types)
+                    or (isinstance(node.get("@type"), list) and any(item in page_types for item in node.get("@type", [])))
+                )
+            ]
+            if not page_nodes:
+                errors.append(f"{relative}: JSON-LD graph lacks the canonical page entity")
+            else:
+                keywords = page_nodes[0].get("keywords")
+                if not isinstance(keywords, list) or not 3 <= len(keywords) <= 12:
+                    errors.append(f"{relative}: canonical page entity needs 3-12 specific keywords")
+                elif any(not isinstance(keyword, str) or not keyword.strip() for keyword in keywords):
+                    errors.append(f"{relative}: canonical page entity has an empty keyword")
+                elif len({keyword.casefold() for keyword in keywords}) != len(keywords):
+                    errors.append(f"{relative}: canonical page entity has duplicate keywords")
         except Exception as exc:
             errors.append(f"{relative}: invalid JSON-LD: {exc}")
 

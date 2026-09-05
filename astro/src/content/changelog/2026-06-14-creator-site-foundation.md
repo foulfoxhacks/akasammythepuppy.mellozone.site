@@ -4,6 +4,13 @@ summary: "The original creator landing page became a branded, multi-page home fo
 date: "2026-06-14"
 updated: "2026-07-31"
 slug: "creator-site-foundation"
+keywords:
+  - "Sammy The Femboy Puppy"
+  - "creator site"
+  - "creator landing page"
+  - "creator profiles"
+  - "Mello Zone"
+  - "first-party work"
 ---
 
 ## Initial creator page

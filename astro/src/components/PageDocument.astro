@@ -1,5 +1,6 @@
 ---
 import { injectStaticSocialFeeds } from '../lib/static-social-feed';
+import { injectPageKeywords } from '../lib/page-topics';
 
 interface Props {
   source: string;
@@ -7,7 +8,7 @@ interface Props {
 
 const { source } = Astro.props;
 const revealSafety = '<style>.js .reveal:not(.reveal-pending){opacity:1;transform:none}.js .scene-visual.reveal:not(.reveal-pending){transform:none}.js .scene-copy.reveal:not(.reveal-pending)>*{opacity:1;transform:none}</style>';
-const renderedSource = await injectStaticSocialFeeds(source);
+const renderedSource = injectPageKeywords(await injectStaticSocialFeeds(source));
 const document = renderedSource
   .replace(/^\s*<!doctype html>\s*/i, '')
   .replace('</head>', `${revealSafety}</head>`)

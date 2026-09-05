@@ -3,6 +3,14 @@ title: "Astro and Cloudflare Worker release"
 summary: "The active creator site moved into Astro, the earlier static release was preserved, and production delivery, caching, identity, and image checks were tightened."
 date: "2026-08-31"
 slug: "astro-and-cloudflare-worker-release"
+keywords:
+  - "Astro migration"
+  - "Cloudflare Worker"
+  - "creator site deployment"
+  - "cache headers"
+  - "robots.txt"
+  - "Bluesky identity"
+  - "image metadata"
 ---
 
 ## Astro migration

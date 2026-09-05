@@ -27,7 +27,7 @@ const schema = {
   '@graph': [
     { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: AUTHOR, publisher: { '@id': `${SITE}/#sammy` } },
     { '@type': 'Person', '@id': `${SITE}/#sammy`, name: AUTHOR, alternateName: ['AKASammyThePuppy', 'Sammy Belcastro'], url: `${SITE}/`, email: 'mailto:contact@akasammythepuppy.me', image: { '@type': 'ImageObject', url: `${SITE}/assets/images/site-logo-512.webp`, width: 512, height: 512 } },
-    { '@type': section === 'blog' ? 'BlogPosting' : 'Article', '@id': `${canonical}#article`, url: canonical, headline: entry.data.title, description: entry.data.summary, datePublished: published, dateModified: modified, articleSection: label, inLanguage: 'en-US', mainEntityOfPage: canonical, isPartOf: { '@id': `${SITE}/${section}/#page` }, author: { '@id': `${SITE}/#sammy` }, publisher: { '@id': `${SITE}/#sammy` }, ...imageSchema },
+    { '@type': section === 'blog' ? 'BlogPosting' : 'Article', '@id': `${canonical}#article`, url: canonical, headline: entry.data.title, description: entry.data.summary, keywords: entry.data.keywords, datePublished: published, dateModified: modified, articleSection: label, inLanguage: 'en-US', mainEntityOfPage: canonical, isPartOf: { '@id': `${SITE}/${section}/#page` }, author: { '@id': `${SITE}/#sammy` }, publisher: { '@id': `${SITE}/#sammy` }, ...imageSchema },
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
       { '@type': 'ListItem', position: 2, name: label, item: `${SITE}/${section}/` },

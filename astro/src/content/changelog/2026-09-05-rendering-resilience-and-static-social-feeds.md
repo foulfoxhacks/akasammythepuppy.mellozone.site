@@ -3,6 +3,15 @@ title: "Rendering resilience and build-rendered social feeds"
 summary: "Reveal motion now fails open, one script owns section visibility, and locally cached social cards are included in the initial Astro HTML."
 date: "2026-09-05"
 slug: "rendering-resilience-and-build-rendered-social-feeds"
+keywords:
+  - "rendered HTML"
+  - "static social feeds"
+  - "animation resilience"
+  - "TikTok"
+  - "Instagram"
+  - "Bluesky"
+  - "YouTube"
+  - "Astro build"
 ---
 
 ## Reveal and loader resilience
@@ -26,3 +35,8 @@ slug: "rendering-resilience-and-build-rendered-social-feeds"
 - Extended the release audit to require at least one build-rendered card in every social-feed container.
 - Extended the audit to validate substantive Blog and Changelog entry routes along with the nine main canonical routes.
 - Backfilled the public changelog from verified repository history, grouping recurring automated feed refreshes instead of creating thin duplicate entries.
+
+## Page-specific search topics
+
+- Added evidence-backed Schema.org keywords to each canonical page and published content entry.
+- Kept each topic set limited to subjects already present on its page without changing the visible page language.

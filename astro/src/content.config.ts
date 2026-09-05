@@ -9,6 +9,7 @@ const entrySchema = z.object({
   updated: z.coerce.date().optional(),
   slug: z.string().optional(),
   draft: z.boolean().default(false),
+  keywords: z.array(z.string().min(1)).min(1).max(12),
   image: z.string().startsWith('/assets/images/').optional(),
   imageAlt: z.string().min(1).optional(),
   imageWidth: z.number().int().positive().optional(),

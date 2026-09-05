@@ -35,7 +35,7 @@ keywords:
 - Extended the release audit to require at least one build-rendered card in every social-feed container.
 - Extended the audit to validate substantive Blog and Changelog entry routes along with the nine main canonical routes.
 - Backfilled the public changelog from verified repository history, grouping recurring automated feed refreshes instead of creating thin duplicate entries.
-- Aligned the GitHub validation workflow with `astro/public/robots.txt` as the crawler-policy source and required the built file to match it exactly.
+- Aligned the GitHub validation workflow with `astro/public/robots.txt` as the crawler-policy source, required the built file to match it exactly, and connected CI to the Worker regression tests.
 
 ## Page-specific search topics
 

@@ -121,17 +121,8 @@ jobs:
 
           echo "Crawler policy contract: PASS"
 
-      - name: Validate Worker cache regression guard
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          grep -Fq 'if (!headers.has("Cache-Control"))' worker/src/worker.js || {
-            echo "::error::Regression detected: Worker may be overwriting asset Cache-Control headers."
-            exit 1
-          }
-
-          echo "Cache-Control preservation: PASS"
+      - name: Run Worker regression tests
+        run: npm run test:worker
 
       - name: Validate canonical domain migration
         shell: bash

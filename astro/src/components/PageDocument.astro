@@ -1,6 +1,7 @@
 ---
 import { injectStaticSocialFeeds } from '../lib/static-social-feed';
 import { injectPageKeywords } from '../lib/page-topics';
+import { LAYOUT_SAFETY_STYLE } from '../lib/layout-safety';
 
 interface Props {
   source: string;
@@ -11,7 +12,7 @@ const revealSafety = '<style>.js .reveal:not(.reveal-pending){opacity:1;transfor
 const renderedSource = injectPageKeywords(await injectStaticSocialFeeds(source));
 const document = renderedSource
   .replace(/^\s*<!doctype html>\s*/i, '')
-  .replace('</head>', `${revealSafety}</head>`)
+  .replace('</head>', `${LAYOUT_SAFETY_STYLE}${revealSafety}</head>`)
   .trim();
 ---
 <!doctype html>

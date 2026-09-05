@@ -59,3 +59,12 @@ keywords:
 - Added explicit content types and cache policies for `robots.txt`, both XML sitemaps, `llms.txt`, and `security.txt`.
 - Declared both the canonical sitemap and video sitemap in `robots.txt` and linked the security contact from `llms.txt`.
 - Expanded the release audit and Worker regression suite to enforce the metadata, identity, XFN, link, image, schema, breadcrumb, sitemap, crawler-header, and machine-readable-file contracts.
+
+## Responsive layout boundaries
+
+- Added a shared boundary layer for the homepage, every primary page, Blog and Changelog entries, and the error page.
+- Removed the effective 320-pixel page floor so browser zoom and narrow viewports do not create page-level horizontal overflow.
+- Constrained the expanded navigation to the available viewport height and kept it internally scrollable when zoom reduces the visible area.
+- Kept the Work, Community, and Connect horizontal carousels inside their own boundaries.
+- Adjusted long display headings and social-card titles so they wrap inside their sections instead of clipping or crossing into adjacent content.
+- Added the responsive boundary contract to the release audit.

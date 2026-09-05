@@ -569,6 +569,8 @@ for relative in ROUTES:
     html = (DIST / relative).read_text(encoding="utf-8")
     if ".reveal:not(.reveal-pending){opacity:1;transform:none}" not in html:
         errors.append(f"{relative}: missing fail-open reveal styling")
+    if "data-layout-safety" not in html or "html,body{width:100%;min-width:0;max-width:100%}" not in html:
+        errors.append(f"{relative}: missing responsive layout boundary styling")
 
 headers = (SOURCE / "public" / "_headers").read_text(encoding="utf-8")
 if headers.count("X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1") < 9:

@@ -15,7 +15,6 @@
 <meta content="Sammy The Femboy Puppy" property="og:site_name"/><meta content="Projects &amp; Content | Sammy The Femboy Puppy" property="og:title"/><meta content="Streaming, VRChat avatar work, development projects, community infrastructure, music, and current creator content." property="og:description"/><meta content="website" property="og:type"/><meta content="https://akasammythepuppy.me/work/" property="og:url"/><meta content="https://akasammythepuppy.me/assets/images/social-card-v8.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Sammy The Femboy Puppy creator page" property="og:image:alt"/>
 <meta content="summary_large_image" name="twitter:card"/><meta content="Projects &amp; Content | Sammy The Femboy Puppy" name="twitter:title"/><meta content="Streaming, VRChat avatar work, development projects, community infrastructure, music, and current creator content." name="twitter:description"/><meta content="https://akasammythepuppy.me/assets/images/social-card-v8.jpg" name="twitter:image"/><meta content="Sammy The Femboy Puppy creator page" name="twitter:image:alt"/>
 <link href="/assets/images/favicon-v8.png" rel="icon" type="image/png"/><link href="/assets/images/apple-touch-icon-v8.png" rel="apple-touch-icon"/><link href="/site.webmanifest" rel="manifest"/><link href="https://akasammythepuppy.me/assets/images/social-card-v8.jpg" rel="image_src"/>
-<link as="image" fetchpriority="high" href="/assets/images/sammy-hero-1280.webp" rel="preload" type="image/webp"/>
 <script>document.documentElement.classList.add('js');</script><link href="/assets/css/site-v18.min.css?v=20260831-6" rel="stylesheet"/><link href="/assets/css/site-portfolio-v24.min.css?v=20260831-2" rel="stylesheet"/><link href="/assets/css/site-feed-v23.min.css?v=20260831-3" rel="stylesheet"/><script defer="" src="/assets/js/site-v18.min.js?v=20260905-1"></script><script defer="" src="/assets/js/site-motion.min.js?v=20260905-1"></script>
 <meta content="en_US" property="og:locale"/><meta content="@akasammythepuppy" name="twitter:site"/><meta content="@akasammythepuppy" name="twitter:creator"/>
 <script type="application/ld+json">{
@@ -162,132 +161,7 @@
     }
   ]
 }</script>
-<!-- Performance-scheduled analytics + Meta Pixel/CAPI deduplication. -->
-<script>
-  (() => {
-    const META_PIXEL_ID = '1366628518782776';
-    const META_CAPI_ENDPOINT = '/api/meta/events';
-    const canonicalUrl = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
-    const pageTitle = document.title;
-    const isLocalPreview = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
-    const pendingBrowserEvents = [];
-    const getPageCategory = () => document.body?.dataset?.metaCategory || document.body?.className || 'creator-site';
-
-    const isTrackingOptOut = () =>
-      navigator.globalPrivacyControl === true ||
-      navigator.doNotTrack === '1' ||
-      window.doNotTrack === '1';
-
-    const runWhenIdle = (callback) => {
-      if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(callback, { timeout: 3000 });
-      } else {
-        window.setTimeout(callback, 1500);
-      }
-    };
-
-    const eventId = () => {
-      if (window.crypto?.randomUUID) return window.crypto.randomUUID();
-      return `sammy-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-    };
-
-    const sendServerEvent = (eventName, id, customData = {}, extra = {}) => {
-      if (isTrackingOptOut() || isLocalPreview) return Promise.resolve();
-      const payload = {
-        event_name: eventName,
-        event_time: Math.floor(Date.now() / 1000),
-        event_id: id,
-        event_source_url: window.location.href,
-        custom_data: customData,
-        ...extra
-      };
-      return fetch(META_CAPI_ENDPOINT, {
-        method: 'POST',
-        credentials: 'same-origin',
-        keepalive: true,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
-    };
-
-    const trackMeta = (eventName, customData = {}, extra = {}) => {
-      if (isTrackingOptOut()) return null;
-      const id = eventId();
-      if (window.fbq) window.fbq('track', eventName, customData, { eventID: id });
-      else pendingBrowserEvents.push({ eventName, customData, id });
-      sendServerEvent(eventName, id, customData, extra);
-      return id;
-    };
-
-    // Public hooks for real future actions. They are not auto-fired when the site
-    // does not actually contain the corresponding user action.
-    window.sammyConversions = {
-      track: trackMeta,
-      contact: (data = {}) => trackMeta('Contact', data),
-      lead: (data = {}) => trackMeta('Lead', data),
-      subscribe: (data = {}) => trackMeta('Subscribe', data),
-      search: (searchString, data = {}) => trackMeta('Search', { ...data, search_string: String(searchString || '').slice(0, 200) }),
-      leadSubmitted: (data = {}, extra = {}) => trackMeta('LeadSubmitted', data, extra)
-    };
-
-    const loadBrowserAnalytics = () => {
-      if (isTrackingOptOut()) return;
-
-      if (!window.clarity && !document.querySelector('script[data-sammy-clarity]')) {
-        window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
-        const clarity = document.createElement('script');
-        clarity.async = true;
-        clarity.dataset.sammyClarity = 'true';
-        clarity.src = 'https://www.clarity.ms/tag/y7m4r2kc59';
-        document.head.appendChild(clarity);
-      }
-
-      if (!window.fbq) {
-        const fbq = function(){ fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
-        window.fbq = fbq;
-        if (!window._fbq) window._fbq = fbq;
-        fbq.push = fbq;
-        fbq.loaded = true;
-        fbq.version = '2.0';
-        fbq.queue = [];
-        const meta = document.createElement('script');
-        meta.async = true;
-        meta.dataset.sammyMeta = 'true';
-        meta.src = 'https://connect.facebook.net/en_US/fbevents.js';
-        document.head.appendChild(meta);
-        fbq('init', META_PIXEL_ID);
-        pendingBrowserEvents.splice(0).forEach(({ eventName, customData, id }) => {
-          fbq('track', eventName, customData, { eventID: id });
-        });
-      }
-
-    };
-
-    // CAPI records the page view without putting third-party code on the critical
-    // path. The browser copy starts on engagement and reuses the same event IDs.
-    window.addEventListener('load', () => runWhenIdle(() => {
-      trackMeta('PageView', { page_title: pageTitle });
-      trackMeta('ViewContent', {
-        content_name: pageTitle,
-        content_category: getPageCategory(),
-        content_type: 'website'
-      });
-    }), { once: true });
-
-    ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-      window.addEventListener(eventName, loadBrowserAnalytics, { once: true, passive: true });
-    });
-
-    document.addEventListener('click', (event) => {
-      const link = event.target.closest?.('a[href^="mailto:"]');
-      if (!link) return;
-      window.sammyConversions?.contact({
-        content_name: 'Direct email contact',
-        content_category: 'contact'
-      });
-    }, { passive: true });
-  })();
-  </script>
+<script defer="" src="/assets/js/site-analytics.min.js?v=20260905-2"></script>
 </head>
 <body class="inner-page work-page" data-meta-category="work">
 <!-- Meta Pixel fallback for browsers with JavaScript disabled. -->
@@ -360,7 +234,7 @@
 <div aria-label="Project skills" class="project-tags"><span>Unity</span><span>VRChat</span><span>Avatar setup</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Twilight The Novabeast shown from an angled side view in Unity" decoding="async" loading="eager" src="/assets/images/portfolio/twilight-01.webp" height="575" width="367"/><figcaption>Angled Unity view</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Twilight The Novabeast shown from the front in Unity" decoding="async" loading="lazy" src="/assets/images/portfolio/twilight-02.webp" height="569" width="374"/><figcaption>Front Unity view</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Twilight The Novabeast shown from an angled side view in Unity" decoding="async" loading="lazy" src="/assets/images/portfolio/twilight-01.webp" height="575" width="367"/><figcaption>Angled Unity view</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Twilight The Novabeast shown from the front in Unity" decoding="async" loading="lazy" src="/assets/images/portfolio/twilight-02.webp" height="569" width="374"/><figcaption>Front Unity view</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 2</span>
@@ -377,7 +251,7 @@
 <div aria-label="Project skills" class="project-tags"><span>Unity</span><span>Texture work</span><span>Avatar identity</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Marshmello Masculine Canine shown from the front" decoding="async" loading="eager" src="/assets/images/portfolio/marshmello-masc-01.webp" height="557" width="520"/><figcaption>Full-body front view</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Marshmello Masculine Canine shown from the side" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-masc-02.webp" height="403" width="391"/><figcaption>Profile and collar detail</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Close-up portrait of Marshmello Masculine Canine" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-masc-03.webp" height="529" width="506"/><figcaption>Face and marking detail</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Marshmello Masculine Canine shown from the front" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-masc-01.webp" height="557" width="520"/><figcaption>Full-body front view</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Marshmello Masculine Canine shown from the side" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-masc-02.webp" height="403" width="391"/><figcaption>Profile and collar detail</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Close-up portrait of Marshmello Masculine Canine" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-masc-03.webp" height="529" width="506"/><figcaption>Face and marking detail</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 3</span>
@@ -394,7 +268,7 @@
 <div aria-label="Project skills" class="project-tags"><span>Unity</span><span>Mini Canine</span><span>Texture work</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Marshmello Mini Canine shown from the side" decoding="async" loading="eager" src="/assets/images/portfolio/marshmello-mini-01.webp" height="480" width="626"/><figcaption>Side profile</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Marshmello Mini Canine face close-up" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-mini-02.webp" height="350" width="482"/><figcaption>Face close-up</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Marshmello Mini Canine shown from the front" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-mini-03.webp" height="306" width="278"/><figcaption>Front view</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Marshmello Mini Canine shown from the side" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-mini-01.webp" height="480" width="626"/><figcaption>Side profile</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Marshmello Mini Canine face close-up" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-mini-02.webp" height="350" width="482"/><figcaption>Face close-up</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Marshmello Mini Canine shown from the front" decoding="async" loading="lazy" src="/assets/images/portfolio/marshmello-mini-03.webp" height="306" width="278"/><figcaption>Front view</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 3</span>
@@ -411,7 +285,7 @@
 <div aria-label="Project skills" class="project-tags"><span>Reference matching</span><span>Unity</span><span>Character adaptation</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Dakota wolfdog character reference sheet" decoding="async" loading="eager" src="/assets/images/portfolio/dakota-ref.webp" height="886" width="1280"/><figcaption>Reference base</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Dakota avatar front T-pose" decoding="async" loading="lazy" src="/assets/images/portfolio/dakota-front.webp" height="825" width="839"/><figcaption>Front implementation</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Dakota avatar back T-pose" decoding="async" loading="lazy" src="/assets/images/portfolio/dakota-back.webp" height="855" width="604"/><figcaption>Back implementation</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Dakota avatar in a red-lit VRChat environment" decoding="async" loading="lazy" src="/assets/images/portfolio/dakota-world.webp" height="1280" width="720"/><figcaption>In-world result</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Dakota wolfdog character reference sheet" decoding="async" loading="lazy" src="/assets/images/portfolio/dakota-ref.webp" height="886" width="1280"/><figcaption>Reference base</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Dakota avatar front T-pose" decoding="async" loading="lazy" src="/assets/images/portfolio/dakota-front.webp" height="825" width="839"/><figcaption>Front implementation</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Dakota avatar back T-pose" decoding="async" loading="lazy" src="/assets/images/portfolio/dakota-back.webp" height="855" width="604"/><figcaption>Back implementation</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Dakota avatar in a red-lit VRChat environment" decoding="async" loading="lazy" src="/assets/images/portfolio/dakota-world.webp" height="1280" width="720"/><figcaption>In-world result</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 4</span>
@@ -428,7 +302,7 @@
 <div aria-label="Project skills" class="project-tags"><span>Reference matching</span><span>Unity</span><span>Custom clothing</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Jacob Wolfblitzer character artwork used as the reference base" decoding="async" loading="eager" src="/assets/images/portfolio/jacob-ref.webp" height="1280" width="1280"/><figcaption>Reference base</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Jacob Wolfblitzer Masculine Canine seated in Unity" decoding="async" loading="lazy" src="/assets/images/portfolio/jacob-avatar.webp" height="849" width="576"/><figcaption>Avatar showcase</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Back of Jacob Wolfblitzer avatar wearing custom hoodie" decoding="async" loading="lazy" src="/assets/images/portfolio/jacob-hoodie.webp" height="792" width="672"/><figcaption>Custom hoodie detail</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Jacob Wolfblitzer character artwork used as the reference base" decoding="async" loading="lazy" src="/assets/images/portfolio/jacob-ref.webp" height="1280" width="1280"/><figcaption>Reference base</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Jacob Wolfblitzer Masculine Canine seated in Unity" decoding="async" loading="lazy" src="/assets/images/portfolio/jacob-avatar.webp" height="849" width="576"/><figcaption>Avatar showcase</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Back of Jacob Wolfblitzer avatar wearing custom hoodie" decoding="async" loading="lazy" src="/assets/images/portfolio/jacob-hoodie.webp" height="792" width="672"/><figcaption>Custom hoodie detail</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 3</span>
@@ -445,7 +319,7 @@
 <div aria-label="Project skills" class="project-tags"><span>Reference matching</span><span>Texture work</span><span>Unity</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Ottie the Otter character reference sheet" decoding="async" loading="eager" src="/assets/images/portfolio/ottie-ref.webp" height="1000" width="1500"/><figcaption>Reference base</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Ottie the Otter avatar front T-pose" decoding="async" loading="lazy" src="/assets/images/portfolio/ottie-front.webp" height="680" width="680"/><figcaption>Front implementation</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Ottie the Otter avatar rear T-pose" decoding="async" loading="lazy" src="/assets/images/portfolio/ottie-back.webp" height="618" width="573"/><figcaption>Back and marking implementation</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Ottie the Otter character reference sheet" decoding="async" loading="lazy" src="/assets/images/portfolio/ottie-ref.webp" height="1000" width="1500"/><figcaption>Reference base</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Ottie the Otter avatar front T-pose" decoding="async" loading="lazy" src="/assets/images/portfolio/ottie-front.webp" height="680" width="680"/><figcaption>Front implementation</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Ottie the Otter avatar rear T-pose" decoding="async" loading="lazy" src="/assets/images/portfolio/ottie-back.webp" height="618" width="573"/><figcaption>Back and marking implementation</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 3</span>
@@ -462,7 +336,7 @@
 <div aria-label="Project skills" class="project-tags"><span>Substance</span><span>Unity</span><span>Reference matching</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Protofloof or Protodragon character reference sheet" decoding="async" loading="eager" src="/assets/images/portfolio/protofloof-ref.webp" height="720" width="1280"/><figcaption>Reference base</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Protofloof front render from Substance" decoding="async" loading="lazy" src="/assets/images/portfolio/protofloof-substance-front.webp" height="820" width="703"/><figcaption>Substance front</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Protofloof rear render from Substance" decoding="async" loading="lazy" src="/assets/images/portfolio/protofloof-substance-back.webp" height="845" width="667"/><figcaption>Substance back</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Protofloof front view in Unity" decoding="async" loading="lazy" src="/assets/images/portfolio/protofloof-unity-front.webp" height="740" width="682"/><figcaption>Unity front</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Protofloof back view in Unity" decoding="async" loading="lazy" src="/assets/images/portfolio/protofloof-unity-back.webp" height="636" width="468"/><figcaption>Unity back</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Protofloof or Protodragon character reference sheet" decoding="async" loading="lazy" src="/assets/images/portfolio/protofloof-ref.webp" height="720" width="1280"/><figcaption>Reference base</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Protofloof front render from Substance" decoding="async" loading="lazy" src="/assets/images/portfolio/protofloof-substance-front.webp" height="820" width="703"/><figcaption>Substance front</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Protofloof rear render from Substance" decoding="async" loading="lazy" src="/assets/images/portfolio/protofloof-substance-back.webp" height="845" width="667"/><figcaption>Substance back</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Protofloof front view in Unity" decoding="async" loading="lazy" src="/assets/images/portfolio/protofloof-unity-front.webp" height="740" width="682"/><figcaption>Unity front</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Protofloof back view in Unity" decoding="async" loading="lazy" src="/assets/images/portfolio/protofloof-unity-back.webp" height="636" width="468"/><figcaption>Unity back</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 5</span>
@@ -479,7 +353,7 @@
 <div aria-label="Project skills" class="project-tags"><span>Avatar development</span><span>UV / texture work</span><span>Unity</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Cooper the Pup finished avatar front showcase" decoding="async" loading="eager" src="/assets/images/portfolio/cooper-showcase.webp" height="700" width="345"/><figcaption>Avatar showcase</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Cooper the Pup front development view" decoding="async" loading="lazy" src="/assets/images/portfolio/cooper-front-dev.webp" height="510" width="416"/><figcaption>Front development</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Cooper the Pup side and rear development view" decoding="async" loading="lazy" src="/assets/images/portfolio/cooper-side-dev.webp" height="492" width="213"/><figcaption>Silhouette development</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Cooper the Pup full-body development view" decoding="async" loading="lazy" src="/assets/images/portfolio/cooper-full-dev.webp" height="578" width="327"/><figcaption>Full-body development</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Cooper the Pup texture and UV work shown beside the model" decoding="async" loading="lazy" src="/assets/images/portfolio/cooper-texture.webp" height="431" width="494"/><figcaption>Texture and UV work</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Cooper the Pup finished avatar front showcase" decoding="async" loading="lazy" src="/assets/images/portfolio/cooper-showcase.webp" height="700" width="345"/><figcaption>Avatar showcase</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Cooper the Pup front development view" decoding="async" loading="lazy" src="/assets/images/portfolio/cooper-front-dev.webp" height="510" width="416"/><figcaption>Front development</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Cooper the Pup side and rear development view" decoding="async" loading="lazy" src="/assets/images/portfolio/cooper-side-dev.webp" height="492" width="213"/><figcaption>Silhouette development</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Cooper the Pup full-body development view" decoding="async" loading="lazy" src="/assets/images/portfolio/cooper-full-dev.webp" height="578" width="327"/><figcaption>Full-body development</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Cooper the Pup texture and UV work shown beside the model" decoding="async" loading="lazy" src="/assets/images/portfolio/cooper-texture.webp" height="431" width="494"/><figcaption>Texture and UV work</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 5</span>
@@ -496,7 +370,7 @@
 <div aria-label="Project skills" class="project-tags"><span>WIP</span><span>Texture work</span><span>Outfit setup</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Nightmare Fang front view in VRChat" decoding="async" loading="eager" src="/assets/images/portfolio/nightmare-front.webp" height="1800" width="1012"/><figcaption>Base front view</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Nightmare Fang rear view showing purple markings and striped tail" decoding="async" loading="lazy" src="/assets/images/portfolio/nightmare-back.webp" height="1800" width="1012"/><figcaption>Back and tail markings</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Nightmare Fang wearing a dark layered outfit" decoding="async" loading="lazy" src="/assets/images/portfolio/nightmare-outfit.webp" height="1800" width="1012"/><figcaption>Outfit progress</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Nightmare Fang front view in VRChat" decoding="async" loading="lazy" src="/assets/images/portfolio/nightmare-front.webp" height="1800" width="1012"/><figcaption>Base front view</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Nightmare Fang rear view showing purple markings and striped tail" decoding="async" loading="lazy" src="/assets/images/portfolio/nightmare-back.webp" height="1800" width="1012"/><figcaption>Back and tail markings</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Nightmare Fang wearing a dark layered outfit" decoding="async" loading="lazy" src="/assets/images/portfolio/nightmare-outfit.webp" height="1800" width="1012"/><figcaption>Outfit progress</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 3</span>
@@ -513,7 +387,7 @@
 <div aria-label="Project skills" class="project-tags"><span>Mini Canine</span><span>Outfit setup</span><span>Unity</span></div>
 </div>
 <div aria-label="Project image gallery" class="project-gallery" data-gallery="" tabindex="0">
-<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Caretaker Little Xavier Mini Canine base avatar" decoding="async" loading="eager" src="/assets/images/portfolio/xavier-base.webp" height="791" width="438"/><figcaption>Base avatar</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Caretaker Little Xavier Mini Canine wearing white and pink caretaker outfit" decoding="async" loading="lazy" src="/assets/images/portfolio/xavier-outfit.webp" height="797" width="414"/><figcaption>Caretaker outfit variation</figcaption></figure></div>
+<div class="project-gallery-stage"><figure class="project-gallery-slide is-active"><img alt="Caretaker Little Xavier Mini Canine base avatar" decoding="async" loading="lazy" src="/assets/images/portfolio/xavier-base.webp" height="791" width="438"/><figcaption>Base avatar</figcaption></figure><figure aria-hidden="true" class="project-gallery-slide"><img alt="Caretaker Little Xavier Mini Canine wearing white and pink caretaker outfit" decoding="async" loading="lazy" src="/assets/images/portfolio/xavier-outfit.webp" height="797" width="414"/><figcaption>Caretaker outfit variation</figcaption></figure></div>
 <div class="project-gallery-controls">
 <button aria-label="Previous image" data-gallery-prev="" type="button">←</button>
 <span data-gallery-count="">1 / 2</span>

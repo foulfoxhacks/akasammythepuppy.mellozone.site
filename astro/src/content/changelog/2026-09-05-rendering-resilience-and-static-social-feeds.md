@@ -69,3 +69,13 @@ keywords:
 - Adjusted long display headings and social-card titles so they wrap inside their sections instead of clipping or crossing into adjacent content.
 - Kept the homepage feed footer inside the feed content shell after build-rendered cards replace the loading fallback and reduced its trailing padding, removing the empty band below the cards.
 - Added the responsive boundary contract to the release audit.
+
+## Page delivery
+
+- Generate smaller, content-hashed stylesheets for each page at build time, retaining responsive rules, runtime interaction states, and the original cascade order.
+- Lazy-load the ten below-the-fold avatar gallery lead images on Work and remove its unused hero-image preload.
+- Share the existing interaction-delayed browser analytics behavior across the seven main creator pages, retaining CAPI page views and event deduplication.
+- Keep analytics disabled in local previews and continue respecting browser privacy opt-outs.
+- Constrain homepage platform icons to badge size so preview-image styling cannot enlarge them over the feed cards.
+- Add stylesheet regression tests for responsive states, complex selectors, and relative asset paths.
+- Match the Community website link's accessible name to its visible Open label.

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-for (const filename of ['site-v18.js', 'site-motion.js']) {
+for (const filename of ['site-v18.js', 'site-motion.js', 'site-analytics.js']) {
   const input = path.join(root, 'public', 'assets', 'js', filename);
   const output = path.join(root, 'public', 'assets', 'js', filename.replace(/\.js$/, '.min.js'));
   const source = await fs.readFile(input, 'utf8');

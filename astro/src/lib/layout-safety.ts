@@ -10,6 +10,8 @@ body>:where(header,main,footer){max-width:100%}
 .feed-card-title{overflow-wrap:anywhere}
 .feed-card-meta{flex-wrap:wrap}
 .creator-home .feed-shell{padding-block-end:clamp(2.5rem,4vw,4rem)}
+.creator-home .feed-platform{display:inline-flex;align-items:center;gap:.38rem}
+.creator-home .feed-platform img{position:static;width:.92rem;height:.92rem;flex:0 0 .92rem;object-fit:contain;filter:invert(1);transform:none}
 @media(min-width:64.01rem){.schedule-patterns-lead h2{font-size:clamp(2.7rem,5vw,4.35rem)}}
 @media(max-width:64rem){.creator-home .site-nav{max-width:calc(100vw - 1.2rem);max-height:calc(100dvh - var(--header-height) - 1rem);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}}
 @media(max-width:58rem){.inner-page .site-nav{max-width:calc(100vw - 1.2rem);max-height:calc(100dvh - var(--header-height) - 1rem);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}}

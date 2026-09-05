@@ -136,6 +136,9 @@ jobs:
       - name: Run Worker regression tests
         run: npm run test:worker
 
+      - name: Run page delivery regression tests
+        run: npm run test:delivery
+
       - name: Validate canonical domain migration
         shell: bash
         run: |
@@ -193,6 +196,9 @@ jobs:
 
       - name: Build Astro site
         run: npm run build
+
+      - name: Audit rendered release
+        run: python3 tools/audit.py
 
       - name: Confirm the built robots.txt matches its source
         shell: bash

@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import postcss from 'postcss';
+import { transform } from 'esbuild';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+const generated = path.join(dist, 'assets/css/pages');
+const wordTokens = (text) => text.match(/[A-Za-z_][\w-]*/g) || [];
+
+// Keep runtime states as well as authored classes. This is conservative, not a
+// browser coverage purge: below-fold, responsive and interaction styles survive.
+const runtimeTokens = new Set();
+for (const entry of await fs.readdir(path.join(root, 'public/assets/js'))) {
+  if (!entry.endsWith('.js')) continue;
+  for (const token of wordTokens(await fs.readFile(path.join(root, 'public/assets/js', entry), 'utf8'))) runtimeTokens.add(token);
+}
+
+function documentTokens(html) {
+  const tokens = new Set(runtimeTokens);
+  for (const match of html.matchAll(/\b(?:class|id)\s*=\s*(["'])(.*?)\1/gs)) {
+    for (const token of match[2].split(/\s+/)) tokens.add(token);
+  }
+  for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+    for (const token of wordTokens(match[1])) tokens.add(token);
+  }
+  return tokens;
+}
+
+function canMatch(selector, tokens) {
+  // Functional pseudos (:not/:is/:has/etc.), escapes and attribute selectors
+  // have richer logic. Retain them rather than making an unsafe inference.
+  if (/[([\\]/.test(selector)) return true;
+  return [...selector.matchAll(/[.#]([A-Za-z_][\w-]*)/g)].every((match) => tokens.has(match[1]));
+}
+
+export function prune(css, href, tokens) {
+  const tree = postcss.parse(css);
+  tree.walkRules((rule) => {
+    const selectors = rule.selectors.filter((selector) => canMatch(selector, tokens));
+    if (selectors.length) rule.selectors = selectors;
+    else rule.remove();
+  });
+  tree.walkAtRules((rule) => {
+    if (rule.nodes && !rule.nodes.length) rule.remove();
+  });
+  // The output lives one directory deeper. Preserve original asset resolution.
+  tree.walkDecls((decl) => {
+    decl.value = decl.value.replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/g, (match, quote, url) => {
+      if (/^(?:[a-z]+:|\/|#)/i.test(url)) return match;
+      const resolved = new URL(url, `https://local.invalid${href}`);
+      return `url("${resolved.pathname}${resolved.search}${resolved.hash}")`;
+    });
+  });
+  return tree.toString();
+}
+
+async function htmlFiles(directory) {
+  const files = [];
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await htmlFiles(full));
+    else if (entry.isFile() && entry.name.endsWith('.html')) files.push(full);
+  }
+  return files;
+}
+
+async function main() {
+  await fs.mkdir(generated, { recursive: true });
+  const report = [];
+  for (const file of await htmlFiles(dist)) {
+    let html = await fs.readFile(file, 'utf8');
+    const tokens = documentTokens(html);
+    const links = [...html.matchAll(/<link\b[^>]*>/gi)].filter(([tag]) => /\brel=["']stylesheet["']/i.test(tag));
+    let before = 0;
+    let after = 0;
+    for (const [tag] of links) {
+      const href = tag.match(/\bhref=["']([^"']+)["']/i)?.[1];
+      if (!href?.startsWith('/assets/css/') || href.startsWith('/assets/css/pages/')) continue;
+      const input = path.resolve(dist, `.${href.split('?')[0]}`);
+      if (!input.startsWith(`${dist}${path.sep}`)) throw new Error(`Unsafe stylesheet: ${href}`);
+      const css = await fs.readFile(input, 'utf8');
+      const { code } = await transform(prune(css, href, tokens), { loader: 'css', minify: true, target: 'es2022', legalComments: 'none' });
+      const hash = createHash('sha256').update(code).digest('hex').slice(0, 16);
+      const outputHref = `/assets/css/pages/${hash}.css`;
+      await fs.writeFile(path.join(dist, outputHref), code);
+      // Keep every link in its original cascade position, including media attrs.
+      html = html.replace(tag, tag.replace(href, outputHref));
+      before += Buffer.byteLength(css);
+      after += Buffer.byteLength(code);
+    }
+    if (!before) continue;
+    await fs.writeFile(file, html);
+    const route = `/${path.relative(dist, file).replaceAll(path.sep, '/').replace(/index\.html$/, '')}`;
+    report.push({ route, before, after, saved: before - after });
+    console.log(`[delivery] ${route}: ${before} -> ${after} CSS bytes`);
+  }
+  await fs.mkdir(path.join(root, '.astro'), { recursive: true });
+  await fs.writeFile(path.join(root, '.astro/delivery-report.json'), JSON.stringify(report, null, 2));
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}

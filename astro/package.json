@@ -7,14 +7,15 @@
     "dev": "astro dev",
     "prebuild": "node tools/generate-sitemap.mjs && npm run minify:assets",
     "build": "astro build",
-    "postbuild": "node tools/finalize-html.mjs",
+    "postbuild": "node tools/finalize-html.mjs && node tools/optimize-delivery.mjs",
     "preview": "wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "minify:assets": "node tools/minify-assets.mjs",
     "optimize:images": "node tools/optimize-cached-images.mjs",
     "feed:social": "node tools/poll-social-feed.mjs",
     "feed:community": "node tools/poll-mellozone-blog.mjs",
-    "test:worker": "node tools/test-worker.mjs"
+    "test:worker": "node tools/test-worker.mjs",
+    "test:delivery": "node --test tools/test-delivery.mjs"
   },
   "dependencies": {
     "astro": "7.2.9",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
+    "postcss": "8.5.26",
     "sharp": "0.35.4",
     "wrangler": "4.127.1"
   }

@@ -88,3 +88,10 @@ keywords:
 - Added opt-in build-time responsive WebP variants using the existing Sharp dependency, starting with the Connect emblem.
 - Retained original media, skipped animated and EXIF-oriented inputs, avoided enlargement, and published variants only when smaller than their source.
 - Added content-hashed image URLs, immutable asset caching, a reusable build cache, and regression tests for image bounds, aspect ratio, transparency, and original-file preservation.
+
+## Navigation cleanup
+
+- Removed the numbered Connect section-navigation bar and its unused styling while preserving the directory sections and their anchor targets.
+- Kept closed mobile navigation out of the keyboard focus order, returned focus to the toggle when closing from the menu with Escape, and closed the menu when keyboard focus moves elsewhere.
+- Reset navigation state when crossing the mobile/desktop breakpoint so an open mobile menu cannot leave desktop scrolling locked.
+- Updated the interaction-script version across primary pages and articles so repeat visitors receive the navigation fix.

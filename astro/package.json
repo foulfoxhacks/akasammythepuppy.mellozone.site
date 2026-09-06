@@ -15,7 +15,7 @@
     "feed:social": "node tools/poll-social-feed.mjs",
     "feed:community": "node tools/poll-mellozone-blog.mjs",
     "test:worker": "node tools/test-worker.mjs",
-    "test:delivery": "node --test tools/test-delivery.mjs tools/test-responsive-media.mjs"
+    "test:delivery": "node --test tools/test-delivery.mjs tools/test-responsive-media.mjs tools/test-navigation.mjs"
   },
   "dependencies": {
     "astro": "7.2.9",

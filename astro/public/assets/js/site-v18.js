@@ -10,6 +10,7 @@
   const reduceMotion = motionQuery.matches;
   const sections = [...document.querySelectorAll('main .creator-scene[id], main .section[id]')];
   const hashNavLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
+  let mobileNav = Boolean(toggle && getComputedStyle(toggle).display !== 'none');
 
   const installScrollStateObservers = () => {
     if (!('IntersectionObserver' in window)) return;
@@ -44,9 +45,11 @@
     observer.observe(topSentinel);
   };
 
-  const closeNav = () => {
+  const closeNav = (restoreFocus = false) => {
     if (!nav || !toggle) return;
+    if (restoreFocus && mobileNav && nav.contains(document.activeElement)) toggle.focus();
     nav.classList.remove('open');
+    nav.inert = mobileNav;
     toggle.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('nav-open');
   };
@@ -59,8 +62,10 @@
   };
 
   if (toggle && nav) {
+    closeNav();
     toggle.addEventListener('click', () => {
       const open = nav.classList.toggle('open');
+      nav.inert = mobileNav && !open;
       toggle.setAttribute('aria-expanded', String(open));
       document.body.classList.toggle('nav-open', open);
     });
@@ -70,7 +75,7 @@
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeNav();
+      if (event.key === 'Escape') closeNav(true);
     });
 
     document.addEventListener('click', (event) => {
@@ -78,6 +83,17 @@
       if (nav.contains(event.target) || toggle.contains(event.target)) return;
       closeNav();
     });
+
+    document.addEventListener('focusin', (event) => {
+      if (nav.classList.contains('open') && !nav.contains(event.target) && !toggle.contains(event.target)) closeNav();
+    });
+
+    window.addEventListener('resize', () => {
+      const nextMobileNav = getComputedStyle(toggle).display !== 'none';
+      if (nextMobileNav === mobileNav) return;
+      mobileNav = nextMobileNav;
+      closeNav(true);
+    }, { passive: true });
   }
 
   installScrollStateObservers();

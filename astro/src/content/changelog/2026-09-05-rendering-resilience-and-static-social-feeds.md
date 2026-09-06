@@ -95,3 +95,11 @@ keywords:
 - Kept closed mobile navigation out of the keyboard focus order, returned focus to the toggle when closing from the menu with Escape, and closed the menu when keyboard focus moves elsewhere.
 - Reset navigation state when crossing the mobile/desktop breakpoint so an open mobile menu cannot leave desktop scrolling locked.
 - Updated the interaction-script version across primary pages and articles so repeat visitors receive the navigation fix.
+
+## Canonical delivery and Siteliner review
+
+- Added the missing proxied www DNS record and a Cloudflare edge redirect to the canonical HTTPS creator domain, preserving paths and query strings.
+- Extended HTTPS redirection to static assets and discovery files, which bypass the page Worker.
+- Added a read-only live delivery check for sitemap-listed pages, permanent redirects, crawler headers, and discovery endpoints, with redirect regression tests.
+- Kept changelog summaries and distinct article canonicals intact after reviewing their expected text overlap.
+- Displayed the existing creator-updates description on Blog without inventing posts or adding new routes.

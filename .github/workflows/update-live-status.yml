@@ -11,6 +11,7 @@ permissions:
 concurrency:
   group: sammy-content-feed-writes
   cancel-in-progress: false
+  queue: max
 
 jobs:
   update:
@@ -24,6 +25,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          ref: main
       - uses: actions/setup-node@v5
         with:
           node-version: 24

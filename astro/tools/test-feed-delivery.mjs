@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import fs from 'node:fs/promises';
 import {PUBLIC_ROOT, assetPath, serializeJsonLd} from './feed-contract.mjs';
 import {ROOT as socialRoot} from './poll-social-feed.mjs';
 import {ROOT as communityRoot} from './poll-mellozone-blog.mjs';
@@ -32,4 +33,13 @@ test('Upstream stream titles cannot terminate a JSON-LD script element',()=>{
   const value={name:'A </script><script>alert(1)</script> title'};
   const result=serializeJsonLd(value);
   assert.ok(!result.includes('<'));assert.deepEqual(JSON.parse(result),value);
+});
+test('Feed jobs queue without replacing pending sources and check out current main',async()=>{
+  for(const name of ['social-feed','community-feed','live-status']) {
+    const source=await fs.readFile(new URL(`../../.github/workflows/update-${name}.yml`,import.meta.url),'utf8');
+    assert.match(source,/group: sammy-content-feed-writes\s+cancel-in-progress: false\s+queue: max/);
+    assert.match(source,/fetch-depth: 0\s+ref: main/);
+    assert.ok(source.indexOf('Validate refreshed release')<source.indexOf('git commit'));
+    assert.ok(source.indexOf('git commit')<source.indexOf('Verify public data'));
+  }
 });

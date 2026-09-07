@@ -58,6 +58,20 @@ Verification so far:
 Evidence labels: `feeds-local`, `feeds-local-v2` in ignored `.astro/regression/`.
 Production verification and authenticated social publication follow before handoff.
 
+Initial production confirmation: application fix `a7d9669` and social refresh
+`d452c52` deployed successfully through Cloudflare's native Git integration.
+Social run `34157012452` fetched TikTok 12, Instagram 12, Bluesky 11 and YouTube
+13; published a balanced 16-card snapshot; passed source, build, public HTML
+and upstream-health checks. The automation recorded its refresh in the public
+changelog. Encrypted integration state remained excluded from deployed assets.
+
+Dispatching three feed jobs exposed GitHub's default single-pending-run behavior:
+Community run `34157014006` was cancelled while Social ran and Live queued.
+Follow-up: `queue: max` retains pending jobs in the shared serialized group;
+explicit `ref: main` prevents a waiting job from starting on an outdated trigger
+commit. Added a workflow regression test. This cancellation is not recorded as
+a successful Community validation; a new run is required.
+
 ## 2026-09-07 — browser verification and targeted fixes
 
 Baseline: `cb89683` on `main`. Production Worker before this change:

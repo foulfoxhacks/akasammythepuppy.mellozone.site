@@ -96,9 +96,9 @@ Historical observation (resolved September 7 after the supplied public calendar
 became accessible): the optional Google Calendar iframe on
 the schedule page returned HTTP 401 after activation in the interaction test.
 The canonical schedule page and its static content remain accessible/indexable;
-calendar access is not proven by a successful iframe-control test. Review the
-calendar's intended public access separately, without exposing private events
-merely to clear a scanner warning.
+calendar access was not proven by the old iframe-control test. The strengthened
+September 7 test now confirms public HTTP 200 for the embed and valid ICS data.
+No sharing permissions or private events were changed by the site release.
 
 ## SEOptimer observation — 2026-09-07, 18:27 UTC
 

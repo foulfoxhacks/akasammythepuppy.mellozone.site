@@ -25,7 +25,8 @@ Repairs and guards:
   must still match. Six obsolete generated thumbnails were removed by the cache
   refresher, recoverable from Git; original artwork was not removed.
 - Work's CSS background image is preloaded. Offscreen Work sections defer
-  layout using native content visibility; print explicitly renders everything.
+  layout in the first candidate only; this optimization was subsequently removed
+  after a direct-fragment navigation regression (see follow-up below).
 - Public calendar initially returned iframe 401 / ICS 404. Following the user's
   supplied public links, both returned 200. No permission changes were made.
   Tests now check the actual iframe response and ICS contents, not visibility alone.
@@ -71,6 +72,16 @@ Follow-up: `queue: max` retains pending jobs in the shared serialized group;
 explicit `ref: main` prevents a waiting job from starting on an outdated trigger
 commit. Added a workflow regression test. This cancellation is not recorded as
 a successful Community validation; a new run is required.
+
+Production visual inspection at `/work/#latest` exposed a regression in the
+content-visibility candidate: the target heading ended up about 939px above the
+viewport after earlier skipped sections laid out. The original interaction test
+called `scrollIntoViewIfNeeded` before checking and therefore masked this failure.
+Removed section containment entirely, retained only the hero preload, and made
+the regression test assert the actual direct-fragment landing position without
+corrective scrolling. The candidate's 98 Lighthouse result is not the final
+release's performance claim. Interrupted the candidate-wide Lighthouse scan;
+run a fresh full scan after this correction.
 
 ## 2026-09-07 — browser verification and targeted fixes
 

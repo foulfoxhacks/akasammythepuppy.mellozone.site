@@ -21,7 +21,7 @@ keywords:
 - Added private, timestamped feed-check receipts and publication checks to distinguish an unchanged feed from a failed refresh or an unpublished update. Content-changing automated refreshes now update this changelog.
 - Corrected the scheduled Bluesky handle to `akasammythepuppy.me`; verified that the Instagram integration can fetch posts rather than treating its stale public placeholder as an authentication failure.
 - Moved the three displayed Mello Zone article cards into the initial HTML, using the current packaged feed and keeping editorial links on Mello Zone. Removed the redundant browser fetch and card replacement.
-- Preloaded the Work hero image and deferred layout of offscreen Work sections, with all content retained in HTML and an explicit print fallback. Added section-link and narrow-layout regression checks.
+- Preloaded the Work hero image. Tested and then removed offscreen section containment after production review exposed a direct-fragment scroll jump. Strengthened section-link tests to verify the initial heading position without corrective scrolling; retained normal document layout and all authored content.
 - Strengthened automated publishing: validate refreshed feeds and the rendered release before committing, then verify the public JSON and initial HTML after Cloudflare's Git deployment. Partial upstream failures now report an unhealthy run while retaining available cached content.
 - Corrected the validation workflow's own trigger path and added feed workflow coverage. Generated sitemap updates travel with automated changelog changes.
 - Allowed multiple feed jobs to wait in the shared GitHub queue instead of cancelling another source's pending refresh. Queued jobs check out current `main` before updating content.

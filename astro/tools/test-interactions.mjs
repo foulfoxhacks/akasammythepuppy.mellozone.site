@@ -53,11 +53,14 @@ try {
     const page=await context.newPage();await page.setViewportSize({width,height:844});
     for(const id of ['latest','youtube-shorts','development','credentials','music']) {
       await page.goto(new URL(`/work/#${id}`,base).href);
-      const section=page.locator(`#${id}`);await section.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(500);
+      const section=page.locator(`#${id}`);
+      const landing=await section.locator('h2').first().evaluate(e=>({top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom,header:document.querySelector('.site-header').getBoundingClientRect().bottom,viewport:innerHeight}));
+      assert.ok(landing.top>=landing.header-1&&landing.bottom<landing.viewport,`Direct fragment #${id} must land on its heading at ${width}px: ${JSON.stringify(landing)}`);
       const state=await section.evaluate(e=>({height:e.getBoundingClientRect().height,width:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,text:e.textContent.trim().length}));
       assert.ok(state.height>0&&state.text>0&&!state.overflow,`Work section ${id} stays visible and bounded at ${width}px`);
       assert.ok(await section.locator('h2').first().isVisible(),`Work section ${id}: visible heading`);
-      report.checks.push({route:`/work/#${id}`,width,state});
+      report.checks.push({route:`/work/#${id}`,width,landing,state});
     }
     await page.emulateMedia({media:'print'});
     assert.equal(await page.locator('#development').evaluate(e=>getComputedStyle(e).contentVisibility),'visible','Print must include all sections');

@@ -42,6 +42,11 @@ changed. Capture scripts are editorial-only; no preview dependencies enter Git.
 Merged upstream press release `c088fff` without replacing its authored content,
 media, metadata or regression checks. Combined inventory is 24 canonical pages.
 Combined build, release audit, Worker/project checks and 16 delivery tests pass.
+Final combined local browser suite: **24 routes, zero failures**, including 96
+viewport checks, 48 axe scans, 48 no-JS/failed-script cases and cached 304 checks.
+Focused final project layout suite: **36 passes** at 320–1440 CSS pixels, including
+direct installation-section navigation. Reports: `projects-merged-local` and
+`projects-merged-layout`. The existing press-specific media checks also pass.
 Production verification pending below.
 
 ## 2026-09-07 — feed publication and remaining delivery issues

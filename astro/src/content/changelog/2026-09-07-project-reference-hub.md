@@ -59,6 +59,12 @@ local images, navigation, schema relationships and unknown project routes.
 Project content and screenshots do not require a live GitHub request, client-only
 rendering, an entrance animation or a new browser media handler.
 
+Before publication, the combined 24-page release passed the build, release audit,
+Worker tests and delivery tests. Chrome checks found no failures across the
+24-page inventory, with separate project reflow and direct-section navigation
+checks at six viewport widths. These are regression checks, not a promise of
+search-engine indexing or identical performance on every visitor's device.
+
 These pages provide specific references people can choose to cite. They do not
 promise backlinks, domain-authority scores, rankings or indexing. No external
 repository descriptions, accounts or outreach messages were changed for this release.

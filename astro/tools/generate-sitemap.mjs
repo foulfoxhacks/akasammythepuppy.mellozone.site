@@ -50,10 +50,13 @@ async function loadEntries(section) {
 }
 
 const entries = [...await loadEntries('blog'), ...await loadEntries('changelog')];
+const projects = JSON.parse(await fs.readFile(path.join(ROOT,'src/data/projects.json'),'utf8'));
 const fallbackDate = '2026-09-05';
 const routes = [
   { loc: `${SITE}/blog/`, lastmod: entries.find((entry) => entry.section === 'blog')?.updated || fallbackDate, changefreq: 'weekly', priority: '0.75' },
   { loc: `${SITE}/changelog/`, lastmod: entries.find((entry) => entry.section === 'changelog')?.updated || fallbackDate, changefreq: 'monthly', priority: '0.70' },
+  { loc: `${SITE}/projects/`, lastmod: projects.map(p=>p.reviewed).sort().at(-1), changefreq: 'monthly', priority: '0.80' },
+  ...projects.map(project=>({loc:`${SITE}/projects/${project.slug}/`,lastmod:isoDate(project.reviewed,'reviewed',project.slug),changefreq:'monthly',priority:'0.75'})),
   ...entries.map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' }))
 ];
 let sitemap = await fs.readFile(SITEMAP, 'utf8');

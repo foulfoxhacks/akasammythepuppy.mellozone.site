@@ -24,6 +24,10 @@ ROUTES = {
     "blog/index.html": "/blog/",
     "changelog/index.html": "/changelog/",
 }
+ROUTES["projects/index.html"] = "/projects/"
+PROJECTS = json.loads((SOURCE / "src/data/projects.json").read_text(encoding="utf-8"))
+for project in PROJECTS:
+    ROUTES[f"projects/{project['slug']}/index.html"] = f"/projects/{project['slug']}/"
 for section in ("blog", "changelog"):
     section_root = DIST / section
     if section_root.exists():
@@ -302,6 +306,8 @@ for relative, route in ROUTES.items():
         continue
     parser = parse(path)
     parsers[relative] = parser
+    if re.search(r"</html>\s*\S", path.read_text(encoding="utf-8"), re.I):
+        errors.append(f"{relative}: content appears after the closing HTML document")
     page_url = f"{BASE}{route}"
     title = "".join(parser.title).strip()
     description = (meta(parser, "name", "description") or "").strip()

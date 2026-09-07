@@ -12,7 +12,9 @@ const output = path.resolve('.astro/regression', label);
 await fs.mkdir(output, { recursive: true });
 const sitemap = await (await fetch(new URL('/sitemap.xml', base))).text();
 const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
-if (routes.length !== 15 || new Set(routes).size !== 15) throw new Error('Unexpected canonical route inventory');
+const builtSitemap = await fs.readFile(new URL('../dist/sitemap.xml',import.meta.url),'utf8');
+const expectedRoutes = [...builtSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+if (routes.length !== expectedRoutes.length || new Set(routes).size !== routes.length || expectedRoutes.some(route=>!routes.includes(route))) throw new Error('Served canonical route inventory differs from the audited build');
 const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
 const vocabulary = await (await fetch('https://schema.org/version/latest/schemaorg-current-https.jsonld')).json();
 const terms = new Set(vocabulary['@graph'].map(n => n['@id']?.replace(/^schema:|^https?:\/\/schema.org\//, '')));
@@ -128,7 +130,7 @@ try {
         const result = await page.evaluate(async () => await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice'] } }));
         entry[`axe${width}`] = { violations: result.violations.map(v => ({ id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary})) })), incomplete: result.incomplete.map(v=>({id:v.id,count:v.nodes.length,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,checks:[...n.any,...n.all,...n.none].map(c=>({id:c.id,message:c.message,data:c.data}))}))})) };
         for (const v of entry[`axe${width}`].violations) fail(route, `axe ${width}`, v);
-        if (['/','/work/','/connect/','/community/','/schedule/'].includes(route)) await page.screenshot({ path: path.join(output, `${route.replaceAll('/','') || 'home'}-${width}.png`), fullPage: true });
+        if (['/','/work/','/connect/','/community/','/schedule/'].includes(route) || route.startsWith('/projects/')) await page.screenshot({ path: path.join(output, `${route.replaceAll('/','') || 'home'}-${width}.png`), fullPage: true });
       }
     }
     await page.setViewportSize({ width: 390, height: 844 });

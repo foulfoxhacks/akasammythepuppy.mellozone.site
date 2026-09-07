@@ -1,5 +1,46 @@
 # Screaming Frog follow-up regression log
 
+## 2026-09-07 — developer project reference hub
+
+Baseline: `d57761e`. Added `/projects/` and five explicitly requested source-backed
+detail routes, plus one substantive release record. Existing canonical routes,
+robots policy, calendar permissions and historical sources remain unchanged.
+
+Coverage: local project records and pinned repository evidence; categorized cards;
+static setup, features, limitations, licensing, releases and authorship; real local
+screenshots/source captures; responsive images; consistent primary navigation;
+Work-to-project links; sitemap/LLM directory; Worker 200/304 indexability and unknown
+project handling. No external repository edits or backlink outreach performed.
+
+Initial issues caught during implementation: the screenshot writer treated an
+encoded Windows URL as a filesystem path (fixed with fileURLToPath); the toolkit
+domain's root serves documentation, so its workbench link/capture uses verified
+`/docs/`. Generated navigation patches failed validation before applying; the
+final patch uses non-overlapping minimal hunks. These are not passing test results.
+
+Initial local browser pass: the six project routes passed; Work had two axe
+landmark warnings because a pure-insertion patch placed the hub-link paragraph
+after `</html>`. Moved it into Development and added an audit guard for trailing
+document content. Retain the failed `projects-local` report; rerun as
+`projects-local-v2`. The first release audit also required the shared fail-open
+reveal guard on the new template; added it without introducing animated content.
+
+Build, 22-route release audit, Worker/project tests and 16 delivery tests pass.
+Mobile CPU-4x hub trace: LCP 1390 ms, CLS 0, eight first-party requests and no
+third-party startup requests. This local trace is not a production Lighthouse score.
+Local full browser rerun: 22 routes, 88 viewport checks, 44 axe scans and 44
+no-JS/failed-script checks passed. Focused project reflow/fragment tests: 36 pass.
+Local mobile Lighthouse: hub 99 performance; PearConnect and Rank Math 100;
+all three 100 accessibility/best practices/SEO. An unscored visible-label mismatch
+on hub image links was corrected by including the image badge in its accessible name.
+
+At the user's request, replaced the two documentation captures: Rank Math now
+shows the real pinned-source local dashboard with providers disconnected. UnityCord
+has a source-derived, explicitly labeled integration diagram. A Unity editor was
+available, but no configured Unity/Discord session was exercised or public presence
+changed. Capture scripts are editorial-only; no preview dependencies enter Git.
+Production verification pending below.
+
 ## 2026-09-07 — feed publication and remaining delivery issues
 
 Baseline: `84c4e43`. No canonical routes, creator claims, robots policy, calendar

@@ -83,6 +83,10 @@
   X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
   Cache-Control: no-cache, max-age=0, must-revalidate
 
+/projects/*
+  X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
 /index.md
   X-Robots-Tag: noindex, follow
   Link: <https://akasammythepuppy.me/>; rel="canonical"

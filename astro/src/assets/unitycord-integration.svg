@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000" role="img" aria-labelledby="title desc">
+  <title id="title">UnityCord: from editor activity to Discord presence</title>
+  <desc id="desc">Source-based integration diagram, not a runtime screenshot. Unity editor and VCC project signals pass through the editor bridge and Discord Game SDK to the local Discord desktop client.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#10131d"/><stop offset="1" stop-color="#20180f"/></linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#f4b86a"/></marker>
+  </defs>
+  <rect width="1440" height="1000" fill="url(#bg)"/>
+  <g font-family="Arial, sans-serif">
+    <text x="80" y="92" fill="#f4b86a" font-size="19" letter-spacing="4">UNITYCORD / EDITOR INTEGRATION</text>
+    <text x="80" y="165" fill="#fff4e5" font-size="54" font-weight="700">From editor activity</text>
+    <text x="80" y="226" fill="#fff4e5" font-size="54" font-weight="700">to Discord presence.</text>
+    <text x="80" y="275" fill="#c8c7ce" font-size="22">Source-based architecture • Windows Unity Editor • Local desktop connection</text>
+    <g stroke="#48404a" stroke-width="2" fill="#1c1c27">
+      <rect x="80" y="337" width="376" height="275" rx="18"/>
+      <rect x="532" y="337" width="376" height="275" rx="18"/>
+      <rect x="984" y="337" width="376" height="275" rx="18"/>
+    </g>
+    <g stroke="#f4b86a" stroke-width="3" marker-end="url(#arrow)">
+      <path d="M470 473H512"/><path d="M922 473H964"/>
+    </g>
+    <g fill="#f4b86a" font-size="18" letter-spacing="2"><text x="112" y="383">01 / INPUT</text><text x="564" y="383">02 / BRIDGE</text><text x="1016" y="383">03 / OUTPUT</text></g>
+    <g fill="#fff4e5" font-size="29" font-weight="700"><text x="112" y="435">Unity + VCC</text><text x="564" y="435">Editor integration</text><text x="1016" y="435">Discord desktop</text></g>
+    <g fill="#cfccd5" font-size="22">
+      <text x="112" y="482">Selected asset</text><text x="112" y="519">Compile / import activity</text><text x="112" y="556">Avatar or world project</text>
+      <text x="564" y="482">NexiumBridge.cs</text><text x="564" y="519">VCCManifestReader.cs</text><text x="564" y="556">Discord Game SDK</text>
+      <text x="1016" y="482">Project / editor state</text><text x="1016" y="519">SDK + Unity version</text><text x="1016" y="556">Session duration</text>
+    </g>
+    <rect x="80" y="660" width="1280" height="178" rx="18" fill="#25202a" stroke="#48404a"/>
+    <text x="112" y="706" fill="#f4b86a" font-size="18" letter-spacing="2">SETUP BOUNDARY</text>
+    <g fill="#f4ede6" font-size="23"><text x="112" y="751">Your Discord application ID + artwork keys • Native SDK DLL • Discord running locally</text><text x="112" y="791">Editor-only lifecycle: initialize → update / reconnect → clean up on reload or shutdown</text></g>
+    <text x="80" y="907" fill="#d4bd9f" font-size="20">Integration diagram — not a Unity or Discord runtime screenshot.</text>
+    <text x="80" y="944" fill="#aba8b7" font-size="18">Reviewed source: foulfoxhacks/UnityCord-Presence · 14521a8 · September 7, 2026</text>
+  </g>
+</svg>

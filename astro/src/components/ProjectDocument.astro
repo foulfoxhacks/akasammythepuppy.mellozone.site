@@ -1,0 +1,48 @@
+---
+import { LAYOUT_SAFETY_STYLE } from '../lib/layout-safety';
+interface Props { title: string; description: string; keywords: string[]; path: string; name: string; entity: any; project?: any; }
+const { title, description, keywords, path, entity, project } = Astro.props;
+const SITE = 'https://akasammythepuppy.me';
+const AUTHOR = 'Sammy The Femboy Puppy';
+const canonical = SITE + path;
+const robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const image = SITE + (project?.image || '/assets/images/social-card-v8.jpg');
+const imageWidth = project?.imageWidth || 1200;
+const imageHeight = project?.imageHeight || 630;
+const imageAlt = project?.mediaAlt || 'Sammy The Femboy Puppy creator page preview';
+const crumbs = [{name:'Home',item:SITE+'/'},{name:'Projects',item:SITE+'/projects/'}];
+if(project) crumbs.push({name:project.name,item:canonical});
+const schema = {'@context':'https://schema.org','@graph':[
+  {'@type':'WebSite','@id':SITE+'/#website',url:SITE+'/',name:AUTHOR,publisher:{'@id':SITE+'/#sammy'}},
+  {'@type':'Person','@id':SITE+'/#sammy',name:AUTHOR,alternateName:['AKASammyThePuppy','Sammy The Puppy','Sammy The Foxxo','Sammy Belcastro'],url:SITE+'/',email:'mailto:contact@akasammythepuppy.me',sameAs:['https://github.com/foulfoxhacks','https://bsky.app/profile/akasammythepuppy.me','https://x.com/akasammythepup']},
+  {'@type':project?'WebPage':'CollectionPage','@id':canonical+'#page',url:canonical,name:title,description,keywords,inLanguage:'en-US',isPartOf:{'@id':SITE+'/#website'},author:{'@id':SITE+'/#sammy'},publisher:{'@id':SITE+'/#sammy'},primaryImageOfPage:{'@id':canonical+'#primaryimage'},image:{'@id':canonical+'#primaryimage'},breadcrumb:{'@id':canonical+'#breadcrumb'},mainEntity:{'@id':entity['@id']},...(project?{lastReviewed:project.reviewed}:{})},
+  {'@type':'ImageObject','@id':canonical+'#primaryimage',url:image,contentUrl:image,width:imageWidth,height:imageHeight,caption:imageAlt},
+  {'@type':'BreadcrumbList','@id':canonical+'#breadcrumb',itemListElement:crumbs.map((crumb,index)=>({'@type':'ListItem',position:index+1,...crumb}))},
+  entity
+]};
+const navigation = [['/about/','About'],['/work/','Work'],['/projects/','Projects'],['/community/','Community'],['/schedule/','Schedule'],['/live/','Live'],['/connect/','Connect']];
+---
+<!doctype html>
+<html lang="en-US"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><meta name="color-scheme" content="dark"/><meta name="theme-color" content="#100c08"/><meta name="format-detection" content="telephone=no"/>
+<title>{title}</title><meta name="description" content={description}/><meta name="keywords" content={keywords.join(', ')}/><meta name="author" content={AUTHOR}/><meta name="publisher" content={AUTHOR}/>
+{['robots','googlebot','bingbot'].map(name=><meta name={name} content={robots}/>)}
+<link rel="canonical" href={canonical}/><link rel="alternate" hreflang="en-US" href={canonical}/><link rel="author" href="/about/"/><link rel="describedby" href={`${SITE}/llms.txt`}/><link rel="me" href="https://github.com/foulfoxhacks"/><link rel="me" href="https://bsky.app/profile/akasammythepuppy.me"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content={AUTHOR}/><meta property="og:locale" content="en_US"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/><meta property="og:image" content={image}/><meta property="og:image:secure_url" content={image}/><meta property="og:image:type" content={project?'image/webp':'image/jpeg'}/><meta property="og:image:width" content={imageWidth}/><meta property="og:image:height" content={imageHeight}/><meta property="og:image:alt" content={imageAlt}/>
+<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:site" content="@akasammythepup"/><meta name="twitter:creator" content="@akasammythepup"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={image}/><meta name="twitter:image:alt" content={imageAlt}/>
+<link rel="image_src" href={image}/><link rel="icon" href="/assets/images/favicon-v8.png" type="image/png"/><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon-v8.png"/><link rel="manifest" href="/site.webmanifest"/>
+<link rel="stylesheet" href="/assets/css/site-v18.min.css?v=20260831-6"/><link rel="stylesheet" href="/assets/css/projects-v1.css"/><Fragment set:html={LAYOUT_SAFETY_STYLE}/>
+<style is:inline>.js .reveal:not(.reveal-pending){opacity:1;transform:none}</style>
+<script is:inline>document.documentElement.classList.add('js');</script><script is:inline defer src="/assets/js/site-v18.min.js?v=20260905-2"></script>
+<script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')}></script>
+</head><body class="inner-page projects-page" itemscope itemtype={project?'https://schema.org/WebPage':'https://schema.org/CollectionPage'} itemid={`${canonical}#page`}>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" aria-label="Site header"><div class="header-inner"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><img src="/assets/images/site-logo-96.webp" width="96" height="96" alt="Sammy The Femboy Puppy fox logo"/></span><span class="brand-copy"><strong>Sammy The Femboy Puppy</strong><small>Creator Page</small></span></a>
+<button class="nav-toggle" aria-label="Open navigation" aria-controls="site-nav" aria-expanded="false" type="button"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<nav class="site-nav" id="site-nav" aria-label="Primary navigation"><ul>{navigation.map(([href,label])=><li><a href={href} aria-current={href==='/projects/'?(project?'location':'page'):undefined}>{label}</a></li>)}<li><a class="nav-cta" href="https://discord.mellozone.site/">Join Discord</a></li></ul></nav></div></header>
+<main class="project-shell" id="main-content" itemprop="mainContentOfPage" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb">{crumbs.map((crumb,index)=><Fragment>{index>0&&<span aria-hidden="true">/</span>}{index===crumbs.length-1?<span aria-current="page">{crumb.name}</span>:<a href={new URL(crumb.item).pathname}>{crumb.name}</a>}</Fragment>)}</nav>
+<slot/>
+</main>
+<footer class="site-footer"><div class="site-footer-inner"><div class="footer-brand"><strong>{AUTHOR}</strong><span>Creator Page</span></div><nav class="footer-links" aria-label="Footer navigation">{[['/','Home'],...navigation,['/blog/','Blog'],['/changelog/','Changelog']].map(([href,label])=><a href={href}>{label}</a>)}<a href="https://mellozone.site/">Mello Zone</a></nav><p class="footer-legal"><span>© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span>Design foundation: <a href="https://html5up.net/big-picture">Big Picture by HTML5 UP</a>.</span></p></div></footer>
+</body></html>

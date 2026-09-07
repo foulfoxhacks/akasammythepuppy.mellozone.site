@@ -9,7 +9,7 @@ const PAGE_CACHE_CONTROL = 'public, no-cache, max-age=0, must-revalidate';
 const PRIVATE_REVALIDATE = 'private, no-cache, max-age=0, must-revalidate';
 const INDEXABLE_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const NON_INDEXABLE_ROBOTS = 'noindex, follow';
-const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/blog/', '/changelog/']);
+const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/blog/', '/changelog/', '/projects/', '/projects/seo-index-variscripts/', '/projects/pearconnect/', '/projects/tikcord/', '/projects/unitycord/', '/projects/rank-math-nextjs/']);
 
 function isIndexablePath(pathname) {
   return INDEXABLE_PATHS.has(pathname) || /^\/(?:blog|changelog)\/[^/]+\/$/.test(pathname);

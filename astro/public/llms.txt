@@ -16,6 +16,17 @@ This file covers the creator site at `https://akasammythepuppy.me/`. Prefer the 
 - [Creator updates](https://akasammythepuppy.me/blog/): First-party announcements, major creator updates, and authored releases.
 - [Changelog](https://akasammythepuppy.me/changelog/): First-party release history and material site or creator-project changes.
 
+## Developer project references
+
+These canonical HTML pages are statically rendered. Each identifies a manually reviewed source revision, setup requirements, limitations, license evidence and release history. A review date is not a software release date. Work remains the broader creative portfolio.
+
+- [Developer projects](https://akasammythepuppy.me/projects/): Software hub grouped into web diagnostics, streaming tools and editor integrations.
+- [SEO-INDEX VariScripts](https://akasammythepuppy.me/projects/seo-index-variscripts/): Cross-platform crawl, indexing and link-graph diagnostics; scores are diagnostic, not ranking guarantees.
+- [PearConnect](https://akasammythepuppy.me/projects/pearconnect/): Local-first song-request bridge for Pear Desktop; current reviewed release is a beta.
+- [TikCord](https://akasammythepuppy.me/projects/tikcord/): TikTok LIVE to Discord desktop Rich Presence.
+- [UnityCord](https://akasammythepuppy.me/projects/unitycord/): Windows Unity Editor/VCC Discord presence integration; MIT is declared in its README.
+- [Rank Math for Next.js](https://akasammythepuppy.me/projects/rank-math-nextjs/): Independent derivative port, not affiliated with or endorsed by Rank Math. Preserve upstream attribution.
+
 ## Site data and discovery
 
 - [Latest creator content feed](https://akasammythepuppy.me/assets/data/social-feed.json): Cached public feed used by Home and Work; currently separates TikTok, Instagram, Bluesky, and YouTube when configured.

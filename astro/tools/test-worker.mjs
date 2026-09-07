@@ -152,6 +152,8 @@ assert.equal(articlePage.headers.get('x-robots-tag'), 'index, follow, max-image-
 // Use the actual release inventory so a new canonical page cannot silently
 // miss the Worker's indexable-path policy. Query strings must not change it.
 const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+const unknownProject = await worker.fetch(new Request('https://akasammythepuppy.me/projects/not-a-published-project/'), env);
+assert.equal(unknownProject.headers.get('x-robots-tag'), 'noindex, follow', 'Unknown project paths must not receive index directives');
 const published = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 assert.ok(published.length >= 9);
 for (const url of published) {

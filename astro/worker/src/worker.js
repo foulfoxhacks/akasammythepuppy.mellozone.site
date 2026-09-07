@@ -236,6 +236,11 @@ async function handleMetaCapi(request, env) {
 function applyPageHeaders(response, pathname) {
   const headers = new Headers(response.headers);
   const isHtml = (headers.get('Content-Type') || '').toLowerCase().includes('text/html');
+  const canonicalPage = isIndexablePath(pathname);
+  // 304 confirms a cached representation; it is not an error or a redirect.
+  // Its headers update the cached 200 response, so never change it to noindex.
+  // Content-Type is optional on 304, hence the explicit canonical-path check.
+  const revalidatedPage = response.status === 304 && canonicalPage;
   const vary = new Set(
     (headers.get('Vary') || '')
       .split(',')
@@ -249,10 +254,10 @@ function applyPageHeaders(response, pathname) {
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-  if (isHtml) {
+  if (isHtml || revalidatedPage) {
     headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
     headers.set('Cache-Control', PAGE_CACHE_CONTROL);
-    const robots = response.status >= 200 && response.status < 300 && isIndexablePath(pathname)
+    const robots = canonicalPage && ((response.status >= 200 && response.status < 300) || revalidatedPage)
       ? INDEXABLE_ROBOTS
       : NON_INDEXABLE_ROBOTS;
     headers.set('X-Robots-Tag', robots);

@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assertRedirect } from './check-canonical-delivery.mjs';
+import { assertRedirect, assertIndexable } from './check-canonical-delivery.mjs';
+
+const INDEX = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const meta = ['robots','googlebot','bingbot'].map(name => `<meta content="${INDEX}" name="${name}">`).join('');
+const response = () => new Response(meta, { headers: { 'content-type':'text/html', 'x-robots-tag':INDEX } });
+
+test('all crawler meta directives and HTTP robots must agree', () => {
+  assertIndexable('https://akasammythepuppy.me/', response(), meta);
+  for (const broken of [meta.replace('index, follow', 'noindex, follow'), meta + '<meta name="robots" content="noindex">', meta.replace('name="bingbot"', 'name="missingbot"')]) {
+    assert.throws(() => assertIndexable('https://akasammythepuppy.me/', response(), broken));
+  }
+  const conflict = response();
+  conflict.headers.append('x-robots-tag', 'noindex');
+  assert.throws(() => assertIndexable('https://akasammythepuppy.me/', conflict, meta));
+});
 
 test('accept canonical permanent redirects preserving deep paths and encoded queries', () => {
   for (const status of [301, 308]) {

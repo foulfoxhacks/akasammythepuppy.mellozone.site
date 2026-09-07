@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import worker from '../worker/src/worker.js';
 
 const SITE = 'https://akasammythepuppy.me';
@@ -147,6 +148,31 @@ assert.equal(page.headers.get('x-robots-tag'), 'index, follow, max-image-preview
 const articlePage = await worker.fetch(new Request(`${SITE}/changelog/creator-site-foundation/`), env);
 assert.equal(articlePage.status, 200);
 assert.equal(articlePage.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+
+// Use the actual release inventory so a new canonical page cannot silently
+// miss the Worker's indexable-path policy. Query strings must not change it.
+const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+const published = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+assert.ok(published.length >= 9);
+for (const url of published) {
+  for (const query of ['', '?source=regression']) {
+    const result = await worker.fetch(new Request(url + query), env);
+    assert.equal(result.headers.get('x-robots-tag'), page.headers.get('x-robots-tag'), url + query);
+  }
+  const failedAsset = { ASSETS: { fetch: async () => new Response('Not found', {status:404,headers:{'content-type':'text/html'}}) } };
+  const missing = await worker.fetch(new Request(url), failedAsset);
+  assert.equal(missing.headers.get('x-robots-tag'), 'noindex, follow', 'Missing canonical asset must not become a soft 404');
+  for (const method of ['GET', 'HEAD']) for (const withContentType of [true, false]) {
+    const cachedHeaders = { etag: '"published-revision"', 'x-robots-tag':'noindex, follow,noindex, follow' };
+    if (withContentType) cachedHeaders['content-type'] = 'text/html';
+    const revalidation = { ASSETS: { fetch: async () => new Response(null, {status:304,headers:cachedHeaders}) } };
+    const cached = await worker.fetch(new Request(url + '?source=cached', {method,headers:{'if-none-match':'"published-revision"'}}), revalidation);
+    assert.equal(cached.status, 304);
+    assert.equal(cached.body, null);
+    assert.equal(cached.headers.get('etag'), '"published-revision"');
+    assert.equal(cached.headers.get('x-robots-tag'), page.headers.get('x-robots-tag'), `${method} ${url}: revalidation must retain indexability, even without Content-Type`);
+  }
+}
 
 const missingPage = await worker.fetch(new Request(`${SITE}/missing/`), env);
 assert.equal(missingPage.status, 404);

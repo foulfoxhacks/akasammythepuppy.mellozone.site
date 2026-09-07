@@ -17,6 +17,11 @@ keywords:
 
 ## September 7 audit follow-up
 
+- Fixed a cached-response indexing bug: the Worker returned `noindex, follow` for canonical `304 Not Modified` responses even though fresh HTML said `index, follow`. Revalidation now preserves the page's indexing policy, including when Content-Type is omitted.
+- Added a full HTTP regression matrix for every published page: ordinary, Googlebot and Bingbot requests; fresh GET/HEAD, conditional GET/HEAD and Markdown Accept headers. Genuine 404s remain excluded.
+- Made changelog updates and cached-response verification explicit repository requirements for future site edits.
+- Removed the first-visit loading overlay, timed hero and navigation entrances, and continuous hero backdrop/portal animations. Primary content now appears without an introductory sequence.
+- Expanded regression checks across every published URL for matching robots, Googlebot, Bingbot, and HTTP X-Robots-Tag directives; retained noindex on genuine errors and duplicate machine-readable copies.
 - Corrected the official X profile to `akasammythepup` in links, profile identity, social metadata, and discovery documents.
 - Added repeatable browser, accessibility, Schema.org vocabulary, JavaScript-failure, responsive layout, and mobile Lighthouse checks, with a separate regression log.
 - Made photo strips keyboard-focusable and placed the Back to top link inside the main landmark.

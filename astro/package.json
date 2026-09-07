@@ -15,8 +15,9 @@
     "feed:social": "node tools/poll-social-feed.mjs",
     "feed:community": "node tools/poll-mellozone-blog.mjs",
     "test:worker": "node tools/test-worker.mjs",
-    "test:delivery": "node --test tools/test-delivery.mjs tools/test-responsive-media.mjs tools/test-navigation.mjs tools/test-canonical-delivery.mjs tools/test-csp.mjs tools/test-script-fingerprints.mjs",
+    "test:delivery": "node --test tools/test-delivery.mjs tools/test-responsive-media.mjs tools/test-navigation.mjs tools/test-canonical-delivery.mjs tools/test-csp.mjs tools/test-script-fingerprints.mjs tools/test-startup.mjs",
     "check:live": "node tools/check-canonical-delivery.mjs",
+    "test:revalidation": "node tools/check-revalidation.mjs",
     "test:browser": "node tools/test-browser.mjs",
     "test:lighthouse": "node tools/test-lighthouse.mjs",
     "test:interactions": "node tools/test-interactions.mjs"

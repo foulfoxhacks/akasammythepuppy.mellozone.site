@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
+from urllib.robotparser import RobotFileParser
 from datetime import datetime, timezone, timedelta
 import json
 import re
@@ -544,6 +545,12 @@ else:
     for marker in ["User-agent: *", "Allow: /", "Sitemap: https://akasammythepuppy.me/sitemap.xml", "Sitemap: https://akasammythepuppy.me/video-sitemap.xml"]:
         if marker not in robots_text:
             errors.append(f"robots.txt missing {marker}")
+    crawler_policy = RobotFileParser()
+    crawler_policy.parse(robots_text.splitlines())
+    for crawler in ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot"):
+        for route in (*ROUTES.values(), "/assets/css/", "/assets/js/", "/assets/images/"):
+            if not crawler_policy.can_fetch(crawler, f"{BASE}{route}"):
+                errors.append(f"robots.txt blocks {crawler} from {route}")
 
 source_security = SOURCE / "public" / ".well-known" / "security.txt"
 built_security = DIST / ".well-known" / "security.txt"
@@ -597,13 +604,19 @@ for marker in ["reveal-pending", "staticSocialFeedsReady", "revealFallback"]:
         errors.append(f"interaction script missing rendering-resilience marker {marker}")
 if "installRevealMotion" in motion_source:
     errors.append("motion script must not install a second reveal observer")
-for marker in ["loaderFinished", "after(4200, finishLoader)", "else finishLoader()"]:
-    if marker not in motion_source:
-        errors.append(f"motion script missing loader fail-safe marker {marker}")
+for marker in ["runLoader", "startHeroMotion", "loader-running", "sammy-intro-seen"]:
+    if marker in motion_source:
+        errors.append(f"motion script must not restore the startup intro: {marker}")
+home_css = (SOURCE / "public" / "assets" / "css" / "site-home-v19.min.css").read_text(encoding="utf-8")
+for marker in ["site-loader", "title-in", "hero-drift", "ring-spin", "portal-breathe"]:
+    if marker in home_css:
+        errors.append(f"homepage CSS must not restore startup animation: {marker}")
 for relative in ROUTES:
     html = (DIST / relative).read_text(encoding="utf-8")
     if ".reveal:not(.reveal-pending){opacity:1;transform:none}" not in html:
         errors.append(f"{relative}: missing fail-open reveal styling")
+    if "data-site-loader" in html:
+        errors.append(f"{relative}: blocking intro markup must not return")
     if "data-layout-safety" not in html or "html,body{width:100%;min-width:0;max-width:100%}" not in html:
         errors.append(f"{relative}: missing responsive layout boundary styling")
 

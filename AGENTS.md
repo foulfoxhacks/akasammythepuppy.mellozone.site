@@ -12,3 +12,4 @@ For every repository change, including follow-up work:
 8. Keep primary content in rendered HTML. Do not make project names, descriptions, technologies, evidence, statuses, article copy, or navigation depend on client-only rendering.
 9. Before deployment, run `npm run build`, the Python release audit in `astro/tools/audit.py`, and `npm run test:worker` from `astro/`. Verify the production Cloudflare response, `robots.txt`, console, and Lighthouse categories after deployment.
 10. Keep secrets, local environment files, generated dependencies, Worker state, browser traces, and recovery caches out of Git.
+11. Every site edit or release must update `/changelog` with the actual changes and verification. Keep the regression log current, including failed checks and their fixes; do not claim success before testing. Test fresh GET/HEAD and conditional 304 responses so HTTP robots policy cannot conflict with cached HTML metadata.

@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
+import { assertIndexable } from './check-canonical-delivery.mjs';
 
 const require = createRequire(import.meta.url);
 const base = process.argv[2] || 'http://127.0.0.1:8787';
@@ -27,11 +28,39 @@ try {
   for (const route of routes) {
     const page = await context.newPage();
     const errors = [], network = [];
+    const cdp = await context.newCDPSession(page);
+    const documentRequests = new Set(), cacheResponses = [];
+    await cdp.send('Network.enable');
+    cdp.on('Network.requestWillBeSent', e => { if (e.type === 'Document') documentRequests.add(e.requestId); });
+    cdp.on('Network.responseReceivedExtraInfo', e => {
+      if (documentRequests.has(e.requestId)) cacheResponses.push({status:e.statusCode,headers:e.headers});
+    });
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', r => { if (r.status() >= 400) network.push({ url: r.url(), status: r.status() }); });
     const response = await page.goto(new URL(route, base).href, { waitUntil: 'load', timeout: 30000 });
     const entry = { route, status: response.status(), csp: response.headers()['content-security-policy'] || null, widths: [], errors, network };
     if (entry.status !== 200) fail(route, 'HTTP', entry.status);
+    try {
+      assertIndexable(route, {status:response.status(),headers:new Headers(response.headers())}, await response.text());
+    } catch (error) { fail(route, 'indexability', error.message); }
+    const startup = await page.evaluate(() => ({
+      loader: Boolean(document.querySelector('[data-site-loader],.site-loader,.loader-running,.loader-lock')),
+      animations: document.getAnimations().filter(a => a.effect?.target?.closest('.site-header,.hero-scene')).length,
+      titleHidden: [...document.querySelectorAll('h1,h1 span')].some(e => getComputedStyle(e).opacity === '0')
+    }));
+    entry.startup = startup;
+    if (startup.loader || startup.animations || startup.titleHidden) fail(route, 'immediate primary content', startup);
+    // A browser merges 304 metadata into its cached 200 document. Check both
+    // that merged response and the actual network status/headers through CDP.
+    const cachedResponse = await page.reload({waitUntil:'load'});
+    try {
+      assertIndexable(route, {status:cachedResponse.status(),headers:new Headers(cachedResponse.headers())}, await page.content());
+    } catch (error) { fail(route, 'cached browser indexability', error.message); }
+    entry.revalidation = cacheResponses.filter(r=>r.status===304).map(r=>({status:r.status,robots:new Headers(r.headers).get('x-robots-tag')}));
+    if (!entry.revalidation.length) fail(route, 'browser did not exercise 304 revalidation', cacheResponses.map(r=>r.status));
+    for (const cached of entry.revalidation) {
+      if (cached.robots !== response.headers()['x-robots-tag']) fail(route, 'cached network robots conflict', cached);
+    }
     // Exercise lazy sections before auditing, without waiting on long-lived connections.
     await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 800) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 35)); } window.scrollTo(0, 0); });
     await page.waitForTimeout(800);

@@ -144,3 +144,118 @@ Do not roll back unrelated changes or rewrite Git history. If production deliver
 regresses, use the previously recorded Worker version as the recovery target,
 then correct the specific commit with a forward fix. Re-run the failed check and
 the full release suite before redeploying.
+
+## 2026-09-07 — Immediate homepage and crawler-directive verification
+
+Baseline: commit `683b09a`; Worker `ae340d92-f7ac-4e1f-a9ef-ef98af341842`.
+
+### Changes and checks
+
+- Removed the first-visit intro overlay, progress/tail sequence, session-storage
+  gate, timed navigation/hero entrances and continuous hero animations. Retained
+  the static artwork, titles, authored copy, navigation and optional pointer trail.
+- Removed dead intro CSS/JS rather than leaving an invisible startup sequence.
+  Minified motion JS: 3,700 → 816 bytes (gzip 1,335 → 491). Homepage source CSS:
+  26,494 → 24,364 bytes. Build fingerprints invalidate old script/style caches.
+- Fresh HTTP 200 responses on all 15 canonical pages passed the baseline checks
+  for ordinary, Googlebot and Bingbot user agents, with matching meta/HTTP robots.
+  This was not sufficient: the user's subsequent screenshot led to a confirmed
+  304 revalidation bug (recorded below). Existing error/duplicate exclusions
+  remain deliberate.
+- Expanded release guards for every sitemap page, query strings, errors at
+  canonical paths, duplicate/conflicting directives, source robots policy and
+  six search/answer crawlers. These are access tests, not indexing confirmation.
+- Added startup tests with unavailable storage, reduced motion, coarse pointers
+  and missing Web Animations support. No startup timers or content mutations.
+- First browser pass (`intro-local`) caught two hero pseudo-element transitions.
+  Disabled those transitions explicitly and reran (`intro-local-final`). No
+  changes to menus, feeds, content or layout were made to suppress the test.
+- Build, Python release audit, Worker tests and 16 delivery tests pass.
+- Reviewed the SEOptimer homepage report and documented external/non-applicable
+  recommendations in `SEO-VERIFICATION.md`. No speculative schema, manufactured
+  backlinks, public personal contact data or extra startup trackers added.
+
+Production verification is recorded below after deployment.
+
+### Cached-response bug discovered during deeper analysis
+
+- Intro-only deployment: `9be8bbd5-ac00-4f3f-b75b-3c91b6bd10b5`. Fresh-response
+  browser suite passed all 15 pages, but did not cover cached HTTP metadata.
+- Reproduced on production: GET 200 and HEAD 200 returned index/follow;
+  If-None-Match returned 304 with noindex/follow. This updates metadata on the
+  cached representation, conflicting with its static robots tags.
+- Cause: `applyPageHeaders()` treated every non-2xx HTML response as nonindexable,
+  including successful 304 cache validation. Lighthouse's fresh navigation and
+  the initial crawler scan did not exercise that branch.
+- Added the regression first: Worker tests failed on the homepage's conditional
+  GET exactly as expected. Expanded it to every sitemap route, GET/HEAD, optional
+  Content-Type, duplicated inherited headers, unchanged ETags and empty bodies.
+- Fix: canonical 304 responses receive the same single index/follow header as
+  200 responses. Preserve status, ETag, cache validation and empty response body.
+  Missing pages still receive 404/noindex; this is not a blanket indexing override.
+- Added `npm run test:revalidation -- ORIGIN LABEL`: 225 page-request cases plus
+  four missing-page cases. Before/after evidence remains in ignored reports.
+- Production pre-fix matrix: **90 failures / 229 checks**, exactly the six
+  conditional GET/HEAD cases (three user agents) on each of 15 canonical pages.
+  Local corrected matrix: **0 failures / 229 checks**.
+- Local Chrome network inspection independently confirmed raw 200/index,
+  raw 304/index and the browser's merged cached 200/index representation.
+- The enhanced browser suite now verifies an actual 304 through Chrome's network
+  events on every page reload, not merely the browser's merged 200 status.
+
+### Production verification of the cached-response fix
+
+Worker version: `cdf12158-ee41-41a6-9906-5725505b0742`.
+
+- HTTP matrix: **229 checks, zero failures**, versus 90 failures before the fix.
+- Separate delivery check: 15 pages × three user agents, 12 origin/path
+  redirects and five discovery endpoints pass. Live robots policy matches its
+  supplied source after CRLF/LF normalization; the build copy is byte-identical.
+- Browser suite: **15 pages, zero failures and zero JavaScript exceptions**.
+  All 15 reloads exercised real network 304 responses and verified both the wire
+  header and Chrome's merged cached document retained index/follow.
+- All 60 viewport checks, 30 axe runs and 30 no-JS/failed-external-script checks
+  pass. Primary content remains visible, with no intro or hero/header animations.
+- Keyboard carousels and click-to-load controls pass. Analytics-loader smoke
+  passes with four measurement requests stubbed and no CSP violations or script
+  exceptions. The optional Google Calendar iframe returned HTTP 401 after
+  activation; control/focus tests do not establish external calendar availability.
+  Calendar permissions/account access require review; no calendar visibility or
+  external account settings were changed during this indexing fix.
+- Mobile Lighthouse: all 15 pages score **100 Accessibility, 100 Best Practices,
+  and 100 SEO**. Homepage scores **100 Performance**, LCP 1.70 seconds, TBT 0 ms,
+  CLS 0. Every page's measured CLS is zero.
+- The first full Lighthouse command exited 1 because `/work/` scored 87, below
+  its 90 threshold. Keep this failed sample: do not substitute the best rerun.
+  Two preselected confirmation runs, with no code/deployment changes, returned
+  95 and 92 for work (median **92**) and 99 and 98 for community (median **98**).
+- Work TBT samples were 439, 24 and 132 ms; community samples were 218, 10 and
+  5 ms. The first work long task was labelled with the unchanged analytics-loader
+  URL, but its breakdown attributed 489 ms to Other and 0 to script evaluation.
+  Subsequent samples attributed the longest tasks to the document. This is not
+  evidence that third-party analytics executed on startup. Layout/main-thread
+  cost and lab timing remain performance follow-ups, not indexing blockers.
+- No speculative tracking, CSS or content changes were made to chase a perfect
+  lab score. Low-priority image-delivery and render-blocking diagnostics remain.
+
+| Route | First production performance | LCP (s) | TBT (ms) |
+| --- | ---: | ---: | ---: |
+| / | 100 | 1.70 | 0 |
+| /about/ | 98 | 2.29 | 0 |
+| /work/ | 87 | 2.34 | 439 |
+| /community/ | 95 | 1.97 | 218 |
+| /schedule/ | 99 | 1.97 | 0 |
+| /live/ | 98 | 2.21 | 0 |
+| /connect/ | 98 | 2.30 | 0 |
+| /blog/ | 98 | 2.28 | 0 |
+| /changelog/ | 99 | 1.84 | 0 |
+| /changelog/rendering-resilience-and-build-rendered-social-feeds/ | 99 | 1.97 | 0 |
+| /changelog/astro-and-cloudflare-worker-release/ | 99 | 1.97 | 0 |
+| /changelog/creator-search-identity-and-indexing-governance/ | 99 | 1.96 | 0 |
+| /changelog/portfolio-creator-systems-and-professional-evidence/ | 100 | 1.40 | 0 |
+| /changelog/creator-page-redesign-and-local-social-feed/ | 100 | 1.39 | 0 |
+| /changelog/creator-site-foundation/ | 99 | 2.00 | 0 |
+
+Evidence labels: `revalidation-before`, `revalidation-local`,
+`revalidation-production`, `revalidation-confirm-1`, `revalidation-confirm-2`
+under ignored `.astro/regression/`. Do not commit browser profiles or raw traces.

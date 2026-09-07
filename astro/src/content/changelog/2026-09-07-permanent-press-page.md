@@ -39,6 +39,10 @@ Automated regression checks protect the shared identity, profile list, draft lab
 
 The follow-up passed the 24-page release audit, Worker tests, nine project/press checks, 16 delivery tests, and seven feed tests. Local browser verification passed all 24 routes at four viewport widths, with 48 automated accessibility scans and 48 JavaScript-failure checks. All 364 local fresh and cached HTTP checks passed. Automated checks do not replace manual assistive-technology review.
 
+After deployment, all 24 canonical pages passed delivery checks, and all 364 production cache/header checks passed. The live press page measured 100 in all four Lighthouse categories, with 1.16-second LCP, 5 ms TBT, and zero layout shift. The unchanged About page measured 90 Performance and the press changelog entry 99; both scored 100 in the other categories. These are individual laboratory samples, not field metrics or a ranking guarantee.
+
+The completed live browser sweep also passed all 24 routes, including 96 viewport checks and checks for console errors, hidden primary content, broken media, and cached indexing directives.
+
 ### Original press-page release
 
 The production build and generated-site audit passed for all 17 canonical pages. Local and live browser checks covered responsive layouts, keyboard navigation, accessibility, media previews, and content without JavaScript. The live HTTP and cache audit passed 259 checks.

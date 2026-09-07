@@ -39,7 +39,31 @@ images, duplicate IDs, hidden primary content, or horizontal overflow. All four
 press previews decoded; desktop/mobile screenshots were visually reviewed.
 Automated axe results do not resolve all gradient/pseudo-element contrast cases
 or replace assistive-technology testing. No new CSS or runtime bundles were added.
-Production verification results will be appended after execution.
+Published `9535c23065f25dd171629d35ee681d6f9d20d403` through the existing
+Cloudflare Git integration rooted at /astro. Build
+`27b740fd-3982-42dc-b0bd-46653a7c8fb8` succeeded. GitHub validation 34167808273,
+Google discovery 34167808208, and IndexNow 34167808231 succeeded; submission
+does not prove indexing. Live ProfilePage/mainEntity and eight profiles verified.
+All 24 canonical pages passed fresh delivery under three user-agent strings,
+12 redirect cases and five discovery endpoints. All 364 production cache/header
+checks passed. An ad-hoc byte comparison against Windows dist first reported its
+CRLF/LF difference; live robots.txt was then confirmed byte-identical to the
+committed public/robots.txt, while local dist matches its local source unchanged.
+No robots policy or Cloudflare managed-robots setting was modified.
+
+Mobile Lighthouse evidence in `press-identity-live`: /press/ 100 Performance,
+100 Accessibility, 100 Best Practices, 100 SEO; FCP 1.109 s, LCP 1.164 s,
+TBT 5 ms, CLS 0. /about/ 90/100/100/100 (TBT 316 ms); the press changelog entry
+99/100/100/100. All runs had no runtime error or warning. A browser sweep was
+also running, so these are laboratory samples, not isolated benchmarks or field
+Core Web Vitals. About's source was not changed. Preserve all results rather than
+claiming every page scored 100 or promising indexing/authority improvements.
+The completed live browser pass covered all 24 routes, 96 viewport checks,
+48 axe scans, and 48 no-JS/failed-JS checks with zero detected failures. Press
+again had no console exceptions, first-party HTTP errors, CSP violations,
+horizontal overflow, or broken media. Final follow-up changes only this evidence
+log and the existing press changelog entry; the verified press page and all
+visitor scripts/styles remain unchanged.
 
 ## 2026-09-07 — developer project reference hub
 

@@ -83,6 +83,49 @@ corrective scrolling. The candidate's 98 Lighthouse result is not the final
 release's performance claim. Interrupted the candidate-wide Lighthouse scan;
 run a fresh full scan after this correction.
 
+### Corrected release and target-aware follow-up
+
+Release `b791984` passed the full production browser suite (15 routes, 60 viewport
+checks, 30 axe scans, 30 disabled/failed-JavaScript checks), all interaction tests,
+and 229/229 HTTP revalidation cases. Worker version
+`72061462-d1ac-4e84-8975-40a03afc668f` served the expected feeds and robots policy.
+Community rerun `34157362142` succeeded after the queue correction; Social
+`34157513784` and Live `34157015998` also passed their publication/health checks.
+
+The complete `feeds-final` Lighthouse scan measured 100 Accessibility, Best
+Practices and SEO on all 15 pages, with CLS 0 throughout. Performance: home 99,
+About 100, Work 86, Community 95, Schedule 98, Live 98, Connect 99, Blog 100,
+Changelog 98; the six changelog entries scored 99–100. Work still spent 1,002 ms
+in style/layout and had 452 ms TBT. This is retained as a real failing performance
+sample, not replaced by the earlier candidate's 98.
+
+The follow-up gates Work's offscreen layout with `:not(:has(:target))`: every
+known section target disables skipping before native fragment navigation;
+printing also uses normal layout. Browsers without `:has` support ignore the
+optimization. No content is removed or made dependent on JavaScript.
+The local candidate measured 98/100/100/100, TBT 0 and CLS 0. The original
+20 direct-fragment checks and four in-page clicks passed before adding slower
+device and history checks.
+
+Additional test development exposed observation issues: a fixed 700 ms wait
+sampled native smooth scrolling before completion under 4x CPU throttling, and
+checking visibility alone could start the next navigation before that scroll
+settled. Both page-side and initial host-side variants failed a no-JavaScript
+sequence. The isolated reproduction passed fresh loads, same-document navigation
+and actual link clicks once scrolling finished. The test now requires repeated
+stable, visible heading positions within a bounded interval, without corrective
+scrolling. A separate trace of both deep links settled at heading positions
+198–221 px; the mobile Music screenshot confirmed visible, bounded content.
+
+Final local interaction label `feeds-target-guard-history-v5` passes all 20 direct
+section/width combinations, four in-page links, four back/forward sequences,
+four CPU-4x normal/no-JavaScript landings, printing, carousels and public embeds.
+Zero CSP violations, script exceptions or external HTTP errors; analytics
+measurements were stubbed. The preceding v4 run overlapped a local rebuild and
+failed an asset response; it is not counted as a site regression or a pass.
+Build, 7 feed tests, 16 delivery tests, built-feed checks, Worker tests and the
+Python release audit pass. Production target-aware verification follows release.
+
 ## 2026-09-07 — browser verification and targeted fixes
 
 Baseline: `cb89683` on `main`. Production Worker before this change:

@@ -6,6 +6,11 @@ html,body{width:100%;min-width:0;max-width:100%}
 .embed-consent button:focus-visible{outline:3px solid #ffcb6b;outline-offset:4px}
 .embed-consent[hidden],iframe[data-embed-src][hidden]{display:none!important}
 body{overflow-x:clip}
+/* Hash navigation needs final geometry before the browser positions its target.
+   Only untargeted Work visits may defer offscreen section layout. */
+.work-page:not(:has(:target)) .work-content>section{content-visibility:auto;contain-intrinsic-block-size:auto 1800px}
+@media(min-width:42.01rem){.work-page:not(:has(:target)) .work-content>section{contain-intrinsic-block-size:auto 1000px}}
+@media print{.work-page .work-content>section{content-visibility:visible;contain-intrinsic-block-size:none}}
 body>:where(header,main,footer){max-width:100%}
 :where(.header-inner,.site-footer-inner,.section-inner,.page-hero-inner,.page-content,.work-content,.work-jump-nav,.feed-shell,.links-content,.about-hero-grid,.about-v11-content,.community-page-content,.schedule-hero-inner,.schedule-v12-content,.connect-v13-hero-inner,.connect-v13-content,.connect-v13-community-inner,.live-status-hero,.live-explainer,.content-index,.content-article){min-width:0}
 :where(.brand,.brand-copy,.site-nav,.site-nav ul,.site-nav li,.scene-copy,.feed-heading,.social-rail,.social-feed-grid,.social-feed-grid-inner,.social-feed-card,.feed-card-body,.platform-feed-directory,.platform-feed-panel,.platform-feed-header,.platform-feed-identity,.platform-feed-identity>span,.carousel-track,.content-list,.content-card,.content-body,.footer-links){min-width:0;max-width:100%}

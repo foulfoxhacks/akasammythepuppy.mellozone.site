@@ -57,16 +57,61 @@ try {
       const section=page.locator(`#${id}`);
       const landing=await section.locator('h2').first().evaluate(e=>({top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom,header:document.querySelector('.site-header').getBoundingClientRect().bottom,viewport:innerHeight}));
       assert.ok(landing.top>=landing.header-1&&landing.bottom<landing.viewport,`Direct fragment #${id} must land on its heading at ${width}px: ${JSON.stringify(landing)}`);
+      assert.equal(await section.evaluate(e=>getComputedStyle(e).contentVisibility),'visible','Targeted visits must use normal layout');
       const state=await section.evaluate(e=>({height:e.getBoundingClientRect().height,width:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,text:e.textContent.trim().length}));
       assert.ok(state.height>0&&state.text>0&&!state.overflow,`Work section ${id} stays visible and bounded at ${width}px`);
       assert.ok(await section.locator('h2').first().isVisible(),`Work section ${id}: visible heading`);
       report.checks.push({route:`/work/#${id}`,width,landing,state});
     }
+    // Exercise an in-page link from the deferred, no-hash entry state too.
+    await page.goto(new URL('/work/',base).href);
+    await page.locator('a[href="#development"]').first().click();await page.waitForTimeout(700);
+    const clicked=await page.locator('#development h2').first().boundingBox();
+    assert.ok(clicked.y>=0&&clicked.y+clicked.height<844,`In-page link must land correctly at ${width}px`);
+    report.checks.push({route:'/work/',width,inPageTarget:'development',landing:clicked});
+    await page.goBack();await page.waitForTimeout(500);
+    assert.equal(new URL(page.url()).hash,'','Back returns to the untargeted page');
+    assert.ok(await page.evaluate(()=>scrollY<50),'Back restores the top of the Work page');
+    await page.goForward();await page.waitForTimeout(500);
+    const restored=await page.locator('#development h2').first().boundingBox();
+    assert.ok(restored.y>=0&&restored.y+restored.height<844,`Forward restores the section heading at ${width}px`);
+    report.checks.push({route:'/work/#development',width,historyRestored:true,landing:restored});
     await page.emulateMedia({media:'print'});
     assert.equal(await page.locator('#development').evaluate(e=>getComputedStyle(e).contentVisibility),'visible','Print must include all sections');
     await page.close();
   }
   await context.close();
+
+  // The CSS guard must protect native fragment navigation even if JS is absent
+  // and layout is slow. No scrollIntoView is allowed before measuring landing.
+  for(const javaScriptEnabled of [true,false]) {
+    const slow=await browser.newContext({viewport:{width:320,height:844},javaScriptEnabled,extraHTTPHeaders:{DNT:'1'}});
+    const page=await slow.newPage();const cdp=await slow.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+    for(const id of ['latest','music']) {
+      await page.goto(new URL(`/work/#${id}`,base).href);
+      // Native smooth scrolling over this long page outlasts 700 ms at 4x CPU.
+      // Observe its completion within a bounded interval; never correct position.
+      const deadline=Date.now()+5000;
+      let previousTop,stableSamples=0;
+      while(Date.now()<deadline) {
+        const sample=await page.locator(`#${id} h2`).first().evaluate(e=>{
+          const rect=e.getBoundingClientRect();
+          return {top:rect.top,ready:rect.top>=document.querySelector('.site-header').getBoundingClientRect().bottom-1&&rect.bottom<innerHeight};
+        });
+        stableSamples=sample.ready&&Math.abs(sample.top-previousTop)<0.5?stableSamples+1:0;
+        previousTop=sample.top;
+        if(stableSamples>=3) break;
+        // Host-side polling also works with page JavaScript explicitly disabled.
+        await page.waitForTimeout(200);
+      }
+      const landing=await page.locator(`#${id} h2`).first().evaluate(e=>({top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom,header:document.querySelector('.site-header').getBoundingClientRect().bottom}));
+      assert.ok(stableSamples>=3,`Slow-device #${id} scroll must settle, JS ${javaScriptEnabled}: ${JSON.stringify(landing)}`);
+      assert.ok(landing.top>=landing.header-1&&landing.bottom<844,`Slow-device native #${id} landing, JS ${javaScriptEnabled}: ${JSON.stringify(landing)}`);
+      report.checks.push({route:`/work/#${id}`,width:320,cpuSlowdown:4,javaScriptEnabled,landing});
+    }
+    await slow.close();
+  }
 
   // Serve the candidate at its canonical browser origin so analytics take their
   // ordinary visitor branch. Measurement requests are stubbed in this test only;

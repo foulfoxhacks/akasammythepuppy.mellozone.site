@@ -76,9 +76,9 @@ The browser suite additionally inspects raw Chrome 304 network responses and
 the resulting cached document. See the regression log for browser/Lighthouse
 results and the remaining manual-review limits.
 
-### Measured performance and accessibility
+### Earlier September 7 performance and accessibility
 
-The final production scan gives every canonical page 100 for Lighthouse SEO,
+The pre-feed-repair production scan gave every canonical page 100 for Lighthouse SEO,
 accessibility and best practices. The homepage also scores 100 performance after
 intro removal (1.70-second LCP, zero TBT and CLS). Performance is not uniformly
 100: work measured 87/95/92 across three unchanged-release samples (median 92),
@@ -99,6 +99,24 @@ The canonical schedule page and its static content remain accessible/indexable;
 calendar access was not proven by the old iframe-control test. The strengthened
 September 7 test now confirms public HTTP 200 for the embed and valid ICS data.
 No sharing permissions or private events were changed by the site release.
+
+### Latest feed and layout release — September 7
+
+Release `e5af833` / Worker `c6141594-2e90-4484-b16c-ec98274e9c08` passed a fresh
+15-page production browser scan, 229 HTTP revalidation cases, all redirects and
+discovery checks, and strengthened navigation/calendar interaction checks.
+The public JSON and initial HTML agree for social, community and live feeds.
+Instagram, TikTok, Bluesky and YouTube each have four packaged social cards.
+
+The complete mobile Lighthouse scan measured 94–100 Performance and 100
+Accessibility, Best Practices and SEO on all 15 pages, with CLS 0 throughout.
+The Work page scored 99 in both planned samples (LCP 1.877/1.850 s; TBT 1/11 ms).
+Its offscreen-layout optimization only applies without a section target; direct
+section visits and print retain normal layout. Tests cover native link landing,
+browser history, 4x CPU slowdown and disabled JavaScript. Full per-page scores,
+the rejected first optimization and all failed-test follow-ups are recorded in
+REGRESSION-LOG.md. These results supersede the earlier release's performance
+figures without implying permanent scores or guaranteed indexing.
 
 ## SEOptimer observation — 2026-09-07, 18:27 UTC
 

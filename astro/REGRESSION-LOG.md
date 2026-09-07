@@ -126,6 +126,62 @@ failed an asset response; it is not counted as a site regression or a pass.
 Build, 7 feed tests, 16 delivery tests, built-feed checks, Worker tests and the
 Python release audit pass. Production target-aware verification follows release.
 
+Final review found that the new validation helper's filename expression also
+accepted `.`/`..` and trailing dots. It is used for read-only existence checks,
+not arbitrary file writes, but could incorrectly accept a directory as an image.
+Restricted filenames to nonempty dot-separated name segments and extended the
+existing path-boundary test. Existing generated filenames are unchanged.
+
+### Final production verification
+
+Runtime release: `e5af833`, Cloudflare version
+`c6141594-2e90-4484-b16c-ec98274e9c08` at 100% traffic. Cloudflare build
+`6cfb94cf-76f3-4a37-ac63-2922947006e6` and GitHub validation/discovery runs
+`34159127682`, `34159127716`, `34159127733` succeeded.
+
+Evidence: ignored `.astro/regression/feeds-guard-production/` and the preselected
+second Work sample in `feeds-guard-production-repeat/`.
+
+- 229/229 HTTP checks passed, including actual conditional 304 GET/HEAD cases.
+  All 15 canonical pages agree on index/follow; genuine errors remain noindex.
+- 15 pages × three user agents, 12 origin/path redirects and five discovery
+  endpoints passed. Supplied robots policy remains unchanged.
+- All three feed snapshots match production JSON and initial HTML. Public
+  social cards include four each from TikTok, Instagram, Bluesky and YouTube.
+- Browser suite: 15 routes, zero failures; 60 width checks, 30 axe scans,
+  30 disabled/failed-JavaScript checks, no console/CSP errors or failed assets.
+- Expanded interaction suite passed all section landings/history, slow-device
+  and no-JavaScript cases, print and keyboard controls. Discord and Google
+  Calendar embeds returned 200; the public ICS contains calendar data. Analytics
+  executed without CSP exceptions; four measurement requests were safely stubbed.
+- All 15 pages scored 100 Accessibility, Best Practices and SEO with CLS 0.
+  Performance scores below are the full scan, not cherry-picked reruns.
+
+| Page | Mobile Performance |
+| --- | ---: |
+| Home | 98 |
+| About | 94 |
+| Work | 99 |
+| Community | 100 |
+| Schedule | 98 |
+| Live | 98 |
+| Connect | 99 |
+| Blog | 100 |
+| Changelog | 100 |
+| Rendering resilience and build-rendered social feeds | 99 |
+| Astro and Cloudflare Worker release | 100 |
+| Creator search identity and indexing governance | 100 |
+| Portfolio, creator systems, and professional evidence | 100 |
+| Creator page redesign and local social feed | 100 |
+| Creator site foundation | 99 |
+
+Work's two planned production samples scored 99/99, with LCP 1.877/1.850 s,
+TBT 1/11 ms and CLS 0/0. The preceding normal-layout release's 86 and the rejected
+first candidate remain documented above. Image-delivery/render-blocking hints
+still appear on some otherwise passing pages; no universal 100 or zero-diagnostic
+claim is made. Search inclusion, backlinks, unavailable field data and mail-domain
+DMARC policy are not resolved by these page-code changes; see SEO-VERIFICATION.md.
+
 ## 2026-09-07 — browser verification and targeted fixes
 
 Baseline: `cb89683` on `main`. Production Worker before this change:

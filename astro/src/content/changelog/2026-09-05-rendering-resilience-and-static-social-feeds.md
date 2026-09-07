@@ -19,10 +19,12 @@ keywords:
 
 - Repaired social and community feed output paths so polling writes into Astro's public assets, where the site build and publishing workflows actually read them.
 - Added private, timestamped feed-check receipts and publication checks to distinguish an unchanged feed from a failed refresh or an unpublished update. Content-changing automated refreshes now update this changelog.
+- Tightened the feed-image validation boundary to reject dot-directory and trailing-dot paths instead of accepting them as cached image filenames.
 - Corrected the scheduled Bluesky handle to `akasammythepuppy.me`; verified that the Instagram integration can fetch posts rather than treating its stale public placeholder as an authentication failure.
 - Moved the three displayed Mello Zone article cards into the initial HTML, using the current packaged feed and keeping editorial links on Mello Zone. Removed the redundant browser fetch and card replacement.
 - Preloaded the Work hero image. Removed an initial offscreen-layout optimization after production review exposed a direct-fragment scroll jump. Its replacement defers offscreen Work sections only when the page has no section target; section links and printing retain normal layout and all authored content.
 - Extended navigation regression tests to observe actual heading positions without corrective scrolling, including back/forward history, slow-device visits and disabled JavaScript. Kept the rejected optimization and measured results in the regression log.
+- Verified the deployed release across all 15 canonical pages: 229 HTTP checks passed, browser regression checks passed, and Lighthouse Accessibility, Best Practices and SEO scored 100 throughout. Mobile Performance ranged from 94 to 100; Work scored 99 in both planned samples. These are measured lab results, not guaranteed future scores or search inclusion.
 - Strengthened automated publishing: validate refreshed feeds and the rendered release before committing, then verify the public JSON and initial HTML after Cloudflare's Git deployment. Partial upstream failures now report an unhealthy run while retaining available cached content.
 - Corrected the validation workflow's own trigger path and added feed workflow coverage. Generated sitemap updates travel with automated changelog changes.
 - Allowed multiple feed jobs to wait in the shared GitHub queue instead of cancelling another source's pending refresh. Queued jobs check out current `main` before updating content.

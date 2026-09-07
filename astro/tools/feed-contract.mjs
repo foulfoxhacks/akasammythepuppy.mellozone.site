@@ -13,7 +13,7 @@ export const FEEDS = {
 export const digest = value => createHash('sha256').update(value).digest('hex');
 export const serializeJsonLd = value => JSON.stringify(value, null, 2).replaceAll('<', '\\u003c');
 export function assetPath(url, directory = PUBLIC_ROOT) {
-  if (!/^\/assets\/(social|community)-cache\/[a-zA-Z0-9_.-]+$/.test(url)) throw Error('Unexpected feed image path');
+  if (!/^\/assets\/(social|community)-cache\/[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/.test(url)) throw Error('Unexpected feed image path');
   return path.join(directory, url.slice(1));
 }
 

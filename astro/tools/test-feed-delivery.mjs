@@ -13,7 +13,7 @@ test('Both pollers write to the same public directory the build deploys',()=>{
 });
 test('Feed cache paths cannot escape their designated directories',()=>{
   assert.equal(assetPath('/assets/social-cache/post.webp'),path.join(PUBLIC_ROOT,'assets/social-cache/post.webp'));
-  for(const url of ['/assets/social-cache/../../secret','https://example.com/image.webp','/assets/data/state.json'])assert.throws(()=>assetPath(url));
+  for(const url of ['/assets/social-cache/../../secret','/assets/social-cache/.','/assets/social-cache/..','/assets/community-cache/...','/assets/community-cache/post.','https://example.com/image.webp','/assets/data/state.json'])assert.throws(()=>assetPath(url));
 });
 test('An unchanged build cannot silently pass with fresh JSON but old HTML',()=>{
   const data={items:[{title:'Fresh & current',url:'https://mellozone.site/blog/new'}]};

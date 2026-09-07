@@ -10,7 +10,9 @@
   const reduceMotion = motionQuery.matches;
   const sections = [...document.querySelectorAll('main .creator-scene[id], main .section[id]')];
   const hashNavLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
-  let mobileNav = Boolean(toggle && getComputedStyle(toggle).display !== 'none');
+  // Match the stylesheet breakpoints without forcing layout of the entire page.
+  const navViewport = window.matchMedia(document.body.classList.contains('creator-home') ? '(max-width: 64rem)' : '(max-width: 58rem)');
+  let mobileNav = Boolean(toggle && navViewport.matches);
 
   const installScrollStateObservers = () => {
     if (!('IntersectionObserver' in window)) return;
@@ -89,7 +91,7 @@
     });
 
     window.addEventListener('resize', () => {
-      const nextMobileNav = getComputedStyle(toggle).display !== 'none';
+      const nextMobileNav = navViewport.matches;
       if (nextMobileNav === mobileNav) return;
       mobileNav = nextMobileNav;
       closeNav(true);
@@ -100,6 +102,18 @@
 
   const year = document.querySelector('[data-current-year]');
   if (year) year.textContent = new Date().getFullYear();
+
+  document.querySelectorAll('[data-load-embed]').forEach((button) => {
+    const frame = document.getElementById(button.dataset.loadEmbed);
+    if (!frame?.dataset.embedSrc) return;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      frame.src = frame.dataset.embedSrc;
+      frame.hidden = false;
+      button.closest('.embed-consent').hidden = true;
+      frame.focus();
+    }, { once: true });
+  });
 
   const revealItems = [...document.querySelectorAll('.reveal')];
   if (reduceMotion || !('IntersectionObserver' in window)) {

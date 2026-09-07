@@ -131,6 +131,12 @@ assert.doesNotMatch(logged, /private@example\.com/);
 
 const page = await worker.fetch(new Request(`${SITE}/about/`), env);
 assert.equal(page.status, 200);
+const csp = page.headers.get('content-security-policy');
+assert.match(csp, /object-src 'none'/);
+assert.match(csp, /frame-ancestors 'self'/);
+assert.match(csp, /script-src 'self' 'sha256-/);
+const scriptPolicy = csp.split(';').find(value => value.trim().startsWith('script-src'));
+assert.doesNotMatch(scriptPolicy, /unsafe-inline|unsafe-eval|\*/);
 assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
 assert.equal(page.headers.get('strict-transport-security'), 'max-age=63072000; includeSubDomains; preload');
 assert.equal(page.headers.get('cache-control'), 'public, no-cache, max-age=0, must-revalidate');
@@ -150,5 +156,6 @@ const staticAsset = await worker.fetch(new Request(`${SITE}/assets/css/site-v18.
 assert.equal(staticAsset.status, 200);
 assert.equal(staticAsset.headers.get('cache-control'), 'public, max-age=31536000, immutable');
 assert.equal(staticAsset.headers.get('x-robots-tag'), null);
+assert.equal(staticAsset.headers.get('content-security-policy'), null);
 
 console.log('Worker regression tests passed.');

@@ -1,3 +1,5 @@
+import { CONTENT_SECURITY_POLICY } from './content-security-policy.js';
+
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
 const SAFE_CUSTOM_DATA = new Set(['content_name','content_category','content_type','search_string','status','method','page_title']);
@@ -248,6 +250,7 @@ function applyPageHeaders(response, pathname) {
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   if (isHtml) {
+    headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
     headers.set('Cache-Control', PAGE_CACHE_CONTROL);
     const robots = response.status >= 200 && response.status < 300 && isIndexablePath(pathname)
       ? INDEXABLE_ROBOTS

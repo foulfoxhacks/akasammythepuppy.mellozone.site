@@ -13,7 +13,7 @@ const XFN_ME_URLS = new Set([
   'https://www.tiktok.com/@alphapupsammy',
   'https://www.instagram.com/akasammythepuppy',
   'https://bsky.app/profile/akasammythepuppy.me',
-  'https://x.com/akasammythepuppy',
+  'https://x.com/akasammythepup',
   'https://www.facebook.com/akasammythepuppy',
   'https://www.reddit.com/user/LuvzFurrz01998',
   'https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72',

@@ -1,5 +1,10 @@
 export const LAYOUT_SAFETY_STYLE = `<style data-layout-safety>
 html,body{width:100%;min-width:0;max-width:100%}
+:where(.photo-carousel-track,.community-photo-mosaic,.community-moment-run):focus-visible{outline:3px solid #ffcb6b;outline-offset:4px}
+.embed-consent{display:grid;place-content:center;gap:1rem;min-block-size:280px;padding:2rem;text-align:center;border:1px solid #8c6735;background:#110c07;color:#fff4e4}
+.embed-consent button{font:inherit;color:inherit;border:1px solid #ffcb6b;background:#34210d;padding:1rem;cursor:pointer}
+.embed-consent button:focus-visible{outline:3px solid #ffcb6b;outline-offset:4px}
+.embed-consent[hidden],iframe[data-embed-src][hidden]{display:none!important}
 body{overflow-x:clip}
 body>:where(header,main,footer){max-width:100%}
 :where(.header-inner,.site-footer-inner,.section-inner,.page-hero-inner,.page-content,.work-content,.work-jump-nav,.feed-shell,.links-content,.about-hero-grid,.about-v11-content,.community-page-content,.schedule-hero-inner,.schedule-v12-content,.connect-v13-hero-inner,.connect-v13-content,.connect-v13-community-inner,.live-status-hero,.live-explainer,.content-index,.content-article){min-width:0}

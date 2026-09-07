@@ -342,8 +342,8 @@ for relative, route in ROUTES.items():
 
     expected_twitter = {
         "twitter:card": "summary_large_image",
-        "twitter:site": "@akasammythepuppy",
-        "twitter:creator": "@akasammythepuppy",
+        "twitter:site": "@akasammythepup",
+        "twitter:creator": "@akasammythepup",
         "twitter:image": meta(parser, "property", "og:image"),
         "twitter:image:alt": meta(parser, "property", "og:image:alt"),
     }
@@ -353,7 +353,7 @@ for relative, route in ROUTES.items():
     for key in ("twitter:title", "twitter:description"):
         if not (meta(parser, "name", key) or "").strip():
             errors.append(f"{relative}: missing {key}")
-    if meta(parser, "name", "twitter:site") != "@akasammythepuppy" or meta(parser, "name", "twitter:creator") != "@akasammythepuppy":
+    if meta(parser, "name", "twitter:site") != "@akasammythepup" or meta(parser, "name", "twitter:creator") != "@akasammythepup":
         errors.append(f"{relative}: social identity metadata mismatch")
 
     if [item.get("href") for item in head_links(parser, "author")] != ["/about/"]:

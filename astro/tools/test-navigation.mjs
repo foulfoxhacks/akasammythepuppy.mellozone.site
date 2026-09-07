@@ -28,9 +28,9 @@ function harness() {
     querySelector: s => s === '.site-nav' ? nav : s === '.nav-toggle' ? toggle : null,
     querySelectorAll: () => [] };
   toggle.focus = () => { document.activeElement = toggle; document.fire('focusin', { target: toggle }); };
-  const window = { ...emitter(), matchMedia: () => ({ matches: false }) };
   let mobile = true;
-  vm.runInNewContext(navigation, { document, window, getComputedStyle: () => ({ display: mobile ? 'grid' : 'none' }) });
+  const window = { ...emitter(), matchMedia: query => ({ get matches() { return query.includes('max-width') ? mobile : false; } }) };
+  vm.runInNewContext(navigation, { document, window, getComputedStyle: () => { throw new Error('navigation must not force layout'); } });
   return { document, window, toggle, nav, link, attributes, resize: value => { mobile = value; window.fire('resize'); } };
 }
 

@@ -2,6 +2,7 @@
 title: "Rendering resilience and build-rendered social feeds"
 summary: "Reveal motion now fails open, one script owns section visibility, and locally cached social cards are included in the initial Astro HTML."
 date: "2026-09-05"
+updated: "2026-09-07"
 slug: "rendering-resilience-and-build-rendered-social-feeds"
 keywords:
   - "rendered HTML"
@@ -13,6 +14,19 @@ keywords:
   - "YouTube"
   - "Astro build"
 ---
+
+## September 7 audit follow-up
+
+- Corrected the official X profile to `akasammythepup` in links, profile identity, social metadata, and discovery documents.
+- Added repeatable browser, accessibility, Schema.org vocabulary, JavaScript-failure, responsive layout, and mobile Lighthouse checks, with a separate regression log.
+- Made photo strips keyboard-focusable and placed the Back to top link inside the main landmark.
+- Replaced the navigation startup layout measurement with the matching responsive media queries.
+- Made the Discord and Google Calendar embeds load on request, preserving direct links and existing sharing permissions.
+- Added smaller, build-generated image variants while retaining original reference artwork and image dimensions.
+- Added an HTML Content Security Policy with build-generated hashes for executable inline scripts.
+- Added content-hashed first-party script URLs so repeat visits receive the code that matches the current page.
+- Gave labeled content groups valid accessibility semantics while retaining their wording and visual presentation.
+- Expanded the changelog search description and shortened long article search titles without changing their visible headlines or article text.
 
 ## Reveal and loader resilience
 

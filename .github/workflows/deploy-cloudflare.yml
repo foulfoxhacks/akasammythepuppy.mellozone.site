@@ -133,9 +133,6 @@ jobs:
 
           echo "Crawler policy contract: PASS"
 
-      - name: Run Worker regression tests
-        run: npm run test:worker
-
       - name: Run page delivery regression tests
         run: npm run test:delivery
 
@@ -196,6 +193,10 @@ jobs:
 
       - name: Build Astro site
         run: npm run build
+
+      # Worker CSP imports the exact inline-script hashes emitted by postbuild.
+      - name: Run Worker regression tests
+        run: npm run test:worker
 
       - name: Audit rendered release
         run: python3 tools/audit.py

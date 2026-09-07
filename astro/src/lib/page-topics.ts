@@ -195,8 +195,8 @@ export const injectPageKeywords = (source: string) => {
   enriched = upsertMeta(enriched, 'property', 'og:image:height', String(imageHeight));
   enriched = upsertMeta(enriched, 'property', 'og:image:alt', imageAlt);
   enriched = upsertMeta(enriched, 'name', 'twitter:card', 'summary_large_image');
-  enriched = upsertMeta(enriched, 'name', 'twitter:site', '@akasammythepuppy');
-  enriched = upsertMeta(enriched, 'name', 'twitter:creator', '@akasammythepuppy');
+  enriched = upsertMeta(enriched, 'name', 'twitter:site', '@akasammythepup');
+  enriched = upsertMeta(enriched, 'name', 'twitter:creator', '@akasammythepup');
   enriched = upsertMeta(enriched, 'name', 'twitter:title', metaFrom(enriched, 'name', 'twitter:title') || pageTitle);
   enriched = upsertMeta(enriched, 'name', 'twitter:description', metaFrom(enriched, 'name', 'twitter:description') || description);
   enriched = upsertMeta(enriched, 'name', 'twitter:image', image);

@@ -21,7 +21,7 @@ Canonical page: https://akasammythepuppy.me/connect/
 ## Social and gaming
 
 - [Bluesky](https://bsky.app/profile/akasammythepuppy.me)
-- [X](https://x.com/akasammythepuppy)
+- [X](https://x.com/akasammythepup)
 - [Facebook](https://www.facebook.com/akasammythepuppy)
 - [Reddit](https://www.reddit.com/user/LuvzFurrz01998/)
 - [VRChat](https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72)

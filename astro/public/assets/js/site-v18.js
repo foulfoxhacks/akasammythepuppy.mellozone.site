@@ -510,7 +510,7 @@
     return communityBlogPromise;
   };
 
-  if (communityBlogContainers.length) {
+  if (communityBlogContainers.length && !communityBlogContainers.every(container => container.dataset.staticCommunityFeed === 'true')) {
     if (!('IntersectionObserver' in window)) loadCommunityBlog();
     else {
       const communityBlogObserver = new IntersectionObserver((entries, observer) => {

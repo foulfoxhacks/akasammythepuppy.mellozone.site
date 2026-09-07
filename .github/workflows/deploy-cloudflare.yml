@@ -6,14 +6,18 @@ on:
       - main
     paths:
       - "astro/**"
-      - ".github/workflows/deploy.yml"
+      - ".github/workflows/deploy-cloudflare.yml"
+      - ".github/workflows/update-*-feed.yml"
+      - ".github/workflows/update-live-status.yml"
 
   pull_request:
     branches:
       - main
     paths:
       - "astro/**"
-      - ".github/workflows/deploy.yml"
+      - ".github/workflows/deploy-cloudflare.yml"
+      - ".github/workflows/update-*-feed.yml"
+      - ".github/workflows/update-live-status.yml"
 
   workflow_dispatch:
 
@@ -136,6 +140,9 @@ jobs:
       - name: Run page delivery regression tests
         run: npm run test:delivery
 
+      - name: Run feed regression tests
+        run: npm run test:feeds
+
       - name: Validate canonical domain migration
         shell: bash
         run: |
@@ -193,6 +200,9 @@ jobs:
 
       - name: Build Astro site
         run: npm run build
+
+      - name: Check packaged feed delivery
+        run: npm run check:feeds
 
       # Worker CSP imports the exact inline-script hashes emitted by postbuild.
       - name: Run Worker regression tests

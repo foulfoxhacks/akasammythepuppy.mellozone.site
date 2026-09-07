@@ -18,9 +18,9 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { writeOptimizedCacheImage } from './image-cache.mjs';
+import { PUBLIC_ROOT, recordFeedCheck } from './feed-contract.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
+export const ROOT = PUBLIC_ROOT;
 const DATA_DIR = path.join(ROOT, 'assets', 'data');
 const CACHE_DIR = path.join(ROOT, 'assets', 'social-cache');
 const FEED_FILE = path.join(DATA_DIR, 'social-feed.json');
@@ -477,7 +477,7 @@ async function cleanPreviewCache(keepPaths) {
   }
 }
 
-async function main() {
+export async function main() {
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.mkdir(CACHE_DIR, { recursive: true });
 
@@ -568,8 +568,14 @@ async function main() {
     items: unique
   };
 
-  await writeJsonAtomic(FEED_FILE, output);
+  // Preserve the last content-change date when only the polling time changed.
+  const comparable = value => JSON.stringify({items:value.items, sources:value.sources});
+  const changed = comparable(previous) !== comparable(output);
+  if (changed) await writeJsonAtomic(FEED_FILE, output);
   await saveEncryptedState(stateKey, state);
+  const healthy = Object.values(sourceResults).every(result => result.ok && result.configured);
+  const detail = ['tiktok', 'instagram', 'bluesky', 'youtube'].map(platform => `${platform} ${unique.filter(item => item.platform === platform).length}`).join(', ');
+  await recordFeedCheck('social', {healthy, changed, detail});
 
   if (!stateKey && (process.env.TIKTOK_REFRESH_TOKEN || process.env.INSTAGRAM_ACCESS_TOKEN)) {
     warn('SOCIAL_FEED_STATE_KEY is not configured. Feed generation works, but rotated/refreshed tokens cannot be persisted automatically.');
@@ -578,7 +584,7 @@ async function main() {
   log(`wrote ${unique.length} item(s) to ${path.relative(ROOT, FEED_FILE)}`);
 }
 
-main().catch((error) => {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((error) => {
   console.error(`[social-feed] fatal: ${error.stack || error.message}`);
   process.exitCode = 1;
 });

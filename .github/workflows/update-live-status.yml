@@ -28,11 +28,25 @@ jobs:
         with:
           node-version: 24
       - run: node astro/tools/update-live-status.mjs
+      - name: Install locked dependencies
+        run: npm ci --prefix astro
+      - name: Verify refresh writes the build input
+        run: node astro/tools/check-feed-delivery.mjs source live
+      - name: Validate refreshed release before publishing
+        working-directory: astro
+        run: |
+          npm run test:feeds
+          npm run build
+          npm run check:feeds
+          npm run test:worker
+          python3 tools/audit.py
+          git add public/sitemap.xml
+
       - name: Commit live state only when changed
         run: |
           git config user.name "sammy-live-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add astro/public/assets/data/live-status.json astro/src/page-source/live.html astro/public/live.md astro/public/video-sitemap.xml
+          git add astro/public/assets/data/live-status.json astro/src/page-source/live.html astro/public/live.md astro/public/video-sitemap.xml astro/src/content/changelog/2026-09-05-rendering-resilience-and-static-social-feeds.md
           if git diff --cached --quiet; then
             echo "No live-state change."
             exit 0
@@ -48,3 +62,18 @@ jobs:
             fi
             sleep $((attempt * 2))
           done
+
+      - name: Verify public data and rendered cards after Cloudflare deployment
+        run: node astro/tools/check-feed-delivery.mjs live live
+      - name: Report degraded upstream refreshes
+        run: node astro/tools/check-feed-delivery.mjs health live
+      - name: Notify Google only after the livestream state is published
+        run: node astro/tools/notify-live-indexing.mjs
+      - name: Save refresh evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: live-feed-check-${{ github.run_id }}
+          path: astro/.astro/feed-checks/live.json
+          include-hidden-files: true
+          retention-days: 7

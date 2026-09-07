@@ -1,5 +1,63 @@
 # Screaming Frog follow-up regression log
 
+## 2026-09-07 — feed publication and remaining delivery issues
+
+Baseline: `84c4e43`. No canonical routes, creator claims, robots policy, calendar
+sharing permissions, analytics integrations or historical sources changed.
+
+Confirmed defects: the social/community pollers wrote under `astro/assets/`
+instead of the `astro/public/assets/` build input. Successful jobs therefore
+left public snapshots stale. The GitHub Bluesky variable also referenced a
+retired handle; corrected it to `akasammythepuppy.me`. Instagram's authenticated
+job fetched 12 posts, so its empty public panel was a publication-path problem.
+
+Repairs and guards:
+
+- Shared public-root contract, recent private SHA-256 receipts, explicit source,
+  build and production comparison. Fail the health step for degraded upstream
+  refreshes; do not mistake unchanged offline state for a failed check.
+- Feed workflows validate the release before committing and verify the actual
+  public snapshot/cards after Cloudflare's existing Git integration deploys.
+  Stage new cache files and sitemap changes as well as tracked modifications.
+- Community's three visible article cards now render from current cached JSON
+  at build time. The authored-text guard exempts only the feed container and
+  separately checks its links/headlines against that JSON; surrounding copy
+  must still match. Six obsolete generated thumbnails were removed by the cache
+  refresher, recoverable from Git; original artwork was not removed.
+- Work's CSS background image is preloaded. Offscreen Work sections defer
+  layout using native content visibility; print explicitly renders everything.
+- Public calendar initially returned iframe 401 / ICS 404. Following the user's
+  supplied public links, both returned 200. No permission changes were made.
+  Tests now check the actual iframe response and ICS contents, not visibility alone.
+- Live-state checks compare the rendered status label as well as JSON. Livestream
+  Google notifications now run after verified publication (previously before
+  commit/deploy). JSON-LD serialization escapes script-closing text from upstream
+  titles, covered by a round-trip regression test.
+- All changes are recorded in the existing substantive changelog entry;
+  automated content refreshes maintain a bounded recent-update ledger there.
+
+Verification so far:
+
+- Feed tests, 16 delivery tests, Worker tests and Python release audit pass.
+- Local browser: 15 routes, zero failures; 60 viewport checks, 30 axe scans,
+  30 disabled/failed-JavaScript checks, actual browser 304 responses checked.
+- Interaction checks: 20 Work section/width combinations, print, keyboard
+  carousel controls, successful Discord/calendar embeds and calendar subscription.
+  Analytics smoke: zero CSP violations/exceptions; measurement requests stubbed.
+- Local Work Lighthouse: 98 Performance, 100 Accessibility/Best Practices/SEO;
+  LCP 2.36 s, TBT 0 ms, CLS 0. No claim of a fixed 100 performance score.
+- Local mobile CPU-4x trace: LCP 937 ms, CLS 0; prior production trace LCP
+  1413 ms. Different delivery origins prevent treating this as a controlled
+  production improvement percentage.
+- Initial local browser attempts failed because Wrangler used the production
+  custom-domain upstream with HTTP, causing a development-only redirect loop.
+  Explicit `--local-upstream 127.0.0.1` resolved the test configuration; production
+  redirect logic was not weakened. Initial Python audit correctly flagged changed
+  community feed text before its dedicated JSON/content check was added.
+
+Evidence labels: `feeds-local`, `feeds-local-v2` in ignored `.astro/regression/`.
+Production verification and authenticated social publication follow before handoff.
+
 ## 2026-09-07 — browser verification and targeted fixes
 
 Baseline: `cb89683` on `main`. Production Worker before this change:

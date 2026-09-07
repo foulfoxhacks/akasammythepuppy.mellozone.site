@@ -17,9 +17,9 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { writeOptimizedCacheImage } from './image-cache.mjs';
+import { PUBLIC_ROOT, recordFeedCheck } from './feed-contract.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
+export const ROOT = PUBLIC_ROOT;
 const DATA_DIR = path.join(ROOT, 'assets', 'data');
 const CACHE_DIR = path.join(ROOT, 'assets', 'community-cache');
 const OUTPUT_FILE = path.join(DATA_DIR, 'mellozone-blog.json');
@@ -265,7 +265,7 @@ async function removeStaleImages(keepPaths) {
   }));
 }
 
-async function main() {
+export async function main() {
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.mkdir(CACHE_DIR, { recursive: true });
 
@@ -276,6 +276,7 @@ async function main() {
   } catch (error) {
     if (Array.isArray(previous?.items) && previous.items.length) {
       warn(`feed refresh failed; preserving ${previous.items.length} cached item(s): ${error.message}`);
+      await recordFeedCheck('community', {healthy:false, detail:'Upstream refresh failed; cached articles retained'});
       return;
     }
     throw error;
@@ -298,6 +299,7 @@ async function main() {
   if (previousComparable === nextComparable) {
     log(`unchanged: ${items.length} item(s)`);
     await removeStaleImages(items.map((item) => item.image));
+    await recordFeedCheck('community', {detail:`${items.length} articles unchanged`});
     return;
   }
 
@@ -310,10 +312,11 @@ async function main() {
   };
   await writeJsonAtomic(OUTPUT_FILE, output);
   await removeStaleImages(items.map((item) => item.image));
+  await recordFeedCheck('community', {changed:true, detail:`${items.length} articles from Mello Zone`});
   log(`wrote ${items.length} item(s) to assets/data/mellozone-blog.json`);
 }
 
-main().catch((error) => {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((error) => {
   console.error(`[community-feed] fatal: ${error.stack || error.message}`);
   process.exitCode = 1;
 });

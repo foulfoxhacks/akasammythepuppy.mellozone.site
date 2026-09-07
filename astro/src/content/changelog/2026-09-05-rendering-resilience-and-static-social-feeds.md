@@ -17,6 +17,15 @@ keywords:
 
 ## September 7 audit follow-up
 
+- Repaired social and community feed output paths so polling writes into Astro's public assets, where the site build and publishing workflows actually read them.
+- Added private, timestamped feed-check receipts and publication checks to distinguish an unchanged feed from a failed refresh or an unpublished update. Content-changing automated refreshes now update this changelog.
+- Corrected the scheduled Bluesky handle to `akasammythepuppy.me`; verified that the Instagram integration can fetch posts rather than treating its stale public placeholder as an authentication failure.
+- Moved the three displayed Mello Zone article cards into the initial HTML, using the current packaged feed and keeping editorial links on Mello Zone. Removed the redundant browser fetch and card replacement.
+- Preloaded the Work hero image and deferred layout of offscreen Work sections, with all content retained in HTML and an explicit print fallback. Added section-link and narrow-layout regression checks.
+- Strengthened automated publishing: validate refreshed feeds and the rendered release before committing, then verify the public JSON and initial HTML after Cloudflare's Git deployment. Partial upstream failures now report an unhealthy run while retaining available cached content.
+- Corrected the validation workflow's own trigger path and added feed workflow coverage. Generated sitemap updates travel with automated changelog changes.
+- Moved eligible livestream indexing notifications after verified publication instead of notifying Google before deployment. Offline portfolio pages remain indexable without using Google's restricted livestream API. Escaped upstream stream titles safely inside JSON-LD and required public live-status labels to match their cached JSON.
+- Rechecked the supplied public calendar after it became accessible: embed and subscription both returned HTTP 200. Calendar interaction tests now require a successful public response and actual calendar data; no sharing permissions were changed by this release.
 - Fixed a cached-response indexing bug: the Worker returned `noindex, follow` for canonical `304 Not Modified` responses even though fresh HTML said `index, follow`. Revalidation now preserves the page's indexing policy, including when Content-Type is omitted.
 - Added a full HTTP regression matrix for every published page: ordinary, Googlebot and Bingbot requests; fresh GET/HEAD, conditional GET/HEAD and Markdown Accept headers. Genuine 404s remain excluded.
 - Made changelog updates and cached-response verification explicit repository requirements for future site edits.
@@ -32,6 +41,12 @@ keywords:
 - Added content-hashed first-party script URLs so repeat visits receive the code that matches the current page.
 - Gave labeled content groups valid accessibility semantics while retaining their wording and visual presentation.
 - Expanded the changelog search description and shortened long article search titles without changing their visible headlines or article text.
+
+## Automated content refreshes
+
+<!-- AUTOMATED_FEED_UPDATES:START -->
+- 2026-09-07T19:36:06.190Z — community content refreshed: 6 articles from Mello Zone.
+<!-- AUTOMATED_FEED_UPDATES:END -->
 
 ## Reveal and loader resilience
 

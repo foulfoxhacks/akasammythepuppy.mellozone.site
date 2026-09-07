@@ -39,17 +39,29 @@ jobs:
           MELLOZONE_BLOG_LIMIT: "6"
         run: node astro/tools/poll-mellozone-blog.mjs
 
+      - name: Verify refresh writes the build input
+        run: node astro/tools/check-feed-delivery.mjs source community
+      - name: Validate refreshed release before publishing
+        working-directory: astro
+        run: |
+          npm run test:feeds
+          npm run build
+          npm run check:feeds
+          npm run test:worker
+          python3 tools/audit.py
+          git add public/sitemap.xml
+
       - name: Commit blog cache only when it changed
         shell: bash
         run: |
-          if git diff --quiet -- astro/public/assets/data/mellozone-blog.json astro/public/assets/community-cache; then
+          git add -A astro/public/assets/data/mellozone-blog.json astro/public/assets/community-cache astro/src/content/changelog/2026-09-05-rendering-resilience-and-static-social-feeds.md
+          if git diff --cached --quiet; then
             echo "Community blog cache did not change."
             exit 0
           fi
 
           git config user.name "Sammy Community Feed Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A astro/public/assets/data/mellozone-blog.json astro/public/assets/community-cache
           git commit -m "Update Mello Zone community articles"
           for attempt in 1 2 3; do
             git pull --rebase origin main
@@ -61,3 +73,16 @@ jobs:
             fi
             sleep $((attempt * 2))
           done
+
+      - name: Verify public data and rendered cards after Cloudflare deployment
+        run: node astro/tools/check-feed-delivery.mjs live community
+      - name: Report degraded upstream refreshes
+        run: node astro/tools/check-feed-delivery.mjs health community
+      - name: Save refresh evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: community-feed-check-${{ github.run_id }}
+          path: astro/.astro/feed-checks/community.json
+          include-hidden-files: true
+          retention-days: 7

@@ -139,7 +139,9 @@ class AuthoredTextParser(HTMLParser):
                 self.ignored_depth += 1
             return
         classes = set((data.get("class") or "").split())
-        if "data-social-feed" in data or "data-social-feed-updated" in data or "content-list" in classes:
+        # Feed copy is checked against its authoritative cached JSON below;
+        # all surrounding first-party authored copy remains byte-text checked.
+        if "data-social-feed" in data or "data-social-feed-updated" in data or "data-mellozone-blog" in data or "content-list" in classes:
             if tag not in self.VOID_TAGS:
                 self.ignored_depth = 1
             return
@@ -533,6 +535,18 @@ if (DIST / "index.html").exists() and social_feed_counts(DIST / "index.html") !=
     errors.append("index.html: homepage must contain one build-rendered card for each primary social source")
 if (DIST / "index.html").exists() and homepage_feed_structure(DIST / "index.html") != (1, 1):
     errors.append("index.html: homepage feed footer must remain inside the feed content shell")
+
+community = parsers.get("community/index.html")
+if community:
+    feed_items = json.loads((SOURCE / "public/assets/data/mellozone-blog.json").read_text(encoding="utf-8"))["items"][:3]
+    cards = [link for link in community.links if "community-blog-card" in link.get("class", "").split()]
+    if len(cards) != len(feed_items) or not feed_items:
+        errors.append("community/index.html: expected three build-rendered community cards")
+    for item in feed_items:
+        if not any(link.get("href") == item["url"] and link.get("title") == item["title"] for link in cards):
+            errors.append("community/index.html: rendered article does not match authoritative community JSON")
+        if item["title"] not in " ".join(community.text):
+            errors.append("community/index.html: article headline is absent from initial HTML")
 
 source_robots = SOURCE / "public" / "robots.txt"
 built_robots = DIST / "robots.txt"

@@ -92,7 +92,8 @@ checks, script-disabled/failed-script checks, and actual cached 304 responses.
 No JavaScript exceptions were observed. These results establish technical
 eligibility and tested delivery behavior, not a promise of search inclusion.
 
-One external dependency needs follow-up: the optional Google Calendar iframe on
+Historical observation (resolved September 7 after the supplied public calendar
+became accessible): the optional Google Calendar iframe on
 the schedule page returned HTTP 401 after activation in the interaction test.
 The canonical schedule page and its static content remain accessible/indexable;
 calendar access is not proven by a successful iframe-control test. Review the

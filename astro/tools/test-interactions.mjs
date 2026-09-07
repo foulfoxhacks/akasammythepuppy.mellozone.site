@@ -27,9 +27,10 @@ try {
     await page.close();
   }
   for(const route of ['/community/','/schedule/']) {
-    const page=await context.newPage(); const frameRequests=[];
+    const page=await context.newPage(); const frameRequests=[], frameResponses=[];
     page.on('request',r=>{if(r.isNavigationRequest()&&r.frame()!==page.mainFrame())frameRequests.push(r.url());});
     page.on('response',r=>{if(r.status()>=400)report.externalResponses.push({url:r.url(),status:r.status()});});
+    page.on('response',r=>{if(r.request().isNavigationRequest()&&r.frame()!==page.mainFrame())frameResponses.push({url:r.url(),status:r.status()});});
     await page.goto(new URL(route,base).href); await page.waitForTimeout(500);
     const button=page.locator('[data-load-embed]'); const frame=page.locator('iframe[data-embed-src]');
     assert.equal(frameRequests.length,0,`${route}: no automatic iframe request`);
@@ -39,7 +40,28 @@ try {
     assert.equal(await frame.isVisible(),true); assert.ok(frameRequests.length>0);
     assert.equal(await frame.evaluate(e=>e===document.activeElement),true);
     assert.deepEqual(await page.evaluate(()=>window.__csp),[]);
-    report.checks.push({route,clickToLoad:true,frameRequests}); await page.close();
+    if(route==='/schedule/') {
+      assert.ok(frameResponses.some(r=>r.url.includes('calendar.google.com/calendar/embed')&&r.status===200),'Public calendar must load successfully, not just display an iframe');
+      const ics=await page.locator('a[href*="/public/basic.ics"]').first().getAttribute('href');
+      const response=await fetch(ics,{signal:AbortSignal.timeout(15000)});
+      assert.equal(response.status,200,'Public calendar subscription must be accessible');
+      assert.ok((await response.text()).startsWith('BEGIN:VCALENDAR'),'Subscription must contain calendar data');
+    }
+    report.checks.push({route,clickToLoad:true,frameRequests,frameResponses}); await page.close();
+  }
+  for(const width of [1440,720,390,320]) {
+    const page=await context.newPage();await page.setViewportSize({width,height:844});
+    for(const id of ['latest','youtube-shorts','development','credentials','music']) {
+      await page.goto(new URL(`/work/#${id}`,base).href);
+      const section=page.locator(`#${id}`);await section.scrollIntoViewIfNeeded();
+      const state=await section.evaluate(e=>({height:e.getBoundingClientRect().height,width:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,text:e.textContent.trim().length}));
+      assert.ok(state.height>0&&state.text>0&&!state.overflow,`Work section ${id} stays visible and bounded at ${width}px`);
+      assert.ok(await section.locator('h2').first().isVisible(),`Work section ${id}: visible heading`);
+      report.checks.push({route:`/work/#${id}`,width,state});
+    }
+    await page.emulateMedia({media:'print'});
+    assert.equal(await page.locator('#development').evaluate(e=>getComputedStyle(e).contentVisibility),'visible','Print must include all sections');
+    await page.close();
   }
   await context.close();
 

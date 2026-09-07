@@ -47,7 +47,44 @@ viewport checks, 48 axe scans, 48 no-JS/failed-script cases and cached 304 check
 Focused final project layout suite: **36 passes** at 320–1440 CSS pixels, including
 direct installation-section navigation. Reports: `projects-merged-local` and
 `projects-merged-layout`. The existing press-specific media checks also pass.
-Production verification pending below.
+Production release: `bee3a9d`; Cloudflare build
+`4ec0664f-5458-4a59-a574-f01619142cc4` succeeded from `/astro`.
+GitHub validation, Google Search Discovery and IndexNow workflows succeeded.
+These notifications are not confirmations of search-engine indexing.
+
+- Live delivery: 24 routes × three user agents, 12 redirects and five discovery
+  endpoints pass. HTML and HTTP index/follow directives agree; supplied robots
+  policy is preserved.
+- Conditional-response matrix: **364 checks, zero failures**, including missing
+  routes and cached GET/HEAD behavior.
+- Production Chrome suite: **24 routes, zero failures**, with 96 viewport checks,
+  48 axe scans, 48 no-JS/failed-script cases and real 304 reload checks. No script
+  exceptions, first-party HTTP failures or CSP violations reported.
+- Evidence: ignored `.astro/regression/projects-live/`.
+
+Production mobile Lighthouse: all nine sampled routes scored 100 Accessibility,
+Best Practices and SEO; every measured CLS was zero. Project hub/details scored
+98–100 Performance; Work 99 and Press 100. Project TBT was 0 ms except SEO-INDEX
+at 16 ms. Images remain responsive local WebP with no added client media handler.
+
+| Route | Performance | LCP (ms) | TBT (ms) |
+| --- | ---: | ---: | ---: |
+| /projects/ | 98 | 2384 | 0 |
+| /projects/seo-index-variscripts/ | 100 | 1388 | 16 |
+| /projects/pearconnect/ | 99 | 1976 | 0 |
+| /projects/tikcord/ | 100 | 1388 | 0 |
+| /projects/unitycord/ | 99 | 1971 | 0 |
+| /projects/rank-math-nextjs/ | 99 | 2000 | 0 |
+
+Retain the first suite's exit 1: Home scored 83 with 527 ms TBT. Its trace
+attributes 1039 ms to Style/Layout and 747 ms to Other versus 55 ms to script
+evaluation. No homepage CSS or JS changed in this release; its source diff is
+navigation/footer links. Two preselected, unchanged-build confirmation runs
+scored 99 and 96 with TBT 0 in both (three-sample median 96). This did not reproduce
+a persistent new blocking-task regression. Do not replace the low sample or
+claim identical scores for every visitor. Reports: `projects-home-confirm-1/2`.
+Remaining image-delivery/render-blocking suggestions are recorded, not hidden by
+removing useful media or introducing risky CSS/animation changes.
 
 ## 2026-09-07 — feed publication and remaining delivery issues
 

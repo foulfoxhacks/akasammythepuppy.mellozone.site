@@ -65,6 +65,17 @@ Worker tests and delivery tests. Chrome checks found no failures across the
 checks at six viewport widths. These are regression checks, not a promise of
 search-engine indexing or identical performance on every visitor's device.
 
+After deployment, all 24 canonical pages passed the live browser regression suite.
+The 364-request HTTP/cache matrix passed, including cached responses; HTML and
+HTTP crawler directives agree. The supplied robots policy remains unchanged.
+
+Production mobile Lighthouse measured 98–100 Performance on the six new project
+routes, with 100 Accessibility, Best Practices and SEO and zero layout shift.
+The homepage's first performance sample was 83; two unchanged-build confirmation
+runs were 99 and 96. All samples and the remaining image-delivery suggestions are
+retained in the repository regression log rather than presented as a universal
+100-score guarantee.
+
 These pages provide specific references people can choose to cite. They do not
 promise backlinks, domain-authority scores, rankings or indexing. No external
 repository descriptions, accounts or outreach messages were changed for this release.

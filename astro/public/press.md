@@ -37,11 +37,13 @@ His public projects include SEO-INDEX VariScripts, PearConnect, TikCord Presence
 
 ## Projects
 
-- [SEO-INDEX VariScripts](https://github.com/foulfoxhacks/SEO-INDEX-VariScripts): Cross-platform scripts for indexing checks and technical search diagnostics.
-- [PearConnect](https://github.com/foulfoxhacks/PearConnect-Song-Requests): A song-request bridge connecting livestream platforms with Pear Desktop.
-- [TikCord Presence](https://github.com/foulfoxhacks/TikCord-Presence): A bridge between TikTok LIVE and Discord Rich Presence.
-- [UnityCord Presence](https://github.com/foulfoxhacks/UnityCord-Presence): Discord Rich Presence for Unity and VRChat Creator Companion workflows.
-- [Rank Math for Next.js](https://github.com/foulfoxhacks/Rank-Math-for-NextJS): An independent Next.js App Router port of the Rank Math SEO interface and runtime.
+The [project reference hub](https://akasammythepuppy.me/projects/) includes setup instructions, source evidence, licenses, and review dates.
+
+- [SEO-INDEX VariScripts](https://akasammythepuppy.me/projects/seo-index-variscripts/): Cross-platform scripts for indexing checks and technical search diagnostics. [SEO-INDEX repository](https://github.com/foulfoxhacks/SEO-INDEX-VariScripts).
+- [PearConnect](https://akasammythepuppy.me/projects/pearconnect/): A song-request bridge connecting livestream platforms with Pear Desktop. [PearConnect repository](https://github.com/foulfoxhacks/PearConnect-Song-Requests).
+- [TikCord Presence](https://akasammythepuppy.me/projects/tikcord/): A bridge between TikTok LIVE and Discord Rich Presence. [TikCord repository](https://github.com/foulfoxhacks/TikCord-Presence).
+- [UnityCord Presence](https://akasammythepuppy.me/projects/unitycord/): Discord Rich Presence for Unity and VRChat Creator Companion workflows. [UnityCord repository](https://github.com/foulfoxhacks/UnityCord-Presence).
+- [Rank Math for Next.js](https://akasammythepuppy.me/projects/rank-math-nextjs/): An independent Next.js App Router port of the Rank Math SEO interface and runtime. [Rank Math for Next.js repository](https://github.com/foulfoxhacks/Rank-Math-for-NextJS).
 
 ## Founder
 
@@ -54,10 +56,22 @@ Sammy is the founder of [Mello Zone Furry Community](https://mellozone.site/).
 - [YouTube](https://www.youtube.com/@akasammythepuppy)
 - [Twitch](https://www.twitch.tv/akasammythepuppy)
 - [Bluesky](https://bsky.app/profile/akasammythepuppy.me)
+- [X](https://x.com/akasammythepup)
 - [VRChat](https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72)
 - [WikiFur user page](https://en.wikifur.com/wiki/User:Akasammythepuppy)
 
 WikiFur links to Sammy’s user page, not independent press coverage.
+
+## Sources & Identity References
+
+These references distinguish Sammy’s own profiles and project records from independently published coverage. For the creator’s own background, read [About Sammy](https://akasammythepuppy.me/about/).
+
+- **WikiFur user profile:** The [WikiFur user page](https://en.wikifur.com/wiki/User:Akasammythepuppy) is self-published and links back to this creator website. It is an identity reference, not an independent endorsement.
+- **WikiFur biography draft:** The [userspace biography draft](https://en.wikifur.com/wiki/User:Akasammythepuppy/Sammy_The_Femboy_Puppy) is self-published draft material, not independent press coverage or a mainspace encyclopedia article.
+- **Software source evidence:** The repositories linked in Projects provide first-party code, documentation, and release history. Each project guide identifies its reviewed sources and limitations.
+- **Community context:** [About Mello Zone](https://mellozone.site/about) describes the affiliated community. Its community policies, activities, and editorial information belong on the Mello Zone website.
+
+Source links reviewed September 7, 2026. A profile link or draft is not evidence of independent editorial coverage.
 
 ## Media Assets
 

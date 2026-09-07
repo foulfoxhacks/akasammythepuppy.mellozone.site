@@ -15,7 +15,7 @@ The creator site now has a permanent [press and media reference page](/press/) f
 
 ## What is included
 
-The page brings together a 62-word quick bio and a 185-word full bio, official creator names, areas of work, and links to five public software projects. It identifies Sammy as the founder of [Mello Zone Furry Community](https://mellozone.site/) and lists seven profile destinations, with WikiFur clearly described as a user page.
+The page brings together a 62-word quick bio and a 185-word full bio, official creator names, areas of work, and links to five public software projects. It identifies Sammy as the founder of [Mello Zone Furry Community](https://mellozone.site/) and lists eight profile destinations, with WikiFur clearly described as a user page.
 
 Four existing media files are available to download: a personal avatar render, profile artwork, the creator logo, and wide banner artwork. Credit instructions and permission guidance accompany the files; downloading does not grant unrestricted rights to third-party artwork or avatar assets.
 
@@ -26,6 +26,20 @@ The page uses the existing static HTML publishing pipeline, canonical URL, index
 For coverage or interviews, use the [existing contact route](/connect/#contact).
 
 ## Release verification
+
+### Profile identity and source-reference follow-up
+
+The existing press page now declares `ProfilePage` with the same stable `Person` identity used by About. Its `sameAs` list matches the visible official profiles, including the supplied X handle. The approved bios and four media downloads are unchanged.
+
+A new sources section distinguishes the self-published WikiFur profile, its userspace biography draft, first-party software evidence, and affiliated community context. The draft is linked as a work about Sammy, with its draft status explicit in structured data; it is not presented as independent coverage or added to `sameAs`. No unrelated platform accounts, reviews, or endorsements were added.
+
+All five project names now link to their permanent project guides while retaining direct repository links. The Markdown companion carries the same source labels. These references support clear attribution and useful citations, not guaranteed rankings or an authority score. No external websites or profiles were edited.
+
+Automated regression checks protect the shared identity, profile list, draft labeling, project links, approved bios, and original media downloads.
+
+The follow-up passed the 24-page release audit, Worker tests, nine project/press checks, 16 delivery tests, and seven feed tests. Local browser verification passed all 24 routes at four viewport widths, with 48 automated accessibility scans and 48 JavaScript-failure checks. All 364 local fresh and cached HTTP checks passed. Automated checks do not replace manual assistive-technology review.
+
+### Original press-page release
 
 The production build and generated-site audit passed for all 17 canonical pages. Local and live browser checks covered responsive layouts, keyboard navigation, accessibility, media previews, and content without JavaScript. The live HTTP and cache audit passed 259 checks.
 

@@ -1,5 +1,46 @@
 # Screaming Frog follow-up regression log
 
+## 2026-09-07 — Press identity and source references
+
+Baseline: `1dad03c`. Improve the existing /press/ page, not a new duplicate route.
+Preserve approved biography text, aliases, four downloads, all canonical routes,
+robots authority, cache behavior, Worker configuration, and historical source.
+Use ProfilePage with shared Person #sammy; align visible official profiles with
+sameAs, including the supplied X handle. Separate the verified WikiFur user page
+from its userspace biography draft (subjectOf, explicitly Draft), repository
+evidence, and affiliated Mello Zone context. Link the five existing project guides
+and preserve repository destinations; mirror source labels in press.md.
+
+No independent coverage claims, invented endorsements, external account edits,
+outreach, new visitor scripts, embeds, or dependencies. Add press regression tests
+to the existing Worker test gate. Extend the original substantive press changelog
+entry rather than publishing a thin new release page.
+
+Read-only mobile DevTools baseline: 4x CPU, no network throttling, LCP 1352 ms,
+CLS 0; 11 successful requests (200/204/304), no failed requests. Estimated
+render-blocking savings were 0 ms, so no unrelated CSS optimization was applied.
+Wrangler 4.127.1 version/help succeeded but reported sandbox-denied log writes
+outside the workspace; this is a tooling restriction, not a site failure.
+The first new identity test incorrectly assumed About used the #page suffix;
+its existing stable page ID is #webpage. Both pages correctly resolve #sammy.
+Corrected the test to locate the ProfilePage by its canonical URL without changing
+About's established ID. The 24-page generated release audit and 16 delivery plus
+7 feed tests passed on that initial build; the Worker/press gate required a rerun.
+The first local browser/cache run omitted the previously documented Wrangler
+`--host 127.0.0.1` override and hit a loopback 308 redirect loop. Retain the failed
+`press-identity-local` evidence; restarting with that override resolved the local
+configuration issue without altering production redirects. Corrected-run label:
+`press-identity-local-v2`. All 364 fresh GET/HEAD and conditional 304 checks passed.
+Worker tests plus all nine project/press tests and built-feed checks now pass.
+Local browser verification passed all 24 routes: 96 viewport checks (320, 390,
+768, 1440 CSS pixels), 48 axe scans, and 48 no-JS/failed-external-JS checks.
+Press has no detected console exceptions, HTTP errors, CSP violations, broken
+images, duplicate IDs, hidden primary content, or horizontal overflow. All four
+press previews decoded; desktop/mobile screenshots were visually reviewed.
+Automated axe results do not resolve all gradient/pseudo-element contrast cases
+or replace assistive-technology testing. No new CSS or runtime bundles were added.
+Production verification results will be appended after execution.
+
 ## 2026-09-07 — developer project reference hub
 
 Baseline: `d57761e`. Added `/projects/` and five explicitly requested source-backed

@@ -45,10 +45,38 @@ loopback port 4190 and rasterizes `src/assets/unitycord-integration.svg`.
 Capture tools are explicit editorial actions, not build hooks. Review images before
 publishing refreshed assets; retain the source revision and disconnected-state captions.
 
+## Person identity and press references
+
+The permanent media reference is `https://akasammythepuppy.me/press/`; personal
+background remains `/about/`. Both use `ProfilePage` with the stable Person
+`https://akasammythepuppy.me/#sammy`. Preserve the supplied aliases and biographies.
+
+- Keep `sameAs` and visible `rel="me"` links restricted to confirmed official
+  identity profiles. Do not add an unrelated platform, repository, community
+  organization, or article just to increase the number of connections.
+- The WikiFur user profile reciprocally links to `.me`. Its userspace biography
+  is explicitly a self-published draft, not independent coverage or a mainspace
+  article. Model that work with `subjectOf` and its draft status, outside `sameAs`.
+- If genuine independent interviews or articles are supplied, verify the author,
+  publisher, publication date, identity match, and actual content before citing
+  them as coverage. Do not import unsupported claims into the approved biography.
+- Mello Zone is an affiliated community, not another identity for the Person.
+  Its standards, events, membership, and editorial authority remain on its domain.
+- Maintain descriptive project citations and first-party source links. External
+  profile or repository edits and outreach require their own authorized scope.
+  Outbound citations are not earned backlinks and do not guarantee domain strength.
+
+Source review, September 7, 2026: WikiFur user revision 631249 and userspace draft
+revision 631250; Mello Zone About. Existing owner-confirmed profiles retained;
+the supplied `https://x.com/akasammythepup` handle added to the press profile list.
+
 ## Reference guidance
 
 - [Google: crawlable links and contextual anchor text](https://developers.google.com/search/docs/crawling-indexing/links-crawlable)
 - [Google: spam policies, including link spam](https://developers.google.com/search/docs/essentials/spam-policies)
 - [Schema.org: SoftwareSourceCode](https://schema.org/SoftwareSourceCode)
+- [Google: ProfilePage](https://developers.google.com/search/docs/appearance/structured-data/profile-page)
+- [Schema.org: sameAs](https://schema.org/sameAs)
+- [Schema.org: subjectOf](https://schema.org/subjectOf)
 
 This plan supports useful references and discovery, not a guaranteed authority score.

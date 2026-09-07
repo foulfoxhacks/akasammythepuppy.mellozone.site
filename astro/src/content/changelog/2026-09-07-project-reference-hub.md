@@ -42,7 +42,9 @@ dimensions and build-generated responsive variants.
 The primary navigation now consistently exposes Work and Projects as separate
 destinations. Blog and Changelog remain reachable through the footer, and the
 original portfolio cards link directly to their project guides. Existing public
-routes and authored portfolio descriptions remain intact.
+routes and authored portfolio descriptions remain intact. The newer Press page,
+its media downloads and its release history are preserved in the combined build;
+Press and Projects are both reachable through the site footer.
 
 ## Discovery and regression protection
 

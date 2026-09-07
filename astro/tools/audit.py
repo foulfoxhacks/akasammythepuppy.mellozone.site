@@ -21,6 +21,7 @@ ROUTES = {
     "schedule/index.html": "/schedule/",
     "live/index.html": "/live/",
     "connect/index.html": "/connect/",
+    "press/index.html": "/press/",
     "blog/index.html": "/blog/",
     "changelog/index.html": "/changelog/",
 }
@@ -42,6 +43,7 @@ SOURCES = {
     "schedule/index.html": "schedule.html",
     "live/index.html": "live.html",
     "connect/index.html": "connect.html",
+    "press/index.html": "press.html",
     "blog/index.html": "blog.html",
     "changelog/index.html": "changelog.html",
 }
@@ -483,6 +485,45 @@ for relative, route in ROUTES.items():
             if src.startswith("/") and not dist_target(src).exists():
                 errors.append(f"{relative}: source target missing {src}")
 
+# Permanent media page: protect the owner's brief independently of metadata.
+press_path = DIST / "press/index.html"
+if press_path.exists():
+    press_html = press_path.read_text(encoding="utf-8")
+    press_parser = parsers["press/index.html"]
+    for bio_id, minimum, maximum in (("quick-bio-copy", 50, 75), ("full-bio-copy", 150, 250)):
+        match = re.search(r'<(p|div)\b[^>]*id="' + bio_id + r'"[^>]*>(.*?)</\1>', press_html, re.S)
+        if not match:
+            errors.append(f"press: missing {bio_id}")
+            continue
+        bio_parser = DocumentParser()
+        bio_parser.feed(match.group(2))
+        count = len(" ".join(bio_parser.text).split())
+        if not minimum <= count <= maximum:
+            errors.append(f"press: {bio_id} has {count} words; expected {minimum}-{maximum}")
+    for section in ("quick-bio", "full-bio", "official-names", "areas-of-work", "projects", "founder", "official-profiles", "media-assets", "media-usage", "press-contact"):
+        if section not in press_parser.ids:
+            errors.append(f"press: missing section {section}")
+    for name in ("Sammy The Femboy Puppy", "AKASammyThePuppy", "Sammy The Puppy", "Sammy The Foxxo", "SEO-INDEX VariScripts", "PearConnect", "TikCord Presence", "UnityCord Presence", "Rank Math for Next.js", "Mello Zone Furry Community"):
+        if name not in " ".join(press_parser.text):
+            errors.append(f"press: missing requested identity or project {name}")
+    downloads = [link for link in press_parser.links if "download" in link]
+    expected_downloads = {
+        "/assets/images/portfolio/marshmello-masc-01.webp",
+        "/assets/images/profile-sammy-4x3.jpg",
+        "/assets/images/site-logo-512.webp",
+        "/assets/images/profile-sammy-16x9.jpg",
+    }
+    if len(downloads) != 4 or {link.get("href") for link in downloads} != expected_downloads:
+        errors.append("press: four approved media downloads must remain available")
+    if not any(link.get("href") == "/connect/#contact" for link in press_parser.links):
+        errors.append("press: existing interview contact route missing")
+    if not any(link.get("href") == "https://en.wikifur.com/wiki/User:Akasammythepuppy" for link in press_parser.links):
+        errors.append("press: verified WikiFur user page missing")
+    if 'datetime="2026-09-07"' not in press_html:
+        errors.append("press: requested last-updated date missing")
+    if not (DIST / "press.md").exists():
+        errors.append("press: alternate Markdown representation missing")
+
 titles = ["".join(parser.title).strip().casefold() for parser in parsers.values()]
 descriptions = [(meta(parser, "name", "description") or "").strip().casefold() for parser in parsers.values()]
 if len(set(titles)) != len(titles):
@@ -690,7 +731,7 @@ try:
     expected = [f"{BASE}{route}" for route in ROUTES.values()]
     if set(sitemap_urls) != set(expected):
         errors.append(f"sitemap canonical inventory mismatch; missing={sorted(set(expected) - set(sitemap_urls))}, extra={sorted(set(sitemap_urls) - set(expected))}")
-    if sitemap_urls[:9] != expected[:9]:
+    if sitemap_urls[:len(SOURCES)] != expected[:len(SOURCES)]:
         errors.append("sitemap primary pages are not in canonical navigation order")
     if len(sitemap_urls) != len(set(sitemap_urls)):
         errors.append("sitemap contains duplicate canonical URLs")

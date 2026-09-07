@@ -39,6 +39,9 @@ shows the real pinned-source local dashboard with providers disconnected. UnityC
 has a source-derived, explicitly labeled integration diagram. A Unity editor was
 available, but no configured Unity/Discord session was exercised or public presence
 changed. Capture scripts are editorial-only; no preview dependencies enter Git.
+Merged upstream press release `c088fff` without replacing its authored content,
+media, metadata or regression checks. Combined inventory is 24 canonical pages.
+Combined build, release audit, Worker/project checks and 16 delivery tests pass.
 Production verification pending below.
 
 ## 2026-09-07 — feed publication and remaining delivery issues
@@ -482,3 +485,69 @@ Worker version: `cdf12158-ee41-41a6-9906-5725505b0742`.
 Evidence labels: `revalidation-before`, `revalidation-local`,
 `revalidation-production`, `revalidation-confirm-1`, `revalidation-confirm-2`
 under ignored `.astro/regression/`. Do not commit browser profiles or raw traces.
+
+## 2026-09-07 — Permanent press reference page
+
+Scope: add /press/ to the personal creator site, not Mello Zone. Baseline main
+d57761e. Existing slugs, robots.txt, privacy behavior, bindings, and deployment
+configuration are preserved. New content is authorized by the owner's explicit
+press-page request and grounded in the existing About, Work, and Connect pages.
+
+- Added 62-word quick and 185-word full bios, four official names, seven areas of
+  work, five repository links, the Mello Zone founder relationship, seven profile
+  links, four existing media downloads, credit guidance, and /connect/#contact.
+- WikiFur is the verified user page, not independent editorial coverage.
+- Banner uses the existing wide profile artwork; the older social-card image has
+  an outdated address embedded in it and is not offered as the new media asset.
+- Extended the existing keyword/identity layer, canonical sitemap, Markdown/LLM
+  discovery, and Worker indexable route list. Press receives the same GET/HEAD/304
+  indexability policy as other canonical pages. It is not a blog article.
+- Added footer discovery without crowding primary navigation. New presentation
+  is static, scoped CSS with no new runtime package, remote embed, or animation.
+- DevTools MCP could not attach because its dedicated profile was already in use.
+  Keep that browser intact; use existing isolated Playwright/Lighthouse scripts.
+- The first whole-page screenshot showed empty lazy-image frames. A focused
+  scroll-and-decode test proved all four originals load at their true dimensions
+  (520, 1200, 512, and 1200 pixels wide). This was a screenshot timing gap, not a
+  broken URL. The browser gate now visits and decodes every press preview and
+  checks visible dimensions before taking screenshots.
+- Local production build, 16 delivery tests, 7 feed tests, Worker regression
+  tests, feed checks, 17-page Python audit, and Wrangler deployment dry run passed.
+  The Python executable is supplied by the bundled runtime because python/py
+  are not on PATH. Wrangler preview required sandbox escalation for its compiler
+  and local log directory. A test-command approval timed out; the same unit suite
+  passed in the ordinary sandbox. No security policy was disabled.
+- Initial browser pass: 17 routes, zero failures; 68 responsive layouts, 34 axe
+  scans, and 34 no-JS/failed-JS checks. Local revalidation: 259 HTTP checks, zero
+  failures. A mistakenly passed local argument to the production-only canonical
+  checker produced sandbox EACCES failures; that run is not site-health evidence.
+- Final media-aware local browser pass (`press-local-final`): 17 routes, zero
+  failures, including four decoded media previews. The 17-page generated audit
+  and Worker suite passed again afterward. This Astro package has no separate
+  lint or typecheck script; its production build and repository gates were used.
+- Published main commit `83357f73b9a3c40363477ed489dd42bf41fb0c0b`.
+  Cloudflare build `46979da4-efe9-41bf-be29-6754c729cd63` succeeded;
+  version `59160b89-ec24-4dd7-b897-ee8c69fffac4` received 100% of traffic.
+  GitHub validation `34164290317`, Google discovery `34164290307`, and
+  IndexNow `34164290386` succeeded. Submission is not proof of indexing.
+- Production /press/ returned 200 with its self-canonical URL and matching
+  HTML/HTTP index/follow directives. Production revalidation: 259 HTTP checks,
+  zero failures. Canonical delivery: all 17 pages with three user-agent strings,
+  12 permanent redirect cases, and five discovery endpoints passed. User-agent
+  tests do not establish actual verified crawler traffic or index inclusion.
+- Mobile Lighthouse on live /press/: Performance 97, Accessibility 100,
+  Best Practices 100, SEO 100; FCP 1.151 s, LCP 1.637 s, TBT 129 ms, CLS 0,
+  Speed Index 3.997 s. No runtime error or run warning. This is one laboratory
+  run, not field Core Web Vitals, a ranking guarantee, or a claim of perfection.
+- Evidence: ignored `.astro/regression/press-local-final` and
+  `.astro/regression/press-live`. Final production browser pass: 17 routes,
+  zero failures; 68 viewport checks, 34 axe scans, 34 no-JS/failed-JS checks;
+  no first-party HTTP errors, JavaScript exceptions, or CSP violations detected.
+- Direct GET checks confirmed /press.md and all four original downloads return
+  200 with the expected Markdown/JPEG/WebP MIME types. A naive robots byte check
+  against the Windows working copy flagged CRLF/LF differences; live robots.txt
+  was then confirmed byte-identical to the committed Git source.
+- After publishing the measured results in the changelog, the production build,
+  all 23 delivery/feed tests, Worker suite, feed checks, and complete 17-page
+  generated route/link/schema/sitemap audit passed again. This follow-up changes
+  only the changelog and regression evidence, not the press page or runtime.

@@ -79,6 +79,15 @@ const PAGE_KEYWORDS: Record<string, readonly string[]> = {
     'GitHub',
     'Mello Zone'
   ],
+  [`${SITE}/press/`]: [
+    'Sammy The Femboy Puppy press',
+    'AKASammyThePuppy',
+    'creator biography',
+    'media kit',
+    'VRChat creator',
+    'software projects',
+    'interview contact'
+  ],
   [`${SITE}/blog/`]: [
     'Sammy The Femboy Puppy creator updates',
     'creator announcements',
@@ -102,6 +111,7 @@ const PAGE_LABELS: Record<string, string> = {
   [`${SITE}/schedule/`]: 'Schedule',
   [`${SITE}/live/`]: 'Live',
   [`${SITE}/connect/`]: 'Connect',
+  [`${SITE}/press/`]: 'Press',
   [`${SITE}/blog/`]: 'Blog',
   [`${SITE}/changelog/`]: 'Changelog'
 };

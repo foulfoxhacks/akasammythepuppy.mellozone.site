@@ -24,3 +24,9 @@ Four existing media files are available to download: a personal avatar render, p
 The page uses the existing static HTML publishing pipeline, canonical URL, indexing headers, sitemap, and structured creator identity. It adds no media embeds or animation libraries. A [Markdown version](/press.md) is available alongside the canonical HTML page.
 
 For coverage or interviews, use the [existing contact route](/connect/#contact).
+
+## Release verification
+
+The production build and generated-site audit passed for all 17 canonical pages. Local and live browser checks covered responsive layouts, keyboard navigation, accessibility, media previews, and content without JavaScript. The live HTTP and cache audit passed 259 checks.
+
+A mobile Lighthouse run on the live press page measured 97 Performance and 100 Accessibility, Best Practices, and SEO, with zero layout shift. These are laboratory results, not field performance or a guarantee of search indexing.

@@ -481,4 +481,29 @@ press-page request and grounded in the existing About, Work, and Connect pages.
   failures, including four decoded media previews. The 17-page generated audit
   and Worker suite passed again afterward. This Astro package has no separate
   lint or typecheck script; its production build and repository gates were used.
-- Live deployment and Lighthouse evidence will be recorded after publishing.
+- Published main commit `83357f73b9a3c40363477ed489dd42bf41fb0c0b`.
+  Cloudflare build `46979da4-efe9-41bf-be29-6754c729cd63` succeeded;
+  version `59160b89-ec24-4dd7-b897-ee8c69fffac4` received 100% of traffic.
+  GitHub validation `34164290317`, Google discovery `34164290307`, and
+  IndexNow `34164290386` succeeded. Submission is not proof of indexing.
+- Production /press/ returned 200 with its self-canonical URL and matching
+  HTML/HTTP index/follow directives. Production revalidation: 259 HTTP checks,
+  zero failures. Canonical delivery: all 17 pages with three user-agent strings,
+  12 permanent redirect cases, and five discovery endpoints passed. User-agent
+  tests do not establish actual verified crawler traffic or index inclusion.
+- Mobile Lighthouse on live /press/: Performance 97, Accessibility 100,
+  Best Practices 100, SEO 100; FCP 1.151 s, LCP 1.637 s, TBT 129 ms, CLS 0,
+  Speed Index 3.997 s. No runtime error or run warning. This is one laboratory
+  run, not field Core Web Vitals, a ranking guarantee, or a claim of perfection.
+- Evidence: ignored `.astro/regression/press-local-final` and
+  `.astro/regression/press-live`. Final production browser pass: 17 routes,
+  zero failures; 68 viewport checks, 34 axe scans, 34 no-JS/failed-JS checks;
+  no first-party HTTP errors, JavaScript exceptions, or CSP violations detected.
+- Direct GET checks confirmed /press.md and all four original downloads return
+  200 with the expected Markdown/JPEG/WebP MIME types. A naive robots byte check
+  against the Windows working copy flagged CRLF/LF differences; live robots.txt
+  was then confirmed byte-identical to the committed Git source.
+- After publishing the measured results in the changelog, the production build,
+  all 23 delivery/feed tests, Worker suite, feed checks, and complete 17-page
+  generated route/link/schema/sitemap audit passed again. This follow-up changes
+  only the changelog and regression evidence, not the press page or runtime.

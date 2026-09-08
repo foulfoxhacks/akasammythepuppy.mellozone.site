@@ -1,5 +1,23 @@
 # Screaming Frog follow-up regression log
 
+## Creator reference design restoration
+
+- Cause: media-kit.css and press.css hardcoded an independent purple palette,
+  rounded cards and Arial overrides on top of the existing warm site theme.
+- Reused global creator tokens/fonts, copper/gold borders and square panels;
+  matched bounded main widths, responsive headings and press browser theme color.
+- Opt-in Social Poller creator theme prevents mismatched embedded displays.
+  No metrics, approved bios, source connectors or indexing policies changed.
+- Added an eight-case computed-style/boundary/axe check, including 360 CSS pixels
+  for the reflow space of a 1440px viewport at 400% zoom. Expanded widget checks
+  protect both default and creator themes.
+- Passed: build, 26-page audit, Worker assertions, 24 feature tests, 16 delivery
+  tests, eight design/axe cases and twelve media-kit behavior checks. Desktop
+  and mobile screenshots were reviewed. Live deployment checks remain pending.
+- Separate Worker: 25 unit tests, generated types and dry run passed; deployed
+  version 6e1dcc87-80c9-4be5-b53a-a9c4ea99bc74 passed 20 responsive widget checks.
+  The performance skill's occupied browser profile required the isolated runner.
+
 ## 2026-09-07 — Social Poller history and media-kit expansion
 
 - Added creator-role summaries from the approved bio, attribution links, a

@@ -27,6 +27,16 @@ For coverage or interviews, use the [existing contact route](/connect/#contact).
 
 ## Release verification
 
+### Original creator design restored
+
+Press now shares the site's copper/gold accents, cream text, bold headings,
+square media panels, bounded content width and responsive layout. The theme
+color also matches the creator site. Approved biographies, original downloads,
+identity markup and contact destinations were preserved; no claims or metrics
+were added. The active media kit and its requested widgets use the same palette.
+The approved-copy regression, 26-page build audit, Worker and delivery tests,
+and eight desktop/mobile design and accessibility cases passed before release.
+
 ### Profile identity and source-reference follow-up
 
 The existing press page now declares `ProfilePage` with the same stable `Person` identity used by About. Its `sameAs` list matches the visible official profiles, including the supplied X handle. The approved bios and four media downloads are unchanged.

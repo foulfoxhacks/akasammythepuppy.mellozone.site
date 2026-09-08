@@ -6,7 +6,7 @@ const origin=process.argv[2]||'https://social-poller.kc3wca.workers.dev';
 const output=path.resolve('.astro/regression/social-poller-live');
 await fs.mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true});
-const routes=['/','/?platform=instagram&username=akasammythepuppy','/?platform=github&username=foulfoxhacks','/widget?platform=github&username=foulfoxhacks',...['graph','carousel','ticker'].map(view=>`/widget?platform=github&username=foulfoxhacks&view=${view}`)];
+const routes=['/','/?platform=instagram&username=akasammythepuppy','/?platform=github&username=foulfoxhacks','/widget?platform=github&username=foulfoxhacks',...['graph','carousel','ticker'].flatMap(view=>[`/widget?platform=github&username=foulfoxhacks&view=${view}`,`/widget?platform=github&username=foulfoxhacks&view=${view}&theme=creator`])];
 const results=[];
 try{
  for(const width of [320,1440])for(const [index,route] of routes.entries()){
@@ -15,6 +15,7 @@ try{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   const response=await page.goto(origin+route,{waitUntil:'networkidle'});
   assert.equal(response.status(),200);assert.equal(await page.locator('h1').count(),1);
+  if(route.includes('theme=creator'))assert.equal(await page.locator('html').getAttribute('class'),'theme-creator');
   const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));
   assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
   await page.evaluate(await fs.readFile(path.resolve('node_modules/axe-core/axe.min.js'),'utf8'));

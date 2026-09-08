@@ -134,6 +134,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
       const profile=PLATFORMS.find(p=>p.id===id),view=button.dataset.kitDisplay;
       if(!profile||!['graph','carousel','ticker'].includes(view||''))return;
       const url=new URL('/widget','https://social-poller.kc3wca.workers.dev');url.searchParams.set('platform',profile.id);url.searchParams.set('username',profile.handle.slice(1));url.searchParams.set('view',view!);url.searchParams.set('metric',profile.metrics[0].key);
+      url.searchParams.set('theme','creator');
       const frame=document.createElement('iframe');frame.src=url.href;frame.title=`${profile.name} ${view} — dated creator metrics`;frame.width='100%';frame.height='720';frame.loading='lazy';frame.referrerPolicy='no-referrer';
       root?.querySelector('[data-history-frame]')?.replaceChildren(frame);
       setText('[data-history-note]',`${profile.name} ${view} requested. If the display cannot load, the dated platform cards below remain available.`);

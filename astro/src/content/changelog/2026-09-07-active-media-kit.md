@@ -122,6 +122,20 @@ Latest collection: 2026-09-08T02:16:40.216Z. Instagram: 6/6 metrics refreshed; T
 
 ## Regression checks
 
+### Original creator design restored
+
+The media kit and press reference now use the existing copper/gold palette,
+cream text, shared font stack, bold uppercase headings and square-edged panels.
+The page-specific purple colors and rounded dashboard styling were removed.
+Content follows the site's bounded width and reflows for narrow screens.
+Requested Social Poller graphs, rotating cards and tickers use the same warm
+theme without loading an embed before the visitor requests it. Approved bios,
+metrics, observation dates, media files and downloads are unchanged.
+This styling release does not add new platform collectors or fill missing data.
+The build, 26-page audit, Worker tests, 24 feature tests, 16 delivery tests,
+eight design/accessibility checks and twelve media-kit behavior checks passed.
+The separately deployed widget theme passed 20 responsive browser checks.
+
 The implementation adds tests for unavailable versus zero values, stale dates, partial failures, account identity, aggregate-only output, static HTML, and indexing headers. The 26-page release audit and 394 local fresh/cached HTTP checks passed, along with the Worker suite, 39 unit/delivery/feed tests, and nine targeted browser behavior checks. The local mobile Lighthouse sample scored 100 for Performance, Accessibility, Best Practices, and SEO, with 1.24-second LCP, zero TBT, and zero layout shift. These are individual laboratory results, not field metrics or an indexing guarantee.
 
 The expanded metrics release passed the 26-page build audit and 19 unit tests, including aggregate privacy filtering and independent TikTok permissions. Its authenticated refresh confirmed all configured Instagram counters and demographic groups, TikTok video-sample averages, Bluesky and GitHub counters, and Twitch viewer snapshots. Account totals that still lack authorization remain unavailable.

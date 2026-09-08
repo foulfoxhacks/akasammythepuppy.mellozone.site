@@ -41,6 +41,29 @@ Do not replace the working production credentials/token state with sandbox
 credentials before a separately tested grant exists. Sandbox setup is not
 production approval for a public multi-creator application.
 
+### Operator-assisted TikTok reconnection
+
+The Stratus main origin is `https://stratussocial.mellozone.site`. Login Kit must
+retain the exact registered callback
+`https://stratus-social.kc3wca.workers.dev/auth/tiktok/callback` (no trailing slash).
+Apply all four sandbox scopes and add the intended account as a sandbox target.
+
+From the repository root, run `node astro/tools/connect-tiktok.mjs --publish`
+in an interactive terminal with GitHub CLI authenticated to this repository.
+Enter the sandbox client secret at the hidden prompt and open the printed
+one-time consent link. Keep this process open for setup only. The callback stores
+only ciphertext encrypted to an in-memory operator key for at most fifteen
+minutes; a browser cookie and single-use state protect the response. No platform
+access/refresh tokens or client secrets are stored in that callback database.
+
+After checking the exact owner and all four account totals, the process saves
+one atomic `TIKTOK_RECONNECT_BUNDLE` Actions secret and dispatches the existing
+workflow. Its first step verifies/adopts the revision into the existing encrypted
+token state. Repeated runs do not reuse the initial, potentially rotated refresh
+token. Subsequent collection remains hourly on Actions, independent of the local
+terminal. A successful callback page alone does not prove that token exchange or
+publication succeeded; verify the workflow and the live media-kit data afterward.
+
 The owner approved public aggregate age, gender and country demographics on
 2026-09-07. The workflow enables `MEDIA_KIT_PUBLISH_DEMOGRAPHICS=true`: Instagram
 Insights is queried only after the account identity is confirmed, using

@@ -92,7 +92,7 @@ try {
     assert.ok(bounds.scroll<=bounds.client+1,`Overflow at zoom ${zoom}`);
   }
   await page.evaluate(()=>document.documentElement.style.zoom='1');
-  await page.route('https://stratus-social.kc3wca.workers.dev/widget?**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><title>Isolated widget fixture</title></head><body>Widget integration fixture</body></html>'}));
+  await page.route('https://stratussocial.mellozone.site/widget?**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><title>Isolated widget fixture</title></head><body>Widget integration fixture</body></html>'}));
   await page.locator('[data-history-profile="instagram"]').click();
   assert.equal(await page.locator('#history-platform').inputValue(),'instagram');
   await page.selectOption('#history-metric','watchSeconds');await page.locator('[data-kit-display="graph"]').click();
@@ -100,7 +100,7 @@ try {
   checks.push('Direct platform-history controls and supported report metrics reach the fixed-origin widget');
   await page.selectOption('#history-platform','facebook');await page.locator('[data-kit-display="graph"]').click();
   const widgetUrl=new URL(await page.locator('[data-history-frame] iframe').getAttribute('src'));
-  assert.equal(widgetUrl.hostname,'stratus-social.kc3wca.workers.dev');assert.equal(widgetUrl.searchParams.get('platform'),'facebook');assert.equal(widgetUrl.searchParams.get('username'),'akasammythepuppy');
+  assert.equal(widgetUrl.hostname,'stratussocial.mellozone.site');assert.equal(widgetUrl.searchParams.get('platform'),'facebook');assert.equal(widgetUrl.searchParams.get('username'),'akasammythepuppy');
   await page.selectOption('#history-metric','followers');await page.selectOption('#history-days','7');await page.locator('[data-kit-display="graph"]').click();
   const selected=new URL(await page.locator('[data-history-frame] iframe').getAttribute('src'));assert.equal(selected.searchParams.get('metric'),'followers');assert.equal(selected.searchParams.get('days'),'7');assert.equal(selected.searchParams.get('theme'),'creator');
   assert.equal(await page.locator('#history-platform option[value="youtube"]').count(),0);

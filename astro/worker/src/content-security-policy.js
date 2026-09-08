@@ -14,6 +14,6 @@ export const CONTENT_SECURITY_POLICY = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "connect-src 'self' https://api.lanyard.rest https://discord.com https://www.facebook.com https://connect.facebook.net https://*.clarity.ms https://cloudflareinsights.com",
-  "frame-src https://calendar.google.com https://discord.com https://social-poller.kc3wca.workers.dev https://stratus-social.kc3wca.workers.dev",
+  "frame-src https://calendar.google.com https://discord.com https://social-poller.kc3wca.workers.dev https://stratus-social.kc3wca.workers.dev https://stratussocial.mellozone.site",
   "manifest-src 'self'"
 ].join('; ');

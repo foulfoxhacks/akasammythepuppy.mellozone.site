@@ -16,6 +16,13 @@ is still a measured zero. This is not a unique-person audience estimate.
 
 ## Available numbers and connection gaps
 
+Stratus now uses [stratussocial.mellozone.site](https://stratussocial.mellozone.site/)
+for its main site, documentation and media-kit chart embeds. An operator-assisted
+TikTok consent handoff is being connected to the existing scheduled collector.
+It checks the account identity, requested scopes and all four account totals
+before replacing the working grant. Account totals remain pending until that new
+consent succeeds; this is not public self-service enrollment.
+
 The overview now shows YouTube's raw subscriber count, separately from the
 comparison scale and combined audience. A failed refresh no longer hides a
 previously observed GitHub count: its original date and older-snapshot label
@@ -44,10 +51,10 @@ separate. Missing periods do not receive invented data points.
 
 ## A separate Stratus Social service
 
-[Stratus Social](https://stratus-social.kc3wca.workers.dev/) starts as a separate
+[Stratus Social](https://stratussocial.mellozone.site/) starts as a separate
 read-only profile explorer and widget service, backed by the existing Social
 Poller collector. The supplied logo is preserved on a white panel rather than
-redrawn. A [developer guide](https://stratus-social.kc3wca.workers.dev/docs/)
+redrawn. A [developer guide](https://stratussocial.mellozone.site/docs/)
 and connection coverage page explain the available reads and embed options.
 
 GitHub, Bluesky and Twitch support public lookups. Other enabled platform views

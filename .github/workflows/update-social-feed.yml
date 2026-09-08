@@ -36,6 +36,7 @@ jobs:
 
       - name: Poll TikTok, Instagram and Bluesky
         env:
+          TIKTOK_RECONNECT_BUNDLE: ${{ secrets.TIKTOK_RECONNECT_BUNDLE }}
           BLUESKY_HANDLE: ${{ vars.BLUESKY_HANDLE }}
           TIKTOK_USERNAME: ${{ vars.TIKTOK_USERNAME }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}

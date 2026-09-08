@@ -19,6 +19,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { writeOptimizedCacheImage } from './image-cache.mjs';
 import { PUBLIC_ROOT, recordFeedCheck } from './feed-contract.mjs';
+import {activateReconnect} from './tiktok-grant.mjs';
 
 export const ROOT = PUBLIC_ROOT;
 const DATA_DIR = path.join(ROOT, 'assets', 'data');
@@ -199,8 +200,9 @@ function itemKey(item) {
 }
 
 async function refreshTikTokToken(state) {
-  const clientKey = process.env.TIKTOK_CLIENT_KEY;
-  const clientSecret = process.env.TIKTOK_CLIENT_SECRET;
+  const replacement=await activateReconnect(state,process.env);
+  const clientKey = replacement?.clientKey || process.env.TIKTOK_CLIENT_KEY;
+  const clientSecret = replacement?.clientSecret || process.env.TIKTOK_CLIENT_SECRET;
   const refreshToken = state.tiktok?.refreshToken || process.env.TIKTOK_REFRESH_TOKEN;
 
   if (clientKey && clientSecret && refreshToken) {
@@ -216,6 +218,7 @@ async function refreshTikTokToken(state) {
       body: form
     });
     state.tiktok = {
+      ...(state.tiktok?.grantRevision?{grantRevision:state.tiktok.grantRevision}:{}),
       accessToken: token.access_token,
       refreshToken: token.refresh_token || refreshToken,
       refreshedAt: new Date().toISOString(),

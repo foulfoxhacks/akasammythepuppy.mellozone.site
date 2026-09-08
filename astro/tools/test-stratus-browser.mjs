@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
-const base=process.argv[2]||'https://stratus-social.kc3wca.workers.dev';
+const base=process.argv[2]||'https://stratussocial.mellozone.site';
 const label=process.argv[3]||'stratus-live';
 if(!/^[a-z0-9-]+$/.test(label))throw Error('Invalid report label');
 const output=path.resolve('.astro/regression',label);await fs.mkdir(output,{recursive:true});

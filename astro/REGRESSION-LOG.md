@@ -1,5 +1,26 @@
 # Screaming Frog follow-up regression log
 
+## TikTok consent handoff and Stratus custom domain — 2026-09-08
+
+- Main Stratus links, chart embeds and its canonical origin now use the owner's
+  `https://stratussocial.mellozone.site` hostname. The exact already-registered
+  TikTok callback remains on the Worker hostname, without a trailing slash.
+- Added a one-time operator consent process: browser-bound state, a fifteen-minute
+  encrypted handoff, and single-use retrieval. Provider secrets and tokens never
+  enter the callback Worker. The connection command accepts its secret privately.
+- A replacement grant must return all four account totals and the exact enrolled
+  identity before one atomic Actions secret is saved. The existing encrypted
+  feed state adopts a verified revision once; Instagram state is preserved.
+- Added regression tests for failed scopes/identity, expired grants, preserving
+  working state, zero-valued counts, handoff replay, expiry and browser mismatch.
+- New consent is pending owner approval; this change alone does not unlock totals.
+  Build, production delivery and OAuth end-to-end results are recorded below.
+- Build, Python release audit (27 pages), Worker suite, 48 feature tests, 16
+  delivery tests, seven feed checks and 17 browser behavior checks passed.
+- Callback deployed on Stratus version 0e130985-6551-443e-9fa3-7311f764f1f7.
+  Both domains return a ready callback with no-store/noindex/no-referrer;
+  the custom-domain homepage/docs return their correct indexable canonicals.
+
 ## Media-kit unavailable-card follow-up — 2026-09-08
 
 - Confirmed GitHub lookup reports `upstream_limited`; authenticated Actions
@@ -16,7 +37,15 @@
 - Added unit/browser regressions for all of the above: build, 27-page Python
   release audit, Worker regression suite, 45 feature tests, 16 delivery tests and
   17 browser checks pass. Collector: 76 tests, types and dry-run pass. Production
-  verification pending.
+  verification completed: Actions run 34214777537 succeeded; live GitHub has four
+  followers, eight following and nine public repositories, with the new source
+  time preserved. YouTube's 566 rounded subscribers are visible separately.
+- Production checks passed: 27 canonical routes under three user agents, 409
+  HTTP/revalidation checks, 17 browser checks, and 32 metric fields across ten
+  platform panels plus 108 content records. Unknown values stayed unknown.
+- Mobile media-kit Lighthouse: 98 performance / 100 accessibility / 100 best
+  practices / 100 SEO, LCP 2.134 s, TBT 0 ms and CLS 0. Isolated browser trace:
+  LCP 392 ms, CLS 0; no speculative performance changes were made.
 
 ## Stratus Social and media-kit chart release — 2026-09-08
 

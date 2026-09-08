@@ -1,11 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {PLATFORMS,KIT_PLATFORMS,AUDIENCE_PLATFORM_COUNT,OTHER_PROFILES,numberValue,audience,status,MAX_AGE,mergeSnapshot,fresh,sourceLabel} from '../src/data/media-kit.mjs';
+import {PLATFORMS,KIT_PLATFORMS,AUDIENCE_PLATFORM_COUNT,OTHER_PROFILES,numberValue,audience,audienceBreakdown,status,MAX_AGE,mergeSnapshot,fresh,sourceLabel} from '../src/data/media-kit.mjs';
 import {collect,mergeMetrics} from './poll-media-kit.mjs';
 import {average,requireIdentity,collectors,demographicRows} from './media-kit-collectors.mjs';
 const date = '2026-09-07T12:00:00.000Z';
 const ig = PLATFORMS[0];
+test('audience bars use current comparable counts on one scale, never converting missing or stale values to zero',()=>{
+ const now=Date.parse(date),m={value:0,sampledAt:date,current:true};
+ const source={platforms:{instagram:{metrics:{followers:m}},bluesky:{metrics:{followers:{...m,value:83}}},twitch:{metrics:{followers:{...m,value:25,current:false}}},reddit:{metrics:{karma:{...m,value:999}}}}};
+ const chart=audienceBreakdown(source,now);assert.equal(chart.rows.length,10);assert.equal(chart.max,83);
+ assert.equal(chart.rows.find(r=>r.id==='instagram').value,0);assert.equal(chart.rows.find(r=>r.id==='twitch').value,null);assert.equal(chart.rows.find(r=>r.id==='youtube').value,null);
+ assert.equal(audienceBreakdown(source,now+MAX_AGE+1).rows.every(r=>r.value===null),true);
+});
 
 test('saved-page counters retain owner-supplied attribution, date and X following coverage',()=>{
  const observed=Date.parse(date),metric={value:1200,sampledAt:date,current:true,precision:'rounded',source:{kind:'owner_export',url:'https://x.com/akasammythepup'}};

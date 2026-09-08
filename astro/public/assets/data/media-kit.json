@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-09-08T05:58:02.640Z",
+  "generatedAt": "2026-09-08T06:06:02.721Z",
   "platforms": {
     "instagram": {
       "checkedAt": "2026-09-08T05:58:02.640Z",
@@ -8,35 +8,71 @@
         "followers": {
           "value": 198,
           "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "authorized_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         },
         "following": {
           "value": 307,
           "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "authorized_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         },
         "posts": {
           "value": 406,
           "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "authorized_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         },
         "sampleLikes": {
           "value": 174,
           "sampledAt": "2026-09-08T05:58:02.640Z",
           "current": true,
-          "sampleSize": 12
+          "sampleSize": 12,
+          "precision": "sample",
+          "scope": "lifetime counters on a recent-post sample",
+          "source": {
+            "kind": "authorized_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         },
         "averageLikes": {
           "value": 14.5,
           "sampledAt": "2026-09-08T05:58:02.640Z",
           "current": true,
-          "sampleSize": 12
+          "sampleSize": 12,
+          "precision": "sample",
+          "scope": "lifetime counters on a recent-post sample",
+          "source": {
+            "kind": "authorized_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         },
         "averageComments": {
           "value": 6,
           "sampledAt": "2026-09-08T05:58:02.640Z",
           "current": true,
-          "sampleSize": 12
+          "sampleSize": 12,
+          "precision": "sample",
+          "scope": "lifetime counters on a recent-post sample",
+          "source": {
+            "kind": "authorized_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         }
       },
       "demographics": {
@@ -169,115 +205,225 @@
         "followers": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.tiktok.com/@akasammythepuppy"
+          }
         },
         "following": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.tiktok.com/@akasammythepuppy"
+          }
         },
         "posts": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.tiktok.com/@akasammythepuppy"
+          }
         },
         "likes": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.tiktok.com/@akasammythepuppy"
+          }
         },
         "averageViews": {
           "value": 1374.7,
           "sampledAt": "2026-09-08T05:58:02.640Z",
           "current": true,
-          "sampleSize": 12
+          "sampleSize": 12,
+          "precision": "sample",
+          "scope": "lifetime counters on a recent-post sample",
+          "source": {
+            "kind": "authorized_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         },
         "averageLikes": {
           "value": 166.5,
           "sampledAt": "2026-09-08T05:58:02.640Z",
           "current": true,
-          "sampleSize": 12
+          "sampleSize": 12,
+          "precision": "sample",
+          "scope": "lifetime counters on a recent-post sample",
+          "source": {
+            "kind": "authorized_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         },
         "averageComments": {
           "value": 5.2,
           "sampledAt": "2026-09-08T05:58:02.640Z",
           "current": true,
-          "sampleSize": 12
+          "sampleSize": 12,
+          "precision": "sample",
+          "scope": "lifetime counters on a recent-post sample",
+          "source": {
+            "kind": "authorized_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         }
       }
     },
     "youtube": {
-      "checkedAt": null,
+      "checkedAt": "2026-09-08T05:58:02.640Z",
       "metrics": {
         "followers": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.youtube.com/@akasammythepuppy"
+          }
         },
         "posts": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.youtube.com/@akasammythepuppy"
+          }
         },
         "views": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.youtube.com/@akasammythepuppy"
+          }
         }
       }
     },
     "twitch": {
-      "checkedAt": "2026-09-08T05:58:02.640Z",
+      "checkedAt": "2026-09-08T06:06:00.047Z",
       "metrics": {
         "followers": {
-          "value": null,
-          "sampledAt": null,
-          "current": false
+          "value": 25,
+          "sampledAt": "2026-09-08T06:06:00.047Z",
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "third_party_api",
+            "url": "https://decapi.me/twitch/followcount/1453387258?id=true"
+          }
         },
         "viewers": {
           "value": 0,
-          "sampledAt": "2026-09-08T02:16:40.216Z",
-          "current": false
+          "sampledAt": "2026-09-08T06:05:59.960Z",
+          "current": true,
+          "precision": "exact",
+          "scope": "concurrent at observation",
+          "source": {
+            "kind": "third_party_api",
+            "url": "https://decapi.me/twitch/viewercount/1453387258?id=true"
+          }
         }
-      }
+      },
+      "demographics": {}
     },
     "bluesky": {
-      "checkedAt": "2026-09-08T05:58:02.640Z",
+      "checkedAt": "2026-09-08T06:06:02.721Z",
       "metrics": {
         "followers": {
           "value": 83,
-          "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
-        },
-        "posts": {
-          "value": 152,
-          "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
+          "sampledAt": "2026-09-08T06:06:02.721Z",
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=akasammythepuppy.me"
+          }
         },
         "following": {
           "value": 94,
-          "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
+          "sampledAt": "2026-09-08T06:06:02.721Z",
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=akasammythepuppy.me"
+          }
+        },
+        "posts": {
+          "value": 152,
+          "sampledAt": "2026-09-08T06:06:02.721Z",
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=akasammythepuppy.me"
+          }
         }
-      }
+      },
+      "demographics": {}
     },
     "x": {
-      "checkedAt": null,
+      "checkedAt": "2026-09-08T05:58:02.640Z",
       "metrics": {
         "followers": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://x.com/akasammythepup"
+          }
         },
         "following": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://x.com/akasammythepup"
+          }
         },
         "posts": {
           "value": null,
           "sampledAt": null,
-          "current": false
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://x.com/akasammythepup"
+          }
         }
       }
     },
@@ -287,24 +433,151 @@
         "followers": {
           "value": 4,
           "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
-        },
-        "repositories": {
-          "value": 9,
-          "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         },
         "following": {
           "value": 8,
           "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
+        },
+        "repositories": {
+          "value": 9,
+          "sampledAt": "2026-09-08T05:58:02.640Z",
+          "current": true,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
         },
         "stars": {
           "value": 0,
           "sampledAt": "2026-09-08T05:58:02.640Z",
-          "current": true
+          "current": true,
+          "precision": "exact",
+          "scope": "sum on owned public repositories",
+          "source": {
+            "kind": "public_api",
+            "url": "https://akasammythepuppy.me/assets/data/media-kit.json"
+          }
+        }
+      },
+      "demographics": {}
+    },
+    "facebook": {
+      "checkedAt": "2026-09-08T06:06:14.884Z",
+      "metrics": {
+        "followers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.facebook.com/akasammythepuppy"
+          }
+        },
+        "likes": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.facebook.com/akasammythepuppy"
+          }
         }
       }
+    },
+    "kick": {
+      "checkedAt": "2026-09-08T06:06:14.884Z",
+      "metrics": {
+        "followers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://kick.com/akasammythepuppy"
+          }
+        },
+        "viewers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "precision": "exact",
+          "scope": "concurrent at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://kick.com/akasammythepuppy"
+          }
+        }
+      }
+    },
+    "reddit": {
+      "checkedAt": "2026-09-08T06:06:14.884Z",
+      "metrics": {
+        "karma": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.reddit.com/user/luvzfurrz01998"
+          }
+        }
+      }
+    },
+    "linkedin": {
+      "checkedAt": "2026-09-08T06:06:14.884Z",
+      "metrics": {
+        "followers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "precision": "exact",
+          "scope": "account total at observation",
+          "source": {
+            "kind": "public_api",
+            "url": "https://www.linkedin.com/in/foulfoxhacks"
+          }
+        }
+      }
+    },
+    "vrchat": {
+      "checkedAt": "2026-09-08T06:06:14.884Z",
+      "metrics": {}
+    },
+    "steam": {
+      "checkedAt": "2026-09-08T06:06:14.884Z",
+      "metrics": {}
+    },
+    "playstation": {
+      "checkedAt": "2026-09-08T06:06:14.884Z",
+      "metrics": {}
+    },
+    "spotify": {
+      "checkedAt": "2026-09-08T06:06:14.884Z",
+      "metrics": {}
     }
   }
 }

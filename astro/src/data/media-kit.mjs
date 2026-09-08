@@ -44,6 +44,17 @@ export function audience(snapshot, now = Date.now()) {
   const values = KIT_PLATFORMS.map(p => snapshot?.platforms?.[p.id]?.metrics?.followers).filter(m => fresh(m,now));
   return {value:values.length ? values.reduce((sum,m)=>sum + Number(m.value),0) : null, count:values.length};
 }
+// One shared scale for comparable follower/subscriber totals only. Unknown and
+// expired values have no bar; a genuine current zero remains a measured zero.
+export function audienceBreakdown(snapshot, now = Date.now()) {
+  const rows = KIT_PLATFORMS.filter(p=>p.metrics.some(m=>m.key==='followers')).map(p=>{
+    const metric=snapshot?.platforms?.[p.id]?.metrics?.followers;
+    return {id:p.id,name:p.name,label:p.id==='youtube'?'Subscribers':'Followers',value:fresh(metric,now)?Number(metric.value):null,
+      observedAt:metric?.sampledAt||null,source:sourceLabel(metric),precision:metric?.precision||null,
+      state:fresh(metric,now)?'Current snapshot':numberValue(metric?.value)!==null?'Older snapshot':'Unavailable'};
+  });
+  return {rows,max:Math.max(1,...rows.map(r=>r.value??0))};
+}
 export function status(source, now = Date.now(), expected = Object.keys(source?.metrics || {}).length) {
   const values = Object.values(source?.metrics || {});
   const available = values.filter(m => numberValue(m?.value) !== null);

@@ -1,0 +1,49 @@
+---
+title: "Stratus Social and clearer media-kit charts"
+summary: "A separate profile explorer, source-labeled charts, and platform-by-platform audience breakdowns in the creator site’s original style."
+date: 2026-09-08
+slug: stratus-social-media-kit
+keywords:
+  - Stratus Social
+  - creator media kit
+  - source-labeled statistics
+---
+
+The [media kit](/media-kit/) now separates reported audience counts by platform
+using a shared linear scale. Current follower and subscriber snapshots receive
+a bar. Unknown and expired values remain explicitly unavailable; a real zero
+is still a measured zero. This is not a unique-person audience estimate.
+
+## Charts in the creator site’s own style
+
+The existing copper, gold and dark palette, approved biography, creator artwork,
+press assets and collaboration links are preserved. Metric and date-range
+selectors make it possible to inspect a particular statistic without loading
+every external widget on initial page load. Motion remains opt-in.
+
+Historical charts identify their axis range and show first/latest observations.
+Different sources, measurement scopes, precision levels and sample sizes remain
+separate. Missing periods do not receive invented data points.
+
+## A separate Stratus Social service
+
+[Stratus Social](https://stratus-social.kc3wca.workers.dev/) starts as a separate
+read-only profile explorer and widget service, backed by the existing Social
+Poller collector. The supplied logo is preserved on a white panel rather than
+redrawn. A [developer guide](https://stratus-social.kc3wca.workers.dev/docs/)
+and connection coverage page explain the available reads and embed options.
+
+GitHub, Bluesky and Twitch support public lookups. Other enabled platform views
+use already-published registered-creator snapshots; they do not imply arbitrary
+account access. Self-service account connections and live event streams are not
+part of this first release. YouTube displays are not enabled on Stratus while
+its retention and redistribution requirements are reviewed.
+
+The supplied X/FxEmbed starter passed its 23 mocked unit tests independently.
+It has not been activated: response limits, identity checks and enforced
+collection/publication permissions still need integration review. No paid X
+fallback, crawler-block bypass, or credentials from screenshots were enabled.
+
+Available data still varies by platform. TikTok video-sample averages do not
+establish a follower total; missing accounts and demographic groups remain
+unavailable until a supported source supplies them.

@@ -1,5 +1,48 @@
 # Screaming Frog follow-up regression log
 
+## Stratus Social and media-kit chart release — 2026-09-08
+
+- Preserved main, active Astro deployment, approved biography, routes and robots.
+- Added static, accessible platform audience bars with shared freshness rules;
+  unknown/stale values have no visible bar and genuine zero remains measurable.
+- Added bounded metric/date selectors and click-loaded Stratus widgets using
+  the existing creator theme. CSP adds only the exact new Worker frame origin.
+  Existing collector relay and schedules are unchanged.
+- Shared chart rendering adds explicit axis bounds, first/latest observations,
+  source-URL/sample-size separation and gap preservation. No fabricated history.
+- A separate branded read-only Worker retains the existing collector rather
+  than duplicating platform requests. Its 50 unit tests pass; the supplied X
+  starter's 23 tests also pass but no live X adapter is enabled.
+- Build, release audit, browser and production checks are pending below.
+- Refreshed the already-public snapshot at 06:06 UTC: four current audience
+  sources total 310; TikTok has video-sample metrics but no follower count.
+  Added an explicit release-time sync tool reusing the bounded relay validator;
+  it never receives platform credentials or invokes a paid provider.
+- Build, Python audit (27 canonical routes), Worker regression suite, 27 feature
+  tests, 16 delivery tests, 14 behavior checks and eight responsive/axe checks
+  passed. Python was not on PATH; the bundled Python ran the required audit.
+- Local Wrangler returned a redirect loop. Built-file Astro preview passed
+  layout checks; production HTTP/robots/cache verification remains separate.
+- Live canonical delivery passed for 27 routes under three user agents, plus
+  12 redirects and five discovery endpoints. Fourteen production behavior checks
+  passed. Mobile Lighthouse measured 99 performance and 100 accessibility,
+  best practices and SEO for both /media-kit/ and /press/, with zero layout shift.
+- GET/HEAD/conditional-cache regression report contains zero failures. The
+  actual cross-origin graph (not a browser fixture) loads with the correct theme
+  and no JavaScript exceptions. Source captures are in the ignored
+  .astro/regression/stratus-integrated-live directory.
+- Follow-up infrastructure work is isolated in the separate Stratus repository:
+  a rootless VPS container stores selected already-public observations for
+  seven days. It adds no site dependency, provider credentials or public port.
+  The site and existing Cloudflare schedules remain in place; details and
+  container regression results are in Social Poller's change/regression logs.
+- Reconciled two incoming automated content commits before publishing. The only
+  overlap was the media-kit snapshot; every incoming measured value had the same
+  or a later observation in the release, including unchanged demographic rows.
+  Kept the source-labeled release values and all incoming community/feed changes.
+- After reconciliation, the production build, 27-route Python audit, Worker
+  assertions, 27 feature tests and 16 delivery tests passed again.
+
 ## Optional offline saved-page counters — 2026-09-08
 
 - Added X following to the media-kit field definitions and an explicit

@@ -3,7 +3,7 @@ import press from '../page-source/press.html?raw';
 import Document from '../components/ProjectDocument.astro';
 import snapshot from '../../public/assets/data/media-kit.json';
 import social from '../../public/assets/data/social-feed.json';
-import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, REPORT_METRICS, audience, formatNumber, formatDate, fresh, status, sourceLabel } from '../data/media-kit.mjs';
+import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, REPORT_METRICS, audience, audienceBreakdown, formatNumber, formatDate, fresh, status, sourceLabel } from '../data/media-kit.mjs';
 const title = 'Active Media Kit | Sammy The Femboy Puppy';
 const description = 'Explore Sammy’s creator platforms, dated audience metrics, recent content, official media assets, and collaboration contact in one media kit.';
 const keywords = ['Sammy The Femboy Puppy','creator media kit','platform metrics','creator collaboration','AKASammyThePuppy'];
@@ -12,6 +12,7 @@ const entity = {'@type':'ItemList','@id':'https://akasammythepuppy.me/media-kit/
 const bio = press.match(/<p class="press-bio" id="quick-bio-copy">([^<]+)<\/p>/)?.[1];
 if (!bio) throw new Error('Approved press biography missing');
 const now = Date.now();
+const breakdown = audienceBreakdown(snapshot,now);
 const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.id).slice(0,1));
 ---
 <Document {title} {description} {keywords} path="/media-kit/" name="Media kit" {entity} mediaKit>
@@ -31,13 +32,14 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
       <div class="mk-overview-note"><p>A sum of recently checked accounts, <strong>not unique people</strong>. Unavailable, failed and expired metrics are excluded; third-party public counters expire after ten minutes.</p><p>Twitch public counters refresh on a five-minute schedule; other connected sources refresh hourly. Upstream caching, permissions and reporting delays apply.</p><p class="mk-date">Latest collection: <span data-collection-date>{formatDate(snapshot.generatedAt)}</span></p></div>
     </section>
     <nav class="mk-platform-nav" aria-label="Media kit platforms">{PLATFORMS.map(p=><a href={`#platform-${p.id}`}><span class="mk-monogram" aria-hidden="true">{p.code}</span>{p.name}</a>)}<a href="#more-platforms">More platforms</a></nav>
+    <section class="mk-section mk-audience-breakdown" aria-labelledby="audience-breakdown-title"><div class="mk-section-heading"><div><p class="mk-eyebrow">Audience / platform by platform</p><h2 id="audience-breakdown-title">The numbers, in perspective.</h2></div><a class="mk-text-link" href="#metric-history">Explore recorded history ↘</a></div><p>Follower and subscriber counts share one linear scale. Only current snapshots receive a bar; an unavailable count is not zero. These are platform totals, not distinct people.</p><ul class="mk-audience-bars">{breakdown.rows.map(row=><li data-audience-row={row.id}><div class="mk-audience-bar-heading"><a href={`#platform-${row.id}`}>{row.name}</a><strong data-bar-value>{formatNumber(row.value)}</strong></div><meter min="0" max={breakdown.max} value={row.value??0} hidden={row.value===null} aria-label={`${row.name}: ${formatNumber(row.value)} ${row.label.toLowerCase()}`} data-audience-meter/><p data-bar-note>{row.state} · {row.source}{row.precision==='rounded'?' · Rounded':''}{row.observedAt?` · ${formatDate(row.observedAt)}`:''}</p></li>)}</ul></section>
     <section class="mk-bio" aria-labelledby="mk-about-title"><p class="mk-eyebrow">About the creator</p><h2 id="mk-about-title">Creative expression meets technology.</h2><p>{bio}</p><a class="mk-text-link" href="/projects/">Explore the project hub <span aria-hidden="true">↗</span></a></section>
     <section class="mk-section mk-profile-breakdown" aria-labelledby="creator-breakdown-title"><p class="mk-eyebrow">Creator profile</p><h2 id="creator-breakdown-title">One identity. Several kinds of work.</h2><div class="mk-brief-grid">
       <article><h3>Creator &amp; streamer</h3><p>Furry content and livestreaming.</p><a class="mk-text-link" href="/work/">Content &amp; portfolio</a> · <a class="mk-text-link" href="/schedule/">Stream schedule</a></article>
       <article><h3>Developer</h3><p>Software development and creator tooling.</p><a class="mk-text-link" href="/projects/">Projects, documentation &amp; releases</a></article>
       <article><h3>VRChat creator</h3><p>Avatar customization and creative expression.</p><a class="mk-text-link" href="/about/">Full creator background</a></article>
     </div><dl class="mk-facts"><div><dt>Published name</dt><dd>Sammy The Femboy Puppy</dd></div><div><dt>Creator handle</dt><dd>AKASammyThePuppy</dd></div><div><dt>Also known as</dt><dd>Sammy The Puppy · Sammy The Foxxo</dd></div><div><dt>Press &amp; attribution</dt><dd><a href="/press/">Approved bios, source references &amp; media usage</a></dd></div></dl></section>
-    <section class="mk-section" id="metric-history" aria-labelledby="history-title"><p class="mk-eyebrow">Explore the numbers</p><h2 id="history-title">History &amp; live display styles</h2><p>Explore recorded follower counts, rotate through a profile’s metrics, or view a compact ticker. These displays use dated observations from the separate Social Poller service. A graph needs more than one real observation before it can show a trend.</p><div class="mk-history-controls"><label for="history-platform">Profile<select id="history-platform">{PLATFORMS.map(p=><option value={p.id}>{p.name} · {p.handle}</option>)}</select></label><div class="mk-actions">{[['graph','Load history graph'],['carousel','Load rotating cards'],['ticker','Load metric ticker']].map(([view,label])=><button type="button" class="mk-button" data-kit-display={view}>{label}</button>)}</div></div><div class="mk-history-frame" data-history-frame></div><p class="mk-source-note" data-history-note role="status">Displays load only when requested. Rotation is opt-in and respects reduced-motion settings.</p><noscript><p><a href="https://social-poller.kc3wca.workers.dev/?platform=instagram&amp;username=akasammythepuppy&amp;view=graph">Open the dated history directly</a>.</p></noscript></section>
+    <section class="mk-section" id="metric-history" aria-labelledby="history-title"><p class="mk-eyebrow">Explore the numbers / Stratus Social</p><h2 id="history-title">History &amp; display styles</h2><p>Choose a metric and reporting range, rotate through a profile’s statistics, or view a compact ticker. <a class="mk-text-link" href="https://stratus-social.kc3wca.workers.dev/">Stratus Social</a> displays dated observations from the existing collector. A graph needs more than one real observation before it can show a trend. YouTube displays are not enabled while its data-use requirements are reviewed.</p><div class="mk-history-controls"><div class="mk-history-selectors"><label for="history-platform">Profile<select id="history-platform">{PLATFORMS.filter(p=>p.id!=='youtube').map(p=><option value={p.id}>{p.name} · {p.handle}</option>)}</select></label><label for="history-metric">Metric<select id="history-metric">{PLATFORMS[0].metrics.map(m=><option value={m.key}>{m.label}</option>)}</select></label><label for="history-days">Observation range<select id="history-days">{[7,30,90,365].map(days=><option value={days} selected={days===30}>{days} days</option>)}</select></label></div><div class="mk-actions">{[['graph','Load history graph'],['carousel','Load rotating cards'],['ticker','Load metric ticker']].map(([view,label])=><button type="button" class="mk-button" data-kit-display={view}>{label}</button>)}</div></div><div class="mk-history-frame" data-history-frame></div><p class="mk-source-note" data-history-note role="status">Displays load only when requested. Rotation is opt-in and respects reduced-motion settings.</p><noscript><p><a href="https://stratus-social.kc3wca.workers.dev/?platform=instagram&amp;username=akasammythepuppy&amp;view=graph">Open the dated history directly</a>.</p></noscript></section>
     <div class="mk-platforms">
       {PLATFORMS.map(p=>{
         const source = snapshot.platforms[p.id] || {metrics:{},checkedAt:null};
@@ -65,7 +67,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
   </div>
   <script type="application/json" id="mk-snapshot" set:html={JSON.stringify(snapshot).replaceAll('<','\\u003c')}/>
   <script>
-    import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, PLATFORMS as CORE_PLATFORMS, REPORT_METRICS, DEMOGRAPHICS, MAX_AGE, audience, formatNumber, formatDate, fresh, status, mergeSnapshot, sourceLabel } from '../data/media-kit.mjs';
+    import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, PLATFORMS as CORE_PLATFORMS, REPORT_METRICS, DEMOGRAPHICS, MAX_AGE, audience, audienceBreakdown, formatNumber, formatDate, fresh, status, mergeSnapshot, sourceLabel } from '../data/media-kit.mjs';
     const root = document.querySelector<HTMLElement>('#media-kit');
     let snapshot: any = JSON.parse(document.getElementById('mk-snapshot')?.textContent || '{}');
     let pending = false;
@@ -76,6 +78,13 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
       setText('[data-audience-total]',formatNumber(total.value));
       setText('[data-audience-coverage]',`${total.count} of ${AUDIENCE_PLATFORM_COUNT}`);
       setText('[data-collection-date]',formatDate(snapshot.generatedAt));
+      const breakdown=audienceBreakdown(snapshot,now);
+      for(const row of breakdown.rows){
+        const item=root.querySelector(`[data-audience-row="${row.id}"]`);if(!item)continue;
+        setText('[data-bar-value]',formatNumber(row.value),item);
+        setText('[data-bar-note]',`${row.state} · ${row.source}${row.precision==='rounded'?' · Rounded':''}${row.observedAt?` · ${formatDate(row.observedAt)}`:''}`,item);
+        const meter=item.querySelector<HTMLMeterElement>('[data-audience-meter]');if(meter){meter.max=breakdown.max;meter.value=row.value??0;meter.hidden=row.value===null;meter.setAttribute('aria-label',`${row.name}: ${formatNumber(row.value)} ${row.label.toLowerCase()}`);}
+      }
       for (const p of PLATFORMS) {
         const source = snapshot.platforms[p.id];
         const panel = root.querySelector(`[data-platform="${p.id}"]`);
@@ -129,11 +138,18 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
     }
     render();
     document.querySelector('.mk-print')?.addEventListener('click',()=>window.print());
+    document.querySelector('#history-platform')?.addEventListener('change',()=>{
+      const p=PLATFORMS.find(p=>p.id===document.querySelector<HTMLSelectElement>('#history-platform')?.value);
+      document.querySelector('#history-metric')?.replaceChildren(...(p?.metrics||[]).map(m=>{const option=document.createElement('option');option.value=m.key;option.textContent=m.label;return option;}));
+    });
     for(const button of document.querySelectorAll<HTMLButtonElement>('[data-kit-display]'))button.addEventListener('click',()=>{
       const id=document.querySelector<HTMLSelectElement>('#history-platform')?.value;
       const profile=PLATFORMS.find(p=>p.id===id),view=button.dataset.kitDisplay;
       if(!profile||!['graph','carousel','ticker'].includes(view||''))return;
-      const url=new URL('/widget','https://social-poller.kc3wca.workers.dev');url.searchParams.set('platform',profile.id);url.searchParams.set('username',profile.handle.slice(1));url.searchParams.set('view',view!);url.searchParams.set('metric',profile.metrics[0].key);
+      const metric=document.querySelector<HTMLSelectElement>('#history-metric')?.value||profile.metrics[0].key;
+      const days=Number(document.querySelector<HTMLSelectElement>('#history-days')?.value||30);
+      if(profile.id==='youtube'||!profile.metrics.some(m=>m.key===metric)||![7,30,90,365].includes(days))return;
+      const url=new URL('/widget','https://stratus-social.kc3wca.workers.dev');url.searchParams.set('platform',profile.id);url.searchParams.set('username',profile.handle.slice(1));url.searchParams.set('view',view!);url.searchParams.set('metric',metric);url.searchParams.set('days',String(days));
       url.searchParams.set('theme','creator');
       const frame=document.createElement('iframe');frame.src=url.href;frame.title=`${profile.name} ${view} — dated creator metrics`;frame.width='100%';frame.height='720';frame.loading='lazy';frame.referrerPolicy='no-referrer';
       root?.querySelector('[data-history-frame]')?.replaceChildren(frame);

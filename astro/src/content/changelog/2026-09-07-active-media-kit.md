@@ -141,8 +141,15 @@ The adapter passed 31 Worker unit tests, type generation and a deployment dry ru
 Its deployed API and saved follower history returned source-labeled observations;
 26 responsive widget/browser cases passed. Site checks passed the build, 26-route
 audit, Worker assertions, 25 feature and 16 delivery tests, twelve media-kit
-behavior cases and eight design/accessibility cases. Production site verification
-is pending.
+behavior cases and eight design/accessibility cases locally and in production.
+Production also passed 394 HTTP/cache checks and the 26-page, three-user-agent
+indexability sweep. Live robots.txt matched its committed source exactly.
+The real media-kit relay and isolated browser showed the source-labeled Twitch
+count without page errors. Mobile Lighthouse measured 99 Performance and 100
+for Accessibility, Best Practices and SEO, with zero layout shift.
+Public Twitch lookup was also verified using a different channel: other users
+can use the same read-only profile API and widgets without their own platform
+key. Permanent history and background scheduling remain registered-owner-only.
 
 ### Original creator design restored
 

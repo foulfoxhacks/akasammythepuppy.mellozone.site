@@ -11,12 +11,24 @@
   adapter tests include invalid IDs, error text, partial failure and offline zero.
 - Build, 26-route release audit, Worker assertions, 25 feature tests and 16
   delivery tests passed. Twelve local media-kit behavior checks and eight
-  original-design/axe cases passed. Production site verification is pending.
+  original-design/axe cases passed locally and in production.
 - The initial preview omitted Wrangler's explicit local host and redirected
   to itself. Restarting with --ip 127.0.0.1 --host 127.0.0.1 resolved the test
   setup issue without changing production routing.
 - The separate live Worker passed 26 responsive widget cases, including Twitch
   source cards/history; its API and persisted history returned attributed counts.
+- Production commit 2803103 passed the 26-page/three-user-agent delivery sweep,
+  12 canonical redirects, five discovery endpoints and 394 HTTP/cache variants.
+  Live robots.txt exactly matched the committed authority. An isolated browser
+  confirmed the real relay's 25 Twitch followers, third-party label, current
+  observation date and no page errors (not fixture data).
+- Mobile Lighthouse: 99 performance, 100 accessibility, 100 best practices,
+  100 SEO; LCP 1696 ms, TBT 28 ms, CLS 0. No new media/chart payload was added.
+  The shared DevTools trace changed navigation target; the isolated Lighthouse
+  run and browser checks are the authoritative page-specific results.
+- General-service verification: a different public Twitch username resolved
+  independently through the same API. Public lookups/widgets are reusable;
+  permanent histories and scheduled collection remain registered-owner-only.
 
 ## Creator reference design restoration
 

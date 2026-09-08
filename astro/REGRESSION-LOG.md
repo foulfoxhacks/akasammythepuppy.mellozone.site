@@ -26,6 +26,15 @@
 - CI run 34217334286 rejected the literal GitHub repository name as an old
   website hostname. The operator now uses GitHub CLI's current-checkout repository
   resolution; the canonical-domain guard remains unchanged.
+- Corrected CI run 34217611875 passed. Live media-kit links and frame CSP include
+  the custom domain; the real embedded history graph loaded there without a
+  JavaScript exception. Seventeen production behavior checks, all 27 canonical
+  routes under three user agents, discovery/redirect checks and all ten platform
+  data-to-DOM coverage checks passed. Existing TikTok sample still has twenty
+  records; full account consent remains pending, not reported as connected.
+- Post-release mobile Lighthouse: 98/100/100/100, LCP 2.140 s, TBT 8 ms, CLS 0,
+  no warnings. A one-time consent link was supplied; no grant had been received
+  when these results were recorded.
 
 ## Media-kit unavailable-card follow-up — 2026-09-08
 

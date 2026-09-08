@@ -36,7 +36,7 @@ Recent-post averages are labeled as lifetime counters on a sample of up to 12 po
 ## Collection record
 
 <!-- METRICS_REFRESH:START -->
-Latest collection: 2026-09-08T00:24:17.870Z. Instagram: 6/6 metrics refreshed; TikTok: 3/7 metrics refreshed; YouTube: 0/3 metrics refreshed; Twitch: 1/2 metrics refreshed; Bluesky: 3/3 metrics refreshed; X: 0/2 metrics refreshed; GitHub: 4/4 metrics refreshed; Instagram demographics: 3/3 breakdowns refreshed. Missing metrics retain their original observation dates.
+Latest collection: 2026-09-08T01:11:33.823Z. Instagram: 6/6 metrics refreshed; TikTok: 3/7 metrics refreshed; YouTube: 0/3 metrics refreshed; Twitch: 1/2 metrics refreshed; Bluesky: 3/3 metrics refreshed; X: 0/2 metrics refreshed; GitHub: 4/4 metrics refreshed; Instagram demographics: 3/3 breakdowns refreshed. Missing metrics retain their original observation dates.
 <!-- METRICS_REFRESH:END -->
 
 ## Regression checks

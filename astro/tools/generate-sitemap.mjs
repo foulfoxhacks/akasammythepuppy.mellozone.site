@@ -55,6 +55,7 @@ const fallbackDate = '2026-09-05';
 const routes = [
   { loc: `${SITE}/blog/`, lastmod: entries.find((entry) => entry.section === 'blog')?.updated || fallbackDate, changefreq: 'weekly', priority: '0.75' },
   { loc: `${SITE}/changelog/`, lastmod: entries.find((entry) => entry.section === 'changelog')?.updated || fallbackDate, changefreq: 'monthly', priority: '0.70' },
+  { loc: `${SITE}/media-kit/`, lastmod: JSON.parse(await fs.readFile(path.join(ROOT,'public/assets/data/media-kit.json'),'utf8')).generatedAt.slice(0,10), changefreq:'daily', priority:'0.75' },
   { loc: `${SITE}/projects/`, lastmod: projects.map(p=>p.reviewed).sort().at(-1), changefreq: 'monthly', priority: '0.80' },
   ...projects.map(project=>({loc:`${SITE}/projects/${project.slug}/`,lastmod:isoDate(project.reviewed,'reviewed',project.slug),changefreq:'monthly',priority:'0.75'})),
   ...entries.map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' }))

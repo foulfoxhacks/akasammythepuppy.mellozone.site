@@ -1,5 +1,51 @@
 # Screaming Frog follow-up regression log
 
+## 2026-09-07 — Active media kit
+
+Baseline: `7b8cb54`, clean main. Add /media-kit/ without replacing /press/ or
+rewriting its protected biography and downloads. Use supplied screenshots only
+as design references, never as verified current counts or demographic evidence.
+Preserve robots authority, existing routes, primary navigation, feed token rotation,
+static primary content and creator identity. Metrics collector reads encrypted
+tokens only after the existing feed poller; no new browser API credentials.
+
+Baseline live Press trace: mobile 390px, 4x CPU, no network throttling; LCP 1212 ms,
+CLS 0. No unrelated render-blocking changes (estimated savings 0 ms).
+Initial local collection could not fetch public APIs inside the restricted network;
+it wrote honest unavailable states rather than invented numbers. Rerun with network
+approval before treating this as an upstream failure.
+
+Added aggregate-only collectors, per-metric freshness, partial-failure retention,
+six-hour audience cutoff, static platform sections, approved biography reuse,
+local recent-post images, print layout and lightweight visible-tab revalidation.
+Private demographics and unsupported platform analytics remain explicitly absent.
+Tests and measured local/production results are pending below.
+Corrected build: 26-page release audit, 394 local HTTP checks, Worker suite,
+39 unit/delivery/feed tests, and nine focused browser checks passed. Recent-post
+previews were individually scrolled into view and decoded; captured real images
+in `.astro/regression/media-kit-local/media-kit-posts.png`. The earlier full-page
+screenshot had not exercised lazy loading at the final desktop width.
+Local mobile Lighthouse: 100/100/100/100; LCP 1244.6 ms, TBT 0, CLS 0. New
+Astro page script is 4912 uncompressed bytes; no new package dependencies.
+The corrected full local browser sweep (`media-kit-local-v2`) passed all 26 routes:
+104 viewport checks, 52 axe scans and 52 no-JS/failed-external-JS checks. No console
+exceptions, first-party HTTP failures, CSP violations, overflow or broken images.
+Local Worker/indexing checks passed all 394 request variants. The first browser
+sweep found no layout, axe, or console defects, but its legacy-only script-name
+allowlist rejected Astro's correctly fingerprinted media-kit bundle. Extended the
+guard to recognize Astro's eight-character hash and require served bytes to match
+the audited build; unversioned scripts are still rejected. Eight targeted browser
+checks passed for outages, fresh/older/malformed responses, hidden-tab suppression,
+80/125/200/400% CSS zoom, printing and JavaScript exceptions.
+The initial release audit rejected a runtime-added footer label and four decorative
+thumbnail title omissions. Moved navigation additions into authored source HTML
+(keeping the copy-integrity audit intact), and marked decorative thumbnail images
+aria-hidden with empty alt text. All 39 unit/delivery/feed tests already passed.
+The first build failed because a filesystem biography import resolved relative to
+Astro's prerender bundle. Switched to Astro/Vite's build-time raw import, retaining
+the exact same approved biography. No failed build was deployed. Approved network
+collection then returned all three public metrics each for Bluesky and GitHub.
+
 ## 2026-09-07 — Press identity and source references
 
 Baseline: `1dad03c`. Improve the existing /press/ page, not a new duplicate route.

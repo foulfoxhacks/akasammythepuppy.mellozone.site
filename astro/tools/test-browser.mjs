@@ -105,7 +105,15 @@ try {
     if (label !== 'baseline') {
       if (!entry.csp) fail(route,'HTML CSP absent',null);
       for (const src of entry.dom.scripts.filter(src=>new URL(src).origin===new URL(base).origin)) {
-        if (!/\/assets\/js\/versioned\/site-(?:v18|motion|analytics)\.min\.[a-f0-9]{20}\.js$/.test(src)) fail(route,'unversioned script',src);
+        const scriptPath = new URL(src).pathname;
+        const legacyHash = /^\/assets\/js\/versioned\/site-(?:v18|motion|analytics)\.min\.[a-f0-9]{20}\.js$/.test(scriptPath);
+        const astroHash = /^\/_astro\/[\w.-]+\.[\w-]{8}\.js$/.test(scriptPath);
+        if (!legacyHash && !astroHash) fail(route,'unversioned script',src);
+        if (astroHash) {
+          const expected = await fs.readFile(new URL('../dist'+scriptPath,import.meta.url));
+          const delivered = Buffer.from(await (await fetch(src)).arrayBuffer());
+          if (!expected.equals(delivered)) fail(route,'Astro script differs from audited build',src);
+        }
       }
       const identity = await page.locator('meta[name="twitter:creator"]').getAttribute('content');
       if (identity !== '@akasammythepup') fail(route,'X identity',identity);
@@ -150,7 +158,7 @@ try {
         const result = await page.evaluate(async () => await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice'] } }));
         entry[`axe${width}`] = { violations: result.violations.map(v => ({ id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary})) })), incomplete: result.incomplete.map(v=>({id:v.id,count:v.nodes.length,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,checks:[...n.any,...n.all,...n.none].map(c=>({id:c.id,message:c.message,data:c.data}))}))})) };
         for (const v of entry[`axe${width}`].violations) fail(route, `axe ${width}`, v);
-        if (['/','/work/','/connect/','/community/','/schedule/','/press/'].includes(route) || route.startsWith('/projects/')) await page.screenshot({ path: path.join(output, `${route.replaceAll('/','') || 'home'}-${width}.png`), fullPage: true });
+        if (['/','/work/','/connect/','/community/','/schedule/','/press/','/media-kit/'].includes(route) || route.startsWith('/projects/')) await page.screenshot({ path: path.join(output, `${route.replaceAll('/','') || 'home'}-${width}.png`), fullPage: true });
       }
     }
     await page.setViewportSize({ width: 390, height: 844 });

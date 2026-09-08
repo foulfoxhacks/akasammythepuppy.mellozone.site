@@ -54,6 +54,20 @@ jobs:
 
       - name: Verify refresh writes the build input
         run: node astro/tools/check-feed-delivery.mjs source social
+      - name: Refresh aggregate media kit metrics
+        env:
+          SOCIAL_FEED_STATE_KEY: ${{ secrets.SOCIAL_FEED_STATE_KEY }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_API_VERSION: ${{ vars.INSTAGRAM_API_VERSION }}
+          INSTAGRAM_AUTH_MODE: ${{ vars.INSTAGRAM_AUTH_MODE }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          TWITCH_ACCESS_TOKEN: ${{ secrets.TWITCH_ACCESS_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: node astro/tools/poll-media-kit.mjs
       - name: Validate refreshed release before publishing
         working-directory: astro
         run: |
@@ -68,6 +82,7 @@ jobs:
         shell: bash
         run: |
           git add -A astro/public/assets/data/social-feed.json astro/public/assets/data/social-token-state.enc.json astro/public/assets/social-cache astro/src/content/changelog/2026-09-05-rendering-resilience-and-static-social-feeds.md
+          git add astro/public/assets/data/media-kit.json astro/src/content/changelog/2026-09-07-active-media-kit.md
           if git diff --cached --quiet; then
             echo "Social feed did not change."
             exit 0

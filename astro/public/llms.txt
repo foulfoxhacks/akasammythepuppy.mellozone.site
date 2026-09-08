@@ -14,6 +14,7 @@ This file covers the creator site at `https://akasammythepuppy.me/`. Prefer the 
 - [Live status](https://akasammythepuppy.me/live.md): Current Twitch live state, canonical watch page, and stream-discovery route.
 - [Connect](https://akasammythepuppy.me/connect.md): Canonical directory of Sammy's official public profiles and contact routes.
 - [Press and media reference](https://akasammythepuppy.me/press.md): Copy-ready bios, official names, projects, profiles, media assets, credit guidance, and interview contact. The canonical HTML page is /press/.
+- [Active media kit](https://akasammythepuppy.me/media-kit/): Dated platform metrics, available audience counts, recent content, and collaboration links. Counts are not unique people; unavailable analytics are not zero. [Metrics JSON](https://akasammythepuppy.me/assets/data/media-kit.json) includes per-metric observation dates and current/stale flags.
 - [Creator updates](https://akasammythepuppy.me/blog/): First-party announcements, major creator updates, and authored releases.
 - [Changelog](https://akasammythepuppy.me/changelog/): First-party release history and material site or creator-project changes.
 

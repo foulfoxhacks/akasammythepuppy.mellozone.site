@@ -99,6 +99,13 @@ async function loadEncryptedState(key) {
   }
 }
 
+// Read-only handoff after the social poller has refreshed and persisted tokens.
+// Metrics collection must never rotate tokens concurrently with the feed job.
+export async function loadMediaKitTokens() {
+  const state = await loadEncryptedState(parseStateKey(process.env.SOCIAL_FEED_STATE_KEY));
+  return {tiktok:state.tiktok?.accessToken || process.env.TIKTOK_ACCESS_TOKEN || null,instagram:state.instagram?.accessToken || process.env.INSTAGRAM_ACCESS_TOKEN || null};
+}
+
 async function saveEncryptedState(key, state) {
   if (!key || !Object.keys(state).length) return false;
   const iv = crypto.randomBytes(12);

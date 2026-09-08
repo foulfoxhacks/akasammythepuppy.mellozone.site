@@ -25,6 +25,7 @@ ROUTES = {
     "blog/index.html": "/blog/",
     "changelog/index.html": "/changelog/",
 }
+ROUTES["media-kit/index.html"] = "/media-kit/"
 ROUTES["projects/index.html"] = "/projects/"
 PROJECTS = json.loads((SOURCE / "src/data/projects.json").read_text(encoding="utf-8"))
 for project in PROJECTS:

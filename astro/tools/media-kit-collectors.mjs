@@ -1,0 +1,95 @@
+import { numberValue } from '../src/data/media-kit.mjs';
+
+// Only explicit aggregate fields can leave this module. Never persist API bodies,
+// account IDs, tokens, follower lists, private demographics or raw error messages.
+export async function api(url, options = {}, fetcher = fetch) {
+  const response = await fetcher(url, {...options, signal:AbortSignal.timeout(15000), headers:{'User-Agent':'Sammy-MediaKit/1.0 (+https://akasammythepuppy.me/media-kit/)',...options.headers}});
+  if (!response.ok) throw new Error('Upstream request unavailable');
+  const body = await response.json();
+  if (body.error && body.error.code !== 'ok') throw new Error('Upstream access unavailable');
+  return body;
+}
+export function average(items, field) {
+  if (!Array.isArray(items) || !items.length) return null;
+  const values = items.map(item=>numberValue(item[field]));
+  if (values.some(v=>v === null)) return null;
+  return Math.round(values.reduce((a,b)=>a+b,0) / values.length * 10) / 10;
+}
+export function requireIdentity(actual, expected) {
+  if (String(actual || '').toLowerCase() !== expected.toLowerCase()) throw new Error('Account identity mismatch');
+}
+export function collectors(env, tokens, fetcher = fetch) {
+  const get = (url, options) => api(url,options,fetcher);
+  const bearer = token => ({Authorization:`Bearer ${token}`});
+  return {
+    bluesky: async () => {
+      const p = await get('https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=akasammythepuppy.me');
+      requireIdentity(p.handle,'akasammythepuppy.me');
+      return {followers:p.followersCount,following:p.followsCount,posts:p.postsCount};
+    },
+    github: async () => {
+      const p = await get('https://api.github.com/users/foulfoxhacks',{headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'}});
+      requireIdentity(p.login,'foulfoxhacks');
+      return {followers:p.followers,following:p.following,repositories:p.public_repos};
+    },
+    instagram: tokens.instagram ? async () => {
+      const host = env.INSTAGRAM_AUTH_MODE === 'facebook' ? 'graph.facebook.com' : 'graph.instagram.com';
+      const version = /^v\d+\.\d+$/.test(env.INSTAGRAM_API_VERSION || '') ? env.INSTAGRAM_API_VERSION : 'v25.0';
+      const root = `https://${host}/${version}/${encodeURIComponent(env.INSTAGRAM_USER_ID || 'me')}`;
+      const options = {headers:bearer(tokens.instagram)};
+      const p = await get(root+'?fields=username,followers_count,media_count',options);
+      requireIdentity(p.username,'akasammythepuppy');
+      const result = {followers:p.followers_count,posts:p.media_count};
+      try {
+        const posts = (await get(root+'/media?fields=id,username,like_count,comments_count&limit=12',options)).data;
+        if (!Array.isArray(posts)) throw Error('Invalid sample');
+        posts.forEach(post=>requireIdentity(post.username,'akasammythepuppy'));
+        Object.assign(result,{averageLikes:average(posts,'like_count'),averageComments:average(posts,'comments_count'),sampleSize:posts.length});
+      } catch { /* Account totals remain usable if media metrics lack permission. */ }
+      return result;
+    } : null,
+    tiktok: tokens.tiktok ? async () => {
+      const options = {headers:bearer(tokens.tiktok)};
+      // Profile scope establishes the identity before associating private-token data.
+      const identity = await get('https://open.tiktokapis.com/v2/user/info/?fields=username',options);
+      requireIdentity(identity.data?.user?.username,'akasammythepuppy');
+      const result = {};
+      try {
+        const p = (await get('https://open.tiktokapis.com/v2/user/info/?fields=follower_count,video_count,likes_count',options)).data?.user;
+        Object.assign(result,{followers:p?.follower_count,posts:p?.video_count,likes:p?.likes_count});
+      } catch { /* video.list and user.info.stats are independently authorized. */ }
+      try {
+        const posts = (await get('https://open.tiktokapis.com/v2/video/list/?fields=id,like_count,comment_count,view_count',{method:'POST',headers:{...options.headers,'Content-Type':'application/json'},body:JSON.stringify({max_count:12})})).data?.videos;
+        Object.assign(result,{averageViews:average(posts,'view_count'),averageLikes:average(posts,'like_count'),averageComments:average(posts,'comment_count'),sampleSize:posts?.length});
+      } catch { /* Preserve usable account totals. */ }
+      return result;
+    } : null,
+    youtube: env.YOUTUBE_API_KEY ? async () => {
+      const p = (await get('https://www.googleapis.com/youtube/v3/channels?part=statistics&id=UCug0-yBZw7F7CXfIymeBrYQ&key='+encodeURIComponent(env.YOUTUBE_API_KEY))).items?.[0];
+      requireIdentity(p?.id,'UCug0-yBZw7F7CXfIymeBrYQ');
+      return {followers:p.statistics.hiddenSubscriberCount ? null : p.statistics.subscriberCount,posts:p.statistics.videoCount,views:p.statistics.viewCount};
+    } : null,
+    x: env.X_BEARER_TOKEN ? async () => {
+      const p = (await get('https://api.x.com/2/users/by/username/akasammythepup?user.fields=public_metrics',{headers:bearer(env.X_BEARER_TOKEN)})).data;
+      requireIdentity(p?.username,'akasammythepup');
+      return {followers:p.public_metrics.followers_count,posts:p.public_metrics.tweet_count};
+    } : null,
+    twitch: env.TWITCH_CLIENT_ID && (env.TWITCH_ACCESS_TOKEN || env.TWITCH_CLIENT_SECRET) ? async () => {
+      const token = env.TWITCH_ACCESS_TOKEN || (await get('https://id.twitch.tv/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:env.TWITCH_CLIENT_ID,client_secret:env.TWITCH_CLIENT_SECRET,grant_type:'client_credentials'})})).access_token;
+      const options = {headers:{...bearer(token),'Client-Id':env.TWITCH_CLIENT_ID}};
+      const p = (await get('https://api.twitch.tv/helix/users?login=akasammythepuppy',options)).data?.[0];
+      requireIdentity(p?.login,'akasammythepuppy');
+      const result = {};
+      try {
+        const streams = (await get('https://api.twitch.tv/helix/streams?user_id='+encodeURIComponent(p.id),options)).data;
+        if (Array.isArray(streams)) result.viewers = streams.length ? streams[0].viewer_count : 0;
+      } catch { /* Optional, independently authorized metric. */ }
+      // The reference requires a user token; do not pretend app credentials grant it.
+      if (env.TWITCH_ACCESS_TOKEN) {
+        try { result.followers = (await get('https://api.twitch.tv/helix/channels/followers?first=1&broadcaster_id='+encodeURIComponent(p.id),options)).total; }
+        catch { /* Never publish returned individual follower data. */ }
+      }
+      return result;
+    } : null,
+  };
+}

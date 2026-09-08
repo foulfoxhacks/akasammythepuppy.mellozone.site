@@ -1,0 +1,41 @@
+// Approved profile destinations. Metric definitions are shared by build and browser.
+const account = (id, name, handle, url, code, metrics, access) => ({id, name, handle, url, code, metrics, access});
+const metric = (key, label, note = 'Account total at the time checked') => ({key, label, note});
+const followers = metric('followers', 'Followers');
+const sample = (key, label) => metric(key, label, 'Lifetime counts on a sample of recent posts; not a 30-day total');
+export const PLATFORMS = [
+  account('instagram','Instagram','@akasammythepuppy','https://www.instagram.com/akasammythepuppy','IG',[followers,metric('posts','Posts'),sample('averageLikes','Average likes'),sample('averageComments','Average comments')],'Instagram professional-account authorization is needed for these metrics.'),
+  account('tiktok','TikTok','@akasammythepuppy','https://www.tiktok.com/@akasammythepuppy','TT',[followers,metric('posts','Public videos'),metric('likes','Lifetime likes'),sample('averageViews','Average video views'),sample('averageLikes','Average likes'),sample('averageComments','Average comments')],'TikTok profile and statistics scopes are needed; video access alone is not sufficient.'),
+  account('youtube','YouTube','@akasammythepuppy','https://www.youtube.com/@akasammythepuppy','YT',[metric('followers','Subscribers','Public subscriber total, rounded down by YouTube'),metric('posts','Public videos'),metric('views','Lifetime channel views')],'YouTube Data API access is not connected yet.'),
+  account('twitch','Twitch','@akasammythepuppy','https://www.twitch.tv/akasammythepuppy','TW',[followers,metric('viewers','Live viewers','Concurrent viewers when checked; zero means the channel was offline or had no viewers')],'Follower totals require Twitch user authorization. Live viewers use the existing stream connection.'),
+  account('bluesky','Bluesky','@akasammythepuppy.me','https://bsky.app/profile/akasammythepuppy.me','BS',[followers,metric('posts','Posts'),metric('following','Following')],'Public Bluesky profile API; no private audience analytics.'),
+  account('x','X','@akasammythepup','https://x.com/akasammythepup','X',[followers,metric('posts','Posts')],'X API access is not connected yet.'),
+  account('github','GitHub','@foulfoxhacks','https://github.com/foulfoxhacks','GH',[followers,metric('repositories','Public repositories'),metric('following','Following')],'Public GitHub profile API; repository counts are not audience counts.'),
+];
+export const OTHER_PROFILES = [
+  ['Kick','https://kick.com/akasammythepuppy','No follower-count connector is configured.'],
+  ['Facebook','https://www.facebook.com/akasammythepuppy','Page analytics require an authorized Facebook Page connection.'],
+  ['TikTok · AlphaPupSammy','https://www.tiktok.com/@alphapupsammy','Separate account; its own authorization is required.'],
+  ['Reddit','https://www.reddit.com/user/LuvzFurrz01998/','Audience analytics are not connected.'],
+  ['LinkedIn','https://www.linkedin.com/in/foulfoxhacks/','Audience analytics are not connected.'],
+  ['VRChat','https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72','Profile destination; private friends are not public audience metrics.'],
+  ['Steam','https://steamcommunity.com/id/akasammythepuppy/','Profile destination; gaming activity is not an audience total.'],
+  ['PlayStation','https://profile.playstation.com/itscutiesammyowo','Profile destination; private friends are not public audience metrics.'],
+  ['Spotify','https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz','Listener profile, not an artist page; monthly listeners do not apply.'],
+];
+export const MAX_AGE = 6 * 60 * 60 * 1000;
+export const numberValue = value => (typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value))) && Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+export const formatNumber = value => numberValue(value) === null ? '—' : new Intl.NumberFormat('en-US', {maximumFractionDigits:1}).format(Number(value));
+export const formatDate = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(value)) + ' UTC' : 'Not available yet';
+export const fresh = (value, now = Date.now()) => numberValue(value?.value) !== null && Number.isFinite(Date.parse(value?.sampledAt)) && now - Date.parse(value.sampledAt) >= 0 && now - Date.parse(value.sampledAt) <= MAX_AGE && value.current === true;
+export function audience(snapshot, now = Date.now()) {
+  const values = PLATFORMS.map(p => snapshot?.platforms?.[p.id]?.metrics?.followers).filter(m => fresh(m,now));
+  return {value:values.length ? values.reduce((sum,m)=>sum + Number(m.value),0) : null, count:values.length};
+}
+export function status(source, now = Date.now()) {
+  const values = Object.values(source?.metrics || {});
+  const available = values.filter(m => numberValue(m?.value) !== null);
+  const current = available.filter(m => fresh(m,now));
+  if (current.length) return current.length === values.length ? 'Updated snapshot' : 'Partial metrics';
+  return available.length ? 'Older snapshot' : source?.checkedAt ? 'Metrics unavailable' : 'Not connected';
+}

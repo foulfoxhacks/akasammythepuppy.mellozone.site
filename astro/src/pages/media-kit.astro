@@ -1,0 +1,102 @@
+---
+import press from '../page-source/press.html?raw';
+import Document from '../components/ProjectDocument.astro';
+import snapshot from '../../public/assets/data/media-kit.json';
+import social from '../../public/assets/data/social-feed.json';
+import { PLATFORMS, OTHER_PROFILES, audience, formatNumber, formatDate, fresh, status } from '../data/media-kit.mjs';
+const title = 'Active Media Kit | Sammy The Femboy Puppy';
+const description = 'Explore Sammy’s creator platforms, dated audience metrics, recent content, official media assets, and collaboration contact in one media kit.';
+const keywords = ['Sammy The Femboy Puppy','creator media kit','platform metrics','creator collaboration','AKASammyThePuppy'];
+const total = audience(snapshot);
+const entity = {'@type':'ItemList','@id':'https://akasammythepuppy.me/media-kit/#platforms',name:'Official creator platforms',itemListElement:PLATFORMS.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:p.url}))};
+const bio = press.match(/<p class="press-bio" id="quick-bio-copy">([^<]+)<\/p>/)?.[1];
+if (!bio) throw new Error('Approved press biography missing');
+const now = Date.now();
+const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.id).slice(0,1));
+---
+<Document {title} {description} {keywords} path="/media-kit/" name="Media kit" {entity} mediaKit>
+  <div id="media-kit" data-generated={snapshot.generatedAt}>
+    <section class="mk-hero" aria-labelledby="media-kit-title">
+      <div class="mk-intro">
+        <p class="mk-eyebrow">Creator / Developer / VRChat</p>
+        <h1 id="media-kit-title" itemprop="name">Sammy The<br/>Femboy Puppy<span>Media kit</span></h1>
+        <p class="mk-handle">AKASammyThePuppy</p>
+        <p class="mk-lead">Platforms, audience, and recent work.<br/>A current reference for your next collaboration.</p>
+        <div class="mk-actions"><a class="mk-button" href="/connect/#contact">Work with Sammy <span aria-hidden="true">↗</span></a><a class="mk-text-link" href="/press/#media-assets">Bios &amp; media downloads</a></div>
+      </div>
+      <figure class="mk-portrait"><img src="/assets/images/portfolio/marshmello-masc-01.webp" width="520" height="557" alt="Sammy’s blue and white Marshmello canine avatar" fetchpriority="high" decoding="async"/><figcaption>Personal avatar render <span>Sammy The Femboy Puppy</span></figcaption></figure>
+    </section>
+    <section class="mk-overview" aria-labelledby="audience-title">
+      <div><h2 id="audience-title">Reported audience</h2><p class="mk-total" data-audience-total>{formatNumber(total.value)}</p><p>Followers + subscribers · <span data-audience-coverage>{total.count} of {PLATFORMS.length}</span> metric connections</p></div>
+      <div class="mk-overview-note"><p>A sum of recently checked accounts, <strong>not unique people</strong>. Unavailable, failed, and over-six-hour-old metrics are excluded.</p><p>Collection scheduled hourly. Platform permissions, reporting delays, and deployment timing apply.</p><p class="mk-date">Latest collection: <span data-collection-date>{formatDate(snapshot.generatedAt)}</span></p></div>
+    </section>
+    <nav class="mk-platform-nav" aria-label="Media kit platforms">{PLATFORMS.map(p=><a href={`#platform-${p.id}`}><span class="mk-monogram" aria-hidden="true">{p.code}</span>{p.name}</a>)}<a href="#more-platforms">More platforms</a></nav>
+    <section class="mk-bio" aria-labelledby="mk-about-title"><p class="mk-eyebrow">About the creator</p><h2 id="mk-about-title">Creative expression meets technology.</h2><p>{bio}</p><a class="mk-text-link" href="/projects/">Explore the project hub <span aria-hidden="true">↗</span></a></section>
+    <div class="mk-platforms">
+      {PLATFORMS.map(p=>{
+        const source = snapshot.platforms[p.id];
+        return <section class="mk-platform" id={`platform-${p.id}`} aria-labelledby={`title-${p.id}`} data-platform={p.id}>
+          <header class="mk-platform-heading"><div class="mk-platform-name"><span class="mk-monogram mk-monogram-large" aria-hidden="true">{p.code}</span><div><h2 id={`title-${p.id}`}>{p.name}</h2><a href={p.url} rel="me">{p.handle} <span aria-hidden="true">↗</span></a></div></div><p class="mk-status" data-source-status>{status(source,now)}</p></header>
+          <dl class="mk-metrics">{p.metrics.map(m=>{
+            const value = source.metrics[m.key];
+            return <div class="mk-metric" data-metric={m.key}><dt>{m.label}</dt><dd><span data-value>{formatNumber(value.value)}</span><p>{m.note}</p><p class="mk-metric-date" data-metric-date>{value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet'}</p></dd></div>;
+          })}</dl>
+          <p class="mk-source-note">{p.access}</p>
+        </section>;
+      })}
+    </div>
+<section class="mk-section" id="recent-work" aria-labelledby="recent-title"><div class="mk-section-heading"><div><p class="mk-eyebrow">A look at the work</p><h2 id="recent-title">Recent content</h2></div><a class="mk-text-link" href="/work/">More creator work ↗</a></div><div class="mk-posts">{recent.map(item=><article class="mk-post">{item.image&&<a href={item.url} tabindex="-1" aria-hidden="true"><img src={item.image} width={item.imageWidth} height={item.imageHeight} alt="" aria-hidden="true" loading="lazy" decoding="async"/></a>}<div><p class="mk-eyebrow">{PLATFORMS.find(p=>p.id===item.platform)?.name}</p><h3><a href={item.url}>{item.title}</a></h3><time datetime={item.published}>{new Date(item.published).toISOString().slice(0,10)}</time></div></article>)}</div><p class="mk-source-note">Selected from the cached social feed; not a complete performance sample. Posts refresh with the site’s scheduled feed updates.</p></section>
+    <section class="mk-section" id="more-platforms" aria-labelledby="more-platforms-title"><p class="mk-eyebrow">Across the internet</p><h2 id="more-platforms-title">More official platforms</h2><p>These profiles are included in the kit, but are not included in the reported audience total.</p><div class="mk-directory">{OTHER_PROFILES.map(([name,url,note])=><article><h3><a href={url} rel="me">{name} ↗</a></h3><p>{note}</p></article>)}</div></section>
+    <section class="mk-methodology" aria-labelledby="methodology-title"><div><p class="mk-eyebrow">Read the numbers with context</p><h2 id="methodology-title">Transparent by design.</h2><p>Each number carries its own observation date. A dash means unavailable, not zero. Older snapshots remain visible for reference but do not contribute to the audience total.</p><p>Account totals are lifetime/current totals as labeled. Averages use up to 12 recently returned posts and their lifetime counters; they are not monthly reach, impressions, or a standardized engagement rate. Different platforms count views and audiences differently.</p></div><div><h3>Audience demographics &amp; private insights</h3><p>Not published. Age, gender, countries, reach, impressions, and watch time need appropriate analytics access and permission to publish. No demographic percentages are inferred from followers or copied from screenshots.</p><h3>Community is separate</h3><p><a href="https://mellozone.site/">Mello Zone</a> is the community destination. Community membership is not added to Sammy’s creator audience totals.</p><div class="mk-actions"><a class="mk-text-link" href="/assets/data/media-kit.json">View dated metrics JSON</a><button type="button" class="mk-print mk-button">Print / save PDF</button></div></div></section>
+    <aside class="mk-cta" aria-label="Collaboration contact"><div><p class="mk-eyebrow">Let’s make something</p><h2>Have a project in mind?</h2><p>Send the project details through the existing contact page.</p></div><a class="mk-button" href="/connect/#contact">Work with Sammy ↗</a></aside>
+    <p class="mk-refresh-note" data-refresh-note role="status">Saved snapshot shown. This page checks for a newer published snapshot every five minutes while visible.</p>
+  </div>
+  <script type="application/json" id="mk-snapshot" set:html={JSON.stringify(snapshot).replaceAll('<','\\u003c')}/>
+  <script>
+    import { PLATFORMS, audience, formatNumber, formatDate, fresh, status } from '../data/media-kit.mjs';
+    const root = document.querySelector<HTMLElement>('#media-kit');
+    let snapshot: any = JSON.parse(document.getElementById('mk-snapshot')?.textContent || '{}');
+    let pending = false;
+    const setText = (selector: string,text: string,parent: ParentNode = document) => { const node = parent.querySelector(selector); if (node) node.textContent = text; };
+    function render() {
+      if (!snapshot || !root) return;
+      const now = Date.now(), total = audience(snapshot,now);
+      setText('[data-audience-total]',formatNumber(total.value));
+      setText('[data-audience-coverage]',`${total.count} of ${PLATFORMS.length}`);
+      setText('[data-collection-date]',formatDate(snapshot.generatedAt));
+      for (const p of PLATFORMS) {
+        const source = snapshot.platforms[p.id];
+        const panel = root.querySelector(`[data-platform="${p.id}"]`);
+        if (!source || !panel) continue;
+        setText('[data-source-status]',status(source,now),panel);
+        for (const m of p.metrics) {
+          const value = source.metrics[m.key], card = panel.querySelector(`[data-metric="${m.key}"]`);
+          if (!value || !card) continue;
+          setText('[data-value]',formatNumber(value.value),card);
+          setText('[data-metric-date]',value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet',card);
+        }
+      }
+    }
+    async function refresh() {
+      if (document.hidden || pending || !root) return;
+      pending = true;
+      try {
+        const response = await fetch('/assets/data/media-kit.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(10000)});
+        if (!response.ok) throw Error('Unavailable');
+        const next = await response.json();
+        if (next.version !== 1 || !Number.isFinite(Date.parse(next.generatedAt)) || PLATFORMS.some(p=>!next.platforms?.[p.id]?.metrics)) throw Error('Invalid snapshot');
+        // A delayed CDN response must not replace a newer build or in-memory snapshot.
+        if (Date.parse(next.generatedAt) >= Date.parse(snapshot?.generatedAt || root.dataset.generated || '')) snapshot = next;
+        render();
+        setText('[data-refresh-note]','Published snapshot checked. Automatic refresh runs every five minutes while this page is visible.');
+      } catch { render(); setText('[data-refresh-note]','The latest snapshot could not be reached. Saved numbers remain visible with their original dates.'); }
+      finally { pending = false; }
+    }
+    render();
+    document.querySelector('.mk-print')?.addEventListener('click',()=>window.print());
+    // Runs after load; never blocks the static HTML, portrait, or primary navigation.
+    if (document.readyState === 'complete') void refresh(); else window.addEventListener('load',()=>void refresh(),{once:true});
+    window.setInterval(()=>void refresh(),300000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden) void refresh();});
+  </script>
+</Document>

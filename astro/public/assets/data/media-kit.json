@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "generatedAt": "2026-09-07T23:54:54.364Z",
+  "platforms": {
+    "instagram": {
+      "checkedAt": null,
+      "metrics": {
+        "followers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        },
+        "posts": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        },
+        "averageLikes": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "sampleSize": null
+        },
+        "averageComments": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "sampleSize": null
+        }
+      }
+    },
+    "tiktok": {
+      "checkedAt": null,
+      "metrics": {
+        "followers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        },
+        "posts": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        },
+        "likes": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        },
+        "averageViews": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "sampleSize": null
+        },
+        "averageLikes": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "sampleSize": null
+        },
+        "averageComments": {
+          "value": null,
+          "sampledAt": null,
+          "current": false,
+          "sampleSize": null
+        }
+      }
+    },
+    "youtube": {
+      "checkedAt": null,
+      "metrics": {
+        "followers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        },
+        "posts": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        },
+        "views": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        }
+      }
+    },
+    "twitch": {
+      "checkedAt": null,
+      "metrics": {
+        "followers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        },
+        "viewers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        }
+      }
+    },
+    "bluesky": {
+      "checkedAt": "2026-09-07T23:54:54.364Z",
+      "metrics": {
+        "followers": {
+          "value": 83,
+          "sampledAt": "2026-09-07T23:54:54.364Z",
+          "current": true
+        },
+        "posts": {
+          "value": 152,
+          "sampledAt": "2026-09-07T23:54:54.364Z",
+          "current": true
+        },
+        "following": {
+          "value": 94,
+          "sampledAt": "2026-09-07T23:54:54.364Z",
+          "current": true
+        }
+      }
+    },
+    "x": {
+      "checkedAt": null,
+      "metrics": {
+        "followers": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        },
+        "posts": {
+          "value": null,
+          "sampledAt": null,
+          "current": false
+        }
+      }
+    },
+    "github": {
+      "checkedAt": "2026-09-07T23:54:54.364Z",
+      "metrics": {
+        "followers": {
+          "value": 4,
+          "sampledAt": "2026-09-07T23:54:54.364Z",
+          "current": true
+        },
+        "repositories": {
+          "value": 8,
+          "sampledAt": "2026-09-07T23:54:54.364Z",
+          "current": true
+        },
+        "following": {
+          "value": 8,
+          "sampledAt": "2026-09-07T23:54:54.364Z",
+          "current": true
+        }
+      }
+    }
+  }
+}

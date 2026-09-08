@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {PLATFORMS,OTHER_PROFILES,numberValue,audience,status,MAX_AGE} from '../src/data/media-kit.mjs';
+import {collect,mergeMetrics} from './poll-media-kit.mjs';
+import {average,requireIdentity,collectors} from './media-kit-collectors.mjs';
+const date = '2026-09-07T12:00:00.000Z';
+const ig = PLATFORMS[0];
+
+test('unavailable values are not zero; explicit zero remains a real metric',()=>{
+  for(const value of [null,undefined,'',true,false,{},[],NaN,Infinity,-1]) assert.equal(numberValue(value),null);
+  assert.equal(numberValue(0),0); assert.equal(numberValue('136'),136);
+  assert.equal(average([{likes:0},{likes:4}],'likes'),2);
+  assert.equal(average([{likes:4},{}],'likes'),null); assert.equal(average([],'likes'),null);
+});
+test('failed refreshes preserve original dates and exclude stale audience totals',()=>{
+  const first = mergeMetrics(ig,{}, {followers:136,posts:10},date,true);
+  const next = mergeMetrics(ig,first,null,'2026-09-07T13:00:00.000Z',true);
+  assert.equal(next.metrics.followers.value,136); assert.equal(next.metrics.followers.sampledAt,date);
+  assert.equal(next.metrics.followers.current,false);
+  assert.equal(audience({platforms:{instagram:next}},Date.parse(date)+3600000).value,null);
+  assert.equal(status(next,Date.parse(date)+3600000),'Older snapshot');
+  assert.equal(audience({platforms:{instagram:first}},Date.parse(date)+MAX_AGE+1).count,0);
+});
+test('partial refresh does not make retained averages look fresh',()=>{
+  const first = mergeMetrics(ig,{}, {followers:136,averageLikes:2,sampleSize:12},date,true);
+  const next = mergeMetrics(ig,first,{followers:137},'2026-09-07T13:00:00.000Z',true);
+  assert.equal(next.metrics.averageLikes.sampledAt,date); assert.equal(next.metrics.averageLikes.sampleSize,12);
+  assert.equal(next.metrics.averageLikes.current,false); assert.equal(next.metrics.followers.current,true);
+  assert.equal(audience({platforms:{instagram:next}},Date.parse(date)+3600000).value,137);
+});
+test('public snapshot only allows defined aggregate fields and sanitizes failures',async()=>{
+  const data = await collect({}, {instagram:async()=>({followers:136,access_token:'SECRET',email:'PRIVATE',demographics:{}}),x:async()=>{throw Error('SECRET');}},date);
+  assert.doesNotMatch(JSON.stringify(data),/SECRET|PRIVATE|access_token|demographics/);
+  assert.equal(data.platforms.instagram.metrics.followers.value,136);
+  assert.equal(data.platforms.youtube.checkedAt,null);
+  assert.equal(data.platforms.x.metrics.followers.value,null);
+});
+test('provider identity mismatch cannot attach another account’s numbers',async()=>{
+  assert.throws(()=>requireIdentity('someoneelse','akasammythepuppy'));
+  const providers = collectors({}, {},async()=>new Response(JSON.stringify({login:'someoneelse',followers:99999}),{status:200}));
+  await assert.rejects(providers.github());
+});
+test('collector adapters select platform-specific fields without publishing private bodies',async()=>{
+  const providers = collectors({YOUTUBE_API_KEY:'test',X_BEARER_TOKEN:'test'}, {},async url=>new Response(JSON.stringify(String(url).includes('googleapis')?{items:[{id:'UCug0-yBZw7F7CXfIymeBrYQ',statistics:{subscriberCount:'566',hiddenSubscriberCount:true,videoCount:'10',viewCount:'50'}}]}: {data:{username:'akasammythepup',public_metrics:{followers_count:2,tweet_count:3},private:'do-not-publish'}}),{status:200}));
+  assert.deepEqual(await providers.youtube(),{followers:null,posts:'10',views:'50'});
+  assert.deepEqual(await providers.x(),{followers:2,posts:3});
+});
+test('media kit has static metrics, approved biography, valid platform coverage, and no third-party widgets',async()=>{
+  const html = await fs.readFile(new URL('../dist/media-kit/index.html',import.meta.url),'utf8');
+  const press = await fs.readFile(new URL('../src/page-source/press.html',import.meta.url),'utf8');
+  const bio = press.match(/id="quick-bio-copy">([^<]+)<\/p>/)[1];
+  assert.ok(html.includes(bio));
+  for(const p of PLATFORMS) { assert.ok(html.includes(`id="platform-${p.id}"`)); assert.ok(html.includes(p.url)); }
+  for(const [,url] of OTHER_PROFILES) assert.ok(html.includes(url));
+  assert.match(html,/data-metric="followers"/); assert.match(html,/not unique people/);
+  assert.match(html,/Not published/); assert.doesNotMatch(html,/<iframe|<canvas|<script[^>]+src="https?:/);
+  assert.equal((html.match(/<h1\b/g)||[]).length,1);
+  const json = JSON.parse(html.match(/id="mk-snapshot"[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.equal(json.version,1);
+});

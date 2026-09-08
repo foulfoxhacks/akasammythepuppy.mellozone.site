@@ -8,7 +8,6 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {api,safeFailure} from './media-kit-collectors.mjs';
 import {verifyGrant,TIKTOK_CLIENT_KEY,TIKTOK_SCOPES} from './tiktok-grant.mjs';
 const origin='https://stratus-social.kc3wca.workers.dev',callback=origin+'/auth/tiktok/callback';
-const repository='foulfoxhacks/akasammythepuppy.mellozone.site';
 async function secret(){
  if(!process.stdin.isTTY)throw Error('tty_required');let muted=false;
  const output=new Writable({write(chunk,encoding,next){if(!muted)process.stdout.write(chunk,encoding);next();}});
@@ -31,12 +30,15 @@ async function main(){
  const publicKey=await webcrypto.subtle.exportKey('jwk',pair.publicKey);
  const prepared=await api(origin+'/auth/tiktok/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({publicKey})});
  const ticket=new URL(prepared.authorizeUrl).pathname.split('/').at(-1);
- if(!/^[A-Za-z0-9_-]{43}$/.test(ticket)||!/^[A-Za-z0-9_-]{43}$/.test(prepared.pollToken)||!Number.isSafeInteger(prepared.expiresAt)||prepared.expiresAt<=Date.now()||prepared.expiresAt>Date.now()+900000||prepared.authorizeUrl!==origin+'/auth/tiktok/connect/'+ticket||prepared.pollUrl!==origin+'/auth/tiktok/result/'+ticket||prepared.clientKey!==TIKTOK_CLIENT_KEY||prepared.redirectUri!==callback||!Array.isArray(prepared.scopes)||!TIKTOK_SCOPES.every(s=>prepared.scopes.includes(s)))throw Error('invalid_handoff');
+ // Allow one minute of server/local clock skew; the database enforces its own
+ // fifteen-minute expiry and this process never polls for longer than that.
+ if(!/^[A-Za-z0-9_-]{43}$/.test(ticket)||!/^[A-Za-z0-9_-]{43}$/.test(prepared.pollToken)||!Number.isSafeInteger(prepared.expiresAt)||prepared.expiresAt<=Date.now()||prepared.expiresAt>Date.now()+960000||prepared.authorizeUrl!==origin+'/auth/tiktok/connect/'+ticket||prepared.pollUrl!==origin+'/auth/tiktok/result/'+ticket||prepared.clientKey!==TIKTOK_CLIENT_KEY||prepared.redirectUri!==callback||!Array.isArray(prepared.scopes)||!TIKTOK_SCOPES.every(s=>prepared.scopes.includes(s)))throw Error('invalid_handoff');
  console.log('Open this one-time link and approve the four read-only scopes for @akasammythepuppy:');
  console.log(prepared.authorizeUrl);
  console.log('After verification, this process will store one replacement grant in Actions secrets and run the existing collector. No token will be printed.');
  let envelope;
- while(Date.now()<prepared.expiresAt){
+ const deadline=Math.min(prepared.expiresAt,Date.now()+900000);
+ while(Date.now()<deadline){
   const r=await api(prepared.pollUrl,{headers:{Authorization:`Bearer ${prepared.pollToken}`}});
   if(r.encrypted){envelope=r.encrypted;break;}await delay(3000);
  }
@@ -48,9 +50,10 @@ async function main(){
  const token=await api('https://open.tiktokapis.com/v2/oauth/token/',{method:'POST',body:new URLSearchParams({client_key:TIKTOK_CLIENT_KEY,client_secret:clientSecret,code:result.code,grant_type:'authorization_code',redirect_uri:callback})});
  const metrics=await verifyGrant(token),now=Date.now();
  const bundle={version:1,revision:randomUUID(),username:'akasammythepuppy',clientKey:TIKTOK_CLIENT_KEY,clientSecret,accessToken:token.access_token,refreshToken:token.refresh_token,openId:token.open_id,scopes:token.scope.split(','),expiresAt:now+token.expires_in*1000,refreshExpiresAt:now+token.refresh_expires_in*1000};
- await gh(['secret','set','TIKTOK_RECONNECT_BUNDLE','--repo',repository],JSON.stringify(bundle));
+ // GitHub CLI resolves the repository from this creator repository's checkout.
+ await gh(['secret','set','TIKTOK_RECONNECT_BUNDLE'],JSON.stringify(bundle));
  console.log(JSON.stringify({status:'grant_verified_and_saved',platform:'tiktok',metrics}));
- await gh(['workflow','run','update-social-feed.yml','--ref','main','--repo',repository]);
+ await gh(['workflow','run','update-social-feed.yml','--ref','main']);
  console.log('Scheduled collector dispatched. Verify the published metrics and changelog after the run completes.');
 }
 main().catch(error=>{console.error('TikTok connection did not complete: '+safeFailure(error)+'. The previous working grant was not overwritten before verification.');process.exitCode=1;});

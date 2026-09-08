@@ -20,6 +20,12 @@
 - Callback deployed on Stratus version 0e130985-6551-443e-9fa3-7311f764f1f7.
   Both domains return a ready callback with no-store/noindex/no-referrer;
   the custom-domain homepage/docs return their correct indexable canonicals.
+- Live handoff preparation succeeded but the CLI rejected a 1.7-second positive
+  server clock skew. Added bounded one-minute skew tolerance while retaining the
+  fifteen-minute database expiry and local polling cap. No token was exchanged.
+- CI run 34217334286 rejected the literal GitHub repository name as an old
+  website hostname. The operator now uses GitHub CLI's current-checkout repository
+  resolution; the canonical-domain guard remains unchanged.
 
 ## Media-kit unavailable-card follow-up — 2026-09-08
 

@@ -42,3 +42,11 @@ Latest collection: 2026-09-08T00:24:17.870Z. Instagram: 6/6 metrics refreshed; T
 ## Regression checks
 
 The implementation adds tests for unavailable versus zero values, stale dates, partial failures, account identity, aggregate-only output, static HTML, and indexing headers. The 26-page release audit and 394 local fresh/cached HTTP checks passed, along with the Worker suite, 39 unit/delivery/feed tests, and nine targeted browser behavior checks. The local mobile Lighthouse sample scored 100 for Performance, Accessibility, Best Practices, and SEO, with 1.24-second LCP, zero TBT, and zero layout shift. These are individual laboratory results, not field metrics or an indexing guarantee.
+
+The expanded metrics release passed the 26-page build audit and 19 unit tests, including aggregate privacy filtering and independent TikTok permissions. Its authenticated refresh confirmed all configured Instagram counters and demographic groups, TikTok video-sample averages, Bluesky and GitHub counters, and Twitch viewer snapshots. Account totals that still lack authorization remain unavailable.
+
+Production checks passed all 394 cache-response variants, matching HTML/HTTP indexing directives across 26 canonical pages, redirect checks, and discovery endpoints. The live robots file remains byte-identical to its committed source. Browser tests now distinguish populated demographic charts from their intentionally hidden empty-state messages and explicitly scroll and decode media-kit thumbnails before screenshots.
+
+The final production browser sweep passed all 26 pages with no detected failures across four viewport widths, two accessibility scans per page, no-JavaScript and failed-script fallbacks, navigation, images, console, and CSP checks. Ten focused media-kit tests passed for refreshes, failure handling, demographic charts, zoom, and printing.
+
+Live mobile Lighthouse samples scored **100 Performance, 100 Accessibility, 100 Best Practices, and 100 SEO** on both the media kit and press page. The media-kit sample measured 1.54-second LCP, 18 ms TBT, and zero layout shift. This records a single laboratory sample, not a guarantee of search indexing or future scores. All 42 feature/delivery/feed unit tests, the Worker suite, and the three built feed checks passed.

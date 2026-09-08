@@ -11,9 +11,9 @@ deploys snapshots. GitHub scheduling and Cloudflare builds can introduce delays.
 | Platform | Data supported | Required configuration |
 | --- | --- | --- |
 | Bluesky | Followers, follows, posts | Public API, fixed approved handle |
-| GitHub | Followers, follows, public repositories | Public API, fixed approved login |
-| Instagram | Followers, posts, recent-post average likes/comments | Existing professional-account token; username must match; optional `INSTAGRAM_USER_ID`, `INSTAGRAM_API_VERSION`, `INSTAGRAM_AUTH_MODE=facebook` |
-| TikTok | Followers, public video total, lifetime likes, sampled video averages | Existing token plus `user.info.profile`, `user.info.stats`, `video.list` approval |
+| GitHub | Followers, follows, public repositories, complete public-repository star sum | Public API, fixed approved login |
+| Instagram | Followers, following, posts, recent-post likes and average likes/comments; approved aggregate demographics | Existing professional-account token; username must match; insights require appropriate permission; optional `INSTAGRAM_USER_ID`, `INSTAGRAM_API_VERSION`, `INSTAGRAM_AUTH_MODE=facebook` |
+| TikTok | Followers, following, public video total, lifetime likes, sampled video averages | Existing token; account statistics need `user.info.stats`; `video.list` samples require identity verified through profile scope or exact account share URLs |
 | Twitch | Snapshot live viewers; optional follower total | Existing app client ID/secret; optional **user** `TWITCH_ACCESS_TOKEN` for followers |
 | YouTube | Public subscribers (rounded/hidden as reported), videos, views | Optional restricted `YOUTUBE_API_KEY` with Data API enabled |
 | X | Followers, posts | Optional `X_BEARER_TOKEN` with applicable API entitlement |
@@ -44,6 +44,16 @@ responses preserve old observation dates, not invented percentages.
 No individual follower records, revenue, private stream keys, reach, watch time,
 or impression data is published. Other analytics require supported integrations,
 documented metric windows/scopes, platform privacy thresholds and dedicated tests.
+
+### Verified connection coverage
+
+The authenticated collection at 2026-09-08T00:24:17.870Z returned all six configured
+Instagram counters and all three demographic breakdowns, three TikTok video-sample
+averages, the Twitch viewer snapshot, all three Bluesky counters and all four
+GitHub counters. TikTok account totals were unavailable; YouTube and X credentials
+were not configured. This is partial platform coverage, not a completed connection
+to every listed profile. The public JSON and per-metric dates are the ongoing source
+of truth; this paragraph records that release's verification only.
 
 ## Failure contract
 

@@ -154,6 +154,16 @@ try {
       entry.widths.push(layout);
       if (Math.max(layout.scrollWidth, layout.bodyWidth) > width + 1) fail(route, 'horizontal overflow', layout);
       if (width === 390 || width === 1440) {
+        if (route === '/media-kit/') {
+          // Full-page capture does not itself trigger lazy preview requests.
+          for (const image of await page.locator('.mk-post img').all()) {
+            await image.scrollIntoViewIfNeeded();
+            try { await image.evaluate(img=>img.decode()); }
+            catch { fail(route, `media kit preview decode ${width}`, await image.getAttribute('src')); }
+            if (!(await image.evaluate(img=>img.naturalWidth>0&&getComputedStyle(img).opacity!=='0'))) fail(route, `media kit preview visibility ${width}`, await image.getAttribute('src'));
+          }
+          await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+        }
         await page.evaluate(axeSource);
         const result = await page.evaluate(async () => await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice'] } }));
         entry[`axe${width}`] = { violations: result.violations.map(v => ({ id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary})) })), incomplete: result.incomplete.map(v=>({id:v.id,count:v.nodes.length,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,checks:[...n.any,...n.all,...n.none].map(c=>({id:c.id,message:c.message,data:c.data}))}))})) };
@@ -178,7 +188,9 @@ try {
       if (mode === 'failed-external-js') await fallback.route('**/*', r => r.request().resourceType() === 'script' ? r.abort() : r.continue());
       const p = await fallback.newPage();
       await p.goto(new URL(route,base).href, {waitUntil:'load'});
-      const state = await p.evaluate(() => ({h1:[...document.querySelectorAll('h1')].map(e=>e.textContent.trim()),hidden:[...document.querySelectorAll('main h1,main h2,main p')].filter(e=>{for(let n=e;n&&n!==document.body;n=n.parentElement){const s=getComputedStyle(n);if(s.opacity==='0'||s.visibility==='hidden'||s.display==='none')return !e.closest('[aria-hidden="true"],details:not([open]),.project-gallery-slide');}return false;}).map(e=>e.textContent.trim()).filter(Boolean)}));
+      // An unavailable-data placeholder must disappear when static chart rows exist.
+      // Exempt only that populated empty state, and check the actual meters too.
+      const state = await p.evaluate(() => ({h1:[...document.querySelectorAll('h1')].map(e=>e.textContent.trim()),hidden:[...document.querySelectorAll('main h1,main h2,main p,main [data-demographic-rows] meter')].filter(e=>{if(e.matches('[data-demographic-empty][hidden]')&&e.closest('.mk-demographic')?.querySelector('[data-demographic-rows] meter'))return false;for(let n=e;n&&n!==document.body;n=n.parentElement){const s=getComputedStyle(n);if(s.opacity==='0'||s.visibility==='hidden'||s.display==='none')return !e.closest('[aria-hidden="true"],details:not([open]),.project-gallery-slide');}return false;}).map(e=>e.textContent.trim()).filter(Boolean)}));
       entry[mode] = state;
       if (state.h1.join() !== entry.dom.h1.join() || state.hidden.length) fail(route,mode,state);
       await fallback.close();

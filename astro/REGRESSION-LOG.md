@@ -2,6 +2,49 @@
 
 ## 2026-09-07 — Active media kit
 
+Production collection and delivery follow-up:
+- Published feature `22d3e46`, expanded metrics `7387632`, and authenticated
+  snapshot `1b58a8e`. Cloudflare build `e774399b-c611-4d3b-b311-7da23b8510ce`
+  succeeded. Refresh workflow `34173180059`, repository validation, Google
+  discovery and IndexNow workflows succeeded; this does not prove indexing.
+- The 2026-09-08T00:24:17.870Z collection returned Instagram 6/6 metrics and
+  3/3 demographic breakdowns, TikTok 3/7 metrics (video-sample averages), Twitch
+  1/2, Bluesky 3/3 and GitHub 4/4. YouTube and X remain unconnected. Other
+  directory profiles are not working analytics integrations. Do not describe
+  this as complete platform coverage or use the partial sum as unique reach.
+- Final snapshot build, 19 unit tests, Worker tests and the 26-page release audit
+  passed. Production canonical delivery passed 26 pages with three user-agent
+  strings, 12 redirect cases and five discovery endpoints. All 394 production
+  cache/revalidation checks passed. Live robots.txt is byte-identical to its Git
+  source (SHA-256 48683f37131f468420a3f5ae56274ddba4758869345dd8c9a5df11863170f91f).
+- The first live browser sweep completed 26 routes and found only two test
+  false positives: no-JS/failed-JS checks counted the intentionally hidden
+  demographic empty messages after real static charts became available. Narrowed
+  the exception to a hidden empty message with populated meter rows, and added
+  actual meter visibility to the same check. No page content was hidden to pass.
+- Desktop full-page capture again did not trigger below-fold lazy previews.
+  The browser gate now scrolls and decodes all media-kit previews at each captured
+  width. Retained the original report under `.astro/regression/media-kit-live`;
+  the corrected production run uses `media-kit-live-final`.
+- DevTools screenshot capture timed out; isolated Playwright image captures are
+  used instead. No user browser profile was closed or reset.
+- Corrected production sweep completed all 26 routes with zero failures: 104
+  viewport checks, 52 axe scans, 52 no-JS/failed-JS checks, keyboard navigation,
+  schema, cache, CSP and console checks. All ten focused media-kit behavior tests
+  passed, including refreshed charts, outages, older/malformed payload rejection,
+  hidden-tab suppression, 80/125/200/400% CSS zoom, print and decoded thumbnails.
+- Final mobile Lighthouse on live /media-kit/: 100 Performance, 100 Accessibility,
+  100 Best Practices, 100 SEO; FCP 1.167 s, LCP 1.535 s, TBT 18 ms, CLS 0 and
+  Speed Index 1.984 s. Live /press/: 100/100/100/100, LCP 1.549 s, TBT 5 ms,
+  CLS 0. Neither run reported a runtime error or warning. These are individual
+  lab runs, not field metrics, SEO rankings or guaranteed future scores.
+- Final delivery/feed suites passed another 23 tests and all three built feed
+  checks. With the 19 feature tests above, all 42 unit tests plus Worker checks
+  passed. The expanded page script is 6280 uncompressed bytes; no new dependencies.
+- Production evidence and decoded screenshots: ignored
+  `.astro/regression/media-kit-live-final`. The follow-up source edits after these
+  runs change only test coverage, operations documentation and release records.
+
 Follow-up authorized during deployment: publish aggregate age/gender/country data
 when a connected platform returns it; only the existing Facebook creator profile.
 Added an opt-in Instagram Insights collector with dimension/value allowlists,
@@ -41,8 +84,8 @@ approval before treating this as an upstream failure.
 Added aggregate-only collectors, per-metric freshness, partial-failure retention,
 six-hour audience cutoff, static platform sections, approved biography reuse,
 local recent-post images, print layout and lightweight visible-tab revalidation.
-Private demographics and unsupported platform analytics remain explicitly absent.
-Tests and measured local/production results are pending below.
+The initial release omitted demographics pending permission; the approved follow-up
+above adds only platform-provided aggregate insights. Unsupported analytics remain absent.
 Corrected build: 26-page release audit, 394 local HTTP checks, Worker suite,
 39 unit/delivery/feed tests, and nine focused browser checks passed. Recent-post
 previews were individually scrolled into view and decoded; captured real images

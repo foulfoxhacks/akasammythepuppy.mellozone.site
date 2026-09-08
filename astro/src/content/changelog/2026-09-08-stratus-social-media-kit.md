@@ -121,4 +121,11 @@ demographic coverage, responsive layout and browser errors. The local-to-live
 coverage check passed all ten platforms and all 108 records in the current
 collected samples. The build, 27-page release audit, Worker tests, 43 feature
 tests, 16 delivery tests, content-chart accessibility/reflow checks and 16
-media-kit behavior checks also passed. Production verification follows deployment.
+media-kit behavior checks also passed.
+
+The deployed page passed the same ten-platform coverage check, real history-chart
+checks and 409 HTTP/robots revalidation checks. Its mobile Lighthouse sample
+scored **99 Performance, 100 Accessibility, 100 Best Practices and 100 SEO**,
+with 1.69-second LCP, zero total blocking time and zero layout shift. These are
+measured release results, not a guarantee of future scores or complete access to
+every platform's private analytics.

@@ -42,10 +42,12 @@ identity and attribution references, and a collaboration brief checklist. Asset
 permission guidance continues to point to the press page. No rates, sponsorship
 results, testimonials or availability guarantees have been invented.
 
-Facebook, Kick and LinkedIn now have explicit metric panels ready for owner
+Facebook, Kick, LinkedIn and Reddit now have explicit metric panels ready for owner
 exports, alongside the seven existing collector platforms. Per-profile reporting
-coverage distinguishes missing counters from audience quality. Reporting-period
-views, reach, impressions, interactions, watch time, clicks, shares and saves can
+coverage distinguishes missing counters from audience quality.
+Reddit karma remains separate from followers and is not counted in audience
+totals; audience coverage uses only platforms with a follower/subscriber field.
+Reporting-period views, reach, impressions, interactions, watch time, clicks, shares and saves can
 be shown when a dated, owner-approved export supplies them.
 
 Social Poller now parses CSV or JSON exports locally using explicit column
@@ -59,6 +61,13 @@ isolated frames are created only after a visitor requests a display, so no new
 widget is loaded during the initial page render. Playback is opt-in and honors
 reduced motion. The CSP permits frames from the exact Social Poller origin only;
 the existing static cards, canonical indexing policy and robots file are retained.
+
+The expanded release passed a 26-page browser sweep, 394 HTTP/cache checks and
+twelve focused media-kit behavior checks. Its live mobile Lighthouse sample
+scored 100 in all four categories, with 1.48-second LCP, 54 ms TBT and zero layout
+shift. These are measured laboratory results, not guarantees. The hourly
+publisher successfully stored dated observations in Social Poller; its separate
+YouTube RSS refresh returned 404 and retained the previous cached posts.
 
 
 ### Separate Social Poller service

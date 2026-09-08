@@ -3,7 +3,7 @@ import press from '../page-source/press.html?raw';
 import Document from '../components/ProjectDocument.astro';
 import snapshot from '../../public/assets/data/media-kit.json';
 import social from '../../public/assets/data/social-feed.json';
-import { KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, REPORT_METRICS, audience, formatNumber, formatDate, fresh, status } from '../data/media-kit.mjs';
+import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, REPORT_METRICS, audience, formatNumber, formatDate, fresh, status } from '../data/media-kit.mjs';
 const title = 'Active Media Kit | Sammy The Femboy Puppy';
 const description = 'Explore Sammy’s creator platforms, dated audience metrics, recent content, official media assets, and collaboration contact in one media kit.';
 const keywords = ['Sammy The Femboy Puppy','creator media kit','platform metrics','creator collaboration','AKASammyThePuppy'];
@@ -27,7 +27,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
       <figure class="mk-portrait"><img src="/assets/images/portfolio/marshmello-masc-01.webp" width="520" height="557" alt="Sammy’s blue and white Marshmello canine avatar" fetchpriority="high" decoding="async"/><figcaption>Personal avatar render <span>Sammy The Femboy Puppy</span></figcaption></figure>
     </section>
     <section class="mk-overview" aria-labelledby="audience-title">
-      <div><h2 id="audience-title">Reported audience</h2><p class="mk-total" data-audience-total>{formatNumber(total.value)}</p><p>Followers + subscribers · <span data-audience-coverage>{total.count} of {PLATFORMS.length}</span> metric connections</p></div>
+      <div><h2 id="audience-title">Reported audience</h2><p class="mk-total" data-audience-total>{formatNumber(total.value)}</p><p>Followers + subscribers · <span data-audience-coverage>{total.count} of {AUDIENCE_PLATFORM_COUNT}</span> follower/subscriber connections</p></div>
       <div class="mk-overview-note"><p>A sum of recently checked accounts, <strong>not unique people</strong>. Unavailable, failed, and over-six-hour-old metrics are excluded.</p><p>Collection scheduled hourly. Platform permissions, reporting delays, and deployment timing apply.</p><p class="mk-date">Latest collection: <span data-collection-date>{formatDate(snapshot.generatedAt)}</span></p></div>
     </section>
     <nav class="mk-platform-nav" aria-label="Media kit platforms">{PLATFORMS.map(p=><a href={`#platform-${p.id}`}><span class="mk-monogram" aria-hidden="true">{p.code}</span>{p.name}</a>)}<a href="#more-platforms">More platforms</a></nav>
@@ -65,7 +65,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
   </div>
   <script type="application/json" id="mk-snapshot" set:html={JSON.stringify(snapshot).replaceAll('<','\\u003c')}/>
   <script>
-    import { KIT_PLATFORMS as PLATFORMS, PLATFORMS as CORE_PLATFORMS, REPORT_METRICS, DEMOGRAPHICS, MAX_AGE, audience, formatNumber, formatDate, fresh, status, mergeSnapshot } from '../data/media-kit.mjs';
+    import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, PLATFORMS as CORE_PLATFORMS, REPORT_METRICS, DEMOGRAPHICS, MAX_AGE, audience, formatNumber, formatDate, fresh, status, mergeSnapshot } from '../data/media-kit.mjs';
     const root = document.querySelector<HTMLElement>('#media-kit');
     let snapshot: any = JSON.parse(document.getElementById('mk-snapshot')?.textContent || '{}');
     let pending = false;
@@ -74,7 +74,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
       if (!snapshot || !root) return;
       const now = Date.now(), total = audience(snapshot,now);
       setText('[data-audience-total]',formatNumber(total.value));
-      setText('[data-audience-coverage]',`${total.count} of ${PLATFORMS.length}`);
+      setText('[data-audience-coverage]',`${total.count} of ${AUDIENCE_PLATFORM_COUNT}`);
       setText('[data-collection-date]',formatDate(snapshot.generatedAt));
       for (const p of PLATFORMS) {
         const source = snapshot.platforms[p.id];
@@ -133,7 +133,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
       const id=document.querySelector<HTMLSelectElement>('#history-platform')?.value;
       const profile=PLATFORMS.find(p=>p.id===id),view=button.dataset.kitDisplay;
       if(!profile||!['graph','carousel','ticker'].includes(view||''))return;
-      const url=new URL('/widget','https://social-poller.kc3wca.workers.dev');url.searchParams.set('platform',profile.id);url.searchParams.set('username',profile.handle.slice(1));url.searchParams.set('view',view!);url.searchParams.set('metric','followers');
+      const url=new URL('/widget','https://social-poller.kc3wca.workers.dev');url.searchParams.set('platform',profile.id);url.searchParams.set('username',profile.handle.slice(1));url.searchParams.set('view',view!);url.searchParams.set('metric',profile.metrics[0].key);
       const frame=document.createElement('iframe');frame.src=url.href;frame.title=`${profile.name} ${view} — dated creator metrics`;frame.width='100%';frame.height='720';frame.loading='lazy';frame.referrerPolicy='no-referrer';
       root?.querySelector('[data-history-frame]')?.replaceChildren(frame);
       setText('[data-history-note]',`${profile.name} ${view} requested. If the display cannot load, the dated platform cards below remain available.`);

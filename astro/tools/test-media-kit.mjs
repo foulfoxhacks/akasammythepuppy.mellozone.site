@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {PLATFORMS,KIT_PLATFORMS,OTHER_PROFILES,numberValue,audience,status,MAX_AGE,mergeSnapshot} from '../src/data/media-kit.mjs';
+import {PLATFORMS,KIT_PLATFORMS,AUDIENCE_PLATFORM_COUNT,OTHER_PROFILES,numberValue,audience,status,MAX_AGE,mergeSnapshot} from '../src/data/media-kit.mjs';
 import {collect,mergeMetrics} from './poll-media-kit.mjs';
 import {average,requireIdentity,collectors,demographicRows} from './media-kit-collectors.mjs';
 const date = '2026-09-07T12:00:00.000Z';
@@ -22,7 +22,10 @@ test('export-only profiles count only fresh followers and survive a seven-platfo
  assert.equal(audience(before).value,5);
  assert.equal(mergeSnapshot(before,{generatedAt:t,platforms:{}}).platforms.facebook.metrics.followers.value,5);
  before.platforms.facebook.metrics.followers.current=false;assert.equal(audience(before).value,null);
- assert.equal(KIT_PLATFORMS.length,10);
+ assert.equal(KIT_PLATFORMS.length,11);
+ assert.equal(AUDIENCE_PLATFORM_COUNT,10);
+ before.platforms.reddit={checkedAt:t,metrics:{karma:{value:500,sampledAt:t,current:true}}};
+ assert.equal(audience(before).value,null);
 });
 
 test('unavailable values are not zero; explicit zero remains a real metric',()=>{

@@ -3,7 +3,9 @@
 ## 2026-09-07 — Social Poller history and media-kit expansion
 
 - Added creator-role summaries from the approved bio, attribution links, a
-  collaboration checklist, and Facebook/Kick/LinkedIn metric panels.
+  collaboration checklist, and Facebook/Kick/LinkedIn/Reddit metric panels.
+- Eleven panels cover ten follower/subscriber platforms plus Reddit karma.
+  Karma is excluded from audience totals; graph requests select its own metric.
 - Added profile coverage and export provenance. A seven-platform saved fallback
   cannot erase newer export-only platform values.
 - Added click-to-load graph/carousel/ticker displays from the exact separate
@@ -14,7 +16,16 @@
 - Pre-release: build, 26-route Python audit, Worker assertions, 24 feature tests,
   16 delivery tests and seven feed tests passed. Twelve media-kit browser checks
   passed, including zoom, saved fallback, print and requested display creation.
-- Production and visual/performance checks are pending.
+- Production e245463: all 26 browser routes passed, along with 394 HTTP/cache
+  variants, three user-agent canonical checks, 12 redirects, five discovery
+  endpoints and twelve focused media-kit checks. No detected console, CSP,
+  accessibility or overflow failures in the browser sweep.
+- Live mobile Lighthouse: 100/100/100/100, LCP 1476 ms, TBT 54 ms, CLS 0.
+  This is a lab sample, not a guarantee. The DevTools MCP profile was occupied;
+  the project's isolated Chrome/Lighthouse runner provided these measurements.
+- Publisher workflow 34179474042 stored real observations successfully. Its
+  overall degraded-upstream check failed because YouTube's public RSS returned
+  404; previous cached posts remain available. No health check was suppressed.
 
 ## 2026-09-07 — secondary Social Poller integration
 

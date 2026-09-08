@@ -29,7 +29,9 @@ export const KIT_PLATFORMS = [...PLATFORMS,
   account('facebook','Facebook','@akasammythepuppy','https://www.facebook.com/akasammythepuppy','FB',[followers,metric('likes','Page likes')],'Owner-exported aggregates can be published through Social Poller; no automated Facebook analytics connection is configured.'),
   account('kick','Kick','@akasammythepuppy','https://kick.com/akasammythepuppy','KI',[followers,metric('viewers','Live viewers','Concurrent viewers at observation')],'Owner-exported aggregates can be published through Social Poller; no automated Kick connection is configured.'),
   account('linkedin','LinkedIn','@foulfoxhacks','https://www.linkedin.com/in/foulfoxhacks/','LI',[followers],'Owner-exported aggregates can be published through Social Poller; no automated LinkedIn analytics connection is configured.'),
+  account('reddit','Reddit','@luvzFurrz01998','https://www.reddit.com/user/LuvzFurrz01998/','RE',[metric('karma','Karma','Platform reputation score; not followers, likes, or unique people')],'Owner-exported karma can be published through Social Poller. It is excluded from the follower/subscriber audience total.'),
 ];
+export const AUDIENCE_PLATFORM_COUNT=KIT_PLATFORMS.filter(p=>p.metrics.some(m=>m.key==='followers')).length;
 export const REPORT_METRICS={periodViews:'Views',reach:'Accounts reached',impressions:'Impressions',engagements:'Interactions',watchSeconds:'Watch time (seconds)',linkClicks:'Link clicks',shares:'Shares',saves:'Saves'};
 export const MAX_AGE = 6 * 60 * 60 * 1000;
 export const DEMOGRAPHICS = [['age','Age groups'],['gender','Gender'],['country','Countries']];

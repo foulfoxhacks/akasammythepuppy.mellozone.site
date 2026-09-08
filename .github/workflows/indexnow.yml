@@ -4,6 +4,22 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List candidate URLs without submitting them
+        required: false
+        default: false
+        type: boolean
+      bypass_pause:
+        description: Bypass the temporary automatic-submission quiet period
+        required: false
+        default: false
+        type: boolean
+      force_baseline:
+        description: Intentionally submit the full current sitemap inventory
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -22,4 +38,8 @@ jobs:
         env:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
           GITHUB_EVENT_AFTER: ${{ github.sha }}
+          INDEXNOW_PAUSE_UNTIL: 2026-09-15T00:00:00Z
+          INDEXNOW_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+          INDEXNOW_BYPASS_PAUSE: ${{ github.event_name == 'workflow_dispatch' && inputs.bypass_pause && '1' || '0' }}
+          INDEXNOW_FORCE_BASELINE: ${{ github.event_name == 'workflow_dispatch' && inputs.force_baseline && '1' || '0' }}
         run: node astro/tools/submit-indexnow.mjs

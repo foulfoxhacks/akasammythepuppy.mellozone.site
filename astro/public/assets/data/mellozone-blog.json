@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-09-07T19:36:06.182Z",
+  "generatedAt": "2026-09-08T05:17:47.152Z",
   "source": "https://mellozone.site/blog/feed.json",
   "fallbackSource": "https://mellozone.site/blog/feed.xml",
   "items": [
@@ -18,12 +18,12 @@
         "furry conventions"
       ],
       "published": "2026-09-05T09:03:00.000Z",
-      "modified": "2026-09-07T00:35:00.000Z",
+      "modified": "2026-09-08T00:04:00.000Z",
       "readingTime": "1 min read",
       "imageAlt": "",
-      "image": "/assets/community-cache/blog-1fb55b007a80e390f7.webp",
+      "image": "/assets/community-cache/blog-7282a014b19b18e818.webp",
       "imageWidth": 960,
-      "imageHeight": 640
+      "imageHeight": 540
     },
     {
       "id": "https://mellozone.site/blog/barkada-furfest-sold-out-operations-2026",
@@ -39,12 +39,12 @@
         "convention operations"
       ],
       "published": "2026-09-05T08:36:00.000Z",
-      "modified": "2026-09-07T00:35:00.000Z",
+      "modified": "2026-09-08T00:04:00.000Z",
       "readingTime": "1 min read",
       "imageAlt": "",
-      "image": "/assets/community-cache/blog-1fb55b007a80e390f7.webp",
+      "image": "/assets/community-cache/blog-8f317fe71639693c7b.webp",
       "imageWidth": 960,
-      "imageHeight": 640
+      "imageHeight": 540
     },
     {
       "id": "https://mellozone.site/blog/camp-mani-toebeans-anti-hotel-con-2026",
@@ -60,12 +60,12 @@
         "Camp Wasaga"
       ],
       "published": "2026-09-05T05:35:00.000Z",
-      "modified": "2026-09-05T05:48:00.000Z",
+      "modified": "2026-09-08T00:04:00.000Z",
       "readingTime": "1 min read",
       "imageAlt": "",
-      "image": "/assets/community-cache/blog-1fb55b007a80e390f7.webp",
+      "image": "/assets/community-cache/blog-e22c9040b12f0d17ea.webp",
       "imageWidth": 960,
-      "imageHeight": 640
+      "imageHeight": 540
     },
     {
       "id": "https://mellozone.site/blog/indyfurcon-free-hiv-sti-testing-2026",
@@ -81,12 +81,12 @@
         "furry convention health"
       ],
       "published": "2026-09-05T02:33:00.000Z",
-      "modified": "2026-09-07T00:35:00.000Z",
+      "modified": "2026-09-08T00:04:00.000Z",
       "readingTime": "1 min read",
       "imageAlt": "",
-      "image": "/assets/community-cache/blog-1fb55b007a80e390f7.webp",
+      "image": "/assets/community-cache/blog-ff0653142529582313.webp",
       "imageWidth": 960,
-      "imageHeight": 640
+      "imageHeight": 540
     },
     {
       "id": "https://mellozone.site/blog/vrchat-audiolink-toon-standard-mobile-2026",
@@ -102,12 +102,12 @@
         "furry creators"
       ],
       "published": "2026-09-04T23:38:00.000Z",
-      "modified": "2026-09-07T00:35:00.000Z",
+      "modified": "2026-09-08T00:04:00.000Z",
       "readingTime": "1 min read",
       "imageAlt": "",
-      "image": "/assets/community-cache/blog-19bc87f7a1a996dd0f.webp",
+      "image": "/assets/community-cache/blog-73b86df30a1fa9a3e8.webp",
       "imageWidth": 960,
-      "imageHeight": 548
+      "imageHeight": 540
     },
     {
       "id": "https://mellozone.site/blog/michigan-anthro-weekend-schedule-launch-2026",
@@ -123,12 +123,12 @@
         "Kickstarter"
       ],
       "published": "2026-09-04T20:38:00.000Z",
-      "modified": "2026-09-07T00:35:00.000Z",
+      "modified": "2026-09-08T00:04:00.000Z",
       "readingTime": "1 min read",
       "imageAlt": "",
-      "image": "/assets/community-cache/blog-1fb55b007a80e390f7.webp",
+      "image": "/assets/community-cache/blog-443b594c5b03d74b7b.webp",
       "imageWidth": 960,
-      "imageHeight": 640
+      "imageHeight": 540
     }
   ]
 }

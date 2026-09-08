@@ -1,5 +1,23 @@
 # Screaming Frog follow-up regression log
 
+## Media-kit unavailable-card follow-up — 2026-09-08
+
+- Confirmed GitHub lookup reports `upstream_limited`; authenticated Actions
+  public-data collection now uses the job's ephemeral GitHub token on fixed
+  GitHub routes only. Private repository records are excluded, redirects fail.
+- Separate collector fix preserves an independently refreshed published metric
+  when an anonymous lookup fails, including its actual observation date. Valid
+  enrolled GitHub publications avoid redundant anonymous reads.
+- Overview now shows raw YouTube subscribers without a comparison bar or audience
+  sum; dated GitHub counts remain visible with stale labeling. TikTok sample views
+  and Kick concurrent viewers are shown separately, never as follower substitutes.
+- TikTok account-statistics scopes remain pending owner action. Facebook is a
+  personal profile, not a Page. The Kick channel API supplies no follower total.
+- Added unit/browser regressions for all of the above: build, 27-page Python
+  release audit, Worker regression suite, 45 feature tests, 16 delivery tests and
+  17 browser checks pass. Collector: 76 tests, types and dry-run pass. Production
+  verification pending.
+
 ## Stratus Social and media-kit chart release — 2026-09-08
 
 - Preserved main, active Astro deployment, approved biography, routes and robots.

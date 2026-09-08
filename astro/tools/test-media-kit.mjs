@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import {PLATFORMS,KIT_PLATFORMS,AUDIENCE_PLATFORM_COUNT,OTHER_PROFILES,numberValue,audience,audienceBreakdown,status,MAX_AGE,mergeSnapshot,fresh,sourceLabel,historyMetrics} from '../src/data/media-kit.mjs';
 import {collect,mergeMetrics,durableSnapshot} from './poll-media-kit.mjs';
 import {average,requireIdentity,collectors,demographicRows,api,CollectionError,safeFailure} from './media-kit-collectors.mjs';
+import {contentCollectors} from './content-collectors.mjs';
 const date = '2026-09-07T12:00:00.000Z';
 const ig = PLATFORMS[0];
 test('history defaults prefer real TikTok sample observations instead of missing followers',()=>{
@@ -15,7 +16,9 @@ test('transient YouTube and community X data cannot enter durable Git snapshots 
  const m={value:999,sampledAt:date,current:true};const source={version:1,generatedAt:date,platforms:{youtube:{checkedAt:date,metrics:{followers:m}},instagram:{metrics:{followers:{...m,value:1}}},x:{metrics:{followers:{...m,source:{kind:'third_party_api'}}}}}};
  const durable=durableSnapshot(source);assert.equal(durable.platforms.youtube.metrics.followers.value,null);assert.equal(durable.platforms.x.metrics.followers.value,null);assert.equal(source.platforms.youtube.metrics.followers.value,999);
  assert.equal(audience({platforms:{youtube:source.platforms.youtube,instagram:source.platforms.instagram}},Date.parse(date)).value,1);
- assert.equal(audienceBreakdown(source,Date.parse(date)).rows.find(p=>p.id==='youtube').value,null);
+ const youtube=audienceBreakdown(source,Date.parse(date)).rows.find(p=>p.id==='youtube');
+ assert.equal(youtube.value,999);assert.equal(youtube.barValue,null);
+ assert.equal(audienceBreakdown(source,Date.parse(date)+31*86400000).rows.find(p=>p.id==='youtube').value,null);
 });
 test('source withdrawal cannot be overwritten by an older public metric in the browser',()=>{
  const previous={generatedAt:date,platforms:{x:{checkedAt:date,metrics:{followers:{value:5,sampledAt:date,current:true}}}}};
@@ -34,8 +37,34 @@ test('audience bars use current comparable counts on one scale, never converting
  const now=Date.parse(date),m={value:0,sampledAt:date,current:true};
  const source={platforms:{instagram:{metrics:{followers:m}},bluesky:{metrics:{followers:{...m,value:83}}},twitch:{metrics:{followers:{...m,value:25,current:false}}},reddit:{metrics:{karma:{...m,value:999}}}}};
  const chart=audienceBreakdown(source,now);assert.equal(chart.rows.length,9);assert.equal(chart.max,83);
- assert.equal(chart.rows.find(r=>r.id==='instagram').value,0);assert.equal(chart.rows.find(r=>r.id==='twitch').value,null);assert.equal(chart.rows.find(r=>r.id==='youtube').value,null);
- assert.equal(audienceBreakdown(source,now+MAX_AGE+1).rows.every(r=>r.value===null),true);
+ assert.equal(chart.rows.find(r=>r.id==='instagram').value,0);assert.equal(chart.rows.find(r=>r.id==='twitch').value,25);assert.equal(chart.rows.find(r=>r.id==='twitch').barValue,null);assert.equal(chart.rows.find(r=>r.id==='youtube').value,null);
+ assert.equal(audienceBreakdown(source,now+MAX_AGE+1).rows.every(r=>r.barValue===null),true);
+});
+
+test('overview surfaces real TikTok and Kick metrics without substituting them for followers',()=>{
+ const m={value:0,sampledAt:date,current:true};
+ const snapshot={platforms:{tiktok:{metrics:{averageViews:{...m,value:1376,sampleSize:12}}},kick:{metrics:{viewers:m}}}};
+ const rows=audienceBreakdown(snapshot,Date.parse(date)).rows;
+ assert.equal(rows.find(r=>r.id==='tiktok').value,null);assert.match(rows.find(r=>r.id==='tiktok').supplemental,/Average video views: 1,376.*12 videos/);
+ assert.match(rows.find(r=>r.id==='kick').supplemental,/Live viewers: 0/);assert.equal(rows.find(r=>r.id==='kick').barValue,null);
+ assert.equal(audience(snapshot,Date.parse(date)).value,null);
+ assert.equal(audienceBreakdown(snapshot,Date.parse(date)+MAX_AGE+1).rows.find(r=>r.id==='tiktok').supplemental,null);
+});
+
+test('GitHub Actions authentication stays on fixed public GitHub reads and private repositories are excluded',async()=>{
+ const calls=[];
+ const fetcher=async(url,init)=>{
+  calls.push({url,init});
+  if(url.includes('bsky'))return Response.json({handle:'akasammythepuppy.me',followersCount:0});
+  if(url.includes('/repos?'))return Response.json([{id:1,private:false,owner:{login:'foulfoxhacks'},stargazers_count:2,forks_count:0,html_url:'https://github.com/foulfoxhacks/public',name:'public',created_at:date},{id:2,private:true,name:'PRIVATE-REPOSITORY',owner:{login:'foulfoxhacks'},stargazers_count:999}]);
+  return Response.json({login:'foulfoxhacks',followers:4,following:8,public_repos:1});
+ };
+ const env={GITHUB_TOKEN:'synthetic-test-token'},providers=collectors(env,{},fetcher);
+ const profile=await providers.github();assert.equal(profile.followers,4);assert.equal(profile.stars,undefined);
+ await providers.bluesky();const posts=await contentCollectors(env,{},fetcher).github();assert.equal(posts.length,1);
+ assert.doesNotMatch(JSON.stringify({profile,posts}),/synthetic-test-token|PRIVATE-REPOSITORY/);
+ for(const {url,init} of calls){assert.equal(init.headers.Authorization,url.startsWith('https://api.github.com/')?'Bearer synthetic-test-token':undefined);assert.equal(init.redirect,'error');}
+ await assert.rejects(api('https://api.github.com/users/foulfoxhacks',{},async()=>Response.json({message:'SENSITIVE'},{status:403,headers:{'x-ratelimit-remaining':'0'}})),e=>safeFailure(e)==='quota_or_rate_limited');
 });
 
 test('saved-page counters retain owner-supplied attribution, date and X following coverage',()=>{

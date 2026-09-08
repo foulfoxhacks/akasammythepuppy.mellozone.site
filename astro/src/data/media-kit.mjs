@@ -46,16 +46,22 @@ export function audience(snapshot, now = Date.now()) {
   const values = KIT_PLATFORMS.filter(p=>p.id!=='youtube').map(p => snapshot?.platforms?.[p.id]?.metrics?.followers).filter(m => fresh(m,now));
   return {value:values.length ? values.reduce((sum,m)=>sum + Number(m.value),0) : null, count:values.length};
 }
-// One shared scale for comparable follower/subscriber totals only. Unknown and
-// expired values have no bar; a genuine current zero remains a measured zero.
+// Keep raw available numbers separate from comparable current bar values.
+// A failed refresh must not erase a dated number or turn another metric into followers.
 export function audienceBreakdown(snapshot, now = Date.now()) {
   const rows = KIT_PLATFORMS.filter(p=>p.metrics.some(m=>m.key==='followers')).map(p=>{
     const metric=snapshot?.platforms?.[p.id]?.metrics?.followers;
-    return {id:p.id,name:p.name,label:p.id==='youtube'?'Subscribers':'Followers',value:p.id!=='youtube'&&fresh(metric,now)?Number(metric.value):null,
+    const age=now-Date.parse(metric?.sampledAt),known=numberValue(metric?.value)!==null&&Number.isFinite(age)&&age>=0&&(p.id!=='youtube'||age<=30*86400000);
+    const value=known?Number(metric.value):null,barValue=p.id!=='youtube'&&fresh(metric,now)?Number(metric.value):null;
+    const supplementKey={tiktok:'averageViews',kick:'viewers'}[p.id];
+    const supplement=snapshot?.platforms?.[p.id]?.metrics?.[supplementKey];
+    const supplemental=supplementKey&&fresh(supplement,now)?`${p.metrics.find(m=>m.key===supplementKey).label}: ${formatNumber(supplement.value)}${supplementKey==='averageViews'?` · ${supplement.sampleSize??'Unknown'} videos sampled`:''} · ${sourceLabel(supplement)} · ${formatDate(supplement.sampledAt)}`:null;
+    const missing={tiktok:'Follower totals require TikTok account-statistics authorization.',facebook:'Personal profile; Facebook Page analytics do not apply.',kick:'The connected channel API does not return follower totals.'};
+    return {id:p.id,name:p.name,label:p.id==='youtube'?'Subscribers':'Followers',value,barValue,supplemental,
       observedAt:metric?.sampledAt||null,source:sourceLabel(metric),precision:metric?.precision||null,
-      state:p.id==='youtube'?'Displayed separately in the YouTube panel':fresh(metric,now)?'Current snapshot':numberValue(metric?.value)!==null?'Older snapshot':'Unavailable'};
+      state:(p.id==='youtube'?'Subscribers · ':'')+(fresh(metric,now)?'Current snapshot':known?'Older snapshot':'Unavailable')+(p.id==='youtube'?' · Excluded from combined totals':!known&&missing[p.id]?` · ${missing[p.id]}`:'')};
   });
-  return {rows,max:Math.max(1,...rows.map(r=>r.value??0))};
+  return {rows,max:Math.max(1,...rows.map(r=>r.barValue??0))};
 }
 export function status(source, now = Date.now(), expected = Object.keys(source?.metrics || {}).length) {
   const values = Array.isArray(expected)?expected.map(m=>source?.metrics?.[m.key]):Object.values(source?.metrics || {});

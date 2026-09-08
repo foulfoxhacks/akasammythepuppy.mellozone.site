@@ -14,6 +14,23 @@ using a shared linear scale. Current follower and subscriber snapshots receive
 a bar. Unknown and expired values remain explicitly unavailable; a real zero
 is still a measured zero. This is not a unique-person audience estimate.
 
+## Available numbers and connection gaps
+
+The overview now shows YouTube's raw subscriber count, separately from the
+comparison scale and combined audience. A failed refresh no longer hides a
+previously observed GitHub count: its original date and older-snapshot label
+remain visible. Current TikTok video-sample views and Kick live viewers appear
+as separate, clearly labeled measurements, not substitute follower totals.
+
+GitHub's scheduled public-data reads now use the Actions job's built-in token.
+The collector reuses valid published GitHub snapshots instead of letting a
+rate-limited anonymous lookup suppress them. No private repositories are shown.
+
+TikTok video metrics continue updating while account-statistics permissions are
+requested. The connected Kick channel API does not return follower totals, and
+Facebook Page analytics do not apply to the confirmed personal profile. Those
+gaps remain explicit rather than receiving invented counts.
+
 ## Charts in the creator site’s own style
 
 The existing copper, gold and dark palette, approved biography, creator artwork,

@@ -38,6 +38,10 @@ try {
   payload = structuredClone(initialData);
   payload.generatedAt = new Date().toISOString();
   payload.platforms.bluesky.metrics.followers = {value:999,sampledAt:payload.generatedAt,current:true};
+  payload.platforms.youtube={checkedAt:payload.generatedAt,metrics:{followers:{value:566,sampledAt:payload.generatedAt,current:true,precision:'rounded'}}};
+  payload.platforms.github={checkedAt:payload.generatedAt,metrics:{followers:{value:4,sampledAt:payload.generatedAt,current:false}}};
+  payload.platforms.tiktok={checkedAt:payload.generatedAt,metrics:{averageViews:{value:1376,sampleSize:12,sampledAt:payload.generatedAt,current:true}}};
+  payload.platforms.kick={checkedAt:payload.generatedAt,metrics:{viewers:{value:0,sampledAt:payload.generatedAt,current:true}}};
   payload.platforms.x.checkedAt=payload.generatedAt;
   payload.platforms.x.metrics.following={value:17,sampledAt:payload.generatedAt,current:true,precision:'rounded',source:{kind:'owner_export',url:'https://x.com/akasammythepup'}};
   payload.platforms.instagram.demographics={gender:{rows:[{key:'M',label:'Male',percent:75},{key:'F',label:'Female',percent:25}],sampledAt:payload.generatedAt,current:true,window:'last_30_days'}};
@@ -46,6 +50,14 @@ try {
   await page.waitForFunction(()=>document.querySelector('[data-platform="bluesky"] [data-metric="followers"] [data-value]').textContent==='999');
   assert.equal(await page.locator('[data-audience-total]').textContent(),new Intl.NumberFormat('en-US').format(audience(payload).value));
   checks.push('A newer published snapshot updates values and coverage without reload');
+  assert.equal(await page.locator('[data-audience-row="youtube"] [data-bar-value]').textContent(),'566');
+  assert.equal(await page.locator('[data-audience-row="youtube"] meter').isVisible(),false);
+  assert.equal(await page.locator('[data-audience-row="github"] [data-bar-value]').textContent(),'4');
+  assert.equal(await page.locator('[data-audience-row="github"] meter').isVisible(),false);
+  assert.match(await page.locator('[data-audience-row="github"] [data-bar-note]').textContent(),/Older snapshot/);
+  assert.match(await page.locator('[data-audience-row="tiktok"] [data-bar-supplement]').textContent(),/1,376.*12 videos/);
+  assert.match(await page.locator('[data-audience-row="kick"] [data-bar-supplement]').textContent(),/Live viewers: 0/);
+  checks.push('Overview shows raw YouTube subscribers, dated GitHub counts and separate TikTok/Kick measurements without fabricated follower bars');
   assert.equal(await page.locator('[data-platform="x"] [data-metric="following"] [data-value]').textContent(),'17');
   assert.equal(await page.locator('[data-platform="x"] [data-metric="following"] [data-metric-source]').textContent(),'Owner-supplied snapshot · Rounded counter');
   checks.push('Owner-supplied X following fixture renders with snapshot attribution and rounding');

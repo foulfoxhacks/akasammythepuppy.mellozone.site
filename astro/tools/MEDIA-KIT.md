@@ -13,7 +13,7 @@ GitHub scheduling and upstream caches can introduce delays.
 | Platform | Data supported | Required configuration |
 | --- | --- | --- |
 | Bluesky | Followers, follows, posts | Public API, fixed approved handle |
-| GitHub | Followers, follows, public repositories, complete public-repository star sum | Public API, fixed approved login |
+| GitHub | Followers, follows, public repositories, complete public-repository star sum | Public API, fixed approved login; Actions passes its ephemeral `GITHUB_TOKEN` only to fixed GitHub requests |
 | Instagram | Followers, following, posts, recent-post likes and average likes/comments; approved aggregate demographics | Existing professional-account token; username must match; insights require appropriate permission; optional `INSTAGRAM_USER_ID`, `INSTAGRAM_API_VERSION`, `INSTAGRAM_AUTH_MODE=facebook` |
 | TikTok | Followers, following, public video total, lifetime likes, sampled video averages | `user.info.profile` for username, `user.info.stats` for totals, `video.list` for samples; the app must have the scopes and the user must reauthorize them. Refresh alone cannot expand an existing grant. |
 | Twitch | Snapshot live viewers; optional follower total | Existing app client ID/secret; optional **user** `TWITCH_ACCESS_TOKEN` for followers |
@@ -27,10 +27,19 @@ The metric collector reads encrypted TikTok/Instagram state **after** the existi
 feed poller refreshes it. It never rotates those tokens itself. Its normal run command
 is `node astro/tools/poll-media-kit.mjs` from repository root.
 
-Facebook, secondary TikTok, Kick, Reddit and gaming/listener profiles are
-explicit directory entries, not working analytics connectors. They need their own
-supported authorization/integration; primary TikTok authorization cannot access the
-secondary account. Spotify is a listener profile, not an artist account.
+Facebook, secondary TikTok, Reddit and gaming/listener profiles still need their
+own supported authorization/integration; primary TikTok authorization cannot access
+the secondary account. Kick's read-only channel connector supplies concurrent
+viewers, not follower totals. Facebook is a personal profile, not a Page. Spotify
+is a listener profile, not an artist account.
+
+TikTok Sandbox changes must be applied and the intended account added as a target
+user. Login Kit must then request a new grant for `user.info.basic`,
+`user.info.profile`, `user.info.stats` and `video.list` with an exactly registered
+HTTPS redirect URI. Adding app scopes does not change an existing token's scopes.
+Do not replace the working production credentials/token state with sandbox
+credentials before a separately tested grant exists. Sandbox setup is not
+production approval for a public multi-creator application.
 
 The owner approved public aggregate age, gender and country demographics on
 2026-09-07. The workflow enables `MEDIA_KIT_PUBLISH_DEMOGRAPHICS=true`: Instagram
@@ -67,6 +76,9 @@ sum excludes YouTube and double-counts people across platforms. YouTube raw tota
 display separately and expire after thirty days; the Stratus public YouTube
 surface remains disabled pending its redistribution review. Third-party counters
 expire after ten minutes without a successful collection.
+The overview distinguishes a displayed raw value from a comparison bar: YouTube
+and stale values have no bar. TikTok sample views and Kick viewers are supplemental
+measurements only. They never fill a missing follower field or affect audience sums.
 Sample averages use up to 12 recent posts and lifetime counters, not a 30-day range.
 Raw API bodies and error messages must never be published or logged.
 

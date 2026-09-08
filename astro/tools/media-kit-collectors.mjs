@@ -4,6 +4,9 @@ import { numberValue } from '../src/data/media-kit.mjs';
 // account IDs, tokens, follower lists, private demographics or raw error messages.
 export class CollectionError extends Error { constructor(code) { super(code); this.code=code; } }
 export const safeFailure = error => error instanceof CollectionError ? error.code : 'upstream_unavailable';
+// Attach the ephemeral Actions token only to fixed api.github.com routes.
+// The shared HTTP client rejects redirects and does not add authentication.
+export const githubHeaders = env => ({Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10',...(env.GITHUB_TOKEN?{Authorization:`Bearer ${env.GITHUB_TOKEN}`}:{})});
 export async function api(url, options = {}, fetcher = fetch) {
   const response = await fetcher(url, {...options, redirect:'error', signal:AbortSignal.timeout(15000), headers:{'User-Agent':'Sammy-MediaKit/1.0 (+https://akasammythepuppy.me/media-kit/)',...options.headers}});
   const reader=response.body?.getReader();let text='',size=0;const decoder=new TextDecoder();
@@ -16,7 +19,7 @@ export async function api(url, options = {}, fetcher = fetch) {
     if(['access_token_invalid','invalid_token','access_token_expired',190].includes(code)||response.status===401)throw new CollectionError('authorization_required');
     if(detail==='API_KEY_INVALID'||reason==='keyInvalid')throw new CollectionError('credential_rejected');
     if(reason==='accessNotConfigured'||reason==='SERVICE_DISABLED'||detail==='SERVICE_DISABLED')throw new CollectionError('api_not_enabled');
-    if(reason==='quotaExceeded'||response.status===429)throw new CollectionError('quota_or_rate_limited');
+    if(reason==='quotaExceeded'||response.status===429||response.status===403&&response.headers.get('x-ratelimit-remaining')==='0')throw new CollectionError('quota_or_rate_limited');
     if(!response.ok||body.error&&code!=='ok')throw new CollectionError(response.status===403?'permission_denied':'upstream_unavailable');
     return body;
   } finally {await reader?.cancel().catch(()=>{});}
@@ -73,15 +76,16 @@ export function collectors(env, tokens, fetcher = fetch, report = () => {}) {
       return {followers:p.followersCount,following:p.followsCount,posts:p.postsCount};
     },
     github: async () => {
-      const p = await get('https://api.github.com/users/foulfoxhacks',{headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'}});
+      const options={headers:githubHeaders(env)};
+      const p = await get('https://api.github.com/users/foulfoxhacks',options);
       requireIdentity(p.login,'foulfoxhacks');
       const result = {followers:p.followers,following:p.following,repositories:p.public_repos};
       try {
         let stars = 0, complete = false;
         for (let page=1;page<=10;page++) {
-          const repos = await get(`https://api.github.com/users/foulfoxhacks/repos?type=owner&per_page=100&page=${page}`);
+          const repos = await get(`https://api.github.com/users/foulfoxhacks/repos?type=owner&per_page=100&page=${page}`,options);
           if (!Array.isArray(repos)) throw Error('Invalid repositories');
-          for (const repo of repos) {requireIdentity(repo.owner?.login,'foulfoxhacks');const count=numberValue(repo.stargazers_count);if(count===null)throw Error('Missing stars');stars+=count;}
+          for (const repo of repos) {if(repo.private===true)throw Error('Non-public repository');requireIdentity(repo.owner?.login,'foulfoxhacks');const count=numberValue(repo.stargazers_count);if(count===null)throw Error('Missing stars');stars+=count;}
           if (repos.length<100) {complete=true;break;}
         }
         if (complete) result.stars=stars;

@@ -1,6 +1,6 @@
 // Fixed enrolled creator sources. No browser cookies, arbitrary URL fetches,
 // private message bodies, individual followers or upstream response logging.
-import {api,requireIdentity,kickChannel} from './media-kit-collectors.mjs';
+import {api,requireIdentity,kickChannel,githubHeaders} from './media-kit-collectors.mjs';
 const clean=(value,limit=200)=>String(value||'').replace(/[\x00-\x1f]/g,' ').trim().slice(0,limit);
 const n=value=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0?value:typeof value==='string'&&/^\d+$/.test(value)&&Number.isSafeInteger(Number(value))?Number(value):null;
 const iso=value=>Number.isFinite(Date.parse(value))?new Date(value).toISOString():null;
@@ -37,8 +37,8 @@ export function contentCollectors(env,tokens,fetcher=fetch){
    return p.feed.filter(v=>!v.reason&&v.post?.author?.handle==='akasammythepuppy.me').map(v=>{const p=v.post,id=p.uri.split('/').pop();return post(id,`https://bsky.app/profile/akasammythepuppy.me/post/${id}`,p.record?.text,p.record?.createdAt,{likes:n(p.likeCount),comments:n(p.replyCount),reposts:n(p.repostCount),quotes:n(p.quoteCount)});});
   },
   github:async()=>{
-   const p=await get('https://api.github.com/users/foulfoxhacks/repos?type=owner&sort=updated&per_page=20',{headers:{Accept:'application/vnd.github+json'}});if(!Array.isArray(p))throw Error('Invalid sample');
-   return p.map(v=>{requireIdentity(v.owner?.login,'foulfoxhacks');return post(v.id,v.html_url,v.name,v.created_at,{stars:n(v.stargazers_count),forks:n(v.forks_count)});});
+   const p=await get('https://api.github.com/users/foulfoxhacks/repos?type=owner&sort=updated&per_page=20',{headers:githubHeaders(env)});if(!Array.isArray(p))throw Error('Invalid sample');
+   return p.filter(v=>v.private!==true).map(v=>{requireIdentity(v.owner?.login,'foulfoxhacks');return post(v.id,v.html_url,v.name,v.created_at,{stars:n(v.stargazers_count),forks:n(v.forks_count)});});
   },
   twitch:env.TWITCH_CLIENT_ID&&(env.TWITCH_ACCESS_TOKEN||env.TWITCH_CLIENT_SECRET)?async()=>{
    const token=env.TWITCH_ACCESS_TOKEN||(await get('https://id.twitch.tv/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:env.TWITCH_CLIENT_ID,client_secret:env.TWITCH_CLIENT_SECRET,grant_type:'client_credentials'})})).access_token;

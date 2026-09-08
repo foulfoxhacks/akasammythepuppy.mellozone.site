@@ -35,6 +35,26 @@ Recent-post averages are labeled as lifetime counters on a sample of up to 12 po
 
 ## Collection record
 
+### Optional offline public-profile parsing
+
+Social Poller now includes a local parser for public profile pages explicitly
+saved by the owner. Recognized TikTok, YouTube, Instagram and X formats can
+supply selected aggregate counters; Facebook is supported only when its saved
+page contains matching profile JSON-LD statistics. Unsupported layouts fail
+explicitly rather than estimating data. This does not enable unattended access
+to platforms that block collection.
+
+The local command previews the profile, counters, precision and actual capture
+date before optional authenticated publication. Raw HTML and browser sessions
+stay off the server, saved scripts are never executed, and only registered
+owner accounts can publish. The media kit identifies imported counters as
+owner-supplied snapshots; X now also has a following field. Missing counts stay
+unknown, rounded counters stay rounded and old snapshots retain their dates.
+
+No paid-provider adapter or credit-based collection was enabled. Existing
+automatic connections continue separately. Parser tests use synthetic fixtures;
+no real saved-page validation or new creator counts are claimed yet.
+
 ### Creator breakdowns, exported metrics and history displays
 
 The media kit now includes a creator-role breakdown using the approved biography,

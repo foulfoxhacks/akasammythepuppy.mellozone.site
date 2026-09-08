@@ -1,5 +1,22 @@
 # Screaming Frog follow-up regression log
 
+## Optional offline saved-page counters — 2026-09-08
+
+- Added X following to the media-kit field definitions and an explicit
+  owner-supplied snapshot label for imported public-page counters. No CSS,
+  navigation, robots policy, collector schedule or initial network dependency
+  changed. Saved-page parsing runs locally in the separate Social Poller repo.
+- Public changelog records recognized formats, privacy boundaries and the
+  difference between owner-supplied snapshots and automatic collection.
+- Added a unit assertion for provenance, date/precision retention, six-hour
+  expiry and X following coverage. Existing imported values survive fallback.
+- Passed locally: build, 26-route release audit, Worker assertions, 26 feature
+  tests, 16 delivery tests, 13 media-kit behavior checks and eight responsive
+  design/axe checks. Browser fixtures cover X following with owner-supplied and
+  rounded labels. Mobile/desktop captures retain the original copper/gold theme.
+- No saved page has supplied new creator counts; browser values are fixtures,
+  not published measurements. Production verification is recorded after deploy.
+
 ## Keyless Twitch counter integration
 
 - Added five-minute collection through the separate Social Poller Worker.

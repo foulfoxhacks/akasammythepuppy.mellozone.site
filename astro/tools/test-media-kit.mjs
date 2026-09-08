@@ -7,6 +7,15 @@ import {average,requireIdentity,collectors,demographicRows} from './media-kit-co
 const date = '2026-09-07T12:00:00.000Z';
 const ig = PLATFORMS[0];
 
+test('saved-page counters retain owner-supplied attribution, date and X following coverage',()=>{
+ const observed=Date.parse(date),metric={value:1200,sampledAt:date,current:true,precision:'rounded',source:{kind:'owner_export',url:'https://x.com/akasammythepup'}};
+ assert.equal(sourceLabel(metric),'Owner-supplied snapshot');assert.equal(fresh(metric,observed+MAX_AGE+1),false);
+ assert.ok(PLATFORMS.find(p=>p.id==='x').metrics.some(m=>m.key==='following'));
+ const before={generatedAt:date,platforms:{x:{checkedAt:date,metrics:{following:metric}}}};
+ const merged=mergeSnapshot(before,{generatedAt:date,platforms:{x:{checkedAt:date,metrics:{}}}});
+ assert.deepEqual(merged.platforms.x.metrics.following,metric);
+});
+
 test('third-party public counters retain attribution and expire after ten minutes',()=>{
   const observed=Date.now(),m={value:25,sampledAt:new Date(observed).toISOString(),current:true,source:{kind:'third_party_api',url:'https://decapi.me/twitch/followcount/1453387258?id=true'}};
   assert.equal(fresh(m,observed+300000),true);assert.equal(fresh(m,observed+600001),false);

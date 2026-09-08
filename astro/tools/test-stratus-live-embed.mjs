@@ -25,6 +25,17 @@ try{
  await page.locator('[data-kit-display="graph"]').click();await frame.locator('.trend').waitFor();
  assert.match(await frame.locator('.trend').textContent(),/recorded observation/i);
  await page.locator('#metric-history').screenshot({path:path.join(output,'embedded-chart.png')});assert.deepEqual(errors,[]);
+ const panel=page.locator('[data-content-platform="tiktok"]');await panel.locator('summary').click();
+ const contentResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/social-poller/content/tiktok');await panel.locator('[data-content-load]').click();
+ const sample=await (await contentResponse).json();assert.equal(sample.status,'current');assert.ok(sample.posts.length>0&&sample.posts.length<=20);
+ await panel.locator('[data-content-posts] li').first().waitFor();await panel.locator('[data-content-sort]').selectOption('views');
+ assert.equal(await panel.locator('[data-content-posts] li').count(),Math.min(sample.posts.filter(p=>p.metrics.views!==null).length,10));
+ const maximum=Math.max(...sample.posts.map(p=>p.metrics.views??0));assert.match(await panel.locator('[data-content-posts] li').first().textContent(),new RegExp(new Intl.NumberFormat('en-US').format(maximum)));
+ assert.ok(sample.posts.some(p=>p.change&&typeof p.change.views==='number'),'A second real sample must enable observed-change checks');
+ await panel.locator('[data-content-sort]').selectOption('gainViews');assert.ok(await panel.locator('[data-content-posts] li').count()>0);assert.match(await panel.locator('[data-content-posts]').textContent(),/Observed interval/);
+ await panel.screenshot({path:path.join(output,'tiktok-content-observed-change.png')});
+ const reddit=await context.request.get('https://akasammythepuppy.me/api/social-poller/content/reddit');assert.equal(reddit.status(),200);assert.equal((await reddit.json()).status,'connection_required');
+ assert.deepEqual(errors,[]);
  await fs.writeFile(path.join(output,'result.json'),JSON.stringify({date:new Date().toISOString(),hostStatus:r.status(),realIframe:true,creatorTheme:true,pageErrors:errors},null,2));
- console.log('Current YouTube/X fields render; TikTok defaults to recorded sample history; real cross-origin graphs load with creator theme and no page exceptions.');
+ console.log('Current YouTube/X fields render; TikTok sample history, real post rankings and two-observation changes work; Reddit reports connection required; cross-origin graphs preserve the creator theme with no page exceptions.');
 }finally{await browser.close();}

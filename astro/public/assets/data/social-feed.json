@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-09-08T01:24:12.880Z",
+  "generatedAt": "2026-09-08T02:16:39.930Z",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -19,9 +19,10 @@
       "count": 11
     },
     "youtube": {
-      "ok": true,
+      "ok": false,
       "configured": true,
-      "count": 13
+      "count": 4,
+      "error": "404 Not Found"
     }
   },
   "items": [

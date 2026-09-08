@@ -56,6 +56,14 @@ service does not imply that every listed platform exposes automated metrics or
 that repeated usernames prove common ownership. Public adapters refresh hourly;
 the page checks for published updates every five minutes while visible.
 
+The browser also compares dates per platform, metric and demographic group, so
+a newer GitHub refresh cannot downgrade a newer Instagram snapshot already in
+the page. The initial service passed 15 unit tests and eight responsive/browser
+checks with no detected accessibility, overflow or console failures. The site
+release audit, Worker tests and all 45 feature/delivery/feed checks passed before
+publication. The first end-to-end workflow successfully published seven sanitized
+platform snapshots to Social Poller without transferring platform credentials.
+
 <!-- METRICS_REFRESH:START -->
 Latest collection: 2026-09-08T01:24:13.060Z. Instagram: 6/6 metrics refreshed; TikTok: 3/7 metrics refreshed; YouTube: 0/3 metrics refreshed; Twitch: 1/2 metrics refreshed; Bluesky: 3/3 metrics refreshed; X: 0/2 metrics refreshed; GitHub: 4/4 metrics refreshed; Instagram demographics: 3/3 breakdowns refreshed. Missing metrics retain their original observation dates.
 <!-- METRICS_REFRESH:END -->

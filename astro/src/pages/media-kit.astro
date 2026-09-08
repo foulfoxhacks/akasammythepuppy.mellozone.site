@@ -57,7 +57,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
   </div>
   <script type="application/json" id="mk-snapshot" set:html={JSON.stringify(snapshot).replaceAll('<','\\u003c')}/>
   <script>
-    import { PLATFORMS, DEMOGRAPHICS, MAX_AGE, audience, formatNumber, formatDate, fresh, status } from '../data/media-kit.mjs';
+    import { PLATFORMS, DEMOGRAPHICS, MAX_AGE, audience, formatNumber, formatDate, fresh, status, mergeSnapshot } from '../data/media-kit.mjs';
     const root = document.querySelector<HTMLElement>('#media-kit');
     let snapshot: any = JSON.parse(document.getElementById('mk-snapshot')?.textContent || '{}');
     let pending = false;
@@ -107,7 +107,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
         const next = await response.json();
         if (next.version !== 1 || !Number.isFinite(Date.parse(next.generatedAt)) || PLATFORMS.some(p=>!next.platforms?.[p.id]?.metrics)) throw Error('Invalid snapshot');
         // A delayed CDN response must not replace a newer build or in-memory snapshot.
-        if (Date.parse(next.generatedAt) >= Date.parse(snapshot?.generatedAt || root.dataset.generated || '')) snapshot = next;
+        snapshot = mergeSnapshot(snapshot,next);
         render();
         setText('[data-refresh-note]','Published snapshot checked. Automatic refresh runs every five minutes while this page is visible.');
       } catch { render(); setText('[data-refresh-note]','The latest snapshot could not be reached. Saved numbers remain visible with their original dates.'); }

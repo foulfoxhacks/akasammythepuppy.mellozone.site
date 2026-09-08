@@ -41,3 +41,26 @@ export function status(source, now = Date.now(), expected = Object.keys(source?.
   if (current.length) return current.length === expected ? 'Updated snapshot' : 'Partial metrics';
   return available.length ? 'Older snapshot' : source?.checkedAt ? 'Metrics unavailable' : 'Not connected';
 }
+
+// An independently refreshed public profile must not make older imported
+// Instagram/TikTok fields replace newer counts already rendered by the build.
+export function mergeSnapshot(previous, next) {
+  if(Date.parse(next.generatedAt)<Date.parse(previous.generatedAt))return previous;
+  const merged=structuredClone(next);
+  for(const p of PLATFORMS) {
+    const before=previous.platforms?.[p.id],after=merged.platforms?.[p.id];
+    if(!before||!after)continue;
+    if(Date.parse(before.checkedAt)>Date.parse(after.checkedAt)) {merged.platforms[p.id]=structuredClone(before);continue;}
+    for(const [key,value] of Object.entries(before.metrics||{})) {
+      const later=after.metrics?.[key];
+      if(value.sampledAt&&(!later?.sampledAt||Date.parse(value.sampledAt)>Date.parse(later.sampledAt)))after.metrics[key]=structuredClone(value);
+    }
+    for(const [key,value] of Object.entries(before.demographics||{})) {
+      const later=after.demographics?.[key];
+      if(value.sampledAt&&(!later?.sampledAt||Date.parse(value.sampledAt)>Date.parse(later.sampledAt))) {
+        after.demographics||={};after.demographics[key]=structuredClone(value);
+      }
+    }
+  }
+  return merged;
+}

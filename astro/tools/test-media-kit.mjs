@@ -1,11 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {PLATFORMS,OTHER_PROFILES,numberValue,audience,status,MAX_AGE} from '../src/data/media-kit.mjs';
+import {PLATFORMS,OTHER_PROFILES,numberValue,audience,status,MAX_AGE,mergeSnapshot} from '../src/data/media-kit.mjs';
 import {collect,mergeMetrics} from './poll-media-kit.mjs';
 import {average,requireIdentity,collectors,demographicRows} from './media-kit-collectors.mjs';
 const date = '2026-09-07T12:00:00.000Z';
 const ig = PLATFORMS[0];
+
+test('independent public refresh cannot downgrade newer build-rendered platform metrics',()=>{
+  const recent='2026-09-07T12:00:00Z',old='2026-09-07T10:00:00Z',later='2026-09-07T13:00:00Z';
+  const previous={generatedAt:recent,platforms:{instagram:{checkedAt:recent,metrics:{followers:{value:198,sampledAt:recent,current:true}}}}};
+  const incoming={generatedAt:later,platforms:{instagram:{checkedAt:old,metrics:{followers:{value:196,sampledAt:old,current:true}}}}};
+  assert.equal(mergeSnapshot(previous,incoming).platforms.instagram.metrics.followers.value,198);
+  incoming.platforms.instagram.checkedAt=later;
+  assert.equal(mergeSnapshot(previous,incoming).platforms.instagram.metrics.followers.sampledAt,recent);
+  incoming.platforms.instagram.metrics.followers={value:198,sampledAt:recent,current:false};
+  assert.equal(mergeSnapshot(previous,incoming).platforms.instagram.metrics.followers.current,false);
+});
 
 test('unavailable values are not zero; explicit zero remains a real metric',()=>{
   for(const value of [null,undefined,'',true,false,{},[],NaN,Infinity,-1]) assert.equal(numberValue(value),null);

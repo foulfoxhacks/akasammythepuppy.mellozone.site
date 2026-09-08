@@ -16,6 +16,12 @@
 - The release audit correctly rejected a visible link to the runtime-only relay
   as a missing static file. Changed that link to the actual external service API;
   the internal refresh still uses the binding relay. No audit rule was weakened.
+- Added a per-platform/metric/demographic merge guard: a public GitHub refresh
+  must not let an older imported Instagram value replace a newer static build.
+  Added a regression for old platform snapshots, older fields and current=false.
+- Live service: eight responsive/axe/console checks and the search form passed.
+  Secure import accepted seven snapshots; workflow 34176494518 confirmed the
+  hourly publisher step succeeded. The public repository CI also passed.
 
 ## 2026-09-07 — Active media kit
 

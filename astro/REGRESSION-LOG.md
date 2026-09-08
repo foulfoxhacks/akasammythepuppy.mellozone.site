@@ -1,5 +1,22 @@
 # Screaming Frog follow-up regression log
 
+## 2026-09-07 — secondary Social Poller integration
+
+- Added a fixed service-binding relay at /api/social-poller/media-kit with a
+  bounded JSON validator and saved-asset fallback. No visitor credentials or
+  arbitrary URLs are forwarded; no platform API calls run during page rendering.
+- Kept static media-kit HTML and existing index/follow page headers. Updated the
+  five-minute refresh endpoint and focused browser interception test together.
+- Added an hourly sanitized-aggregate publisher after the existing release gates;
+  publication failure is nonfatal to the static feed deployment and is visible
+  as an Actions warning. Platform authorization remains in the original workflow.
+- Three relay unit tests passed, covering service routing, missing binding,
+  upstream failures, invalid/oversized payloads, fallback, HEAD and rejected writes.
+- Independent Social Poller worktree is ignored by the creator repository.
+- The release audit correctly rejected a visible link to the runtime-only relay
+  as a missing static file. Changed that link to the actual external service API;
+  the internal refresh still uses the binding relay. No audit rule was weakened.
+
 ## 2026-09-07 — Active media kit
 
 Production collection and delivery follow-up:

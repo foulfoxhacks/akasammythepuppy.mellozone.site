@@ -11,6 +11,7 @@
     }
   ],
   "keep_vars": true,
+  "services": [{"binding": "SOCIAL_POLLER", "service": "social-poller"}],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

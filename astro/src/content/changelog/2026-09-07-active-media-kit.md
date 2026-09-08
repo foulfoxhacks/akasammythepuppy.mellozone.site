@@ -35,6 +35,27 @@ Recent-post averages are labeled as lifetime counters on a sample of up to 12 po
 
 ## Collection record
 
+### Separate Social Poller service
+
+Social Poller adds a public exact-profile lookup API and embeddable statistics
+cards in a separate repository and Cloudflare Worker. GitHub and Bluesky use
+public APIs. Other available creator metrics arrive from the existing hourly,
+authenticated collector as sanitized aggregates; platform credentials stay with
+that collector. Protected JSON imports support explicitly registered owner
+exports. No social-page scraping or access-control circumvention is used.
+
+The media kit now checks a same-origin service relay after load. If the secondary
+Worker is unavailable or returns invalid data, the relay serves the original
+saved JSON. The primary page, counts, biography and links remain build-rendered
+HTML. The separate utility API uses noindex; canonical creator pages retain
+their existing index/follow policy and unchanged robots.txt authority.
+
+Public lookups, authorized snapshots and owner exports keep separate cache keys,
+source labels and observation dates. Missing values remain unavailable. The new
+service does not imply that every listed platform exposes automated metrics or
+that repeated usernames prove common ownership. Public adapters refresh hourly;
+the page checks for published updates every five minutes while visible.
+
 <!-- METRICS_REFRESH:START -->
 Latest collection: 2026-09-08T01:11:33.823Z. Instagram: 6/6 metrics refreshed; TikTok: 3/7 metrics refreshed; YouTube: 0/3 metrics refreshed; Twitch: 1/2 metrics refreshed; Bluesky: 3/3 metrics refreshed; X: 0/2 metrics refreshed; GitHub: 4/4 metrics refreshed; Instagram demographics: 3/3 breakdowns refreshed. Missing metrics retain their original observation dates.
 <!-- METRICS_REFRESH:END -->

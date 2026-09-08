@@ -17,7 +17,7 @@ try {
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   let payload = null, requests = 0;
-  await page.route('**/assets/data/media-kit.json',route=>{requests++;return payload ? route.fulfill({contentType:'application/json',body:JSON.stringify(payload)}) : route.abort();});
+  await page.route('**/api/social-poller/media-kit',route=>{requests++;return payload ? route.fulfill({contentType:'application/json',body:JSON.stringify(payload)}) : route.abort();});
   await page.goto(new URL('/media-kit/',base).href,{waitUntil:'networkidle'});
   for (const image of await page.locator('.mk-post img').all()) {
     await image.scrollIntoViewIfNeeded();

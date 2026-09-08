@@ -1,0 +1,30 @@
+import {chromium} from 'playwright';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const origin=process.argv[2]||'https://social-poller.kc3wca.workers.dev';
+const output=path.resolve('.astro/regression/social-poller-live');
+await fs.mkdir(output,{recursive:true});
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const routes=['/','/?platform=instagram&username=akasammythepuppy','/?platform=github&username=foulfoxhacks','/widget?platform=github&username=foulfoxhacks'];
+const results=[];
+try{
+ for(const width of [320,1440])for(const [index,route] of routes.entries()){
+  const page=await browser.newPage({viewport:{width,height:900}});const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  const response=await page.goto(origin+route,{waitUntil:'networkidle'});
+  assert.equal(response.status(),200);assert.equal(await page.locator('h1').count(),1);
+  const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));
+  assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));
+  await page.evaluate(await fs.readFile(path.resolve('node_modules/axe-core/axe.min.js'),'utf8'));
+  const violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','best-practice']}})).violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})));
+  // Axe runs through test evaluation, not a deployed script or relaxed CSP.
+  assert.deepEqual(violations,[]);assert.deepEqual(errors,[]);
+  await page.screenshot({path:path.join(output,`${width}-${index}.png`),fullPage:true});
+  results.push({width,route,layout,violations,errors});await page.close();
+ }
+ const page=await browser.newPage();await page.goto(origin);await page.selectOption('#platform','bluesky');await page.fill('#username','akasammythepuppy.me');
+ await Promise.all([page.waitForURL('**/?platform=bluesky&username=akasammythepuppy.me'),page.click('button[type=submit]')]);assert.equal(await page.locator('.profile').count(),1);await page.close();
+ await fs.writeFile(path.join(output,'summary.json'),JSON.stringify({results,searchForm:'passed'},null,2));console.log(JSON.stringify({pages:results.length,failures:0,searchForm:'passed'}));
+}finally{await browser.close();}

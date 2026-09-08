@@ -7,6 +7,9 @@ astro/.dev.vars
 astro/.env*
 astro/worker-configuration.d.ts
 
+# Independent social-poller repository (not a site deployment input)
+/social-poller/
+
 # Local performance and browser artifacts
 astro/*.cpuprofile
 astro/*.heapsnapshot

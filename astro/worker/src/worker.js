@@ -1,4 +1,5 @@
 import { CONTENT_SECURITY_POLICY } from './content-security-policy.js';
+import { socialPoller } from './social-poller.js';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
@@ -284,6 +285,9 @@ export default {
 
     if (url.pathname === '/api/meta/events') {
       return handleMetaCapi(request, env);
+    }
+    if (url.pathname === '/api/social-poller/media-kit') {
+      return socialPoller(request, env);
     }
 
     const ua = request.headers.get('user-agent') || '';

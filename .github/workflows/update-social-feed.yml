@@ -79,6 +79,13 @@ jobs:
           python3 tools/audit.py
           git add public/sitemap.xml
 
+      - name: Publish sanitized aggregates to Social Poller
+        continue-on-error: true
+        env:
+          SOCIAL_POLLER_IMPORT_TOKEN: ${{ secrets.SOCIAL_POLLER_IMPORT_TOKEN }}
+          SOCIAL_POLLER_URL: ${{ vars.SOCIAL_POLLER_URL }}
+        run: node astro/tools/publish-social-poller.mjs
+
       - name: Commit feed only when it changed
         shell: bash
         run: |

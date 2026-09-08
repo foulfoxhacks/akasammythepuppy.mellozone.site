@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 const BASE='https://akasammythepuppy.me';
 const KEY='94ef0777735348ce92c756eed9e46e92';
 const KEY_LOCATION=`${BASE}/${KEY}.txt`;
+const AUTOMATIC_URL_LIMIT=10;
 
 function sitemapCanonicalUrls(){
   try {
@@ -18,7 +19,7 @@ function slugify(value){
   return String(value||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 }
 
-function gitDiffFiles(from, to){
+function gitDiffFiles(from,to){
   try {
     return execFileSync('git',['diff','--name-only',from,to],{encoding:'utf8'})
       .trim().split(/\r?\n/).filter(Boolean);
@@ -32,54 +33,81 @@ function changedFiles(){
   if(override) return override.split(/[\r\n,]+/).map((file)=>file.trim()).filter(Boolean);
   const before=String(process.env.GITHUB_EVENT_BEFORE||'').trim();
   const after=String(process.env.GITHUB_EVENT_AFTER||process.env.GITHUB_SHA||'HEAD').trim();
-  if (before && !/^0+$/.test(before) && after) {
+  if(before&&!/^0+$/.test(before)&&after){
     const files=gitDiffFiles(before,after);
-    if (files.length) return files;
+    if(files.length) return files;
   }
   return gitDiffFiles('HEAD^','HEAD');
 }
 
-const map=new Map([
+function pauseIsActive(){
+  if(process.env.INDEXNOW_BYPASS_PAUSE==='1') return false;
+  const value=String(process.env.INDEXNOW_PAUSE_UNTIL||'').trim();
+  if(!value) return false;
+  const until=Date.parse(value);
+  return Number.isFinite(until)&&Date.now()<until;
+}
+
+const routeMap=new Map([
   ['src/page-source/home.html','/'],
   ['src/page-source/about.html','/about/'],
   ['src/page-source/work.html','/work/'],
   ['src/page-source/community.html','/community/'],
   ['src/page-source/schedule.html','/schedule/'],
   ['src/page-source/connect.html','/connect/'],
-  ['src/page-source/live.html','/live/']
+  ['src/page-source/live.html','/live/'],
+  ['src/pages/press.astro','/press/'],
+  ['src/pages/media-kit.astro','/media-kit/'],
+  ['src/pages/projects/index.astro','/projects/']
 ]);
 
-const urls=new Set();
+const sitemapUrls=sitemapCanonicalUrls();
+const forceBaseline=process.env.INDEXNOW_FORCE_BASELINE==='1';
+const urls=new Set(forceBaseline?sitemapUrls:[]);
+
 for(const changedFile of changedFiles()){
+  if(forceBaseline) break;
   const file=changedFile.startsWith('astro/')?changedFile.slice(6):changedFile;
-  if(map.has(file)) urls.add(BASE+map.get(file));
-  if(file.startsWith('src/pages/blog/')) urls.add(BASE+'/blog/');
-  if(file.startsWith('src/pages/changelog/')) urls.add(BASE+'/changelog/');
+
+  if(routeMap.has(file)) urls.add(BASE+routeMap.get(file));
+
+  const projectPage=file.match(/^src\/pages\/projects\/([^/]+)\.astro$/);
+  if(projectPage&&projectPage[1]!=='index'){
+    const slug=slugify(projectPage[1]);
+    if(slug){
+      urls.add(`${BASE}/projects/${slug}/`);
+      urls.add(`${BASE}/projects/`);
+    }
+  }
+
   const sourceEntry=file.match(/^src\/content\/(blog|changelog)\/([^/]+)\.md$/);
   if(sourceEntry){
     const section=sourceEntry[1];
+    const slug=slugify(sourceEntry[2]);
     urls.add(`${BASE}/${section}/`);
-    for(const url of sitemapCanonicalUrls().filter((candidate)=>candidate.startsWith(`${BASE}/${section}/`))) urls.add(url);
-    const fallbackSlug=slugify(sourceEntry[2]);
-    if(fallbackSlug) urls.add(`${BASE}/${section}/${fallbackSlug}/`);
+    if(slug) urls.add(`${BASE}/${section}/${slug}/`);
   }
-  if(file==='public/sitemap.xml') for(const url of sitemapCanonicalUrls()) urls.add(url);
-  if(file.startsWith('public/assets/data/social-')){
-    urls.add(BASE+'/');
-    urls.add(BASE+'/work/');
-  }
-  if(file==='public/assets/data/mellozone-blog.json'||file.startsWith('public/assets/community-cache/')){
-    urls.add(BASE+'/community/');
-  }
-  if(file==='public/assets/data/live-status.json'||file==='public/video-sitemap.xml'){
-    urls.add(BASE+'/live/');
-  }
-  if(file.startsWith('src/components/')||file==='astro.config.mjs') for(const url of sitemapCanonicalUrls()) urls.add(url);
+
+  if(file==='src/pages/blog/index.astro') urls.add(`${BASE}/blog/`);
+  if(file==='src/pages/changelog/index.astro') urls.add(`${BASE}/changelog/`);
+
+  // Deliberately do not fan shared templates, sitemap regeneration, cache/social
+  // refreshes, or live-status updates out to the whole site. The sitemap remains
+  // the complete inventory; IndexNow is reserved for substantively changed URLs.
 }
 
 if(!urls.size){
-  console.log('[indexnow] no canonical URLs changed');
+  console.log('[indexnow] no substantively changed canonical URLs');
   process.exit(0);
+}
+
+if(pauseIsActive()&&!forceBaseline){
+  console.log(`[indexnow] automatic submissions paused until ${process.env.INDEXNOW_PAUSE_UNTIL}; ${urls.size} candidate URL(s) not submitted`);
+  process.exit(0);
+}
+
+if(!forceBaseline&&urls.size>AUTOMATIC_URL_LIMIT){
+  throw new Error(`[indexnow] refusing automatic batch of ${urls.size} URLs; limit is ${AUTOMATIC_URL_LIMIT}. Use INDEXNOW_FORCE_BASELINE=1 only for an intentional manual baseline.`);
 }
 
 const body={

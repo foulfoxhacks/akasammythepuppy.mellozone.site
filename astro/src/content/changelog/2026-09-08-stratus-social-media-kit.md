@@ -81,3 +81,7 @@ The supplied Twitch app credentials were verified and configured for scheduled
 collection. A replacement YouTube key also returned the confirmed channel's three
 public totals. TikTok still needs profile/statistics scope authorization. Remaining
 connection gaps are not zero-valued statistics or claims of complete platform access.
+
+The refreshed production pipeline now publishes YouTube's three public channel
+totals and Twitch's authorized viewer snapshot. Browser regression coverage checks
+the rendered YouTube/X fields against the relay and TikTok's available-history default.

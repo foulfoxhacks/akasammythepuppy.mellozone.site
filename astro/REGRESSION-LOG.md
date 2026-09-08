@@ -1014,3 +1014,11 @@ press-page request and grounded in the existing About, Work, and Connect pages.
   provider values are not copied into this permanent regression file.
 - Final local build, 27-route release audit, Worker suite and all 31 feature/relay
   tests passed again. Stratus passed 69 tests, TypeScript and both dry-run builds.
+- Refresh 34201214684 succeeded with the verified replacement YouTube/Twitch
+  secrets. The production relay returned all three current YouTube totals and
+  Twitch's authorized viewer count alongside its independent public followers.
+  Extended the live browser gate to compare rendered YouTube/X fields to the real
+  relay and confirm TikTok chooses an available sample-history metric.
+- The extended live gate passed: all six YouTube/X fields match current relay
+  values, TikTok selects averageViews, both real chart frames load, and no page
+  exceptions occur. CI validation 34201176320 also passed on published main.

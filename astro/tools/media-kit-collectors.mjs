@@ -15,6 +15,11 @@ export async function api(url, options = {}, fetcher = fetch) {
     if(reader)while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>2097152)throw new CollectionError('invalid_response');text+=decoder.decode(part.value,{stream:true});}
     let body;try{body=JSON.parse(text+decoder.decode());}catch{throw new CollectionError('invalid_response');}
     const code=body?.error?.code,reason=body?.error?.errors?.[0]?.reason,detail=body?.error?.details?.find(d=>typeof d.reason==='string')?.reason;
+    // Token endpoints use a string error; never expose raw descriptions.
+    if(body?.error==='invalid_client')throw new CollectionError('credential_rejected');
+    if(body?.error==='invalid_grant')throw new CollectionError('authorization_code_rejected');
+    if(body?.error==='invalid_scope')throw new CollectionError('scope_required');
+    if(body?.error==='access_denied')throw new CollectionError('consent_not_granted');
     if(code==='scope_not_authorized'||code==='scope_permission_missed')throw new CollectionError('scope_required');
     if(['access_token_invalid','invalid_token','access_token_expired',190].includes(code)||response.status===401)throw new CollectionError('authorization_required');
     if(detail==='API_KEY_INVALID'||reason==='keyInvalid')throw new CollectionError('credential_rejected');

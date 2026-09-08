@@ -35,6 +35,10 @@
 - Post-release mobile Lighthouse: 98/100/100/100, LCP 2.140 s, TBT 8 ms, CLS 0,
   no warnings. A one-time consent link was supplied; no grant had been received
   when these results were recorded.
+- The first consent handoff was consumed, but the operator stopped before saving
+  a verified grant. Added stage-specific, allowlisted OAuth diagnostics (no raw
+  bodies or credentials) and a regression test before another consent attempt.
+  The existing video grant remains unchanged.
 
 ## Media-kit unavailable-card follow-up — 2026-09-08
 

@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {api} from './media-kit-collectors.mjs';
+test('OAuth errors expose only allowlisted categories, never raw credentials or descriptions',async()=>{
+ for(const [error,code] of [['invalid_client','credential_rejected'],['invalid_grant','authorization_code_rejected'],['invalid_scope','scope_required'],['access_denied','consent_not_granted']]){
+  await assert.rejects(api('https://open.tiktokapis.com/v2/oauth/token/',{},async()=>Response.json({error,error_description:'PRIVATE_TOKEN_AND_CODE'},{status:400})),e=>e.code===code&&!e.message.includes('PRIVATE'));
+ }
+});
 import {activateReconnect,reconnectBundle,verifyGrant,TIKTOK_SCOPES,TIKTOK_CLIENT_KEY} from './tiktok-grant.mjs';
 const now=Date.now();
 const bundle=()=>({version:1,revision:randomUUID(),username:'akasammythepuppy',clientKey:TIKTOK_CLIENT_KEY,clientSecret:'test-client-secret',accessToken:'test-access-token',refreshToken:'test-refresh-token',openId:'test-open-identifier',scopes:TIKTOK_SCOPES,expiresAt:now+3600000,refreshExpiresAt:now+86400000});

@@ -1,11 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {PLATFORMS,KIT_PLATFORMS,AUDIENCE_PLATFORM_COUNT,OTHER_PROFILES,numberValue,audience,audienceBreakdown,status,MAX_AGE,mergeSnapshot,fresh,sourceLabel} from '../src/data/media-kit.mjs';
-import {collect,mergeMetrics} from './poll-media-kit.mjs';
-import {average,requireIdentity,collectors,demographicRows} from './media-kit-collectors.mjs';
+import {PLATFORMS,KIT_PLATFORMS,AUDIENCE_PLATFORM_COUNT,OTHER_PROFILES,numberValue,audience,audienceBreakdown,status,MAX_AGE,mergeSnapshot,fresh,sourceLabel,historyMetrics} from '../src/data/media-kit.mjs';
+import {collect,mergeMetrics,durableSnapshot} from './poll-media-kit.mjs';
+import {average,requireIdentity,collectors,demographicRows,api,CollectionError,safeFailure} from './media-kit-collectors.mjs';
 const date = '2026-09-07T12:00:00.000Z';
 const ig = PLATFORMS[0];
+test('history defaults prefer real TikTok sample observations instead of missing followers',()=>{
+ const tt=PLATFORMS.find(p=>p.id==='tiktok');const choices=historyMetrics(tt,{metrics:{followers:{value:null},averageViews:{value:0,sampledAt:date}}});
+ assert.equal(choices[0].key,'averageViews');assert.equal(choices[0].available,true);assert.equal(choices.find(m=>m.key==='followers').available,false);
+});
+test('transient YouTube and community X data cannot enter durable Git snapshots or aggregate audience calculations',()=>{
+ const m={value:999,sampledAt:date,current:true};const source={version:1,generatedAt:date,platforms:{youtube:{checkedAt:date,metrics:{followers:m}},instagram:{metrics:{followers:{...m,value:1}}},x:{metrics:{followers:{...m,source:{kind:'third_party_api'}}}}}};
+ const durable=durableSnapshot(source);assert.equal(durable.platforms.youtube.metrics.followers.value,null);assert.equal(durable.platforms.x.metrics.followers.value,null);assert.equal(source.platforms.youtube.metrics.followers.value,999);
+ assert.equal(audience({platforms:{youtube:source.platforms.youtube,instagram:source.platforms.instagram}},Date.parse(date)).value,1);
+ assert.equal(audienceBreakdown(source,Date.parse(date)).rows.find(p=>p.id==='youtube').value,null);
+});
+test('source withdrawal cannot be overwritten by an older public metric in the browser',()=>{
+ const previous={generatedAt:date,platforms:{x:{checkedAt:date,metrics:{followers:{value:5,sampledAt:date,current:true}}}}};
+ const next={generatedAt:date,platforms:{x:{checkedAt:date,withheld:true,metrics:{followers:{value:null,sampledAt:null,current:false}}}}};
+ assert.equal(mergeSnapshot(previous,next).platforms.x.metrics.followers.value,null);
+});
+test('sanitized collector diagnostics distinguish scopes and API configuration without echoing bodies',async()=>{
+ for(const [body,status,expected] of [[{error:{code:'scope_not_authorized',message:'SECRET'}},200,'scope_required'],[{error:{errors:[{reason:'accessNotConfigured'}],message:'SECRET'}},403,'api_not_enabled'],[{error:{message:'SECRET'}},401,'authorization_required']]){
+  await assert.rejects(api('https://example.test',{},async()=>Response.json(body,{status})),e=>safeFailure(e)===expected&&!e.message.includes('SECRET'));
+ }
+ assert.equal(safeFailure(Error('PRIVATE_TOKEN')),'upstream_unavailable');
+ const diagnostics=[];await collectors({}, {tiktok:'SECRET'},async url=>String(url).includes('/video/list/')?Response.json({data:{videos:[{share_url:'https://www.tiktok.com/@akasammythepuppy/video/1',like_count:1,view_count:2,comment_count:0}]}}):Response.json({error:{code:'scope_not_authorized'}}),(...r)=>diagnostics.push(r)).tiktok();
+ assert.ok(diagnostics.some(r=>r[1]==='account_statistics'&&r[2]==='scope_required'));assert.doesNotMatch(JSON.stringify(diagnostics),/SECRET/);
+});
 test('audience bars use current comparable counts on one scale, never converting missing or stale values to zero',()=>{
  const now=Date.parse(date),m={value:0,sampledAt:date,current:true};
  const source={platforms:{instagram:{metrics:{followers:m}},bluesky:{metrics:{followers:{...m,value:83}}},twitch:{metrics:{followers:{...m,value:25,current:false}}},reddit:{metrics:{karma:{...m,value:999}}}}};
@@ -46,7 +69,7 @@ test('export-only profiles count only fresh followers and survive a seven-platfo
  assert.equal(mergeSnapshot(before,{generatedAt:t,platforms:{}}).platforms.facebook.metrics.followers.value,5);
  before.platforms.facebook.metrics.followers.current=false;assert.equal(audience(before).value,null);
  assert.equal(KIT_PLATFORMS.length,11);
- assert.equal(AUDIENCE_PLATFORM_COUNT,10);
+ assert.equal(AUDIENCE_PLATFORM_COUNT,9);
  before.platforms.reddit={checkedAt:t,metrics:{karma:{value:500,sampledAt:t,current:true}}};
  assert.equal(audience(before).value,null);
 });
@@ -87,9 +110,10 @@ test('provider identity mismatch cannot attach another account’s numbers',asyn
   await assert.rejects(providers.github());
 });
 test('collector adapters select platform-specific fields without publishing private bodies',async()=>{
-  const providers = collectors({YOUTUBE_API_KEY:'test',X_BEARER_TOKEN:'test'}, {},async url=>new Response(JSON.stringify(String(url).includes('googleapis')?{items:[{id:'UCug0-yBZw7F7CXfIymeBrYQ',statistics:{subscriberCount:'566',hiddenSubscriberCount:true,videoCount:'10',viewCount:'50'}}]}: {data:{username:'akasammythepup',public_metrics:{followers_count:2,tweet_count:3},private:'do-not-publish'}}),{status:200}));
+  const providers = collectors({YOUTUBE_API_KEY:'test',X_BEARER_TOKEN:'test',X_ENABLE_PAID_READS:'true'}, {},async url=>new Response(JSON.stringify(String(url).includes('googleapis')?{items:[{id:'UCug0-yBZw7F7CXfIymeBrYQ',snippet:{customUrl:'@akasammythepuppy'},statistics:{subscriberCount:'566',hiddenSubscriberCount:true,videoCount:'10',viewCount:'50'}}]}: {data:{username:'akasammythepup',public_metrics:{followers_count:2,following_count:4,tweet_count:3},private:'do-not-publish'}}),{status:200}));
   assert.deepEqual(await providers.youtube(),{followers:null,posts:'10',views:'50'});
-  assert.deepEqual(await providers.x(),{followers:2,posts:3});
+  assert.deepEqual(await providers.x(),{followers:2,following:4,posts:3});
+  assert.equal(collectors({X_BEARER_TOKEN:'configured-but-not-approved'},{}).x,null);
 });
 test('media kit has static metrics, approved biography, valid platform coverage, and no third-party widgets',async()=>{
   const html = await fs.readFile(new URL('../dist/media-kit/index.html',import.meta.url),'utf8');

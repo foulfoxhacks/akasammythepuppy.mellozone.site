@@ -2,12 +2,23 @@ import { numberValue } from '../src/data/media-kit.mjs';
 
 // Only explicit aggregate fields can leave this module. Never persist API bodies,
 // account IDs, tokens, follower lists, private demographics or raw error messages.
+export class CollectionError extends Error { constructor(code) { super(code); this.code=code; } }
+export const safeFailure = error => error instanceof CollectionError ? error.code : 'upstream_unavailable';
 export async function api(url, options = {}, fetcher = fetch) {
-  const response = await fetcher(url, {...options, signal:AbortSignal.timeout(15000), headers:{'User-Agent':'Sammy-MediaKit/1.0 (+https://akasammythepuppy.me/media-kit/)',...options.headers}});
-  if (!response.ok) throw new Error('Upstream request unavailable');
-  const body = await response.json();
-  if (body.error && body.error.code !== 'ok') throw new Error('Upstream access unavailable');
-  return body;
+  const response = await fetcher(url, {...options, redirect:'error', signal:AbortSignal.timeout(15000), headers:{'User-Agent':'Sammy-MediaKit/1.0 (+https://akasammythepuppy.me/media-kit/)',...options.headers}});
+  const reader=response.body?.getReader();let text='',size=0;const decoder=new TextDecoder();
+  try {
+    if(Number(response.headers.get('content-length'))>2097152)throw new CollectionError('invalid_response');
+    if(reader)while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>2097152)throw new CollectionError('invalid_response');text+=decoder.decode(part.value,{stream:true});}
+    let body;try{body=JSON.parse(text+decoder.decode());}catch{throw new CollectionError('invalid_response');}
+    const code=body?.error?.code,reason=body?.error?.errors?.[0]?.reason;
+    if(code==='scope_not_authorized'||code==='scope_permission_missed')throw new CollectionError('scope_required');
+    if(['access_token_invalid','invalid_token','access_token_expired'].includes(code)||response.status===401)throw new CollectionError('authorization_required');
+    if(reason==='accessNotConfigured'||reason==='SERVICE_DISABLED')throw new CollectionError('api_not_enabled');
+    if(reason==='quotaExceeded'||response.status===429)throw new CollectionError('quota_or_rate_limited');
+    if(!response.ok||body.error&&code!=='ok')throw new CollectionError(response.status===403?'permission_denied':'upstream_unavailable');
+    return body;
+  } finally {await reader?.cancel().catch(()=>{});}
 }
 export function average(items, field) {
   if (!Array.isArray(items) || !items.length) return null;
@@ -16,7 +27,7 @@ export function average(items, field) {
   return Math.round(values.reduce((a,b)=>a+b,0) / values.length * 10) / 10;
 }
 export function requireIdentity(actual, expected) {
-  if (String(actual || '').toLowerCase() !== expected.toLowerCase()) throw new Error('Account identity mismatch');
+  if (String(actual || '').toLowerCase() !== expected.toLowerCase()) throw new CollectionError('identity_mismatch');
 }
 
 export function demographicRows(payload, dimension) {
@@ -38,7 +49,7 @@ export function demographicRows(payload, dimension) {
   // Shares describe only the groups Meta returned; never infer suppressed groups.
   return rows.sort((a,b)=>dimension==='age'?a.key.localeCompare(b.key):b.count-a.count).slice(0,dimension==='country'?10:10).map(({key,label,count})=>({key,label,percent:Math.round(count/total*1000)/10}));
 }
-export function collectors(env, tokens, fetcher = fetch) {
+export function collectors(env, tokens, fetcher = fetch, report = () => {}) {
   const get = (url, options) => api(url,options,fetcher);
   const bearer = token => ({Authorization:`Bearer ${token}`});
   return {
@@ -94,7 +105,7 @@ export function collectors(env, tokens, fetcher = fetch) {
       let identity;
       try {
         identity = await get('https://open.tiktokapis.com/v2/user/info/?fields=username',options);
-      } catch { /* video.list may independently establish identity from exact share URLs. */ }
+      } catch (error) { report('tiktok','profile',safeFailure(error)); }
       if (identity?.data?.user?.username) {requireIdentity(identity.data.user.username,'akasammythepuppy');verified=true;}
       try {
         const posts = (await get('https://open.tiktokapis.com/v2/video/list/?fields=id,share_url,like_count,comment_count,view_count',{method:'POST',headers:{...options.headers,'Content-Type':'application/json'},body:JSON.stringify({max_count:12})})).data?.videos;
@@ -105,23 +116,24 @@ export function collectors(env, tokens, fetcher = fetch) {
         }
         verified=true;
         Object.assign(result,{averageViews:average(posts,'view_count'),averageLikes:average(posts,'like_count'),averageComments:average(posts,'comment_count'),sampleSize:posts?.length});
-      } catch { /* Preserve usable account totals. */ }
+      } catch (error) { report('tiktok','video_sample',safeFailure(error)); }
       if (!verified) throw Error('Account identity not confirmed');
       try {
         const p = (await get('https://open.tiktokapis.com/v2/user/info/?fields=follower_count,following_count,video_count,likes_count',options)).data?.user;
         Object.assign(result,{followers:p?.follower_count,following:p?.following_count,posts:p?.video_count,likes:p?.likes_count});
-      } catch { /* video.list and user.info.stats are independently authorized. */ }
+      } catch (error) { report('tiktok','account_statistics',safeFailure(error)); }
       return result;
     } : null,
     youtube: env.YOUTUBE_API_KEY ? async () => {
-      const p = (await get('https://www.googleapis.com/youtube/v3/channels?part=statistics&id=UCug0-yBZw7F7CXfIymeBrYQ&key='+encodeURIComponent(env.YOUTUBE_API_KEY))).items?.[0];
-      requireIdentity(p?.id,'UCug0-yBZw7F7CXfIymeBrYQ');
+      const p = (await get('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&forHandle=akasammythepuppy&key='+encodeURIComponent(env.YOUTUBE_API_KEY))).items?.[0];
+      requireIdentity(p?.snippet?.customUrl?.replace(/^@/,''),'akasammythepuppy');
+      if(typeof p.id!=='string'||!/^UC[\w-]{22}$/.test(p.id))throw new CollectionError('identity_mismatch');
       return {followers:p.statistics.hiddenSubscriberCount ? null : p.statistics.subscriberCount,posts:p.statistics.videoCount,views:p.statistics.viewCount};
     } : null,
-    x: env.X_BEARER_TOKEN ? async () => {
+    x: env.X_BEARER_TOKEN && env.X_ENABLE_PAID_READS==='true' ? async () => {
       const p = (await get('https://api.x.com/2/users/by/username/akasammythepup?user.fields=public_metrics',{headers:bearer(env.X_BEARER_TOKEN)})).data;
       requireIdentity(p?.username,'akasammythepup');
-      return {followers:p.public_metrics.followers_count,posts:p.public_metrics.tweet_count};
+      return {followers:p.public_metrics.followers_count,following:p.public_metrics.following_count,posts:p.public_metrics.tweet_count};
     } : null,
     twitch: env.TWITCH_CLIENT_ID && (env.TWITCH_ACCESS_TOKEN || env.TWITCH_CLIENT_SECRET) ? async () => {
       const token = env.TWITCH_ACCESS_TOKEN || (await get('https://id.twitch.tv/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:env.TWITCH_CLIENT_ID,client_secret:env.TWITCH_CLIENT_SECRET,grant_type:'client_credentials'})})).access_token;

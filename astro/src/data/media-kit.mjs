@@ -7,10 +7,10 @@ const sample = (key, label) => metric(key, label, 'Lifetime counts on a sample o
 export const PLATFORMS = [
   account('instagram','Instagram','@akasammythepuppy','https://www.instagram.com/akasammythepuppy','IG',[followers,following,metric('posts','Posts'),sample('sampleLikes','Sample likes'),sample('averageLikes','Average likes'),sample('averageComments','Average comments')],'Official Instagram API. Likes cover the labeled recent-post sample, not every post on the account.'),
   account('tiktok','TikTok','@akasammythepuppy','https://www.tiktok.com/@akasammythepuppy','TT',[followers,following,metric('posts','Public videos'),metric('likes','Lifetime likes'),sample('averageViews','Average video views'),sample('averageLikes','Average likes'),sample('averageComments','Average comments')],'Official TikTok Display API. Account statistics and video metrics require different authorization scopes.'),
-  account('youtube','YouTube','@akasammythepuppy','https://www.youtube.com/@akasammythepuppy','YT',[metric('followers','Subscribers','Public subscriber total, rounded down by YouTube'),metric('posts','Public videos'),metric('views','Lifetime channel views')],'YouTube Data API access is not connected yet.'),
+  account('youtube','YouTube','@akasammythepuppy','https://www.youtube.com/@akasammythepuppy','YT',[metric('followers','Subscribers','Public subscriber total, rounded down by YouTube'),metric('posts','Public videos'),metric('views','Lifetime channel views')],'YouTube Data API public totals are fetched separately and are not included in combined totals. Owner-only watch time, reach and demographics need separate authorization.'),
   account('twitch','Twitch','@akasammythepuppy','https://www.twitch.tv/akasammythepuppy','TW',[followers,metric('viewers','Live viewers','Concurrent viewers when checked; zero means the channel was offline or had no viewers')],'DecAPI public counters refresh through Social Poller on a five-minute schedule. Upstream caching can add delay. This is not instantaneous analytics; the existing authorized stream connection remains available.'),
   account('bluesky','Bluesky','@akasammythepuppy.me','https://bsky.app/profile/akasammythepuppy.me','BS',[followers,metric('posts','Posts'),metric('following','Following')],'Public Bluesky profile API; no private audience analytics.'),
-  account('x','X','@akasammythepup','https://x.com/akasammythepup','X',[followers,following,metric('posts','Posts')],'X API access is not connected yet. Owner-supplied saved-page counts remain dated snapshots, not live analytics.'),
+  account('x','X','@akasammythepup','https://x.com/akasammythepup','X',[followers,following,metric('posts','Posts')],'Public X counts for this enrolled profile are collected through FxEmbed on a bounded schedule. These are cached third-party snapshots, not private analytics or paid X API reads.'),
   account('github','GitHub','@foulfoxhacks','https://github.com/foulfoxhacks','GH',[followers,metric('repositories','Public repositories'),following,metric('stars','Public repository stars','Sum of stars on public repositories owned by this account; not likes or unique people')],'Public GitHub API; repository stars are not audience counts.'),
 ];
 export const OTHER_PROFILES = [
@@ -31,7 +31,7 @@ export const KIT_PLATFORMS = [...PLATFORMS,
   account('linkedin','LinkedIn','@foulfoxhacks','https://www.linkedin.com/in/foulfoxhacks/','LI',[followers],'Owner-exported aggregates can be published through Social Poller; no automated LinkedIn analytics connection is configured.'),
   account('reddit','Reddit','@luvzFurrz01998','https://www.reddit.com/user/LuvzFurrz01998/','RE',[metric('karma','Karma','Platform reputation score; not followers, likes, or unique people')],'Owner-exported karma can be published through Social Poller. It is excluded from the follower/subscriber audience total.'),
 ];
-export const AUDIENCE_PLATFORM_COUNT=KIT_PLATFORMS.filter(p=>p.metrics.some(m=>m.key==='followers')).length;
+export const AUDIENCE_PLATFORM_COUNT=KIT_PLATFORMS.filter(p=>p.id!=='youtube'&&p.metrics.some(m=>m.key==='followers')).length;
 export const REPORT_METRICS={periodViews:'Views',reach:'Accounts reached',impressions:'Impressions',engagements:'Interactions',watchSeconds:'Watch time (seconds)',linkClicks:'Link clicks',shares:'Shares',saves:'Saves'};
 export const MAX_AGE = 6 * 60 * 60 * 1000;
 export const DEMOGRAPHICS = [['age','Age groups'],['gender','Gender'],['country','Countries']];
@@ -40,8 +40,11 @@ export const formatNumber = value => numberValue(value) === null ? '—' : new I
 export const formatDate = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(value)) + ' UTC' : 'Not available yet';
 export const fresh = (value, now = Date.now()) => numberValue(value?.value) !== null && Number.isFinite(Date.parse(value?.sampledAt)) && now - Date.parse(value.sampledAt) >= 0 && now - Date.parse(value.sampledAt) <= (value.source?.kind==='third_party_api'?600000:MAX_AGE) && value.current === true;
 export const sourceLabel = value => value?.source?.kind==='third_party_api'?'Third-party public counter (cached)':value?.source?.kind==='owner_export'?'Owner-supplied snapshot':value?.value!=null?'Connected snapshot':'Source not available';
+export function historyMetrics(definition,source) {
+  return definition.metrics.map(m=>({...m,available:numberValue(source?.metrics?.[m.key]?.value)!==null&&Boolean(source?.metrics?.[m.key]?.sampledAt)})).sort((a,b)=>Number(b.available)-Number(a.available));
+}
 export function audience(snapshot, now = Date.now()) {
-  const values = KIT_PLATFORMS.map(p => snapshot?.platforms?.[p.id]?.metrics?.followers).filter(m => fresh(m,now));
+  const values = KIT_PLATFORMS.filter(p=>p.id!=='youtube').map(p => snapshot?.platforms?.[p.id]?.metrics?.followers).filter(m => fresh(m,now));
   return {value:values.length ? values.reduce((sum,m)=>sum + Number(m.value),0) : null, count:values.length};
 }
 // One shared scale for comparable follower/subscriber totals only. Unknown and
@@ -49,9 +52,9 @@ export function audience(snapshot, now = Date.now()) {
 export function audienceBreakdown(snapshot, now = Date.now()) {
   const rows = KIT_PLATFORMS.filter(p=>p.metrics.some(m=>m.key==='followers')).map(p=>{
     const metric=snapshot?.platforms?.[p.id]?.metrics?.followers;
-    return {id:p.id,name:p.name,label:p.id==='youtube'?'Subscribers':'Followers',value:fresh(metric,now)?Number(metric.value):null,
+    return {id:p.id,name:p.name,label:p.id==='youtube'?'Subscribers':'Followers',value:p.id!=='youtube'&&fresh(metric,now)?Number(metric.value):null,
       observedAt:metric?.sampledAt||null,source:sourceLabel(metric),precision:metric?.precision||null,
-      state:fresh(metric,now)?'Current snapshot':numberValue(metric?.value)!==null?'Older snapshot':'Unavailable'};
+      state:p.id==='youtube'?'Displayed separately in the YouTube panel':fresh(metric,now)?'Current snapshot':numberValue(metric?.value)!==null?'Older snapshot':'Unavailable'};
   });
   return {rows,max:Math.max(1,...rows.map(r=>r.value??0))};
 }
@@ -71,7 +74,7 @@ export function mergeSnapshot(previous, next) {
   for(const p of KIT_PLATFORMS) {
     const before=previous.platforms?.[p.id],after=merged.platforms?.[p.id];
     if(before&&!after){merged.platforms[p.id]=structuredClone(before);continue;}
-    if(!before||!after)continue;
+    if(!before||!after||after.withheld===true)continue;
     if(Date.parse(before.checkedAt)>Date.parse(after.checkedAt)) {merged.platforms[p.id]=structuredClone(before);continue;}
     for(const [key,value] of Object.entries(before.metrics||{})) {
       const later=after.metrics?.[key];

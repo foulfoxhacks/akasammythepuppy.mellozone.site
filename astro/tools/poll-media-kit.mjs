@@ -2,10 +2,18 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PLATFORMS, DEMOGRAPHICS, numberValue } from '../src/data/media-kit.mjs';
-import { collectors } from './media-kit-collectors.mjs';
+import { collectors, safeFailure } from './media-kit-collectors.mjs';
 import { loadMediaKitTokens } from './poll-social-feed.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
+// Non-authorized YouTube statistics are short-lived API data, not Git history.
+export function durableSnapshot(snapshot) {
+  const copy=structuredClone(snapshot);
+  if(copy.platforms?.youtube)copy.platforms.youtube={checkedAt:null,metrics:Object.fromEntries(PLATFORMS.find(p=>p.id==='youtube').metrics.map(m=>[m.key,{value:null,sampledAt:null,current:false}]))};
+  // Keep community X data removable: no immutable public Git copies.
+  if(Object.values(copy.platforms?.x?.metrics||{}).some(m=>m.source?.kind==='third_party_api'))copy.platforms.x={checkedAt:null,metrics:Object.fromEntries(PLATFORMS.find(p=>p.id==='x').metrics.map(m=>[m.key,{value:null,sampledAt:null,current:false}]))};
+  return copy;
+}
 export function mergeMetrics(definition, previous, result, checkedAt, attempted) {
   const metrics = Object.fromEntries(definition.metrics.map(({key})=>{
     const value = numberValue(result?.[key]);
@@ -23,13 +31,15 @@ export function mergeMetrics(definition, previous, result, checkedAt, attempted)
   })) : undefined;
   return {checkedAt:attempted?checkedAt:null,metrics,...(demographics?{demographics}:{})};
 }
-export async function collect(previous, providers, checkedAt = new Date().toISOString()) {
+export async function collect(previous, providers, checkedAt = new Date().toISOString(), report = () => {}) {
   const platforms = {};
   // Bound concurrency to one provider. Every provider has a short request timeout.
   for (const definition of PLATFORMS) {
     let result = null;
     if (providers[definition.id]) {
-      try { result = await providers[definition.id](); } catch { /* No raw upstream errors in public data or CI logs. */ }
+      try { result = await providers[definition.id](); } catch (error) { report(definition.id,'collection',safeFailure(error)); }
+    } else {
+      report(definition.id,'configuration','not_configured');
     }
     platforms[definition.id] = mergeMetrics(definition,previous?.platforms?.[definition.id],result,checkedAt,Boolean(providers[definition.id]));
   }
@@ -40,8 +50,12 @@ export async function main() {
   let previous = {};
   try { previous = JSON.parse(await fs.readFile(target,'utf8')); } catch { /* First collection. */ }
   const tokens = await loadMediaKitTokens();
-  const snapshot = await collect(previous,collectors(process.env,tokens));
-  await fs.writeFile(target+'.tmp',JSON.stringify(snapshot,null,2)+'\n');
+  // Fixed stage/code diagnostics only: never log provider payloads or error text.
+  const report=(platform,stage,code)=>console.log('[media-kit-status] '+JSON.stringify({platform,stage,code}));
+  const snapshot = await collect(previous,collectors(process.env,tokens,fetch,report),new Date().toISOString(),report);
+  await fs.mkdir(path.join(root,'.astro'),{recursive:true});
+  await fs.writeFile(path.join(root,'.astro/media-kit-live.json'),JSON.stringify(snapshot,null,2)+'\n');
+  await fs.writeFile(target+'.tmp',JSON.stringify(durableSnapshot(snapshot),null,2)+'\n');
   await fs.rename(target+'.tmp',target);
   const entry = path.join(root,'src/content/changelog/2026-09-07-active-media-kit.md');
   const start = '<!-- METRICS_REFRESH:START -->', end = '<!-- METRICS_REFRESH:END -->';

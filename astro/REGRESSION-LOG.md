@@ -970,3 +970,23 @@ press-page request and grounded in the existing About, Work, and Connect pages.
   all 23 delivery/feed tests, Worker suite, feed checks, and complete 17-page
   generated route/link/schema/sitemap audit passed again. This follow-up changes
   only the changelog and regression evidence, not the press page or runtime.
+# 2026-09-08 — missing metric and chart follow-up (in progress)
+
+- Baseline live bundle: Instagram totals/demographics, TikTok video averages,
+  Twitch counters, Bluesky and GitHub available. YouTube key not configured in
+  Actions; TikTok account totals unavailable. Existing history returned one
+  daily point despite repeated collections.
+- Public FxEmbed profile endpoint responded with application code 200 for the
+  explicitly supplied X handle. No paid endpoint, cookie or login was used.
+- Implementation: short-range hourly history, source/sample-safe SQL grouping,
+  available-metric defaults, bounded X adapter, handle-based YouTube lookup and
+  sanitized collector diagnostics. The supplied YouTube key was saved to
+  encrypted GitHub Actions secrets after explicit user approval.
+- Local production build and 27-route Python release audit passed. Worker suite
+  plus 31 feature/relay tests and 16 delivery tests passed. All 14 media-kit
+  browser behavior checks passed; evidence: .astro/regression/coverage-followup-local.
+- YouTube API statistics use an ignored transient publisher file, not Git
+  snapshots; the same exclusion applies to community-source X snapshots.
+  YouTube counts are displayed separately, outside combined audience arithmetic.
+- Stratus history migration retained all 236 preexisting observations. VPS
+  snapshot service was checked healthy; no host settings or services changed.

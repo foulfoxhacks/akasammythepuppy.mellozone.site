@@ -3,6 +3,7 @@
 import fs from 'node:fs/promises';
 import {socialPoller} from '../worker/src/social-poller.js';
 import {mergeSnapshot,audience} from '../src/data/media-kit.mjs';
+import {durableSnapshot} from './poll-media-kit.mjs';
 const target=new URL('../public/assets/data/media-kit.json',import.meta.url);
 const previous=JSON.parse(await fs.readFile(target,'utf8'));
 const response=await socialPoller(new Request('https://akasammythepuppy.me/api/social-poller/media-kit'),{
@@ -10,5 +11,5 @@ const response=await socialPoller(new Request('https://akasammythepuppy.me/api/s
 });
 if(!response.ok||response.headers.get('x-metrics-source')!=='social-poller')throw Error('Published source unavailable; saved snapshot was not changed');
 const next=mergeSnapshot(previous,await response.json());
-await fs.writeFile(target,JSON.stringify(next,null,2)+'\n');
+await fs.writeFile(target,JSON.stringify(durableSnapshot(next),null,2)+'\n');
 console.log(JSON.stringify({generatedAt:next.generatedAt,audience:audience(next),source:'already-public collector snapshot'}));

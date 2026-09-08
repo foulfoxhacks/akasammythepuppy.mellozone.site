@@ -47,3 +47,26 @@ fallback, crawler-block bypass, or credentials from screenshots were enabled.
 Available data still varies by platform. TikTok video-sample averages do not
 establish a follower total; missing accounts and demographic groups remain
 unavailable until a supported source supplies them.
+
+## Follow-up: collection gaps and short-range charts
+
+The seven-day history view now preserves hourly readings instead of collapsing
+today’s collections into a single daily point. Metric selection prefers available
+observations, with unavailable choices clearly labeled. Longer ranges retain
+daily readings and missing history is never generated.
+
+A bounded FxEmbed adapter was added for Sammy’s explicitly enrolled public X
+profile. It supplies source-labeled public counts without paid X API calls,
+login cookies, or an arbitrary-profile scraper. This replaces the earlier
+unactivated-starter status above; it does not supply private account insights.
+
+The YouTube collector now resolves the official handle instead of depending on
+an unverified hard-coded channel ID. Collection diagnostics distinguish missing
+configuration and permission failures without exposing tokens or raw responses.
+Key configuration and live-source availability are verified separately from code.
+
+The supplied YouTube key was configured in encrypted Actions secrets after
+explicit approval. Public YouTube API totals use transient publication rather
+than immutable Git snapshots, expire after thirty days, and stay separate from
+combined follower totals. The same Git exclusion keeps community X snapshots
+removable if the source becomes private or unavailable.

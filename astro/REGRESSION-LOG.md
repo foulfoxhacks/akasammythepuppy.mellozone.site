@@ -1,5 +1,23 @@
 # Screaming Frog follow-up regression log
 
+## Keyless Twitch counter integration
+
+- Added five-minute collection through the separate Social Poller Worker.
+  DecAPI is explicitly labeled as a cached third-party public counter source.
+- Site freshness matches the Worker's ten-minute expiry. Metrics still refresh
+  after load through the existing same-origin relay; no new rendering dependency,
+  social iframe, platform credential or CSS change was added.
+- New unit coverage checks source attribution and audience expiry. Source
+  adapter tests include invalid IDs, error text, partial failure and offline zero.
+- Build, 26-route release audit, Worker assertions, 25 feature tests and 16
+  delivery tests passed. Twelve local media-kit behavior checks and eight
+  original-design/axe cases passed. Production site verification is pending.
+- The initial preview omitted Wrangler's explicit local host and redirected
+  to itself. Restarting with --ip 127.0.0.1 --host 127.0.0.1 resolved the test
+  setup issue without changing production routing.
+- The separate live Worker passed 26 responsive widget cases, including Twitch
+  source cards/history; its API and persisted history returned attributed counts.
+
 ## Creator reference design restoration
 
 - Cause: media-kit.css and press.css hardcoded an independent purple palette,

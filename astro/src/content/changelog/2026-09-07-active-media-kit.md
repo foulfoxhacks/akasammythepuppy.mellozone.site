@@ -122,6 +122,28 @@ Latest collection: 2026-09-08T02:16:40.216Z. Instagram: 6/6 metrics refreshed; T
 
 ## Regression checks
 
+### Keyless Twitch public counters
+
+Social Poller now has a DecAPI adapter for Twitch followers and concurrent
+viewers. It resolves the account's numeric ID, verifies Sammy's pinned identity,
+and parses only documented aggregate counters. An explicit offline response
+means zero viewers; missing, malformed or failed responses never become zero.
+The registered profile refreshes every five minutes, separately from site
+deployment. DecAPI also caches responses, so these are near-live snapshots,
+not an instantaneous stream of events.
+
+The media kit identifies third-party cached counters and excludes them from
+current audience totals after ten minutes without a successful retrieval.
+Source records, history graphs and requested widgets use the same observations.
+The existing authorized connectors, static content, original design and
+indexing rules are unchanged. No new YouTube/TikTok total-count source is claimed.
+The adapter passed 31 Worker unit tests, type generation and a deployment dry run.
+Its deployed API and saved follower history returned source-labeled observations;
+26 responsive widget/browser cases passed. Site checks passed the build, 26-route
+audit, Worker assertions, 25 feature and 16 delivery tests, twelve media-kit
+behavior cases and eight design/accessibility cases. Production site verification
+is pending.
+
 ### Original creator design restored
 
 The media kit and press reference now use the existing copper/gold palette,

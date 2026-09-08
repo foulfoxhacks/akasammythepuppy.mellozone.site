@@ -1,11 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {PLATFORMS,KIT_PLATFORMS,AUDIENCE_PLATFORM_COUNT,OTHER_PROFILES,numberValue,audience,status,MAX_AGE,mergeSnapshot} from '../src/data/media-kit.mjs';
+import {PLATFORMS,KIT_PLATFORMS,AUDIENCE_PLATFORM_COUNT,OTHER_PROFILES,numberValue,audience,status,MAX_AGE,mergeSnapshot,fresh,sourceLabel} from '../src/data/media-kit.mjs';
 import {collect,mergeMetrics} from './poll-media-kit.mjs';
 import {average,requireIdentity,collectors,demographicRows} from './media-kit-collectors.mjs';
 const date = '2026-09-07T12:00:00.000Z';
 const ig = PLATFORMS[0];
+
+test('third-party public counters retain attribution and expire after ten minutes',()=>{
+  const observed=Date.now(),m={value:25,sampledAt:new Date(observed).toISOString(),current:true,source:{kind:'third_party_api',url:'https://decapi.me/twitch/followcount/1453387258?id=true'}};
+  assert.equal(fresh(m,observed+300000),true);assert.equal(fresh(m,observed+600001),false);
+  assert.equal(sourceLabel(m),'Third-party public counter (cached)');
+  assert.equal(audience({platforms:{twitch:{metrics:{followers:m}}}},observed+600001).value,null);
+});
 
 test('independent public refresh cannot downgrade newer build-rendered platform metrics',()=>{
   const recent='2026-09-07T12:00:00Z',old='2026-09-07T10:00:00Z',later='2026-09-07T13:00:00Z';

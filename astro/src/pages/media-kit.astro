@@ -3,7 +3,7 @@ import press from '../page-source/press.html?raw';
 import Document from '../components/ProjectDocument.astro';
 import snapshot from '../../public/assets/data/media-kit.json';
 import social from '../../public/assets/data/social-feed.json';
-import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, REPORT_METRICS, audience, formatNumber, formatDate, fresh, status } from '../data/media-kit.mjs';
+import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, REPORT_METRICS, audience, formatNumber, formatDate, fresh, status, sourceLabel } from '../data/media-kit.mjs';
 const title = 'Active Media Kit | Sammy The Femboy Puppy';
 const description = 'Explore Sammy’s creator platforms, dated audience metrics, recent content, official media assets, and collaboration contact in one media kit.';
 const keywords = ['Sammy The Femboy Puppy','creator media kit','platform metrics','creator collaboration','AKASammyThePuppy'];
@@ -28,7 +28,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
     </section>
     <section class="mk-overview" aria-labelledby="audience-title">
       <div><h2 id="audience-title">Reported audience</h2><p class="mk-total" data-audience-total>{formatNumber(total.value)}</p><p>Followers + subscribers · <span data-audience-coverage>{total.count} of {AUDIENCE_PLATFORM_COUNT}</span> follower/subscriber connections</p></div>
-      <div class="mk-overview-note"><p>A sum of recently checked accounts, <strong>not unique people</strong>. Unavailable, failed, and over-six-hour-old metrics are excluded.</p><p>Collection scheduled hourly. Platform permissions, reporting delays, and deployment timing apply.</p><p class="mk-date">Latest collection: <span data-collection-date>{formatDate(snapshot.generatedAt)}</span></p></div>
+      <div class="mk-overview-note"><p>A sum of recently checked accounts, <strong>not unique people</strong>. Unavailable, failed and expired metrics are excluded; third-party public counters expire after ten minutes.</p><p>Twitch public counters refresh on a five-minute schedule; other connected sources refresh hourly. Upstream caching, permissions and reporting delays apply.</p><p class="mk-date">Latest collection: <span data-collection-date>{formatDate(snapshot.generatedAt)}</span></p></div>
     </section>
     <nav class="mk-platform-nav" aria-label="Media kit platforms">{PLATFORMS.map(p=><a href={`#platform-${p.id}`}><span class="mk-monogram" aria-hidden="true">{p.code}</span>{p.name}</a>)}<a href="#more-platforms">More platforms</a></nav>
     <section class="mk-bio" aria-labelledby="mk-about-title"><p class="mk-eyebrow">About the creator</p><h2 id="mk-about-title">Creative expression meets technology.</h2><p>{bio}</p><a class="mk-text-link" href="/projects/">Explore the project hub <span aria-hidden="true">↗</span></a></section>
@@ -45,7 +45,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
           <header class="mk-platform-heading"><div class="mk-platform-name"><span class="mk-monogram mk-monogram-large" aria-hidden="true">{p.code}</span><div><h2 id={`title-${p.id}`}>{p.name}</h2><a href={p.url} rel="me">{p.handle} <span aria-hidden="true">↗</span></a></div></div><p class="mk-status" data-source-status>{status(source,now,p.metrics.length)}</p></header>
           <dl class="mk-metrics">{p.metrics.map(m=>{
             const value = source.metrics[m.key] || {value:null,sampledAt:null,current:false};
-            return <div class="mk-metric" data-metric={m.key}><dt>{m.label}</dt><dd><span data-value>{formatNumber(value.value)}</span><p>{m.note}</p><p class="mk-metric-date" data-metric-date>{value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')||m.key==='sampleLikes'?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet'}</p><p data-metric-source>{value.source?.kind==='owner_export'?'Owner-reported export':value.value!==null?'Connected snapshot':'Source not available'}{value.precision==='rounded'?' · Rounded counter':''}</p></dd></div>;
+            return <div class="mk-metric" data-metric={m.key}><dt>{m.label}</dt><dd><span data-value>{formatNumber(value.value)}</span><p>{m.note}</p><p class="mk-metric-date" data-metric-date>{value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')||m.key==='sampleLikes'?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet'}</p><p data-metric-source>{sourceLabel(value)}{value.precision==='rounded'?' · Rounded counter':''}</p></dd></div>;
           })}</dl>
           <p class="mk-source-note">{p.access}</p>
           <details class="mk-profile-details"><summary>Profile breakdown &amp; reporting coverage</summary><p><a href={p.url} rel="me">Official {p.name} profile</a> · <a href={`https://social-poller.kc3wca.workers.dev/?platform=${p.id}&username=${encodeURIComponent(p.handle.slice(1))}`}>All available metrics &amp; source records</a></p><p data-coverage-text>{p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} of {p.metrics.length} core metrics currently refreshed.</p><meter data-profile-coverage min="0" max={p.metrics.length} value={p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} aria-label={`${p.name} core metric reporting coverage`}/><p>Coverage measures available data, not engagement, audience quality, or campaign performance.</p><div data-report-metrics>{Object.entries(REPORT_METRICS).filter(([key])=>source.metrics[key]?.value!==undefined).map(([key,label])=><p><strong>{label}: {formatNumber(source.metrics[key].value)}</strong> · {source.metrics[key].scope} · {formatDate(source.metrics[key].sampledAt)}</p>)}</div></details>
@@ -65,7 +65,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
   </div>
   <script type="application/json" id="mk-snapshot" set:html={JSON.stringify(snapshot).replaceAll('<','\\u003c')}/>
   <script>
-    import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, PLATFORMS as CORE_PLATFORMS, REPORT_METRICS, DEMOGRAPHICS, MAX_AGE, audience, formatNumber, formatDate, fresh, status, mergeSnapshot } from '../data/media-kit.mjs';
+    import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, PLATFORMS as CORE_PLATFORMS, REPORT_METRICS, DEMOGRAPHICS, MAX_AGE, audience, formatNumber, formatDate, fresh, status, mergeSnapshot, sourceLabel } from '../data/media-kit.mjs';
     const root = document.querySelector<HTMLElement>('#media-kit');
     let snapshot: any = JSON.parse(document.getElementById('mk-snapshot')?.textContent || '{}');
     let pending = false;
@@ -90,7 +90,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
           const value = source.metrics[m.key], card = panel.querySelector(`[data-metric="${m.key}"]`);
           if (!value || !card) continue;
           setText('[data-value]',formatNumber(value.value),card);
-          setText('[data-metric-source]',`${value.source?.kind==='owner_export'?'Owner-reported export':value.value!==null?'Connected snapshot':'Source not available'}${value.precision==='rounded'?' · Rounded counter':''}`,card);
+          setText('[data-metric-source]',`${sourceLabel(value)}${value.precision==='rounded'?' · Rounded counter':''}`,card);
           setText('[data-metric-date]',value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')||m.key==='sampleLikes'?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet',card);
         }
       }

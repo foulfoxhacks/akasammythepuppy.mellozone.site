@@ -6,7 +6,7 @@ const origin=process.argv[2]||'https://social-poller.kc3wca.workers.dev';
 const output=path.resolve('.astro/regression/social-poller-live');
 await fs.mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true});
-const routes=['/','/?platform=instagram&username=akasammythepuppy','/?platform=github&username=foulfoxhacks','/widget?platform=github&username=foulfoxhacks',...['graph','carousel','ticker'].flatMap(view=>[`/widget?platform=github&username=foulfoxhacks&view=${view}`,`/widget?platform=github&username=foulfoxhacks&view=${view}&theme=creator`])];
+const routes=['/?platform=twitch&username=akasammythepuppy','/widget?platform=twitch&username=akasammythepuppy&theme=creator','/widget?platform=twitch&username=akasammythepuppy&view=graph&theme=creator','/','/?platform=instagram&username=akasammythepuppy','/?platform=github&username=foulfoxhacks','/widget?platform=github&username=foulfoxhacks',...['graph','carousel','ticker'].flatMap(view=>[`/widget?platform=github&username=foulfoxhacks&view=${view}`,`/widget?platform=github&username=foulfoxhacks&view=${view}&theme=creator`])];
 const results=[];
 try{
  for(const width of [320,1440])for(const [index,route] of routes.entries()){

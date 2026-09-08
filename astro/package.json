@@ -22,7 +22,8 @@
     "test:revalidation": "node tools/check-revalidation.mjs",
     "test:browser": "node tools/test-browser.mjs",
     "test:lighthouse": "node tools/test-lighthouse.mjs",
-    "test:interactions": "node tools/test-interactions.mjs"
+    "test:interactions": "node tools/test-interactions.mjs",
+    "check:media-kit": "node tools/check-media-kit-coverage.mjs"
   },
   "dependencies": {
     "astro": "7.2.9",

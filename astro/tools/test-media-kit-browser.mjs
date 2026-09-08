@@ -41,6 +41,7 @@ try {
   payload.platforms.x.checkedAt=payload.generatedAt;
   payload.platforms.x.metrics.following={value:17,sampledAt:payload.generatedAt,current:true,precision:'rounded',source:{kind:'owner_export',url:'https://x.com/akasammythepup'}};
   payload.platforms.instagram.demographics={gender:{rows:[{key:'M',label:'Male',percent:75},{key:'F',label:'Female',percent:25}],sampledAt:payload.generatedAt,current:true,window:'last_30_days'}};
+  payload.platforms.instagram.metrics.watchSeconds={value:0,sampledAt:payload.generatedAt,current:true,scope:'2026-09-01/2026-09-07',source:{kind:'owner_export'}};
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   await page.waitForFunction(()=>document.querySelector('[data-platform="bluesky"] [data-metric="followers"] [data-value]').textContent==='999');
   assert.equal(await page.locator('[data-audience-total]').textContent(),new Intl.NumberFormat('en-US').format(audience(payload).value));
@@ -51,6 +52,10 @@ try {
   assert.equal(await page.locator('[data-demographic="gender"] meter').count(),2);
   assert.equal(await page.locator('[data-demographic="gender"] meter').first().getAttribute('aria-label'),'Male: 75% of returned groups');
   checks.push('Authorized aggregate charts update with accessible numeric labels');
+  const report=page.locator('[data-platform="instagram"] [data-report-metric="watchSeconds"]');
+  assert.match(await report.textContent(),/Watch time \(seconds\): 0.*2026-09-01\/2026-09-07.*Owner-supplied snapshot/);
+  assert.equal(await page.locator('#history-metric option[value="watchSeconds"]').count(),1);
+  checks.push('Available period reports, including true zeroes, render with scope/source and refresh the history choices');
   payload.generatedAt = initialData.generatedAt;
   payload.platforms.bluesky.metrics.followers.value = 123;
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
@@ -76,6 +81,11 @@ try {
   }
   await page.evaluate(()=>document.documentElement.style.zoom='1');
   await page.route('https://stratus-social.kc3wca.workers.dev/widget?**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><title>Isolated widget fixture</title></head><body>Widget integration fixture</body></html>'}));
+  await page.locator('[data-history-profile="instagram"]').click();
+  assert.equal(await page.locator('#history-platform').inputValue(),'instagram');
+  await page.selectOption('#history-metric','watchSeconds');await page.locator('[data-kit-display="graph"]').click();
+  assert.equal(new URL(await page.locator('[data-history-frame] iframe').getAttribute('src')).searchParams.get('metric'),'watchSeconds');
+  checks.push('Direct platform-history controls and supported report metrics reach the fixed-origin widget');
   await page.selectOption('#history-platform','facebook');await page.locator('[data-kit-display="graph"]').click();
   const widgetUrl=new URL(await page.locator('[data-history-frame] iframe').getAttribute('src'));
   assert.equal(widgetUrl.hostname,'stratus-social.kc3wca.workers.dev');assert.equal(widgetUrl.searchParams.get('platform'),'facebook');assert.equal(widgetUrl.searchParams.get('username'),'akasammythepuppy');

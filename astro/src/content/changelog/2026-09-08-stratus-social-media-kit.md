@@ -99,3 +99,26 @@ Platform content panels now support recent-post samples, per-post counters, rank
 Reddit access is still awaiting an approved connection. The Bare Devvit starter is a separate Reddit-hosted app, not an external Data API token. TikTok video access works; account totals still require the additional approved profile/statistics scopes and renewed authorization.
 The first production content refresh passed: twenty TikTok posts, twenty Instagram posts, twenty YouTube videos, twenty X posts, nineteen Bluesky posts and nine GitHub repositories were collected. Twitch returned no retained videos; Kick was offline. These are dated samples, not lifetime totals. Live checks also corrected a Reddit handle-capitalization mismatch so its missing-connection state is reported correctly.
 Production verification passed across two real content collections, including TikTok post rankings and observed-change charts. The latest mobile Lighthouse check scored 98 for performance and 100 for accessibility, best practices and SEO. Canonical/indexability checks and 409 HTTP revalidation checks passed. Access-dependent gaps remain explicit: TikTok account-total scopes, personal-profile Facebook analytics and approved Reddit access.
+
+### Complete display of the collected data
+
+Content panels now start expanded and read their cached sample automatically when
+they approach the viewport. Initial page rendering does not fetch every platform,
+and visitors never trigger upstream collection. Manual refresh remains available.
+The all-records view includes up to twenty collected entries, even when a date or
+ranking metric is missing. Field-by-field coverage distinguishes missing values
+from measured zeroes; unknown data is never filled with estimates.
+
+Core reporting coverage and available period reports are visible in each platform
+panel. Additional reports no longer distort the core connection status, and each
+eligible platform has a direct metric-history control. Missing Facebook/Reddit
+connections, TikTok account-total permissions and unavailable Kick follower totals
+remain explicit. These display improvements do not grant additional data access.
+
+A new end-to-end gate checks all ten platforms for unmapped ingested fields,
+API-to-card agreement, every collected content record and its raw metrics,
+demographic coverage, responsive layout and browser errors. The local-to-live
+coverage check passed all ten platforms and all 108 records in the current
+collected samples. The build, 27-page release audit, Worker tests, 43 feature
+tests, 16 delivery tests, content-chart accessibility/reflow checks and 16
+media-kit behavior checks also passed. Production verification follows deployment.

@@ -12,6 +12,11 @@ import xml.etree.ElementTree as ET
 SOURCE = Path(__file__).resolve().parents[1]
 DIST = SOURCE / "dist"
 BASE = "https://akasammythepuppy.me"
+# Exact read-only Worker routes, exercised for every platform by test:worker and
+# the live coverage gate. Do not exempt arbitrary /api paths from link checks.
+WORKER_CONTENT_LINKS = {f"/api/social-poller/content/{platform}" for platform in (
+    "instagram", "tiktok", "youtube", "twitch", "bluesky", "x", "github", "facebook", "kick", "reddit"
+)}
 ROBOTS = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 ROUTES = {
     "index.html": "/",
@@ -453,6 +458,8 @@ for relative, route in ROUTES.items():
         if normalized_href in {"https://bsky.app/profile/akasammythepuppy.me", "https://github.com/foulfoxhacks"} and "me" not in (link.get("rel") or "").split():
             errors.append(f"{relative}: official profile link {index} lacks XFN rel=me")
         if href.startswith(("http://", "https://", "mailto:", "tel:")):
+            continue
+        if href in WORKER_CONTENT_LINKS:
             continue
         if href.startswith("#"):
             if href[1:] not in parser.ids:

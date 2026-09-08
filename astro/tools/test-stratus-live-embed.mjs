@@ -25,7 +25,7 @@ try{
  await page.locator('[data-kit-display="graph"]').click();await frame.locator('.trend').waitFor();
  assert.match(await frame.locator('.trend').textContent(),/recorded observation/i);
  await page.locator('#metric-history').screenshot({path:path.join(output,'embedded-chart.png')});assert.deepEqual(errors,[]);
- const panel=page.locator('[data-content-platform="tiktok"]');await panel.locator('summary').click();
+ const panel=page.locator('[data-content-platform="tiktok"]');await panel.evaluate(el=>{el.open=true;});
  const contentResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/social-poller/content/tiktok');await panel.locator('[data-content-load]').click();
  const sample=await (await contentResponse).json();assert.equal(sample.status,'current');assert.ok(sample.posts.length>0&&sample.posts.length<=20);
  await panel.locator('[data-content-posts] li').first().waitFor();await panel.locator('[data-content-sort]').selectOption('views');

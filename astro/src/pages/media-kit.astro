@@ -4,7 +4,7 @@ import Document from '../components/ProjectDocument.astro';
 import PlatformContent from '../components/PlatformContent.astro';
 import snapshot from '../../public/assets/data/media-kit.json';
 import social from '../../public/assets/data/social-feed.json';
-import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, REPORT_METRICS, audience, audienceBreakdown, formatNumber, formatDate, fresh, status, sourceLabel, historyMetrics } from '../data/media-kit.mjs';
+import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, reportMetrics, audience, audienceBreakdown, formatNumber, formatDate, fresh, status, sourceLabel, historyMetrics } from '../data/media-kit.mjs';
 const title = 'Active Media Kit | Sammy The Femboy Puppy';
 const description = 'Explore Sammy’s creator platforms, dated audience metrics, recent content, official media assets, and collaboration contact in one media kit.';
 const keywords = ['Sammy The Femboy Puppy','creator media kit','platform metrics','creator collaboration','AKASammyThePuppy'];
@@ -45,13 +45,13 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
       {PLATFORMS.map(p=>{
         const source = snapshot.platforms[p.id] || {metrics:{},checkedAt:null};
         return <section class="mk-platform" id={`platform-${p.id}`} aria-labelledby={`title-${p.id}`} data-platform={p.id}>
-          <header class="mk-platform-heading"><div class="mk-platform-name"><span class="mk-monogram mk-monogram-large" aria-hidden="true">{p.code}</span><div><h2 id={`title-${p.id}`}>{p.name}</h2><a href={p.url} rel="me">{p.handle} <span aria-hidden="true">↗</span></a></div></div><p class="mk-status" data-source-status>{status(source,now,p.metrics.length)}</p></header>
+          <header class="mk-platform-heading"><div class="mk-platform-name"><span class="mk-monogram mk-monogram-large" aria-hidden="true">{p.code}</span><div><h2 id={`title-${p.id}`}>{p.name}</h2><a href={p.url} rel="me">{p.handle} <span aria-hidden="true">↗</span></a></div></div><p class="mk-status" data-source-status>{status(source,now,p.metrics)}</p></header>
           <dl class="mk-metrics">{p.metrics.map(m=>{
             const value = source.metrics[m.key] || {value:null,sampledAt:null,current:false};
             return <div class="mk-metric" data-metric={m.key}><dt>{m.label}</dt><dd><span data-value>{formatNumber(value.value)}</span><p>{m.note}</p><p class="mk-metric-date" data-metric-date>{value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')||m.key==='sampleLikes'?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet'}</p><p data-metric-source>{sourceLabel(value)}{value.precision==='rounded'?' · Rounded counter':''}</p></dd></div>;
           })}</dl>
           <p class="mk-source-note">{p.access}</p>
-          <details class="mk-profile-details"><summary>Profile breakdown &amp; reporting coverage</summary><p><a href={p.url} rel="me">Official {p.name} profile</a> · <a href={`https://social-poller.kc3wca.workers.dev/?platform=${p.id}&username=${encodeURIComponent(p.handle.slice(1))}`}>All available metrics &amp; source records</a></p><p data-coverage-text>{p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} of {p.metrics.length} core metrics currently refreshed.</p><meter data-profile-coverage min="0" max={p.metrics.length} value={p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} aria-label={`${p.name} core metric reporting coverage`}/><p>Coverage measures available data, not engagement, audience quality, or campaign performance.</p><div data-report-metrics>{Object.entries(REPORT_METRICS).filter(([key])=>source.metrics[key]?.value!==undefined).map(([key,label])=><p><strong>{label}: {formatNumber(source.metrics[key].value)}</strong> · {source.metrics[key].scope} · {formatDate(source.metrics[key].sampledAt)}</p>)}</div></details>
+          <div class="mk-profile-details"><p data-coverage-text>{p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} of {p.metrics.length} core metrics currently refreshed.</p><meter data-profile-coverage min="0" max={p.metrics.length} value={p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} aria-label={`${p.name} core metric reporting coverage`}/><p>Coverage measures available data, not engagement, audience quality, or campaign performance.</p><div data-report-metrics>{reportMetrics(source).map(({key,label,metric:m})=><p data-report-metric={key}><strong>{label}: {formatNumber(m.value)}</strong> · {m.scope||'Reporting period not supplied'} · {fresh(m,now)?'Checked':'Older snapshot'}: {formatDate(m.sampledAt)} · {sourceLabel(m)}</p>)}</div><p><a href={p.url} rel="me">Official {p.name} profile</a> · <a href={`/api/social-poller/content/${p.id}`}>Published content JSON</a></p>{p.id!=='youtube'&&<button type="button" class="mk-button" data-history-profile={p.id}>Explore {p.name} metric history</button>}</div>
           <PlatformContent platform={p}/>
         </section>;
       })}
@@ -69,7 +69,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
   </div>
   <script type="application/json" id="mk-snapshot" set:html={JSON.stringify(snapshot).replaceAll('<','\\u003c')}/>
   <script>
-    import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, PLATFORMS as CORE_PLATFORMS, REPORT_METRICS, DEMOGRAPHICS, MAX_AGE, audience, audienceBreakdown, formatNumber, formatDate, fresh, status, mergeSnapshot, sourceLabel, historyMetrics } from '../data/media-kit.mjs';
+    import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, PLATFORMS as CORE_PLATFORMS, reportMetrics, DEMOGRAPHICS, MAX_AGE, audience, audienceBreakdown, formatNumber, formatDate, fresh, status, mergeSnapshot, sourceLabel, historyMetrics } from '../data/media-kit.mjs';
     const root = document.querySelector<HTMLElement>('#media-kit');
     let snapshot: any = JSON.parse(document.getElementById('mk-snapshot')?.textContent || '{}');
     let pending = false;
@@ -91,15 +91,15 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
         const source = snapshot.platforms[p.id];
         const panel = root.querySelector(`[data-platform="${p.id}"]`);
         if (!source || !panel) continue;
-        setText('[data-source-status]',status(source,now,p.metrics.length),panel);
+        setText('[data-source-status]',status(source,now,p.metrics),panel);
         const covered=p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length;
         setText('[data-coverage-text]',`${covered} of ${p.metrics.length} core metrics currently refreshed.`,panel);
         const coverage=panel.querySelector<HTMLMeterElement>('[data-profile-coverage]');if(coverage)coverage.value=covered;
         const reports=panel.querySelector('[data-report-metrics]');
-        if(reports)reports.replaceChildren(...Object.entries(REPORT_METRICS).filter(([key])=>source.metrics[key]?.value!=null).map(([key,label])=>{const m=source.metrics[key],line=document.createElement('p');line.textContent=`${label}: ${formatNumber(m.value)} · ${m.scope||'Reporting period not supplied'} · ${fresh(m,now)?'Checked':'Older snapshot'}: ${formatDate(m.sampledAt)} · ${m.source?.kind==='owner_export'?'Owner-reported export':'Connected source'}`;return line;}));
+        if(reports)reports.replaceChildren(...reportMetrics(source).map(({key,label,metric:m})=>{const line=document.createElement('p');line.dataset.reportMetric=key;line.textContent=`${label}: ${formatNumber(m.value)} · ${m.scope||'Reporting period not supplied'} · ${fresh(m,now)?'Checked':'Older snapshot'}: ${formatDate(m.sampledAt)} · ${sourceLabel(m)}`;return line;}));
         for (const m of p.metrics) {
-          const value = source.metrics[m.key], card = panel.querySelector(`[data-metric="${m.key}"]`);
-          if (!value || !card) continue;
+          const value = source.metrics[m.key] || {value:null,sampledAt:null}, card = panel.querySelector(`[data-metric="${m.key}"]`);
+          if (!card) continue;
           setText('[data-value]',formatNumber(value.value),card);
           setText('[data-metric-source]',`${sourceLabel(value)}${value.precision==='rounded'?' · Rounded counter':''}`,card);
           setText('[data-metric-date]',value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')||m.key==='sampleLikes'?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet',card);
@@ -134,30 +134,40 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
         // A delayed CDN response must not replace a newer build or in-memory snapshot.
         snapshot = mergeSnapshot(snapshot,next);
         render();
+        updateHistoryMetrics(true);
         setText('[data-refresh-note]','Published snapshot checked. Automatic refresh runs every five minutes while this page is visible.');
       } catch { render(); setText('[data-refresh-note]','The latest snapshot could not be reached. Saved numbers remain visible with their original dates.'); }
       finally { pending = false; }
     }
     render();
     document.querySelector('.mk-print')?.addEventListener('click',()=>window.print());
-    const updateHistoryMetrics=()=>{
+    const updateHistoryMetrics=(preserve=false)=>{
       const p=PLATFORMS.find(p=>p.id===document.querySelector<HTMLSelectElement>('#history-platform')?.value);
-      document.querySelector('#history-metric')?.replaceChildren(...(p?historyMetrics(p,snapshot.platforms?.[p.id]):[]).map(m=>{const option=document.createElement('option');option.value=m.key;option.textContent=m.label+(m.available?'':' · No observation yet');return option;}));
+      const select=document.querySelector<HTMLSelectElement>('#history-metric'),chosen=preserve?select?.value:null;
+      const metrics=p?historyMetrics(p,snapshot.platforms?.[p.id]):[];
+      select?.replaceChildren(...metrics.map(m=>{const option=document.createElement('option');option.value=m.key;option.textContent=m.label+(m.available?'':' · No observation yet');return option;}));
+      if(select&&chosen&&metrics.some(m=>m.key===chosen))select.value=chosen;
     };
     updateHistoryMetrics();
-    document.querySelector('#history-platform')?.addEventListener('change',updateHistoryMetrics);
+    document.querySelector('#history-platform')?.addEventListener('change',()=>updateHistoryMetrics());
     for(const button of document.querySelectorAll<HTMLButtonElement>('[data-kit-display]'))button.addEventListener('click',()=>{
       const id=document.querySelector<HTMLSelectElement>('#history-platform')?.value;
       const profile=PLATFORMS.find(p=>p.id===id),view=button.dataset.kitDisplay;
       if(!profile||!['graph','carousel','ticker'].includes(view||''))return;
       const metric=document.querySelector<HTMLSelectElement>('#history-metric')?.value||profile.metrics[0].key;
       const days=Number(document.querySelector<HTMLSelectElement>('#history-days')?.value||7);
-      if(profile.id==='youtube'||!profile.metrics.some(m=>m.key===metric)||![7,30,90,365].includes(days))return;
+      if(profile.id==='youtube'||!historyMetrics(profile,snapshot.platforms?.[profile.id]).some(m=>m.key===metric)||![7,30,90,365].includes(days))return;
       const url=new URL('/widget','https://stratus-social.kc3wca.workers.dev');url.searchParams.set('platform',profile.id);url.searchParams.set('username',profile.handle.slice(1));url.searchParams.set('view',view!);url.searchParams.set('metric',metric);url.searchParams.set('days',String(days));
       url.searchParams.set('theme','creator');
       const frame=document.createElement('iframe');frame.src=url.href;frame.title=`${profile.name} ${view} — dated creator metrics`;frame.width='100%';frame.height='720';frame.loading='lazy';frame.referrerPolicy='no-referrer';
       root?.querySelector('[data-history-frame]')?.replaceChildren(frame);
       setText('[data-history-note]',`${profile.name} ${view} requested. If the display cannot load, the dated platform cards below remain available.`);
+    });
+    for(const button of document.querySelectorAll<HTMLButtonElement>('[data-history-profile]'))button.addEventListener('click',()=>{
+      const select=document.querySelector<HTMLSelectElement>('#history-platform');if(!select)return;
+      select.value=button.dataset.historyProfile!;updateHistoryMetrics();
+      document.querySelector<HTMLButtonElement>('[data-kit-display="graph"]')?.click();
+      document.querySelector('#metric-history')?.scrollIntoView({block:'start'});select.focus({preventScroll:true});
     });
     // Runs after load; never blocks the static HTML, portrait, or primary navigation.
     if (document.readyState === 'complete') void refresh(); else window.addEventListener('load',()=>void refresh(),{once:true});

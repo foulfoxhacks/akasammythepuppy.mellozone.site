@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {contentCollectors,CONTENT_OWNERS,CONTENT_URLS} from './content-collectors.mjs';
 import {collectors} from './media-kit-collectors.mjs';
 import {publishContent} from './poll-platform-content.mjs';
-import {validateContent,contentModes,rankContent} from '../src/data/platform-content.mjs';
+import {validateContent,contentModes,rankContent,contentCoverage} from '../src/data/platform-content.mjs';
 import {platformContent,socialPoller} from '../worker/src/social-poller.js';
+import worker from '../worker/src/worker.js';
+import {KIT_PLATFORMS} from '../src/data/media-kit.mjs';
 const now=Date.now(),date=new Date(now).toISOString();
 const fixture=()=>({version:1,platform:'tiktok',username:CONTENT_OWNERS.tiktok,status:'current',observedAt:date,source:{kind:'authorized_api',url:CONTENT_URLS.tiktok},coverage:'recent_sample',sampleSize:2,interactionFields:['likes','comments','shares'],posts:[100,200].map((views,i)=>({id:String(i+1),url:`https://www.tiktok.com/@akasammythepuppy/video/${i+1}`,title:`Fixture ${i+1}`,publishedAt:date,metrics:{views,likes:i,comments:0,shares:0},interactions:i,change:null}))});
 
@@ -35,7 +37,15 @@ test('sample rankings do not invent gains, zeroes, completeness or YouTube engag
  const f=validateContent(fixture(),'tiktok',CONTENT_OWNERS.tiktok,now);assert.deepEqual(rankContent(f,'views').map(p=>p.rankValue),[200,100]);assert.ok(!contentModes(f).includes('gainViews'));
  f.posts[0].change={since:new Date(now-3600000).toISOString(),views:50,interactions:0};assert.equal(rankContent(f,'gainViews')[0].rankValue,50);
  f.status='stale';assert.ok(!contentModes(f).includes('gainViews'));
- const yt={...fixture(),platform:'youtube',username:CONTENT_OWNERS.youtube,source:{kind:'public_api',url:CONTENT_URLS.youtube},posts:[] ,sampleSize:0};assert.deepEqual(contentModes(validateContent(yt,'youtube',CONTENT_OWNERS.youtube,now)),['recent']);
+ const yt={...fixture(),platform:'youtube',username:CONTENT_OWNERS.youtube,source:{kind:'public_api',url:CONTENT_URLS.youtube},posts:[] ,sampleSize:0};assert.deepEqual(contentModes(validateContent(yt,'youtube',CONTENT_OWNERS.youtube,now)),['recent','all']);
+});
+
+test('every collected record is inspectable, including missing dates and ranking fields',()=>{
+ const data=fixture();data.posts=Array.from({length:20},(_,i)=>({...data.posts[0],id:String(i),publishedAt:null,metrics:{views:i===0?null:i,likes:0,comments:null,shares:null}}));data.sampleSize=20;
+ assert.equal(rankContent(data,'views').length,10);assert.equal(rankContent(data,'views',20).length,19);
+ assert.equal(rankContent(data,'recent',20).length,0);assert.equal(rankContent(data,'all',20).length,20);
+ assert.equal(rankContent(data,'all',21).length,0);
+ assert.deepEqual(contentCoverage(data),[{key:'views',label:'Views',available:19,total:20},{key:'likes',label:'Likes',available:20,total:20},{key:'comments',label:'Comments',available:0,total:20},{key:'shares',label:'Shares',available:0,total:20}]);
 });
 test('sample validation rejects expired, foreign and unsafe values; strips unexpected properties',()=>{
  const f=fixture();f.access_token='PRIVATE';f.posts[0].private='SECRET';assert.doesNotMatch(JSON.stringify(validateContent(f,'tiktok',CONTENT_OWNERS.tiktok,now)),/PRIVATE|SECRET|access_token/);
@@ -54,6 +64,17 @@ test('content relay is fixed-owner, bounded and read-only with no caller credent
 test('Reddit display capitalization never breaks the normalized content relay identity',async()=>{
  const response=await platformContent(new Request('https://akasammythepuppy.me/api/social-poller/content/reddit'),{SOCIAL_POLLER:{fetch:async req=>{assert.equal(req.url,'https://social-poller.internal/v1/content/reddit/luvzfurrz01998');return Response.json({version:1,platform:'reddit',username:'luvzfurrz01998',status:'connection_required',posts:[]});}}},'reddit');
  assert.equal(response.status,200);assert.equal((await response.json()).status,'connection_required');
+});
+
+test('all ten published JSON links resolve through the Worker for GET and HEAD',async()=>{
+ for(const p of KIT_PLATFORMS){
+  const env={SOCIAL_POLLER:{fetch:async request=>{assert.equal(new URL(request.url).pathname,`/v1/content/${p.id}/${p.handle.slice(1).toLowerCase()}`);return Response.json({version:1,platform:p.id,username:p.handle.slice(1).toLowerCase(),status:'connection_required',posts:[]});}}};
+  for(const method of ['GET','HEAD']){
+   const response=await worker.fetch(new Request(`https://akasammythepuppy.me/api/social-poller/content/${p.id}`,{method}),env,{});
+   assert.equal(response.status,200);assert.equal(response.headers.get('x-robots-tag'),'noindex, follow');
+   if(method==='HEAD')assert.equal(await response.text(),'');else assert.equal((await response.json()).platform,p.id);
+  }
+ }
 });
 test('scheduled publication keeps samples off disk and reports only bounded status/counts',async()=>{
  const payloads=[],logs=[];

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {reportMetrics,REPORT_METRICS} from '../src/data/media-kit.mjs';
 import fs from 'node:fs/promises';
 import {PLATFORMS,KIT_PLATFORMS,AUDIENCE_PLATFORM_COUNT,OTHER_PROFILES,numberValue,audience,audienceBreakdown,status,MAX_AGE,mergeSnapshot,fresh,sourceLabel,historyMetrics} from '../src/data/media-kit.mjs';
 import {collect,mergeMetrics,durableSnapshot} from './poll-media-kit.mjs';
@@ -72,6 +73,15 @@ test('export-only profiles count only fresh followers and survive a seven-platfo
  assert.equal(AUDIENCE_PLATFORM_COUNT,8);
  before.platforms.reddit={checkedAt:t,metrics:{karma:{value:500,sampledAt:t,current:true}}};
  assert.equal(audience(before).value,null);
+});
+
+test('core coverage ignores extra reports while every supported report is renderable and selectable',()=>{
+ const definition={metrics:[{key:'followers',label:'Followers'}]},source={metrics:{followers:{value:1,sampledAt:date,current:true}}};
+ for(const key of Object.keys(REPORT_METRICS))source.metrics[key]={value:0,sampledAt:date,current:true,scope:'2026-09-01/2026-09-07'};
+ assert.equal(status(source,Date.parse(date),definition.metrics),'Updated snapshot');
+ assert.equal(reportMetrics(source).length,8);assert.equal(historyMetrics(definition,source).length,9);
+ source.metrics.watchSeconds.value=null;source.metrics.privateToken={value:100};
+ assert.equal(reportMetrics(source).length,7);assert.ok(!historyMetrics(definition,source).some(m=>m.key==='privateToken'));
 });
 
 test('unavailable values are not zero; explicit zero remains a real metric',()=>{

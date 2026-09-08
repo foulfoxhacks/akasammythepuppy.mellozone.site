@@ -1,5 +1,5 @@
 export const CONTENT_METRICS={tiktok:['views','likes','comments','shares'],instagram:['likes','comments'],youtube:['views','likes','comments'],twitch:['views'],bluesky:['likes','comments','reposts','quotes'],x:['likes','comments','reposts','quotes'],github:['stars','forks'],facebook:['reactions','comments','shares'],reddit:['score','comments'],kick:['viewers']};
-export const CONTENT_LABELS={views:'Views',likes:'Likes',comments:'Comments',shares:'Shares',reposts:'Reposts',quotes:'Quotes',stars:'Stars',forks:'Forks',score:'Net Reddit score',viewers:'Concurrent viewers',reactions:'Reactions',interactions:'Public interactions',gainViews:'Observed view change',gainInteractions:'Observed interaction change',recent:'Recently published'};
+export const CONTENT_LABELS={views:'Views',likes:'Likes',comments:'Comments',shares:'Shares',reposts:'Reposts',quotes:'Quotes',stars:'Stars',forks:'Forks',score:'Net Reddit score',viewers:'Concurrent viewers',reactions:'Reactions',interactions:'Public interactions',gainViews:'Observed view change',gainInteractions:'Observed interaction change',recent:'Recently published',all:'All collected records'};
 const hosts={tiktok:'www.tiktok.com',instagram:'www.instagram.com',youtube:'www.youtube.com',twitch:'www.twitch.tv',bluesky:'bsky.app',x:'x.com',github:'github.com',facebook:'www.facebook.com',reddit:'www.reddit.com',kick:'kick.com'};
 export function validateContent(data,platform,username,now=Date.now()){
  if(!Object.hasOwn(CONTENT_METRICS,platform)||data?.version!==1||data.platform!==platform||data.username!==username||!['current','stale','connection_required'].includes(data.status)||!Array.isArray(data.posts)||data.posts.length>20)throw Error('Invalid content sample');
@@ -25,10 +25,14 @@ export function validateContent(data,platform,username,now=Date.now()){
 }
 export const contentValue=(post,metric)=>metric==='recent'?Number.isFinite(Date.parse(post.publishedAt))?Date.parse(post.publishedAt):null:metric==='gainViews'?post.change?.views??null:metric==='gainInteractions'?post.change?.interactions??null:metric==='interactions'?post.interactions:post.metrics[metric]??null;
 export function contentModes(data){
- const keys=['recent',...(CONTENT_METRICS[data.platform]||[]),...(data.platform==='youtube'?[]:['interactions',...(data.status==='current'?['gainViews','gainInteractions']:[])])];
- return keys.filter(k=>k==='recent'||data.posts.some(p=>contentValue(p,k)!==null));
+ const keys=['recent','all',...(CONTENT_METRICS[data.platform]||[]),...(data.platform==='youtube'?[]:['interactions',...(data.status==='current'?['gainViews','gainInteractions']:[])])];
+ return keys.filter(k=>k==='recent'||k==='all'||data.posts.some(p=>contentValue(p,k)!==null));
 }
-export function rankContent(data,metric){
+export function rankContent(data,metric,limit=10){
+ if(![10,20].includes(limit))return [];
  if(!contentModes(data).includes(metric))return [];
- return data.posts.filter(p=>contentValue(p,metric)!==null).map(p=>({...p,rankValue:contentValue(p,metric)})).sort((a,b)=>b.rankValue-a.rankValue||a.id.localeCompare(b.id)).slice(0,10);
+ if(metric==='all')return data.posts.slice(0,limit).map(p=>({...p,rankValue:null}));
+ return data.posts.filter(p=>contentValue(p,metric)!==null).map(p=>({...p,rankValue:contentValue(p,metric)})).sort((a,b)=>b.rankValue-a.rankValue||a.id.localeCompare(b.id)).slice(0,limit);
 }
+// Coverage is a count of supplied fields, never an estimate of missing metrics.
+export const contentCoverage=data=>(CONTENT_METRICS[data.platform]||[]).map(key=>({key,label:CONTENT_LABELS[key],available:data.posts.filter(p=>p.metrics[key]!==null).length,total:data.posts.length}));

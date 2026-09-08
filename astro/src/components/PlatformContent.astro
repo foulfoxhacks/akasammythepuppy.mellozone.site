@@ -2,31 +2,49 @@
 const {platform}=Astro.props;
 const note=platform.id==='facebook'?'Personal profile: Page analytics are not applicable. A supported personal-profile grant is not connected.':platform.id==='reddit'?'Reddit data access is not connected. A Devvit project alone is not an external Data API token.':platform.id==='kick'?'This connector covers the current broadcast and its viewer count, not a video archive or follower total.':platform.id==='youtube'?'Raw video counters only. No calculated engagement score or observed-growth metric is produced for YouTube.':'Rank recently collected posts by views, reactions or observed changes where the source provides them.';
 ---
-<details class="mk-content" data-content-platform={platform.id} data-content-username={platform.handle.slice(1).toLowerCase()}>
+<details open class="mk-content" data-content-platform={platform.id} data-content-username={platform.handle.slice(1).toLowerCase()}>
  <summary>Content statistics &amp; charts</summary>
  <h3>{platform.name} content performance</h3>
  <p class="mk-source-note">{note}</p>
- <p class="mk-source-note">Up to 20 recent records, not lifetime coverage or platform-wide trends. Counters are observed hourly when connected; upstream caching can delay them. Chart rankings show up to ten matching records.</p>
- <div class="mk-content-controls"><button type="button" class="mk-button" data-content-load>Load content statistics</button><label hidden data-content-sort-label for={`content-sort-${platform.id}`}>Rank this sample by<select id={`content-sort-${platform.id}`} data-content-sort></select></label></div>
- <p class="mk-source-note" data-content-status role="status">No content-statistics request made yet.</p>
+ <p class="mk-source-note">Up to 20 recent records, not lifetime coverage or platform-wide trends. Counters are observed hourly when connected; upstream caching can delay them. Cached charts load as this section comes into view. Choose all collected records to include entries without a ranking metric or publication date.</p>
+ <div class="mk-content-controls"><button type="button" class="mk-button" data-content-load>Load content statistics</button><label hidden data-content-sort-label for={`content-sort-${platform.id}`}>Rank this sample by<select id={`content-sort-${platform.id}`} data-content-sort></select></label><label hidden data-content-limit-label for={`content-limit-${platform.id}`}>Records to show<select id={`content-limit-${platform.id}`} data-content-limit><option value="10">Up to 10</option><option value="20">All available (up to 20)</option></select></label></div>
+ <p class="mk-source-note" data-content-status role="status">Waiting for this section to come into view. You can also load it manually.</p>
+ <p class="mk-source-note" data-content-coverage></p>
+ <p class="mk-source-note" data-content-count></p>
  <p class="mk-source-note" data-content-formula></p>
  <ol class="mk-content-posts" data-content-posts></ol>
  <a class="mk-text-link" href={platform.url}>View content on {platform.name} ↗</a>
+ <noscript><p>Interactive statistics need JavaScript. The dated account metrics above remain readable; <a href={`/api/social-poller/content/${platform.id}`}>open the published content JSON</a>.</p></noscript>
 </details>
 <script>
- import {validateContent,contentModes,rankContent,CONTENT_LABELS} from '../data/platform-content.mjs';
+ import {validateContent,contentModes,rankContent,contentCoverage,CONTENT_LABELS} from '../data/platform-content.mjs';
  import {formatDate} from '../data/media-kit.mjs';
  const format=(n:number|null)=>n===null?'Unavailable':new Intl.NumberFormat('en-US').format(n);
  for(const panel of document.querySelectorAll<HTMLElement>('[data-content-platform]')){
   const button=panel.querySelector<HTMLButtonElement>('[data-content-load]')!,select=panel.querySelector<HTMLSelectElement>('[data-content-sort]')!,status=panel.querySelector<HTMLElement>('[data-content-status]')!,list=panel.querySelector<HTMLOListElement>('[data-content-posts]')!,formula=panel.querySelector<HTMLElement>('[data-content-formula]')!;
-  let data:any=null,lastCheck=0;
+  const limit=panel.querySelector<HTMLSelectElement>('[data-content-limit]')!,coverage=panel.querySelector<HTMLElement>('[data-content-coverage]')!,count=panel.querySelector<HTMLElement>('[data-content-count]')!;
+  let data:any=null,lastAttempt=0,nearby=false;
+  function unavailable(){
+   data=null;list.replaceChildren();formula.textContent='';coverage.textContent='';count.textContent='';
+   for(const selector of ['[data-content-sort-label]','[data-content-limit-label]'])panel.querySelector<HTMLElement>(selector)!.hidden=true;
+   panel.dataset.contentState='unavailable';
+   status.textContent='The content sample could not be verified. Open the official profile below; no estimated statistics are displayed.';
+  }
   function render(){
    if(!data)return;
-   const rows=rankContent(data,select.value),hasBar=select.value!=='recent';
+   try{data=validateContent(data,panel.dataset.contentPlatform,panel.dataset.contentUsername);}catch{unavailable();return;}
+   const modes=contentModes(data),chosen=select.value;
+   select.replaceChildren(...modes.map(k=>{const option=document.createElement('option');option.value=k;option.textContent=CONTENT_LABELS[k];return option;}));
+   select.value=modes.includes(chosen)?chosen:modes.find(k=>!['recent','all'].includes(k))||'all';
+   const rows=rankContent(data,select.value,Number(limit.value)),hasBar=!['recent','all'].includes(select.value);
+   count.textContent=data.posts.length?`Showing ${rows.length} of ${data.posts.length} collected records. Rankings exclude records whose selected metric is unavailable; all collected records includes them.`:'';
+   coverage.textContent=data.posts.length?'Reported field coverage: '+contentCoverage(data).map(m=>`${m.label} ${m.available}/${m.total}`).join(' · '):'';
+   panel.dataset.contentState=data.status;
+   status.textContent=data.status==='connection_required'?'No connected content sample is available. No zero counts or estimated posts are substituted.':`${data.status==='stale'?'Older sample':'Collected sample'} · ${data.sampleSize} records · ${formatDate(data.observedAt)} · ${data.source.kind.replaceAll('_',' ')}. ${data.posts.length?'Growth rankings appear only after comparable observations exist.':'No eligible records returned; this does not prove the account has no older content.'}`;
    const min=Math.min(0,...rows.map(p=>p.rankValue)),max=Math.max(1,...rows.map(p=>p.rankValue));
    list.replaceChildren(...rows.map(p=>{
     const li=document.createElement('li'),heading=document.createElement('h4'),link=document.createElement('a'),detail=document.createElement('p'),value=document.createElement('strong');
-    link.href=p.url;link.textContent=p.title;heading.append(link);li.append(heading);
+    li.dataset.postId=p.id;link.href=p.url;link.textContent=p.title;heading.append(link);li.append(heading);
     detail.textContent=`Published: ${formatDate(p.publishedAt)} · `+Object.entries(p.metrics).map(([key,n])=>`${CONTENT_LABELS[key]}: ${format(n as number|null)}`).join(' · ');li.append(detail);
     if(hasBar){value.textContent=`${CONTENT_LABELS[select.value]}: ${format(p.rankValue)}`;const meter=document.createElement('meter');meter.min=min;meter.max=max;meter.value=p.rankValue;meter.setAttribute('aria-label',`${CONTENT_LABELS[select.value]}: ${format(p.rankValue)}`);li.append(value,meter);}
     if(select.value.startsWith('gain')&&p.change){const interval=document.createElement('p');interval.textContent=`Observed interval: ${formatDate(p.change.since)} to ${formatDate(data.observedAt)}`;li.append(interval);}
@@ -34,24 +52,24 @@ const note=platform.id==='facebook'?'Personal profile: Page analytics are not ap
    }));
    formula.textContent=select.value.includes('nteractions')?`Public interactions = ${(data.interactionFields||[]).map(k=>CONTENT_LABELS[k]?.toLowerCase()).join(' + ')}. This is a Stratus-defined sum, not the platform’s official engagement rate.`:select.value==='score'?'Reddit score is a net platform score, not likes or a count of unique voters.':select.value.startsWith('gain')?'Changes compare two actual observations of the same post and source. They are not exact-time events or platform-wide trending scores.':'';
   }
-  async function load(manual=false){
+  async function load(){
    if(button.disabled||document.hidden)return;
-   button.disabled=true;status.textContent='Checking the cached platform sample…';
+   lastAttempt=Date.now();button.disabled=true;panel.setAttribute('aria-busy','true');status.textContent='Checking the cached platform sample…';
    try{
     const response=await fetch(`/api/social-poller/content/${panel.dataset.contentPlatform}`,{credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw Error('Unavailable');
-    data=validateContent(await response.json(),panel.dataset.contentPlatform,panel.dataset.contentUsername);lastCheck=Date.now();
-    const chosen=select.value,modes=contentModes(data);
-    select.replaceChildren(...modes.map(k=>{const option=document.createElement('option');option.value=k;option.textContent=CONTENT_LABELS[k];return option;}));
-    if(modes.includes(chosen))select.value=chosen;else select.value=modes.find(k=>k!=='recent')||'recent';
-    panel.querySelector<HTMLElement>('[data-content-sort-label]')!.hidden=!data.posts.length;
-    status.textContent=data.status==='connection_required'?'No connected content sample is available. No zero counts or estimated posts are substituted.':`${data.status==='stale'?'Older sample':'Collected sample'} · ${data.sampleSize} records · ${formatDate(data.observedAt)} · ${data.source.kind.replaceAll('_',' ')}. ${data.posts.length?'Growth rankings appear only after comparable observations exist.':'No eligible records returned; this does not prove the account has no older content.'}`;
+    data=validateContent(await response.json(),panel.dataset.contentPlatform,panel.dataset.contentUsername);
+    for(const selector of ['[data-content-sort-label]','[data-content-limit-label]'])panel.querySelector<HTMLElement>(selector)!.hidden=!data.posts.length;
     render();button.textContent='Refresh content statistics';
-   }catch{data=null;list.replaceChildren();formula.textContent='';panel.querySelector<HTMLElement>('[data-content-sort-label]')!.hidden=true;status.textContent='The content sample could not be verified. Open the official profile below; no estimated statistics are displayed.';}
-   finally{button.disabled=false;}
+   }catch{unavailable();}
+   finally{button.disabled=false;panel.removeAttribute('aria-busy');}
   }
-  button.addEventListener('click',()=>void load(true));select.addEventListener('change',render);
-  // Only opened, already-requested panels refresh; readers never trigger collection.
-  window.setInterval(()=>{if(lastCheck&&(panel as HTMLDetailsElement).open&&!document.hidden)void load();},300000);
+  button.addEventListener('click',()=>void load());select.addEventListener('change',render);limit.addEventListener('change',render);
+  const maybeLoad=()=>{if(nearby&&(panel as HTMLDetailsElement).open&&!document.hidden&&Date.now()-lastAttempt>=300000)void load();};
+  // Lazy reads of cached data only: no upstream collection or hidden-tab polling.
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{nearby=entries[0].isIntersecting;maybeLoad();},{rootMargin:'160px 0px'});observer.observe(panel);}
+  panel.addEventListener('toggle',maybeLoad);
+  window.setInterval(()=>{if(!document.hidden){render();maybeLoad();}},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();maybeLoad();}});
  }
 </script>

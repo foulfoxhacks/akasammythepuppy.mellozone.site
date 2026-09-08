@@ -38,8 +38,9 @@ export const formatNumber = value => numberValue(value) === null ? '—' : new I
 export const formatDate = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(value)) + ' UTC' : 'Not available yet';
 export const fresh = (value, now = Date.now()) => numberValue(value?.value) !== null && Number.isFinite(Date.parse(value?.sampledAt)) && now - Date.parse(value.sampledAt) >= 0 && now - Date.parse(value.sampledAt) <= (value.source?.kind==='third_party_api'?600000:MAX_AGE) && value.current === true;
 export const sourceLabel = value => value?.source?.kind==='third_party_api'?'Third-party public counter (cached)':value?.source?.kind==='owner_export'?'Owner-supplied snapshot':value?.value!=null?'Connected snapshot':'Source not available';
+export const reportMetrics=source=>Object.entries(REPORT_METRICS).filter(([key])=>numberValue(source?.metrics?.[key]?.value)!==null).map(([key,label])=>({key,label,metric:source.metrics[key]}));
 export function historyMetrics(definition,source) {
-  return definition.metrics.map(m=>({...m,available:numberValue(source?.metrics?.[m.key]?.value)!==null&&Boolean(source?.metrics?.[m.key]?.sampledAt)})).sort((a,b)=>Number(b.available)-Number(a.available));
+  return [...definition.metrics,...reportMetrics(source).filter(m=>!definition.metrics.some(d=>d.key===m.key)).map(m=>({key:m.key,label:m.label+' · Reported period'}))].map(m=>({...m,available:numberValue(source?.metrics?.[m.key]?.value)!==null&&Boolean(source?.metrics?.[m.key]?.sampledAt)})).sort((a,b)=>Number(b.available)-Number(a.available));
 }
 export function audience(snapshot, now = Date.now()) {
   const values = KIT_PLATFORMS.filter(p=>p.id!=='youtube').map(p => snapshot?.platforms?.[p.id]?.metrics?.followers).filter(m => fresh(m,now));
@@ -57,10 +58,10 @@ export function audienceBreakdown(snapshot, now = Date.now()) {
   return {rows,max:Math.max(1,...rows.map(r=>r.value??0))};
 }
 export function status(source, now = Date.now(), expected = Object.keys(source?.metrics || {}).length) {
-  const values = Object.values(source?.metrics || {});
+  const values = Array.isArray(expected)?expected.map(m=>source?.metrics?.[m.key]):Object.values(source?.metrics || {});
   const available = values.filter(m => numberValue(m?.value) !== null);
   const current = available.filter(m => fresh(m,now));
-  if (current.length) return current.length === expected ? 'Updated snapshot' : 'Partial metrics';
+  if (current.length) return current.length === (Array.isArray(expected)?expected.length:expected) ? 'Updated snapshot' : 'Partial metrics';
   return available.length ? 'Older snapshot' : source?.checkedAt ? 'Metrics unavailable' : 'Not connected';
 }
 

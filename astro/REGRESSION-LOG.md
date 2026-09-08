@@ -16,6 +16,21 @@
   rounded labels. Mobile/desktop captures retain the original copper/gold theme.
 - No saved page has supplied new creator counts; browser values are fixtures,
   not published measurements. Production verification is recorded after deploy.
+- Production 98b7d25: 26 canonical routes across three user agents, 12 redirects,
+  five discovery endpoints and 394 HTTP/cache checks passed. Thirteen media-kit
+  behavior checks and eight original-design/axe cases passed again live.
+- The Worker follow-up normalizes old cached profiles with unknown defaults;
+  no observation data is replaced. Its 44 tests/types/dry run and live profile,
+  widget and creator/site relays pass. Missing X following remains null.
+- Live robots bytes match the committed Git blob. An initial comparison against
+  the Windows CRLF working copy was a test-environment mismatch, not a changed
+  deployed policy; no robots file was edited.
+- The web-performance skill's isolated desktop trace measured 367 ms LCP and
+  zero CLS; inspected scripts/styles/relay returned 200 with no console errors
+  or warnings. No estimated render-blocking savings warranted another change.
+- Isolated mobile Lighthouse: 100 performance, 100 accessibility, 100 best
+  practices and 100 SEO; LCP 1539 ms, TBT 0 ms and CLS 0. Single laboratory
+  sample, not a field-performance or permanent-score guarantee.
 
 ## Keyless Twitch counter integration
 

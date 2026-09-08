@@ -50,6 +50,8 @@ stay off the server, saved scripts are never executed, and only registered
 owner accounts can publish. The media kit identifies imported counters as
 owner-supplied snapshots; X now also has a following field. Missing counts stay
 unknown, rounded counters stay rounded and old snapshots retain their dates.
+Older cached profiles now receive unknown defaults for newly supported fields
+without changing their saved values, observation dates or reporting scopes.
 
 No paid-provider adapter or credit-based collection was enabled. Existing
 automatic connections continue separately. Parser tests use synthetic fixtures;

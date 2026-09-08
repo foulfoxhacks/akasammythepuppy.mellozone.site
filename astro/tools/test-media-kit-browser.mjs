@@ -36,10 +36,14 @@ try {
   payload = structuredClone(initialData);
   payload.generatedAt = new Date().toISOString();
   payload.platforms.bluesky.metrics.followers = {value:999,sampledAt:payload.generatedAt,current:true};
+  payload.platforms.instagram.demographics={gender:{rows:[{key:'M',label:'Male',percent:75},{key:'F',label:'Female',percent:25}],sampledAt:payload.generatedAt,current:true,window:'last_30_days'}};
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   await page.waitForFunction(()=>document.querySelector('[data-platform="bluesky"] [data-metric="followers"] [data-value]').textContent==='999');
   assert.equal(await page.locator('[data-audience-total]').textContent(),new Intl.NumberFormat('en-US').format(audience(payload).value));
   checks.push('A newer published snapshot updates values and coverage without reload');
+  assert.equal(await page.locator('[data-demographic="gender"] meter').count(),2);
+  assert.equal(await page.locator('[data-demographic="gender"] meter').first().getAttribute('aria-label'),'Male: 75% of returned groups');
+  checks.push('Authorized aggregate charts update with accessible numeric labels');
   payload.generatedAt = initialData.generatedAt;
   payload.platforms.bluesky.metrics.followers.value = 123;
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

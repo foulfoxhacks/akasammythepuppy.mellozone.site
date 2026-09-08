@@ -18,6 +18,26 @@ export function average(items, field) {
 export function requireIdentity(actual, expected) {
   if (String(actual || '').toLowerCase() !== expected.toLowerCase()) throw new Error('Account identity mismatch');
 }
+
+export function demographicRows(payload, dimension) {
+  if (!['age','gender','country'].includes(dimension)) return null;
+  const entry = payload?.data?.find(p=>p.name==='follower_demographics' && p.period==='lifetime');
+  const group = entry?.total_value?.breakdowns?.find(b=>b.dimension_keys?.length===1 && b.dimension_keys[0]===dimension);
+  if (!Array.isArray(group?.results) || !group.results.length || group.results.length>300) return null;
+  const labels = {M:'Male',F:'Female',U:'Unspecified'};
+  const rows = [];
+  for (const row of group.results) {
+    const key = row.dimension_values?.length===1 ? row.dimension_values[0] : null;
+    const count = numberValue(row.value);
+    const valid = dimension==='age' ? ['13-17','18-24','25-34','35-44','45-54','55-64','65+'].includes(key) : dimension==='gender' ? Object.hasOwn(labels,key) : /^[A-Z]{2}$/.test(key || '');
+    if (!valid || count===null || !Number.isSafeInteger(count) || rows.some(r=>r.key===key)) return null;
+    rows.push({key,label:dimension==='gender'?labels[key]:key,count});
+  }
+  const total = rows.reduce((sum,row)=>sum+row.count,0);
+  if (!total) return null;
+  // Shares describe only the groups Meta returned; never infer suppressed groups.
+  return rows.sort((a,b)=>dimension==='age'?a.key.localeCompare(b.key):b.count-a.count).slice(0,dimension==='country'?10:10).map(({key,label,count})=>({key,label,percent:Math.round(count/total*1000)/10}));
+}
 export function collectors(env, tokens, fetcher = fetch) {
   const get = (url, options) => api(url,options,fetcher);
   const bearer = token => ({Authorization:`Bearer ${token}`});
@@ -30,38 +50,67 @@ export function collectors(env, tokens, fetcher = fetch) {
     github: async () => {
       const p = await get('https://api.github.com/users/foulfoxhacks',{headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'}});
       requireIdentity(p.login,'foulfoxhacks');
-      return {followers:p.followers,following:p.following,repositories:p.public_repos};
+      const result = {followers:p.followers,following:p.following,repositories:p.public_repos};
+      try {
+        let stars = 0, complete = false;
+        for (let page=1;page<=10;page++) {
+          const repos = await get(`https://api.github.com/users/foulfoxhacks/repos?type=owner&per_page=100&page=${page}`);
+          if (!Array.isArray(repos)) throw Error('Invalid repositories');
+          for (const repo of repos) {requireIdentity(repo.owner?.login,'foulfoxhacks');const count=numberValue(repo.stargazers_count);if(count===null)throw Error('Missing stars');stars+=count;}
+          if (repos.length<100) {complete=true;break;}
+        }
+        if (complete) result.stars=stars;
+      } catch { /* Never claim a partial repository sum is the total. */ }
+      return result;
     },
     instagram: tokens.instagram ? async () => {
       const host = env.INSTAGRAM_AUTH_MODE === 'facebook' ? 'graph.facebook.com' : 'graph.instagram.com';
       const version = /^v\d+\.\d+$/.test(env.INSTAGRAM_API_VERSION || '') ? env.INSTAGRAM_API_VERSION : 'v25.0';
       const root = `https://${host}/${version}/${encodeURIComponent(env.INSTAGRAM_USER_ID || 'me')}`;
       const options = {headers:bearer(tokens.instagram)};
-      const p = await get(root+'?fields=username,followers_count,media_count',options);
+      const p = await get(root+'?fields=username,followers_count,follows_count,media_count',options);
       requireIdentity(p.username,'akasammythepuppy');
-      const result = {followers:p.followers_count,posts:p.media_count};
+      const result = {followers:p.followers_count,following:p.follows_count,posts:p.media_count};
       try {
         const posts = (await get(root+'/media?fields=id,username,like_count,comments_count&limit=12',options)).data;
         if (!Array.isArray(posts)) throw Error('Invalid sample');
         posts.forEach(post=>requireIdentity(post.username,'akasammythepuppy'));
-        Object.assign(result,{averageLikes:average(posts,'like_count'),averageComments:average(posts,'comments_count'),sampleSize:posts.length});
+        Object.assign(result,{sampleLikes:average(posts,'like_count')===null?null:posts.reduce((sum,post)=>sum+numberValue(post.like_count),0),averageLikes:average(posts,'like_count'),averageComments:average(posts,'comments_count'),sampleSize:posts.length});
       } catch { /* Account totals remain usable if media metrics lack permission. */ }
+      if (env.MEDIA_KIT_PUBLISH_DEMOGRAPHICS === 'true') {
+        result.demographics = {};
+        for (const dimension of ['age','gender','country']) {
+          try {
+            result.demographics[dimension] = demographicRows(await get(root+`/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&timeframe=last_30_days&breakdown=${dimension}`,options),dimension);
+          } catch { /* Privacy thresholds and missing insight permissions are not zero. */ }
+        }
+      }
       return result;
     } : null,
     tiktok: tokens.tiktok ? async () => {
       const options = {headers:bearer(tokens.tiktok)};
-      // Profile scope establishes the identity before associating private-token data.
-      const identity = await get('https://open.tiktokapis.com/v2/user/info/?fields=username',options);
-      requireIdentity(identity.data?.user?.username,'akasammythepuppy');
       const result = {};
+      let verified = false;
+      let identity;
       try {
-        const p = (await get('https://open.tiktokapis.com/v2/user/info/?fields=follower_count,video_count,likes_count',options)).data?.user;
-        Object.assign(result,{followers:p?.follower_count,posts:p?.video_count,likes:p?.likes_count});
-      } catch { /* video.list and user.info.stats are independently authorized. */ }
+        identity = await get('https://open.tiktokapis.com/v2/user/info/?fields=username',options);
+      } catch { /* video.list may independently establish identity from exact share URLs. */ }
+      if (identity?.data?.user?.username) {requireIdentity(identity.data.user.username,'akasammythepuppy');verified=true;}
       try {
-        const posts = (await get('https://open.tiktokapis.com/v2/video/list/?fields=id,like_count,comment_count,view_count',{method:'POST',headers:{...options.headers,'Content-Type':'application/json'},body:JSON.stringify({max_count:12})})).data?.videos;
+        const posts = (await get('https://open.tiktokapis.com/v2/video/list/?fields=id,share_url,like_count,comment_count,view_count',{method:'POST',headers:{...options.headers,'Content-Type':'application/json'},body:JSON.stringify({max_count:12})})).data?.videos;
+        if (!Array.isArray(posts) || !posts.length) throw Error('No identity-confirmed sample');
+        for (const post of posts) {
+          const url = new URL(post.share_url);
+          if (!['www.tiktok.com','tiktok.com'].includes(url.hostname) || !/^\/@akasammythepuppy\/video\/\d+\/?$/.test(url.pathname)) throw Error('Account identity mismatch');
+        }
+        verified=true;
         Object.assign(result,{averageViews:average(posts,'view_count'),averageLikes:average(posts,'like_count'),averageComments:average(posts,'comment_count'),sampleSize:posts?.length});
       } catch { /* Preserve usable account totals. */ }
+      if (!verified) throw Error('Account identity not confirmed');
+      try {
+        const p = (await get('https://open.tiktokapis.com/v2/user/info/?fields=follower_count,following_count,video_count,likes_count',options)).data?.user;
+        Object.assign(result,{followers:p?.follower_count,following:p?.following_count,posts:p?.video_count,likes:p?.likes_count});
+      } catch { /* video.list and user.info.stats are independently authorized. */ }
       return result;
     } : null,
     youtube: env.YOUTUBE_API_KEY ? async () => {

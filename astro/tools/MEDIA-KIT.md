@@ -30,8 +30,19 @@ explicit directory entries, not working analytics connectors. They need their ow
 supported authorization/integration; primary TikTok authorization cannot access the
 secondary account. Spotify is a listener profile, not an artist account.
 
-No demographics, individual follower records, revenue, private stream keys, reach,
-watch time, or impression data is published. Adding those requires owner approval,
+The owner approved public aggregate age, gender and country demographics on
+2026-09-07. The workflow enables `MEDIA_KIT_PUBLISH_DEMOGRAPHICS=true`: Instagram
+Insights is queried only after the account identity is confirmed, using
+`follower_demographics`, lifetime period, total_value, last_30_days timeframe,
+and separate age/gender/country breakdowns. Appropriate insights permission is
+still required; the existing basic token may not provide it. Only percentages
+for recognized groups are published, never individual followers. Percentages
+use the returned groups' denominator, may omit restricted/suppressed data and
+show no more than ten countries. Missing permissions or privacy-threshold
+responses preserve old observation dates, not invented percentages.
+
+No individual follower records, revenue, private stream keys, reach, watch time,
+or impression data is published. Other analytics require supported integrations,
 documented metric windows/scopes, platform privacy thresholds and dedicated tests.
 
 ## Failure contract

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {PLATFORMS,OTHER_PROFILES,numberValue,audience,status,MAX_AGE} from '../src/data/media-kit.mjs';
 import {collect,mergeMetrics} from './poll-media-kit.mjs';
-import {average,requireIdentity,collectors} from './media-kit-collectors.mjs';
+import {average,requireIdentity,collectors,demographicRows} from './media-kit-collectors.mjs';
 const date = '2026-09-07T12:00:00.000Z';
 const ig = PLATFORMS[0];
 
@@ -31,7 +31,8 @@ test('partial refresh does not make retained averages look fresh',()=>{
 });
 test('public snapshot only allows defined aggregate fields and sanitizes failures',async()=>{
   const data = await collect({}, {instagram:async()=>({followers:136,access_token:'SECRET',email:'PRIVATE',demographics:{}}),x:async()=>{throw Error('SECRET');}},date);
-  assert.doesNotMatch(JSON.stringify(data),/SECRET|PRIVATE|access_token|demographics/);
+  assert.doesNotMatch(JSON.stringify(data),/SECRET|PRIVATE|access_token/);
+  assert.deepEqual(data.platforms.instagram.demographics.age.rows,[]);
   assert.equal(data.platforms.instagram.metrics.followers.value,136);
   assert.equal(data.platforms.youtube.checkedAt,null);
   assert.equal(data.platforms.x.metrics.followers.value,null);
@@ -54,8 +55,31 @@ test('media kit has static metrics, approved biography, valid platform coverage,
   for(const p of PLATFORMS) { assert.ok(html.includes(`id="platform-${p.id}"`)); assert.ok(html.includes(p.url)); }
   for(const [,url] of OTHER_PROFILES) assert.ok(html.includes(url));
   assert.match(html,/data-metric="followers"/); assert.match(html,/not unique people/);
-  assert.match(html,/Not published/); assert.doesNotMatch(html,/<iframe|<canvas|<script[^>]+src="https?:/);
+  assert.match(html,/No individual follower records/); assert.doesNotMatch(html,/<iframe|<canvas|<script[^>]+src="https?:/);
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
   const json = JSON.parse(html.match(/id="mk-snapshot"[^>]*>([\s\S]*?)<\/script>/)[1]);
   assert.equal(json.version,1);
+});
+
+test('demographics accept only permitted aggregate dimensions, never arbitrary account data',()=>{
+  const payload = {data:[{name:'follower_demographics',period:'lifetime',total_value:{breakdowns:[{dimension_keys:['gender'],results:[{dimension_values:['M'],value:75},{dimension_values:['F'],value:25}]}]}}]};
+  assert.deepEqual(demographicRows(payload,'gender'),[{key:'M',label:'Male',percent:75},{key:'F',label:'Female',percent:25}]);
+  assert.equal(demographicRows(payload,'age'),null);
+  assert.equal(demographicRows(payload,'city'),null);
+  payload.data[0].total_value.breakdowns[0].results[0].dimension_values=['private@example.com'];
+  assert.equal(demographicRows(payload,'gender'),null);
+});
+test('demographic errors preserve the original dated percentage snapshot',()=>{
+  const first=mergeMetrics(ig,{}, {demographics:{gender:[{key:'M',label:'Male',percent:75}]}},date,true);
+  const second=mergeMetrics(ig,first,{},'2026-09-07T13:00:00.000Z',true);
+  assert.equal(second.demographics.gender.sampledAt,date);
+  assert.equal(second.demographics.gender.current,false);
+  assert.equal(second.demographics.gender.rows[0].percent,75);
+});
+test('TikTok video metrics remain available with video.list when profile scope is absent',async()=>{
+  const providers=collectors({}, {tiktok:'test'},async url=>{
+    if(String(url).includes('/video/list/')) return new Response(JSON.stringify({data:{videos:[{id:'1',share_url:'https://www.tiktok.com/@akasammythepuppy/video/1',like_count:5,comment_count:1,view_count:100}]},error:{code:'ok'}}));
+    return new Response(JSON.stringify({error:{code:'scope_not_authorized'}}));
+  });
+  assert.deepEqual(await providers.tiktok(),{averageViews:100,averageLikes:5,averageComments:1,sampleSize:1});
 });

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLATFORMS, numberValue } from '../src/data/media-kit.mjs';
+import { PLATFORMS, DEMOGRAPHICS, numberValue } from '../src/data/media-kit.mjs';
 import { collectors } from './media-kit-collectors.mjs';
 import { loadMediaKitTokens } from './poll-social-feed.mjs';
 
@@ -11,10 +11,17 @@ export function mergeMetrics(definition, previous, result, checkedAt, attempted)
     const value = numberValue(result?.[key]);
     const old = previous?.metrics?.[key];
     const known = numberValue(old?.value) !== null && Number.isFinite(Date.parse(old?.sampledAt));
-    const sampled = key.startsWith('average');
+    const sampled = key.startsWith('average') || key==='sampleLikes';
     return [key,value !== null ? {value,sampledAt:checkedAt,current:true,...(sampled?{sampleSize:numberValue(result.sampleSize)}:{})} : {value:known ? Number(old.value) : null,sampledAt:known ? old.sampledAt : null,current:false,...(sampled?{sampleSize:known ? numberValue(old.sampleSize) : null}:{})}];
   }));
-  return {checkedAt:attempted?checkedAt:null,metrics};
+  const demographics = definition.id==='instagram' ? Object.fromEntries(DEMOGRAPHICS.map(([dimension])=>{
+    const rows = result?.demographics?.[dimension];
+    const old = previous?.demographics?.[dimension];
+    const valid = value => Array.isArray(value) && value.length>0 && value.length<=10 && value.every(r=>typeof r.key==='string'&&typeof r.label==='string'&&r.label.length<40&&numberValue(r.percent)!==null&&r.percent<=100);
+    const known = valid(old?.rows) && Number.isFinite(Date.parse(old?.sampledAt));
+    return [dimension,{rows:valid(rows)?rows.map(({key,label,percent})=>({key,label,percent})):known?old.rows:[],sampledAt:valid(rows)?checkedAt:known?old.sampledAt:null,current:valid(rows),window:'last_30_days'}];
+  })) : undefined;
+  return {checkedAt:attempted?checkedAt:null,metrics,...(demographics?{demographics}:{})};
 }
 export async function collect(previous, providers, checkedAt = new Date().toISOString()) {
   const platforms = {};
@@ -39,7 +46,7 @@ export async function main() {
   const entry = path.join(root,'src/content/changelog/2026-09-07-active-media-kit.md');
   const start = '<!-- METRICS_REFRESH:START -->', end = '<!-- METRICS_REFRESH:END -->';
   const source = await fs.readFile(entry,'utf8');
-  const counts = PLATFORMS.map(p=>`${p.name}: ${Object.values(snapshot.platforms[p.id].metrics).filter(m=>m.current).length}/${p.metrics.length} metrics refreshed`).join('; ');
+  const counts = PLATFORMS.map(p=>`${p.name}: ${Object.values(snapshot.platforms[p.id].metrics).filter(m=>m.current).length}/${p.metrics.length} metrics refreshed`).join('; ') + `; Instagram demographics: ${Object.values(snapshot.platforms.instagram.demographics).filter(d=>d.current).length}/3 breakdowns refreshed`;
   if (!source.includes(start) || !source.includes(end)) throw Error('Media kit changelog markers missing');
   const log = `${start}\nLatest collection: ${snapshot.generatedAt}. ${counts}. Missing metrics retain their original observation dates.\n${end}`;
   await fs.writeFile(entry,source.replace(new RegExp(`${start}[\\s\\S]*?${end}`),log).replace(/^updated:.*$/m,`updated: "${snapshot.generatedAt.slice(0,10)}"`));

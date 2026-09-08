@@ -2,6 +2,29 @@
 
 ## 2026-09-07 — Active media kit
 
+Follow-up authorized during deployment: publish aggregate age/gender/country data
+when a connected platform returns it; only the existing Facebook creator profile.
+Added an opt-in Instagram Insights collector with dimension/value allowlists,
+independent snapshot dates, native accessible meters, and empty states. Added
+following counts, sampled Instagram likes, and complete public-repository stars.
+TikTok profile scope was unavailable in the first authenticated run; video.list
+can establish account identity using exact returned profile share URLs, so sample
+metrics no longer unnecessarily depend on user.info.profile. Account-level stats
+still require user.info.stats. Tests cover scope separation, aggregate-only charts,
+and per-breakdown outage handling. No estimated reach or invented follower counts.
+One follow-up build hit a Windows EPERM directory lock while the local Wrangler
+asset preview was still running. Stopped that preview before rebuilding; this was
+a local generated-output lock, not a production deployment failure.
+A pending audit/browser call overlapped that rebuild and saw temporarily missing
+generated files. Those runs are invalid local checks, retained as failed evidence;
+the next build/audit sequence completed in order with all 26 pages and 19 unit
+checks passing. Do not rebuild dist while a release audit or browser sweep reads it.
+The first demographic follow-up unit run correctly exposed an outdated test that
+prohibited the entire demographics key. Narrowed it to reject private fields and
+assert that unrecognized demographic payloads produce empty public rows. Known
+TikTok account mismatches still fail closed; absent profile scope may use verified
+share URLs instead. Status labels now account for newly added, unavailable fields.
+
 Baseline: `7b8cb54`, clean main. Add /media-kit/ without replacing /press/ or
 rewriting its protected biography and downloads. Use supplied screenshots only
 as design references, never as verified current counts or demographic evidence.

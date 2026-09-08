@@ -23,7 +23,13 @@ Primary content and the latest saved numbers are rendered as HTML at build time.
 
 Every metric has an observation date. Unknown values display a dash, not zero. Failed or partial requests preserve the last successful values with their original dates and mark them as older snapshots. The audience sum includes only successfully refreshed follower/subscriber counts observed within six hours; it is not a count of unique people.
 
-Public Bluesky and GitHub metrics are collected without private credentials. Instagram and TikTok collectors reuse the existing encrypted social-feed authorization after its scheduled refresh. YouTube and X collectors activate only when their API credentials are configured. Twitch stream snapshots use the existing app connection; follower totals require a user token. Other official profiles remain visible with explicit connection limits. No private audience data, individual followers, or demographics are published.
+Public Bluesky and GitHub metrics are collected without private credentials. Instagram and TikTok collectors reuse the existing encrypted social-feed authorization after its scheduled refresh. YouTube and X collectors activate only when their API credentials are configured. Twitch stream snapshots use the existing app connection; follower totals require a user token. Other official profiles remain visible with explicit connection limits. No individual followers or private account records are published.
+
+### Approved aggregate-demographics follow-up
+
+Sammy approved publishing aggregate age, gender, and country insights when an authorized platform provides them, and confirmed the existing Facebook profile as the only Facebook destination. The Instagram collector now requests those three demographic breakdowns with its last-30-days filter. Accessible native meter charts show only recognized returned groups; unavailable or privacy-restricted data stays unavailable. Group percentages are not assumed to represent every follower. No city-level or individual data is collected.
+
+Following counts, Instagram sample-like totals, and GitHub public-repository star totals extend the platform metrics where supported. Stars are labeled separately from likes. TikTok video sample metrics can establish account identity through exact official share URLs when profile scope is absent; account statistics still require their separate permission. The first authenticated collection confirmed Instagram followers, posts, average likes and comments, plus Twitch live-viewer snapshots. Missing access on another platform is not replaced with these numbers or the supplied screenshots.
 
 Recent-post averages are labeled as lifetime counters on a sample of up to 12 posts, not 30-day reach or engagement. The old screenshot totals and demographic charts are not treated as current evidence. Community membership is not counted as creator followers.
 

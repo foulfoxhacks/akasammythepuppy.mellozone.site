@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {PLATFORMS,OTHER_PROFILES,numberValue,audience,status,MAX_AGE,mergeSnapshot} from '../src/data/media-kit.mjs';
+import {PLATFORMS,KIT_PLATFORMS,OTHER_PROFILES,numberValue,audience,status,MAX_AGE,mergeSnapshot} from '../src/data/media-kit.mjs';
 import {collect,mergeMetrics} from './poll-media-kit.mjs';
 import {average,requireIdentity,collectors,demographicRows} from './media-kit-collectors.mjs';
 const date = '2026-09-07T12:00:00.000Z';
@@ -16,6 +16,13 @@ test('independent public refresh cannot downgrade newer build-rendered platform 
   assert.equal(mergeSnapshot(previous,incoming).platforms.instagram.metrics.followers.sampledAt,recent);
   incoming.platforms.instagram.metrics.followers={value:198,sampledAt:recent,current:false};
   assert.equal(mergeSnapshot(previous,incoming).platforms.instagram.metrics.followers.current,false);
+});
+test('export-only profiles count only fresh followers and survive a seven-platform fallback',()=>{
+ const t=new Date().toISOString();const before={generatedAt:t,platforms:{facebook:{checkedAt:t,metrics:{followers:{value:5,sampledAt:t,current:true}}}}};
+ assert.equal(audience(before).value,5);
+ assert.equal(mergeSnapshot(before,{generatedAt:t,platforms:{}}).platforms.facebook.metrics.followers.value,5);
+ before.platforms.facebook.metrics.followers.current=false;assert.equal(audience(before).value,null);
+ assert.equal(KIT_PLATFORMS.length,10);
 });
 
 test('unavailable values are not zero; explicit zero remains a real metric',()=>{
@@ -63,7 +70,8 @@ test('media kit has static metrics, approved biography, valid platform coverage,
   const press = await fs.readFile(new URL('../src/page-source/press.html',import.meta.url),'utf8');
   const bio = press.match(/id="quick-bio-copy">([^<]+)<\/p>/)[1];
   assert.ok(html.includes(bio));
-  for(const p of PLATFORMS) { assert.ok(html.includes(`id="platform-${p.id}"`)); assert.ok(html.includes(p.url)); }
+  for(const p of KIT_PLATFORMS) { assert.ok(html.includes(`id="platform-${p.id}"`)); assert.ok(html.includes(p.url)); }
+  for(const id of ['creator-breakdown-title','metric-history','collaboration-brief'])assert.ok(html.includes(`id="${id}"`));
   for(const [,url] of OTHER_PROFILES) assert.ok(html.includes(url));
   assert.match(html,/data-metric="followers"/); assert.match(html,/not unique people/);
   assert.match(html,/No individual follower records/); assert.doesNotMatch(html,/<iframe|<canvas|<script[^>]+src="https?:/);

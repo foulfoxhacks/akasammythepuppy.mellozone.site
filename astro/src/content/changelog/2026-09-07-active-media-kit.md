@@ -35,6 +35,32 @@ Recent-post averages are labeled as lifetime counters on a sample of up to 12 po
 
 ## Collection record
 
+### Creator breakdowns, exported metrics and history displays
+
+The media kit now includes a creator-role breakdown using the approved biography,
+identity and attribution references, and a collaboration brief checklist. Asset
+permission guidance continues to point to the press page. No rates, sponsorship
+results, testimonials or availability guarantees have been invented.
+
+Facebook, Kick and LinkedIn now have explicit metric panels ready for owner
+exports, alongside the seven existing collector platforms. Per-profile reporting
+coverage distinguishes missing counters from audience quality. Reporting-period
+views, reach, impressions, interactions, watch time, clicks, shares and saves can
+be shown when a dated, owner-approved export supplies them.
+
+Social Poller now parses CSV or JSON exports locally using explicit column
+mapping. Raw exports and unselected private fields are not uploaded. A separate
+D1 database records actual aggregate observations; repeated publications are
+deduplicated, and graphs keep different sources and measurement scopes apart.
+There is no estimated history or promise that a platform exposes every metric.
+
+The media kit offers history graphs, rotating cards and tickers on demand. Their
+isolated frames are created only after a visitor requests a display, so no new
+widget is loaded during the initial page render. Playback is opt-in and honors
+reduced motion. The CSP permits frames from the exact Social Poller origin only;
+the existing static cards, canonical indexing policy and robots file are retained.
+
+
 ### Separate Social Poller service
 
 Social Poller adds a public exact-profile lookup API and embeddable statistics

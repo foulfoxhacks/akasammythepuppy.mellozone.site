@@ -3,7 +3,7 @@ import press from '../page-source/press.html?raw';
 import Document from '../components/ProjectDocument.astro';
 import snapshot from '../../public/assets/data/media-kit.json';
 import social from '../../public/assets/data/social-feed.json';
-import { PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, audience, formatNumber, formatDate, fresh, status } from '../data/media-kit.mjs';
+import { KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, REPORT_METRICS, audience, formatNumber, formatDate, fresh, status } from '../data/media-kit.mjs';
 const title = 'Active Media Kit | Sammy The Femboy Puppy';
 const description = 'Explore Sammy’s creator platforms, dated audience metrics, recent content, official media assets, and collaboration contact in one media kit.';
 const keywords = ['Sammy The Femboy Puppy','creator media kit','platform metrics','creator collaboration','AKASammyThePuppy'];
@@ -32,16 +32,23 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
     </section>
     <nav class="mk-platform-nav" aria-label="Media kit platforms">{PLATFORMS.map(p=><a href={`#platform-${p.id}`}><span class="mk-monogram" aria-hidden="true">{p.code}</span>{p.name}</a>)}<a href="#more-platforms">More platforms</a></nav>
     <section class="mk-bio" aria-labelledby="mk-about-title"><p class="mk-eyebrow">About the creator</p><h2 id="mk-about-title">Creative expression meets technology.</h2><p>{bio}</p><a class="mk-text-link" href="/projects/">Explore the project hub <span aria-hidden="true">↗</span></a></section>
+    <section class="mk-section mk-profile-breakdown" aria-labelledby="creator-breakdown-title"><p class="mk-eyebrow">Creator profile</p><h2 id="creator-breakdown-title">One identity. Several kinds of work.</h2><div class="mk-brief-grid">
+      <article><h3>Creator &amp; streamer</h3><p>Furry content and livestreaming.</p><a class="mk-text-link" href="/work/">Content &amp; portfolio</a> · <a class="mk-text-link" href="/schedule/">Stream schedule</a></article>
+      <article><h3>Developer</h3><p>Software development and creator tooling.</p><a class="mk-text-link" href="/projects/">Projects, documentation &amp; releases</a></article>
+      <article><h3>VRChat creator</h3><p>Avatar customization and creative expression.</p><a class="mk-text-link" href="/about/">Full creator background</a></article>
+    </div><dl class="mk-facts"><div><dt>Published name</dt><dd>Sammy The Femboy Puppy</dd></div><div><dt>Creator handle</dt><dd>AKASammyThePuppy</dd></div><div><dt>Also known as</dt><dd>Sammy The Puppy · Sammy The Foxxo</dd></div><div><dt>Press &amp; attribution</dt><dd><a href="/press/">Approved bios, source references &amp; media usage</a></dd></div></dl></section>
+    <section class="mk-section" id="metric-history" aria-labelledby="history-title"><p class="mk-eyebrow">Explore the numbers</p><h2 id="history-title">History &amp; live display styles</h2><p>Explore recorded follower counts, rotate through a profile’s metrics, or view a compact ticker. These displays use dated observations from the separate Social Poller service. A graph needs more than one real observation before it can show a trend.</p><div class="mk-history-controls"><label for="history-platform">Profile<select id="history-platform">{PLATFORMS.map(p=><option value={p.id}>{p.name} · {p.handle}</option>)}</select></label><div class="mk-actions">{[['graph','Load history graph'],['carousel','Load rotating cards'],['ticker','Load metric ticker']].map(([view,label])=><button type="button" class="mk-button" data-kit-display={view}>{label}</button>)}</div></div><div class="mk-history-frame" data-history-frame></div><p class="mk-source-note" data-history-note role="status">Displays load only when requested. Rotation is opt-in and respects reduced-motion settings.</p><noscript><p><a href="https://social-poller.kc3wca.workers.dev/?platform=instagram&amp;username=akasammythepuppy&amp;view=graph">Open the dated history directly</a>.</p></noscript></section>
     <div class="mk-platforms">
       {PLATFORMS.map(p=>{
-        const source = snapshot.platforms[p.id];
+        const source = snapshot.platforms[p.id] || {metrics:{},checkedAt:null};
         return <section class="mk-platform" id={`platform-${p.id}`} aria-labelledby={`title-${p.id}`} data-platform={p.id}>
           <header class="mk-platform-heading"><div class="mk-platform-name"><span class="mk-monogram mk-monogram-large" aria-hidden="true">{p.code}</span><div><h2 id={`title-${p.id}`}>{p.name}</h2><a href={p.url} rel="me">{p.handle} <span aria-hidden="true">↗</span></a></div></div><p class="mk-status" data-source-status>{status(source,now,p.metrics.length)}</p></header>
           <dl class="mk-metrics">{p.metrics.map(m=>{
             const value = source.metrics[m.key] || {value:null,sampledAt:null,current:false};
-            return <div class="mk-metric" data-metric={m.key}><dt>{m.label}</dt><dd><span data-value>{formatNumber(value.value)}</span><p>{m.note}</p><p class="mk-metric-date" data-metric-date>{value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')||m.key==='sampleLikes'?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet'}</p></dd></div>;
+            return <div class="mk-metric" data-metric={m.key}><dt>{m.label}</dt><dd><span data-value>{formatNumber(value.value)}</span><p>{m.note}</p><p class="mk-metric-date" data-metric-date>{value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')||m.key==='sampleLikes'?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet'}</p><p data-metric-source>{value.source?.kind==='owner_export'?'Owner-reported export':value.value!==null?'Connected snapshot':'Source not available'}{value.precision==='rounded'?' · Rounded counter':''}</p></dd></div>;
           })}</dl>
           <p class="mk-source-note">{p.access}</p>
+          <details class="mk-profile-details"><summary>Profile breakdown &amp; reporting coverage</summary><p><a href={p.url} rel="me">Official {p.name} profile</a> · <a href={`https://social-poller.kc3wca.workers.dev/?platform=${p.id}&username=${encodeURIComponent(p.handle.slice(1))}`}>All available metrics &amp; source records</a></p><p data-coverage-text>{p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} of {p.metrics.length} core metrics currently refreshed.</p><meter data-profile-coverage min="0" max={p.metrics.length} value={p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} aria-label={`${p.name} core metric reporting coverage`}/><p>Coverage measures available data, not engagement, audience quality, or campaign performance.</p><div data-report-metrics>{Object.entries(REPORT_METRICS).filter(([key])=>source.metrics[key]?.value!==undefined).map(([key,label])=><p><strong>{label}: {formatNumber(source.metrics[key].value)}</strong> · {source.metrics[key].scope} · {formatDate(source.metrics[key].sampledAt)}</p>)}</div></details>
         </section>;
       })}
     </div>
@@ -50,14 +57,15 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
       return <section class="mk-demographic" data-demographic={dimension} aria-labelledby={`demographic-${dimension}`}><h3 id={`demographic-${dimension}`}>{label}</h3><p data-demographic-date>{data?.sampledAt?`${data.current?'Checked':'Older snapshot'}: ${formatDate(data.sampledAt)}`:'Awaiting authorized insight data'}</p><p data-demographic-empty hidden={Boolean(data?.rows?.length)}>Not available from the connected API yet. No estimate is substituted.</p><ul class="mk-bars" data-demographic-rows>{(data?.rows||[]).map(row=><li><div><span>{row.label}</span><strong>{row.percent}%</strong></div><meter min="0" max="100" value={row.percent} aria-label={`${row.label}: ${row.percent}% of returned groups`}>{row.percent}%</meter></li>)}</ul></section>;
     })}</div><p class="mk-source-note">Other platforms need supported analytics connections before their demographic breakdowns can be shown. No individual follower records are published.</p></section>
 <section class="mk-section" id="recent-work" aria-labelledby="recent-title"><div class="mk-section-heading"><div><p class="mk-eyebrow">A look at the work</p><h2 id="recent-title">Recent content</h2></div><a class="mk-text-link" href="/work/">More creator work ↗</a></div><div class="mk-posts">{recent.map(item=><article class="mk-post">{item.image&&<a href={item.url} tabindex="-1" aria-hidden="true"><img src={item.image} width={item.imageWidth} height={item.imageHeight} alt="" aria-hidden="true" loading="lazy" decoding="async"/></a>}<div><p class="mk-eyebrow">{PLATFORMS.find(p=>p.id===item.platform)?.name}</p><h3><a href={item.url}>{item.title}</a></h3><time datetime={item.published}>{new Date(item.published).toISOString().slice(0,10)}</time></div></article>)}</div><p class="mk-source-note">Selected from the cached social feed; not a complete performance sample. Posts refresh with the site’s scheduled feed updates.</p></section>
-    <section class="mk-section" id="more-platforms" aria-labelledby="more-platforms-title"><p class="mk-eyebrow">Across the internet</p><h2 id="more-platforms-title">More official platforms</h2><p>These profiles are included in the kit, but are not included in the reported audience total.</p><div class="mk-directory">{OTHER_PROFILES.map(([name,url,note])=><article><h3><a href={url} rel="me">{name} ↗</a></h3><p>{note}</p></article>)}</div></section>
+    <section class="mk-section" id="more-platforms" aria-labelledby="more-platforms-title"><p class="mk-eyebrow">Across the internet</p><h2 id="more-platforms-title">More official platforms</h2><p>Profile links are not evidence of an audience count. Only refreshed follower metrics in the platform panels above contribute to the reported audience total.</p><div class="mk-directory">{OTHER_PROFILES.map(([name,url,note])=><article><h3><a href={url} rel="me">{name} ↗</a></h3><p>{note}</p></article>)}</div></section>
+    <section class="mk-section" id="collaboration-brief" aria-labelledby="brief-title"><p class="mk-eyebrow">For collaborators &amp; press</p><h2 id="brief-title">Everything to start the conversation.</h2><div class="mk-brief-grid"><article><h3>Send a clear brief</h3><ul><li>Your outlet, brand, or project</li><li>Topic, intended platform, and proposed format</li><li>Deliverables and publication deadline</li><li>Budget, usage rights, and any exclusivity request</li></ul><p>Use the <a href="/connect/#contact">official contact route</a> to discuss details. Rates and availability are confirmed directly.</p></article><article><h3>Use the approved assets</h3><p><a href="/press/#media-assets">Download creator artwork and avatar media</a>, with <a href="/press/#media-usage">credit and permission guidance</a>.</p><p>Downloads do not grant a blanket commercial license. Confirm usage and any separate artist credit before publishing.</p></article><article><h3>Review the evidence</h3><p><a href="/work/">Creator work</a> · <a href="/projects/">Project documentation</a> · <a href="/press/">Approved bios &amp; references</a></p><p>Recent posts are examples of the work, not audited campaign case studies. No partner endorsements, campaign outcomes, or response-time guarantees are implied.</p></article></div></section>
 <section class="mk-methodology" aria-labelledby="methodology-title"><div><p class="mk-eyebrow">Read the numbers with context</p><h2 id="methodology-title">Transparent by design.</h2><p>Each number carries its own observation date. A dash means unavailable, not zero. Older snapshots remain visible for reference but do not contribute to the audience total.</p><p>Account totals are lifetime/current totals as labeled. Averages use up to 12 recently returned posts and their lifetime counters; they are not monthly reach, impressions, or a standardized engagement rate. Different platforms count views and audiences differently.</p></div><div><h3>Audience demographics &amp; private insights</h3><p>Aggregate age, gender, and country insights are approved for publication when an authorized platform supplies them. Reach, impressions, and watch time still need supported analytics access. No demographic percentages are inferred from followers or copied from screenshots.</p><h3>Community is separate</h3><p><a href="https://mellozone.site/">Mello Zone</a> is the community destination. Community membership is not added to Sammy’s creator audience totals.</p><div class="mk-actions"><a class="mk-text-link" href="https://social-poller.kc3wca.workers.dev/v1/media-kit/akasammythepuppy">View dated metrics JSON</a><a class="mk-text-link" href="https://social-poller.kc3wca.workers.dev/">Profile lookup &amp; widgets</a><button type="button" class="mk-print mk-button">Print / save PDF</button></div></div></section>
     <aside class="mk-cta" aria-label="Collaboration contact"><div><p class="mk-eyebrow">Let’s make something</p><h2>Have a project in mind?</h2><p>Send the project details through the existing contact page.</p></div><a class="mk-button" href="/connect/#contact">Work with Sammy ↗</a></aside>
     <p class="mk-refresh-note" data-refresh-note role="status">Saved snapshot shown. This page checks for a newer published snapshot every five minutes while visible.</p>
   </div>
   <script type="application/json" id="mk-snapshot" set:html={JSON.stringify(snapshot).replaceAll('<','\\u003c')}/>
   <script>
-    import { PLATFORMS, DEMOGRAPHICS, MAX_AGE, audience, formatNumber, formatDate, fresh, status, mergeSnapshot } from '../data/media-kit.mjs';
+    import { KIT_PLATFORMS as PLATFORMS, PLATFORMS as CORE_PLATFORMS, REPORT_METRICS, DEMOGRAPHICS, MAX_AGE, audience, formatNumber, formatDate, fresh, status, mergeSnapshot } from '../data/media-kit.mjs';
     const root = document.querySelector<HTMLElement>('#media-kit');
     let snapshot: any = JSON.parse(document.getElementById('mk-snapshot')?.textContent || '{}');
     let pending = false;
@@ -73,10 +81,16 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
         const panel = root.querySelector(`[data-platform="${p.id}"]`);
         if (!source || !panel) continue;
         setText('[data-source-status]',status(source,now,p.metrics.length),panel);
+        const covered=p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length;
+        setText('[data-coverage-text]',`${covered} of ${p.metrics.length} core metrics currently refreshed.`,panel);
+        const coverage=panel.querySelector<HTMLMeterElement>('[data-profile-coverage]');if(coverage)coverage.value=covered;
+        const reports=panel.querySelector('[data-report-metrics]');
+        if(reports)reports.replaceChildren(...Object.entries(REPORT_METRICS).filter(([key])=>source.metrics[key]?.value!=null).map(([key,label])=>{const m=source.metrics[key],line=document.createElement('p');line.textContent=`${label}: ${formatNumber(m.value)} · ${m.scope||'Reporting period not supplied'} · ${fresh(m,now)?'Checked':'Older snapshot'}: ${formatDate(m.sampledAt)} · ${m.source?.kind==='owner_export'?'Owner-reported export':'Connected source'}`;return line;}));
         for (const m of p.metrics) {
           const value = source.metrics[m.key], card = panel.querySelector(`[data-metric="${m.key}"]`);
           if (!value || !card) continue;
           setText('[data-value]',formatNumber(value.value),card);
+          setText('[data-metric-source]',`${value.source?.kind==='owner_export'?'Owner-reported export':value.value!==null?'Connected snapshot':'Source not available'}${value.precision==='rounded'?' · Rounded counter':''}`,card);
           setText('[data-metric-date]',value.sampledAt ? `${fresh(value,now)?'Checked':'Older snapshot'}: ${formatDate(value.sampledAt)}${m.key.startsWith('average')||m.key==='sampleLikes'?` · ${value.sampleSize ?? 'Unknown'} posts sampled`:''}` : 'Not available yet',card);
         }
       }
@@ -105,7 +119,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
         const response = await fetch('/api/social-poller/media-kit',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(10000)});
         if (!response.ok) throw Error('Unavailable');
         const next = await response.json();
-        if (next.version !== 1 || !Number.isFinite(Date.parse(next.generatedAt)) || PLATFORMS.some(p=>!next.platforms?.[p.id]?.metrics)) throw Error('Invalid snapshot');
+        if (next.version !== 1 || !Number.isFinite(Date.parse(next.generatedAt)) || CORE_PLATFORMS.some(p=>!next.platforms?.[p.id]?.metrics)) throw Error('Invalid snapshot');
         // A delayed CDN response must not replace a newer build or in-memory snapshot.
         snapshot = mergeSnapshot(snapshot,next);
         render();
@@ -115,6 +129,15 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
     }
     render();
     document.querySelector('.mk-print')?.addEventListener('click',()=>window.print());
+    for(const button of document.querySelectorAll<HTMLButtonElement>('[data-kit-display]'))button.addEventListener('click',()=>{
+      const id=document.querySelector<HTMLSelectElement>('#history-platform')?.value;
+      const profile=PLATFORMS.find(p=>p.id===id),view=button.dataset.kitDisplay;
+      if(!profile||!['graph','carousel','ticker'].includes(view||''))return;
+      const url=new URL('/widget','https://social-poller.kc3wca.workers.dev');url.searchParams.set('platform',profile.id);url.searchParams.set('username',profile.handle.slice(1));url.searchParams.set('view',view!);url.searchParams.set('metric','followers');
+      const frame=document.createElement('iframe');frame.src=url.href;frame.title=`${profile.name} ${view} — dated creator metrics`;frame.width='100%';frame.height='720';frame.loading='lazy';frame.referrerPolicy='no-referrer';
+      root?.querySelector('[data-history-frame]')?.replaceChildren(frame);
+      setText('[data-history-note]',`${profile.name} ${view} requested. If the display cannot load, the dated platform cards below remain available.`);
+    });
     // Runs after load; never blocks the static HTML, portrait, or primary navigation.
     if (document.readyState === 'complete') void refresh(); else window.addEventListener('load',()=>void refresh(),{once:true});
     window.setInterval(()=>void refresh(),300000);

@@ -30,6 +30,8 @@ try {
   checks.push('All cached recent-post previews decode and render visibly');
   const initial = await page.locator('#mk-snapshot').textContent();
   const initialData = JSON.parse(initial);
+  assert.equal(await page.locator('[data-history-frame] iframe').count(),0);
+  checks.push('No visual widget iframe or chart request on initial page load');
   assert.match(await page.locator('[data-refresh-note]').textContent(),/could not be reached/);
   assert.equal(await page.locator('[data-platform="bluesky"] [data-metric="followers"] [data-value]').textContent(),String(initialData.platforms.bluesky.metrics.followers.value));
   checks.push('Fetch outage retains dated static metrics');
@@ -68,6 +70,12 @@ try {
     assert.ok(bounds.scroll<=bounds.client+1,`Overflow at zoom ${zoom}`);
   }
   await page.evaluate(()=>document.documentElement.style.zoom='1');
+  await page.route('https://social-poller.kc3wca.workers.dev/widget?**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><title>Isolated widget fixture</title></head><body>Widget integration fixture</body></html>'}));
+  await page.selectOption('#history-platform','facebook');await page.locator('[data-kit-display="graph"]').click();
+  const widgetUrl=new URL(await page.locator('[data-history-frame] iframe').getAttribute('src'));
+  assert.equal(widgetUrl.hostname,'social-poller.kc3wca.workers.dev');assert.equal(widgetUrl.searchParams.get('platform'),'facebook');assert.equal(widgetUrl.searchParams.get('username'),'akasammythepuppy');
+  await page.locator('[data-kit-display="ticker"]').click();assert.equal(await page.locator('[data-history-frame] iframe').count(),1);
+  checks.push('Visual displays load on request only, with fixed service origin and bounded single-frame replacement');
   checks.push('80%, 125%, 200%, 400% CSS-zoom reflow without horizontal overflow');
   await page.emulateMedia({media:'print'});
   assert.equal(await page.locator('.site-header').isVisible(),false);

@@ -1,5 +1,21 @@
 # Screaming Frog follow-up regression log
 
+## 2026-09-07 — Social Poller history and media-kit expansion
+
+- Added creator-role summaries from the approved bio, attribution links, a
+  collaboration checklist, and Facebook/Kick/LinkedIn metric panels.
+- Added profile coverage and export provenance. A seven-platform saved fallback
+  cannot erase newer export-only platform values.
+- Added click-to-load graph/carousel/ticker displays from the exact separate
+  Worker origin. No initial iframe or chart library; baseline cards stay static.
+  CSP adds only that frame origin; indexing and robots policies are unchanged.
+- The local CSV/JSON parser publishes only allowlisted aggregate columns with
+  explicit sources, dates and reporting periods. Raw exports stay local.
+- Pre-release: build, 26-route Python audit, Worker assertions, 24 feature tests,
+  16 delivery tests and seven feed tests passed. Twelve media-kit browser checks
+  passed, including zoom, saved fallback, print and requested display creation.
+- Production and visual/performance checks are pending.
+
 ## 2026-09-07 — secondary Social Poller integration
 
 - Added a fixed service-binding relay at /api/social-poller/media-kit with a

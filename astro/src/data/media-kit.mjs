@@ -24,6 +24,13 @@ export const OTHER_PROFILES = [
   ['PlayStation','https://profile.playstation.com/itscutiesammyowo','Profile destination; private friends are not public audience metrics.'],
   ['Spotify','https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz','Listener profile, not an artist page; monthly listeners do not apply.'],
 ];
+// Separate from the seven automated collectors: owner exports can fill these.
+export const KIT_PLATFORMS = [...PLATFORMS,
+  account('facebook','Facebook','@akasammythepuppy','https://www.facebook.com/akasammythepuppy','FB',[followers,metric('likes','Page likes')],'Owner-exported aggregates can be published through Social Poller; no automated Facebook analytics connection is configured.'),
+  account('kick','Kick','@akasammythepuppy','https://kick.com/akasammythepuppy','KI',[followers,metric('viewers','Live viewers','Concurrent viewers at observation')],'Owner-exported aggregates can be published through Social Poller; no automated Kick connection is configured.'),
+  account('linkedin','LinkedIn','@foulfoxhacks','https://www.linkedin.com/in/foulfoxhacks/','LI',[followers],'Owner-exported aggregates can be published through Social Poller; no automated LinkedIn analytics connection is configured.'),
+];
+export const REPORT_METRICS={periodViews:'Views',reach:'Accounts reached',impressions:'Impressions',engagements:'Interactions',watchSeconds:'Watch time (seconds)',linkClicks:'Link clicks',shares:'Shares',saves:'Saves'};
 export const MAX_AGE = 6 * 60 * 60 * 1000;
 export const DEMOGRAPHICS = [['age','Age groups'],['gender','Gender'],['country','Countries']];
 export const numberValue = value => (typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value))) && Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
@@ -31,7 +38,7 @@ export const formatNumber = value => numberValue(value) === null ? '—' : new I
 export const formatDate = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(value)) + ' UTC' : 'Not available yet';
 export const fresh = (value, now = Date.now()) => numberValue(value?.value) !== null && Number.isFinite(Date.parse(value?.sampledAt)) && now - Date.parse(value.sampledAt) >= 0 && now - Date.parse(value.sampledAt) <= MAX_AGE && value.current === true;
 export function audience(snapshot, now = Date.now()) {
-  const values = PLATFORMS.map(p => snapshot?.platforms?.[p.id]?.metrics?.followers).filter(m => fresh(m,now));
+  const values = KIT_PLATFORMS.map(p => snapshot?.platforms?.[p.id]?.metrics?.followers).filter(m => fresh(m,now));
   return {value:values.length ? values.reduce((sum,m)=>sum + Number(m.value),0) : null, count:values.length};
 }
 export function status(source, now = Date.now(), expected = Object.keys(source?.metrics || {}).length) {
@@ -47,8 +54,9 @@ export function status(source, now = Date.now(), expected = Object.keys(source?.
 export function mergeSnapshot(previous, next) {
   if(Date.parse(next.generatedAt)<Date.parse(previous.generatedAt))return previous;
   const merged=structuredClone(next);
-  for(const p of PLATFORMS) {
+  for(const p of KIT_PLATFORMS) {
     const before=previous.platforms?.[p.id],after=merged.platforms?.[p.id];
+    if(before&&!after){merged.platforms[p.id]=structuredClone(before);continue;}
     if(!before||!after)continue;
     if(Date.parse(before.checkedAt)>Date.parse(after.checkedAt)) {merged.platforms[p.id]=structuredClone(before);continue;}
     for(const [key,value] of Object.entries(before.metrics||{})) {

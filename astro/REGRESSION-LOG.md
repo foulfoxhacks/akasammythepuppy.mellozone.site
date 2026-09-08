@@ -26,6 +26,12 @@
 - Publisher workflow 34179474042 stored real observations successfully. Its
   overall degraded-upstream check failed because YouTube's public RSS returned
   404; previous cached posts remain available. No health check was suppressed.
+- Final functional release 15ef41e deployed in successful build
+  92a7ac68-0ed1-4159-b600-c66f9687dacb. Eleven static panels, index/follow HTTP
+  policy, no initial iframe and byte-identical robots.txt were verified live.
+  Twelve focused behavior checks passed again. The final Lighthouse sample was
+  99/100/100/100 (LCP 2007 ms, TBT 1 ms, CLS 0), documenting normal lab variation
+  from the preceding all-100 sample rather than guaranteeing a fixed score.
 
 ## 2026-09-07 — secondary Social Poller integration
 

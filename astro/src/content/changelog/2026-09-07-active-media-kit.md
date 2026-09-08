@@ -68,6 +68,10 @@ scored 100 in all four categories, with 1.48-second LCP, 54 ms TBT and zero layo
 shift. These are measured laboratory results, not guarantees. The hourly
 publisher successfully stored dated observations in Social Poller; its separate
 YouTube RSS refresh returned 404 and retained the previous cached posts.
+The final eleven-panel follow-up again passed twelve focused browser checks;
+its Lighthouse sample scored 99 Performance and 100 in the other categories,
+with 2.01-second LCP, 1 ms TBT and zero layout shift. Live robots.txt remains
+byte-identical to the committed file, and the page keeps index/follow headers.
 
 
 ### Separate Social Poller service

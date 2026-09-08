@@ -22,7 +22,7 @@ test('source withdrawal cannot be overwritten by an older public metric in the b
  assert.equal(mergeSnapshot(previous,next).platforms.x.metrics.followers.value,null);
 });
 test('sanitized collector diagnostics distinguish scopes and API configuration without echoing bodies',async()=>{
- for(const [body,status,expected] of [[{error:{code:'scope_not_authorized',message:'SECRET'}},200,'scope_required'],[{error:{errors:[{reason:'accessNotConfigured'}],message:'SECRET'}},403,'api_not_enabled'],[{error:{message:'SECRET'}},401,'authorization_required']]){
+ for(const [body,status,expected] of [[{error:{code:'scope_not_authorized',message:'SECRET'}},200,'scope_required'],[{error:{errors:[{reason:'accessNotConfigured'}],message:'SECRET'}},403,'api_not_enabled'],[{error:{message:'SECRET'}},401,'authorization_required'],[{error:{details:[{reason:'API_KEY_INVALID'}],message:'SECRET'}},400,'credential_rejected'],[{error:{details:[{reason:'SERVICE_DISABLED'}],message:'SECRET'}},403,'api_not_enabled'],[{error:{code:190,message:'SECRET'}},400,'authorization_required']]){
   await assert.rejects(api('https://example.test',{},async()=>Response.json(body,{status})),e=>safeFailure(e)===expected&&!e.message.includes('SECRET'));
  }
  assert.equal(safeFailure(Error('PRIVATE_TOKEN')),'upstream_unavailable');

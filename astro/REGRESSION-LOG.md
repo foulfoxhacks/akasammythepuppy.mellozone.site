@@ -970,7 +970,7 @@ press-page request and grounded in the existing About, Work, and Connect pages.
   all 23 delivery/feed tests, Worker suite, feed checks, and complete 17-page
   generated route/link/schema/sitemap audit passed again. This follow-up changes
   only the changelog and regression evidence, not the press page or runtime.
-# 2026-09-08 — missing metric and chart follow-up (in progress)
+# 2026-09-08 — missing metric and chart follow-up
 
 - Baseline live bundle: Instagram totals/demographics, TikTok video averages,
   Twitch counters, Bluesky and GitHub available. YouTube key not configured in
@@ -990,3 +990,27 @@ press-page request and grounded in the existing About, Work, and Connect pages.
   YouTube counts are displayed separately, outside combined audience arithmetic.
 - Stratus history migration retained all 236 preexisting observations. VPS
   snapshot service was checked healthy; no host settings or services changed.
+- Refresh 34199345680 completed successfully, with sanitized diagnostics:
+  TikTok profile and account statistics require additional scope; YouTube did
+  not accept the current request; Twitch's official collector returned 403.
+  Independent working public counters remain intact. Added a masked, memory-only
+  provider probe to distinguish configuration errors without logging credentials.
+- Production canonical check: 27 pages x three user agents, twelve redirects,
+  robots.txt and four other discovery endpoints passed. Real cross-origin graph
+  loaded in the original creator theme with no JavaScript exceptions.
+- Mobile media-kit Lighthouse: Performance 98, Accessibility 100, Best Practices
+  100, SEO 100; LCP 2.13 s, TBT 0, CLS 0, no run warning. This is one lab sample.
+  Evidence: .astro/regression/coverage-followup-live.
+- The supplied Twitch app pair authenticated successfully in a masked diagnostic;
+  saved the verified pair in encrypted Actions secrets under the owner's approval.
+  No user-only follower/event authorization or paid fallback is implied.
+- Google rejected the screenshot-transcribed YouTube key. An in-memory Windows
+  OCR check could not reliably recover the complete key. Requested that the owner
+  enter its original value directly in Actions secrets; no raw error/key logged.
+- Sanitized diagnostics now distinguish invalid Google credentials, disabled APIs,
+  and expired Meta grants; regression fixtures verify no secret-bearing errors.
+- The owner supplied a replacement YouTube key; the masked probe verified all
+  three public channel statistics against the exact approved handle. Actual
+  provider values are not copied into this permanent regression file.
+- Final local build, 27-route release audit, Worker suite and all 31 feature/relay
+  tests passed again. Stratus passed 69 tests, TypeScript and both dry-run builds.

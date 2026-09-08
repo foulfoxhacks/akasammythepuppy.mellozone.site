@@ -70,3 +70,14 @@ explicit approval. Public YouTube API totals use transient publication rather
 than immutable Git snapshots, expire after thirty days, and stay separate from
 combined follower totals. The same Git exclusion keeps community X snapshots
 removable if the source becomes private or unavailable.
+
+Production checks verified multiple same-day chart observations, the source-labeled
+X counters, and the real embedded graph in the creator theme. All 27 canonical
+pages passed indexability checks across three user-agent strings. The media-kit
+mobile Lighthouse sample scored 98 for performance and 100 for accessibility,
+best practices and SEO, with no layout shift or JavaScript exception detected.
+
+The supplied Twitch app credentials were verified and configured for scheduled
+collection. A replacement YouTube key also returned the confirmed channel's three
+public totals. TikTok still needs profile/statistics scope authorization. Remaining
+connection gaps are not zero-valued statistics or claims of complete platform access.

@@ -11,10 +11,11 @@ export async function api(url, options = {}, fetcher = fetch) {
     if(Number(response.headers.get('content-length'))>2097152)throw new CollectionError('invalid_response');
     if(reader)while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>2097152)throw new CollectionError('invalid_response');text+=decoder.decode(part.value,{stream:true});}
     let body;try{body=JSON.parse(text+decoder.decode());}catch{throw new CollectionError('invalid_response');}
-    const code=body?.error?.code,reason=body?.error?.errors?.[0]?.reason;
+    const code=body?.error?.code,reason=body?.error?.errors?.[0]?.reason,detail=body?.error?.details?.find(d=>typeof d.reason==='string')?.reason;
     if(code==='scope_not_authorized'||code==='scope_permission_missed')throw new CollectionError('scope_required');
-    if(['access_token_invalid','invalid_token','access_token_expired'].includes(code)||response.status===401)throw new CollectionError('authorization_required');
-    if(reason==='accessNotConfigured'||reason==='SERVICE_DISABLED')throw new CollectionError('api_not_enabled');
+    if(['access_token_invalid','invalid_token','access_token_expired',190].includes(code)||response.status===401)throw new CollectionError('authorization_required');
+    if(detail==='API_KEY_INVALID'||reason==='keyInvalid')throw new CollectionError('credential_rejected');
+    if(reason==='accessNotConfigured'||reason==='SERVICE_DISABLED'||detail==='SERVICE_DISABLED')throw new CollectionError('api_not_enabled');
     if(reason==='quotaExceeded'||response.status===429)throw new CollectionError('quota_or_rate_limited');
     if(!response.ok||body.error&&code!=='ok')throw new CollectionError(response.status===403?'permission_denied':'upstream_unavailable');
     return body;

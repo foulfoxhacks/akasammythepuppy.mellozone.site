@@ -1,10 +1,12 @@
 # Active media kit operations
 
-`/media-kit/` is static, indexable HTML. It reads only aggregate build data from
-`public/assets/data/media-kit.json`. The browser revalidates that file every five
-minutes while visible; **this is not continuous real-time access to every platform**.
-The hourly `update-social-feed.yml` workflow collects then validates, commits and
-deploys snapshots. GitHub scheduling and Cloudflare builds can introduce delays.
+`/media-kit/` is static, indexable HTML with a dated build-time fallback from
+`public/assets/data/media-kit.json`. While visible it checks the fixed
+`/api/social-poller/media-kit` relay every five minutes; this is not continuous
+real-time access to every platform. The hourly `update-social-feed.yml` workflow
+collects, validates and publishes aggregates. YouTube totals use only the ignored
+`.astro/media-kit-live.json` publisher payload, not immutable Git snapshots.
+GitHub scheduling and upstream caches can introduce delays.
 
 ## Connections
 
@@ -13,10 +15,10 @@ deploys snapshots. GitHub scheduling and Cloudflare builds can introduce delays.
 | Bluesky | Followers, follows, posts | Public API, fixed approved handle |
 | GitHub | Followers, follows, public repositories, complete public-repository star sum | Public API, fixed approved login |
 | Instagram | Followers, following, posts, recent-post likes and average likes/comments; approved aggregate demographics | Existing professional-account token; username must match; insights require appropriate permission; optional `INSTAGRAM_USER_ID`, `INSTAGRAM_API_VERSION`, `INSTAGRAM_AUTH_MODE=facebook` |
-| TikTok | Followers, following, public video total, lifetime likes, sampled video averages | Existing token; account statistics need `user.info.stats`; `video.list` samples require identity verified through profile scope or exact account share URLs |
+| TikTok | Followers, following, public video total, lifetime likes, sampled video averages | `user.info.profile` for username, `user.info.stats` for totals, `video.list` for samples; the app must have the scopes and the user must reauthorize them. Refresh alone cannot expand an existing grant. |
 | Twitch | Snapshot live viewers; optional follower total | Existing app client ID/secret; optional **user** `TWITCH_ACCESS_TOKEN` for followers |
 | YouTube | Public subscribers (rounded/hidden as reported), videos, views | Optional restricted `YOUTUBE_API_KEY` with Data API enabled |
-| X | Followers, posts | Optional `X_BEARER_TOKEN` with applicable API entitlement |
+| X | Followers, following, posts | Enrolled creator's scheduled FxEmbed public counters in Social Poller; optional official adapter requires both `X_BEARER_TOKEN` and explicit `X_ENABLE_PAID_READS=true` spending authorization. Paid reads are not enabled. |
 
 Store credentials in GitHub Actions secrets, never public JSON, source, URLs pasted
 into issues, or a browser bundle. Do not purchase API plans automatically. User
@@ -61,7 +63,10 @@ of truth; this paragraph records that release's verification only.
 `current`; never bump an old metric’s observation date after a failed refresh.
 `generatedAt` is the collection time, **not** proof every metric refreshed. Only
 successful counts less than six hours old contribute to the audience sum. This
-sum combines followers/subscribers and double-counts people across platforms.
+sum excludes YouTube and double-counts people across platforms. YouTube raw totals
+display separately and expire after thirty days; the Stratus public YouTube
+surface remains disabled pending its redistribution review. Third-party counters
+expire after ten minutes without a successful collection.
 Sample averages use up to 12 recent posts and lifetime counters, not a 30-day range.
 Raw API bodies and error messages must never be published or logged.
 

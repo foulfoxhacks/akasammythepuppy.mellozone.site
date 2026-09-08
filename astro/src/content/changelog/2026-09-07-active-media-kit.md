@@ -135,6 +135,13 @@ This styling release does not add new platform collectors or fill missing data.
 The build, 26-page audit, Worker tests, 24 feature tests, 16 delivery tests,
 eight design/accessibility checks and twelve media-kit behavior checks passed.
 The separately deployed widget theme passed 20 responsive browser checks.
+After deployment, all eight design/accessibility and twelve media-kit behavior
+checks passed against production. The real metrics relay returned 200. All 26
+canonical pages retained matching indexing directives, all 394 cache-response
+checks passed, and the live robots file matched its committed source exactly.
+The mobile Lighthouse sample scored 100 in all four categories on both the
+media kit and press page, with zero blocking time and layout shift. Media-kit
+LCP was 1.54 seconds; this is a laboratory result, not a field-performance promise.
 
 The implementation adds tests for unavailable versus zero values, stale dates, partial failures, account identity, aggregate-only output, static HTML, and indexing headers. The 26-page release audit and 394 local fresh/cached HTTP checks passed, along with the Worker suite, 39 unit/delivery/feed tests, and nine targeted browser behavior checks. The local mobile Lighthouse sample scored 100 for Performance, Accessibility, Best Practices, and SEO, with 1.24-second LCP, zero TBT, and zero layout shift. These are individual laboratory results, not field metrics or an indexing guarantee.
 

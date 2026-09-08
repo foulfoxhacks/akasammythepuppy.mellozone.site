@@ -36,6 +36,12 @@ identity markup and contact destinations were preserved; no claims or metrics
 were added. The active media kit and its requested widgets use the same palette.
 The approved-copy regression, 26-page build audit, Worker and delivery tests,
 and eight desktop/mobile design and accessibility cases passed before release.
+The eight design/accessibility cases also passed against the deployed pages,
+with screenshots reviewed and no JavaScript exceptions detected. Production
+indexing, discovery and 394 cache-response checks passed. The press page's
+mobile Lighthouse sample scored 100 in Performance, Accessibility, Best
+Practices and SEO, with 1.45-second LCP, zero blocking time and zero layout shift.
+These are individual laboratory measurements rather than field guarantees.
 
 ### Profile identity and source-reference follow-up
 

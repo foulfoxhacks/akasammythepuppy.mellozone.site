@@ -13,7 +13,14 @@
   protect both default and creator themes.
 - Passed: build, 26-page audit, Worker assertions, 24 feature tests, 16 delivery
   tests, eight design/axe cases and twelve media-kit behavior checks. Desktop
-  and mobile screenshots were reviewed. Live deployment checks remain pending.
+  and mobile screenshots were reviewed. Cloudflare's Git build for be27c97
+  deployed successfully; production repeated all eight design/axe and twelve
+  media-kit behavior checks without failures. The real data relay returned 200.
+- Production: all 26 canonical routes passed matching HTML/HTTP indexing checks,
+  all 394 cache-response variants passed, and robots.txt was byte-identical to
+  its committed source. Mobile Lighthouse scored 100/100/100/100 on both routes:
+  media-kit LCP 1.54s, press LCP 1.45s, both zero TBT and CLS. These are individual
+  laboratory samples, not field-performance or search-indexing guarantees.
 - Separate Worker: 25 unit tests, generated types and dry run passed; deployed
   version 6e1dcc87-80c9-4be5-b53a-a9c4ea99bc74 passed 20 responsive widget checks.
   The performance skill's occupied browser profile required the isolated runner.

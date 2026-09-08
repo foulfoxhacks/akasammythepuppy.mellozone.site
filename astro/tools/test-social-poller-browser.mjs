@@ -26,5 +26,13 @@ try{
  }
  const page=await browser.newPage();await page.goto(origin);await page.selectOption('#platform','bluesky');await page.fill('#username','akasammythepuppy.me');
  await Promise.all([page.waitForURL('**/?platform=bluesky&username=akasammythepuppy.me'),page.click('button[type=submit]')]);assert.equal(await page.locator('.profile').count(),1);await page.close();
- await fs.writeFile(path.join(output,'summary.json'),JSON.stringify({results,searchForm:'passed'},null,2));console.log(JSON.stringify({pages:results.length,failures:0,searchForm:'passed'}));
+ const host=await browser.newPage({viewport:{width:390,height:844}});
+ await host.route('https://embed-test.invalid/',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="en"><head><title>Widget integration test</title></head><body><h1>Host page</h1><div data-social-poller data-platform="github" data-username="foulfoxhacks"></div><script src="${origin}/embed.js" defer></script></body></html>`}));
+ await host.goto('https://embed-test.invalid/',{waitUntil:'networkidle'});
+ const widget=host.frameLocator('iframe');await widget.locator('.profile').waitFor();
+ assert.equal(await widget.locator('.metric').count(),4);assert.equal(await widget.locator('script[src="/widget-refresh.js"]').count(),1);
+ assert.equal(await host.locator('iframe').getAttribute('loading'),'lazy');
+ assert.equal(await host.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await host.close();
+ await fs.writeFile(path.join(output,'summary.json'),JSON.stringify({results,searchForm:'passed',crossOriginEmbed:'passed'},null,2));console.log(JSON.stringify({pages:results.length,failures:0,searchForm:'passed',crossOriginEmbed:'passed'}));
 }finally{await browser.close();}

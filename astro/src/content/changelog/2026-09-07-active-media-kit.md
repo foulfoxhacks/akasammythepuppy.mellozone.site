@@ -64,6 +64,19 @@ release audit, Worker tests and all 45 feature/delivery/feed checks passed befor
 publication. The first end-to-end workflow successfully published seven sanitized
 platform snapshots to Social Poller without transferring platform credentials.
 
+Production verification passed all 26 canonical routes, 394 HTTP/cache variants,
+ten media-kit behavior checks, and the separate service's search and cross-origin
+widget checks. Robots.txt is byte-identical to the committed source. The final
+site unit suites passed 46 tests plus the Worker assertions.
+
+The integrated media-kit mobile Lighthouse sample scored **100 Performance,
+100 Accessibility, 100 Best Practices, and 100 SEO**, with 1.54-second LCP,
+30 ms TBT and zero layout shift. The unchanged press page sampled 99 Performance
+and 100 in its other categories. These are laboratory observations, not guaranteed
+future scores or evidence of indexing. The performance review found no new
+render-blocking metrics request and no estimated saving from changing the
+existing stylesheets, so the page's rendering strategy was preserved.
+
 <!-- METRICS_REFRESH:START -->
 Latest collection: 2026-09-08T01:24:13.060Z. Instagram: 6/6 metrics refreshed; TikTok: 3/7 metrics refreshed; YouTube: 0/3 metrics refreshed; Twitch: 1/2 metrics refreshed; Bluesky: 3/3 metrics refreshed; X: 0/2 metrics refreshed; GitHub: 4/4 metrics refreshed; Instagram demographics: 3/3 breakdowns refreshed. Missing metrics retain their original observation dates.
 <!-- METRICS_REFRESH:END -->

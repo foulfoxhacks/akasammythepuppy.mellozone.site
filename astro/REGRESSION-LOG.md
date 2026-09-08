@@ -22,6 +22,20 @@
 - Live service: eight responsive/axe/console checks and the search form passed.
   Secure import accepted seven snapshots; workflow 34176494518 confirmed the
   hourly publisher step succeeded. The public repository CI also passed.
+- Final functional site release c8521b5 deployed successfully in Cloudflare build
+  71fce236-ddfe-4231-b3de-8ce34df63b92. Collection workflow 34176494518 completed
+  successfully, including the sanitized publisher and live feed verification.
+- Final live tests: 26 browser routes, zero failures; 10 media-kit behavior checks;
+  394 HTTP/cache checks; canonical pages with three request user agents, 12
+  redirect cases and five discovery endpoints. Robots equals the Git blob bytes.
+- Separate service: eight 320/1440px page checks, axe/console/overflow checks,
+  exact-handle search, and a real cross-origin iframe created by embed.js passed.
+- Mobile Lighthouse: media kit 100/100/100/100, LCP 1541 ms, TBT 30 ms, CLS 0;
+  press 99/100/100/100, LCP 1557 ms, TBT 36 ms, CLS 0. Evidence is ignored under
+  .astro/regression/social-poller-live-final and social-poller-live.
+- Unthrottled DevTools sample: LCP 379 ms, CLS 0; metrics fetch is post-load.
+  Render-blocking CSS showed zero estimated FCP/LCP saving; no speculative
+  removal was made. No field CrUX sample was available in the trace.
 
 ## 2026-09-07 — Active media kit
 

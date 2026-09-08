@@ -33,7 +33,7 @@ export async function platformContent(request,env,platform) {
  if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...headers,allow:'GET, HEAD','cache-control':'no-store'}});
  if(!profile)return new Response(null,{status:404,headers:{...headers,'cache-control':'no-store'}});
  try{
-  const username=profile.handle.slice(1),url=`https://social-poller.internal/v1/content/${platform}/${encodeURIComponent(username)}`;
+  const username=profile.handle.slice(1).toLowerCase(),url=`https://social-poller.internal/v1/content/${platform}/${encodeURIComponent(username)}`;
   const response=await env.SOCIAL_POLLER.fetch(new Request(url,{signal:AbortSignal.timeout(5000)}));
   const data=validateContent(await readJson(response),platform,username);
   return new Response(request.method==='HEAD'?null:JSON.stringify(data),{headers});

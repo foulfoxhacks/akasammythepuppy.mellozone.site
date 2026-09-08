@@ -51,6 +51,10 @@ test('content relay is fixed-owner, bounded and read-only with no caller credent
  assert.equal(await (await platformContent(new Request(req.url,{method:'HEAD'}),env,'tiktok')).text(),'');
  assert.equal((await platformContent(req,{SOCIAL_POLLER:{fetch:async()=>Response.json({...fixture(),username:'other'})}},'tiktok')).status,503);
 });
+test('Reddit display capitalization never breaks the normalized content relay identity',async()=>{
+ const response=await platformContent(new Request('https://akasammythepuppy.me/api/social-poller/content/reddit'),{SOCIAL_POLLER:{fetch:async req=>{assert.equal(req.url,'https://social-poller.internal/v1/content/reddit/luvzfurrz01998');return Response.json({version:1,platform:'reddit',username:'luvzfurrz01998',status:'connection_required',posts:[]});}}},'reddit');
+ assert.equal(response.status,200);assert.equal((await response.json()).status,'connection_required');
+});
 test('scheduled publication keeps samples off disk and reports only bounded status/counts',async()=>{
  const payloads=[],logs=[];
  const results=await publishContent({SOCIAL_POLLER_IMPORT_TOKEN:'p'.repeat(32)}, {},async(url,options)=>{

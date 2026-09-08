@@ -2,7 +2,7 @@
 const {platform}=Astro.props;
 const note=platform.id==='facebook'?'Personal profile: Page analytics are not applicable. A supported personal-profile grant is not connected.':platform.id==='reddit'?'Reddit data access is not connected. A Devvit project alone is not an external Data API token.':platform.id==='kick'?'This connector covers the current broadcast and its viewer count, not a video archive or follower total.':platform.id==='youtube'?'Raw video counters only. No calculated engagement score or observed-growth metric is produced for YouTube.':'Rank recently collected posts by views, reactions or observed changes where the source provides them.';
 ---
-<details class="mk-content" data-content-platform={platform.id} data-content-username={platform.handle.slice(1)}>
+<details class="mk-content" data-content-platform={platform.id} data-content-username={platform.handle.slice(1).toLowerCase()}>
  <summary>Content statistics &amp; charts</summary>
  <h3>{platform.name} content performance</h3>
  <p class="mk-source-note">{note}</p>

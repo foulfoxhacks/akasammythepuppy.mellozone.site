@@ -12,8 +12,8 @@ async function secret(label){
  finally{rl.close();process.stdout.write('\n');}
 }
 try{
- const provider=process.argv[2];if(!['youtube','twitch'].includes(provider))throw Error('Unsupported probe');
- const env=provider==='youtube'?{YOUTUBE_API_KEY:await secret('YouTube API key')}:{TWITCH_CLIENT_ID:await secret('Twitch client ID'),TWITCH_CLIENT_SECRET:await secret('Twitch client secret')};
+ const provider=process.argv[2];if(!['youtube','twitch','kick'].includes(provider))throw Error('Unsupported probe');
+ const env=provider==='youtube'?{YOUTUBE_API_KEY:await secret('YouTube API key')}:provider==='kick'?{KICK_CLIENT_ID:await secret('Kick client ID'),KICK_CLIENT_SECRET:await secret('Kick client secret')}:{TWITCH_CLIENT_ID:await secret('Twitch client ID'),TWITCH_CLIENT_SECRET:await secret('Twitch client secret')};
  try{const result=await collectors(env,{})[provider]();console.log(JSON.stringify({provider,status:'ok',metrics:result}));}
  catch(error){console.log(JSON.stringify({provider,status:'failed',reason:safeFailure(error)}));process.exitCode=1;}
  finally{for(const key of Object.keys(env))env[key]='';}

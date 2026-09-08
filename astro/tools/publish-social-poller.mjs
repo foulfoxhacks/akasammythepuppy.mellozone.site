@@ -13,5 +13,6 @@ if(data.version!==1||!data.platforms||!Number.isFinite(Date.parse(data.generated
 const response=await fetch(url,{method:'POST',redirect:'manual',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body,signal:AbortSignal.timeout(15000)});
 if(!response.ok){await response.body?.cancel();throw Error(`Social Poller rejected publication (${response.status})`);}
 const result=await response.json();
-if(result.accepted!==7)throw Error('Unexpected Social Poller acknowledgement');
-console.log(`Published seven aggregate platform snapshots observed ${data.generatedAt}; no platform credentials transferred.`);
+const expected=7+(Object.hasOwn(data.platforms,'kick')?1:0);
+if(result.accepted!==expected)throw Error('Unexpected Social Poller acknowledgement');
+console.log(`Published ${expected} aggregate platform snapshots observed ${data.generatedAt}; no platform credentials transferred.`);

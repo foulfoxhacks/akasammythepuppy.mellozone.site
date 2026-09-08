@@ -1,5 +1,5 @@
 import { CONTENT_SECURITY_POLICY } from './content-security-policy.js';
-import { socialPoller } from './social-poller.js';
+import { socialPoller, platformContent } from './social-poller.js';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
@@ -289,6 +289,8 @@ export default {
     if (url.pathname === '/api/social-poller/media-kit') {
       return socialPoller(request, env);
     }
+    const contentRoute=url.pathname.match(/^\/api\/social-poller\/content\/([a-z]+)$/);
+    if(contentRoute)return platformContent(request,env,contentRoute[1]);
 
     const ua = request.headers.get('user-agent') || '';
     if (CRAWLER_RE.test(ua)) {

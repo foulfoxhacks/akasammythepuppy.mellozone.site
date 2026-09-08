@@ -14,7 +14,7 @@
     "optimize:images": "node tools/optimize-cached-images.mjs",
     "feed:social": "node tools/poll-social-feed.mjs",
     "feed:community": "node tools/poll-mellozone-blog.mjs",
-    "test:worker": "node tools/test-worker.mjs && node --test tools/test-projects.mjs tools/test-press.mjs tools/test-media-kit.mjs tools/test-social-poller.mjs",
+    "test:worker": "node tools/test-worker.mjs && node --test tools/test-projects.mjs tools/test-press.mjs tools/test-media-kit.mjs tools/test-social-poller.mjs tools/test-platform-content.mjs",
     "test:feeds": "node --test tools/test-feed-delivery.mjs",
     "check:feeds": "node tools/check-feed-delivery.mjs built",
     "test:delivery": "node --test tools/test-delivery.mjs tools/test-responsive-media.mjs tools/test-navigation.mjs tools/test-canonical-delivery.mjs tools/test-csp.mjs tools/test-script-fingerprints.mjs tools/test-startup.mjs",

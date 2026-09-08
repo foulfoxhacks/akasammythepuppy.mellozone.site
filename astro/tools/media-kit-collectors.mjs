@@ -31,6 +31,14 @@ export function requireIdentity(actual, expected) {
   if (String(actual || '').toLowerCase() !== expected.toLowerCase()) throw new CollectionError('identity_mismatch');
 }
 
+export async function kickChannel(env,fetcher=fetch) {
+ const token=env.KICK_ACCESS_TOKEN||(await api('https://id.kick.com/oauth/token',{method:'POST',body:new URLSearchParams({grant_type:'client_credentials',client_id:env.KICK_CLIENT_ID,client_secret:env.KICK_CLIENT_SECRET})},fetcher)).access_token;
+ if(typeof token!=='string'||!token)throw new CollectionError('authorization_required');
+ const channel=(await api('https://api.kick.com/public/v1/channels?slug=akasammythepuppy',{headers:{Authorization:`Bearer ${token}`}},fetcher)).data?.[0];
+ requireIdentity(channel?.slug,'akasammythepuppy');
+ return channel; // Internal only. Callers must allowlist fields; never log this object.
+}
+
 export function demographicRows(payload, dimension) {
   if (!['age','gender','country'].includes(dimension)) return null;
   const entry = payload?.data?.find(p=>p.name==='follower_demographics' && p.period==='lifetime');
@@ -54,6 +62,11 @@ export function collectors(env, tokens, fetcher = fetch, report = () => {}) {
   const get = (url, options) => api(url,options,fetcher);
   const bearer = token => ({Authorization:`Bearer ${token}`});
   return {
+    kick:env.KICK_ACCESS_TOKEN||env.KICK_CLIENT_ID&&env.KICK_CLIENT_SECRET?async()=>{
+      const channel=await kickChannel(env,fetcher);
+      if(typeof channel.stream?.is_live!=='boolean')throw new CollectionError('invalid_response');
+      return {viewers:channel.stream.is_live?numberValue(channel.stream.viewer_count):0};
+    }:null,
     bluesky: async () => {
       const p = await get('https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=akasammythepuppy.me');
       requireIdentity(p.handle,'akasammythepuppy.me');

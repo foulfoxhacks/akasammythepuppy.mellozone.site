@@ -79,8 +79,8 @@ try {
   await page.selectOption('#history-platform','facebook');await page.locator('[data-kit-display="graph"]').click();
   const widgetUrl=new URL(await page.locator('[data-history-frame] iframe').getAttribute('src'));
   assert.equal(widgetUrl.hostname,'stratus-social.kc3wca.workers.dev');assert.equal(widgetUrl.searchParams.get('platform'),'facebook');assert.equal(widgetUrl.searchParams.get('username'),'akasammythepuppy');
-  await page.selectOption('#history-metric','likes');await page.selectOption('#history-days','7');await page.locator('[data-kit-display="graph"]').click();
-  const selected=new URL(await page.locator('[data-history-frame] iframe').getAttribute('src'));assert.equal(selected.searchParams.get('metric'),'likes');assert.equal(selected.searchParams.get('days'),'7');assert.equal(selected.searchParams.get('theme'),'creator');
+  await page.selectOption('#history-metric','followers');await page.selectOption('#history-days','7');await page.locator('[data-kit-display="graph"]').click();
+  const selected=new URL(await page.locator('[data-history-frame] iframe').getAttribute('src'));assert.equal(selected.searchParams.get('metric'),'followers');assert.equal(selected.searchParams.get('days'),'7');assert.equal(selected.searchParams.get('theme'),'creator');
   assert.equal(await page.locator('#history-platform option[value="youtube"]').count(),0);
   assert.equal(await page.locator('[data-audience-row="bluesky"] [data-bar-value]').textContent(),'999');
   assert.equal(await page.locator('[data-audience-row="youtube"] meter').isVisible(),false);

@@ -27,7 +27,7 @@ The metric collector reads encrypted TikTok/Instagram state **after** the existi
 feed poller refreshes it. It never rotates those tokens itself. Its normal run command
 is `node astro/tools/poll-media-kit.mjs` from repository root.
 
-Facebook, secondary TikTok, Kick, LinkedIn, Reddit and gaming/listener profiles are
+Facebook, secondary TikTok, Kick, Reddit and gaming/listener profiles are
 explicit directory entries, not working analytics connectors. They need their own
 supported authorization/integration; primary TikTok authorization cannot access the
 secondary account. Spotify is a listener profile, not an artist account.
@@ -83,3 +83,10 @@ changes and measured QA results also belong in `REGRESSION-LOG.md`.
 - [Bluesky profile endpoint](https://docs.bsky.app/docs/api/app-bsky-actor-get-profile)
 - [GitHub users](https://docs.github.com/en/rest/users/users)
 - [X user lookup](https://docs.x.com/x-api/users/lookup/quickstart/user-lookup)
+## Platform content samples
+
+`poll-platform-content.mjs` runs after the validated scheduled build. It reads refreshed server-side tokens, fetches at most 20 recent records per configured provider and posts allowlisted fields to `/v1/import/content`. No raw API bodies, post samples or credentials enter Git. Failed sources remain unavailable or dated, never synthetic.
+
+The creator relay `/api/social-poller/content/{platform}` is read-only and bound to the existing official account list. Per-platform panels request samples only after a click, then refresh cached results every five minutes while open and visible. Sorting is sample-relative; observed gains require two compatible snapshots, not an extrapolated trend. Instagram uses likes/comments; TikTok adds views/shares; YouTube raw views/likes/comments only; X/Bluesky expose available interactions; GitHub stars/forks are separate; Kick covers the current broadcast only. Reddit net score is not likes. Facebook is a personal profile; Page endpoints are not used.
+
+Kick uses Actions secrets `KICK_CLIENT_ID` and `KICK_CLIENT_SECRET` for read-only app-token channel requests, or an explicitly supplied `KICK_ACCESS_TOKEN`. Stream URLs/keys and paid-subscriber fields are excluded. Reddit OAuth collection is inactive until an approved `REDDIT_ACCESS_TOKEN` exists. A Bare Devvit project runs inside Reddit; it would need a separately approved external-domain bridge and data-use review, not reuse of its bootstrap token as OAuth. Do not request moderation, content writing or stream-key access for this analytics work.

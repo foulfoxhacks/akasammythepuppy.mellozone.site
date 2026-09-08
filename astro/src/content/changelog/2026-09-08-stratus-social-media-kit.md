@@ -85,3 +85,15 @@ connection gaps are not zero-valued statistics or claims of complete platform ac
 The refreshed production pipeline now publishes YouTube's three public channel
 totals and Twitch's authorized viewer snapshot. Browser regression coverage checks
 the rendered YouTube/X fields against the relay and TikTok's available-history default.
+
+## Platform content follow-up
+
+LinkedIn has been removed from the statistics dataset and media-kit selectors.
+This does not change the separate official identity links elsewhere on the site.
+### Platform content and account-type follow-up
+
+LinkedIn has been removed from the current statistics dataset. Facebook is identified as a personal profile, with Page-only metrics removed. The Kick read-only connection has been tested; its current channel response reported zero live viewers, not an unknown follower total.
+
+Platform content panels now support recent-post samples, per-post counters, ranked bar charts and observed gains when two compatible readings exist. Samples are capped at twenty records, rankings show up to ten, and empty or missing data is not substituted with estimates. YouTube displays raw counters without a derived engagement score. The scheduled collector uses expiring backend storage rather than committing post-performance samples to Git.
+
+Reddit access is still awaiting an approved connection. The Bare Devvit starter is a separate Reddit-hosted app, not an external Data API token. TikTok video access works; account totals still require the additional approved profile/statistics scopes and renewed authorization.

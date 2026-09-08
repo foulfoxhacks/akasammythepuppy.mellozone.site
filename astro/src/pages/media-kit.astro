@@ -1,6 +1,7 @@
 ---
 import press from '../page-source/press.html?raw';
 import Document from '../components/ProjectDocument.astro';
+import PlatformContent from '../components/PlatformContent.astro';
 import snapshot from '../../public/assets/data/media-kit.json';
 import social from '../../public/assets/data/social-feed.json';
 import { AUDIENCE_PLATFORM_COUNT, KIT_PLATFORMS as PLATFORMS, OTHER_PROFILES, DEMOGRAPHICS, REPORT_METRICS, audience, audienceBreakdown, formatNumber, formatDate, fresh, status, sourceLabel, historyMetrics } from '../data/media-kit.mjs';
@@ -51,6 +52,7 @@ const recent = PLATFORMS.flatMap(p=>social.items.filter(item=>item.platform===p.
           })}</dl>
           <p class="mk-source-note">{p.access}</p>
           <details class="mk-profile-details"><summary>Profile breakdown &amp; reporting coverage</summary><p><a href={p.url} rel="me">Official {p.name} profile</a> · <a href={`https://social-poller.kc3wca.workers.dev/?platform=${p.id}&username=${encodeURIComponent(p.handle.slice(1))}`}>All available metrics &amp; source records</a></p><p data-coverage-text>{p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} of {p.metrics.length} core metrics currently refreshed.</p><meter data-profile-coverage min="0" max={p.metrics.length} value={p.metrics.filter(m=>fresh(source.metrics[m.key],now)).length} aria-label={`${p.name} core metric reporting coverage`}/><p>Coverage measures available data, not engagement, audience quality, or campaign performance.</p><div data-report-metrics>{Object.entries(REPORT_METRICS).filter(([key])=>source.metrics[key]?.value!==undefined).map(([key,label])=><p><strong>{label}: {formatNumber(source.metrics[key].value)}</strong> · {source.metrics[key].scope} · {formatDate(source.metrics[key].sampledAt)}</p>)}</div></details>
+          <PlatformContent platform={p}/>
         </section>;
       })}
     </div>

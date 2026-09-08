@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLATFORMS, DEMOGRAPHICS, numberValue } from '../src/data/media-kit.mjs';
+import { PLATFORMS as CORE_PLATFORMS, KIT_PLATFORMS, DEMOGRAPHICS, numberValue } from '../src/data/media-kit.mjs';
+const PLATFORMS=[...CORE_PLATFORMS,...KIT_PLATFORMS.filter(p=>p.id==='kick')];
 import { collectors, safeFailure } from './media-kit-collectors.mjs';
 import { loadMediaKitTokens } from './poll-social-feed.mjs';
 
@@ -9,6 +10,7 @@ const root = fileURLToPath(new URL('../',import.meta.url));
 // Non-authorized YouTube statistics are short-lived API data, not Git history.
 export function durableSnapshot(snapshot) {
   const copy=structuredClone(snapshot);
+  delete copy.platforms?.linkedin;
   if(copy.platforms?.youtube)copy.platforms.youtube={checkedAt:null,metrics:Object.fromEntries(PLATFORMS.find(p=>p.id==='youtube').metrics.map(m=>[m.key,{value:null,sampledAt:null,current:false}]))};
   // Keep community X data removable: no immutable public Git copies.
   if(Object.values(copy.platforms?.x?.metrics||{}).some(m=>m.source?.kind==='third_party_api'))copy.platforms.x={checkedAt:null,metrics:Object.fromEntries(PLATFORMS.find(p=>p.id==='x').metrics.map(m=>[m.key,{value:null,sampledAt:null,current:false}]))};

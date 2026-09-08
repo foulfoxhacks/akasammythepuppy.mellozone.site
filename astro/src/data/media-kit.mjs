@@ -14,11 +14,10 @@ export const PLATFORMS = [
   account('github','GitHub','@foulfoxhacks','https://github.com/foulfoxhacks','GH',[followers,metric('repositories','Public repositories'),following,metric('stars','Public repository stars','Sum of stars on public repositories owned by this account; not likes or unique people')],'Public GitHub API; repository stars are not audience counts.'),
 ];
 export const OTHER_PROFILES = [
-  ['Kick','https://kick.com/akasammythepuppy','No follower-count connector is configured.'],
-  ['Facebook','https://www.facebook.com/akasammythepuppy','Page analytics require an authorized Facebook Page connection.'],
+  ['Kick','https://kick.com/akasammythepuppy','Read-only channel connection; follower totals are not returned by the current connector.'],
+  ['Facebook','https://www.facebook.com/akasammythepuppy','Personal profile; Facebook Page analytics do not apply.'],
   ['TikTok · AlphaPupSammy','https://www.tiktok.com/@alphapupsammy','Separate account; its own authorization is required.'],
   ['Reddit','https://www.reddit.com/user/LuvzFurrz01998/','Audience analytics are not connected.'],
-  ['LinkedIn','https://www.linkedin.com/in/foulfoxhacks/','Audience analytics are not connected.'],
   ['VRChat','https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72','Profile destination; private friends are not public audience metrics.'],
   ['Steam','https://steamcommunity.com/id/akasammythepuppy/','Profile destination; gaming activity is not an audience total.'],
   ['PlayStation','https://profile.playstation.com/itscutiesammyowo','Profile destination; private friends are not public audience metrics.'],
@@ -26,9 +25,8 @@ export const OTHER_PROFILES = [
 ];
 // Separate from the seven automated collectors: owner exports can fill these.
 export const KIT_PLATFORMS = [...PLATFORMS,
-  account('facebook','Facebook','@akasammythepuppy','https://www.facebook.com/akasammythepuppy','FB',[followers,metric('likes','Page likes')],'Owner-exported aggregates can be published through Social Poller; no automated Facebook analytics connection is configured.'),
-  account('kick','Kick','@akasammythepuppy','https://kick.com/akasammythepuppy','KI',[followers,metric('viewers','Live viewers','Concurrent viewers at observation')],'Owner-exported aggregates can be published through Social Poller; no automated Kick connection is configured.'),
-  account('linkedin','LinkedIn','@foulfoxhacks','https://www.linkedin.com/in/foulfoxhacks/','LI',[followers],'Owner-exported aggregates can be published through Social Poller; no automated LinkedIn analytics connection is configured.'),
+  account('facebook','Facebook','@akasammythepuppy','https://www.facebook.com/akasammythepuppy','FB',[followers],'Personal profile, not a Facebook Page. No supported personal-profile analytics grant is connected; Page likes and Page Insights do not apply.'),
+  account('kick','Kick','@akasammythepuppy','https://kick.com/akasammythepuppy','KI',[followers,metric('viewers','Live viewers','Concurrent viewers at observation')],'The read-only Kick channel connector reports live viewers. Follower totals are unavailable from this connector; paid subscriptions are not treated as followers.'),
   account('reddit','Reddit','@luvzFurrz01998','https://www.reddit.com/user/LuvzFurrz01998/','RE',[metric('karma','Karma','Platform reputation score; not followers, likes, or unique people')],'Owner-exported karma can be published through Social Poller. It is excluded from the follower/subscriber audience total.'),
 ];
 export const AUDIENCE_PLATFORM_COUNT=KIT_PLATFORMS.filter(p=>p.id!=='youtube'&&p.metrics.some(m=>m.key==='followers')).length;
@@ -69,8 +67,10 @@ export function status(source, now = Date.now(), expected = Object.keys(source?.
 // An independently refreshed public profile must not make older imported
 // Instagram/TikTok fields replace newer counts already rendered by the build.
 export function mergeSnapshot(previous, next) {
-  if(Date.parse(next.generatedAt)<Date.parse(previous.generatedAt))return previous;
-  const merged=structuredClone(next);
+  const older=Date.parse(next.generatedAt)<Date.parse(previous.generatedAt);
+  const merged=structuredClone(older?previous:next);
+  delete merged.platforms?.linkedin;
+  if(older)return merged;
   for(const p of KIT_PLATFORMS) {
     const before=previous.platforms?.[p.id],after=merged.platforms?.[p.id];
     if(before&&!after){merged.platforms[p.id]=structuredClone(before);continue;}

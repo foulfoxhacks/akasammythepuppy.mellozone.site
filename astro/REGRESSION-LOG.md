@@ -1022,3 +1022,23 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 - The extended live gate passed: all six YouTube/X fields match current relay
   values, TikTok selects averageViews, both real chart frames load, and no page
   exceptions occur. CI validation 34201176320 also passed on published main.
+
+## 2026-09-08 — platform content expansion (in progress)
+
+- Owner requested LinkedIn removal from statistics, richer platform-specific
+  content rankings/charts, full TikTok integration and Kick/Facebook/Reddit access.
+- Removed LinkedIn from media-kit dataset definitions and stale-snapshot merge;
+  official identity links elsewhere remain outside this dataset-only removal.
+- Verified TikTok video.list is usable but profile/statistics scopes are missing.
+  Kick documents app/user tokens; Reddit requires registered OAuth; Facebook
+  Page insights need a Page grant. App secrets alone do not supply these grants.
+## 2026-09-08 — Platform content samples and connection follow-up
+
+- Removed LinkedIn from current media-kit definitions, collector outputs, profile lookup and content imports. Historical authored entries and identity references outside the dataset are preserved.
+- Confirmed Facebook is a personal profile. Removed Page likes and disabled the Page-only content adapter; no Page authorization or analytics is implied.
+- Added bounded recent-content collectors, private authenticated sample publication, read-only relays, sample ranking/bar charts and observed-change views. Missing values remain null; YouTube uses raw counters only; Reddit scores are not likes; Kick covers the current broadcast only.
+- Kick credentials were stored in the authorized Actions secrets. A masked read-only live probe succeeded and returned zero live viewers. No stream key or stream URL was published.
+- Samples remain outside Git, retain at most two observations, expire at the older record's 24-hour deadline, and discard absent posts on refresh. Source/identity failures do not create estimated replacements.
+- Unit checkpoint: 74 backend tests and 8 new collector/relay/ranking tests passed. The first backend run caught an outdated Facebook Page-likes expectation; it was corrected to the confirmed personal-profile model. Final build, browser and deployment verification pending below.
+- Release checkpoint: Astro build passed; 27-canonical-page release audit passed; Worker checks plus 39 feature tests and 16 delivery tests passed. New content-browser checks passed for click-only requests, sorting, interval gains, outage handling, 375/768px reflow, accessibility and no JavaScript exceptions. All 14 existing media-kit behavior checks passed. Desktop/tablet chart screenshots were visually reviewed in the original copper/gold theme.
+- Public-source probes returned 20 enrolled X records, 19 own Bluesky records and 9 GitHub repositories. These are bounded samples, not lifetime coverage. Backend type checks, 75 tests and both dry-run builds passed before final deployment.

@@ -32,7 +32,7 @@ test('sanitized collector diagnostics distinguish scopes and API configuration w
 test('audience bars use current comparable counts on one scale, never converting missing or stale values to zero',()=>{
  const now=Date.parse(date),m={value:0,sampledAt:date,current:true};
  const source={platforms:{instagram:{metrics:{followers:m}},bluesky:{metrics:{followers:{...m,value:83}}},twitch:{metrics:{followers:{...m,value:25,current:false}}},reddit:{metrics:{karma:{...m,value:999}}}}};
- const chart=audienceBreakdown(source,now);assert.equal(chart.rows.length,10);assert.equal(chart.max,83);
+ const chart=audienceBreakdown(source,now);assert.equal(chart.rows.length,9);assert.equal(chart.max,83);
  assert.equal(chart.rows.find(r=>r.id==='instagram').value,0);assert.equal(chart.rows.find(r=>r.id==='twitch').value,null);assert.equal(chart.rows.find(r=>r.id==='youtube').value,null);
  assert.equal(audienceBreakdown(source,now+MAX_AGE+1).rows.every(r=>r.value===null),true);
 });
@@ -68,8 +68,8 @@ test('export-only profiles count only fresh followers and survive a seven-platfo
  assert.equal(audience(before).value,5);
  assert.equal(mergeSnapshot(before,{generatedAt:t,platforms:{}}).platforms.facebook.metrics.followers.value,5);
  before.platforms.facebook.metrics.followers.current=false;assert.equal(audience(before).value,null);
- assert.equal(KIT_PLATFORMS.length,11);
- assert.equal(AUDIENCE_PLATFORM_COUNT,9);
+ assert.equal(KIT_PLATFORMS.length,10);
+ assert.equal(AUDIENCE_PLATFORM_COUNT,8);
  before.platforms.reddit={checkedAt:t,metrics:{karma:{value:500,sampledAt:t,current:true}}};
  assert.equal(audience(before).value,null);
 });

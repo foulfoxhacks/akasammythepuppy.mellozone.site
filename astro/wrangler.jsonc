@@ -1,0 +1,47 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "akasammythepuppy-creator-astro",
+  "main": "worker/src/worker.js",
+  "compatibility_date": "2026-08-31",
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "akasammythepuppy.me",
+      "custom_domain": true
+    }
+  ],
+  "keep_vars": true,
+  "services": [{"binding": "SOCIAL_POLLER", "service": "social-poller"}],
+  // Platform connections at /admin/. Uncomment once the namespace exists, with the id that
+  // `wrangler kv namespace create ADMIN_GRANTS` prints; a placeholder id fails deploy, and
+  // until the binding is present the admin surface answers 503 and the content pipeline keeps
+  // using its GitHub Actions secrets exactly as before. See the README.
+  // "kv_namespaces": [{"binding": "ADMIN_GRANTS", "id": "<id from wrangler kv namespace create>"}],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/*.md",
+      "!/*.txt",
+      "!/*.xml",
+      "!/*.webmanifest",
+      "!/*.png",
+      "!/*.jpg",
+      "!/*.webp",
+      "!/*.svg"
+    ],
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "vars": {
+    "SITE_ORIGIN": "https://akasammythepuppy.me",
+    "META_PIXEL_ID": "1366628518782776",
+    "META_API_VERSION": "v25.0"
+  }
+}

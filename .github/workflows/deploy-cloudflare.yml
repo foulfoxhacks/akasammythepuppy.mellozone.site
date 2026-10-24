@@ -1,0 +1,309 @@
+name: Validate Astro Cloudflare Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "astro/**"
+      - ".github/workflows/deploy-cloudflare.yml"
+      - ".github/workflows/update-*-feed.yml"
+      - ".github/workflows/update-live-status.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "astro/**"
+      - ".github/workflows/deploy-cloudflare.yml"
+      - ".github/workflows/update-*-feed.yml"
+      - ".github/workflows/update-live-status.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-cloudflare-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate Astro + Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: astro
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Audit production dependency graph
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Validate Worker JavaScript
+        run: node --check worker/src/worker.js
+
+      - name: Validate robots.txt ownership
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Checking robots.txt ownership..."
+
+          if [ ! -f public/robots.txt ]; then
+            echo "::error::The authoritative public/robots.txt source is missing."
+            exit 1
+          fi
+
+          if [ -f src/pages/robots.txt.ts ] || \
+             [ -f src/pages/robots.txt.js ] || \
+             [ -f src/pages/robots.ts ] || \
+             [ -f src/pages/robots.js ]; then
+            echo "::error::A competing Astro robots route exists."
+            exit 1
+          fi
+
+          echo "public/robots.txt is the sole repository-owned crawler policy."
+          echo "robots.txt ownership contract: PASS"
+
+      - name: Validate crawler policy
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Checking finalized crawler policy..."
+          policy_file="public/robots.txt"
+
+          if grep -Fq 'ai-input=yes' "$policy_file"; then
+            echo "::error::Regression detected: ai-input=yes returned to the active Content-Signal."
+            exit 1
+          fi
+
+          count="$(grep -Fc 'Content-Signal: search=yes,ai-train=no,use=reference' "$policy_file" || true)"
+
+          if [ "$count" -ne 4 ]; then
+            echo "::error::Expected 4 finalized Content-Signal declarations; found $count."
+            exit 1
+          fi
+
+          grep -Fq 'User-agent: OAI-SearchBot' "$policy_file" || {
+            echo "::error::OAI-SearchBot policy missing."
+            exit 1
+          }
+
+          grep -Fq 'User-agent: Claude-SearchBot' "$policy_file" || {
+            echo "::error::Claude-SearchBot policy missing."
+            exit 1
+          }
+
+          grep -Fq 'User-agent: PerplexityBot' "$policy_file" || {
+            echo "::error::PerplexityBot policy missing."
+            exit 1
+          }
+
+          grep -Fq 'User-agent: GPTBot' "$policy_file" || {
+            echo "::error::GPTBot policy missing."
+            exit 1
+          }
+
+          grep -Fq 'Sitemap: https://akasammythepuppy.me/sitemap.xml' "$policy_file" || {
+            echo "::error::Canonical sitemap declaration missing from robots.txt."
+            exit 1
+          }
+
+          grep -Fq 'Sitemap: https://akasammythepuppy.me/video-sitemap.xml' "$policy_file" || {
+            echo "::error::Video sitemap declaration missing from robots.txt."
+            exit 1
+          }
+
+          for required_file in public/llms.txt public/.well-known/security.txt public/sitemap.xml public/video-sitemap.xml; do
+            if [ ! -f "$required_file" ]; then
+              echo "::error::Required discovery file is missing: $required_file"
+              exit 1
+            fi
+          done
+
+          echo "Crawler policy contract: PASS"
+
+      # These run before the build on purpose: none of them read dist/, so they give fast
+      # feedback. Everything that inspects built output runs as test:built after the build.
+      - name: Run page delivery regression tests
+        run: npm run test:delivery
+
+      - name: Run feed regression tests
+        run: npm run test:feeds
+
+      - name: Validate canonical domain migration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Scanning source for stale production hostname..."
+
+          if grep -RIn \
+            --exclude-dir=node_modules \
+            --exclude-dir=dist \
+            --exclude='*.map' \
+            'akasammythepuppy\.mellozone\.site' \
+            .; then
+            echo "::error::Old production hostname remains in the Astro project."
+            exit 1
+          fi
+
+          echo "Canonical-domain migration scan: PASS"
+
+      - name: Run lint if configured
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if npm pkg get scripts.lint | grep -vq '^{}$' &&
+             npm pkg get scripts.lint | grep -vq '^null$'; then
+            npm run lint
+          else
+            echo "No lint script configured; skipping."
+          fi
+
+      - name: Run typecheck if configured
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if npm pkg get scripts.typecheck | grep -vq '^{}$' &&
+             npm pkg get scripts.typecheck | grep -vq '^null$'; then
+            npm run typecheck
+          else
+            echo "No typecheck script configured; skipping."
+          fi
+
+      - name: Run tests if configured
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if npm pkg get scripts.test | grep -vq '^{}$' &&
+             npm pkg get scripts.test | grep -vq '^null$'; then
+            npm test
+          else
+            echo "No test script configured; skipping."
+          fi
+
+      - name: Build Astro site
+        run: npm run build
+
+      - name: Check packaged feed delivery
+        run: npm run check:feeds
+
+      # Worker CSP imports the exact inline-script hashes emitted by postbuild.
+      - name: Run Worker regression tests
+        run: npm run test:worker
+
+      - name: Audit rendered release
+        run: python3 tools/audit.py
+
+      - name: Run built-output regression tests
+        run: npm run test:built
+
+      # The browser suites need the Worker preview. Without the local route overrides in the
+      # preview script, wrangler dev never invokes the Worker and every request answers 308 to
+      # itself, so these checks would pass against a redirect loop instead of the site.
+      - name: Start the Worker preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run preview > "$RUNNER_TEMP/preview.log" 2>&1 &
+          echo "PREVIEW_PID=$!" >> "$GITHUB_ENV"
+          for attempt in $(seq 1 45); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8787/; then
+              echo "Preview ready after ${attempt}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::The Worker preview did not become ready."
+          cat "$RUNNER_TEMP/preview.log"
+          exit 1
+
+      - name: Confirm the preview serves pages rather than redirecting to itself
+        shell: bash
+        run: |
+          set -euo pipefail
+          for route in / /about/ /work/ /press/; do
+            status="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787${route}")"
+            if [ "$status" != "200" ]; then
+              echo "::error::${route} answered ${status}; the preview is not serving the site."
+              exit 1
+            fi
+          done
+          echo "Worker preview delivery: PASS"
+
+      - name: Run browser regression suite
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npm run test:browser
+
+      - name: Run responsive, keyboard and print accessibility checks
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npm run test:a11y
+
+      - name: Stop the Worker preview
+        if: always()
+        shell: bash
+        run: kill "${PREVIEW_PID:-0}" 2>/dev/null || true
+
+      - name: Confirm the built robots.txt matches its source
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -f dist/robots.txt ]; then
+            echo "::error::The Astro build did not emit public/robots.txt."
+            exit 1
+          fi
+
+          cmp -s public/robots.txt dist/robots.txt || {
+            echo "::error::dist/robots.txt differs from the authoritative public/robots.txt source."
+            exit 1
+          }
+
+          echo "Built robots.txt source match: PASS"
+
+      - name: Validate Wrangler configuration
+        run: npx wrangler deploy --dry-run
+
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: astro-cloudflare-validation-${{ github.run_id }}
+          path: |
+            astro/dist/
+            astro/package.json
+            astro/package-lock.json
+            astro/wrangler.jsonc
+            astro/public/robots.txt
+            astro/public/llms.txt
+            astro/public/sitemap.xml
+            astro/public/video-sitemap.xml
+            astro/public/.well-known/security.txt
+            astro/worker/src/worker.js
+            astro/.astro/regression/
+            astro/.astro/delivery-report.json
+          if-no-files-found: warn
+          retention-days: 7

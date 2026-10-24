@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import PageDocument from '../../components/PageDocument.astro';
+import source from '../../page-source/changelog.html?raw';
+
+const escapeHtml = (value: unknown) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+const entries = (await getCollection('changelog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const cards = entries.map((entry) => {
+  const slug = entry.data.slug || entry.id.replace(/\.md$/i, '');
+  const date = entry.data.date.toISOString().slice(0, 10);
+  return `<article class="content-card"><time datetime="${date}">${date}</time><div><h2><a href="/changelog/${encodeURIComponent(slug)}/">${escapeHtml(entry.data.title)}</a></h2><p>${escapeHtml(entry.data.summary)}</p></div></article>`;
+}).join('');
+const document = source.replace('<div class="content-list"></div>', `<div class="content-list">${cards}</div>`);
+---
+<PageDocument source={document} />

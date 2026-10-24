@@ -1,0 +1,17 @@
+/index.html / 301
+/about.html /about/ 301
+/work.html /work/ 301
+/community.html /community/ 301
+/schedule.html /schedule/ 301
+/connect.html /connect/ 301
+
+/about /about/ 301
+/work /work/ 301
+/community /community/ 301
+/schedule /schedule/ 301
+/connect /connect/ 301
+/live.html /live/ 301
+/live /live/ 301
+/blog /blog/ 301
+/changelog /changelog/ 301
+/security.txt /.well-known/security.txt 301

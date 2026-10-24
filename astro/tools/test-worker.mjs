@@ -1,0 +1,189 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import worker from '../worker/src/worker.js';
+
+const SITE = 'https://akasammythepuppy.me';
+
+function request(body, headers = {}) {
+  return new Request(`${SITE}/api/meta/events`, {
+    method: 'POST',
+    headers: {
+      origin: SITE,
+      'content-type': 'application/json',
+      'user-agent': 'worker-regression-test',
+      ...headers
+    },
+    body: typeof body === 'string' ? body : JSON.stringify(body)
+  });
+}
+
+async function expectStatus(responsePromise, status) {
+  const response = await responsePromise;
+  assert.equal(response.status, status);
+  return response;
+}
+
+const env = {
+  ASSETS: {
+    fetch: async (assetRequest) => {
+      const pathname = new URL(assetRequest.url).pathname;
+      if (pathname.endsWith('.css')) {
+        return new Response('body{}', {
+          headers: {
+            'content-type': 'text/css',
+            'cache-control': 'public, max-age=31536000, immutable'
+          }
+        });
+      }
+      return new Response('<!doctype html>', {
+        status: pathname === '/missing/' ? 404 : 200,
+        headers: { 'content-type': 'text/html' }
+      });
+    }
+  }
+};
+
+const httpsRedirect = await worker.fetch(
+  new Request('http://akasammythepuppy.me/about/?source=header-test'),
+  env
+);
+assert.equal(httpsRedirect.status, 308);
+assert.equal(
+  httpsRedirect.headers.get('location'),
+  'https://akasammythepuppy.me/about/?source=header-test'
+);
+
+const localDevelopmentPage = await worker.fetch(new Request('http://127.0.0.1:8787/about/'), env);
+assert.equal(localDevelopmentPage.status, 200);
+
+await expectStatus(worker.fetch(new Request(`${SITE}/api/meta/events`), env), 405);
+await expectStatus(worker.fetch(request('{}', { origin: 'https://example.com' }), env), 403);
+await expectStatus(worker.fetch(request('{}', { 'content-type': 'text/plain' }), env), 415);
+await expectStatus(worker.fetch(request('{}', { dnt: '1' }), env), 204);
+await expectStatus(worker.fetch(request('x'.repeat(12001)), env), 413);
+await expectStatus(worker.fetch(request('{'), env), 400);
+
+const eventTime = Math.floor(Date.now() / 1000);
+const event = {
+  event_name: 'ViewContent',
+  event_time: eventTime,
+  event_id: 'vc_worker_test_1234',
+  event_source_url: `${SITE}/work/?fbclid=test-click-id`,
+  custom_data: {
+    content_name: 'Work',
+    unsupported_private_field: 'must-not-pass'
+  }
+};
+
+const unconfigured = await worker.fetch(request(event), env);
+assert.equal(unconfigured.status, 204);
+assert.equal(unconfigured.headers.get('x-capi-status'), 'not-configured');
+assert.equal(unconfigured.headers.get('cache-control'), 'private, no-cache, max-age=0, must-revalidate');
+
+let capturedPayload;
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, init) => {
+  assert.match(String(url), /^https:\/\/graph\.facebook\.com\/v25\.0\/1366628518782776\/events\?/);
+  assert.match(String(url), /access_token=unit-test-secret/);
+  capturedPayload = JSON.parse(init.body);
+  return new Response(null, { status: 200 });
+};
+try {
+  const response = await worker.fetch(request(event, {
+    cookie: '_fbp=fb.1.123.test',
+    referer: `${SITE}/`,
+    'CF-Connecting-IP': '203.0.113.10'
+  }), { ...env, META_CAPI_ACCESS_TOKEN: 'unit-test-secret' });
+  assert.equal(response.status, 204);
+} finally {
+  globalThis.fetch = realFetch;
+}
+
+const sent = capturedPayload.data[0];
+assert.equal(sent.event_name, event.event_name);
+assert.equal(sent.event_id, event.event_id);
+assert.equal(sent.action_source, 'website');
+assert.equal(sent.event_source_url, event.event_source_url);
+assert.equal(sent.referrer_url, `${SITE}/`);
+assert.equal(sent.user_data.fbp, 'fb.1.123.test');
+assert.match(sent.user_data.fbc, /^fb\.1\.[0-9]+\.test-click-id$/);
+assert.equal(sent.custom_data.content_name, 'Work');
+assert.equal('unsupported_private_field' in sent.custom_data, false);
+
+let logged = '';
+const realError = console.error;
+console.error = value => { logged += String(value); };
+globalThis.fetch = async () => new Response(JSON.stringify({
+  error: {
+    message: 'private@example.com must never be logged',
+    type: 'OAuthException',
+    code: 190,
+    error_subcode: 463
+  }
+}), { status: 400, headers: { 'content-type': 'application/json' } });
+try {
+  await expectStatus(worker.fetch(request(event), { ...env, META_CAPI_ACCESS_TOKEN: 'unit-test-secret' }), 502);
+} finally {
+  globalThis.fetch = realFetch;
+  console.error = realError;
+}
+assert.match(logged, /"code":190/);
+assert.doesNotMatch(logged, /private@example\.com/);
+
+const page = await worker.fetch(new Request(`${SITE}/about/`), env);
+assert.equal(page.status, 200);
+const csp = page.headers.get('content-security-policy');
+assert.match(csp, /object-src 'none'/);
+assert.match(csp, /frame-ancestors 'self'/);
+assert.match(csp, /script-src 'self' 'sha256-/);
+const scriptPolicy = csp.split(';').find(value => value.trim().startsWith('script-src'));
+assert.doesNotMatch(scriptPolicy, /unsafe-inline|unsafe-eval|\*/);
+assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+assert.equal(page.headers.get('strict-transport-security'), 'max-age=63072000; includeSubDomains; preload');
+assert.equal(page.headers.get('cache-control'), 'public, no-cache, max-age=0, must-revalidate');
+assert.doesNotMatch(page.headers.get('cache-control'), /no-store/);
+assert.equal(page.headers.get('vary'), 'Accept-Encoding');
+assert.equal(page.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+
+const articlePage = await worker.fetch(new Request(`${SITE}/changelog/creator-site-foundation/`), env);
+assert.equal(articlePage.status, 200);
+assert.equal(articlePage.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+
+// Use the actual release inventory so a new canonical page cannot silently
+// miss the Worker's indexable-path policy. Query strings must not change it.
+const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+const unknownProject = await worker.fetch(new Request('https://akasammythepuppy.me/projects/not-a-published-project/'), env);
+assert.equal(unknownProject.headers.get('x-robots-tag'), 'noindex, follow', 'Unknown project paths must not receive index directives');
+const published = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+assert.ok(published.length >= 9);
+for (const url of published) {
+  for (const query of ['', '?source=regression']) {
+    const result = await worker.fetch(new Request(url + query), env);
+    assert.equal(result.headers.get('x-robots-tag'), page.headers.get('x-robots-tag'), url + query);
+  }
+  const failedAsset = { ASSETS: { fetch: async () => new Response('Not found', {status:404,headers:{'content-type':'text/html'}}) } };
+  const missing = await worker.fetch(new Request(url), failedAsset);
+  assert.equal(missing.headers.get('x-robots-tag'), 'noindex, follow', 'Missing canonical asset must not become a soft 404');
+  for (const method of ['GET', 'HEAD']) for (const withContentType of [true, false]) {
+    const cachedHeaders = { etag: '"published-revision"', 'x-robots-tag':'noindex, follow,noindex, follow' };
+    if (withContentType) cachedHeaders['content-type'] = 'text/html';
+    const revalidation = { ASSETS: { fetch: async () => new Response(null, {status:304,headers:cachedHeaders}) } };
+    const cached = await worker.fetch(new Request(url + '?source=cached', {method,headers:{'if-none-match':'"published-revision"'}}), revalidation);
+    assert.equal(cached.status, 304);
+    assert.equal(cached.body, null);
+    assert.equal(cached.headers.get('etag'), '"published-revision"');
+    assert.equal(cached.headers.get('x-robots-tag'), page.headers.get('x-robots-tag'), `${method} ${url}: revalidation must retain indexability, even without Content-Type`);
+  }
+}
+
+const missingPage = await worker.fetch(new Request(`${SITE}/missing/`), env);
+assert.equal(missingPage.status, 404);
+assert.equal(missingPage.headers.get('x-robots-tag'), 'noindex, follow');
+
+const staticAsset = await worker.fetch(new Request(`${SITE}/assets/css/site-v18.min.css`), env);
+assert.equal(staticAsset.status, 200);
+assert.equal(staticAsset.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+assert.equal(staticAsset.headers.get('x-robots-tag'), null);
+assert.equal(staticAsset.headers.get('content-security-policy'), null);
+
+console.log('Worker regression tests passed.');

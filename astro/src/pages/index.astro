@@ -1,0 +1,8 @@
+---
+import PageDocument from '../components/PageDocument.astro';
+import LanyardPresence from '../components/LanyardPresence.svelte';
+import source from '../page-source/home.html?raw';
+---
+<PageDocument source={source}>
+  <LanyardPresence slot="lanyard-presence" client:visible={{ rootMargin: '250px' }} />
+</PageDocument>

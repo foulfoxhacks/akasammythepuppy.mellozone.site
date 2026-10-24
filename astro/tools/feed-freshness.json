@@ -1,0 +1,60 @@
+{
+  "note": "Declared staleness budgets for the automated content pipelines. tools/check-feed-freshness.mjs reads only committed public data — no network, no credentials — and fails when a pipeline has stopped reaching the repository, when a source is serving its cache, or when a platform with configured credentials reports no current metric. Raising a budget is a deliberate decision to tolerate older data on the public site.",
+  "version": 1,
+  "feeds": {
+    "social": {
+      "file": "assets/data/social-feed.json",
+      "schedule": "hourly (.github/workflows/update-social-feed.yml)",
+      "maxPollAgeDays": 2,
+      "sources": ["tiktok", "instagram", "bluesky", "youtube"],
+      "minItemsPerSource": 1
+    },
+    "community": {
+      "file": "assets/data/mellozone-blog.json",
+      "schedule": "every six hours (.github/workflows/update-community-feed.yml)",
+      "maxPollAgeDays": 2,
+      "minItems": 1
+    },
+    "mediaKit": {
+      "file": "assets/data/media-kit.json",
+      "schedule": "hourly, in the social feed workflow",
+      "maxPollAgeHours": 30,
+      "note": "requireCurrentMetric names the audience-defining metric each platform panel is built around. A platform whose credentials are configured but whose core counter is an older snapshot is a collector that has stopped working, which is invisible on the page itself because the panel simply shows the previous number with an older date.",
+      "requireCurrentMetric": {
+        "instagram": ["followers"],
+        "tiktok": ["followers"],
+        "bluesky": ["followers"],
+        "github": ["followers"],
+        "twitch": ["followers"],
+        "kick": ["followers"]
+      },
+      "waived": {
+        "note": "A waiver is a breakage that is known, printed on every run, and waiting on a credential change rather than a code change. It keeps the check's failure signal meaningful without pretending the metric works. Remove the entry once the collector reports the metric as current; the check then holds it.",
+        "tiktok.followers": {
+          "since": "2026-09-18",
+          "observed": "video.list returns videos, so the grant works, but no follower, following, post or like count has ever been collected.",
+          "action": "The TikTok grant needs the user.info.stats scope. Re-authorize through TIKTOK_RECONNECT_BUNDLE with all four scopes in tools/tiktok-grant.mjs TIKTOK_SCOPES."
+        },
+        "twitch.followers": {
+          "since": "2026-09-08",
+          "observed": "Concurrent viewers refresh, follower totals stopped ten days before the last successful collection.",
+          "action": "The follower endpoint needs moderator:read:followers on the broadcaster's own token. Re-issue TWITCH_ACCESS_TOKEN with that scope."
+        },
+        "kick.followers": {
+          "since": "2026-09-18",
+          "observed": "Channel viewers refresh; a follower count has never been returned.",
+          "action": "Confirm whether the Kick application scope exposes follower totals; if it does not, drop followers from the Kick panel instead of publishing an empty metric."
+        }
+      },
+      "exempt": {
+        "youtube": "tools/poll-media-kit.mjs durableSnapshot() deliberately strips YouTube statistics before they reach Git, so the committed snapshot always reports them as unavailable.",
+        "x": "The same function strips third-party X counters, which must not have immutable public Git copies."
+      }
+    },
+    "live": {
+      "file": "assets/data/live-status.json",
+      "schedule": "every ten minutes (.github/workflows/update-live-status.yml)",
+      "exempt": "This file records a broadcast state, not a refresh: tools/update-live-status.mjs writes it only when the live state actually changes, and a daily liveness bump would commit a no-op change and re-notify search engines every day. Its freshness is covered by the health step in its own workflow."
+    }
+  }
+}

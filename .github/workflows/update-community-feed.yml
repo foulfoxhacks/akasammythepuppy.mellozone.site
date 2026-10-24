@@ -1,0 +1,95 @@
+name: Update community blog feed
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sammy-content-feed-writes
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      - name: Install image optimizer
+        run: npm ci --prefix astro --ignore-scripts=false
+
+      - name: Poll Mello Zone blog feeds
+        env:
+          MELLOZONE_JSON_FEED: "https://mellozone.site/blog/feed.json"
+          MELLOZONE_RSS_FEED: "https://mellozone.site/blog/feed.xml"
+          MELLOZONE_BLOG_LIMIT: "6"
+        run: node astro/tools/poll-mellozone-blog.mjs
+
+      - name: Verify refresh writes the build input
+        run: node astro/tools/check-feed-delivery.mjs source community
+      - name: Validate refreshed release before publishing
+        working-directory: astro
+        run: |
+          npm run test:feeds
+          npm run build
+          npm run check:feeds
+          npm run test:worker
+          python3 tools/audit.py
+          git add public/sitemap.xml
+
+      - name: Commit blog cache only when it changed
+        shell: bash
+        run: |
+          git add -A astro/public/assets/data/mellozone-blog.json astro/public/assets/community-cache astro/src/content/changelog/2026-09-05-rendering-resilience-and-static-social-feeds.md
+          if git diff --cached --quiet; then
+            echo "Community blog cache did not change."
+            exit 0
+          fi
+
+          git config user.name "Sammy Community Feed Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Mello Zone community articles"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 2))
+          done
+
+      - name: Verify public data and rendered cards after Cloudflare deployment
+        run: node astro/tools/check-feed-delivery.mjs live community
+      - name: Report degraded upstream refreshes
+        run: node astro/tools/check-feed-delivery.mjs health community
+      - name: Fail when a content pipeline has stopped delivering
+        if: always()
+        working-directory: astro
+        run: npm run check:freshness -- community
+
+      - name: Save refresh evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: community-feed-check-${{ github.run_id }}
+          path: astro/.astro/feed-checks/community.json
+          include-hidden-files: true
+          retention-days: 7

@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import ArticlePage from '../../components/ArticlePage.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('changelog', ({ data }) => !data.draft);
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug || entry.id.replace(/\.md$/i, '') },
+    props: { entry }
+  }));
+}
+
+const { entry } = Astro.props;
+---
+<ArticlePage entry={entry} section="changelog" />

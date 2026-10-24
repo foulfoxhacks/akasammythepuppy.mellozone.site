@@ -1,0 +1,28 @@
+---
+import { injectStaticSocialFeeds } from '../lib/static-social-feed';
+import { injectStaticCommunityFeed } from '../lib/static-community-feed';
+import { injectPageKeywords } from '../lib/page-topics';
+import { LAYOUT_SAFETY_STYLE } from '../lib/layout-safety';
+import { injectSiteChrome } from '../lib/site-chrome';
+
+interface Props {
+  source: string;
+}
+
+const { source } = Astro.props;
+const revealSafety = '<style>.js .reveal:not(.reveal-pending){opacity:1;transform:none}.js .scene-visual.reveal:not(.reveal-pending){transform:none}.js .scene-copy.reveal:not(.reveal-pending)>*{opacity:1;transform:none}</style>';
+// The shared header and footer come from src/lib/site-chrome.ts; the page's own pathname
+// decides which navigation entry is marked as current.
+const withChrome = injectSiteChrome(source, { activePath: Astro.url.pathname });
+const renderedSource = injectPageKeywords(await injectStaticCommunityFeed(await injectStaticSocialFeeds(withChrome)));
+const document = renderedSource
+  .replace(/^\s*<!doctype html>\s*/i, '')
+  .replace('</head>', `${LAYOUT_SAFETY_STYLE}${revealSafety}</head>`)
+  .trim();
+// A page source marks where a live island belongs with <!--island:NAME-->, and the page passes
+// that component as slot NAME. Split on the markers: even parts are the page's own HTML, odd
+// parts are slot names.
+const parts = document.split(/<!--island:([a-z0-9-]+)-->/);
+---
+<!doctype html>
+{parts.map((part, index) => index % 2 ? <slot name={part} /> : <Fragment set:html={part} />)}

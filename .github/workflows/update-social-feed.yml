@@ -1,0 +1,190 @@
+name: Update social feed
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sammy-content-feed-writes
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      - name: Install image optimizer
+        run: npm ci --prefix astro --ignore-scripts=false
+
+      - name: Poll TikTok, Instagram and Bluesky
+        env:
+          TIKTOK_RECONNECT_BUNDLE: ${{ secrets.TIKTOK_RECONNECT_BUNDLE }}
+          BLUESKY_HANDLE: ${{ vars.BLUESKY_HANDLE }}
+          TIKTOK_USERNAME: ${{ vars.TIKTOK_USERNAME }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_API_VERSION: ${{ vars.INSTAGRAM_API_VERSION }}
+          INSTAGRAM_AUTH_MODE: ${{ vars.INSTAGRAM_AUTH_MODE }}
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          SOCIAL_FEED_STATE_KEY: ${{ secrets.SOCIAL_FEED_STATE_KEY }}
+          SOCIAL_FEED_LIMIT: "16"
+          SOCIAL_FEED_SOURCE_LIMIT: "12"
+          ADMIN_GRANT_ENDPOINT: ${{ vars.ADMIN_GRANT_ENDPOINT }}
+          ADMIN_POLLER_TOKEN: ${{ secrets.ADMIN_POLLER_TOKEN }}
+        run: node astro/tools/poll-social-feed.mjs
+
+      - name: Verify refresh writes the build input
+        run: node astro/tools/check-feed-delivery.mjs source social
+      - name: Refresh aggregate media kit metrics
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MEDIA_KIT_PUBLISH_DEMOGRAPHICS: "true"
+          SOCIAL_FEED_STATE_KEY: ${{ secrets.SOCIAL_FEED_STATE_KEY }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_API_VERSION: ${{ vars.INSTAGRAM_API_VERSION }}
+          INSTAGRAM_AUTH_MODE: ${{ vars.INSTAGRAM_AUTH_MODE }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          TWITCH_ACCESS_TOKEN: ${{ secrets.TWITCH_ACCESS_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          KICK_CLIENT_ID: ${{ secrets.KICK_CLIENT_ID }}
+          KICK_CLIENT_SECRET: ${{ secrets.KICK_CLIENT_SECRET }}
+          KICK_ACCESS_TOKEN: ${{ secrets.KICK_ACCESS_TOKEN }}
+          ADMIN_GRANT_ENDPOINT: ${{ vars.ADMIN_GRANT_ENDPOINT }}
+          ADMIN_POLLER_TOKEN: ${{ secrets.ADMIN_POLLER_TOKEN }}
+        run: node astro/tools/poll-media-kit.mjs
+      - name: Validate refreshed release before publishing
+        id: validate_release
+        working-directory: astro
+        run: |
+          npm run test:feeds
+          npm run build
+          npm run check:feeds
+          npm run test:worker
+          python3 tools/audit.py
+          git add public/sitemap.xml
+
+      - name: Publish sanitized aggregates to Social Poller
+        id: publish_aggregates
+        # Not allowed to block the Git commit: the site must keep its own refreshed data even
+        # when the Social Poller Worker is unreachable. The outcome is enforced at the end of
+        # the job instead, so a publisher that has been failing for weeks cannot look green.
+        continue-on-error: true
+        env:
+          SOCIAL_POLLER_IMPORT_TOKEN: ${{ secrets.SOCIAL_POLLER_IMPORT_TOKEN }}
+          SOCIAL_POLLER_URL: ${{ vars.SOCIAL_POLLER_URL }}
+        run: node astro/tools/publish-social-poller.mjs
+
+      - name: Commit feed only when it changed
+        # Content samples live in expiring Worker storage, not this Git commit.
+        shell: bash
+        run: |
+          git add -A astro/public/assets/data/social-feed.json astro/public/assets/data/social-token-state.enc.json astro/public/assets/social-cache astro/src/content/changelog/2026-09-05-rendering-resilience-and-static-social-feeds.md
+          git add astro/public/assets/data/media-kit.json astro/src/content/changelog/2026-09-07-active-media-kit.md
+          if git diff --cached --quiet; then
+            echo "Social feed did not change."
+            exit 0
+          fi
+
+          git config user.name "Sammy Social Feed Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update latest social content"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 2))
+          done
+
+      - name: Verify public data and rendered cards after Cloudflare deployment
+        run: node astro/tools/check-feed-delivery.mjs live social
+      - name: Report degraded upstream refreshes
+        run: node astro/tools/check-feed-delivery.mjs health social
+      - name: Fail when a content pipeline has stopped delivering
+        # Runs even after an earlier failure: this is the step that says, in one table, which
+        # pipeline stopped and how long ago. Without it a refresh that stops committing is
+        # indistinguishable from a week in which Sammy did not post.
+        if: always()
+        working-directory: astro
+        run: npm run check:freshness -- social mediaKit
+      - name: Save refresh evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: social-feed-check-${{ github.run_id }}
+          path: astro/.astro/feed-checks/social.json
+          include-hidden-files: true
+          retention-days: 7
+
+      - name: Refresh bounded platform content samples
+        id: publish_content
+        if: ${{ !cancelled() && steps.validate_release.outcome == 'success' }}
+        # Same reasoning as the aggregate publisher: it must not block the commit, and it must
+        # not be able to fail silently either.
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SOCIAL_POLLER_IMPORT_TOKEN: ${{ secrets.SOCIAL_POLLER_IMPORT_TOKEN }}
+          SOCIAL_POLLER_URL: ${{ vars.SOCIAL_POLLER_URL }}
+          SOCIAL_FEED_STATE_KEY: ${{ secrets.SOCIAL_FEED_STATE_KEY }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_API_VERSION: ${{ vars.INSTAGRAM_API_VERSION }}
+          INSTAGRAM_AUTH_MODE: ${{ vars.INSTAGRAM_AUTH_MODE }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          TWITCH_ACCESS_TOKEN: ${{ secrets.TWITCH_ACCESS_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          KICK_CLIENT_ID: ${{ secrets.KICK_CLIENT_ID }}
+          KICK_CLIENT_SECRET: ${{ secrets.KICK_CLIENT_SECRET }}
+          KICK_ACCESS_TOKEN: ${{ secrets.KICK_ACCESS_TOKEN }}
+          REDDIT_ACCESS_TOKEN: ${{ secrets.REDDIT_ACCESS_TOKEN }}
+          ADMIN_GRANT_ENDPOINT: ${{ vars.ADMIN_GRANT_ENDPOINT }}
+          ADMIN_POLLER_TOKEN: ${{ secrets.ADMIN_POLLER_TOKEN }}
+        run: node astro/tools/poll-platform-content.mjs
+
+      - name: Fail when Social Poller ingestion did not happen
+        # The two publisher steps are continue-on-error so an unreachable Worker cannot stop the
+        # site's own refresh. Both outcomes are checked here instead, so ingestion that has been
+        # broken for weeks shows up as a failed run rather than a green one with a grey step.
+        if: ${{ !cancelled() }}
+        run: |
+          failed=""
+          [ "${{ steps.publish_aggregates.outcome }}" = "failure" ] && failed="$failed aggregate-metrics"
+          [ "${{ steps.publish_content.outcome }}" = "failure" ] && failed="$failed content-samples"
+          if [ -n "$failed" ]; then
+            echo "Social Poller ingestion failed for:$failed" >&2
+            echo "The site's own data refreshed and committed; the /media-kit/ panels will serve the saved fallback until ingestion succeeds." >&2
+            exit 1
+          fi
+          echo "Social Poller ingestion succeeded for both aggregates and content samples."

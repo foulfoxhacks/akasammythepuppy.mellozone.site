@@ -1,0 +1,81 @@
+name: Update live stream status
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sammy-content-feed-writes
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+      TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+      TWITCH_USERNAME: akasammythepuppy
+      GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node astro/tools/update-live-status.mjs
+      - name: Install locked dependencies
+        run: npm ci --prefix astro
+      - name: Verify refresh writes the build input
+        run: node astro/tools/check-feed-delivery.mjs source live
+      - name: Validate refreshed release before publishing
+        working-directory: astro
+        run: |
+          npm run test:feeds
+          npm run build
+          npm run check:feeds
+          npm run test:worker
+          python3 tools/audit.py
+          git add public/sitemap.xml
+
+      - name: Commit live state only when changed
+        run: |
+          git config user.name "sammy-live-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add astro/public/assets/data/live-status.json astro/src/page-source/live.html astro/public/live.md astro/public/video-sitemap.xml astro/src/content/changelog/2026-09-05-rendering-resilience-and-static-social-feeds.md
+          if git diff --cached --quiet; then
+            echo "No live-state change."
+            exit 0
+          fi
+          git commit -m "Update creator live status"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 2))
+          done
+
+      - name: Verify public data and rendered cards after Cloudflare deployment
+        run: node astro/tools/check-feed-delivery.mjs live live
+      - name: Report degraded upstream refreshes
+        run: node astro/tools/check-feed-delivery.mjs health live
+      - name: Notify Google only after the livestream state is published
+        run: node astro/tools/notify-live-indexing.mjs
+      - name: Save refresh evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: live-feed-check-${{ github.run_id }}
+          path: astro/.astro/feed-checks/live.json
+          include-hidden-files: true
+          retention-days: 7

@@ -1,0 +1,116 @@
+---
+import ProjectDocument from '../../components/ProjectDocument.astro';
+
+const SITE='https://akasammythepuppy.me';
+const path='/projects/furry-con-archives/';
+const canonical=SITE+path;
+const reviewed='2026-09-12';
+const reviewedLabel='September 12, 2026';
+const fca='https://furryconarchives.org/';
+const consurf='https://consurf.net/';
+const mello='https://mellozone.site/';
+const caseStudy={
+  name:'Furry Con Archives website redesign',
+  reviewed,
+  image:'/assets/images/social-card-v8.jpg',
+  imageWidth:1200,
+  imageHeight:630,
+  mediaAlt:'Furry Con Archives website redesign case study by Sammy The Femboy Puppy'
+};
+const entity={
+  '@type':'CreativeWork',
+  '@id':canonical+'#case-study',
+  name:'Furry Con Archives website redesign case study',
+  url:canonical,
+  description:'A first-party case study documenting Sammy The Femboy Puppy’s redesign and development work for Furry Con Archives, with clear attribution boundaries for Furry Con Archives, Consurf and Mello Zone.',
+  creator:{'@id':SITE+'/#sammy'},
+  dateModified:reviewed,
+  about:[
+    {'@type':'WebSite',name:'Furry Con Archives',url:fca,description:'A public archive focused on furry convention history and preserved convention materials.'},
+    {'@type':'WebSite',name:'Consurf',url:consurf,description:'A convention planning and open-data service covering furry conventions.'}
+  ],
+  mentions:{'@type':'Organization',name:'Mello Zone Furry Community',url:mello,description:'An independent 18+ SFW furry community founded by Sammy The Femboy Puppy.'}
+};
+const sections=[['overview','Overview'],['role','My role'],['ecosystem','Archive & data ecosystem'],['architecture','Web architecture'],['relationships','Relationship map'],['boundaries','Attribution boundaries'],['references','References']];
+---
+<ProjectDocument path={path} name="Furry Con Archives" title="Furry Con Archives Redesign Case Study | Sammy" description="A first-party case study of Sammy’s Furry Con Archives website redesign work, archive-discovery approach, and the separate FCA, Consurf and Mello Zone relationships." keywords={['Furry Con Archives','furry convention archive','website redesign','archive web design','Consurf','Sammy The Femboy Puppy']} entity={entity} project={caseStudy}>
+<header class="project-intro">
+  <p class="eyebrow">Web &amp; archive work / Contributor case study</p>
+  <h1 itemprop="name">Furry Con Archives Website Redesign</h1>
+  <p class="project-lead">A first-party record of my ongoing redesign and development work for Furry Con Archives, focused on making preserved convention material easier to discover without blurring who owns, publishes or verifies each source.</p>
+  <div class="project-meta-line"><span class="project-status">Site redesign &amp; development</span><span>Furry convention preservation</span><span>Reviewed <time datetime={reviewed}>{reviewedLabel}</time></span></div>
+  <div class="button-row"><a class="button primary" href={fca}>Visit Furry Con Archives <span aria-hidden="true">↗</span></a><a class="button" href={consurf}>Explore Consurf</a><a class="button" href={mello}>Mello Zone</a></div>
+</header>
+
+<nav class="project-toc" aria-label="On this case study page">{sections.map(([id,label])=><a href={`#${id}`}>{label}</a>)}</nav>
+
+<div class="project-detail-grid"><div class="project-detail-main">
+<section class="project-section" id="overview" aria-labelledby="overview-title">
+  <p class="eyebrow">01 / Context</p>
+  <h2 id="overview-title">What Furry Con Archives is</h2>
+  <p><a href={fca}>Furry Con Archives</a> is a public preservation project centered on furry convention history. Its live archive presents convention books, programs, schedules and other preserved records so visitors can move from an event or year into the surviving material around it.</p>
+  <p>This page is not an official Furry Con Archives statement. It documents my own web work and the design decisions I can speak to directly.</p>
+</section>
+
+<section class="project-section" id="role" aria-labelledby="role-title">
+  <p class="eyebrow">02 / Contribution</p>
+  <h2 id="role-title">My role in the redesign</h2>
+  <p>I was asked to redesign the Furry Con Archives site and am contributing to its web implementation. The work sits in a different part of my portfolio from my standalone software repositories: this is contributor web work for an existing archive with its own identity, collection and leadership.</p>
+  <h3>Design priorities</h3>
+  <ul class="project-feature-list">
+    <li>Make convention records and preserved materials easier to find from normal navigation and search.</li>
+    <li>Keep source attribution close to the material it describes instead of flattening provenance into generic page copy.</li>
+    <li>Use durable, descriptive routes and links so individual archive resources remain useful as references.</li>
+    <li>Keep archive identity, external data sources and my own creator/community properties clearly separated.</li>
+  </ul>
+</section>
+
+<section class="project-section" id="ecosystem" aria-labelledby="ecosystem-title">
+  <p class="eyebrow">03 / Provenance</p>
+  <h2 id="ecosystem-title">The archive and convention-data ecosystem</h2>
+  <p>Furry Con Archives and <a href={consurf}>Consurf</a> are separate projects with complementary roles. Furry Con Archives preserves convention material; Consurf operates a convention-planning service and describes its convention history data as an open-data repository covering furry conventions worldwide.</p>
+  <p>The redesign treats that relationship as a provenance problem first: when a record depends on another project, the interface should make the source relationship understandable instead of implying that every piece of data originated inside the archive.</p>
+  <div class="project-notice"><h3>Why that matters</h3><p>Archive pages become stronger references when visitors can distinguish the preserved artifact, the event metadata around it, and the outside system that supplied or corroborated that metadata.</p></div>
+</section>
+
+<section class="project-section" id="architecture" aria-labelledby="architecture-title">
+  <p class="eyebrow">04 / Search &amp; information design</p>
+  <h2 id="architecture-title">Building links that explain relationships</h2>
+  <p>The goal is not to manufacture a chain of reciprocal backlinks. The useful pattern is a contextual one: a creator portfolio can document the work I actually performed, Furry Con Archives can identify contributors where appropriate, and source/data services can be linked where they genuinely explain a record.</p>
+  <ul class="project-feature-list">
+    <li>Use descriptive anchor text for Furry Con Archives, Consurf and related resources rather than generic “click here” links.</li>
+    <li>Keep the canonical creator identity on <a href="/about/">akasammythepuppy.me</a> and the community identity on <a href={mello}>mellozone.site</a>.</li>
+    <li>Represent FCA, Consurf and Mello Zone as distinct entities in structured data. They are related by documented work or context, not declared equivalent with <code>sameAs</code>.</li>
+    <li>Prefer first-party archive and convention-data pages as evidence for claims about those projects.</li>
+  </ul>
+</section>
+
+<section class="project-section" id="relationships" aria-labelledby="relationships-title">
+  <p class="eyebrow">05 / Entity map</p>
+  <h2 id="relationships-title">How the sites relate</h2>
+  <dl class="project-facts">
+    <div><dt>Sammy The Femboy Puppy</dt><dd>Creator and developer identity documented on <a href="/about/">akasammythepuppy.me</a>; contributor to the Furry Con Archives redesign.</dd></div>
+    <div><dt>Furry Con Archives</dt><dd>Independent furry-convention preservation project and the subject of this redesign case study. <a href={fca}>Open the archive</a>.</dd></div>
+    <div><dt>Consurf</dt><dd>Separate convention platform and open-data resource in the broader convention-data ecosystem. <a href={consurf}>Open Consurf</a>.</dd></div>
+    <div><dt>Mello Zone Furry Community</dt><dd>A separate 18+ SFW furry community founded by Sammy. It is related creator work, not the owner or governing body of Furry Con Archives or Consurf. <a href={mello}>Visit Mello Zone</a>.</dd></div>
+  </dl>
+</section>
+
+<section class="project-section" id="boundaries" aria-labelledby="boundaries-title">
+  <p class="eyebrow">06 / Attribution</p>
+  <h2 id="boundaries-title">What this page does and does not claim</h2>
+  <div class="project-notice"><h3>Independence stays explicit</h3><ul><li>This is a first-party portfolio case study about my contribution, not an official statement from Furry Con Archives or Consurf.</li><li>A link between these properties documents a real work, source or context relationship; it does not imply ownership, endorsement or shared governance.</li><li>Mello Zone’s community standards, membership, events and editorial authority remain on <a href={mello}>mellozone.site</a>.</li><li>Archive facts and collection records should be verified against Furry Con Archives itself; Consurf facts should be verified against Consurf.</li></ul></div>
+</section>
+
+<section class="project-section" id="references" aria-labelledby="references-title">
+  <p class="eyebrow">07 / Primary destinations</p>
+  <h2 id="references-title">Project references</h2>
+  <ul class="project-resource-list"><li><a href={fca}>Furry Con Archives <span aria-hidden="true">↗</span></a><p>Primary archive and preservation site.</p></li><li><a href={consurf}>Consurf <span aria-hidden="true">↗</span></a><p>Convention planning and open-data service.</p></li><li><a href={mello}>Mello Zone Furry Community <span aria-hidden="true">↗</span></a><p>Separate community project founded by Sammy.</p></li><li><a href="/work/">Work &amp; Skills</a><p>Broader creator and technical portfolio.</p></li><li><a href="/projects/">Developer Projects</a><p>Source-backed software references and selected web work.</p></li></ul>
+</section>
+</div>
+
+<aside class="project-sidebar" aria-label="Furry Con Archives case study notes">
+  <div class="project-panel"><p class="eyebrow">At a glance</p><h2>Case study notes</h2><dl class="project-facts"><div><dt>Work type</dt><dd>Website redesign &amp; development</dd></div><div><dt>Subject</dt><dd>Furry convention preservation</dd></div><div><dt>Portfolio status</dt><dd>Ongoing contributor work</dd></div><div><dt>Last reviewed</dt><dd><time datetime={reviewed}>{reviewedLabel}</time></dd></div></dl><a class="project-text-link" href={fca}>Visit Furry Con Archives ↗</a></div>
+  <div class="project-panel"><h2>Related creator work</h2><p>Mello Zone is included here because it is another project I am responsible for, not because it controls the archive.</p><a class="project-text-link" href={mello}>Mello Zone Furry Community ↗</a><br/><a class="project-text-link" href="/work/">Full work portfolio</a></div>
+</aside></div>
+</ProjectDocument>

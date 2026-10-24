@@ -1,0 +1,115 @@
+name: Site health report
+
+on:
+  schedule:
+    - cron: "37 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-health-report
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse performance and SEO report
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      # Use the Lighthouse version package-lock.json pins. This step used to fetch
+      # lighthouse@12.8.2 through npx while the repository pinned 13.4.1, so the weekly
+      # production numbers came from a different major version than the pre-deploy numbers
+      # and the two were not comparable.
+      - name: Install locked dependencies
+        working-directory: astro
+        run: npm ci
+
+      # The hourly content pipelines cannot report that they have stopped running: a workflow
+      # that is disabled, erroring before its own checks, or unable to push produces no signal
+      # at all. This independent weekly read of the committed data is what catches that case.
+      # September 2026: the social and media-kit refreshes stopped committing for fourteen days
+      # and nothing in the repository or on the site said so.
+      - name: Check content pipeline freshness
+        id: freshness
+        continue-on-error: true
+        working-directory: astro
+        run: npm run check:freshness
+
+      - name: Prepare report directory
+        shell: bash
+        run: mkdir -p astro/.reports/lighthouse/raw
+
+      - name: Run Lighthouse against priority pages
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          run_lighthouse() {
+            slug="$1"
+            url="$2"
+            echo "Running Lighthouse: $url"
+            npx --no-install lighthouse "$url" \
+              --output=json \
+              --output-path="astro/.reports/lighthouse/raw/${slug}.json" \
+              --only-categories=performance,accessibility,best-practices,seo \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --quiet
+          }
+
+          run_lighthouse home "https://akasammythepuppy.me/"
+          run_lighthouse about "https://akasammythepuppy.me/about/"
+          run_lighthouse work "https://akasammythepuppy.me/work/"
+          run_lighthouse community "https://akasammythepuppy.me/community/"
+          run_lighthouse live "https://akasammythepuppy.me/live/"
+          run_lighthouse press "https://akasammythepuppy.me/press/"
+          run_lighthouse projects "https://akasammythepuppy.me/projects/"
+
+      # Fails when a category is below the threshold, or when Lighthouse could not measure a
+      # page at all. Before this, every weekly run succeeded whatever it found.
+      - name: Build Lighthouse dashboard and enforce the score threshold
+        working-directory: astro
+        run: node tools/summarize-lighthouse.mjs
+
+      - name: Add Lighthouse dashboard to workflow summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f astro/.reports/lighthouse/report.md ]; then
+            cat astro/.reports/lighthouse/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Lighthouse site health report" >> "$GITHUB_STEP_SUMMARY"
+            echo >> "$GITHUB_STEP_SUMMARY"
+            echo "Report was not generated. Review the workflow log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Lighthouse report bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-site-health-${{ github.run_id }}
+          path: astro/.reports/lighthouse/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Fail the report when a content pipeline is stale
+        # Kept separate so a stalled poller and a Lighthouse regression are both reported in one
+        # run instead of the first one hiding the second.
+        if: always()
+        run: |
+          if [ "${{ steps.freshness.outcome }}" = "failure" ]; then
+            echo "A content pipeline is outside its declared freshness budget; see the step summary." >&2
+            exit 1
+          fi

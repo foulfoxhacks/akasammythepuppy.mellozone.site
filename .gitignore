@@ -1,0 +1,35 @@
+# Active Astro dependencies and generated output
+astro/node_modules/
+astro/.astro/
+astro/dist/
+astro/.wrangler/
+astro/.dev.vars
+astro/.env*
+astro/worker-configuration.d.ts
+
+# Independent social-poller repository (not a site deployment input)
+/social-poller/
+
+# Local performance and browser artifacts
+astro/*.cpuprofile
+astro/*.heapsnapshot
+astro/lighthouse-*.json
+astro/lighthouse-*.html
+
+# Recoverable root cleanup; the curated legacy release is tracked beside it.
+old/static-html-css-js/.root-recovery-20260831/
+old/static-html-css-js/OLD-VERSIONS/*.zip
+
+# Generated language caches
+**/__pycache__/
+**/*.py[cod]
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Weekly Lighthouse and Search Console report output
+astro/.reports/

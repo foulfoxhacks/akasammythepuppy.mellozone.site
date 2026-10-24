@@ -1,0 +1,588 @@
+name: Google Search Discovery
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "astro/**"
+      - ".github/workflows/google-discovery.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-search-discovery-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SITE_ORIGIN: https://akasammythepuppy.me
+  SITEMAP_URL: https://akasammythepuppy.me/sitemap.xml
+  GSC_SITE_URL: sc-domain:akasammythepuppy.me
+
+jobs:
+  google-discovery:
+    name: Validate and notify Google
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: astro
+
+    steps:
+      # -----------------------------------------------------------------------
+      # SOURCE + NODE
+      # -----------------------------------------------------------------------
+
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      # -----------------------------------------------------------------------
+      # BUILD
+      # -----------------------------------------------------------------------
+
+      - name: Build Astro site
+        run: npm run build
+
+      # -----------------------------------------------------------------------
+      # SITEMAP VALIDATION
+      # -----------------------------------------------------------------------
+
+      - name: Require generated sitemap
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -f dist/sitemap.xml ]; then
+            echo "::error::dist/sitemap.xml was not generated."
+            exit 1
+          fi
+
+          echo "Generated sitemap detected."
+          echo
+          echo "First sitemap URLs:"
+
+          grep -oE '<loc>[^<]+' dist/sitemap.xml \
+            | sed 's#<loc>##' \
+            | head -50
+
+      - name: Validate sitemap URLs and priority discovery routes
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from urllib.parse import urlparse
+
+          sitemap_path = "dist/sitemap.xml"
+          expected_host = "akasammythepuppy.me"
+          required = {
+              "https://akasammythepuppy.me/about/",
+              "https://akasammythepuppy.me/work/",
+              "https://akasammythepuppy.me/community/",
+              "https://akasammythepuppy.me/live/",
+              "https://akasammythepuppy.me/press/",
+              "https://akasammythepuppy.me/projects/",
+          }
+
+          root = ET.parse(sitemap_path).getroot()
+          urls = [
+              element.text.strip()
+              for element in root.iter()
+              if element.tag.endswith("loc") and element.text
+          ]
+
+          if not urls:
+              raise SystemExit("ERROR: sitemap contains no <loc> URLs.")
+
+          invalid = []
+          workers_dev = []
+
+          for url in urls:
+              parsed = urlparse(url)
+
+              if parsed.scheme != "https" or parsed.hostname != expected_host:
+                  invalid.append(url)
+
+              if parsed.hostname and parsed.hostname.endswith(".workers.dev"):
+                  workers_dev.append(url)
+
+          if invalid:
+              print("ERROR: non-canonical sitemap URLs found:")
+              for url in invalid:
+                  print(" -", url)
+              raise SystemExit(1)
+
+          if workers_dev:
+              print("ERROR: workers.dev URLs found in sitemap:")
+              for url in workers_dev:
+                  print(" -", url)
+              raise SystemExit(1)
+
+          missing = sorted(required - set(urls))
+
+          if missing:
+              print("ERROR: priority discovery URLs missing from sitemap:")
+              for url in missing:
+                  print(" -", url)
+              raise SystemExit(1)
+
+          print(
+              f"PASS: {len(urls)} canonical sitemap URLs use "
+              f"https://{expected_host}"
+          )
+          print("PASS: all priority discovery URLs are present in sitemap.")
+          print("PASS: no workers.dev URLs are present in sitemap.")
+          PY
+
+      - name: Reject old production hostname
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if grep -RIn \
+            --exclude-dir=node_modules \
+            --exclude-dir=.git \
+            --exclude-dir=dist \
+            'akasammythepuppy\.mellozone\.site' \
+            .
+          then
+            echo "::error::Old production hostname remains in the Astro source."
+            exit 1
+          fi
+
+          echo "PASS: old production hostname not found."
+
+      # -----------------------------------------------------------------------
+      # WAIT FOR CLOUDFLARE GIT DEPLOYMENT
+      #
+      # Cloudflare is separately building and deploying the same main commit.
+      # Do not notify Google until the live sitemap matches this build.
+      # -----------------------------------------------------------------------
+
+      - name: Wait for Cloudflare production deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import hashlib
+          import time
+          import urllib.request
+
+          local_path = "dist/sitemap.xml"
+          live_url = "https://akasammythepuppy.me/sitemap.xml"
+
+          with open(local_path, "rb") as handle:
+              expected = handle.read()
+
+          expected_hash = hashlib.sha256(expected).hexdigest()
+
+          print("Expected sitemap SHA256:")
+          print(expected_hash)
+          print()
+
+          attempts = 30
+          delay = 20
+
+          for attempt in range(1, attempts + 1):
+              try:
+                  request = urllib.request.Request(
+                      live_url,
+                      headers={
+                          "User-Agent":
+                              "AKASammyThePuppy-GitHub-Deployment-Validator/1.0",
+                          "Cache-Control": "no-cache",
+                      },
+                  )
+
+                  with urllib.request.urlopen(
+                      request,
+                      timeout=20,
+                  ) as response:
+                      status = response.status
+                      live = response.read()
+
+                  live_hash = hashlib.sha256(live).hexdigest()
+
+                  print(
+                      f"Attempt {attempt}/{attempts}: "
+                      f"HTTP {status} SHA256 {live_hash}"
+                  )
+
+                  if status == 200 and live_hash == expected_hash:
+                      print()
+                      print(
+                          "PASS: production sitemap matches "
+                          "the current GitHub build."
+                      )
+                      break
+
+              except Exception as error:
+                  print(
+                      f"Attempt {attempt}/{attempts}: "
+                      f"{type(error).__name__}: {error}"
+                  )
+
+              if attempt == attempts:
+                  raise SystemExit(
+                      "Production sitemap never matched the "
+                      "current build. Google was NOT notified."
+                  )
+
+              time.sleep(delay)
+          PY
+
+      # -----------------------------------------------------------------------
+      # LIVE SITE DISCOVERY CHECKS
+      # -----------------------------------------------------------------------
+
+      - name: Verify production discovery endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          check_url() {
+            url="$1"
+
+            code="$(
+              curl \
+                --silent \
+                --show-error \
+                --output /dev/null \
+                --write-out '%{http_code}' \
+                --header 'Cache-Control: no-cache' \
+                "$url"
+            )"
+
+            echo "$code  $url"
+
+            if [ "$code" != "200" ]; then
+              echo "::error::$url returned HTTP $code"
+              exit 1
+            fi
+          }
+
+          check_url "https://akasammythepuppy.me/"
+          check_url "https://akasammythepuppy.me/robots.txt"
+          check_url "https://akasammythepuppy.me/sitemap.xml"
+          check_url "https://akasammythepuppy.me/video-sitemap.xml"
+          check_url "https://akasammythepuppy.me/llms.txt"
+          check_url "https://akasammythepuppy.me/.well-known/security.txt"
+
+      - name: Validate live robots.txt sitemap declaration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          robots="$(
+            curl \
+              --silent \
+              --show-error \
+              --header 'Cache-Control: no-cache' \
+              https://akasammythepuppy.me/robots.txt
+          )"
+
+          echo "$robots"
+
+          if ! grep -Fq \
+            'Sitemap: https://akasammythepuppy.me/sitemap.xml' \
+            <<< "$robots"
+          then
+            echo "::error::Live robots.txt does not declare the canonical sitemap."
+            exit 1
+          fi
+
+          if ! grep -Fq \
+            'Sitemap: https://akasammythepuppy.me/video-sitemap.xml' \
+            <<< "$robots"
+          then
+            echo "::error::Live robots.txt does not declare the video sitemap."
+            exit 1
+          fi
+
+          echo
+          echo "PASS: robots.txt declares both XML sitemaps."
+
+      - name: Validate priority indexable production pages
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import urllib.request
+          from html import unescape
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin
+
+          site = "https://akasammythepuppy.me"
+          paths = [
+              "/",
+              "/about/",
+              "/work/",
+              "/community/",
+              "/live/",
+              "/press/",
+              "/projects/",
+          ]
+
+          class HeadParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.robots = []
+                  self.canonicals = []
+
+              def handle_starttag(self, tag, attrs):
+                  values = {key.lower(): value for key, value in attrs}
+                  tag = tag.lower()
+
+                  if tag == "meta" and (values.get("name") or "").lower() == "robots":
+                      self.robots.append(values.get("content") or "")
+
+                  if tag == "link" and (values.get("rel") or "").lower() == "canonical":
+                      href = values.get("href")
+                      if href:
+                          self.canonicals.append(href)
+
+          failures = []
+          user_agent = "AKASammyThePuppy-GitHub-Discovery-Validator/1.0"
+
+          for path in paths:
+              expected_url = site + path
+
+              request = urllib.request.Request(
+                  expected_url,
+                  headers={
+                      "User-Agent": user_agent,
+                      "Cache-Control": "no-cache",
+                  },
+              )
+
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      status = response.status
+                      final_url = response.geturl()
+                      headers = response.headers
+                      body = response.read().decode("utf-8", errors="replace")
+              except Exception as error:
+                  failures.append(
+                      f"{expected_url}: fetch failed: "
+                      f"{type(error).__name__}: {error}"
+                  )
+                  continue
+
+              print(f"{status}  {expected_url}")
+
+              if status != 200:
+                  failures.append(
+                      f"{expected_url}: expected HTTP 200, got {status}"
+                  )
+
+              if final_url != expected_url:
+                  failures.append(
+                      f"{expected_url}: redirected to {final_url}"
+                  )
+
+              x_robots_values = headers.get_all("X-Robots-Tag") or []
+
+              if any("noindex" in value.lower() for value in x_robots_values):
+                  failures.append(
+                      f"{expected_url}: X-Robots-Tag contains noindex"
+                  )
+
+              parser = HeadParser()
+              parser.feed(body)
+
+              if any("noindex" in value.lower() for value in parser.robots):
+                  failures.append(
+                      f"{expected_url}: meta robots contains noindex"
+                  )
+
+              canonicals = [
+                  urljoin(expected_url, unescape(value))
+                  for value in parser.canonicals
+              ]
+
+              if not canonicals:
+                  failures.append(
+                      f"{expected_url}: canonical link is missing"
+                  )
+              elif expected_url not in canonicals:
+                  failures.append(
+                      f"{expected_url}: self-canonical missing; "
+                      f"found {canonicals}"
+                  )
+
+          if failures:
+              print()
+              print("ERROR: priority discovery validation failed:")
+              for failure in failures:
+                  print(" -", failure)
+              raise SystemExit(1)
+
+          print()
+          print(
+              "PASS: priority pages return 200, allow indexing, "
+              "and self-canonicalize."
+          )
+          PY
+
+      # -----------------------------------------------------------------------
+      # PYTHON + GOOGLE AUTH
+      # -----------------------------------------------------------------------
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install Google authentication dependencies
+        run: |
+          python -m pip install \
+            --disable-pip-version-check \
+            google-auth \
+            requests
+
+      # -----------------------------------------------------------------------
+      # GOOGLE SEARCH CONSOLE
+      # -----------------------------------------------------------------------
+
+      - name: Submit and verify sitemap in Google Search Console
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import json
+          import os
+          import time
+          from urllib.parse import quote
+
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+
+          site = os.environ["GSC_SITE_URL"]
+          sitemap = os.environ["SITEMAP_URL"]
+          raw_credentials = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON")
+
+          if not raw_credentials:
+              raise SystemExit(
+                  "Google Search Console authentication environment is unavailable."
+              )
+
+          try:
+              info = json.loads(raw_credentials)
+          except json.JSONDecodeError as error:
+              raise SystemExit(
+                  f"Google authentication JSON could not be parsed: {error}"
+              )
+
+          credentials = service_account.Credentials.from_service_account_info(
+              info,
+              scopes=["https://www.googleapis.com/auth/webmasters"],
+          )
+
+          session = AuthorizedSession(credentials)
+          endpoint = (
+              "https://www.googleapis.com/webmasters/v3/sites/"
+              + quote(site, safe="")
+              + "/sitemaps/"
+              + quote(sitemap, safe="")
+          )
+
+          print("Search Console property:")
+          print(site)
+          print()
+          print("Sitemap:")
+          print(sitemap)
+          print()
+          print("Submitting sitemap...")
+
+          submit_response = session.put(endpoint, timeout=30)
+          print("Submission HTTP:", submit_response.status_code)
+
+          if submit_response.status_code not in (200, 204):
+              print(submit_response.text[:2000])
+              raise SystemExit("Google sitemap submission failed.")
+
+          print("PASS: sitemap submission accepted.")
+          print()
+          print("Verifying sitemap registration...")
+
+          time.sleep(3)
+
+          verify_response = session.get(endpoint, timeout=30)
+          print("Verification HTTP:", verify_response.status_code)
+
+          if verify_response.status_code != 200:
+              print(verify_response.text[:2000])
+              raise SystemExit("Unable to verify sitemap registration.")
+
+          data = verify_response.json()
+
+          print()
+          print("Path:", data.get("path"))
+          print("Last submitted:", data.get("lastSubmitted"))
+          print("Last downloaded:", data.get("lastDownloaded"))
+          print("Warnings:", data.get("warnings"))
+          print("Errors:", data.get("errors"))
+
+          returned_path = data.get("path")
+
+          if returned_path != sitemap:
+              raise SystemExit(
+                  "Search Console returned a different sitemap path: "
+                  f"{returned_path}"
+              )
+
+          print()
+          print("PASS: Google Search Console sitemap submission verified.")
+          PY
+
+      # -----------------------------------------------------------------------
+      # WORKFLOW SUMMARY
+      # -----------------------------------------------------------------------
+
+      - name: Write discovery summary
+        if: success()
+        shell: bash
+        run: |
+          {
+            echo "## Google Search Discovery"
+            echo
+            echo "✅ Astro build passed"
+            echo
+            echo "✅ Production deployment detected"
+            echo
+            echo "✅ Core discovery endpoints returned HTTP 200"
+            echo
+            echo "✅ robots.txt declares both XML sitemaps"
+            echo
+            echo "✅ Priority discovery URLs are present in sitemap"
+            echo
+            echo "✅ Priority pages return 200, allow indexing, and self-canonicalize"
+            echo
+            echo "✅ Sitemap submitted to Google Search Console"
+            echo
+            echo "✅ Sitemap registration verified"
+            echo
+            echo "**Property:** \`$GSC_SITE_URL\`"
+            echo
+            echo "**Sitemap:** \`$SITEMAP_URL\`"
+          } >> "$GITHUB_STEP_SUMMARY"

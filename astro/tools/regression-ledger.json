@@ -1,0 +1,324 @@
+{
+  "note": "The regression ledger. Every entry names a behaviour that broke, or could break, and the check that now holds it. tools/test-regression-ledger.mjs fails if an entry names a check that does not exist or is not wired into the suite it claims, and if a guard test exists with no entry here. Regenerate REGRESSION-LEDGER.md with `node tools/regression-ledger.mjs --write`.",
+  "version": 1,
+  "invariants": [
+    {
+      "id": "preview-runs-the-worker",
+      "invariant": "npm run preview serves pages rather than redirecting to itself, so every browser-level check runs against the real site.",
+      "regression": "The Worker is bound to akasammythepuppy.me as a custom domain. With that route active and no local override, wrangler dev never invoked the Worker: every worker-first path answered 308 with a Location identical to the request URL. test:browser, test:interactions, test:lighthouse and test:revalidation all ran against an endless self-redirect.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-preview-config.mjs"
+      ],
+      "suite": "test:delivery",
+      "alsoEnforcedBy": [
+        "ci: Confirm the preview serves pages rather than redirecting to itself"
+      ]
+    },
+    {
+      "id": "documented-scripts-exist",
+      "invariant": "Every npm script the README documents actually exists.",
+      "regression": "README documented npm run dev:worker; package.json had no such script.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-preview-config.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "structured-data-checked-offline",
+      "invariant": "Structured-data validation uses the pinned schema.org snapshot, not a live fetch, so the suite is deterministic and runs offline.",
+      "regression": "test-browser.mjs fetched https://schema.org/version/latest/... mid-test, making a third-party host a dependency of every run.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-preview-config.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "lighthouse-measures-pages",
+      "invariant": "A Lighthouse run never reports success over zero measured pages.",
+      "regression": "test-lighthouse.mjs exited 0 when the sitemap fetch failed or returned no <loc>, reporting a pass having measured nothing.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-lighthouse-summary.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "weekly-report-can-fail",
+      "invariant": "The weekly production Lighthouse report fails on a below-threshold score, and reports an unmeasurable page as unmeasured rather than as zero.",
+      "regression": "summarize-lighthouse.mjs read a missing category as Number(undefined||0), tabling a page Lighthouse could not load as four zeros, and enforced no threshold at all, so every scheduled run succeeded whatever it found.",
+      "firstSeen": "2026-10-01",
+      "enforcedBy": [
+        "tools/test-lighthouse-summary.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "css-bundles-are-generated",
+      "invariant": "Every *.min.css and *.min.js a page references is generated from a readable source, and matches it.",
+      "regression": "Four minified stylesheets totalling 162 KB had no source in the repository and could only be changed by editing minified text, which is how superseded redesign layers survived unnoticed.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-generated-assets.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "no-unreachable-css",
+      "invariant": "No stylesheet rule is unreachable from any built page or authored source.",
+      "regression": "343 rules (17% of the CSS) were layers from the pre-Astro release and three redesigns since. The per-page purge keeps them out of delivered bytes, so they were invisible to Lighthouse.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-dead-css.mjs"
+      ],
+      "suite": "test:built"
+    },
+    {
+      "id": "custom-properties-resolve",
+      "invariant": "Every var() resolves to a definition or carries a fallback, and no custom property is defined and never referenced.",
+      "regression": "color: var(--muted-2) in site-v18.css referenced a property defined nowhere, so the declaration was invalid at computed-value time and dropped silently. Eleven further tokens were defined and never used.",
+      "firstSeen": "2026-10-01",
+      "enforcedBy": [
+        "tools/test-css-tokens.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "chrome-has-one-source",
+      "invariant": "Every canonical route renders the same header and footer navigation, and marks its own destination with aria-current.",
+      "regression": "The chrome existed in twelve copies and had drifted: ArticlePage.astro's footer omitted /media-kit/ on thirteen pages, and only /press/ marked its own footer link.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-site-chrome.mjs"
+      ],
+      "suite": "test:built"
+    },
+    {
+      "id": "links-have-accessible-names",
+      "invariant": "Every link has an accessible name from its text, an aria-label or a contained image's alt, and no title attribute merely repeats that name.",
+      "regression": "Post-build HTML added a title to 1,365 anchors and 127 images; 1,316 anchor titles duplicated their own visible text. Because axe counts title as a name, six pages had genuinely unnamed links and still reported zero violations.",
+      "firstSeen": "2026-10-01",
+      "enforcedBy": [
+        "tools/test-link-names.mjs"
+      ],
+      "suite": "test:built"
+    },
+    {
+      "id": "indexing-surface-is-stable",
+      "invariant": "robots.txt, the sitemap inventory, every canonical, every robots directive, hreflang and Open Graph identity, structured-data types, the Worker's HTTP robots header and the discovery files all match a committed snapshot. Legacy .html stubs stay noindex and point at their replacement.",
+      "regression": "Nothing checked the crawler-facing surface, so any refactor's claim to be indexing-neutral was an assertion rather than a measurement.",
+      "firstSeen": "2026-10-01",
+      "enforcedBy": [
+        "tools/test-indexing-surface.mjs"
+      ],
+      "suite": "test:built"
+    },
+    {
+      "id": "sitemap-lastmod-follows-content",
+      "invariant": "Each authored route's sitemap lastmod is derived from the content that renders it, moves only when that content moves, and never moves backwards.",
+      "regression": "The eight authored routes carried hand-maintained lastmod values that all read 2026-09-05, so an edited page told crawlers it was untouched.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-route-lastmod.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "print-is-readable",
+      "invariant": "Printing hides the fixed header and renders every sampled text run dark enough to read on white paper, on a route for each stylesheet combination.",
+      "regression": "Five at-rules were written @mediaprint instead of @media print, so no print rule had ever applied. Inner pages printed near-white text on white paper and gradient h1 elements printed as nothing.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-responsive-a11y.mjs"
+      ],
+      "suite": "test:a11y"
+    },
+    {
+      "id": "no-content-past-the-right-edge",
+      "invariant": "No text-bearing or interactive element extends past the viewport's right edge at 390 or 768 CSS pixels, excluding decorative off-canvas elements and content inside a scrolling ancestor.",
+      "regression": "The first version of this check compared documentElement.scrollWidth with clientWidth. body { overflow-x: hidden } clamps scrollWidth, so overflowing content was clipped and the check reported a clean page. Verified: an overflowing paragraph injected into <main> is caught now and was not caught before.",
+      "firstSeen": "2026-10-01",
+      "enforcedBy": [
+        "tools/test-responsive-a11y.mjs"
+      ],
+      "suite": "test:a11y"
+    },
+    {
+      "id": "mobile-navigation-works-by-keyboard",
+      "invariant": "At phone and tablet width the collapsed navigation opens with Enter and closes with Escape, aria-expanded tracks the state, and every entry is visible when open.",
+      "regression": "test-browser.mjs only ran axe at 1440x900 in each page's initial state, so the open mobile menu \u2014 the state a keyboard or screen-reader user lands in \u2014 was never checked.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-responsive-a11y.mjs"
+      ],
+      "suite": "test:a11y"
+    },
+    {
+      "id": "every-route-passes-axe",
+      "invariant": "Every route in the sitemap passes axe, with no CSP violations and no failed external requests.",
+      "regression": "Pre-existing check, kept in the ledger because the preview regression above silently disabled it.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-browser.mjs"
+      ],
+      "suite": "test:browser"
+    },
+    {
+      "id": "embeds-stay-click-to-load",
+      "invariant": "Third-party embeds make no request until the visitor asks, and focus moves into the frame when they do.",
+      "regression": "Pre-existing check. Not runnable in the audit environment because it requires the public Google Calendar embed to load; it runs in CI and locally.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/test-interactions.mjs"
+      ],
+      "suite": "test:interactions"
+    },
+    {
+      "id": "authored-text-survives-the-build",
+      "invariant": "The visible authored text of every mapped page is identical in the source and in the build, outside the shared chrome and the cached feeds.",
+      "regression": "Pre-existing guard. It correctly failed when the shared chrome was extracted, and was narrowed to exclude the chrome rather than weakened.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/audit.py"
+      ],
+      "suite": "audit"
+    },
+    {
+      "id": "robots-source-is-authoritative",
+      "invariant": "public/robots.txt is the only crawler policy in the repository and is copied to dist/robots.txt unchanged.",
+      "regression": "Pre-existing guard, kept here because it is the signal with the widest blast radius.",
+      "firstSeen": "2026-09-30",
+      "enforcedBy": [
+        "tools/audit.py"
+      ],
+      "suite": "audit"
+    },
+    {
+      "id": "checks-run-where-they-can-fail",
+      "invariant": "Checks that read built output run after the build, and the browser suites run against a verified preview in CI.",
+      "regression": "The workflow ran test:delivery before npm run build, so the three checks that read dist/ would have failed on the first push, and no browser-level check ran in CI at all.",
+      "firstSeen": "2026-10-01",
+      "enforcedBy": [
+        "tools/test-regression-ledger.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "font-stack-ships-what-it-names",
+      "invariant": "Every family named in a font-family is either available on the visitor's machine without downloading, or loaded by the site. No stylesheet fetches a font from a third-party host.",
+      "regression": "Every stylesheet led with Inter while nothing served it: no @font-face, no font link, no .woff2 in the repository. It applied only to visitors who had Inter installed and everyone else silently got the next family. Measured in a browser, Inter sets about 6.8% narrower and ran pages 239 to 896 pixels shorter, so visitors were seeing materially different layouts.",
+      "firstSeen": "2026-10-02",
+      "enforcedBy": [
+        "tools/test-font-stack.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "content-pipelines-report-staleness",
+      "invariant": "Every automated content pipeline records that it ran, and a check fails when one stops delivering inside its declared budget. The budget, and any waiver of it, is written down with the reason.",
+      "regression": "Every poller writes its file only when the content changed, so the newest timestamp in the repository was the date of the last new post and a pipeline that had stopped running looked exactly like a quiet fortnight. The social and media-kit refreshes had in fact stopped committing on 18 September 2026; fourteen days and roughly 330 missed hourly runs later, nothing in the repository, the workflows or the site said so. The site printed that date as \"Feed refreshed\".",
+      "firstSeen": "2026-10-02",
+      "enforcedBy": [
+        "tools/test-feed-freshness.mjs"
+      ],
+      "suite": "test:delivery",
+      "alsoEnforcedBy": [
+        "ci: Fail when a content pipeline has stopped delivering (hourly social and six-hourly community workflows)",
+        "ci: Check content pipeline freshness (weekly site health report, which catches a workflow that is not running at all)"
+      ]
+    },
+    {
+      "id": "a-source-cannot-vanish-silently",
+      "invariant": "A platform that returns nothing, fails, or loses its credentials keeps its cached entries and is reported as degraded. Only a platform with genuinely nothing to show publishes an empty list.",
+      "regression": "An authorized call returning zero items overwrote that platform's cached entries with an empty list while reporting ok: true, so a scope change or an upstream hiccup removed a platform from the home page and the Work panels with every check still passing. YouTube additionally required /shorts/ in each link, so full-length uploads were discarded before they reached the feed and a run of ordinary videos emptied the panel.",
+      "firstSeen": "2026-10-02",
+      "enforcedBy": [
+        "tools/test-social-poll-sources.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "feed-labels-state-what-is-true",
+      "invariant": "The published feed label states when Sammy last posted and when the pipeline last checked, and never claims a refresh that did not happen.",
+      "regression": "The home and Work pages printed \"Feed refreshed <generatedAt>\", but generatedAt only moves when the content moves. On a quiet fortnight the site told visitors the feed had not been refreshed for a fortnight, and when the poller stopped entirely it said exactly the same thing, so the stall was invisible to Sammy and to visitors alike.",
+      "firstSeen": "2026-10-02",
+      "enforcedBy": [
+        "tools/check-feed-delivery.mjs"
+      ],
+      "suite": "check:feeds"
+    },
+    {
+      "id": "admin-surface-is-closed-by-default",
+      "invariant": "/admin/* is never cached, never indexed, never framed, and acts only for a signed session belonging to the one permitted GitHub account. An unconfigured deployment switches it off rather than opening it.",
+      "regression": "New surface, and the one with the widest blast radius in the repository: it holds live platform credentials. The failure modes are asserted rather than reasoned about \u2014 no session, another GitHub account, a tampered or expired session cookie, a mismatched or replayed OAuth state, a GET where a POST is required, and a missing binding.",
+      "firstSeen": "2026-10-02",
+      "enforcedBy": [
+        "tools/test-admin-connections.mjs"
+      ],
+      "suite": "test:worker"
+    },
+    {
+      "id": "a-grant-is-verified-before-it-is-stored",
+      "invariant": "A platform grant reaches the store only after its granted scopes cover what was asked for and its account identity matches the expected handle, and it is sealed before it reaches KV.",
+      "regression": "Without both checks, a consent screen completed on the wrong account, or granted without the scope the metric needs, would silently replace a working grant with one that cannot do the job \u2014 the same class of failure as the TikTok grant that returns videos but no statistics.",
+      "firstSeen": "2026-10-02",
+      "enforcedBy": [
+        "tools/test-admin-connections.mjs"
+      ],
+      "suite": "test:worker"
+    },
+    {
+      "id": "refresh-credentials-stay-in-the-worker",
+      "invariant": "The poller route returns an access token, its expiry, the scopes and the verified account, and never the refresh token. The poller refuses a reply that contains one.",
+      "regression": "A grant store that handed back refresh tokens would move the long-lived credential into Actions logs and runner memory, which is the exact exposure the store exists to remove. Asserted from both ends so neither side can quietly start doing it.",
+      "firstSeen": "2026-10-02",
+      "enforcedBy": [
+        "tools/test-admin-connections.mjs",
+        "tools/test-platform-grants.mjs"
+      ],
+      "suite": "test:worker"
+    },
+    {
+      "id": "the-grant-store-is-optional",
+      "invariant": "Every poller falls back to its configured Actions secret when the admin store is absent, unreachable, or has no usable grant, and says which platform fell back and why.",
+      "regression": "A pipeline that had just been fixed for stalling silently must not gain a new single point of failure. A 401, 404, 409, 503, an unreachable Worker and a malformed reply all fall back; only a broken contract throws.",
+      "firstSeen": "2026-10-02",
+      "enforcedBy": [
+        "tools/test-platform-grants.mjs"
+      ],
+      "suite": "test:worker"
+    },
+    {
+      "id": "no-overridden-declarations",
+      "invariant": "No authored stylesheet declares a property that a later identical selector in the same at-rule context has already overridden, so reading the file gives the value that is actually in effect.",
+      "regression": "site-v18.css grew in three layers \u2014 a base release around line 400, a redesign around line 1000 and another around line 4400 \u2014 and each re-declared selectors the earlier ones had set. 67 declarations across 30 selectors could never apply, including .status-pill stating seven properties that a later identical rule replaced and .inner-page declaring four brand custom properties twice. The per-page purge keeps them out of delivered bytes, so they cost nothing to serve and were invisible to Lighthouse; what they cost was anyone reading the file to find out what a selector does.",
+      "firstSeen": "2026-10-03",
+      "enforcedBy": [
+        "tools/test-css-duplicates.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "single-live-presence-client",
+      "invariant": "The home page Discord presence card has exactly one Lanyard client: the Svelte island speaking the documented socket protocol, which the CSP permits, inside the page-owned .presence-line box.",
+      "regression": "Moving the card from 60-second REST polling in site-v18.js to a WebSocket island can fail quietly in three ways: the old poller left running beside the socket, connect-src missing wss://api.lanyard.rest so the browser blocks the socket and the card sticks on its loading text, or the island rendered as a direct child of .scene-copy where the display:contents astro-island wrapper takes the reveal transition and z-index meant for the card.",
+      "firstSeen": "2026-10-24",
+      "enforcedBy": [
+        "tools/test-lanyard-presence.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "islands-ship-and-keep-runtime-styles",
+      "invariant": "Every <!--island:NAME--> marker is filled in the built page, the island chunks it loads exist in dist/_astro, and the per-page CSS purge keeps classes an island sets only at runtime.",
+      "regression": "The per-page purge kept runtime classes by scanning public/assets/js only. Once the presence card moved into an island bundle, .status-pill.online and .offline appeared in no scanned script and no HTML, so the purge would have deleted them from every page and the live status pill would lose its colours. optimize-delivery now scans dist/_astro too.",
+      "firstSeen": "2026-10-24",
+      "enforcedBy": [
+        "tools/test-live-islands.mjs"
+      ],
+      "suite": "test:built"
+    }
+  ]
+}

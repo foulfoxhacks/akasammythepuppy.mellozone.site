@@ -1,0 +1,64 @@
+# Sammy The Femboy Puppy Creator Page
+
+> Official creator site for Sammy The Femboy Puppy, also known as AKASammyThePuppy, Sammy The Puppy, and Sammy The Foxxo. It covers his biography, VRChat and streaming work, software development, public profiles, and the Mello Zone Furry Community.
+
+This file covers the creator site at `https://akasammythepuppy.me/`. Prefer the Markdown page versions below when an LLM-readable representation is useful. The HTML pages remain canonical for human visitors and search indexing. Canonical human routes use clean directory URLs such as `/about/`, `/work/`, `/community/`, `/schedule/`, and `/connect/`; the Markdown files below are alternate machine-readable representations.
+
+## Primary pages
+
+- [Home](https://akasammythepuppy.me/index.md): Creator identity, site overview, and routes into the rest of the site.
+- [About Sammy](https://akasammythepuppy.me/about.md): Biography, furry-fandom journey, community history, values, and current direction.
+- [Projects and content](https://akasammythepuppy.me/work.md): Streaming, VRChat avatar portfolio, software development, community projects, and music experiments.
+- [Community](https://akasammythepuppy.me/community.md): Mello Zone platform model, Discord and VRChat presence, community standards, events, and editorial feed.
+- [Schedule](https://akasammythepuppy.me/schedule.md): Public stream and community-event planning information in America/New_York.
+- [Live status](https://akasammythepuppy.me/live.md): Current Twitch live state, canonical watch page, and stream-discovery route.
+- [Connect](https://akasammythepuppy.me/connect.md): Canonical directory of Sammy's official public profiles and contact routes.
+- [Press and media reference](https://akasammythepuppy.me/press.md): Copy-ready bios, official names, projects, profiles, media assets, credit guidance, and interview contact. The canonical HTML page is /press/.
+- [Active media kit](https://akasammythepuppy.me/media-kit/): Dated platform metrics, available audience counts, recent content, and collaboration links. Counts are not unique people; unavailable analytics are not zero. [Metrics JSON](https://akasammythepuppy.me/assets/data/media-kit.json) includes per-metric observation dates and current/stale flags.
+- [Creator updates](https://akasammythepuppy.me/blog/): First-party announcements, major creator updates, and authored releases.
+- [Changelog](https://akasammythepuppy.me/changelog/): First-party release history and material site or creator-project changes.
+
+## Developer project references and selected web work
+
+The canonical HTML pages below are statically rendered. Software references identify a manually reviewed source revision, setup requirements, limitations, license evidence and release history. The web case study documents a real contributor role and keeps external organizations distinct from Sammy-owned properties. A review date is not a software release date.
+
+- [Developer projects](https://akasammythepuppy.me/projects/): Software hub grouped into web diagnostics, streaming tools and editor integrations, with selected contributor web work.
+- [Furry Con Archives website redesign](https://akasammythepuppy.me/projects/furry-con-archives/): First-party contributor case study documenting Sammy's site redesign work, archive/source attribution approach, and explicit boundaries among Furry Con Archives, Consurf and Mello Zone.
+- [SEO-INDEX VariScripts](https://akasammythepuppy.me/projects/seo-index-variscripts/): Cross-platform crawl, indexing and link-graph diagnostics; scores are diagnostic, not ranking guarantees.
+- [PearConnect](https://akasammythepuppy.me/projects/pearconnect/): Local-first song-request bridge for Pear Desktop; current reviewed release is a beta.
+- [TikCord](https://akasammythepuppy.me/projects/tikcord/): TikTok LIVE to Discord desktop Rich Presence.
+- [UnityCord](https://akasammythepuppy.me/projects/unitycord/): Windows Unity Editor/VCC Discord presence integration; MIT is declared in its README.
+- [Rank Math for Next.js](https://akasammythepuppy.me/projects/rank-math-nextjs/): Independent derivative port, not affiliated with or endorsed by Rank Math. Preserve upstream attribution.
+
+## Site data and discovery
+
+- [Latest creator content feed](https://akasammythepuppy.me/assets/data/social-feed.json): Cached public feed used by Home and Work; currently separates TikTok, Instagram, Bluesky, and YouTube when configured.
+- [Mello Zone editorial feed](https://akasammythepuppy.me/assets/data/mellozone-blog.json): Cached recent Mello Zone Blog items shown on the Community page.
+- [XML sitemap](https://akasammythepuppy.me/sitemap.xml): Canonical indexable HTML inventory and image references.
+- [Robots policy](https://akasammythepuppy.me/robots.txt): Repository-owned crawler access policy and sitemap locations served through Cloudflare.
+- [Security contact](https://akasammythepuppy.me/.well-known/security.txt): Canonical vulnerability-reporting contact file.
+
+## Mello Zone
+
+- [Mello Zone Furry Community](https://mellozone.site/): Public community website, resources, editorial work, standards, events, and official links.
+- [Mello Zone Discord](https://discord.mellozone.site/): Primary community conversation and onboarding hub.
+- [Mello Zone Telegram](https://telegram.mellozone.site/): Secondary community communication route.
+- [Mello Zone VRChat group](https://vrc.group/MELLO.5355): Official VRChat group for community activity.
+
+## Optional
+
+- [Twitch](https://www.twitch.tv/akasammythepuppy): Primary livestream profile.
+- [Kick](https://kick.com/akasammythepuppy): Additional livestream profile.
+- [YouTube](https://www.youtube.com/@akasammythepuppy): Videos, music, and longer creator experiments.
+- [TikTok primary](https://www.tiktok.com/@akasammythepuppy): Primary short-form creator profile.
+- [TikTok secondary](https://www.tiktok.com/@alphapupsammy): Secondary short-form creator profile.
+- [Instagram](https://www.instagram.com/akasammythepuppy): Visual creator profile.
+- [Bluesky](https://bsky.app/profile/akasammythepuppy.me): Public social profile.
+- [X](https://x.com/akasammythepup): Public social profile.
+- [Reddit](https://www.reddit.com/user/LuvzFurrz01998/): Reddit profile.
+- [VRChat](https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72): Personal VRChat profile.
+- [Steam](https://steamcommunity.com/id/akasammythepuppy/): Steam profile.
+- [PlayStation](https://profile.playstation.com/itscutiesammyowo): PlayStation profile.
+- [GitHub](https://github.com/foulfoxhacks): Development repositories and source projects.
+- [LinkedIn](https://www.linkedin.com/in/foulfoxhacks/): Professional profile.
+- [Spotify](https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz): Music profile.

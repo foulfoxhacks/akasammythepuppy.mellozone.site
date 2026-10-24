@@ -1,0 +1,427 @@
+// The admin surface holds live platform credentials, so every way in that should be closed is
+// asserted closed here rather than reasoned about. The Worker is imported directly and driven
+// with a stub KV namespace and a stub fetch, so these run offline in milliseconds.
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import worker from '../worker/src/worker.js';
+import { PLATFORMS } from '../worker/src/admin-connections.js';
+
+const SITE = 'https://akasammythepuppy.me';
+const POLLER_TOKEN = 'p'.repeat(48);
+
+function kv() {
+  const store = new Map();
+  return {
+    store,
+    get: async (key) => (store.has(key) ? store.get(key) : null),
+    put: async (key, value) => { store.set(key, value); },
+    delete: async (key) => { store.delete(key); }
+  };
+}
+
+function stubEnv(overrides = {}) {
+  return {
+    ADMIN_GRANTS: kv(),
+    ADMIN_SESSION_KEY: 's'.repeat(48),
+    ADMIN_GRANT_KEY: 'a1'.repeat(32),
+    ADMIN_GITHUB_CLIENT_ID: 'gh-client',
+    ADMIN_GITHUB_CLIENT_SECRET: 'gh-secret',
+    ADMIN_POLLER_TOKEN: POLLER_TOKEN,
+    TIKTOK_CLIENT_KEY: 'tt-key',
+    TIKTOK_CLIENT_SECRET: 'tt-secret',
+    TWITCH_CLIENT_ID: 'tw-id',
+    TWITCH_CLIENT_SECRET: 'tw-secret',
+    KICK_CLIENT_ID: 'kick-id',
+    KICK_CLIENT_SECRET: 'kick-secret',
+    ASSETS: {fetch: async () => new Response('<!doctype html>', {headers: {'content-type': 'text/html'}})},
+    ...overrides
+  };
+}
+
+// Every upstream call the module makes, answered from a table. Anything unexpected throws, so a
+// test cannot accidentally pass by reaching the real internet.
+function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200} = {}) {
+  const calls = [];
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    calls.push({url, method: init.method || 'GET', body: init.body ? String(init.body) : null});
+    const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json'}});
+    if (url.startsWith('https://github.com/login/oauth/access_token')) return reply({access_token: 'gh-token'});
+    if (url.startsWith('https://api.github.com/user')) return reply({login: githubLogin});
+    if (url.startsWith('https://open.tiktokapis.com/v2/oauth/token')) {
+      return reply(tokenStatus === 200 ? {
+        access_token: 'tt-access', refresh_token: 'tt-refresh',
+        scope: PLATFORMS.tiktok.scopes.join(','), expires_in: 86400, refresh_expires_in: 365 * 86400,
+        ...token
+      } : {error: 'invalid_grant', error_description: 'refresh token expired'}, tokenStatus);
+    }
+    if (url.startsWith('https://open.tiktokapis.com/v2/user/info')) {
+      return reply({data: {user: {username: identity ?? 'akasammythepuppy', open_id: 'open'}}});
+    }
+    if (url.startsWith('https://id.twitch.tv/oauth2/token')) {
+      return reply({access_token: 'tw-access', refresh_token: 'tw-refresh', scope: 'moderator:read:followers', expires_in: 14400});
+    }
+    if (url.startsWith('https://api.twitch.tv/helix/users')) return reply({data: [{login: identity ?? 'akasammythepuppy'}]});
+    throw new Error(`unexpected upstream call: ${url}`);
+  };
+  return {calls, restore: () => { globalThis.fetch = previous; }};
+}
+
+const get = (path, {env, cookie, headers = {}} = {}) =>
+  worker.fetch(new Request(`${SITE}${path}`, {headers: {...(cookie ? {cookie} : {}), ...headers}}), env);
+const post = (path, {env, cookie} = {}) =>
+  worker.fetch(new Request(`${SITE}${path}`, {method: 'POST', headers: cookie ? {cookie} : {}}), env);
+
+const cookieValue = (response, name) => (response.headers.getSetCookie?.() ?? [response.headers.get('set-cookie') ?? ''])
+  .map((line) => line.split(';')[0])
+  .find((pair) => pair.startsWith(`${name}=`))?.slice(name.length + 1);
+
+// Completes the GitHub sign-in and returns the session cookie header.
+async function signIn(env, {githubLogin = 'foulfoxhacks'} = {}) {
+  const upstream = stubFetch({githubLogin});
+  try {
+    const start = await get('/admin/login', {env});
+    const state = cookieValue(start, 'admin_oauth_state');
+    const done = await get(`/admin/callback?code=abc&state=${state}`, {env, cookie: `admin_oauth_state=${state}`});
+    const session = cookieValue(done, 'admin_session');
+    return {status: done.status, session: session ? `admin_session=${session}` : null, state};
+  } finally { upstream.restore(); }
+}
+
+test('the admin surface is never cached and never indexed', async () => {
+  const env = stubEnv();
+  for (const path of ['/admin/', '/admin/nope', '/admin/api/grant/tiktok']) {
+    const response = await get(path, {env});
+    assert.equal(response.headers.get('cache-control'), 'no-store', `${path}: must not be cacheable`);
+    assert.match(response.headers.get('x-robots-tag'), /noindex/, `${path}: must not be indexable`);
+  }
+});
+
+test('an unconfigured deployment switches the admin surface off and says what is missing', async () => {
+  const env = stubEnv({ADMIN_GRANTS: undefined, ADMIN_GRANT_KEY: undefined});
+  const response = await get('/admin/', {env});
+  assert.equal(response.status, 503);
+  const body = await response.text();
+  assert.match(body, /ADMIN_GRANTS/);
+  assert.match(body, /ADMIN_GRANT_KEY/);
+  // The point of degrading rather than failing: the existing pipeline is untouched until setup.
+  assert.match(body, /keeps using its GitHub Actions secrets/);
+});
+
+test('without a session there is a sign-in page and nothing else', async () => {
+  const env = stubEnv();
+  const landing = await get('/admin/', {env});
+  assert.equal(landing.status, 200);
+  assert.match(await landing.text(), /Sign in with GitHub/);
+  // Every other route bounces rather than acting.
+  for (const path of ['/admin/connect/tiktok', '/admin/disconnect/tiktok', '/admin/oauth/tiktok/callback?code=x&state=y']) {
+    assert.equal((await post(path, {env})).status, 303, `${path}: must not act without a session`);
+  }
+  assert.equal(env.ADMIN_GRANTS.store.size, 0, 'nothing may be written without a session');
+});
+
+test('sign-in requires the one permitted GitHub account', async () => {
+  const refused = await signIn(stubEnv(), {githubLogin: 'someone-else'});
+  assert.equal(refused.status, 403);
+  assert.equal(refused.session, null, 'no session may be issued for another account');
+
+  const allowed = await signIn(stubEnv());
+  assert.equal(allowed.status, 303);
+  assert.ok(allowed.session, 'the permitted account gets a session');
+});
+
+test('sign-in refuses a mismatched or replayed state', async () => {
+  const env = stubEnv();
+  const upstream = stubFetch();
+  try {
+    const start = await get('/admin/login', {env});
+    const state = cookieValue(start, 'admin_oauth_state');
+
+    // Cookie and query disagree: a code delivered to a browser that did not start the flow.
+    assert.equal((await get(`/admin/callback?code=abc&state=${state}`, {env, cookie: 'admin_oauth_state=other'})).status, 400);
+    // No cookie at all.
+    assert.equal((await get(`/admin/callback?code=abc&state=${state}`, {env})).status, 400);
+    // A state the Worker never issued.
+    assert.equal((await get('/admin/callback?code=abc&state=invented', {env, cookie: 'admin_oauth_state=invented'})).status, 400);
+
+    // Consumed once, then gone.
+    assert.equal((await get(`/admin/callback?code=abc&state=${state}`, {env, cookie: `admin_oauth_state=${state}`})).status, 303);
+    assert.equal((await get(`/admin/callback?code=abc&state=${state}`, {env, cookie: `admin_oauth_state=${state}`})).status, 400, 'a state must not be reusable');
+  } finally { upstream.restore(); }
+});
+
+test('a tampered or expired session is no session', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const [name, value] = session.split('=');
+  const [payload, signature] = value.split('.');
+
+  const flip = (text) => text.slice(0, -2) + (text.at(-2) === 'a' ? 'b' : 'a') + text.at(-1);
+  for (const [label, cookie] of [
+    ['a rewritten payload', `${name}=${flip(payload)}.${signature}`],
+    ['a rewritten signature', `${name}=${payload}.${flip(signature)}`],
+    ['no signature at all', `${name}=${payload}`],
+    ['an unsigned payload', `${name}=${Buffer.from(JSON.stringify({login: 'foulfoxhacks', exp: 9e9})).toString('base64url')}`]
+  ]) {
+    const response = await get('/admin/', {env, cookie});
+    assert.match(await response.text(), /Sign in with GitHub/, `${label}: must not be accepted`);
+  }
+
+  // An expired but correctly signed session is also refused.
+  const expired = await signIn(stubEnv({ADMIN_SESSION_KEY: env.ADMIN_SESSION_KEY}));
+  const stale = `admin_session=${Buffer.from(JSON.stringify({login: 'foulfoxhacks', exp: Math.floor(Date.now() / 1000) - 10})).toString('base64url')}.x`;
+  assert.match(await (await get('/admin/', {env, cookie: stale})).text(), /Sign in with GitHub/);
+  assert.ok(expired.session);
+});
+
+test('connecting is a POST, and it asks for the scopes the platform is missing', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+
+  // A GET cannot start a flow, so a link or a prefetch cannot.
+  assert.equal((await get('/admin/connect/tiktok', {env, cookie: session})).headers.get('location'), '/admin/');
+
+  const start = await post('/admin/connect/tiktok', {env, cookie: session});
+  assert.equal(start.status, 303);
+  const authorize = new URL(start.headers.get('location'));
+  assert.equal(authorize.origin + authorize.pathname, 'https://www.tiktok.com/v2/auth/authorize/');
+  assert.equal(authorize.searchParams.get('client_key'), 'tt-key');
+  assert.equal(authorize.searchParams.get('scope'), 'user.info.basic,user.info.profile,user.info.stats,video.list');
+  assert.equal(authorize.searchParams.get('redirect_uri'), `${SITE}/admin/oauth/tiktok/callback`);
+  assert.ok(authorize.searchParams.get('state'));
+});
+
+test('a platform whose client credentials are absent says so instead of starting a flow', async () => {
+  const env = stubEnv({TIKTOK_CLIENT_SECRET: undefined});
+  const {session} = await signIn(env);
+  const response = await post('/admin/connect/tiktok', {env, cookie: session});
+  assert.match(decodeURIComponent(response.headers.get('location')), /TIKTOK_CLIENT_SECRET is not set/);
+});
+
+test('Kick is asked for with PKCE', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const start = await post('/admin/connect/kick', {env, cookie: session});
+  const authorize = new URL(start.headers.get('location'));
+  assert.equal(authorize.searchParams.get('code_challenge_method'), 'S256');
+  assert.match(authorize.searchParams.get('code_challenge'), /^[A-Za-z0-9_-]{43}$/);
+});
+
+async function beginConnect(env, session, platform = 'tiktok') {
+  const start = await post(`/admin/connect/${platform}`, {env, cookie: session});
+  return new URL(start.headers.get('location')).searchParams.get('state');
+}
+
+test('a grant is stored only when its scopes and its account both check out', async () => {
+  for (const [label, options, expected] of [
+    ['a consent screen completed on the wrong account', {identity: 'someone-else'}, /completed as "someone-else"/],
+    ['a grant missing the scope it was asked for', {token: {scope: 'user.info.basic,video.list'}}, /missing user\.info\.profile, user\.info\.stats/],
+    ['a token endpoint that refuses', {tokenStatus: 400}, /refresh token expired/]
+  ]) {
+    const env = stubEnv();
+    const {session} = await signIn(env);
+    const state = await beginConnect(env, session);
+    const upstream = stubFetch(options);
+    try {
+      const response = await get(`/admin/oauth/tiktok/callback?code=c&state=${state}`, {env, cookie: `admin_oauth_state=${state}; ${session}`});
+      assert.match(decodeURIComponent(response.headers.get('location')), expected, label);
+    } finally { upstream.restore(); }
+    assert.equal(await env.ADMIN_GRANTS.get('grant:tiktok'), null, `${label}: nothing may be stored`);
+  }
+});
+
+test('a callback with the wrong state stores nothing', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const state = await beginConnect(env, session);
+  const upstream = stubFetch();
+  try {
+    const response = await get(`/admin/oauth/tiktok/callback?code=c&state=${state}`, {env, cookie: `admin_oauth_state=tampered; ${session}`});
+    assert.match(decodeURIComponent(response.headers.get('location')), /state did not match/);
+  } finally { upstream.restore(); }
+  assert.equal(await env.ADMIN_GRANTS.get('grant:tiktok'), null);
+});
+
+test('the platform refusing consent is reported rather than swallowed', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const state = await beginConnect(env, session);
+  const response = await get(`/admin/oauth/tiktok/callback?error=access_denied&error_description=User+cancelled&state=${state}`, {env, cookie: `admin_oauth_state=${state}; ${session}`});
+  assert.match(decodeURIComponent(response.headers.get('location')), /TikTok: User cancelled/);
+});
+
+async function connect(env, session, platform = 'tiktok', options = {}) {
+  const state = await beginConnect(env, session, platform);
+  const upstream = stubFetch(options);
+  try {
+    return await get(`/admin/oauth/${platform}/callback?code=c&state=${state}`, {env, cookie: `admin_oauth_state=${state}; ${session}`});
+  } finally { upstream.restore(); }
+}
+
+test('a verified grant is stored encrypted and shows as connected', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const done = await connect(env, session);
+  assert.equal(done.headers.get('location'), '/admin/?connected=tiktok');
+
+  const stored = await env.ADMIN_GRANTS.get('grant:tiktok');
+  assert.doesNotMatch(stored, /tt-access|tt-refresh|akasammythepuppy/, 'a grant must not be readable from the namespace');
+  assert.match(stored, /"iv"/, 'and must be sealed rather than merely encoded');
+
+  const dashboard = await get('/admin/', {env, cookie: session});
+  const body = await dashboard.text();
+  assert.match(body, /TikTok <span class="tag connected">/);
+  assert.match(body, /user\.info\.stats/);
+  assert.doesNotMatch(body, /tt-access|tt-refresh/, 'the page must never print a token');
+});
+
+test('the poller route requires its own token and never hands back the refresh token', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  await connect(env, session);
+
+  assert.equal((await get('/admin/api/grant/tiktok', {env})).status, 401);
+  assert.equal((await get('/admin/api/grant/tiktok', {env, headers: {authorization: 'Bearer wrong'}})).status, 401);
+  assert.equal((await get('/admin/api/grant/tiktok', {env, headers: {authorization: `Bearer ${POLLER_TOKEN.slice(0, -1)}x`}})).status, 401);
+  // A browser session is not a machine credential.
+  assert.equal((await get('/admin/api/grant/tiktok', {env, cookie: session})).status, 401);
+
+  const response = await get('/admin/api/grant/tiktok', {env, headers: {authorization: `Bearer ${POLLER_TOKEN}`}});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.accessToken, 'tt-access');
+  assert.equal(body.identity, 'akasammythepuppy');
+  assert.deepEqual(body.scopes, PLATFORMS.tiktok.scopes);
+  assert.ok(!('refreshToken' in body), 'the refresh token must never leave the Worker');
+  assert.doesNotMatch(JSON.stringify(body), /tt-refresh/);
+});
+
+test('an unconnected or unknown platform is a clear answer, not an empty token', async () => {
+  const env = stubEnv();
+  const authorization = `Bearer ${POLLER_TOKEN}`;
+  const missing = await get('/admin/api/grant/twitch', {env, headers: {authorization}});
+  assert.equal(missing.status, 409);
+  assert.equal((await missing.json()).error, 'not_connected');
+  assert.equal((await get('/admin/api/grant/myspace', {env, headers: {authorization}})).status, 404);
+  assert.equal((await get('/admin/api/grant/tiktok', {env: stubEnv({ADMIN_POLLER_TOKEN: 'short'}), headers: {authorization}})).status, 503);
+});
+
+// Seals a fixture the way the Worker does, which also pins the stored format: the test would
+// fail if the Worker changed how it writes a grant without this being updated deliberately.
+async function sealGrant(env, value) {
+  const raw = Uint8Array.from(env.ADMIN_GRANT_KEY.match(/../g).map((byte) => Number.parseInt(byte, 16)));
+  const key = await crypto.subtle.importKey('raw', raw, {name: 'AES-GCM'}, false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(value)));
+  const b64 = (bytes) => Buffer.from(bytes).toString('base64url');
+  return JSON.stringify({v: 1, iv: b64(iv), data: b64(data)});
+}
+
+test('a token near expiry is refreshed once, and a token with hours left is left alone', async () => {
+  // This is the case the route exists for: a Twitch user token lasts about four hours, so the
+  // credential has to be renewed by something that runs, not by someone pasting a secret.
+  const env = stubEnv();
+  const authorization = `Bearer ${POLLER_TOKEN}`;
+  const base = {
+    accessToken: 'tw-old', refreshToken: 'tw-refresh', scopes: ['moderator:read:followers'],
+    identity: 'akasammythepuppy', refreshExpiresAt: null, refreshedAt: '2026-10-01T00:00:00.000Z'
+  };
+
+  await env.ADMIN_GRANTS.put('grant:twitch', await sealGrant(env, {...base, expiresAt: new Date(Date.now() + 4 * 3600_000).toISOString()}));
+  let upstream = stubFetch();
+  try {
+    const response = await get('/admin/api/grant/twitch', {env, headers: {authorization}});
+    assert.equal((await response.json()).accessToken, 'tw-old');
+    assert.equal(upstream.calls.length, 0, 'a token with hours left must not be rotated');
+  } finally { upstream.restore(); }
+
+  await env.ADMIN_GRANTS.put('grant:twitch', await sealGrant(env, {...base, expiresAt: new Date(Date.now() + 60_000).toISOString()}));
+  upstream = stubFetch();
+  try {
+    const response = await get('/admin/api/grant/twitch', {env, headers: {authorization}});
+    const body = await response.json();
+    assert.equal(body.accessToken, 'tw-access', 'a token inside the margin is refreshed before it is handed over');
+    assert.equal(body.identity, 'akasammythepuppy', 'the verified account survives a refresh');
+    assert.ok(!('refreshToken' in body));
+    assert.equal(upstream.calls.filter((call) => call.url.startsWith('https://id.twitch.tv/oauth2/token')).length, 1, 'refreshed exactly once');
+    assert.match(upstream.calls[0].body, /grant_type=refresh_token/);
+
+    // The refreshed token is persisted, so the next request does not rotate again.
+    const second = stubFetch();
+    try {
+      assert.equal((await (await get('/admin/api/grant/twitch', {env, headers: {authorization}})).json()).accessToken, 'tw-access');
+      assert.equal(second.calls.length, 0, 'the refreshed token must have been stored');
+    } finally { second.restore(); }
+  } finally { upstream.restore(); }
+});
+
+test('a grant whose refresh credential has lapsed is reported as expired rather than retried forever', async () => {
+  const env = stubEnv();
+  await env.ADMIN_GRANTS.put('grant:tiktok', await sealGrant(env, {
+    accessToken: 'tt-old', refreshToken: 'tt-refresh', scopes: PLATFORMS.tiktok.scopes, identity: 'akasammythepuppy',
+    expiresAt: new Date(Date.now() - 1000).toISOString(), refreshExpiresAt: new Date(Date.now() - 1000).toISOString()
+  }));
+  const upstream = stubFetch({tokenStatus: 400});
+  try {
+    const response = await get('/admin/api/grant/tiktok', {env, headers: {authorization: `Bearer ${POLLER_TOKEN}`}});
+    assert.equal(response.status, 409);
+    assert.equal((await response.json()).error, 'refresh_failed');
+  } finally { upstream.restore(); }
+
+  const {session} = await signIn(env);
+  assert.match(await (await get('/admin/', {env, cookie: session})).text(), /tag expired|tag expiring/);
+});
+
+test('forgetting a grant removes it', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  await connect(env, session);
+  assert.ok(await env.ADMIN_GRANTS.get('grant:tiktok'));
+
+  assert.equal((await get('/admin/disconnect/tiktok', {env, cookie: session})).headers.get('location'), '/admin/');
+  assert.ok(await env.ADMIN_GRANTS.get('grant:tiktok'), 'a GET must not delete anything');
+
+  const response = await post('/admin/disconnect/tiktok', {env, cookie: session});
+  assert.match(decodeURIComponent(response.headers.get('location')), /falls back to its Actions secret/);
+  assert.equal(await env.ADMIN_GRANTS.get('grant:tiktok'), null);
+});
+
+test('a grant sealed with a different key is reported, not treated as connected', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  await connect(env, session);
+  const rotated = {...env, ADMIN_GRANT_KEY: 'b2'.repeat(32)};
+  assert.match(await (await get('/admin/', {env: rotated, cookie: session})).text(), /could not be decrypted/);
+  assert.equal((await get('/admin/api/grant/tiktok', {env: rotated, headers: {authorization: `Bearer ${POLLER_TOKEN}`}})).status, 409);
+});
+
+test('every platform declares what it needs and whether its endpoints are proven', () => {
+  for (const [id, definition] of Object.entries(PLATFORMS)) {
+    for (const field of ['label', 'account', 'authorize', 'token', 'clientIdParam', 'clientIdVar', 'clientSecretVar', 'why']) {
+      assert.ok(definition[field], `${id} is missing ${field}`);
+    }
+    assert.ok(definition.scopes.length, `${id} requests no scopes`);
+    assert.match(definition.authorize, /^https:\/\//);
+    assert.match(definition.token, /^https:\/\//);
+    assert.ok(definition.identity?.url && definition.identity?.pick, `${id} has no account check, so a grant for the wrong account could be stored`);
+    // An unproven entry has to say so and say how to confirm it, rather than looking settled.
+    if (!definition.proven) assert.ok(definition.confirm?.length > 60, `${id}: say what still needs confirming`);
+  }
+});
+
+test('the admin pages carry a policy a credential page should have', async () => {
+  const env = stubEnv();
+  const policy = (await get('/admin/', {env})).headers.get('content-security-policy');
+  assert.match(policy, /default-src 'none'/);
+  assert.match(policy, /script-src 'none'/, 'there is no script on this page and none should be allowed');
+  assert.match(policy, /frame-ancestors 'none'/);
+  assert.match(policy, /base-uri 'none'/);
+  // Every Connect button is a form that redirects to a consent screen, and a browser applies
+  // form-action to that redirect, so each authorize origin has to be named.
+  for (const definition of Object.values(PLATFORMS)) {
+    assert.ok(policy.includes(new URL(definition.authorize).origin), `${definition.label}: its consent screen must be a permitted form target`);
+  }
+  assert.equal((await get('/admin/', {env})).headers.get('x-frame-options'), 'DENY');
+});

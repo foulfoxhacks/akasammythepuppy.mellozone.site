@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Feeds off the build, part 2: pages render the latest snapshot — 2026-10-25
+
+- New `worker/src/feed-pages.js`: for `/`, `/work/` and `/community/`, a valid KV snapshot is rendered into the feed containers with HTMLRewriter using the shared renderer; without one the built page is served untouched. The page ETag becomes the built ETag plus a snapshot tag, and the built page is always fetched without the browser's conditional headers.
+- `tools/test-feed-pages.mjs` (`test:built`) runs the esbuild-bundled Worker in Miniflare against `dist/`. First run failed on setup only: Miniflare 5.20261019.2-beta rejects the documented top-level options ("Unrecognized keys … expected array, received undefined" at `workers`); the test now passes them through the exported `convertV4MiniflareOptions`. A probe confirmed KV, a function service binding and HTMLRewriter all work that way.
+- Mutation check: forwarding the conditional headers to the asset stand-in made the stale-304 test fail; restored.
+- `/api/feeds` confirmed in production after `7403d10` deployed: all three feeds 200 from the build fallback, byte-equal to the packaged files, 304 on a matching ETag, 405 for POST, 404 for an unknown feed.
+
 ## Feeds off the build, part 1: shared renderer and read path — 2026-10-25
 
 - Social and community card markup moved from `static-social-feed.ts` and `static-community-feed.ts` into `src/lib/feed-render.js`, which the Worker can import. Verified as a pure refactor: a baseline build before the move and a build after it were compared with `diff -r`, and all 262 files in `dist/` were byte-identical.

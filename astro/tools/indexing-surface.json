@@ -508,6 +508,40 @@
           "WebSite"
         ]
       },
+      "/changelog/feed-pages-render-the-latest-snapshot/": {
+        "title": "Feed pages can now show a snapshot newer than the build | Sammy",
+        "description": "The Worker renders the latest social and Mello Zone snapshots into the home, work and community pages as they are served, with the same markup the build produces. Until the pollers write those snapshots, every page is served exactly as built.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/feed-pages-render-the-latest-snapshot/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/feed-pages-render-the-latest-snapshot/ [en-US]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/feed-pages-render-the-latest-snapshot/",
+        "ogTitle": "Feed pages can now show a snapshot newer than the build | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/feeds-start-moving-off-the-build/": {
         "title": "Feeds start moving off the build | Sammy",
         "description": "Every social, community and live-status refresh used to commit a file and rebuild the whole site. The first two pieces of the replacement are in: one renderer for feed cards shared by the build and the Worker, and a Worker endpoint that serves the latest feed snapshots with a safe fallback.",
@@ -1597,6 +1631,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/engineering-audit-and-verification-recovery/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/feed-pages-render-the-latest-snapshot/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-33 invariants across 8 suites.
+34 invariants across 8 suites.
 
 ## audit
 
@@ -135,6 +135,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** The life update post was live for about four hours at /blog/2026-10-24-life-update-after-moving/ as a bare Markdown page, and IndexNow ran on that release. Moving it into the blog collection changed its address to /blog/life-update-after-streaming/, and the old address became a 404 for any link or search-engine record that had picked it up.
 
 **Enforced by:** `tools/test-moved-paths.mjs`, plus `test:worker: tools/test-worker.mjs asserts the 301, its Location and query string for every form of the old address`  
+**First recorded:** 2026-10-25
+
+### feed-pages-render-kv-snapshots-safely
+
+**Must hold:** The home, work and community pages show a valid KV feed snapshot with exactly the markup the build would produce, are served byte-identical to the build when there is none, and carry an ETag that includes the snapshot, so a browser holding an older version always revalidates to the current feed.
+
+**What went wrong:** New surface for phase 1 of moving feeds off rebuilds. Rendering at request time can go wrong without any source test noticing: markup drifting from the build, a rejected snapshot leaking into a page, other pages being rewritten, or — the subtle one — forwarding the browser's If-None-Match to the asset layer, which answers 304 for the built page even though the feed inside it has moved on, so returning visitors would keep a stale feed indefinitely. HTMLRewriter exists only in workerd, so the check runs the bundled Worker in Miniflare; a deliberate mutation that forwarded the conditional headers made it fail.
+
+**Enforced by:** `tools/test-feed-pages.mjs`  
 **First recorded:** 2026-10-25
 
 

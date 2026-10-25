@@ -342,6 +342,16 @@
         "tools/test-feeds-api.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "feed-pages-render-kv-snapshots-safely",
+      "invariant": "The home, work and community pages show a valid KV feed snapshot with exactly the markup the build would produce, are served byte-identical to the build when there is none, and carry an ETag that includes the snapshot, so a browser holding an older version always revalidates to the current feed.",
+      "regression": "New surface for phase 1 of moving feeds off rebuilds. Rendering at request time can go wrong without any source test noticing: markup drifting from the build, a rejected snapshot leaking into a page, other pages being rewritten, or \u2014 the subtle one \u2014 forwarding the browser's If-None-Match to the asset layer, which answers 304 for the built page even though the feed inside it has moved on, so returning visitors would keep a stale feed indefinitely. HTMLRewriter exists only in workerd, so the check runs the bundled Worker in Miniflare; a deliberate mutation that forwarded the conditional headers made it fail.",
+      "firstSeen": "2026-10-25",
+      "enforcedBy": [
+        "tools/test-feed-pages.mjs"
+      ],
+      "suite": "test:built"
     }
   ]
 }

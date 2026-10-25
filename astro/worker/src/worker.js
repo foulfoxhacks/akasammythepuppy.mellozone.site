@@ -2,6 +2,7 @@ import { CONTENT_SECURITY_POLICY } from './content-security-policy.js';
 import { socialPoller, platformContent } from './social-poller.js';
 import { adminRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
+import { serveFeedPage } from './feed-pages.js';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
@@ -342,6 +343,11 @@ export default {
         method: request.method,
         ray: request.headers.get('cf-ray') || null
       }));
+    }
+
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const feedPage = await serveFeedPage(request, env, url.pathname);
+      if (feedPage) return applyPageHeaders(feedPage, url.pathname);
     }
 
     const assetResponse = await env.ASSETS.fetch(request);

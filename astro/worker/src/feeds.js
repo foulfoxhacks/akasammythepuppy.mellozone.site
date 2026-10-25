@@ -24,6 +24,25 @@ async function fromKv(env, feed, validate) {
   return validate(JSON.parse(text));
 }
 
+const logRejected = (name, error) => console.log(JSON.stringify({
+  type: 'feed_kv_rejected',
+  feed: name,
+  reason: String(error?.message || error).slice(0, 160)
+}));
+
+/**
+ * The snapshot from KV when there is a valid one, otherwise null. Pages use this: without a newer
+ * snapshot the built page already shows the packaged one, so there is nothing to fall back to.
+ */
+export async function readKvSnapshot(env, name) {
+  try {
+    return await fromKv(env, FEEDS[name], FEED_VALIDATORS[name]);
+  } catch (error) {
+    logRejected(name, error);
+    return null;
+  }
+}
+
 async function fromBuild(request, env, feed, validate) {
   const response = await env.ASSETS.fetch(new Request(new URL(feed.packaged, request.url)));
   if (!response.ok) throw Error(`packaged snapshot ${response.status}`);
@@ -35,21 +54,19 @@ async function fromBuild(request, env, feed, validate) {
  * Throws only when neither has an acceptable snapshot.
  */
 export async function readFeed(request, env, name) {
-  const feed = FEEDS[name];
-  const validate = FEED_VALIDATORS[name];
-  try {
-    const snapshot = await fromKv(env, feed, validate);
-    if (snapshot) return { snapshot, source: 'kv' };
-  } catch (error) {
-    console.log(JSON.stringify({ type: 'feed_kv_rejected', feed: name, reason: String(error?.message || error).slice(0, 160) }));
-  }
-  return { snapshot: await fromBuild(request, env, feed, validate), source: 'build' };
+  const snapshot = await readKvSnapshot(env, name);
+  if (snapshot) return { snapshot, source: 'kv' };
+  return { snapshot: await fromBuild(request, env, FEEDS[name], FEED_VALIDATORS[name]), source: 'build' };
 }
 
-async function etagFor(body) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
-  return `"${[...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('')}"`;
+// A short content hash: the feed's ETag, and the suffix a page's ETag gains when a snapshot is
+// rendered into it.
+export async function contentTag(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+const etagFor = async (body) => `"${await contentTag(body)}"`;
 
 const baseHeaders = {
   'content-type': 'application/json; charset=utf-8',

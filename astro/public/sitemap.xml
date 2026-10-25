@@ -91,7 +91,7 @@
   <!-- GENERATED CONTENT ROUTES -->
   <url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-10-24</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/</loc><lastmod>2026-10-25</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>https://akasammythepuppy.me/media-kit/</loc><lastmod>2026-10-24</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>
+  <url><loc>https://akasammythepuppy.me/media-kit/</loc><lastmod>2026-10-25</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/projects/</loc><lastmod>2026-09-12</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
   <url><loc>https://akasammythepuppy.me/projects/seo-index-variscripts/</loc><lastmod>2026-09-07</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/projects/pearconnect/</loc><lastmod>2026-09-07</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
@@ -100,9 +100,9 @@
   <url><loc>https://akasammythepuppy.me/projects/rank-math-nextjs/</loc><lastmod>2026-09-07</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/projects/furry-con-archives/</loc><lastmod>2026-09-12</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/life-update-after-streaming/</loc><lastmod>2026-10-24</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/rendering-resilience-and-build-rendered-social-feeds/</loc><lastmod>2026-10-25</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/active-media-kit/</loc><lastmod>2026-10-25</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/deploys-restored-and-blog-placement/</loc><lastmod>2026-10-25</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
-  <url><loc>https://akasammythepuppy.me/changelog/rendering-resilience-and-build-rendered-social-feeds/</loc><lastmod>2026-10-24</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
-  <url><loc>https://akasammythepuppy.me/changelog/active-media-kit/</loc><lastmod>2026-10-24</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/live-discord-presence/</loc><lastmod>2026-10-24</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/stylesheet-states-what-applies/</loc><lastmod>2026-10-03</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/admin-platform-connections/</loc><lastmod>2026-10-02</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>

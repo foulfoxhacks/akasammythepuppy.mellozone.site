@@ -104,7 +104,9 @@ test('reconnects back off exponentially to a ceiling, with bounded jitter', () =
 
 test('the CSP lets the island open its socket', async () => {
   const policy = await read('worker/src/content-security-policy.js');
-  const connect = policy.match(/"connect-src ([^"]+)"/)?.[1] ?? '';
+  // The directive may be a double-quoted string or a template literal; it contains 'self', so
+  // the closing delimiter has to match the opening one.
+  const connect = policy.match(/(["`])connect-src ([^"`]+)\1/)?.[2] ?? '';
   assert.ok(connect.split(/\s+/).includes('wss://api.lanyard.rest'), `connect-src lacks wss://api.lanyard.rest: ${connect}`);
 });
 

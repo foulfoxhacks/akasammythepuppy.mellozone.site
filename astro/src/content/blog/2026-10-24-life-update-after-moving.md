@@ -13,8 +13,6 @@ keywords:
   - "community update"
 ---
 
-# Life Update: What Changed Since I Stepped Away From Streaming
-
 It’s been a while since I’ve been regularly streaming, and I want to share a clear update with everyone who’s been checking in.
 
 I’ve been taking a lot of time to step back, rest, and reevaluate what I want my creative life to look like moving forward. Streaming was a huge part of my identity for a long time, but it was also one of the biggest drains on my energy, my time, and my focus. I’m grateful for the community, the memories, and the support — but I also needed space to heal and reset.

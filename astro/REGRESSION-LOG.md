@@ -1,5 +1,15 @@
 # Screaming Frog follow-up regression log
 
+## Deploys restored and blog placement — 2026-10-25
+
+- Cloudflare Workers Builds failed for `4101646` and `9e97742` at dependency install: npm 10.9.2 `npm ci` stopped with `EUSAGE` — "lock file's undici@7.30.1 does not satisfy undici@7.29.1". The `overrides` entry forcing `undici` 7.30.1 under `miniflare` (which pins 7.29.1) is accepted by npm 11 but not npm 10. Production stayed on `37967a9`. Reproduced locally with `npx npm@10.9.2 ci --dry-run`; removing the override fixes it. `miniflare` is dev-only, so `npm audit --omit=dev --audit-level=high` still reports 0; one high `undici` advisory remains inside the local simulator.
+- The validation workflow failed at "Install locked dependencies" on `37967a9`, then at "Run page delivery regression tests" on `4101646` and `9e97742`. The delivery failure was `test-lanyard-presence.mjs` reading `connect-src` with a double-quote-only pattern after the directive became a template literal; the policy was correct. The pattern now matches either delimiter and still fails when `wss://api.lanyard.rest` is absent.
+- Behind that, `test-worker.mjs` failed on `https://*.clarity.ms` in `script-src` (wildcards forbidden). Removed; Clarity loads from `www.clarity.ms` and `scripts.clarity.ms`, both named. Unused Google Fonts origins removed from `style-src` and `font-src`.
+- `src/pages/blog/2026-10-24-life-update-after-moving.md` rendered as a bare Markdown page — no site chrome, canonical or robots — and was missing from the blog index and sitemap; `test-site-chrome.mjs`, the indexing-declaration check and the audit's sitemap inventory all failed on it. Moved into `src/content/blog/`; its body's duplicate title heading removed so the page keeps one H1.
+- `_collection.md` had `draft: false`, publishing the collection description as `/blog/collection/`. Restored to a draft.
+- Three dependency backups (`package*.before-*.json`, about 15,000 lines) were committed; deleted, and `astro/*.before-*.json` is now ignored.
+- `tools/indexing-surface.json` rewritten deliberately for the new post's route and sitemap entry, and for this changelog entry.
+
 ## Live Discord presence island — 2026-10-24
 
 - Replaced the 60-second Lanyard REST poll in `site-v18.js` with a Svelte island on Lanyard's WebSocket (`src/components/LanyardPresence.svelte`, pure logic in `src/lib/lanyard-presence.js`). Added `@astrojs/svelte` 9.1.1 and `svelte` 5.57.2, pinned. `PageDocument.astro` renders named slots at `<!--island:NAME-->` markers in page sources.

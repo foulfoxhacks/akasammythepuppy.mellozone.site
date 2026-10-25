@@ -38,6 +38,8 @@ jobs:
 
       - name: Upload Search Console report bundle
         if: always()
+        # Evidence is best-effort: a full account artifact quota must not fail a run whose checks passed.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: search-console-report-${{ github.run_id }}

@@ -97,6 +97,8 @@ jobs:
 
       - name: Upload Lighthouse report bundle
         if: always()
+        # Evidence is best-effort: a full account artifact quota must not fail a run whose checks passed.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-site-health-${{ github.run_id }}

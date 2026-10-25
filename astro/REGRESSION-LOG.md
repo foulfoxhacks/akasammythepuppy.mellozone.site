@@ -1,5 +1,10 @@
 # Screaming Frog follow-up regression log
 
+## Evidence uploads made best-effort — 2026-10-25
+
+- Validation run `40231806341` passed every build and test step and failed at "Upload validation evidence": "Failed to CreateArtifact: Artifact storage quota has been hit". The quota is account-wide; this repository holds 6 MB of artifacts, while `sentriq-moderation` holds 808 MB, left in place at the owner's request.
+- All six `actions/upload-artifact` steps (validation, three feed refreshes, Search Console watch, weekly health report) now carry `continue-on-error: true`, so a full quota no longer turns a passing run red. Evidence is still uploaded whenever storage allows. All workflow files were parsed with the `yaml` package to confirm every upload step carries the flag.
+
 ## Feeds off the build, part 2: pages render the latest snapshot — 2026-10-25
 
 - New `worker/src/feed-pages.js`: for `/`, `/work/` and `/community/`, a valid KV snapshot is rendered into the feed containers with HTMLRewriter using the shared renderer; without one the built page is served untouched. The page ETag becomes the built ETag plus a snapshot tag, and the built page is always fetched without the browser's conditional headers.

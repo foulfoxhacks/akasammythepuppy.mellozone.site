@@ -138,6 +138,8 @@ jobs:
         run: npm run check:freshness -- social mediaKit
       - name: Save refresh evidence
         if: always()
+        # Evidence is best-effort: a full account artifact quota must not fail a run whose checks passed.
+        continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
           name: social-feed-check-${{ github.run_id }}

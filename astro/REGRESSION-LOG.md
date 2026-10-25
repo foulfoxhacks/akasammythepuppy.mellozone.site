@@ -1,5 +1,10 @@
 # Screaming Frog follow-up regression log
 
+## Admin grant store bound — 2026-10-25
+
+- Created the `ADMIN_GRANTS` KV namespace (`fbd6932d25c14a5f85acc26522118d66`) with the `cf` CLI, because the global `wrangler` OAuth login had expired ("Authentication error [code: 10000]"), and bound it in `wrangler.jsonc`. `npx wrangler deploy --dry-run` resolves it.
+- With only the binding present, `/admin/` still answers 503 (`no-store`, `noindex, nofollow`) and now lists exactly the missing secrets: `ADMIN_SESSION_KEY`, `ADMIN_GRANT_KEY`, `ADMIN_GITHUB_CLIENT_ID`, `ADMIN_GITHUB_CLIENT_SECRET`. `tools/test-admin-connections.mjs` 21 of 21. No secret is set by this change; the content pipeline is unaffected until `ADMIN_GRANT_ENDPOINT` and `ADMIN_POLLER_TOKEN` exist in GitHub.
+
 ## Evidence uploads made best-effort — 2026-10-25
 
 - Validation run `40231806341` passed every build and test step and failed at "Upload validation evidence": "Failed to CreateArtifact: Artifact storage quota has been hit". The quota is account-wide; this repository holds 6 MB of artifacts, while `sentriq-moderation` holds 808 MB, left in place at the owner's request.

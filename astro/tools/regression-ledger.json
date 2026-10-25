@@ -332,6 +332,16 @@
       "alsoEnforcedBy": [
         "test:worker: tools/test-worker.mjs asserts the 301, its Location and query string for every form of the old address"
       ]
+    },
+    {
+      "id": "feeds-api-serves-only-valid-snapshots",
+      "invariant": "/api/feeds/:name serves a KV snapshot only when it passes the same rules the build applies, and otherwise falls back to the snapshot packaged in the build, labelling which one it used.",
+      "regression": "New surface for phase 1 of moving feeds off rebuilds. A KV snapshot is rendered into public pages without a build in between, so nothing else stands between a malformed or hostile poller write and the live site: plain-HTTP links, images hotlinked from another origin, a foreign community article or a non-boolean live flag would all have reached visitors.",
+      "firstSeen": "2026-10-25",
+      "enforcedBy": [
+        "tools/test-feeds-api.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

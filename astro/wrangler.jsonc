@@ -12,11 +12,17 @@
   ],
   "keep_vars": true,
   "services": [{"binding": "SOCIAL_POLLER", "service": "social-poller"}],
-  // Platform connections at /admin/. Uncomment once the namespace exists, with the id that
-  // `wrangler kv namespace create ADMIN_GRANTS` prints; a placeholder id fails deploy, and
-  // until the binding is present the admin surface answers 503 and the content pipeline keeps
-  // using its GitHub Actions secrets exactly as before. See the README.
-  // "kv_namespaces": [{"binding": "ADMIN_GRANTS", "id": "<id from wrangler kv namespace create>"}],
+  "kv_namespaces": [
+    // Latest social, community and live snapshots, served at /api/feeds/* and rendered into pages
+    // at request time, so a feed refresh does not need a rebuild. Without a snapshot the Worker
+    // falls back to the one packaged in the build.
+    {"binding": "FEEDS", "id": "f59e6ae65d804d07a6be280ed51d8907"}
+    // Platform connections at /admin/. Add this entry once the namespace exists, with the id that
+    // `wrangler kv namespace create ADMIN_GRANTS` prints; a placeholder id fails deploy, and
+    // until the binding is present the admin surface answers 503 and the content pipeline keeps
+    // using its GitHub Actions secrets exactly as before. See the README.
+    // {"binding": "ADMIN_GRANTS", "id": "<id from wrangler kv namespace create>"}
+  ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

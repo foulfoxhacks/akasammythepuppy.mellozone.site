@@ -508,6 +508,40 @@
           "WebSite"
         ]
       },
+      "/changelog/feeds-start-moving-off-the-build/": {
+        "title": "Feeds start moving off the build | Sammy",
+        "description": "Every social, community and live-status refresh used to commit a file and rebuild the whole site. The first two pieces of the replacement are in: one renderer for feed cards shared by the build and the Worker, and a Worker endpoint that serves the latest feed snapshots with a safe fallback.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/feeds-start-moving-off-the-build/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/feeds-start-moving-off-the-build/ [en-US]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/feeds-start-moving-off-the-build/",
+        "ogTitle": "Feeds start moving off the build | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/furry-con-archives-redesign-case-study/": {
         "title": "Furry Con Archives portfolio reference release | Sammy",
         "description": "A new first-party case study documents Sammy's Furry Con Archives redesign work while keeping FCA, Consurf and Mello Zone attribution boundaries explicit.",
@@ -1563,6 +1597,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/engineering-audit-and-verification-recovery/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/feeds-start-moving-off-the-build/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

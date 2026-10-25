@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-32 invariants across 8 suites.
+33 invariants across 8 suites.
 
 ## audit
 
@@ -316,4 +316,13 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-platform-grants.mjs`  
 **First recorded:** 2026-10-02
+
+### feeds-api-serves-only-valid-snapshots
+
+**Must hold:** /api/feeds/:name serves a KV snapshot only when it passes the same rules the build applies, and otherwise falls back to the snapshot packaged in the build, labelling which one it used.
+
+**What went wrong:** New surface for phase 1 of moving feeds off rebuilds. A KV snapshot is rendered into public pages without a build in between, so nothing else stands between a malformed or hostile poller write and the live site: plain-HTTP links, images hotlinked from another origin, a foreign community article or a non-boolean live flag would all have reached visitors.
+
+**Enforced by:** `tools/test-feeds-api.mjs`  
+**First recorded:** 2026-10-25
 

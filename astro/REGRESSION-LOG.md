@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## Feeds off the build, part 1: shared renderer and read path — 2026-10-25
+
+- Social and community card markup moved from `static-social-feed.ts` and `static-community-feed.ts` into `src/lib/feed-render.js`, which the Worker can import. Verified as a pure refactor: a baseline build before the move and a build after it were compared with `diff -r`, and all 262 files in `dist/` were byte-identical.
+- Created the `FEEDS` KV namespace (`f59e6ae65d804d07a6be280ed51d8907`) with the global `wrangler` 4.118. The project-local `npx wrangler` 4.152 failed with "Authentication error [code: 10000]" because its stored OAuth login was not the one the global install refreshes; not a repository problem.
+- New `worker/src/feeds.js` serves `/api/feeds/:name` from KV after validating with `FEED_VALIDATORS`, falling back to the packaged snapshot. `tools/test-feeds-api.mjs` (`test:worker`) covers KV, fallback for empty, unreachable and unbound KV, eight kinds of rejected snapshot, 304, HEAD, 405, 404 and 503. A deliberate mutation that disabled the social item checks made the rejection test fail as it should; restored.
+
 ## Old blog address redirect — 2026-10-25
 
 - After `1c4d1d0` deployed, `/blog/2026-10-24-life-update-after-moving/` answered 404. It had served the post as a bare Markdown page for about four hours on `37967a9`, and IndexNow ran on that release.

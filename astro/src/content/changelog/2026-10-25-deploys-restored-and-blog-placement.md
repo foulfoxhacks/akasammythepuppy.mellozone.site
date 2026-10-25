@@ -79,3 +79,26 @@ because nothing on the site loads Google Fonts. `connect-src` is unchanged.
 - Against `npm run preview`: `npm run test:browser`, 0 failures across 38 routes, and
   `npm run test:a11y`, 0 failures across 86 checks. The presence card still opens its Lanyard
   socket under the tightened policy, with no CSP violations or console errors.
+
+## Follow-up: the old address now redirects
+
+The post was live for about four hours at `/blog/2026-10-24-life-update-after-moving/` before
+this release, and the IndexNow submission ran on that deploy, so the address may already be in a
+search index or a shared link. After the move it answered 404.
+
+The Worker now keeps a short list of moved addresses and answers each with a permanent 301 to
+its replacement, here `/blog/life-update-after-streaming/`. It accepts the address with or
+without its trailing slash or `index.html`, keeps any query string such as a campaign tag, and
+runs after the HTTPS redirect, so the new location is always an `https` address.
+
+`tools/test-worker.mjs` asserts the redirect in each of those forms. A new built-output check,
+`tools/test-moved-paths.mjs`, fails if a moved address ever points at a page the build does not
+produce or the sitemap does not list, or if the old address is built again and would be hidden
+behind the redirect.
+
+Verified with `npm run test:delivery` (184 of 184), `npm run build`, `npm run test:worker`
+(77 of 77, including the redirect assertions), `npm run test:built` (287 of 287, including the
+three new checks), the release audit across 38 canonical pages and `npm run check:feeds`. Against
+`npm run preview`, each form of the old address answered 301 with the new location and query
+string intact, following it reached a 200, `npm run test:browser` reported 0 failures across 38
+routes and `npm run test:a11y` 0 failures across 86 checks.

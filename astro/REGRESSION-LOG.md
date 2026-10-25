@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Old blog address redirect — 2026-10-25
+
+- After `1c4d1d0` deployed, `/blog/2026-10-24-life-update-after-moving/` answered 404. It had served the post as a bare Markdown page for about four hours on `37967a9`, and IndexNow ran on that release.
+- The Worker now answers addresses in `MOVED_PATHS` with a 301 (`cache-control: public, max-age=86400`) to the replacement, normalising a missing trailing slash and `/index.html`, preserving the query string, and running after the HTTP-to-HTTPS 308.
+- `tools/test-worker.mjs` asserts the 301 and `Location` for each form, the preserved query, the 308 taking precedence over HTTP, and that the replacement still serves 200. New `tools/test-moved-paths.mjs` (`test:built`) fails if a target is not built or not in the sitemap, or if an old address is built again. Ledger row `moved-addresses-land-on-real-pages` added; no checks failed on the way.
+- Verified end to end through `npm run preview` with `curl`: 301 for `/…-moving/`, `/…-moving` and `/…-moving/?utm_source=x`, each followed to a 200 at `/blog/life-update-after-streaming/`.
+
 ## Deploys restored and blog placement — 2026-10-25
 
 - Cloudflare Workers Builds failed for `4101646` and `9e97742` at dependency install: npm 10.9.2 `npm ci` stopped with `EUSAGE` — "lock file's undici@7.30.1 does not satisfy undici@7.29.1". The `overrides` entry forcing `undici` 7.30.1 under `miniflare` (which pins 7.29.1) is accepted by npm 11 but not npm 10. Production stayed on `37967a9`. Reproduced locally with `npx npm@10.9.2 ci --dry-run`; removing the override fixes it. `miniflare` is dev-only, so `npm audit --omit=dev --audit-level=high` still reports 0; one high `undici` advisory remains inside the local simulator.

@@ -18,6 +18,26 @@ function isIndexablePath(pathname) {
   return INDEXABLE_PATHS.has(pathname) || /^\/(?:blog|changelog)\/[^/]+\/$/.test(pathname);
 }
 
+// Addresses that moved. A permanent redirect hands their inbound links and any search-engine
+// record to the page that replaced them. tools/test-worker.mjs checks the redirects;
+// tools/test-moved-paths.mjs checks against the build that every target is a real page and that
+// no old address is still built as one.
+export const MOVED_PATHS = new Map([
+  // Served for about four hours on 24 October 2026 as a bare Markdown page, before the post
+  // joined the blog collection under its own slug.
+  ['/blog/2026-10-24-life-update-after-moving/', '/blog/life-update-after-streaming/']
+]);
+
+// Old links may name the directory with or without its slash, or its index.html.
+function movedTarget(url) {
+  const key = url.pathname.replace(/\/index\.html$/, '/').replace(/([^/])$/, '$1/');
+  const target = MOVED_PATHS.get(key);
+  if (!target) return null;
+  const location = new URL(target, url);
+  location.search = url.search;
+  return location;
+}
+
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -285,6 +305,14 @@ export default {
     if (url.protocol === 'http:' && !isLocalHost) {
       url.protocol = 'https:';
       return Response.redirect(url, 308);
+    }
+
+    const moved = movedTarget(url);
+    if (moved) {
+      return new Response(null, {
+        status: 301,
+        headers: { location: moved.href, 'cache-control': 'public, max-age=86400' }
+      });
     }
 
     // Before anything that reads assets or logs crawler traffic: /admin/* is never a page of the

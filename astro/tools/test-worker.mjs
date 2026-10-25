@@ -186,4 +186,22 @@ assert.equal(staticAsset.headers.get('cache-control'), 'public, max-age=31536000
 assert.equal(staticAsset.headers.get('x-robots-tag'), null);
 assert.equal(staticAsset.headers.get('content-security-policy'), null);
 
+// A moved address answers 301 with its replacement in every form an old link could take, keeps
+// the query string, and never reaches the asset layer where it would be a 404.
+for (const form of [
+  '/blog/2026-10-24-life-update-after-moving/',
+  '/blog/2026-10-24-life-update-after-moving',
+  '/blog/2026-10-24-life-update-after-moving/index.html'
+]) {
+  const moved = await worker.fetch(new Request(`${SITE}${form}`), env);
+  assert.equal(moved.status, 301, form);
+  assert.equal(moved.headers.get('location'), `${SITE}/blog/life-update-after-streaming/`, form);
+}
+const movedWithQuery = await worker.fetch(new Request(`${SITE}/blog/2026-10-24-life-update-after-moving/?utm_source=discord`), env);
+assert.equal(movedWithQuery.headers.get('location'), `${SITE}/blog/life-update-after-streaming/?utm_source=discord`);
+const movedOverHttp = await worker.fetch(new Request('http://akasammythepuppy.me/blog/2026-10-24-life-update-after-moving/'), env);
+assert.equal(movedOverHttp.status, 308, 'HTTPS is enforced before the move, so the 301 always names an https address');
+const replacement = await worker.fetch(new Request(`${SITE}/blog/life-update-after-streaming/`), env);
+assert.equal(replacement.status, 200);
+
 console.log('Worker regression tests passed.');

@@ -2,6 +2,7 @@
   {
     "slug": "seo-index-variscripts",
     "name": "SEO-INDEX VariScripts",
+    "searchTitle": "SEO-INDEX VariScripts: Technical SEO & Indexing Toolkit",
     "category": "Web diagnostics",
     "summary": "Cross-platform technical SEO, indexing, GEO and AEO diagnostics with a command-line toolkit and a local graphical workbench.",
     "problem": "Crawl access, redirects, canonical URLs, structured data and internal links can disagree. This toolkit collects that evidence in one workflow so site owners can investigate the disagreement before changing their site.",
@@ -36,6 +37,7 @@
   {
     "slug": "pearconnect",
     "name": "PearConnect Song Requests",
+    "searchTitle": "PearConnect: Pear Desktop Song Requests for Twitch & TikTok",
     "category": "Streaming tools",
     "summary": "A local-first song-request bridge that connects Twitch, TikTok through TikFinity, and YouTube Live to a shared Pear Desktop queue.",
     "problem": "Requests from several streaming platforms need one queue, consistent rules and a way for the streamer to verify the player connection. PearConnect brings the adapters, request rules and local controls together.",
@@ -70,6 +72,7 @@
   {
     "slug": "tikcord",
     "name": "TikCord Presence",
+    "searchTitle": "TikCord: TikTok LIVE to Discord Rich Presence | Sammy",
     "category": "Streaming tools",
     "summary": "A Node.js and TypeScript bridge that mirrors TikTok LIVE status into Discord Rich Presence with stream details and watch/profile buttons.",
     "problem": "TikTok LIVE activity and a Discord desktop profile are separate systems. TikCord forwards live-room state to the local Discord client so a profile can show that a stream is running and where to watch it.",
@@ -102,6 +105,7 @@
   {
     "slug": "unitycord",
     "name": "UnityCord Presence",
+    "searchTitle": "UnityCord: Discord Rich Presence for Unity & VCC | Sammy",
     "category": "Editor integrations",
     "summary": "Editor-only Discord Rich Presence for Unity and VRChat Creator Companion projects, with project detection and editor activity updates.",
     "problem": "A generic Unity activity label does not explain which kind of VRChat project is open or what the editor is doing. UnityCord reads local editor and VCC state to build a more specific Discord presence.",
@@ -134,6 +138,7 @@
   {
     "slug": "rank-math-nextjs",
     "name": "Rank Math for Next.js",
+    "searchTitle": "Rank Math SEO for Next.js App Router | Setup & Source",
     "category": "Web diagnostics",
     "summary": "An independent Next.js App Router port derived from Rank Math SEO 1.0.275, adapting its admin experience and runtime contracts beyond WordPress.",
     "problem": "Rank Math's WordPress interfaces rely on WordPress routes, options and hooks. This port replaces those primitives with Next.js routes, components and adapters while retaining the original administrative structure.",

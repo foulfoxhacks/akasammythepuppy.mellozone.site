@@ -11,13 +11,16 @@ const graph=html=>JSON.parse(html.match(/<script\b[^>]*type="application\/ld\+js
 test('five deliberately authored projects have complete pinned source evidence',()=>{
   assert.deepEqual(projects.map(p=>p.slug),expected);
   for(const p of projects){
-    for(const key of ['name','category','summary','problem','status','statusDetail','repository','install','installNote','license','licensePath','licenseNote','releaseNote','mediaKind','mediaAlt','mediaCaption','mediaSource']) assert.ok(p[key]?.trim(),`${p.slug}: ${key}`);
+    for(const key of ['name','searchTitle','category','summary','problem','status','statusDetail','repository','install','installNote','license','licensePath','licenseNote','releaseNote','mediaKind','mediaAlt','mediaCaption','mediaSource']) assert.ok(p[key]?.trim(),`${p.slug}: ${key}`);
     assert.match(p.commit,/^[a-f0-9]{40}$/);
     assert.match(p.reviewed,/^\d{4}-\d{2}-\d{2}$/);
     assert.match(p.repository,/^https:\/\/github.com\/foulfoxhacks\/[A-Za-z0-9-]+$/);
     for(const key of ['docs','features','requirements','limitations','languages'])assert.ok(p[key].length,`${p.slug}: ${key}`);
     for(const slug of p.related)assert.ok(expected.includes(slug)&&slug!==p.slug);
+    // The guide's <title>. Search results truncate past about 60 characters.
+    assert.ok(p.searchTitle.length<=60,`${p.slug}: searchTitle is ${p.searchTitle.length} characters`);
   }
+  assert.equal(new Set(projects.map(p=>p.searchTitle)).size,projects.length,'project search titles must be unique');
 });
 
 test('each guide exposes source, install, license and review content without JavaScript',async()=>{

@@ -1,5 +1,18 @@
 # Screaming Frog follow-up regression log
 
+## Search titles and descriptions — 2026-10-26
+
+- Sixteen titles and eight descriptions changed, chosen from the Google Search Console and Bing
+  Webmaster exports. Each `<title>` and meta description changed; social-preview and JSON-LD copies
+  changed only where they had been identical to the old text. Visible copy is unchanged.
+- Project guides take their title from a new `searchTitle` field in `src/data/projects.json`
+  instead of the "Name — Setup & Source" template. `tools/test-projects.mjs` now requires the
+  field, a length of 60 characters or fewer, and uniqueness. A project without it would otherwise
+  have been titled "undefined".
+- No check failed. `npm run prebuild` ran before `npm run test:delivery`, so the sitemap dates
+  were current when they were checked. `tools/indexing-surface.json` was rewritten deliberately.
+  Its diff was reviewed: changed titles and descriptions, plus the new changelog route.
+
 ## One header, footer and breadcrumb style — 2026-10-26
 
 - A survey of every sitemap route plus a missing path at 1440, 1024, 768 and 390 px found five problems:

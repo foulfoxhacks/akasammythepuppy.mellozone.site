@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## Admin sign-in blocked by form-action — 2026-10-26
+
+- After the admin secrets were set, `/admin/` showed "Sign in with GitHub" but the button did nothing. Reproduced in headless Chrome against production: `GET /admin/login` was sent, then Chrome logged a `form-action` violation and stayed on `/admin/`. `ADMIN_CSP` named the four platform consent origins but not `https://github.com`, and Chrome applies `form-action` to the 303 that follows the form.
+- `GITHUB_AUTHORIZE` is now one constant used by `startGithubLogin` and by the policy's `FORM_TARGETS`. New check in `tools/test-admin-connections.mjs` follows the real `/admin/login` redirect and requires its origin in `form-action`; removing GitHub from `FORM_TARGETS` made it fail; restored.
+- Verified the fix in Chrome against `npm run preview` with throwaway values in a temporary, git-ignored `astro/.dev.vars` (deleted afterwards): the click reached GitHub's sign-in page with no console errors. Not yet verified: a completed sign-in with the production GitHub App, which needs the owner's account.
+
 ## Admin grant store bound — 2026-10-25
 
 - Created the `ADMIN_GRANTS` KV namespace (`fbd6932d25c14a5f85acc26522118d66`) with the `cf` CLI, because the global `wrangler` OAuth login had expired ("Authentication error [code: 10000]"), and bound it in `wrangler.jsonc`. `npx wrangler deploy --dry-run` resolves it.

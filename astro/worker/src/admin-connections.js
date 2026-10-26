@@ -30,6 +30,7 @@ const SESSION_TTL_SECONDS = 8 * 3600;
 const STATE_TTL_SECONDS = 600;
 const REFRESH_MARGIN_SECONDS = 900;
 const ADMIN_LOGIN = 'foulfoxhacks';
+const GITHUB_AUTHORIZE = 'https://github.com/login/oauth/authorize';
 
 export const PLATFORMS = {
   tiktok: {
@@ -178,15 +179,17 @@ function setCookie(name, value, maxAge) {
 }
 
 // A page that holds credentials gets the tightest policy the page can function under: no scripts
-// at all, no framing, no base-tag rewriting. form-action has to name the consent screens because
-// a browser applies it to the redirect that follows a form submission, and every Connect button
-// is a form that redirects to a platform.
+// at all, no framing, no base-tag rewriting. form-action has to name every consent screen a form
+// leads to, because a browser applies it to the redirect that follows a form submission: each
+// Connect button redirects to a platform, and Sign in with GitHub redirects to GitHub. Leaving
+// GitHub out made the sign-in button silently do nothing in Chrome.
+const FORM_TARGETS = [GITHUB_AUTHORIZE, ...Object.values(PLATFORMS).map((definition) => definition.authorize)];
 const ADMIN_CSP = [
   "default-src 'none'",
   "style-src 'unsafe-inline'",
   "script-src 'none'",
   "img-src 'none'",
-  `form-action 'self' ${[...new Set(Object.values(PLATFORMS).map((definition) => new URL(definition.authorize).origin))].sort().join(' ')}`,
+  `form-action 'self' ${[...new Set(FORM_TARGETS.map((target) => new URL(target).origin))].sort().join(' ')}`,
   "base-uri 'none'",
   "frame-ancestors 'none'"
 ].join('; ');
@@ -477,7 +480,7 @@ export async function adminRequest(request, env) {
 async function startGithubLogin(request, env) {
   const state = randomToken();
   await env.ADMIN_GRANTS.put(`state:github:${state}`, '1', {expirationTtl: STATE_TTL_SECONDS});
-  const url = new URL('https://github.com/login/oauth/authorize');
+  const url = new URL(GITHUB_AUTHORIZE);
   url.searchParams.set('client_id', env.ADMIN_GITHUB_CLIENT_ID);
   url.searchParams.set('redirect_uri', new URL('/admin/callback', request.url).toString());
   url.searchParams.set('state', state);

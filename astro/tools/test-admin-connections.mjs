@@ -425,3 +425,18 @@ test('the admin pages carry a policy a credential page should have', async () =>
   }
   assert.equal((await get('/admin/', {env})).headers.get('x-frame-options'), 'DENY');
 });
+
+test('the Sign in with GitHub form may follow its redirect to GitHub', async () => {
+  // The sign-in button is a form too. With GitHub missing from form-action, Chrome blocked the
+  // redirect and the button silently did nothing. Check against where /admin/login actually sends
+  // the browser, so the policy cannot drift from the sign-in code again.
+  const env = stubEnv();
+  const page = await get('/admin/', {env});
+  const policy = page.headers.get('content-security-policy');
+  const formAction = policy.split(';').map((part) => part.trim()).find((part) => part.startsWith('form-action ')).split(/\s+/).slice(1);
+  assert.match(await page.text(), /<form method="get" action="\/admin\/login">/);
+  const login = await get('/admin/login', {env});
+  const target = new URL(login.headers.get('location'));
+  assert.equal(target.origin, 'https://github.com');
+  assert.ok(formAction.includes(target.origin), `form-action ${formAction.join(' ')} must permit ${target.origin}`);
+});

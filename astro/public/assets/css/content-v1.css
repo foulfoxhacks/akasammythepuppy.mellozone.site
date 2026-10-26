@@ -12,10 +12,18 @@
 .content-card p{max-width:48rem;margin:.8rem 0 0;color:#aaa1ae;line-height:1.7}
 .content-article header{max-width:58rem;padding-bottom:2rem;border-bottom:1px solid var(--line)}
 .content-article header time{color:#ff95d3;font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
-.content-article header h1{margin:.6rem 0 0;color:#fff;font-size:clamp(3rem,7vw,6.5rem);line-height:.88;letter-spacing:-.065em}
+/* A 3rem floor split words like "connections" on 320px phones. */
+.content-article header h1{margin:.6rem 0 0;color:#fff;font-size:clamp(2.6rem,7vw,6.5rem);line-height:.88;letter-spacing:-.065em}
 .content-article header p{margin:1.2rem 0 0;color:#bbb1bd;font-size:clamp(1.05rem,2vw,1.35rem);line-height:1.65}
 .content-article-figure{width:min(100%,64rem);margin:clamp(2rem,5vw,4rem) 0 0}.content-article-figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:1rem}.content-article-figure figcaption{margin-top:.75rem;color:var(--muted);font-size:.82rem;line-height:1.5}
 .content-body{width:min(100%,52rem);padding-top:clamp(2rem,5vw,4rem);color:#d4ced9;font-size:clamp(1rem,1.4vw,1.12rem);line-height:1.8}
 .content-body h2,.content-body h3{margin:2em 0 .65em;color:#fff;line-height:1.05;letter-spacing:-.035em}.content-body h2{font-size:clamp(2rem,4vw,3.4rem)}.content-body h3{font-size:clamp(1.4rem,3vw,2.2rem)}
 .content-body a{color:#ff9bd6;text-underline-offset:.2em}.content-body img{height:auto;margin:2rem 0}.content-body pre{overflow:auto;padding:1rem;border:1px solid var(--line);background:#08060e}.content-body code{font-size:.9em}.content-body blockquote{margin:2rem 0;padding-left:1.2rem;border-left:2px solid #ff8dd0;color:#fff}
 @media(max-width:42rem){.content-index,.content-article{width:min(100% - 1.2rem,76rem)}.content-card{grid-template-columns:1fr;gap:.55rem;padding:1.25rem}.content-card:after{width:2.5rem;height:2.5rem}}
+/* Markdown tables had no styles, so a wide table ran past the screen on phones. Cells wrap, and
+   long code paths may break, so a table always fits its column. */
+.content-article table{width:100%;margin:1.6rem 0;border-collapse:collapse;table-layout:fixed;font-size:.92rem;line-height:1.5}
+.content-article :is(th,td){padding:.6rem .75rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.content-article th{color:#f0c890;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.content-article td code{font-size:.85em}
+@media(max-width:42rem){.content-article table{font-size:.85rem}.content-article :is(th,td){padding:.5rem .4rem}}

@@ -610,6 +610,40 @@
           "WebSite"
         ]
       },
+      "/changelog/footer-privacy-signal/": {
+        "title": "The footer shows each visitor their own privacy signal | Sammy",
+        "description": "Every page's footer now tells visitors whether their browser sends Global Privacy Control or Do Not Track, and that analytics are off for the visit when it does, using the same check that decides whether analytics load at all.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/footer-privacy-signal/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/footer-privacy-signal/ [en-US]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/footer-privacy-signal/",
+        "ogTitle": "The footer shows each visitor their own privacy signal | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/furry-con-archives-redesign-case-study/": {
         "title": "Furry Con Archives portfolio reference release | Sammy",
         "description": "A new first-party case study documents Sammy's Furry Con Archives redesign work while keeping FCA, Consurf and Mello Zone attribution boundaries explicit.",
@@ -1038,6 +1072,40 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/stylesheet-states-what-applies/",
         "ogTitle": "The stylesheet now says what actually applies | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/text-that-fits/": {
+        "title": "Text that fits at every width | Sammy The Femboy Puppy",
+        "description": "A check of every page at five screen widths found headings split mid-word, buttons pushed off the screen, a table wider than a phone and labels under 11 pixels. All of it is fixed, and a new test fails any release that brings it back.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/text-that-fits/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/text-that-fits/ [en-US]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/text-that-fits/",
+        "ogTitle": "Text that fits at every width | Sammy The Femboy Puppy",
         "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -1852,6 +1920,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/footer-privacy-signal/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/furry-con-archives-redesign-case-study/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -1919,6 +1993,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/stylesheet-states-what-applies/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/text-that-fits/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

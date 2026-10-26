@@ -52,6 +52,7 @@ for (const file of (await htmlFiles(dist)).filter(isCanonicalPage)) {
     header: block(html, /<header[^>]*class="site-header[^"]*"[\s\S]*?<\/header>/),
     footerNav: block(html, /<nav[^>]*class="footer-links"[\s\S]*?<\/nav>/),
     legal: block(html, /<p class="footer-legal">[\s\S]*?<\/p>/),
+    privacySignal: block(html, /<p class="footer-privacy-signal"[\s\S]*?<\/p>/),
     breadcrumbs: [...html.matchAll(/<nav\b[^>]*aria-label="Breadcrumb"[^>]*>[\s\S]*?<\/nav>/g)].map((match) => match[0])
   });
 }
@@ -69,6 +70,17 @@ for (const document of documents) {
   test(`${document.route} renders the shared footer navigation`, () => {
     assert.ok(document.footerNav, `${document.route} has no footer navigation`);
     assert.deepEqual(hrefs(document.footerNav), EXPECTED_FOOTER);
+  });
+
+  // site-v18.js swaps in the sentence for the visitor's own signal; the page must carry all three,
+  // a general sentence for visitors without JavaScript, and the way to the privacy choices.
+  test(`${document.route} shows the visitor's privacy signal in the footer`, () => {
+    assert.ok(document.privacySignal, `${document.route} has no privacy signal in the footer`);
+    for (const state of ['gpc', 'dnt', 'none']) {
+      assert.match(document.privacySignal, new RegExp(`data-text-${state}="[^"]+"`), `${document.route}: no ${state} sentence`);
+    }
+    assert.match(document.privacySignal, /<span data-privacy-signal-text>[^<]+<\/span>/);
+    assert.deepEqual(hrefs(document.privacySignal), ['/privacy/#choices']);
   });
 
   test(`${document.route} links the policy pages beside an unchanged copyright line`, () => {

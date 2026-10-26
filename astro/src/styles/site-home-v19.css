@@ -486,10 +486,12 @@ main [id] {
   position: relative;
   z-index: 1;
 }
+/* 10ch was narrower than "DEVELOPMENT" in this weight and case (about 11.3ch), so the word split
+   mid-way at every width. The longest heading word has to fit the measure. */
 .scene-copy h2,
 .links-content h2,
 .feed-heading h2 {
-  max-width: 10ch;
+  max-width: min(11.6ch, 100%);
   margin: 0 0 1.5rem;
   color: transparent;
   background:
@@ -501,7 +503,9 @@ main [id] {
       var(--zone-two));
   -webkit-background-clip: text;
   background-clip: text;
-  font-size: clamp(3.7rem, 7.25vw, 7.8rem);
+  /* Capped at 5.6rem: past about 1240px the copy column stops widening while 7.25vw kept
+     growing, and "DEVELOPMENT" split at 1440px. */
+  font-size: clamp(3.7rem, 7.25vw, 5.6rem);
   font-weight: 950;
   line-height: .86;
   letter-spacing: -.065em;
@@ -632,7 +636,7 @@ main [id] {
   border: 1px solid rgba(255, 255, 255, .28);
   border-radius: 999px;
   color: #fff;
-  font-size: .62rem;
+  font-size: .72rem;
   font-weight: 850;
   text-transform: uppercase;
 }
@@ -718,7 +722,7 @@ main [id] {
 .feed-heading .feed-kicker {
   align-self: start;
   color: #f0c890;
-  font-size: .68rem;
+  font-size: .72rem;
   font-weight: 880;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -811,7 +815,7 @@ main [id] {
   padding: .3rem .5rem;
   background: #05040bd1;
   color: #fff;
-  font-size: .63rem;
+  font-size: .72rem;
   font-weight: 880;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -850,7 +854,7 @@ main [id] {
   margin-top: auto;
   padding-top: 1rem;
   color: #a88f75;
-  font-size: .68rem;
+  font-size: .72rem;
 }
 .feed-card-open {
   color: #fff;
@@ -1157,10 +1161,11 @@ main [id] {
     min-height: auto;
     padding: 4.7rem 1.2rem 5rem;
   }
+  /* 15vw put "DEVELOPMENT" past the column on phones; 12.5vw keeps it whole down to 320px. */
   .scene-copy h2,
   .links-content h2,
   .feed-heading h2 {
-    font-size: clamp(3.1rem, 15vw, 5.2rem);
+    font-size: clamp(2.3rem, 12.5vw, 5.2rem);
   }
   .scene-copy > p,
   .links-content > p {

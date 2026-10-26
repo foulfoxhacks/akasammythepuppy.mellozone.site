@@ -89,6 +89,26 @@ export function renderSiteHeader({ activePath, brandHref = '/', variant = 'defau
   ].join('\n');
 }
 
+/**
+ * The footer tells each visitor which privacy signal their own browser sends. site-v18.js picks
+ * the sentence from navigator.globalPrivacyControl and navigator.doNotTrack: the same values
+ * site-analytics.js reads before loading any analytics, and the Worker reads (as Sec-GPC and DNT)
+ * before forwarding an event to Meta. Without JavaScript the general sentence stays.
+ */
+export const PRIVACY_SIGNAL_TEXT = {
+  general: 'This site respects Global Privacy Control and Do Not Track.',
+  gpc: 'Your browser sends Global Privacy Control, so analytics are off for this visit.',
+  dnt: 'Your browser sends Do Not Track, so analytics are off for this visit.',
+  none: 'Your browser sends no privacy signal. Turn on Global Privacy Control to switch analytics off.'
+} as const;
+
+const SHIELD_ICON = '<svg aria-hidden="true" class="privacy-signal-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 10 4.1-1.6 7-5.6 7-10V6z"></path><path class="privacy-signal-check" d="m9 12 2 2 4-4"></path></svg>';
+
+function renderPrivacySignal() {
+  const { general, gpc, dnt, none } = PRIVACY_SIGNAL_TEXT;
+  return `<p class="footer-privacy-signal" data-privacy-signal data-text-gpc="${gpc}" data-text-dnt="${dnt}" data-text-none="${none}">${SHIELD_ICON}<span class="privacy-signal-copy"><span data-privacy-signal-text>${general}</span> <a href="/privacy/#choices">Your choices</a></span></p>`;
+}
+
 export interface FooterOptions {
   /** Pathname of the page being rendered; its own footer link is marked aria-current="page". */
   activePath?: string;
@@ -109,7 +129,7 @@ export function renderSiteFooter({ activePath, sectionPath }: FooterOptions = {}
     return `<a${current} href="${href}">${label}</a>`;
   };
   return [
-    `<footer class="site-footer"><div class="site-footer-inner"><div class="footer-brand"><strong>${AUTHOR}</strong><span>${BRAND_TAGLINE}</span></div>`,
+    `<footer class="site-footer"><div class="site-footer-inner"><div class="footer-brand"><strong>${AUTHOR}</strong><span>${BRAND_TAGLINE}</span>${renderPrivacySignal()}</div>`,
     `<nav aria-label="Footer navigation" class="footer-links">${FOOTER_NAV.map(link).join('')}</nav>`,
     `<p class="footer-legal"><span class="footer-legal-main"><span>© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span class="footer-policy">${LEGAL_NAV.map(link).join('')}</span></span><span>Design foundation: <a href="https://html5up.net/big-picture">Big Picture by HTML5 UP</a>.</span></p></div></footer>`
   ].join('\n');

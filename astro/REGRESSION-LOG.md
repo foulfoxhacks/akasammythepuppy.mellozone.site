@@ -1,5 +1,56 @@
 # Screaming Frog follow-up regression log
 
+## Text that fits at every width — 2026-10-26
+
+- An audit of every route plus the error page at 320, 390, 768, 1024 and 1440 px measured every
+  text holder. It checked for clipping, truncation, words split across lines, text past either
+  edge, text under the fixed header, text under 11 px, and overlapping text boxes.
+- Root cause of the split headings: `src/lib/layout-safety.ts` sets `overflow-wrap: break-word` on
+  display headings as an overflow safety net. The net worked, but the headings were sized so that
+  it had to fire. `.community-hero-copy h1` (10.5ch) and the home `.scene-copy h2` (10ch) capped
+  their width below their longest word: "COMMUNITIES" is about 11.1ch, "DEVELOPMENT" about 11.3ch.
+  Because the cap is in `ch`, it scales with the font, so no font size could fit. Both are now
+  `min(11.6ch, 100%)`.
+- The home titles still split at 1440 px after that. The copy column stops widening at about
+  621 px while `7.25vw` kept growing the type to 104 px, so the maximum is now 5.6rem. Phone
+  floors were lowered for the home titles (12.5vw), `.about-philosophy h2` and
+  `.content-article header h1` (2.6rem).
+- Other fixes:
+  - `.community-blog-heading` wraps;
+  - article tables are styled with fixed layout and wrapping cells;
+  - the featured blog headline is unclamped, and side summaries clamp at 4 lines;
+  - `.about-now-label` is sized to its column;
+  - Connect cards without an icon get a 5.75rem label column on phones;
+  - the contact address carries a `<wbr>` after "@" and no longer uses `overflow-wrap: anywhere`;
+  - twenty sub-11 px label sizes were raised to 0.72rem (header tagline 0.7rem).
+- False positives in the first audit pass, then fixed in the audit:
+  - wrapped inline links have a bounding box that spans both lines, so they appeared to overlap
+    their neighbours; line boxes are compared now;
+  - the Work page's `content-visibility: auto` sections had collapsed boxes while off-screen; the
+    audit lays them out first.
+- Deliberately left:
+  - long code identifiers, repository URLs and hashtags wrapping on phones;
+  - line-clamped social captions, each linked to the full post;
+  - the ASCII-art terminal on /work/ at 10.6 px.
+- Guard: `tools/test-text-fit.mjs`, run by `npm run test:a11y`. It passes locally and reported 208
+  problems against the live site before this release.
+
+## Footer privacy signal — 2026-10-26
+
+- Every footer carries a `data-privacy-signal` badge. `site-v18.js` sets its state (`gpc`,
+  `dnt` or `none`) and sentence from `navigator.globalPrivacyControl` and `navigator.doNotTrack`,
+  the same values `site-analytics.js` checks before loading analytics. The sentences live once, in
+  `PRIVACY_SIGNAL_TEXT` in `src/lib/site-chrome.ts`.
+- `.footer-brand span` and `.footer-brand strong` became `.footer-brand > span` and
+  `> strong`, because the badge's own text span would otherwise have taken the small uppercase
+  tagline style. Specificity is unchanged.
+- The first in-app browser measurement reported the badge at 76 px wide. That was the pane still
+  opening; at 1280 px it measured 384 px, its maximum width. The screenshots were taken with
+  Playwright instead.
+- Guards: `tools/test-site-chrome.mjs` checks the markup on every built page, and
+  `tools/test-privacy-signal.mjs`, run by `npm run test:browser`, checks each signal state across
+  six kinds of page plus the no-JavaScript fallback.
+
 ## Search titles and descriptions — 2026-10-26
 
 - Sixteen titles and eight descriptions changed, chosen from the Google Search Console and Bing

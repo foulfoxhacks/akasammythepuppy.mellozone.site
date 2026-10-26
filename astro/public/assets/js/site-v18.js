@@ -104,6 +104,19 @@
   const year = document.querySelector('[data-current-year]');
   if (year) year.textContent = new Date().getFullYear();
 
+  // Tell the visitor which privacy signal their browser sends. These are the same checks
+  // site-analytics.js makes before loading any analytics.
+  const privacySignal = document.querySelector('[data-privacy-signal]');
+  if (privacySignal) {
+    const state = navigator.globalPrivacyControl === true ? 'gpc'
+      : navigator.doNotTrack === '1' || window.doNotTrack === '1' ? 'dnt'
+        : 'none';
+    const sentence = privacySignal.dataset[{ gpc: 'textGpc', dnt: 'textDnt', none: 'textNone' }[state]];
+    const text = privacySignal.querySelector('[data-privacy-signal-text]');
+    if (sentence && text) text.textContent = sentence;
+    privacySignal.dataset.state = state;
+  }
+
   document.querySelectorAll('[data-load-embed]').forEach((button) => {
     const frame = document.getElementById(button.dataset.loadEmbed);
     if (!frame?.dataset.embedSrc) return;

@@ -91,7 +91,7 @@
 .professional-evidence strong {
   width: 100%;
   color: #aa9277;
-  font-size: .68rem;
+  font-size: .72rem;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -242,7 +242,7 @@
 }
 .credential-type {
   margin: 0;
-  font-size: .68rem;
+  font-size: .72rem;
   font-weight: 900;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -293,7 +293,7 @@
 }
 .education-entry > div > p {
   color: #ffc857;
-  font-size: .68rem;
+  font-size: .72rem;
   font-weight: 900;
   letter-spacing: .1em;
   text-transform: uppercase;

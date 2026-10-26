@@ -1003,7 +1003,7 @@ main {
   border: 1px solid rgba(255, 255, 255, .28);
   border-radius: 999px;
   color: #fff;
-  font-size: .62rem;
+  font-size: .72rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -1280,7 +1280,7 @@ main {
   /* `color` is set further down, where .inner-page overrides land. This block previously tried
      to set it with var(--muted-2), a custom property defined nowhere, so the declaration was
      invalid at computed-value time and dropped. The size and casing below are live. */
-  font-size: .62rem;
+  font-size: .7rem;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -1460,7 +1460,7 @@ main {
   border: 1px solid rgba(255, 255, 255, .78);
   background: #0a070ad1;
   color: #fff;
-  font-size: .62rem;
+  font-size: .72rem;
   font-weight: 850;
   letter-spacing: .07em;
   text-transform: uppercase;
@@ -1510,7 +1510,7 @@ main {
   margin-top: auto;
   padding-top: 1rem;
   color: #a89ca5;
-  font-size: .68rem;
+  font-size: .72rem;
 }
 .feed-card-open {
   color: #fff;
@@ -1839,7 +1839,7 @@ main {
   padding: .3rem .52rem;
   border: 1px solid rgba(255, 255, 255, .17);
   color: #bcb1bd;
-  font-size: .68rem;
+  font-size: .72rem;
   font-weight: 760;
 }
 .project-gallery {
@@ -2201,12 +2201,18 @@ main {
   color: #d6ccd7 !important;
   font-weight: 720;
 }
+/* Wraps, so when the copy and the buttons do not fit side by side the buttons move under the
+   copy instead of past the right edge (they did at 1024px). */
 .community-blog-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem 2rem;
   margin-bottom: 1.6rem;
+}
+.community-blog-heading > div:first-child {
+  flex: 1 1 32rem;
 }
 .community-blog-heading > div {
   max-width: 58rem;
@@ -2289,7 +2295,7 @@ main {
 .community-blog-taxonomy {
   margin: 0 0 .55rem !important;
   color: #ffc1e4 !important;
-  font-size: .65rem;
+  font-size: .72rem;
   font-weight: 830;
   letter-spacing: .065em;
   text-transform: uppercase;
@@ -2305,10 +2311,14 @@ main {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
+/* The featured headline has the room to show in full; the line clamp cut it short mid-title. */
 .community-blog-card.is-featured h3 {
   max-width: 22ch;
   font-size: clamp(1.55rem, 3vw, 2.5rem);
   line-height: 1.03;
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
 }
 .community-blog-copy > p:not(.community-blog-taxonomy) {
   margin: .7rem 0 0;
@@ -2318,7 +2328,8 @@ main {
   font-size: .79rem;
   line-height: 1.58;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  /* Two lines left most of each side card empty beneath the summary. */
+  -webkit-line-clamp: 4;
 }
 .community-blog-card.is-featured .community-blog-copy > p:not(.community-blog-taxonomy) {
   max-width: 52rem;
@@ -2333,7 +2344,7 @@ main {
   margin-top: auto;
   padding-top: 1rem;
   color: #8f8592;
-  font-size: .66rem;
+  font-size: .72rem;
 }
 .community-blog-footer {
   display: flex;
@@ -2341,7 +2352,7 @@ main {
   gap: .75rem 2rem;
   margin-top: .8rem;
   color: #8f8592;
-  font-size: .68rem;
+  font-size: .72rem;
 }
 .community-blog-footer p {
   margin: 0 !important;
@@ -2453,8 +2464,10 @@ main {
 .community-hero-copy {
   padding-block: clamp(5rem, 10vw, 8rem) clamp(4rem, 8vw, 6rem);
 }
+/* 10.5ch was narrower than "COMMUNITIES" (about 11.1ch), which split mid-word at every desktop
+   width. */
 .community-hero-copy h1 {
-  max-width: 10.5ch;
+  max-width: min(11.6ch, 100%);
   font-size: clamp(4rem, 8vw, 7.6rem);
   line-height: .9;
   letter-spacing: -.065em;
@@ -2551,7 +2564,7 @@ main {
 .pathway-name {
   margin: 0 0 .45rem !important;
   color: #ff9bd5 !important;
-  font-size: .68rem;
+  font-size: .72rem;
   font-weight: 850;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -3659,6 +3672,12 @@ main {
   max-width: 12ch;
   font-size: clamp(4rem, 9vw, 8.7rem);
 }
+/* The 4rem floor split "Greatness" on small phones. */
+@media (max-width: 42rem) {
+  .about-philosophy h2 {
+    font-size: clamp(2.6rem, 14.5vw, 4rem);
+  }
+}
 .about-philosophy-inner > p:not(.section-kicker):not(.about-philosophy-sequence) {
   margin-top: 1.5rem;
   color: #cfc5d2;
@@ -3687,9 +3706,10 @@ main {
   padding-block: clamp(6rem, 12vw, 10rem);
   border-bottom: 1px solid var(--line);
 }
+/* Sized to its column: at 12rem the W ran past the column into the heading beside it. */
 .about-now-label {
   color: #ffffff0b;
-  font-size: clamp(5rem, 14vw, 12rem);
+  font-size: clamp(5rem, 9.5vw, 9rem);
   font-weight: 950;
   line-height: .75;
   letter-spacing: -.08em;
@@ -4016,7 +4036,7 @@ main {
   gap: 1rem;
   padding: .85rem 0;
   color: #827a86;
-  font-size: .68rem;
+  font-size: .72rem;
   font-weight: 850;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -4346,17 +4366,51 @@ li {
   display: grid;
   gap: .2rem;
 }
-.footer-brand strong {
+.footer-brand > strong {
   color: #fff;
   font-size: 1rem;
   letter-spacing: -.015em;
 }
-.footer-brand span {
+.footer-brand > span {
   color: #948b99;
   font-size: .7rem;
   font-weight: 850;
   letter-spacing: .1em;
   text-transform: uppercase;
+}
+/* The visitor's own privacy signal. site-v18.js sets data-state from the navigator values that
+   site-analytics.js and the Worker use to decide whether analytics run. */
+/* Two columns: the shield, then the sentence with its link running on after it, so the link
+   reads as part of the sentence instead of floating beside it. */
+.footer-brand .footer-privacy-signal {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  align-items: start;
+  column-gap: .6rem;
+  max-width: 23rem;
+  margin: .85rem 0 0;
+  color: #b9b0bd;
+  font-size: .76rem;
+  line-height: 1.55;
+}
+.footer-brand .footer-privacy-signal a {
+  white-space: nowrap;
+}
+.footer-brand .privacy-signal-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  /* Sits on the first line of text: half the line height minus half the icon. */
+  margin-top: calc((1.55em - 1.1rem) / 2);
+  color: #9a919f;
+}
+.footer-brand .privacy-signal-check {
+  display: none;
+}
+.footer-brand .footer-privacy-signal:is([data-state=gpc], [data-state=dnt]) .privacy-signal-icon {
+  color: #7fe0a6;
+}
+.footer-brand .footer-privacy-signal:is([data-state=gpc], [data-state=dnt]) .privacy-signal-check {
+  display: inline;
 }
 /* Thirteen links wrapped greedily left one or two stranded on a line of their own at most widths
    (12+1 on desktop and tablet). As inline blocks in a balanced block they split evenly instead.
@@ -5040,8 +5094,14 @@ li {
       #e75f12,
       #ffc857);
 }
-.inner-page .footer-brand span {
+.inner-page .footer-brand > span {
   color: #c99a5d;
+}
+.inner-page .footer-brand .footer-privacy-signal {
+  color: #c8b49c;
+}
+.inner-page .footer-brand .footer-privacy-signal a {
+  color: #ffd083;
 }
 .inner-page .footer-links a {
   color: #d4c0a7;

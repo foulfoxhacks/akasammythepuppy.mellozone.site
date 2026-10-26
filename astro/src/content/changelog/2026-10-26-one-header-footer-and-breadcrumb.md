@@ -68,11 +68,17 @@ underline showed through.
 - Every breadcrumb marks its last item as the current page, which only the press and project
   pages did before.
 
-## Article breadcrumbs clear the header on phones
+## Breadcrumbs start the page on phones
 
 Blog and changelog articles started 4rem from the top of the page, which is shorter than the
 4.15rem phone header, so their breadcrumbs sat underneath it. Article pages now always start at
 least the header's height plus 1.75rem from the top, and desktop spacing is unchanged.
+
+On phones, the Live page moved its portrait above everything else. The breadcrumb, the "Is Sammy
+live?" heading and its answer started 557 pixels below the header, after a 48vh image. Below 761
+pixels the portrait now follows the buttons, in the same order as the page's markup. The
+breadcrumb sits 31 pixels below the header, and the heading and the current live status are on the
+first screen. Tablet and desktop keep the side-by-side layout.
 
 ## Verification
 

@@ -622,7 +622,10 @@ main {
     align-items: start;
   }
   .footer-links {
-    justify-content: flex-start;
+    text-align: left;
+  }
+  .footer-links a {
+    margin: 0 1.15rem .65rem 0;
   }
   .site-footer-inner p {
     grid-column: auto;
@@ -4355,14 +4358,20 @@ li {
   letter-spacing: .1em;
   text-transform: uppercase;
 }
+/* Thirteen links wrapped greedily left one or two stranded on a line of their own at most widths
+   (12+1 on desktop and tablet). As inline blocks in a balanced block they split evenly instead.
+   Each link carries its spacing on the side that faces the free space, so the aligned edge stays
+   flush, and the bottom margin is taken back so the last line adds no space below. */
 .footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .65rem 1.15rem;
-  justify-content: flex-end;
-  align-items: center;
+  display: block;
+  margin-bottom: -.65rem;
+  text-align: right;
+  text-wrap: balance;
 }
 .footer-links a {
+  display: inline-block;
+  margin: 0 0 .65rem 1.15rem;
+  white-space: nowrap;
   color: #c8c0cc;
   font-weight: 720;
   text-decoration-thickness: 1px;
@@ -4387,13 +4396,28 @@ li {
 .footer-legal a {
   color: #aaa1ae;
 }
+/* Privacy and Terms sit beside the copyright, where legal links are looked for, instead of
+   trailing the footer navigation onto a line of their own. */
+.footer-legal-main,
+.footer-legal .footer-policy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem 1.25rem;
+}
+.footer-legal .footer-policy {
+  gap: .35rem 1rem;
+}
 @media (max-width: 50rem) {
   .site-footer-inner {
     grid-template-columns: 1fr;
     gap: 1.25rem;
   }
   .footer-links {
-    justify-content: flex-start;
+    text-align: left;
+  }
+  .footer-links a {
+    margin: 0 1.15rem .65rem 0;
   }
   .footer-legal {
     grid-column: auto;
@@ -4411,6 +4435,10 @@ li {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .7rem 1rem;
+    margin-bottom: 0;
+  }
+  .footer-links a {
+    margin: 0;
   }
   .footer-legal {
     line-height: 1.55;
@@ -4890,8 +4918,11 @@ li {
 .inner-page .breadcrumbs {
   color: #ad967b;
 }
-.inner-page .breadcrumbs a {
+/* [href] lifts this above `.inner-page article a:not(.button)` and the press sheet's underlined
+   links, so breadcrumbs on articles and on press, privacy and terms match every other page. */
+.inner-page .breadcrumbs a[href] {
   color: #ffd083;
+  text-decoration: none;
 }
 .inner-page a:not(.button):not(.scene-button) {
   text-decoration-color: #ffc8575c;

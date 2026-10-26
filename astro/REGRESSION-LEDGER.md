@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-34 invariants across 8 suites.
+36 invariants across 8 suites.
 
 ## audit
 
@@ -94,12 +94,21 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 ### chrome-has-one-source
 
-**Must hold:** Every canonical route renders the same header and footer navigation, and marks its own destination with aria-current.
+**Must hold:** Every canonical route, the 404 page included, renders the same header and footer navigation, links Privacy and Terms on the copyright line with the copyright wording unchanged, and marks its own destination with aria-current.
 
-**What went wrong:** The chrome existed in twelve copies and had drifted: ArticlePage.astro's footer omitted /media-kit/ on thirteen pages, and only /press/ marked its own footer link.
+**What went wrong:** The chrome existed in twelve copies and had drifted: ArticlePage.astro's footer omitted /media-kit/ on thirteen pages, and only /press/ marked its own footer link. Later the 404 page was exempt and rendered no header and a reduced footer, so a visitor on a dead link lost the site navigation.
 
 **Enforced by:** `tools/test-site-chrome.mjs`  
 **First recorded:** 2026-09-30
+
+### breadcrumbs-share-one-style
+
+**Must hold:** Every breadcrumb uses the shared breadcrumbs class, styled once in site-v18.css, and marks its last item with aria-current="page".
+
+**What went wrong:** Breadcrumbs had four looks: press, privacy and terms used their own press-breadcrumb class, the media kit and project pages restyled the shared one, and article breadcrumbs took the article body link colour. Only the press and project pages marked the current page.
+
+**Enforced by:** `tools/test-site-chrome.mjs`  
+**First recorded:** 2026-10-26
 
 ### links-have-accessible-names
 
@@ -211,6 +220,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-css-tokens.mjs`  
 **First recorded:** 2026-10-01
+
+### header-and-footer-styles-have-one-source
+
+**Must hold:** The home page's header and footer styles are derived from the header and footer rules in site-v18.css, keep their specificity, pin the size tokens they read, and the committed site-chrome.min.css matches a fresh derivation.
+
+**What went wrong:** The markup had one source but the styles had two: site-home-v19.css carried its own copy of the header and footer rules, which drifted until the home page's navigation was uppercase and edge to edge, its Discord button square, and its menu breakpoint different from every other page.
+
+**Enforced by:** `tools/test-generated-assets.mjs`  
+**First recorded:** 2026-10-26
 
 ### sitemap-lastmod-follows-content
 

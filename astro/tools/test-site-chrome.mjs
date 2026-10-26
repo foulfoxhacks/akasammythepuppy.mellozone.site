@@ -4,6 +4,9 @@
 // and changelog pages linked to a different footer than the rest of the site, and only /press/
 // marked its own footer link with aria-current. Both came from the chrome existing in twelve
 // separate copies. src/lib/site-chrome.ts is now the single source; this test holds the line.
+//
+// The 404 page used to be the exception, with no header and a reduced footer, so a visitor who
+// followed a dead link lost the site navigation exactly when they needed it. It is not exempt.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,12 +23,11 @@ const EXPECTED_PRIMARY = [
 ];
 const EXPECTED_FOOTER = [
   '/', '/about/', '/work/', '/projects/', '/community/', '/schedule/', '/live/', '/connect/',
-  '/press/', '/media-kit/', '/blog/', '/changelog/', '/privacy/', '/terms/', 'https://mellozone.site/'
+  '/press/', '/media-kit/', '/blog/', '/changelog/', 'https://mellozone.site/'
 ];
-const EXPECTED_COMPACT = [
-  '/', '/about/', '/work/', '/projects/', '/community/', '/schedule/', '/live/', '/connect/',
-  'https://mellozone.site/'
-];
+// Policy pages are linked on the copyright line, not in the footer navigation.
+const EXPECTED_LEGAL = ['/privacy/', '/terms/'];
+const COPYRIGHT = 'Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -48,7 +50,9 @@ for (const file of (await htmlFiles(dist)).filter(isCanonicalPage)) {
     route: '/' + path.relative(dist, file).replaceAll(path.sep, '/').replace(/index\.html$/, ''),
     file,
     header: block(html, /<header[^>]*class="site-header[^"]*"[\s\S]*?<\/header>/),
-    footerNav: block(html, /<nav[^>]*class="footer-links"[\s\S]*?<\/nav>/)
+    footerNav: block(html, /<nav[^>]*class="footer-links"[\s\S]*?<\/nav>/),
+    legal: block(html, /<p class="footer-legal">[\s\S]*?<\/p>/),
+    breadcrumbs: [...html.matchAll(/<nav\b[^>]*aria-label="Breadcrumb"[^>]*>[\s\S]*?<\/nav>/g)].map((match) => match[0])
   });
 }
 
@@ -57,36 +61,56 @@ test('the build produced documents to check', () => {
 });
 
 for (const document of documents) {
-  const isErrorPage = document.file.endsWith('404.html');
-
-  if (!isErrorPage) {
-    test(`${document.route} renders the shared primary navigation`, () => {
-      assert.ok(document.header, `${document.route} has no site header`);
-      assert.deepEqual(hrefs(document.header.match(/<nav[^>]*class="site-nav"[\s\S]*?<\/nav>/)[0]), EXPECTED_PRIMARY);
-    });
-  }
+  test(`${document.route} renders the shared primary navigation`, () => {
+    assert.ok(document.header, `${document.route} has no site header`);
+    assert.deepEqual(hrefs(document.header.match(/<nav[^>]*class="site-nav"[\s\S]*?<\/nav>/)[0]), EXPECTED_PRIMARY);
+  });
 
   test(`${document.route} renders the shared footer navigation`, () => {
     assert.ok(document.footerNav, `${document.route} has no footer navigation`);
-    assert.deepEqual(hrefs(document.footerNav), isErrorPage ? EXPECTED_COMPACT : EXPECTED_FOOTER);
+    assert.deepEqual(hrefs(document.footerNav), EXPECTED_FOOTER);
+  });
+
+  test(`${document.route} links the policy pages beside an unchanged copyright line`, () => {
+    assert.ok(document.legal, `${document.route} has no footer legal line`);
+    const policy = block(document.legal, /<span class="footer-policy">[\s\S]*?<\/span>/);
+    assert.ok(policy, `${document.route} has no policy links on the legal line`);
+    assert.deepEqual(hrefs(policy), EXPECTED_LEGAL);
+    assert.ok(document.legal.includes(COPYRIGHT), `${document.route} changed the copyright wording`);
   });
 }
 
 test('each page marks its own destination in the footer navigation', () => {
   const footerDestinations = new Set(EXPECTED_FOOTER);
+  const legalDestinations = new Set(EXPECTED_LEGAL);
   for (const document of documents) {
-    if (!footerDestinations.has(document.route)) continue;
+    const markup = footerDestinations.has(document.route) ? document.footerNav
+      : legalDestinations.has(document.route) ? document.legal
+      : null;
+    if (!markup) continue;
     assert.match(
-      document.footerNav,
+      markup,
       new RegExp(`<a aria-current="page" href="${document.route.replace(/\//g, '\\/')}"`),
       `${document.route} should mark its own footer link with aria-current="page"`
     );
   }
 });
 
+// Breadcrumbs had four looks: the press, privacy and terms pages had their own class, and the
+// media kit and project pages restyled the shared one. Only the press and project pages marked the
+// current page. One class, styled once in site-v18.css, and the current page marked everywhere.
+test('every breadcrumb uses the shared class and marks the current page last', () => {
+  for (const document of documents) {
+    for (const nav of document.breadcrumbs) {
+      assert.match(nav, /^<nav\b[^>]*\bclass="breadcrumbs"/, `${document.route} has a breadcrumb without the shared class`);
+      assert.match(nav, /<span aria-current="page">[^<]+<\/span>\s*<\/nav>$/,`${document.route} does not mark its last breadcrumb as the current page`);
+    }
+  }
+});
+
 test('no page carries more than one aria-current="page" per navigation', () => {
   for (const document of documents) {
-    for (const [name, markup] of [['header', document.header], ['footer', document.footerNav]]) {
+    for (const [name, markup] of [['header', document.header], ['footer', document.footerNav], ['legal line', document.legal]]) {
       if (!markup) continue;
       const count = markup.match(/aria-current="page"/g)?.length ?? 0;
       assert.ok(count <= 1, `${document.route} ${name} has ${count} aria-current="page" links`);

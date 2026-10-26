@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { transform } from 'esbuild';
+import { CHROME_BUNDLE, chromeBundle, deriveChromeCss } from './derive-chrome-css.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
@@ -40,6 +41,32 @@ for (const { source, bundle, loader } of BUNDLES) {
   });
 }
 
+// The home page's header and footer styles are not minified from a source of their own; they are
+// derived from the header and footer rules in site-v18.css, so the two cannot drift apart again.
+test(`${CHROME_BUNDLE} is derived from src/styles/site-v18.css`, async () => {
+  const source = await fs.readFile(path.join(root, 'src/styles/site-v18.css'), 'utf8');
+  assert.equal(
+    await chromeBundle(source),
+    await fs.readFile(path.join(root, CHROME_BUNDLE), 'utf8'),
+    `${CHROME_BUNDLE} does not match a fresh derivation from site-v18.css. Edit the source and run npm run minify:assets.`
+  );
+});
+
+test('the derived header and footer styles carry the inner-page design to any page', async () => {
+  const css = deriveChromeCss(await fs.readFile(path.join(root, 'src/styles/site-v18.css'), 'utf8'))
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  // A bare .inner-page prefix would match nothing on the home page.
+  assert.doesNotMatch(css, /(^|[\s,])\.inner-page\s/m);
+  assert.doesNotMatch(css, /\.creator-home\b|\.creator-header\b/);
+  assert.match(css, /:is\(\.inner-page,body\) \.site-footer\b/);
+  assert.match(css, /\.footer-legal \.footer-policy\b/);
+  // The tokens the rules read are pinned, so the home page's own values for the same names
+  // (a wider --content, an orange --purple) cannot leak into the header and footer.
+  for (const token of ['--header-height', '--content', '--purple']) {
+    assert.match(css, new RegExp(`\\.site-header,\\s*\\.site-footer\\s*\\{[^}]*${token}:`), `${token} is not pinned`);
+  }
+});
+
 test('no page references a stylesheet that has no source', async () => {
   const pageSource = path.join(root, 'src/page-source');
   const referenced = new Set();
@@ -47,7 +74,7 @@ test('no page references a stylesheet that has no source', async () => {
     const html = await fs.readFile(path.join(pageSource, entry), 'utf8');
     for (const match of html.matchAll(/href="\/assets\/css\/([^"?]+)/g)) referenced.add(match[1]);
   }
-  const generated = new Set(BUNDLES.filter((b) => b.loader === 'css').map((b) => path.basename(b.bundle)));
+  const generated = new Set([...BUNDLES.filter((b) => b.loader === 'css').map((b) => b.bundle), CHROME_BUNDLE].map((bundle) => path.basename(bundle)));
   const authored = new Set(await fs.readdir(path.join(root, 'public/assets/css')));
   for (const sheet of referenced) {
     if (sheet.endsWith('.min.css')) {

@@ -1,6 +1,6 @@
 /* Static project references: bounded text, natural reflow, no entrance animation. */
 .project-shell{width:min(1200px,calc(100% - 3rem));margin-inline:auto;padding-block:calc(var(--header-height,80px) + 2rem) 5rem;min-width:0}
-.project-shell .breadcrumbs{display:flex;flex-wrap:wrap;gap:.6rem;font-size:.84rem;color:#caba9f;margin-bottom:2.5rem}
+.project-shell .breadcrumbs{margin-bottom:2.5rem}
 .project-shell a{color:#ffd28b;text-underline-offset:.2em}
 .project-shell a:hover{color:#fff5e7}
 .project-shell :where(a,pre):focus-visible{outline:3px solid #ffd28b;outline-offset:5px}

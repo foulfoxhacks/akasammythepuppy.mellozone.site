@@ -1,5 +1,32 @@
 # Screaming Frog follow-up regression log
 
+## One header, footer and breadcrumb style — 2026-10-26
+
+- A survey of every sitemap route plus a missing path at 1440, 1024, 768 and 390 px found five problems:
+  1. The home page's header and footer were styled by a drifted copy in `site-home-v19.css`.
+  2. The 404 page had no header and a reduced footer.
+  3. The footer links left one or two links stranded on a line of their own.
+  4. Breadcrumbs had four styles.
+  5. Article breadcrumbs sat under the fixed phone header.
+- Header and footer styles now have one source:
+  - `tools/derive-chrome-css.mjs` derives `site-chrome.min.css` from the header and footer rules in `site-v18.css`, written by `npm run minify:assets`;
+  - the copy was stripped from `site-home-v19.css` (42 rules removed, 2 mixed selector lists trimmed);
+  - `site-v18.js` uses one 58rem menu breakpoint.
+- Failed on the way, then fixed:
+  - **Specificity flip.** Simply dropping the `.inner-page ` prefix lowered the derived rules' specificity, so earlier rules won and the home page's Discord button changed colour and padding. Fixed by rewriting the prefix to `:is(.inner-page,body) `, which keeps the specificity and matches on every page.
+  - **Header height below 58rem.** The header was still shorter on home. The derivation pinned only the top-level `:root` tokens, not the `--header-height` overrides `site-v18.css` makes inside media queries; it now pins those too. Home vs /about/ computed styles on 17 header and footer elements went from 54 differences to 0 at all four widths.
+  - **False match on a comment.** The new derivation test matched `.inner-page ` inside a comment copied with a rule ("where .inner-page overrides land"). The test now strips comments before asserting on selectors.
+  - **Stale sitemap dates.** `test-route-lastmod` failed with 10 routes until `npm run build` regenerated `tools/route-lastmod.json`. That is the intended order: the prebuild step writes the manifest.
+  - **Footer orphan.** The first visual pass found the footer navigation at 12+1 on desktop and tablet; greedy flex wrapping strands links at most widths (11+2, 10+3 and so on). The links are now inline blocks in a `text-wrap: balance` block: 7+6 at every width from 642 to 1440 px, with phones keeping the two-column grid. The first trial put each link's spacing on its trailing side and pulled the right-aligned edge 18 px in, so the spacing now sits on the side that faces the free space, and the bottom margin is taken back.
+  - **Breadcrumb links.** After the class was unified, article breadcrumb links still took `.inner-page article a:not(.button)`'s colour, and press, privacy and terms kept `.press-sheet a`'s underline; both outrank `.inner-page .breadcrumbs a`. Fixed in the shared rule with `.inner-page .breadcrumbs a[href]`.
+  - **Whitespace in the breadcrumb guard.** The new guard first failed on privacy and terms, whose markup has newlines between elements. It now allows whitespace before `</nav>`. It does fail when the built privacy page is given back its old `press-breadcrumb` class.
+- The 404 page gained the skip link, `<!--site-header-->`, `site-v18.min.js` for the phone menu, and the full `<!--site-footer-->`. The compact footer variant and `COMPACT_FOOTER_NAV` were removed, and `tools/test-site-chrome.mjs` no longer exempts the error page.
+- Privacy and Terms moved from the footer navigation to `LEGAL_NAV` on the copyright line, with `aria-current` on the page's own link. The copyright wording is unchanged and asserted.
+- Article top padding is now `max(clamp(4rem,8vw,7rem), header height + 1.75rem)`. The breadcrumb sits 27 px below the 4.15rem phone header, where 4rem had put it underneath; desktop spacing is unchanged.
+- Measured, not changed:
+  - on phones `/live/` shows its portrait above the hero copy, so its breadcrumb sits 557 px below the header; that layout predates this change;
+  - the only console messages on the 404 page are its intended 404 status and an intermittent `ERR_CONNECTION_RESET` from Microsoft Clarity's third-party `c.bing.com` sync pixel.
+
 ## Privacy policy and terms of service — 2026-10-26
 
 - TikTok's app review requires a terms of service and privacy policy URL; `/terms` and `/privacy` answered 404. Added `src/page-source/privacy.html` and `terms.html`, generated from `press.html`'s audited head with a `WebPage` entity, registered in `site-chrome.ts` (footer), `page-topics.ts` (keywords and breadcrumb labels), `audit.py`, `route-lastmod.mjs`, `submit-indexnow.mjs`, the Worker's `INDEXABLE_PATHS` and the hand-written section of `public/sitemap.xml`; `tools/test-site-chrome.mjs`'s expected footer updated deliberately.

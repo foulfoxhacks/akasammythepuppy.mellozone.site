@@ -1,4 +1,6 @@
-.content-index,.content-article{width:min(100% - 2rem,76rem);margin-inline:auto;padding-block:clamp(4rem,8vw,7rem)}
+/* The header is fixed, so the top padding never drops below its height: on phones 4rem was shorter
+   than the 4.15rem header, and article breadcrumbs sat underneath it. */
+.content-index,.content-article{width:min(100% - 2rem,76rem);margin-inline:auto;padding-block:max(clamp(4rem,8vw,7rem),calc(var(--header-height) + 1.75rem)) clamp(4rem,8vw,7rem)}
 .content-list{display:grid;gap:1rem}
 .content-card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(8rem,.22fr) minmax(0,.78fr);gap:1rem clamp(1.5rem,5vw,5rem);padding:clamp(1.5rem,4vw,2.5rem);border:1px solid rgba(184,115,51,.5);background:linear-gradient(145deg,rgba(44,23,11,.92),rgba(8,4,2,.97));box-shadow:0 1.4rem 3.6rem rgba(0,0,0,.24);transition:transform .3s var(--ease),border-color .3s ease,box-shadow .3s ease}
 .content-card:before{content:"";position:absolute;z-index:-1;inset:-55% 55% 28% -18%;background:radial-gradient(circle,rgba(255,104,30,.3),transparent 68%);filter:blur(18px);pointer-events:none}

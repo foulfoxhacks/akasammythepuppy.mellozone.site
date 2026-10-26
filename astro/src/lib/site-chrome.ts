@@ -10,8 +10,10 @@
 //
 //   <!--site-header-->            header with aria-current on the page's own nav entry
 //   <!--site-header:creator-->    home page variant: .creator-header, brand anchors to #home
-//   <!--site-footer-->            full footer
-//   <!--site-footer:compact-->    404 variant, without the press/media-kit/blog/changelog group
+//   <!--site-footer-->            footer, on every page including the 404 page
+//
+// The styles are shared the same way: site-v18.css holds them, and the home page, which uses
+// its own stylesheet, loads site-chrome.min.css derived from it (tools/derive-chrome-css.mjs).
 
 export const SITE = 'https://akasammythepuppy.me';
 export const AUTHOR = 'Sammy The Femboy Puppy';
@@ -36,9 +38,7 @@ export const FOOTER_EXTRA_NAV: ReadonlyArray<readonly [string, string]> = [
   ['/press/', 'Press'],
   ['/media-kit/', 'Media kit'],
   ['/blog/', 'Blog'],
-  ['/changelog/', 'Changelog'],
-  ['/privacy/', 'Privacy'],
-  ['/terms/', 'Terms']
+  ['/changelog/', 'Changelog']
 ];
 
 export const FOOTER_NAV: ReadonlyArray<readonly [string, string]> = [
@@ -48,10 +48,10 @@ export const FOOTER_NAV: ReadonlyArray<readonly [string, string]> = [
   [COMMUNITY_SITE, 'Mello Zone']
 ];
 
-export const COMPACT_FOOTER_NAV: ReadonlyArray<readonly [string, string]> = [
-  ['/', 'Home'],
-  ...PRIMARY_NAV,
-  [COMMUNITY_SITE, 'Mello Zone']
+/** Policy pages, linked beside the copyright line rather than in the footer navigation. */
+export const LEGAL_NAV: ReadonlyArray<readonly [string, string]> = [
+  ['/privacy/', 'Privacy'],
+  ['/terms/', 'Terms']
 ];
 
 export interface HeaderOptions {
@@ -90,8 +90,6 @@ export function renderSiteHeader({ activePath, brandHref = '/', variant = 'defau
 }
 
 export interface FooterOptions {
-  /** 404 uses a reduced footer without the press/media-kit/blog/changelog group. */
-  compact?: boolean;
   /** Pathname of the page being rendered; its own footer link is marked aria-current="page". */
   activePath?: string;
   /**
@@ -101,21 +99,19 @@ export interface FooterOptions {
   sectionPath?: string;
 }
 
-export function renderSiteFooter({ compact = false, activePath, sectionPath }: FooterOptions = {}) {
-  const links = (compact ? COMPACT_FOOTER_NAV : FOOTER_NAV)
-    .map(([href, label]) => {
-      // Marking the current destination in every navigation that contains it is the point of
-      // aria-current. Before this was shared, only /press/ did it in the footer.
-      let current = '';
-      if (activePath && href === activePath) current = ' aria-current="page"';
-      else if (sectionPath && href === sectionPath) current = ' aria-current="location"';
-      return `<a${current} href="${href}">${label}</a>`;
-    })
-    .join('');
+export function renderSiteFooter({ activePath, sectionPath }: FooterOptions = {}) {
+  // Marking the current destination in every navigation that contains it is the point of
+  // aria-current. Before this was shared, only /press/ did it in the footer.
+  const link = ([href, label]: readonly [string, string]) => {
+    let current = '';
+    if (activePath && href === activePath) current = ' aria-current="page"';
+    else if (sectionPath && href === sectionPath) current = ' aria-current="location"';
+    return `<a${current} href="${href}">${label}</a>`;
+  };
   return [
     `<footer class="site-footer"><div class="site-footer-inner"><div class="footer-brand"><strong>${AUTHOR}</strong><span>${BRAND_TAGLINE}</span></div>`,
-    `<nav aria-label="Footer navigation" class="footer-links">${links}</nav>`,
-    '<p class="footer-legal"><span>© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span>Design foundation: <a href="https://html5up.net/big-picture">Big Picture by HTML5 UP</a>.</span></p></div></footer>'
+    `<nav aria-label="Footer navigation" class="footer-links">${FOOTER_NAV.map(link).join('')}</nav>`,
+    `<p class="footer-legal"><span class="footer-legal-main"><span>© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span class="footer-policy">${LEGAL_NAV.map(link).join('')}</span></span><span>Design foundation: <a href="https://html5up.net/big-picture">Big Picture by HTML5 UP</a>.</span></p></div></footer>`
   ].join('\n');
 }
 
@@ -136,9 +132,5 @@ export function injectSiteChrome(source: string, { activePath, sectionPath }: { 
       variant: variant === 'creator' ? 'creator' : 'default',
       brandHref: variant === 'creator' ? '#home' : '/'
     }))
-    .replace(FOOTER_PLACEHOLDER, (_match, variant) => renderSiteFooter({
-      compact: variant === 'compact',
-      activePath,
-      sectionPath
-    }));
+    .replace(FOOTER_PLACEHOLDER, () => renderSiteFooter({ activePath, sectionPath }));
 }

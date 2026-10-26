@@ -10,8 +10,9 @@
   const reduceMotion = motionQuery.matches;
   const sections = [...document.querySelectorAll('main .creator-scene[id], main .section[id]')];
   const hashNavLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
-  // Match the stylesheet breakpoints without forcing layout of the entire page.
-  const navViewport = window.matchMedia(document.body.classList.contains('creator-home') ? '(max-width: 64rem)' : '(max-width: 58rem)');
+  // Match the stylesheet breakpoint without forcing layout of the entire page. Every page, the home
+  // page included, now shares one header stylesheet, so there is one breakpoint.
+  const navViewport = window.matchMedia('(max-width: 58rem)');
   let mobileNav = Boolean(toggle && navViewport.matches);
 
   const installScrollStateObservers = () => {

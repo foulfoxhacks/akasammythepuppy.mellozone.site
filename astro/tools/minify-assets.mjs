@@ -15,6 +15,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
+import { CHROME_BUNDLE, chromeBundle } from './derive-chrome-css.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -42,3 +43,8 @@ for (const filename of JS_SOURCES) {
 for (const filename of CSS_SOURCES) {
   await minify(`src/styles/${filename}`, `public/assets/css/${filename.replace(/\.css$/, '.min.css')}`, 'css');
 }
+
+// The header and footer styles, derived from site-v18.css so every page shares one design.
+const chrome = await chromeBundle(await fs.readFile(path.join(root, 'src/styles/site-v18.css'), 'utf8'));
+await fs.writeFile(path.join(root, CHROME_BUNDLE), chrome, 'utf8');
+console.log(`[minify] src/styles/site-v18.css (header and footer) -> ${CHROME_BUNDLE} (${chrome.length} bytes)`);

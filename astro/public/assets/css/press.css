@@ -7,7 +7,8 @@
 .press-sheet a{color:var(--sammy-gold);text-underline-offset:.22em;text-decoration:underline}
 .press-sheet a:hover{color:var(--text)}
 .press-sheet a:focus-visible{outline:3px solid var(--text);outline-offset:5px;border-radius:0}
-.press-breadcrumb{display:flex;gap:.75rem;font-size:.9rem;color:var(--muted);margin-bottom:2rem}
+/* Breadcrumbs take the shared site style from site-v18.css; only the spacing is this layout's. */
+.press-sheet .breadcrumbs{margin-bottom:2rem}
 .press-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(144px,.6fr);align-items:center;gap:2rem}
 /* Privacy and terms share this sheet without a portrait, so their intro stacks in one column. */
 .legal-page .press-intro{grid-template-columns:1fr;gap:1rem}
@@ -43,4 +44,4 @@
 .press-updated{font-size:.9rem;color:var(--muted);padding-top:1.5rem}
 @media(max-width:640px){.press-intro{grid-template-columns:1fr}.press-intro img{grid-row:1;width:96px;height:96px;justify-self:start;border-radius:50%;box-shadow:none}.press-facts,.press-media{grid-template-columns:1fr;gap:0}.press-media{gap:1.5rem}.press-projects>div{grid-template-columns:1fr;gap:.3rem}.press-sheet{width:calc(100% - 2rem);padding-top:calc(var(--header-height) + 1.5rem)}}
 @media print{.site-header,.site-footer,.press-jump,.skip-link{display:none!important}.press-sheet{padding:0;color:#111;max-width:none}.press-sheet :where(h1,h2,h3,p,dd,a){color:#111}.press-section{break-inside:avoid}.press-media{grid-template-columns:1fr 1fr}.press-credit{background:none}}
-.press-sheet *{min-width:0}.press-sheet :where(h1,h2,h3,p,li,dd,a){overflow-wrap:anywhere}.press-breadcrumb{flex-wrap:wrap}.press-section h2{letter-spacing:-.035em}.press-jump a{padding:.35rem .7rem;border:1px solid var(--reference-line);background:#150c06;font-size:.8rem;font-weight:800;text-transform:uppercase;text-decoration:none}.press-jump a:hover{border-color:var(--sammy-gold)}
+.press-sheet *{min-width:0}.press-sheet :where(h1,h2,h3,p,li,dd,a){overflow-wrap:anywhere}.press-section h2{letter-spacing:-.035em}.press-jump a{padding:.35rem .7rem;border:1px solid var(--reference-line);background:#150c06;font-size:.8rem;font-weight:800;text-transform:uppercase;text-decoration:none}.press-jump a:hover{border-color:var(--sammy-gold)}

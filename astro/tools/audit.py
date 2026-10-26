@@ -27,6 +27,8 @@ ROUTES = {
     "live/index.html": "/live/",
     "connect/index.html": "/connect/",
     "press/index.html": "/press/",
+    "privacy/index.html": "/privacy/",
+    "terms/index.html": "/terms/",
     "blog/index.html": "/blog/",
     "changelog/index.html": "/changelog/",
 }
@@ -51,6 +53,8 @@ SOURCES = {
     "live/index.html": "live.html",
     "connect/index.html": "connect.html",
     "press/index.html": "press.html",
+    "privacy/index.html": "privacy.html",
+    "terms/index.html": "terms.html",
     "blog/index.html": "blog.html",
     "changelog/index.html": "changelog.html",
 }

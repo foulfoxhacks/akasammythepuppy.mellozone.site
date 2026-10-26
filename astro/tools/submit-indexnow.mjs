@@ -57,6 +57,8 @@ const routeMap=new Map([
   ['src/page-source/connect.html','/connect/'],
   ['src/page-source/live.html','/live/'],
   ['src/pages/press.astro','/press/'],
+  ['src/page-source/privacy.html','/privacy/'],
+  ['src/page-source/terms.html','/terms/'],
   ['src/pages/media-kit.astro','/media-kit/'],
   ['src/pages/projects/index.astro','/projects/']
 ]);

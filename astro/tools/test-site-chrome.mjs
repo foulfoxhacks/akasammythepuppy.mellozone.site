@@ -20,7 +20,7 @@ const EXPECTED_PRIMARY = [
 ];
 const EXPECTED_FOOTER = [
   '/', '/about/', '/work/', '/projects/', '/community/', '/schedule/', '/live/', '/connect/',
-  '/press/', '/media-kit/', '/blog/', '/changelog/', 'https://mellozone.site/'
+  '/press/', '/media-kit/', '/blog/', '/changelog/', '/privacy/', '/terms/', 'https://mellozone.site/'
 ];
 const EXPECTED_COMPACT = [
   '/', '/about/', '/work/', '/projects/', '/community/', '/schedule/', '/live/', '/connect/',

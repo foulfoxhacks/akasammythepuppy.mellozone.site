@@ -38,7 +38,9 @@ export const AUTHORED_ROUTES = {
   '/schedule/': 'schedule.html',
   '/live/': 'live.html',
   '/connect/': 'connect.html',
-  '/press/': 'press.html'
+  '/press/': 'press.html',
+  '/privacy/': 'privacy.html',
+  '/terms/': 'terms.html'
 };
 
 // Islands a page source renders through <!--island:NAME--> markers. Their server-rendered markup is

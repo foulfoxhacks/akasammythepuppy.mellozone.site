@@ -779,6 +779,40 @@
           "WebSite"
         ]
       },
+      "/changelog/privacy-policy-and-terms/": {
+        "title": "A privacy policy and terms of service for every platform review | Sammy",
+        "description": "The site now has a privacy policy and terms of service at /privacy/ and /terms/, written from what the code actually does, so one pair of pages can answer TikTok, Meta, Google, Twitch and Kick app reviews alike.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/privacy-policy-and-terms/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/privacy-policy-and-terms/ [en-US]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/privacy-policy-and-terms/",
+        "ogTitle": "A privacy policy and terms of service for every platform review | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/rendering-resilience-and-build-rendered-social-feeds/": {
         "title": "Rendering resilience and build-rendered social feeds | Sammy",
         "description": "Reveal motion now fails open, one script owns section visibility, and locally cached social cards are included in the initial Astro HTML.",
@@ -1215,6 +1249,37 @@
           "WebSite"
         ]
       },
+      "/privacy/": {
+        "title": "Privacy Policy | Sammy The Femboy Puppy",
+        "description": "How akasammythepuppy.me handles visitor data, analytics and cookies, and the data it receives from TikTok, Instagram, YouTube, Twitch, Kick, Discord and other connected platforms.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/privacy/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/privacy/",
+        "ogTitle": "Privacy Policy | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/projects/furry-con-archives/": {
         "title": "Furry Con Archives Redesign Case Study | Sammy",
         "description": "A first-party case study of Sammy’s Furry Con Archives website redesign work, archive-discovery approach, and the separate FCA, Consurf and Mello Zone relationships.",
@@ -1507,6 +1572,37 @@
           "WebSite"
         ]
       },
+      "/terms/": {
+        "title": "Terms of Service | Sammy The Femboy Puppy",
+        "description": "The terms for using akasammythepuppy.me, including content ownership, third-party platform terms, acceptable use and disclaimers.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/terms/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/terms/",
+        "ogTitle": "Terms of Service | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/work.html": {
         "title": "Work moved | Sammy The Femboy Puppy",
         "description": null,
@@ -1712,6 +1808,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/privacy-policy-and-terms/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/rendering-resilience-and-build-rendered-social-feeds/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -1772,6 +1874,12 @@
           "images": 1
         },
         {
+          "loc": "https://akasammythepuppy.me/privacy/",
+          "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/projects/",
           "changefreq": "monthly",
           "priority": "0.80",
@@ -1818,6 +1926,12 @@
           "changefreq": "daily",
           "priority": "0.80",
           "images": 1
+        },
+        {
+          "loc": "https://akasammythepuppy.me/terms/",
+          "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
         },
         {
           "loc": "https://akasammythepuppy.me/work/",

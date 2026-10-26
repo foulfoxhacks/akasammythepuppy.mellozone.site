@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Privacy policy and terms of service — 2026-10-26
+
+- TikTok's app review requires a terms of service and privacy policy URL; `/terms` and `/privacy` answered 404. Added `src/page-source/privacy.html` and `terms.html`, generated from `press.html`'s audited head with a `WebPage` entity, registered in `site-chrome.ts` (footer), `page-topics.ts` (keywords and breadcrumb labels), `audit.py`, `route-lastmod.mjs`, `submit-indexnow.mjs`, the Worker's `INDEXABLE_PATHS` and the hand-written section of `public/sitemap.xml`; `tools/test-site-chrome.mjs`'s expected footer updated deliberately.
+- First screenshot showed the press intro grid, built around a portrait, scattering the legal pages' eyebrow, title and note across two columns on desktop. Fixed with `.legal-page .press-intro{grid-template-columns:1fr}` in `press.css`; the press page is unaffected.
+- Every privacy statement was checked against code: analytics gating and GPC/DNT handling in `site-analytics.js` and the Worker's 204 for `Sec-GPC`/`DNT`, the CAPI fields sent, no visitor cookies outside `/admin/`, click-to-load embeds, Social Poller's 400-day (YouTube 30-day) history retention. Ownership language points to the press page's existing media usage conditions rather than restating them.
+- Noted, not changed: `404.html` gives the contact address as `contact@akasammythepup.me`, a typo for `contact@akasammythepuppy.me`.
+
 ## Admin sign-in blocked by form-action — 2026-10-26
 
 - After the admin secrets were set, `/admin/` showed "Sign in with GitHub" but the button did nothing. Reproduced in headless Chrome against production: `GET /admin/login` was sent, then Chrome logged a `form-action` violation and stayed on `/admin/`. `ADMIN_CSP` named the four platform consent origins but not `https://github.com`, and Chrome applies `form-action` to the 303 that follows the form.

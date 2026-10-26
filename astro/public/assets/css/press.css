@@ -9,6 +9,8 @@
 .press-sheet a:focus-visible{outline:3px solid var(--text);outline-offset:5px;border-radius:0}
 .press-breadcrumb{display:flex;gap:.75rem;font-size:.9rem;color:var(--muted);margin-bottom:2rem}
 .press-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(144px,.6fr);align-items:center;gap:2rem}
+/* Privacy and terms share this sheet without a portrait, so their intro stacks in one column. */
+.legal-page .press-intro{grid-template-columns:1fr;gap:1rem}
 .press-intro img{width:192px;height:192px;border-radius:50%;justify-self:center;border:1px solid var(--sammy-gold);box-shadow:0 0 0 1rem #b8733314}
 .press-eyebrow{color:var(--sammy-gold);font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .press-page .press-sheet h1{font-size:clamp(3rem,6.8vw,6rem);font-weight:900;line-height:.94;letter-spacing:-.055em;text-transform:uppercase;max-width:13ch;margin:.7rem 0 1rem}

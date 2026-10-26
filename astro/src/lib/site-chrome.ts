@@ -36,7 +36,9 @@ export const FOOTER_EXTRA_NAV: ReadonlyArray<readonly [string, string]> = [
   ['/press/', 'Press'],
   ['/media-kit/', 'Media kit'],
   ['/blog/', 'Blog'],
-  ['/changelog/', 'Changelog']
+  ['/changelog/', 'Changelog'],
+  ['/privacy/', 'Privacy'],
+  ['/terms/', 'Terms']
 ];
 
 export const FOOTER_NAV: ReadonlyArray<readonly [string, string]> = [

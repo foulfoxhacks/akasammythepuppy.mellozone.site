@@ -100,6 +100,26 @@ const PAGE_KEYWORDS: Record<string, readonly string[]> = {
     'release history',
     'Astro',
     'Cloudflare Worker'
+  ],
+  [`${SITE}/privacy/`]: [
+    'Sammy The Femboy Puppy privacy policy',
+    'website analytics',
+    'cookies',
+    'Global Privacy Control',
+    'TikTok API data',
+    'Instagram API data',
+    'YouTube API Services',
+    'Twitch API data',
+    'data deletion'
+  ],
+  [`${SITE}/terms/`]: [
+    'Sammy The Femboy Puppy terms of service',
+    'content ownership',
+    'media usage',
+    'third-party platform terms',
+    'YouTube Terms of Service',
+    'acceptable use',
+    'disclaimer'
   ]
 };
 
@@ -113,7 +133,9 @@ const PAGE_LABELS: Record<string, string> = {
   [`${SITE}/connect/`]: 'Connect',
   [`${SITE}/press/`]: 'Press',
   [`${SITE}/blog/`]: 'Blog',
-  [`${SITE}/changelog/`]: 'Changelog'
+  [`${SITE}/changelog/`]: 'Changelog',
+  [`${SITE}/privacy/`]: 'Privacy',
+  [`${SITE}/terms/`]: 'Terms'
 };
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

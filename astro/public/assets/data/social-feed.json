@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-25T11:22:54.397Z",
-  "polledAt": "2026-10-25",
+  "generatedAt": "2026-10-26T00:21:06.408Z",
+  "polledAt": "2026-10-26",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -20,9 +20,10 @@
       "count": 7
     },
     "youtube": {
-      "ok": true,
+      "ok": false,
       "configured": true,
-      "count": 15
+      "count": 4,
+      "error": "404 Not Found; cached items preserved"
     }
   },
   "items": [

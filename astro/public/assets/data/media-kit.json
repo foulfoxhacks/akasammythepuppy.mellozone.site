@@ -1,40 +1,40 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-25T21:45:37.028Z",
+  "generatedAt": "2026-10-26T00:21:06.589Z",
   "platforms": {
     "instagram": {
-      "checkedAt": "2026-10-25T21:45:37.028Z",
+      "checkedAt": "2026-10-26T00:21:06.589Z",
       "metrics": {
         "followers": {
           "value": 191,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         },
         "following": {
           "value": 312,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         },
         "posts": {
           "value": 406,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         },
         "sampleLikes": {
           "value": 197,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true,
           "sampleSize": 12
         },
         "averageLikes": {
           "value": 16.4,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true,
           "sampleSize": 12
         },
         "averageComments": {
           "value": 6.4,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true,
           "sampleSize": 12
         }
@@ -50,17 +50,17 @@
             {
               "key": "18-24",
               "label": "18-24",
-              "percent": 49.5
+              "percent": 49.7
             },
             {
               "key": "25-34",
               "label": "25-34",
-              "percent": 30.5
+              "percent": 30.4
             },
             {
               "key": "35-44",
               "label": "35-44",
-              "percent": 12.1
+              "percent": 12
             },
             {
               "key": "45-54",
@@ -78,7 +78,7 @@
               "percent": 0.5
             }
           ],
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true,
           "window": "last_30_days"
         },
@@ -87,20 +87,20 @@
             {
               "key": "M",
               "label": "Male",
-              "percent": 52.1
+              "percent": 51.8
             },
             {
               "key": "U",
               "label": "Unspecified",
-              "percent": 35.3
+              "percent": 35.1
             },
             {
               "key": "F",
               "label": "Female",
-              "percent": 12.6
+              "percent": 13.1
             }
           ],
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true,
           "window": "last_30_days"
         },
@@ -109,7 +109,7 @@
             {
               "key": "US",
               "label": "US",
-              "percent": 64.2
+              "percent": 64.4
             },
             {
               "key": "UA",
@@ -119,7 +119,7 @@
             {
               "key": "CA",
               "label": "CA",
-              "percent": 5.3
+              "percent": 5.2
             },
             {
               "key": "GB",
@@ -129,7 +129,7 @@
             {
               "key": "AU",
               "label": "AU",
-              "percent": 3.2
+              "percent": 3.1
             },
             {
               "key": "DE",
@@ -149,22 +149,22 @@
             {
               "key": "RU",
               "label": "RU",
-              "percent": 1.1
+              "percent": 1
             },
             {
               "key": "SE",
               "label": "SE",
-              "percent": 1.1
+              "percent": 1
             }
           ],
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true,
           "window": "last_30_days"
         }
       }
     },
     "tiktok": {
-      "checkedAt": "2026-10-25T21:45:37.028Z",
+      "checkedAt": "2026-10-26T00:21:06.589Z",
       "metrics": {
         "followers": {
           "value": null,
@@ -188,19 +188,19 @@
         },
         "averageViews": {
           "value": 1209.1,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true,
           "sampleSize": 12
         },
         "averageLikes": {
           "value": 124.8,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true,
           "sampleSize": 12
         },
         "averageComments": {
           "value": 4,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true,
           "sampleSize": 12
         }
@@ -227,7 +227,7 @@
       }
     },
     "twitch": {
-      "checkedAt": "2026-10-25T21:45:37.028Z",
+      "checkedAt": "2026-10-26T00:21:06.589Z",
       "metrics": {
         "followers": {
           "value": 25,
@@ -236,27 +236,27 @@
         },
         "viewers": {
           "value": 0,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         }
       }
     },
     "bluesky": {
-      "checkedAt": "2026-10-25T21:45:37.028Z",
+      "checkedAt": "2026-10-26T00:21:06.589Z",
       "metrics": {
         "followers": {
           "value": 88,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         },
         "posts": {
           "value": 162,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         },
         "following": {
           "value": 106,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         }
       }
@@ -282,32 +282,32 @@
       }
     },
     "github": {
-      "checkedAt": "2026-10-25T21:45:37.028Z",
+      "checkedAt": "2026-10-26T00:21:06.589Z",
       "metrics": {
         "followers": {
           "value": 4,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         },
         "repositories": {
           "value": 10,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         },
         "following": {
           "value": 9,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         },
         "stars": {
           "value": 4,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         }
       }
     },
     "kick": {
-      "checkedAt": "2026-10-25T21:45:37.028Z",
+      "checkedAt": "2026-10-26T00:21:06.589Z",
       "metrics": {
         "followers": {
           "value": null,
@@ -316,7 +316,7 @@
         },
         "viewers": {
           "value": 0,
-          "sampledAt": "2026-10-25T21:45:37.028Z",
+          "sampledAt": "2026-10-26T00:21:06.589Z",
           "current": true
         }
       }

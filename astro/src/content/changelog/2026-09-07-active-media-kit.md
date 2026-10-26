@@ -2,7 +2,7 @@
 title: "An active creator media kit"
 summary: "A dedicated media kit with dated platform metrics, recent work, collaboration links, and transparent reporting limits."
 date: 2026-09-07
-updated: "2026-10-25"
+updated: "2026-10-26"
 slug: active-media-kit
 keywords:
   - Sammy The Femboy Puppy
@@ -139,7 +139,7 @@ render-blocking metrics request and no estimated saving from changing the
 existing stylesheets, so the page's rendering strategy was preserved.
 
 <!-- METRICS_REFRESH:START -->
-Latest collection: 2026-10-25T21:45:37.028Z. Instagram: 6/6 metrics refreshed; TikTok: 3/7 metrics refreshed; YouTube: 3/3 metrics refreshed; Twitch: 1/2 metrics refreshed; Bluesky: 3/3 metrics refreshed; X: 0/3 metrics refreshed; GitHub: 4/4 metrics refreshed; Kick: 1/2 metrics refreshed; Instagram demographics: 3/3 breakdowns refreshed. Missing metrics retain their original observation dates.
+Latest collection: 2026-10-26T00:21:06.589Z. Instagram: 6/6 metrics refreshed; TikTok: 3/7 metrics refreshed; YouTube: 3/3 metrics refreshed; Twitch: 1/2 metrics refreshed; Bluesky: 3/3 metrics refreshed; X: 0/3 metrics refreshed; GitHub: 4/4 metrics refreshed; Kick: 1/2 metrics refreshed; Instagram demographics: 3/3 breakdowns refreshed. Missing metrics retain their original observation dates.
 <!-- METRICS_REFRESH:END -->
 
 ## Regression checks

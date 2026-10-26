@@ -4,9 +4,18 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-36 invariants across 8 suites.
+37 invariants across 8 suites.
 
 ## audit
+
+### mail-links-use-the-site-domain
+
+**Must hold:** Every mailto: link in every built HTML file, the 404 page included, is an address on akasammythepuppy.me.
+
+**What went wrong:** The 404 page's Person JSON-LD gave the contact address as contact@akasammythepup.me. The Person identity check covers canonical pages only, so nothing saw the error page.
+
+**Enforced by:** `tools/audit.py`  
+**First recorded:** 2026-10-26
 
 ### authored-text-survives-the-build
 

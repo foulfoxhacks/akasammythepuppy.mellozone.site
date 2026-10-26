@@ -641,6 +641,14 @@ else:
             if not crawler_policy.can_fetch(crawler, f"{BASE}{route}"):
                 errors.append(f"robots.txt blocks {crawler} from {route}")
 
+# The Person check above covers canonical pages only, so nothing noticed the 404 page giving its
+# contact address as contact@akasammythepup.me. Every mail link in every built page must use the
+# site's own domain.
+for built_page in sorted(DIST.rglob("*.html")):
+    for address in re.findall(r"mailto:([^\"'?&\s<>]+)", built_page.read_text(encoding="utf-8")):
+        if not address.endswith("@akasammythepuppy.me"):
+            errors.append(f"{built_page.relative_to(DIST).as_posix()}: mail link to {address} is not on akasammythepuppy.me")
+
 source_security = SOURCE / "public" / ".well-known" / "security.txt"
 built_security = DIST / ".well-known" / "security.txt"
 if not source_security.exists() or not built_security.exists():

@@ -41,6 +41,11 @@ link lost the site navigation exactly when they needed it. It now has the skip l
 header with a working phone menu, and the same footer as every other page. The reduced footer
 variant no longer exists.
 
+The error page's structured data also gave Sammy's contact address as
+`contact@akasammythepup.me`. It now gives `contact@akasammythepuppy.me`, like every other page.
+The release audit checked the address only on canonical pages, so it now also requires every mail
+link on every built page to use the site's own domain.
+
 ## Privacy and Terms sit beside the copyright line
 
 Privacy and Terms moved out of the footer navigation and onto the copyright line, where policy

@@ -23,6 +23,7 @@
 - The 404 page gained the skip link, `<!--site-header-->`, `site-v18.min.js` for the phone menu, and the full `<!--site-footer-->`. The compact footer variant and `COMPACT_FOOTER_NAV` were removed, and `tools/test-site-chrome.mjs` no longer exempts the error page.
 - Privacy and Terms moved from the footer navigation to `LEGAL_NAV` on the copyright line, with `aria-current` on the page's own link. The copyright wording is unchanged and asserted.
 - Article top padding is now `max(clamp(4rem,8vw,7rem), header height + 1.75rem)`. The breadcrumb sits 27 px below the 4.15rem phone header, where 4rem had put it underneath; desktop spacing is unchanged.
+- The typo noted in the privacy entry below is fixed. `404.html`'s Person JSON-LD said `mailto:contact@akasammythepup.me` and now says `mailto:contact@akasammythepuppy.me`. `audit.py`'s Person identity check covers canonical pages only, so it never saw the error page. A new audit check requires every `mailto:` in every built HTML file to be on `@akasammythepuppy.me`; run against the old build, it failed on `404.html` and nothing else.
 - Measured, not changed:
   - on phones `/live/` shows its portrait above the hero copy, so its breadcrumb sits 557 px below the header; that layout predates this change;
   - the only console messages on the 404 page are its intended 404 status and an intermittent `ERR_CONNECTION_RESET` from Microsoft Clarity's third-party `c.bing.com` sync pixel.

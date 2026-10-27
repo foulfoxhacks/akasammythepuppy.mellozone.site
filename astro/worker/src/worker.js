@@ -3,6 +3,7 @@ import { socialPoller, platformContent } from './social-poller.js';
 import { adminRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
 import { serveFeedPage } from './feed-pages.js';
+import { localeOfPath } from '../../src/i18n/locales.mjs';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
@@ -17,6 +18,10 @@ const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/sche
 INDEXABLE_PATHS.add('/media-kit/');
 
 function isIndexablePath(pathname) {
+  // A translated page is indexable only once its language is marked indexed: until someone fluent
+  // has read it, it is served noindex (src/i18n/locales.mjs).
+  const translated = localeOfPath(pathname);
+  if (translated) return translated.locale.status === 'indexed';
   return INDEXABLE_PATHS.has(pathname) || /^\/(?:blog|changelog)\/[^/]+\/$/.test(pathname);
 }
 

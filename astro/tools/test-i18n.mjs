@@ -1,0 +1,145 @@
+// Translated pages must be complete, correctly linked and correctly marked for search engines.
+//
+// tools/i18n.mjs renders each language from the built English pages. This test renders every
+// language in memory, published or still a draft, so the machinery is exercised in every build even
+// before any language goes live. It checks, for each translated page:
+//   - every translation carries exactly the tags of its English sentence (no broken or redirected
+//     links, no lost emphasis);
+//   - the page declares its own language, canonical address and Open Graph locale, and is noindex
+//     unless its language is marked indexed;
+//   - every link to another translated page stays in the same language;
+//   - the footer lists every built language, marking the current one;
+//   - a language past draft has a translation for every English sentence recorded in
+//     src/i18n/source.en.json, and for every sentence the page's scripts write (CLIENT_STRINGS).
+//     Drafts only report their coverage;
+//   - the script sentences are still the ones the scripts write, and a page that carries them
+//     carries readable data;
+//   - an indexed language is in the sitemap, so publishing one cannot skip that step.
+//
+// It also reports, without failing, English sentences that are new since source.en.json was last
+// extracted: the live status line changes with the stream, so new English alone is not an error.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { DEFAULT_LOCALE, LOCALES, SITE, TRANSLATED_ROUTES, builtLocales, localizedPath } from '../src/i18n/locales.mjs';
+import { CLIENT_STRINGS, SOURCE_FILE, extractSegments, parseHtml, readCatalog, segmentsOf, translatePage } from './i18n.mjs';
+
+const root = path.resolve(import.meta.dirname, '..');
+const dist = path.join(root, 'dist');
+const englishOf = (route) => fs.readFile(path.join(dist, ...route.split('/').filter(Boolean), 'index.html'), 'utf8');
+const source = JSON.parse(await fs.readFile(SOURCE_FILE, 'utf8'));
+const englishPages = Object.fromEntries(await Promise.all(TRANSLATED_ROUTES.map(async (route) => {
+  // The built English page may already carry the language list from a published language; strip
+  // it so every language is rendered from the same English.
+  const html = (await englishOf(route)).replace(/<nav aria-label="[^"]*" class="footer-languages"[\s\S]*?<\/nav>/, '');
+  return [route, html];
+})));
+
+test('the English pages parse cleanly', () => {
+  for (const [route, html] of Object.entries(englishPages)) {
+    assert.deepEqual(parseHtml(html).errors, [], `${route} does not parse cleanly`);
+  }
+});
+
+test('source.en.json lists the English sentences of the built pages', async () => {
+  const current = await extractSegments(dist);
+  const added = Object.keys(current).filter((key) => !(key in source));
+  const removed = Object.keys(source).filter((key) => !(key in current));
+  if (added.length || removed.length) {
+    console.log(`[i18n] ${added.length} English sentence(s) new since the last extract, ${removed.length} gone. Run npm run i18n:extract and update the translations.`);
+  }
+  assert.ok(Object.keys(source).length > 500, 'source.en.json looks empty');
+});
+
+for (const locale of LOCALES) {
+  test(`${locale.code} (${locale.status}): every page renders correctly`, async () => {
+    const catalog = await readCatalog(locale.code);
+    const locales = builtLocales(true);
+    const missingFromSource = new Set();
+    for (const route of TRANSLATED_ROUTES) {
+      const { html, missing, rejected } = translatePage(englishPages[route], { route, locale, catalog, locales });
+      assert.deepEqual(rejected, [], `${locale.code}${route}: translations whose tags differ from the English`);
+      for (const key of missing) if (key in source) missingFromSource.add(key);
+
+      const head = html.split('</head>')[0];
+      const localUrl = `${SITE}${localizedPath(route, locale)}`;
+      assert.match(head, new RegExp(`<html[^>]*lang="${locale.lang}"`), `${locale.code}${route}: html lang`);
+      assert.match(head, new RegExp(`rel="canonical"[^>]*href="${localUrl}"|href="${localUrl}"[^>]*rel="canonical"`), `${locale.code}${route}: canonical`);
+      assert.match(head, new RegExp(`og:locale"[^>]*content="${locale.ogLocale}"|content="${locale.ogLocale}"[^>]*og:locale"`), `${locale.code}${route}: og:locale`);
+      const robots = locale.status === 'indexed' ? /index, follow/ : /noindex, follow/;
+      assert.match(head.match(/<meta[^>]*name="robots"[^>]*>/)?.[0] ?? '', robots, `${locale.code}${route}: robots`);
+      assert.doesNotMatch(head, /type="text\/markdown"/, `${locale.code}${route}: the English Markdown alternate is dropped`);
+      assert.match(head, new RegExp(`"inLanguage":"${locale.lang}"`), `${locale.code}${route}: structured data language`);
+
+      // Links to translated pages stay in the language; the language list is the exception.
+      const body = html.split('</head>')[1].replace(/<nav aria-label="[^"]*" class="footer-languages"[\s\S]*?<\/nav>/, '');
+      for (const [, href] of body.matchAll(/\shref="([^"]+)"/g)) {
+        const target = href.replace(/^https:\/\/akasammythepuppy\.me/, '').replace(/[?#].*$/, '');
+        if (TRANSLATED_ROUTES.includes(target)) assert.fail(`${locale.code}${route}: link to English ${href}`);
+      }
+
+      const switcher = html.match(/<nav aria-label="[^"]*" class="footer-languages"[\s\S]*?<\/nav>/)?.[0];
+      assert.ok(switcher, `${locale.code}${route}: no language list`);
+      for (const other of [DEFAULT_LOCALE, ...locales]) {
+        assert.ok(switcher.includes(`href="${localizedPath(route, other)}"`), `${locale.code}${route}: language list lacks ${other.code}`);
+      }
+      assert.match(switcher, new RegExp(`aria-current="true" href="${localizedPath(route, locale)}"`), `${locale.code}${route}: current language not marked`);
+      assert.deepEqual(parseHtml(html).errors, [], `${locale.code}${route}: the translated page does not parse cleanly`);
+      const data = head.match(/<script type="application\/json" id="client-strings">([\s\S]*?)<\/script>/)?.[1];
+      if (data) {
+        for (const english of Object.keys(JSON.parse(data))) assert.ok(CLIENT_STRINGS.includes(english), `${locale.code}${route}: unknown script sentence "${english}"`);
+      }
+      // Soft hyphens mark break points in display headings only; a title or description must not carry one.
+      assert.doesNotMatch(head, /&shy;|­/,`${locale.code}${route}: a soft hyphen in the page head`);
+    }
+
+    const total = Object.keys(source).length;
+    const covered = total - missingFromSource.size;
+    console.log(`[i18n] ${locale.code} (${locale.status}): ${covered}/${total} sentences translated`);
+    const clientMissing = CLIENT_STRINGS.filter((english) => !catalog[`client:${english}`]);
+    console.log(`[i18n] ${locale.code} (${locale.status}): ${CLIENT_STRINGS.length - clientMissing.length}/${CLIENT_STRINGS.length} script sentences translated`);
+    if (locale.status !== 'draft') {
+      assert.equal(missingFromSource.size, 0, `${locale.code} is published but ${missingFromSource.size} sentence(s) have no translation`);
+      assert.deepEqual(clientMissing, [], `${locale.code} is published but script sentences have no translation`);
+    }
+    for (const english of CLIENT_STRINGS) {
+      const translation = catalog[`client:${english}`];
+      if (!translation) continue;
+      const placeholders = (text) => (text.match(/\{\w+\}/g) || []).sort();
+      assert.deepEqual(placeholders(translation), placeholders(english), `${locale.code}: "${english}" and its translation have different placeholders`);
+    }
+    for (const [key, value] of Object.entries(catalog)) {
+      assert.equal(typeof value, 'string', `${locale.code}: translation of "${key.slice(0, 40)}" is not text`);
+      assert.ok(value.trim(), `${locale.code}: translation of "${key.slice(0, 40)}" is empty`);
+    }
+  });
+}
+
+test('only languages past draft are built without I18N_PREVIEW', () => {
+  for (const locale of builtLocales(false)) assert.notEqual(locale.status, 'draft');
+});
+
+test('a translated page keeps the English page\'s segment structure', () => {
+  // Rendering with an empty catalog must reproduce the English text exactly.
+  const route = '/about/';
+  const { html } = translatePage(englishPages[route], { route, locale: LOCALES[0], catalog: {}, locales: [] });
+  const keys = (h) => segmentsOf(h).map((segment) => segment.key);
+  assert.deepEqual(keys(html).filter((key) => !/Language|English|Español|Português|Deutsch|Français/.test(key)), keys(englishPages[route]));
+});
+
+test('every script sentence is still written by a script', async () => {
+  const scripts = (await Promise.all(['public/assets/js/site-v18.js', 'src/lib/lanyard-presence.js']
+    .map((file) => fs.readFile(path.join(root, file), 'utf8')))).join('\n');
+  for (const english of CLIENT_STRINGS) assert.ok(scripts.includes(`'${english}'`), `no script writes "${english}"; update CLIENT_STRINGS in tools/i18n.mjs`);
+});
+
+test('an indexed language is listed in the sitemap', async () => {
+  const sitemap = await fs.readFile(path.join(dist, 'sitemap.xml'), 'utf8');
+  for (const locale of LOCALES.filter((item) => item.status === 'indexed')) {
+    for (const route of TRANSLATED_ROUTES) {
+      assert.ok(sitemap.includes(`<loc>${SITE}${localizedPath(route, locale)}</loc>`), `${locale.code} is indexed but ${localizedPath(route, locale)} is not in the sitemap`);
+    }
+  }
+});

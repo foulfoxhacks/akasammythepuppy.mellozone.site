@@ -3706,8 +3706,12 @@ main {
   padding-block: clamp(6rem, 12vw, 10rem);
   border-bottom: 1px solid var(--line);
 }
-/* Sized to its column: at 12rem the W ran past the column into the heading beside it. */
+/* Sized to its column: at 12rem the W ran past the column into the heading beside it. A longer
+   word in a translation (French MAINTENANT) is clipped at the column edge instead of widening the
+   column past a phone screen; the label is decoration. */
 .about-now-label {
+  min-width: 0;
+  overflow-x: clip;
   color: #ffffff0b;
   font-size: clamp(5rem, 9.5vw, 9rem);
   font-weight: 950;

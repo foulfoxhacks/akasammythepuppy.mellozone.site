@@ -1153,6 +1153,40 @@
           "WebSite"
         ]
       },
+      "/changelog/translated-pages/": {
+        "title": "Translated pages: Spanish, Portuguese, German and French drafts | Sammy",
+        "description": "The site can now publish its main pages in other languages at their own addresses, with a language list in the footer. Spanish, Brazilian Portuguese, German and French drafts are written and in review; none is published yet, so nothing visitors see has changed.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/translated-pages/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/translated-pages/ [en-US]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/translated-pages/",
+        "ogTitle": "Translated pages: Spanish, Portuguese, German and French drafts | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/community.html": {
         "title": "Community moved | Sammy The Femboy Puppy",
         "description": null,
@@ -2057,6 +2091,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/text-that-fits/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/translated-pages/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

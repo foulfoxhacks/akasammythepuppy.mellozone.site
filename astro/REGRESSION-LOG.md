@@ -1,5 +1,67 @@
 # Screaming Frog follow-up regression log
 
+## Translated pages — 2026-10-27
+
+- The pieces:
+  - `src/i18n/locales.mjs` lists the languages, their states (draft, review, indexed) and the
+    eleven translated routes; the Worker uses it to send `noindex` for every language that is not
+    indexed;
+  - `tools/i18n.mjs` renders each language from the built English pages in `postbuild`, after
+    `finalize-html` and before the CSS purge, script fingerprinting and CSP hashing. Drafts are
+    built only with `I18N_PREVIEW=1`, so a normal build is unchanged;
+  - `src/i18n/source.en.json` (`npm run i18n:extract`) is the English sentence list, and
+    `src/i18n/messages/<code>.json` holds each language. `tools/i18n-merge.mjs` builds those files
+    from numbered drafting batches and refuses a translation whose tags differ from the English;
+  - script-written sentences are `CLIENT_STRINGS` in `tools/i18n.mjs`, shipped to a translated
+    page as `<script type="application/json" id="client-strings">` and read by `say()` in
+    `site-v18.js` and `src/lib/client-strings.js`. `generate-csp` no longer hashes JSON data
+    blocks, so the media kit's `mk-snapshot` block also left the hash list (11 to 10 hashes);
+  - `tools/served-translations.mjs` adds every translated page the preview serves to
+    `test-responsive-a11y`, `test-text-fit` and `test-themes`, which otherwise walk only the
+    sitemap.
+- Failed on the way, then fixed:
+  - **Wrappers inside segment keys.** A heading wrapping a link became the key
+    `<a href="/about/">About</a>` instead of `About`. Runs with no direct text are walked into.
+  - **`test-site-chrome` expected English links on translated pages.** It now expects links to a
+    translated route in the page's own language.
+  - **English in the browser.** The Discord presence card, the Mello Zone member count and the
+    rotating feed headings were written in English by scripts after load, so a German page showed
+    "No shared activity right now." They now go through `say()`. English pages keep their date
+    formats.
+  - **97 text-fit problems on translated pages**, none in English:
+    - long words split inside display headings ("Datenschutzerklärung", "développement",
+      "comunidades", "completamente"), because headings are measured in `em` for the English
+      copy. Each language file now lists its long heading words with break points
+      (`__hyphenation`), which the build turns into soft hyphens inside `h1` and `h2` only.
+      `test-text-fit` accepts a break at a soft hyphen and still fails any other split;
+    - the French decorative label MAINTENANT widened the About page's "now" column past a 320 px
+      screen with the readable font. The label is clipped at its column edge now;
+    - the German "Community-Veröffentlichungen" pushed the Community blog heading 5 px past a
+      320 px screen, fixed by a break point;
+    - the Links heading's French "PERSONNE." did not fit a 320 px screen. A break point made
+      "UNE PER-SONNE." hyphenate even at tablet width, where the word fits; a smaller size for the
+      readable font alone still failed in the default font. `connect-v20.css` now sets the
+      heading smaller under 360 px in every language.
+  - **Text-fit counted every hyphenated break as a split.** After a break at a soft hyphen, Chrome
+    reports the drawn hyphen as part of the first character on the next line, so a word's range
+    had boxes on two lines. The check now takes each character's line from its lowest box.
+  - **The preview server died mid-check.** `wrangler dev` crashed (`ENOENT … dist\.prerender`) while
+    a rebuild replaced `dist/`, and the browser checks then failed with `ECONNREFUSED`. Restart
+    `npm run preview` after every build before running browser checks.
+  - **Links route cards:** the ↗ arrow is absolutely placed, so the French "Découvrir des
+    créateurs" ran into it at tablet width. The card titles keep room for the arrow now.
+  - **`test-navigation` failed three times** with "Cannot read properties of undefined (reading
+    'lang')": it runs `site-v18.js` against a minimal document with no `documentElement`. The page
+    language and the `#client-strings` lookup are read with optional chaining now.
+  - **`test-regression-ledger`** failed until `test-i18n.mjs` had a ledger row
+    (`translated-pages-stay-complete-and-unindexed`).
+  - **`test-indexing-surface`** failed on the new `/changelog/translated-pages/` route only, and
+    `tools/indexing-surface.json` was rewritten for it. No existing route's crawler signals moved:
+    a normal build contains no translated pages while every language is a draft.
+- Verified on a normal build: `test:delivery` 205/205, `test:worker` 85/85, `test:built` 535/535,
+  the release audit and `check:feeds`. With `I18N_PREVIEW=1`, text-fit, both themes and
+  `test-responsive-a11y` pass on all 95 routes, the 44 translated pages included.
+
 ## Display settings and themes — 2026-10-27
 
 - The pieces:

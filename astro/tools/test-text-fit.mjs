@@ -11,7 +11,8 @@
 //
 // Checks, for every sitemap route plus the error page at 320, 390, 768, 1024 and 1440px:
 //   - no word in text set at 28px or larger is split across lines (smaller text may break long
-//     code, URLs and hashtags on purpose);
+//     code, URLs and hashtags on purpose); a break at a soft hyphen is a hyphenation point the
+//     translation marks for a word too long for its heading (tools/i18n.mjs), not a split;
 //   - no visible text sits past either edge of the viewport, unless a scrolling ancestor lets the
 //     reader reach it;
 //   - no visible text is cut off by an ancestor that hides overflow (line clamps on cards are
@@ -23,12 +24,13 @@
 //
 // Usage: node tools/test-text-fit.mjs [base]   (requires npm run preview)
 import { chromium } from 'playwright';
+import { servedTranslations } from './served-translations.mjs';
 
 const base = process.argv[2] || 'http://127.0.0.1:8787';
 const sitemap = await (await fetch(new URL('/sitemap.xml', base))).text();
 const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
 if (!routes.length) throw new Error(`No routes in ${new URL('/sitemap.xml', base).href}`);
-routes.push('/missing-page-for-text-fit/');
+routes.push(...await servedTranslations(base), '/missing-page-for-text-fit/');
 const WIDTHS = [320, 390, 768, 1024, 1440];
 const TINY_ALLOWED = ['pre.dev-terminal'];
 // The Display settings can enlarge text and widen spacing, so text has to fit with those on too.
@@ -88,11 +90,20 @@ try {
           if (size >= 28) {
             for (const node of el.childNodes) {
               if (node.nodeType !== 3) continue;
-              const word = [...node.textContent.matchAll(/[^\s /–—-]{3,}/g)].find((m) => {
+              // Each character's line is the lowest of its boxes: after a break at a soft hyphen,
+              // Chrome also reports the drawn hyphen, at the end of the line above, as part of the
+              // first character below it.
+              const lineOf = (index) => {
                 const range = document.createRange();
-                range.setStart(node, m.index);
-                range.setEnd(node, m.index + m[0].length);
-                return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1;
+                range.setStart(node, index);
+                range.setEnd(node, index + 1);
+                return Math.max(...[...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+              };
+              const word = [...node.textContent.matchAll(/[^\s\u00a0 /–—\u00ad-]{3,}/g)].find((m) => {
+                const lines = new Set();
+                for (let index = m.index; index < m.index + m[0].length; index++) lines.add(lineOf(index));
+                lines.delete(-Infinity);
+                return lines.size > 1;
               });
               if (word) { issues.push(`"${word[0]}" split across lines at ${Math.round(size)}px in ${where}`); break; }
             }

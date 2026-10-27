@@ -15,6 +15,19 @@
   // page included, now shares one header stylesheet, so there is one breakpoint.
   const navViewport = window.matchMedia('(max-width: 58rem)');
   let mobileNav = Boolean(toggle && navViewport.matches);
+  // Sentences this script writes into the page. A translated page carries its language's versions,
+  // keyed by the English, in #client-strings (tools/i18n.mjs adds it); an English page has none.
+  // Dates on a translated page follow its language; English pages keep US dates for the feed cards
+  // and the visitor's own format for refresh times, as before.
+  const pageLanguage = document.documentElement?.lang || 'en-US';
+  const translatedPage = !pageLanguage.startsWith('en');
+  let clientStrings = null;
+  const say = (english, values = {}) => {
+    if (!clientStrings) {
+      try { clientStrings = JSON.parse(document.getElementById?.('client-strings')?.textContent || '{}'); } catch { clientStrings = {}; }
+    }
+    return (clientStrings[english] || english).replace(/\{(\w+)\}/g, (match, name) => (name in values ? values[name] : match));
+  };
 
   const installScrollStateObservers = () => {
     if (!('IntersectionObserver' in window)) return;
@@ -254,9 +267,9 @@
       const data = await response.json();
       const online = Number(data.presence_count || 0);
       const visible = Array.isArray(data.members) ? data.members.length : 0;
-      discordStats.textContent = `${data.name || 'Mello Zone'}: ${online} online now, ${visible} members visible through the public widget.`;
+      discordStats.textContent = say('{name}: {online} online now, {visible} members visible through the public widget.', { name: data.name || 'Mello Zone', online, visible });
     } catch {
-      discordStats.textContent = 'Live community status is available through the official Mello Zone Discord.';
+      discordStats.textContent = say('Live community status is available through the official Mello Zone Discord.');
     }
   };
 
@@ -300,7 +313,7 @@
   const formatFeedDate = (value) => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).format(date);
+    return new Intl.DateTimeFormat(translatedPage ? pageLanguage : 'en-US', { month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).format(date);
   };
   const platformLabel = (platform) => ({ tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' }[platform] || platform || 'Post');
   const platformGlyph = (platform) => ({ tiktok: 'TT', instagram: 'IG', bluesky: 'BS', youtube: 'YT' }[platform] || 'POST');
@@ -329,7 +342,7 @@
     const random = new Uint32Array(1);
     if (window.crypto?.getRandomValues) window.crypto.getRandomValues(random);
     else random[0] = Date.now();
-    heading.textContent = options[random[0] % options.length];
+    heading.textContent = say(options[random[0] % options.length]);
   });
 
   const renderFeedCard = (item) => {
@@ -338,7 +351,7 @@
     link.href = item.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.title = escapeText(item.title || item.text || `${platformLabel(item.platform)} post`);
+    link.title = escapeText(item.title || item.text || say('{platform} post', { platform: platformLabel(item.platform) }));
     const media = document.createElement('div');
     media.className = 'feed-card-media';
     if (item.image) {
@@ -359,15 +372,15 @@
     if (iconUrl) { const icon = document.createElement('img'); icon.src = iconUrl; icon.alt = platformLabel(item.platform); icon.width = 15; icon.height = 15; icon.setAttribute('aria-hidden', 'true'); badge.appendChild(icon); }
     badge.append(document.createTextNode(platformLabel(item.platform))); media.appendChild(badge);
     const body = document.createElement('div'); body.className = 'feed-card-body';
-    const title = document.createElement('h3'); title.className = 'feed-card-title'; title.textContent = escapeText(item.title || item.text || `${platformLabel(item.platform)} post`); body.appendChild(title);
+    const title = document.createElement('h3'); title.className = 'feed-card-title'; title.textContent = escapeText(item.title || item.text || say('{platform} post', { platform: platformLabel(item.platform) })); body.appendChild(title);
     if (item.text && escapeText(item.text) !== escapeText(item.title)) { const text = document.createElement('p'); text.className = 'feed-card-text'; text.textContent = escapeText(item.text); body.appendChild(text); }
     const meta = document.createElement('div'); meta.className = 'feed-card-meta';
     const date = document.createElement('time'); date.dateTime = item.published || ''; date.textContent = formatFeedDate(item.published);
-    const open = document.createElement('span'); open.className = 'feed-card-open'; open.textContent = 'Open ↗'; meta.append(date, open); body.appendChild(meta); link.append(media, body); applySemanticTitles(link); return link;
+    const open = document.createElement('span'); open.className = 'feed-card-open'; open.textContent = say('Open ↗'); meta.append(date, open); body.appendChild(meta); link.append(media, body); applySemanticTitles(link); return link;
   };
 
   const renderSourceFallback = (platform) => {
-    const item = { platform, url: platformUrl(platform), title: `${platformLabel(platform)} feed pending`, text: `Open my ${platformLabel(platform)} profile while this source is being connected.` };
+    const item = { platform, url: platformUrl(platform), title: say('{platform} feed pending', { platform: platformLabel(platform) }), text: say('Open my {platform} profile while this source is being connected.', { platform: platformLabel(platform) }) };
     const card = renderFeedCard(item); card.classList.add('is-fallback'); return card;
   };
 
@@ -395,7 +408,7 @@
         if (data.generatedAt) {
           const generated = new Date(data.generatedAt);
           if (!Number.isNaN(generated.getTime())) {
-            const label = `Feed refreshed ${generated.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`;
+            const label = say('Feed refreshed {time}', { time: generated.toLocaleString(translatedPage ? pageLanguage : undefined, { dateStyle: 'medium', timeStyle: 'short' }) });
             feedUpdatedLabels.forEach((element) => { element.textContent = label; });
           }
         }
@@ -407,7 +420,7 @@
           if (container.dataset.feedMode === 'one-per-source') container.replaceChildren(...['tiktok','instagram','bluesky'].map(renderSourceFallback));
           else if (container.dataset.feedPlatform) container.replaceChildren(renderSourceFallback(container.dataset.feedPlatform));
         });
-        feedUpdatedLabels.forEach((element) => { element.textContent = 'A social source may be temporarily unavailable; official profile links remain active.'; });
+        feedUpdatedLabels.forEach((element) => { element.textContent = say('A social source may be temporarily unavailable; official profile links remain active.'); });
         return null;
       });
     return socialFeedPromise;
@@ -480,7 +493,7 @@
     date.dateTime = item.published || '';
     date.textContent = formatFeedDate(item.published);
     const reading = document.createElement('span');
-    reading.textContent = item.readingTime || 'Read article';
+    reading.textContent = item.readingTime || say('Read article');
     meta.append(date, reading);
 
     copy.append(taxonomy, title, summary, meta);
@@ -505,7 +518,7 @@
         if (data.generatedAt) {
           const generated = new Date(data.generatedAt);
           if (!Number.isNaN(generated.getTime())) {
-            const label = `Blog cache refreshed ${generated.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`;
+            const label = say('Blog cache refreshed {time}', { time: generated.toLocaleString(translatedPage ? pageLanguage : undefined, { dateStyle: 'medium', timeStyle: 'short' }) });
             communityBlogUpdated.forEach((element) => { element.textContent = label; });
           }
         }
@@ -513,7 +526,7 @@
       })
       .catch((error) => {
         console.info('[mellozone-blog]', error.message);
-        communityBlogUpdated.forEach((element) => { element.textContent = 'Showing the last packaged Mello Zone articles while the feed cache refreshes.'; });
+        communityBlogUpdated.forEach((element) => { element.textContent = say('Showing the last packaged Mello Zone articles while the feed cache refreshes.'); });
         return null;
       });
     return communityBlogPromise;

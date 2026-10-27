@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "prebuild": "node tools/generate-sitemap.mjs && npm run minify:assets",
     "build": "astro build",
-    "postbuild": "node tools/responsive-media.mjs && node tools/finalize-html.mjs && node tools/optimize-delivery.mjs && node tools/fingerprint-scripts.mjs && node tools/generate-csp.mjs",
+    "postbuild": "node tools/responsive-media.mjs && node tools/finalize-html.mjs && node tools/i18n.mjs apply && node tools/optimize-delivery.mjs && node tools/fingerprint-scripts.mjs && node tools/generate-csp.mjs",
     "preview": "wrangler dev --local --route \"localhost/*\" --route \"127.0.0.1/*\"",
     "dev:worker": "npm run preview",
     "deploy": "npm run build && wrangler deploy",
@@ -21,7 +21,7 @@
     "check:freshness": "node tools/check-feed-freshness.mjs",
     "report:freshness": "node tools/check-feed-freshness.mjs --report",
     "test:delivery": "node --test tools/test-delivery.mjs tools/test-responsive-media.mjs tools/test-navigation.mjs tools/test-canonical-delivery.mjs tools/test-csp.mjs tools/test-script-fingerprints.mjs tools/test-startup.mjs tools/test-preview-config.mjs tools/test-generated-assets.mjs tools/test-route-lastmod.mjs tools/test-lighthouse-summary.mjs tools/test-css-tokens.mjs tools/test-css-duplicates.mjs tools/test-regression-ledger.mjs tools/test-font-stack.mjs tools/test-feed-freshness.mjs tools/test-social-poll-sources.mjs tools/test-lanyard-presence.mjs",
-    "test:built": "node --test tools/test-dead-css.mjs tools/test-site-chrome.mjs tools/test-link-names.mjs tools/test-indexing-surface.mjs tools/test-live-islands.mjs tools/test-moved-paths.mjs tools/test-feed-pages.mjs",
+    "test:built": "node --test tools/test-dead-css.mjs tools/test-site-chrome.mjs tools/test-link-names.mjs tools/test-indexing-surface.mjs tools/test-live-islands.mjs tools/test-moved-paths.mjs tools/test-feed-pages.mjs tools/test-i18n.mjs",
     "check:live": "node tools/check-canonical-delivery.mjs",
     "test:revalidation": "node tools/check-revalidation.mjs",
     "test:browser": "node tools/test-browser.mjs && node tools/test-privacy-signal.mjs",
@@ -31,7 +31,9 @@
     "report:seo": "node tools/report-seo.mjs",
     "report:dead-css": "node tools/report-dead-css.mjs",
     "check:media-kit": "node tools/check-media-kit-coverage.mjs",
-    "report:duplicate-css": "node tools/css-duplicates.mjs"
+    "report:duplicate-css": "node tools/css-duplicates.mjs",
+    "i18n:extract": "node tools/i18n.mjs extract",
+    "i18n:status": "node tools/i18n.mjs status"
   },
   "dependencies": {
     "@astrojs/svelte": "9.1.1",

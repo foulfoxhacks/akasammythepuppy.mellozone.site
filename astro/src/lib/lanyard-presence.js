@@ -2,7 +2,11 @@
 //
 // Everything here is pure: no DOM, no timers, no sockets. src/components/LanyardPresence.svelte
 // owns the connection; this module decides what a socket frame means and what the card should
-// say, so tools/test-lanyard-presence.mjs can check it without a browser.
+// say, so tools/test-lanyard-presence.mjs can check it without a browser. Every sentence goes
+// through a `say` function, English by default; on a translated page the component passes the
+// page's own (src/lib/client-strings.js).
+
+import { fill } from './client-strings.js';
 
 export const DISCORD_USER_ID = '1200276108474601534';
 export const LANYARD_SOCKET_URL = 'wss://api.lanyard.rest/socket';
@@ -42,16 +46,16 @@ const CUSTOM_STATUS = 4;
 
 const isPresence = (value) => Boolean(value) && typeof value === 'object' && 'discord_status' in value;
 
-export function describeActivity(presence) {
-  if (presence.spotify) return `Listening to ${presence.spotify.song} by ${presence.spotify.artist}`;
+export function describeActivity(presence, say = fill) {
+  if (presence.spotify) return say('Listening to {song} by {artist}', { song: presence.spotify.song, artist: presence.spotify.artist });
   const activity = (presence.activities || []).find((item) => item.type !== CUSTOM_STATUS);
-  if (!activity) return 'No shared activity right now.';
-  const label = ACTIVITY_VERBS[activity.type] || 'Active in';
+  if (!activity) return say('No shared activity right now.');
+  const label = say(ACTIVITY_VERBS[activity.type] || 'Active in');
   const details = [activity.name, activity.details, activity.state].filter(Boolean).join(' · ');
   return `${label} ${details}`;
 }
 
-export function describeDevices(presence) {
+export function describeDevices(presence, say = fill) {
   const devices = [
     presence.active_on_discord_web ? 'web' : null,
     presence.active_on_discord_desktop ? 'desktop' : null,
@@ -60,7 +64,7 @@ export function describeDevices(presence) {
     presence.active_on_discord_vr ? 'VR' : null
   ].filter(Boolean);
   if (!devices.length) return '';
-  return `Active on Discord ${devices.join(', ')}.`;
+  return say('Active on Discord {devices}.', { devices: devices.map((device) => say(device)).join(', ') });
 }
 
 export function avatarUrl(user = {}) {
@@ -69,18 +73,21 @@ export function avatarUrl(user = {}) {
     : FALLBACK_AVATAR;
 }
 
-export function presenceView(presence) {
+export function presenceView(presence, say = fill) {
   const user = presence.discord_user || {};
   const status = Object.hasOwn(STATUS_LABELS, presence.discord_status) ? presence.discord_status : 'offline';
   return {
     avatar: avatarUrl(user),
     name: user.global_name || user.username || 'Sammy',
     status,
-    statusLabel: STATUS_LABELS[status],
-    activity: describeActivity(presence),
-    devices: describeDevices(presence)
+    statusLabel: say(STATUS_LABELS[status]),
+    activity: describeActivity(presence, say),
+    devices: describeDevices(presence, say)
   };
 }
+
+/** One of the fixed views above, in the page's language. */
+export const localView = (view, say = fill) => ({ ...view, statusLabel: say(view.statusLabel), activity: say(view.activity) });
 
 // One socket frame in, the island's next step out:
 //   { type: 'hello', heartbeatInterval }  subscribe, then heartbeat on that interval

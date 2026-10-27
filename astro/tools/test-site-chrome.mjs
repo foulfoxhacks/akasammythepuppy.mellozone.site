@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { htmlFiles } from './optimize-delivery.mjs';
+import { TRANSLATED_ROUTES, localeOfPath, localizedPath } from '../src/i18n/locales.mjs';
 
 // Declared here rather than imported from src/lib/site-chrome.ts on purpose: the test states what
 // the navigation should be, independently of the code that renders it. A change to either one has
@@ -32,6 +33,13 @@ const COPYRIGHT = 'Nexium Development Group, LLC // Sammy Belcastro. All Rights 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
 
+// A translated page links to the same destinations in its own language wherever that page has a
+// translation, so /es/about/ links to /es/work/ but still to /blog/ and /media-kit/.
+const inLanguage = (destinations, locale) => !locale ? destinations : destinations.map((href) => {
+  const [route, rest = ''] = href.split(/(?=#)/);
+  return TRANSLATED_ROUTES.includes(route) ? localizedPath(route, locale) + rest : href;
+});
+
 const block = (html, pattern) => html.match(pattern)?.[0] ?? null;
 const hrefs = (markup) => [...markup.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map((match) => match[1]);
 
@@ -46,8 +54,12 @@ const isCanonicalPage = (file) => {
 const documents = [];
 for (const file of (await htmlFiles(dist)).filter(isCanonicalPage)) {
   const html = await fs.readFile(file, 'utf8');
+  const route = '/' + path.relative(dist, file).replaceAll(path.sep, '/').replace(/index\.html$/, '');
+  const translated = localeOfPath(route);
   documents.push({
-    route: '/' + path.relative(dist, file).replaceAll(path.sep, '/').replace(/index\.html$/, ''),
+    route,
+    englishRoute: translated?.route ?? route,
+    locale: translated?.locale ?? null,
     file,
     header: block(html, /<header[^>]*class="site-header[^"]*"[\s\S]*?<\/header>/),
     footerNav: block(html, /<nav[^>]*class="footer-links"[\s\S]*?<\/nav>/),
@@ -66,12 +78,12 @@ test('the build produced documents to check', () => {
 for (const document of documents) {
   test(`${document.route} renders the shared primary navigation`, () => {
     assert.ok(document.header, `${document.route} has no site header`);
-    assert.deepEqual(hrefs(document.header.match(/<nav[^>]*class="site-nav"[\s\S]*?<\/nav>/)[0]), EXPECTED_PRIMARY);
+    assert.deepEqual(hrefs(document.header.match(/<nav[^>]*class="site-nav"[\s\S]*?<\/nav>/)[0]), inLanguage(EXPECTED_PRIMARY, document.locale));
   });
 
   test(`${document.route} renders the shared footer navigation`, () => {
     assert.ok(document.footerNav, `${document.route} has no footer navigation`);
-    assert.deepEqual(hrefs(document.footerNav), EXPECTED_FOOTER);
+    assert.deepEqual(hrefs(document.footerNav), inLanguage(EXPECTED_FOOTER, document.locale));
   });
 
   // site-v18.js swaps in the sentence for the visitor's own signal; the page must carry all three,
@@ -94,14 +106,14 @@ for (const document of documents) {
       assert.match(document.privacySignal, new RegExp(`data-text-${state}="[^"]+"`), `${document.route}: no ${state} sentence`);
     }
     assert.match(document.privacySignal, /<span data-privacy-signal-text>[^<]+<\/span>/);
-    assert.deepEqual(hrefs(document.privacySignal), ['/privacy/#choices']);
+    assert.deepEqual(hrefs(document.privacySignal), inLanguage(['/privacy/#choices'], document.locale));
   });
 
   test(`${document.route} links the policy pages beside an unchanged copyright line`, () => {
     assert.ok(document.legal, `${document.route} has no footer legal line`);
     const policy = block(document.legal, /<span class="footer-policy">[\s\S]*?<\/span>/);
     assert.ok(policy, `${document.route} has no policy links on the legal line`);
-    assert.deepEqual(hrefs(policy), EXPECTED_LEGAL);
+    assert.deepEqual(hrefs(policy), inLanguage(EXPECTED_LEGAL, document.locale));
     assert.ok(document.legal.includes(COPYRIGHT), `${document.route} changed the copyright wording`);
   });
 }
@@ -110,8 +122,8 @@ test('each page marks its own destination in the footer navigation', () => {
   const footerDestinations = new Set(EXPECTED_FOOTER);
   const legalDestinations = new Set(EXPECTED_LEGAL);
   for (const document of documents) {
-    const markup = footerDestinations.has(document.route) ? document.footerNav
-      : legalDestinations.has(document.route) ? document.legal
+    const markup = footerDestinations.has(document.englishRoute) ? document.footerNav
+      : legalDestinations.has(document.englishRoute) ? document.legal
       : null;
     if (!markup) continue;
     assert.match(

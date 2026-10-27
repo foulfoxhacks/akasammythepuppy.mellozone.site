@@ -33,7 +33,7 @@
 .connect-v20-rail a:hover,.connect-v20-directory a:hover,.connect-v20-community-links a:hover{transform:translateY(-3px);border-color:#bd8046;background-color:#25170d}
 .connect-v20-icon{display:block;flex-shrink:0;width:25px;height:25px;color:#f7d1a0;overflow:visible}
 .connect-v20-rail .connect-v20-icon{box-sizing:content-box;width:30px;height:30px;padding:.7rem;margin-bottom:1rem;background:#070503;border:1px solid var(--connect-line);border-radius:12px}
-.connect-v20-rail a>span{font-size:1rem;line-height:1.25;font-weight:800;color:#fff0d8}
+.connect-v20-rail a>span{font-size:1rem;line-height:1.25;font-weight:800;color:#fff0d8;padding-right:1.5rem}
 .connect-v20-rail strong{font-size:.75rem;font-weight:500;overflow-wrap:anywhere;color:#e0b989;margin-top:.5rem;max-width:100%}
 .connect-v20-rail small{font-size:.8rem;line-height:1.65;color:var(--connect-muted);margin-top:.8rem}
 .connect-v20-rail b{position:absolute;right:1rem;top:1rem;color:var(--connect-gold);font-size:1.05rem}
@@ -95,3 +95,6 @@
 /* On phones the rail puts its icon in a 48px first column. The Start here cards have no icon, so
    their label sat in that column and "Discover creators" ran into the text beside it. */
 @media(max-width:760px){.connect-v20-rail a:not(:has(>.connect-v20-icon)){grid-template-columns:5.75rem minmax(0,1fr)}}
+/* The heading is sized so "ONE PERSON." fits a 320px phone; the French "PERSONNE." did not, so the
+   narrowest phones get a slightly smaller heading. */
+@media(max-width:22.5rem){.connect-v20-page .connect-v20-hero h1{font-size:3.2rem!important}}

@@ -12,15 +12,17 @@
     LANYARD_SOCKET_URL,
     UNAVAILABLE_VIEW,
     initializeFrame,
+    localView,
     presenceView,
     readFrame,
     readRestPayload,
     reconnectDelay
   } from '../lib/lanyard-presence.js';
+  import { say } from '../lib/client-strings.js';
 
   const REST_POLL_MS = 60000;
 
-  let view = $state(INITIAL_VIEW);
+  let view = $state(localView(INITIAL_VIEW, say));
 
   onMount(() => {
     let socket = null;
@@ -31,7 +33,7 @@
 
     const show = (presence) => {
       received = true;
-      view = presenceView(presence);
+      view = presenceView(presence, say);
     };
 
     const loadRest = async () => {
@@ -39,9 +41,9 @@
         const response = await fetch(LANYARD_REST_URL);
         const presence = response.ok ? readRestPayload(await response.json()) : null;
         if (presence) show(presence);
-        else if (!received) view = UNAVAILABLE_VIEW;
+        else if (!received) view = localView(UNAVAILABLE_VIEW, say);
       } catch {
-        if (!received) view = UNAVAILABLE_VIEW;
+        if (!received) view = localView(UNAVAILABLE_VIEW, say);
       }
     };
 

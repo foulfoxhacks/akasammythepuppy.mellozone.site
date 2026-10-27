@@ -12,6 +12,7 @@ import {
   renderSocialHome,
   socialUpdatedLabel
 } from '../../src/lib/feed-render.js';
+import { localeOfPath } from '../../src/i18n/locales.mjs';
 import { contentTag, readKvSnapshot } from './feeds.js';
 
 // Which feeds each page shows. Their containers are elements that survive the build unchanged.
@@ -40,7 +41,8 @@ const REWRITES = {
  * be added to the page's ETag.
  */
 export async function feedPagePlan(env, pathname) {
-  const names = FEED_PAGES[pathname];
+  // A translated page shows the same feeds as its English page; the posts stay as written.
+  const names = FEED_PAGES[pathname] || FEED_PAGES[localeOfPath(pathname)?.route];
   if (!names) return null;
   const rewrites = [];
   const tags = [];

@@ -83,6 +83,42 @@
   display: none;
 }
 
+/* Languages. tools/i18n.mjs adds the footer list on translated pages and their English originals,
+   once a language is published, and the note on translated legal pages. */
+.footer-languages {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem 1.1rem;
+  margin: .2rem 0 0;
+  font-size: .8rem;
+}
+.footer-languages > span {
+  color: var(--display-muted);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.footer-languages a {
+  color: inherit;
+}
+.footer-languages a[aria-current] {
+  font-weight: 800;
+  text-decoration: none;
+}
+.translation-note {
+  max-width: 46rem;
+  margin: 0 0 1.5rem;
+  padding: .7rem .9rem;
+  border-left: 3px solid var(--display-accent);
+  background: var(--display-raised);
+  color: var(--display-text);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
 /* The header button. It matches the menu button beside it on phones. */
 .display-toggle {
   display: grid;
@@ -385,7 +421,6 @@ html:not([data-display-ready]) .display-toggle {
     font-size: clamp(2.1rem, 11.5vw, 4.8rem);
   }
 }
-
 /* Underlined links in running text and the footer, and a thick focus outline with a dark halo
    that shows on any background. */
 :root[data-links=underline] :is(main, .site-footer) :is(p, li, dd, td, th, figcaption, blockquote, small) a,

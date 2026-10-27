@@ -154,6 +154,15 @@ assert.equal(articlePage.headers.get('x-robots-tag'), 'index, follow, max-image-
 const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
 const unknownProject = await worker.fetch(new Request('https://akasammythepuppy.me/projects/not-a-published-project/'), env);
 assert.equal(unknownProject.headers.get('x-robots-tag'), 'noindex, follow', 'Unknown project paths must not receive index directives');
+// A translated page is noindex until its language is marked indexed in src/i18n/locales.mjs.
+{
+  const { LOCALES } = await import('../src/i18n/locales.mjs');
+  for (const locale of LOCALES) {
+    const translated = await worker.fetch(new Request(`https://akasammythepuppy.me${locale.prefix}/about/`), env);
+    const expected = locale.status === 'indexed' ? page.headers.get('x-robots-tag') : 'noindex, follow';
+    assert.equal(translated.headers.get('x-robots-tag'), expected, `${locale.prefix}/about/ (${locale.status})`);
+  }
+}
 const published = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 assert.ok(published.length >= 9);
 for (const url of published) {

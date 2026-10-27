@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-37 invariants across 8 suites.
+38 invariants across 8 suites.
 
 ## audit
 
@@ -163,6 +163,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-feed-pages.mjs`  
 **First recorded:** 2026-10-25
+
+### translated-pages-stay-complete-and-unindexed
+
+**Must hold:** Every translated page keeps each sentence's links and emphasis, links to translated pages in its own language, declares its language, address and sharing locale, is noindex until its language is marked indexed, lists every built language, and carries only known script sentences; a language past draft has no untranslated sentence, and an indexed language is in the sitemap.
+
+**What went wrong:** New surface. Translated pages are rendered from the built English pages, so a translation that dropped or changed a link, a body link left pointing at the English page, a missing noindex on an unreviewed language, or a language published with English gaps would all reach visitors without failing any English check. The first draft also left the Discord presence card, the Mello Zone member count and the rotating feed headings in English, because scripts wrote them after load.
+
+**Enforced by:** `tools/test-i18n.mjs`  
+**First recorded:** 2026-10-27
 
 
 ## test:delivery

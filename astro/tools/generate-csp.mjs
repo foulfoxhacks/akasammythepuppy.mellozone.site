@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 export function scriptHashes(html) {
   const hashes = [];
   for (const [,attrs,body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    if (/(?:^|\s)src\s*=|(?:^|\s)type\s*=\s*["']?application\/ld\+json\b/i.test(attrs) || !body.trim()) continue;
+    // Data blocks (structured data, a translated page's script sentences) never run, so need no hash.
+    if (/(?:^|\s)src\s*=|(?:^|\s)type\s*=\s*["']?application\/(?:ld\+)?json\b/i.test(attrs) || !body.trim()) continue;
     hashes.push(`'sha256-${createHash('sha256').update(body).digest('base64')}'`);
   }
   return hashes;

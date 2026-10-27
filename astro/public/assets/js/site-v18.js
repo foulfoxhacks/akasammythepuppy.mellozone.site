@@ -7,7 +7,8 @@
   const nav = document.querySelector('.site-nav');
   const toggle = document.querySelector('.nav-toggle');
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const reduceMotion = motionQuery.matches;
+  // Reduced motion comes from the device setting or from the Display settings panel.
+  const reduceMotion = () => motionQuery.matches || document.documentElement.dataset.motion === 'reduce';
   const sections = [...document.querySelectorAll('main .creator-scene[id], main .section[id]')];
   const hashNavLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
   // Match the stylesheet breakpoint without forcing layout of the entire page. Every page, the home
@@ -117,6 +118,87 @@
     privacySignal.dataset.state = state;
   }
 
+  // Display settings. The head script from src/lib/display-preferences.ts has already applied the
+  // saved choices; this runs the panel that changes them. Each change applies at once and is saved
+  // in this browser only.
+  const displayDialog = document.getElementById('display-settings');
+  const displayOpen = document.querySelector('[data-display-open]');
+  if (displayDialog && displayOpen && typeof displayDialog.showModal === 'function') {
+    const STORAGE_KEY = 'sammy-display';
+    const root = document.documentElement;
+    const form = displayDialog.querySelector('form');
+    const contrastQuery = window.matchMedia('(prefers-contrast: more)');
+    const lightQuery = window.matchMedia('(prefers-color-scheme: light)');
+    const readSaved = () => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch { return {}; }
+    };
+    const save = (prefs) => {
+      try {
+        if (Object.keys(prefs).length) localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch { /* Private windows can refuse storage; the choice still applies to this page. */ }
+    };
+    const resolveTheme = (choice) => (choice !== 'system' ? choice
+      : contrastQuery.matches ? 'contrast' : lightQuery.matches ? 'light' : 'dark');
+    const apply = (prefs) => {
+      const choice = prefs.theme || 'system';
+      root.dataset.themeChoice = choice;
+      root.dataset.theme = resolveTheme(choice);
+      for (const key of ['text', 'spacing', 'font', 'links', 'motion']) {
+        if (prefs[key]) root.dataset[key] = prefs[key];
+        else delete root.dataset[key];
+      }
+    };
+    const fill = (prefs) => {
+      form.elements.theme.value = prefs.theme || 'system';
+      form.elements.text.value = prefs.text || 'default';
+      for (const key of ['spacing', 'font', 'links']) form.elements[key].checked = Boolean(prefs[key]);
+      // A device that asks for reduced motion always gets it, so the box is checked and fixed.
+      form.elements.motion.checked = motionQuery.matches || Boolean(prefs.motion);
+      form.elements.motion.disabled = motionQuery.matches;
+    };
+    const fromForm = () => {
+      const prefs = {};
+      const theme = form.elements.theme.value;
+      const text = form.elements.text.value;
+      if (theme && theme !== 'system') prefs.theme = theme;
+      if (text && text !== 'default') prefs.text = text;
+      for (const key of ['spacing', 'font', 'links']) if (form.elements[key].checked) prefs[key] = form.elements[key].value;
+      if (form.elements.motion.checked && !motionQuery.matches) prefs.motion = 'reduce';
+      return prefs;
+    };
+
+    form.addEventListener('change', () => {
+      const prefs = fromForm();
+      save(prefs);
+      apply(prefs);
+    });
+    displayDialog.querySelector('[data-display-reset]')?.addEventListener('click', () => {
+      save({});
+      apply({});
+      fill({});
+    });
+    displayOpen.addEventListener('click', () => {
+      fill(readSaved());
+      displayOpen.setAttribute('aria-expanded', 'true');
+      displayDialog.showModal();
+    });
+    displayDialog.addEventListener('close', () => {
+      displayOpen.setAttribute('aria-expanded', 'false');
+      displayOpen.focus();
+    });
+    // A click on the backdrop, outside the panel, closes it.
+    displayDialog.addEventListener('click', (event) => {
+      if (event.target === displayDialog) displayDialog.close();
+    });
+    // "Match my device" follows the device when its setting changes while the page is open.
+    const followDevice = () => {
+      if (!readSaved().theme) root.dataset.theme = resolveTheme('system');
+    };
+    contrastQuery.addEventListener?.('change', followDevice);
+    lightQuery.addEventListener?.('change', followDevice);
+  }
+
   document.querySelectorAll('[data-load-embed]').forEach((button) => {
     const frame = document.getElementById(button.dataset.loadEmbed);
     if (!frame?.dataset.embedSrc) return;
@@ -130,7 +212,7 @@
   });
 
   const revealItems = [...document.querySelectorAll('.reveal')];
-  if (reduceMotion || !('IntersectionObserver' in window)) {
+  if (reduceMotion() || !('IntersectionObserver' in window)) {
     revealItems.forEach((item) => item.classList.add('is-visible'));
     sections.forEach((section, index) => section.classList.toggle('is-active', index === 0));
     if (sections[0]) setCurrentHashNav(sections[0].id);
@@ -458,7 +540,7 @@
     const findControl = (selector) => carousel.querySelector(selector) || scope.querySelector(selector);
     const prev = findControl('[data-carousel-prev]');
     const next = findControl('[data-carousel-next]');
-    const move = (direction) => track.scrollBy({ left: direction * Math.max(track.clientWidth * .82, 280), behavior: reduceMotion ? 'auto' : 'smooth' });
+    const move = (direction) => track.scrollBy({ left: direction * Math.max(track.clientWidth * .82, 280), behavior: reduceMotion() ? 'auto' : 'smooth' });
     prev?.addEventListener('click', () => move(-1));
     next?.addEventListener('click', () => move(1));
   });

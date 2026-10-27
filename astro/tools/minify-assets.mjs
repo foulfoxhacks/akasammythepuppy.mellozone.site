@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
 import { CHROME_BUNDLE, chromeBundle } from './derive-chrome-css.mjs';
+import { DISPLAY_BUNDLE, displayBundle } from './derive-theme-css.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -48,3 +49,8 @@ for (const filename of CSS_SOURCES) {
 const chrome = await chromeBundle(await fs.readFile(path.join(root, 'src/styles/site-v18.css'), 'utf8'));
 await fs.writeFile(path.join(root, CHROME_BUNDLE), chrome, 'utf8');
 console.log(`[minify] src/styles/site-v18.css (header and footer) -> ${CHROME_BUNDLE} (${chrome.length} bytes)`);
+
+// Display settings and the light and high-contrast themes derived from every stylesheet.
+const display = await displayBundle(root);
+await fs.writeFile(path.join(root, DISPLAY_BUNDLE), display, 'utf8');
+console.log(`[minify] src/styles/site-display.css + derived themes -> ${DISPLAY_BUNDLE} (${display.length} bytes)`);

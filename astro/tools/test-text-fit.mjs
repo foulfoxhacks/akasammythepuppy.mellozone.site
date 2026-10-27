@@ -18,6 +18,9 @@
 //     deliberate and are not counted here);
 //   - no visible text is smaller than 11px, apart from the ASCII-art terminal on /work/.
 //
+// Text hidden from assistive technology with aria-hidden is decoration on this site, such as the
+// faint date watermark on /about/ that is meant to bleed to the section edge, so it is skipped.
+//
 // Usage: node tools/test-text-fit.mjs [base]   (requires npm run preview)
 import { chromium } from 'playwright';
 
@@ -28,12 +31,20 @@ if (!routes.length) throw new Error(`No routes in ${new URL('/sitemap.xml', base
 routes.push('/missing-page-for-text-fit/');
 const WIDTHS = [320, 390, 768, 1024, 1440];
 const TINY_ALLOWED = ['pre.dev-terminal'];
+// The Display settings can enlarge text and widen spacing, so text has to fit with those on too.
+// The second pass sets the most demanding combination, saved the way the panel saves it.
+const PASSES = [
+  { label: '', widths: WIDTHS, prefs: null },
+  { label: ' with larger text, wide spacing and the readable font', widths: [320, 768, 1024, 1440], prefs: { text: 'larger', spacing: 'wide', font: 'readable' } }
+];
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const failures = [];
 try {
-  for (const width of WIDTHS) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+  for (const { label, widths, prefs } of PASSES) for (const width of widths) {
+    // Dark is the designed default; the theme passes are checked separately.
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', colorScheme: 'dark' });
+    if (prefs) await context.addInitScript((saved) => localStorage.setItem('sammy-display', saved), JSON.stringify(prefs));
     const page = await context.newPage();
     for (const route of routes) {
       await page.goto(new URL(route, base).href, { waitUntil: 'load' });
@@ -67,7 +78,7 @@ try {
         };
         const closedMenu = (el) => el.closest('.site-nav') && !el.closest('.site-nav.open') && getComputedStyle(document.querySelector('.nav-toggle') || document.body).display !== 'none';
         const holders = [...document.body.querySelectorAll('*')].filter((el) =>
-          !el.closest('script,style,noscript,svg,template,[hidden],.skip-link,details:not([open])') && !closedMenu(el)
+          !el.closest('script,style,noscript,svg,template,[hidden],[aria-hidden="true"],.skip-link,details:not([open])') && !closedMenu(el)
           && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && shown(el));
         for (const el of holders) {
           const style = getComputedStyle(el);
@@ -109,7 +120,7 @@ try {
         }
         return [...new Set(issues)];
       }, TINY_ALLOWED);
-      for (const issue of found) failures.push(`${route} at ${width}px: ${issue}`);
+      for (const issue of found) failures.push(`${route} at ${width}px${label}: ${issue}`);
     }
     await context.close();
   }
@@ -121,4 +132,4 @@ if (failures.length) {
   console.error(`\n[text-fit] ${failures.length} problem(s)`);
   process.exit(1);
 }
-console.log(`[text-fit] text fits on ${routes.length} routes at ${WIDTHS.join(', ')}px`);
+console.log(`[text-fit] text fits on ${routes.length} routes at ${WIDTHS.join(', ')}px, and at ${PASSES[1].widths.join(', ')}px${PASSES[1].label}`);

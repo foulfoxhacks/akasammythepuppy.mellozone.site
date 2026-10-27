@@ -9,6 +9,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { transform } from 'esbuild';
 import { CHROME_BUNDLE, chromeBundle, deriveChromeCss } from './derive-chrome-css.mjs';
+import { DISPLAY_BUNDLE, displayBundle } from './derive-theme-css.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
@@ -67,6 +68,16 @@ test('the derived header and footer styles carry the inner-page design to any pa
   }
 });
 
+// The display stylesheet is src/styles/site-display.css plus the light and high-contrast themes
+// derived from every stylesheet, so a colour change anywhere has to be regenerated into it.
+test(`${DISPLAY_BUNDLE} is site-display.css plus the derived themes`, async () => {
+  assert.equal(
+    await displayBundle(root),
+    await fs.readFile(path.join(root, DISPLAY_BUNDLE), 'utf8'),
+    `${DISPLAY_BUNDLE} is stale. Run npm run minify:assets.`
+  );
+});
+
 test('no page references a stylesheet that has no source', async () => {
   const pageSource = path.join(root, 'src/page-source');
   const referenced = new Set();
@@ -74,7 +85,7 @@ test('no page references a stylesheet that has no source', async () => {
     const html = await fs.readFile(path.join(pageSource, entry), 'utf8');
     for (const match of html.matchAll(/href="\/assets\/css\/([^"?]+)/g)) referenced.add(match[1]);
   }
-  const generated = new Set([...BUNDLES.filter((b) => b.loader === 'css').map((b) => b.bundle), CHROME_BUNDLE].map((bundle) => path.basename(bundle)));
+  const generated = new Set([...BUNDLES.filter((b) => b.loader === 'css').map((b) => b.bundle), CHROME_BUNDLE, DISPLAY_BUNDLE].map((bundle) => path.basename(bundle)));
   const authored = new Set(await fs.readdir(path.join(root, 'public/assets/css')));
   for (const sheet of referenced) {
     if (sheet.endsWith('.min.css')) {

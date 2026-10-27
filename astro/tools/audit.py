@@ -160,7 +160,9 @@ class AuthoredTextParser(HTMLParser):
         # all surrounding first-party authored copy remains byte-text checked.
         # The shared header and footer are rendered from src/lib/site-chrome.ts rather than
         # authored per page, so they are excluded here and verified by
-        # tools/test-site-chrome.mjs, which checks every route's navigation against one spec.
+        # tools/test-site-chrome.mjs, which checks every route's navigation against one spec. The
+        # Display settings dialog is rendered with the header, from src/lib/display-preferences.ts,
+        # and is checked there too.
         # Live islands render their markup from src/components rather than the page source; their
         # server-rendered text is checked by tools/test-live-islands.mjs.
         if (
@@ -171,6 +173,7 @@ class AuthoredTextParser(HTMLParser):
             or "content-list" in classes
             or "site-header" in classes
             or "site-footer" in classes
+            or "display-settings" in classes
         ):
             if tag not in self.VOID_TAGS:
                 self.ignored_depth = 1

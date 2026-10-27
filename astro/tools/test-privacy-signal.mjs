@@ -24,7 +24,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 let checks = 0;
 try {
   for (const [state, { signal, expect }] of Object.entries(SIGNALS)) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 900 } });
     await context.addInitScript(signal);
     const page = await context.newPage();
     for (const route of ROUTES) {
@@ -41,7 +41,7 @@ try {
   }
 
   // Without JavaScript the general sentence remains.
-  const context = await browser.newContext({ javaScriptEnabled: false });
+  const context = await browser.newContext({ colorScheme: 'dark', javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(new URL('/about/', base).href);
   assert.match(await page.locator('[data-privacy-signal]').innerText(), /respects Global Privacy Control and Do Not Track/);

@@ -27,7 +27,7 @@
     "test:browser": "node tools/test-browser.mjs && node tools/test-privacy-signal.mjs",
     "test:lighthouse": "node tools/test-lighthouse.mjs",
     "test:interactions": "node tools/test-interactions.mjs",
-    "test:a11y": "node tools/test-responsive-a11y.mjs && node tools/test-text-fit.mjs",
+    "test:a11y": "node tools/test-responsive-a11y.mjs && node tools/test-text-fit.mjs && node tools/test-themes.mjs",
     "report:seo": "node tools/report-seo.mjs",
     "report:dead-css": "node tools/report-dead-css.mjs",
     "check:media-kit": "node tools/check-media-kit-coverage.mjs",

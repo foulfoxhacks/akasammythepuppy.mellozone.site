@@ -20,6 +20,7 @@ const STYLESHEETS = [
   'src/styles/site-home-v19.css',
   'src/styles/site-portfolio-v24.css',
   'src/styles/site-feed-v23.css',
+  'src/styles/site-display.css',
   'public/assets/css/connect-v20.css',
   'public/assets/css/content-v1.css',
   'public/assets/css/media-kit.css',

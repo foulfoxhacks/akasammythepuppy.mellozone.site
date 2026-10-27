@@ -11,7 +11,7 @@ await fs.mkdir(output,{recursive:true});
 const browser = await chromium.launch({channel:'chrome',headless:true});
 const report = {date:new Date().toISOString(),base,checks:[],externalResponses:[]};
 try {
-  const context = await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',extraHTTPHeaders:{DNT:'1'}});
+  const context = await browser.newContext({ colorScheme: 'dark', viewport:{width:390,height:844},reducedMotion:'reduce',extraHTTPHeaders:{DNT:'1'}});
   await context.addInitScript(()=>{window.__csp=[];document.addEventListener('securitypolicyviolation',e=>window.__csp.push({directive:e.effectiveDirective,blocked:e.blockedURI}));});
   for (const [route,selectors] of [['/work/',['.photo-carousel-track']],['/community/',['.community-photo-mosaic','.community-moment-run']]]) {
     const page=await context.newPage(); await page.goto(new URL(route,base).href);
@@ -85,7 +85,7 @@ try {
   // The CSS guard must protect native fragment navigation even if JS is absent
   // and layout is slow. No scrollIntoView is allowed before measuring landing.
   for(const javaScriptEnabled of [true,false]) {
-    const slow=await browser.newContext({viewport:{width:320,height:844},javaScriptEnabled,extraHTTPHeaders:{DNT:'1'}});
+    const slow=await browser.newContext({ colorScheme: 'dark', viewport:{width:320,height:844},javaScriptEnabled,extraHTTPHeaders:{DNT:'1'}});
     const page=await slow.newPage();const cdp=await slow.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
     for(const id of ['latest','music']) {
@@ -116,7 +116,7 @@ try {
   // Serve the candidate at its canonical browser origin so analytics take their
   // ordinary visitor branch. Measurement requests are stubbed in this test only;
   // no fake conversions or audit page views are submitted to analytics services.
-  const analytics=await browser.newContext();
+  const analytics=await browser.newContext({ colorScheme: 'dark' });
   const measurement=[]; const scripts=[];
   await analytics.addInitScript(()=>{window.__csp=[];document.addEventListener('securitypolicyviolation',e=>window.__csp.push({directive:e.effectiveDirective,blocked:e.blockedURI}));});
   await analytics.route('**/*',async route=>{

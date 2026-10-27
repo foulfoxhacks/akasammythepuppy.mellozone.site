@@ -35,6 +35,14 @@ export function documentTokens(html) {
 }
 
 export function canMatch(selector, tokens) {
+  // Theme and display rules are scoped to attributes the head script puts on <html>
+  // (":root[data-theme=light] .card"), which no page carries at build time. Judge them by the
+  // selector they scope, so a page keeps only the theme rules for elements it has.
+  const scoped = selector.trim().replace(/^(?::root|html)((?:\[[^\]]*\])+)(\.js)?\s*/, '');
+  if (scoped !== selector.trim()) {
+    if (!scoped) return true;
+    selector = scoped;
+  }
   // Functional pseudos (:not/:is/:has/etc.), escapes and attribute selectors
   // have richer logic. Retain them rather than making an unsafe inference.
   if (/[([\\]/.test(selector)) return true;

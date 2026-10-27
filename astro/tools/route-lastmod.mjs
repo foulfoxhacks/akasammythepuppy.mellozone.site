@@ -26,6 +26,8 @@ const SHARED_INPUTS = [
   'src/lib/site-chrome.ts',
   'src/lib/page-topics.ts',
   'src/lib/layout-safety.ts',
+  'src/lib/display-preferences.ts',
+  'src/styles/site-display.css',
   'src/components/PageDocument.astro'
 ];
 

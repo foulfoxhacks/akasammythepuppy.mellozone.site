@@ -1,0 +1,422 @@
+/* Visitor display preferences.
+
+   The head script in src/lib/display-preferences.ts sets data attributes on <html> from the
+   choices saved in the Display settings panel, before the first paint. This stylesheet is loaded on
+   every page after the page's own stylesheets. Without JavaScript no attribute is set, the settings
+   button stays hidden, and nothing here changes how a page looks. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --display-surface: #120c08;
+  --display-raised: #1b120b;
+  --display-selected: #2c1b0d;
+  --display-text: #fff3e4;
+  --display-muted: #cdb89f;
+  --display-line: rgba(255, 200, 87, .26);
+  --display-accent: #ffc857;
+  --display-on-accent: #1d1005;
+  --display-focus: #ffd083;
+  --display-focus-halo: #000;
+}
+
+/* Themes. tools/derive-theme-css.mjs maps every colour in the site's stylesheets for the light
+   and high-contrast themes; what follows is what a mapping cannot know. The browser's own
+   controls and scrollbars follow color-scheme. */
+:root[data-theme=light] {
+  color-scheme: light;
+  --display-surface: #fbf7f1;
+  --display-raised: #f4ede3;
+  --display-selected: #f2dfc4;
+  --display-text: #1d150d;
+  --display-muted: #5e4c39;
+  --display-line: rgba(122, 80, 30, .3);
+  --display-accent: #8f520c;
+  --display-on-accent: #fff;
+  --display-focus: #8f520c;
+  --display-focus-halo: #fff;
+}
+:root[data-theme=contrast] {
+  color-scheme: dark;
+  --display-surface: #000;
+  --display-raised: #000;
+  --display-selected: #262626;
+  --display-text: #fff;
+  --display-muted: #fff;
+  --display-line: #fff;
+  --display-accent: #ffe366;
+  --display-on-accent: #000;
+  --display-focus: #ffe366;
+  --display-focus-halo: #000;
+}
+:root[data-theme=light] .display-toggle {
+  background: #0000000a;
+}
+:root[data-theme=light] .display-settings::backdrop {
+  background: rgba(40, 28, 16, .45);
+}
+/* High contrast: links are always underlined and every focus shows a thick yellow outline. */
+:root[data-theme=contrast] :is(main, .site-footer) :is(p, li, dd, td, th, figcaption, blockquote, small) a {
+  text-decoration-line: underline !important;
+}
+:root[data-theme=contrast] :focus-visible {
+  outline: 3px solid #ffe366 !important;
+  outline-offset: 3px !important;
+}
+/* The glowing orbs on the home portal rings are pure decoration; with glows removed they would
+   be black blots, so high contrast leaves them out and keeps the rings. */
+:root[data-theme=contrast] .portal-ring::before,
+:root[data-theme=contrast] .portal-ring::after {
+  display: none;
+}
+
+/* The header button. It matches the menu button beside it on phones. */
+.display-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: .6rem;
+  padding: 0;
+  border: 1px solid var(--display-line);
+  border-radius: .7rem;
+  background: #ffffff0f;
+  color: var(--display-text);
+  cursor: pointer;
+}
+.display-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.display-toggle:hover {
+  border-color: var(--display-accent);
+}
+.display-toggle:focus-visible {
+  outline: 3px solid var(--display-focus);
+  outline-offset: 3px;
+}
+html:not([data-display-ready]) .display-toggle {
+  display: none;
+}
+@media (max-width: 58rem) {
+  .header-inner > .display-toggle {
+    order: 2;
+    margin-left: auto;
+  }
+  .header-inner > .nav-toggle {
+    order: 3;
+    margin-left: .5rem;
+  }
+}
+
+/* The panel: a modal dialog, so focus stays inside it and Escape closes it. */
+.display-settings {
+  width: min(31rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--display-line);
+  border-radius: 1rem;
+  background: var(--display-surface);
+  color: var(--display-text);
+  box-shadow: 0 2rem 5rem #000000a6;
+  font-size: 1rem;
+  line-height: 1.5;
+  zoom: 1;
+}
+.display-settings::backdrop {
+  background: rgba(5, 3, 2, .72);
+  backdrop-filter: blur(4px);
+}
+.display-settings-form {
+  display: grid;
+  gap: 1.15rem;
+  padding: 1.25rem;
+}
+.display-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.display-settings-head h2 {
+  margin: 0;
+  color: var(--display-text);
+  font-size: 1.2rem;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+}
+.display-settings-close {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 1px solid var(--display-line);
+  border-radius: .6rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.display-settings-close svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.display-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.display-group legend {
+  margin: 0 0 .55rem;
+  padding: 0;
+  color: var(--display-muted);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+/* Fixed column counts, so four themes sit two by two and three sizes in one row, rather than
+   wrapping with one option left alone on a line. */
+.display-choices {
+  display: grid;
+  gap: .45rem;
+}
+.display-choices-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.display-choices-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.display-toggles {
+  display: grid;
+  gap: .45rem;
+}
+.display-option {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.9rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--display-line);
+  border-radius: .65rem;
+  background: var(--display-raised);
+  color: var(--display-text);
+  font-size: .94rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.display-option:has(input:checked) {
+  border-color: var(--display-accent);
+  background: var(--display-selected);
+}
+.display-option:has(input:disabled) {
+  cursor: default;
+}
+.display-option input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--display-accent);
+}
+.display-option small {
+  display: block;
+  margin-top: .1rem;
+  color: var(--display-muted);
+  font-size: .8rem;
+}
+.display-settings-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--display-line);
+}
+.display-settings-foot p {
+  margin: 0;
+  color: var(--display-muted);
+  font-size: .82rem;
+}
+.display-actions {
+  display: flex;
+  gap: .6rem;
+  margin-left: auto;
+}
+.display-reset,
+.display-done {
+  min-height: 2.65rem;
+  padding: .5rem 1.05rem;
+  border-radius: .6rem;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.display-reset {
+  border: 1px solid var(--display-line);
+  background: transparent;
+  color: var(--display-text);
+}
+.display-done {
+  border: 1px solid var(--display-accent);
+  background: var(--display-accent);
+  color: var(--display-on-accent);
+}
+.display-settings :focus-visible {
+  outline: 3px solid var(--display-focus);
+  outline-offset: 2px;
+}
+
+/* The zoom factor, for rules that have to correct viewport units inside zoomed content. */
+:root[data-text=large] {
+  --display-zoom: 1.125;
+}
+:root[data-text=larger] {
+  --display-zoom: 1.25;
+}
+
+/* Text size. Scaling the content and footer with zoom reflows them the way browser zoom does,
+   instead of overflowing. The header keeps its size, so the navigation still fits beside the
+   brand. */
+:root[data-text=large] :is(main, .site-footer) {
+  zoom: 1.125;
+}
+:root[data-text=larger] :is(main, .site-footer) {
+  zoom: 1.25;
+}
+/* Display headings and the large decorative numbers and labels are already big, and their sizes
+   are set against the screen width, so scaling them with everything else would push them past
+   the column on phones. They are zoomed back to their normal size; body text, subheadings and
+   controls stay larger. */
+:root[data-text=large] main :is(h1, h2, .about-date-splash-number, .about-now-label, .about-question-break) {
+  zoom: calc(1 / 1.125);
+}
+:root[data-text=larger] main :is(h1, h2, .about-date-splash-number, .about-now-label, .about-question-break) {
+  zoom: .8;
+}
+/* Below 360px there is no room for a quarter more width, so Larger acts like Large there. */
+@media (max-width: 22.5rem) {
+  :root[data-text=larger] {
+    --display-zoom: 1.125;
+  }
+  :root[data-text=larger] :is(main, .site-footer) {
+    zoom: 1.125;
+  }
+  :root[data-text=larger] main :is(h1, h2, .about-date-splash-number, .about-now-label, .about-question-break) {
+    zoom: calc(1 / 1.125);
+  }
+}
+/* Inside zoomed content a percentage is zoomed and a viewport unit is not, so the full-bleed
+   sections that pull out with calc(50% - 50vw) landed off the left edge. Dividing the viewport
+   units by the zoom puts them back. */
+:root[data-text] :is(.about-date-splash, .about-philosophy, .schedule-rule) {
+  margin-inline: calc(50% - 50vw / var(--display-zoom));
+}
+:root[data-text] :is(.about-date-splash, .about-philosophy) {
+  padding-inline: max(2rem, calc((100vw / var(--display-zoom) - 82rem) / 2));
+}
+:root[data-text] .schedule-rule {
+  padding-inline: max(1rem, calc((100vw / var(--display-zoom) - 82rem) / 2));
+}
+:root[data-text] .about-date-splash-number {
+  left: max(1.5rem, calc((100vw / var(--display-zoom) - 82rem) / 2));
+}
+/* Larger text leaves less room across, so the Live hero stacks earlier and long code can wrap. */
+@media (max-width: 64rem) {
+  :root[data-text] .live-status-hero {
+    grid-template-columns: 1fr;
+  }
+}
+:root:is([data-text], [data-spacing]) main :is(p, li, dd, td) code {
+  overflow-wrap: anywhere;
+}
+/* A long name such as "AKASammyThePuppy" cannot fit a phone once text is larger and spaced
+   wider; it wraps instead of running off the screen. */
+:root:is([data-text], [data-spacing]) main :is(p, li, dd, dt, td, th, figcaption, blockquote) {
+  overflow-wrap: break-word;
+}
+
+/* Wider spacing uses the WCAG 1.4.12 text-spacing values. The About page's display-size
+   pull-quote keeps its tight tracking: at 48px and up, 0.12em per letter splits its words. */
+:root[data-spacing=wide] :is(main, .site-footer) :is(p, li, dd, dt, td, th, blockquote, figcaption, summary, label, small) {
+  line-height: 1.8 !important;
+  letter-spacing: .12em !important;
+  word-spacing: .16em !important;
+}
+:root[data-spacing=wide] main blockquote.about-question-break {
+  letter-spacing: -.07em !important;
+  word-spacing: normal !important;
+}
+
+/* Readable font. Only body names a font family, so replacing it there reaches everything except
+   code; form controls do not inherit fonts unless told to. */
+:root[data-font=readable] body {
+  font-family: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+}
+:root[data-font=readable] :is(button, input, select, textarea) {
+  font-family: inherit;
+}
+/* Atkinson Hyperlegible sets wider than the designed face. The home page's section titles were
+   sized so their longest word ("DEVELOPMENT") just fits, so they are set about 8% smaller in it. */
+:root[data-font=readable] :is(.scene-copy, .links-content, .feed-heading) h2 {
+  font-size: clamp(3.4rem, 6.65vw, 5.15rem);
+}
+@media (max-width: 42rem) {
+  :root[data-font=readable] :is(.scene-copy, .links-content, .feed-heading) h2 {
+    font-size: clamp(2.1rem, 11.5vw, 4.8rem);
+  }
+}
+
+/* Underlined links in running text and the footer, and a thick focus outline with a dark halo
+   that shows on any background. */
+:root[data-links=underline] :is(main, .site-footer) :is(p, li, dd, td, th, figcaption, blockquote, small) a,
+:root[data-links=underline] .footer-links a {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: max(1px, .08em) !important;
+  text-underline-offset: .2em !important;
+}
+:root[data-links=underline] :focus-visible {
+  outline: 3px solid var(--display-focus) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px var(--display-focus-halo) !important;
+}
+
+/* Reduce motion, for visitors who want it whatever their device setting. This mirrors the
+   prefers-reduced-motion blocks in the page stylesheets. */
+:root[data-motion=reduce] {
+  scroll-behavior: auto;
+}
+:root[data-motion=reduce] *,
+:root[data-motion=reduce] *::before,
+:root[data-motion=reduce] *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion=reduce] :is(.reveal, .scene-visual.reveal, .scene-copy.reveal > *) {
+  opacity: 1 !important;
+  transform: none !important;
+}
+:root[data-motion=reduce] :is(.scene-visual img, .hero-content, .back-to-top) {
+  transform: none !important;
+}

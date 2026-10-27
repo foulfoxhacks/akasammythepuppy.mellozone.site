@@ -32,7 +32,9 @@ for (const route of routes) {
   // LIGHTHOUSE_CHROME_FLAGS lets a container or CI runner add flags it needs (for example
   // --no-sandbox when the runner executes as root) without changing the default local run.
   const extraFlags = (process.env.LIGHTHOUSE_CHROME_FLAGS || '').split(/\s+/).filter(Boolean);
-  const chrome = await launch({userDataDir:profile,chromePath:process.env.CHROME_PATH,chromeFlags:['--headless','--disable-gpu','--no-first-run',...extraFlags]});
+  // --force-dark-mode makes the browser prefer a dark colour scheme, so "match my device" resolves
+  // to the designed dark theme; headless Chrome otherwise reports a light preference.
+  const chrome = await launch({userDataDir:profile,chromePath:process.env.CHROME_PATH,chromeFlags:['--headless','--disable-gpu','--no-first-run','--force-dark-mode',...extraFlags]});
   try {
     const {lhr} = await lighthouse(new URL(route,base).href, {port:chrome.port,output:'json',logLevel:'error',onlyCategories:['performance','accessibility','best-practices','seo'],extraHeaders:{DNT:'1','Sec-GPC':'1'}});
     const scores = Object.fromEntries(Object.entries(lhr.categories).map(([k,v])=>[k,Math.round(v.score*100)]));

@@ -55,7 +55,7 @@ const summarize = (violations) => violations.map((v) => ({ id: v.id, impact: v.i
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   for (const viewport of VIEWPORTS) {
-    const context = await browser.newContext({
+    const context = await browser.newContext({ colorScheme: 'dark', 
       viewport: { width: viewport.width, height: viewport.height },
       extraHTTPHeaders: { DNT: '1', 'Sec-GPC': '1' }
     });
@@ -148,7 +148,7 @@ try {
   }
 
   // Print: the header is hidden and the document prints on a light background.
-  const printContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const printContext = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 900 } });
   for (const route of PRINT_ROUTES) {
     if (!routes.includes(route)) continue;
     const page = await printContext.newPage();

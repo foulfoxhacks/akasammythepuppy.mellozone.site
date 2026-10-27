@@ -6,6 +6,8 @@
 
   let lastPixelAt = 0;
   window.addEventListener('pointermove', (event) => {
+    // The Display settings panel can turn reduced motion on while the page is open.
+    if (document.documentElement.dataset.motion === 'reduce') return;
     const now = performance.now();
     if (now - lastPixelAt < 46) return;
     lastPixelAt = now;

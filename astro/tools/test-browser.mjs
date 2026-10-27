@@ -28,7 +28,7 @@ const vocabularyRelease = vocabularySnapshot.release;
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const report = { base, date: new Date().toISOString(), browser: browser.version(), axe: require('axe-core/package.json').version, schemaVocabulary: vocabularyRelease, checks: [], failures: [], limitations: ['Automated accessibility checks do not replace manual assistive-technology review.', `Schema terms are checked against the pinned schema.org ${vocabularyRelease} snapshot, not a live vocabulary fetch.`, 'Schema vocabulary and graph checks do not guarantee Google rich-result eligibility.', 'Third-party frame contents are reported separately.'] };
 const fail = (route, check, detail) => report.failures.push({ route, check, detail });
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, extraHTTPHeaders: { DNT: '1', 'Sec-GPC': '1' } });
+const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1440, height: 900 }, extraHTTPHeaders: { DNT: '1', 'Sec-GPC': '1' } });
 await context.addInitScript(() => {
   window.__csp = [];
   document.addEventListener('securitypolicyviolation', e => window.__csp.push({ directive: e.effectiveDirective, blocked: e.blockedURI, disposition: e.disposition }));
@@ -190,7 +190,7 @@ try {
       if (!(await toggle.evaluate(el => el === document.activeElement))) fail(route, 'menu focus restoration', null);
     }
     for (const mode of ['no-js','failed-external-js']) {
-      const fallback = await browser.newContext({ javaScriptEnabled: mode !== 'no-js', viewport: { width: 390,height:844 }, extraHTTPHeaders:{DNT:'1'} });
+      const fallback = await browser.newContext({ colorScheme: 'dark', javaScriptEnabled: mode !== 'no-js', viewport: { width: 390,height:844 }, extraHTTPHeaders:{DNT:'1'} });
       if (mode === 'failed-external-js') await fallback.route('**/*', r => r.request().resourceType() === 'script' ? r.abort() : r.continue());
       const p = await fallback.newPage();
       await p.goto(new URL(route,base).href, {waitUntil:'load'});

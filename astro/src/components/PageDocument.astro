@@ -3,6 +3,7 @@ import { injectStaticSocialFeeds } from '../lib/static-social-feed';
 import { injectStaticCommunityFeed } from '../lib/static-community-feed';
 import { injectPageKeywords } from '../lib/page-topics';
 import { LAYOUT_SAFETY_STYLE } from '../lib/layout-safety';
+import { DISPLAY_HEAD } from '../lib/display-preferences';
 import { injectSiteChrome } from '../lib/site-chrome';
 
 interface Props {
@@ -17,7 +18,7 @@ const withChrome = injectSiteChrome(source, { activePath: Astro.url.pathname });
 const renderedSource = injectPageKeywords(await injectStaticCommunityFeed(await injectStaticSocialFeeds(withChrome)));
 const document = renderedSource
   .replace(/^\s*<!doctype html>\s*/i, '')
-  .replace('</head>', `${LAYOUT_SAFETY_STYLE}${revealSafety}</head>`)
+  .replace('</head>', `${LAYOUT_SAFETY_STYLE}${revealSafety}${DISPLAY_HEAD}</head>`)
   .trim();
 // A page source marks where a live island belongs with <!--island:NAME-->, and the page passes
 // that component as slot NAME. Split on the markers: even parts are the page's own HTML, odd

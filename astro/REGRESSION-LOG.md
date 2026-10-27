@@ -1,5 +1,57 @@
 # Screaming Frog follow-up regression log
 
+## Display settings and themes — 2026-10-27
+
+- The pieces:
+  - `src/lib/display-preferences.ts` renders the header button and the dialog, and `DISPLAY_HEAD`,
+    the inline head script plus the display stylesheet link;
+  - `PageDocument`, `ArticlePage` and `ProjectDocument` all include `DISPLAY_HEAD`;
+  - choices live in `localStorage` (`sammy-display`) and are shown as `data-*` attributes on
+    `<html>`;
+  - `site-v18.js` runs the dialog; reduced motion now also reads `data-motion`, as does
+    `site-motion.js`.
+- Themes come from `tools/derive-theme-css.mjs`. `minify-assets.mjs` writes
+  `public/assets/css/site-display.min.css`: the derived themes, then `src/styles/site-display.css`.
+  `test-generated-assets` fails when it is stale. The per-page purge (`canMatch` in
+  `optimize-delivery.mjs`) now judges `:root[data-…]`-scoped selectors by the selector they scope.
+- Failed on the way, then fixed:
+  - **Gradient headings as solid blocks.** The first theme pass copied the `background` shorthand,
+    which resets `background-clip: text`. Only colour longhands are written now.
+  - **Cascade inversions.** A more specific rule with a colourless value (`box-shadow: none`) lost
+    to a theme copy of a less specific rule. Every colour-carrying declaration is copied now,
+    changed or not.
+  - **Light page still dark below the hero.** `html { background: var(--ink) }` was skipped
+    because it uses `var()`, and `--ink` was guessed to be text from its name. `var()` references
+    holding a colour are now resolved to that colour and mapped for their use.
+  - **Opaque white surfaces** such as the skip link turned dark. Only translucent white washes
+    invert now.
+  - **High contrast** turned decorative glows into yellow blobs, and a gradient button got white
+    text on yellow. Translucent accents are removed, and gradients turn black.
+  - **The audit counted the dialog's labels as page copy**, on blog and changelog. The dialog is
+    shared chrome and is excluded like the header and footer; `test-site-chrome` checks it instead.
+  - **Larger text, wide spacing and the readable font** produced 82 text-fit problems:
+    - full-bleed `calc(50% - 50vw)` sections shifted inside zoom, now corrected by
+      `--display-zoom`;
+    - the Live hero stacks earlier;
+    - display headings and large decorative labels are zoomed back to their normal size;
+    - "larger" acts as "large" under 360 px;
+    - body text and code wrap long words;
+    - the home section titles are about 8% smaller in Atkinson Hyperlegible;
+    - one ordering slip let the general zoom variable override the small-screen one.
+  - **The panel** wrapped its theme options 3 + 1, and its Done button alone on phones. Fixed
+    column counts and a grouped action row fixed both.
+- Existing browser tests are pinned to `colorScheme: 'dark'`, and Lighthouse runs with
+  `--force-dark-mode`. Headless Chrome reports a light preference, which would otherwise have
+  switched them to the light theme silently.
+- `tools/test-text-fit.mjs` skips `aria-hidden` text: on this site that is decoration, such as the
+  About date watermark meant to bleed to the section edge.
+- Guards:
+  - `tools/test-themes.mjs` (axe contrast in both themes, on every route, at two widths; theme in
+    place before page scripts);
+  - the text-fit preference pass;
+  - the display-settings checks in `tools/test-site-chrome.mjs`;
+  - the display bundle check in `tools/test-generated-assets.mjs`.
+
 ## Text that fits at every width — 2026-10-26
 
 - An audit of every route plus the error page at 320, 390, 768, 1024 and 1440 px measured every

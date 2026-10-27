@@ -15,6 +15,8 @@
 // The styles are shared the same way: site-v18.css holds them, and the home page, which uses
 // its own stylesheet, loads site-chrome.min.css derived from it (tools/derive-chrome-css.mjs).
 
+import { renderDisplaySettings, renderDisplayToggle } from './display-preferences';
+
 export const SITE = 'https://akasammythepuppy.me';
 export const AUTHOR = 'Sammy The Femboy Puppy';
 export const BRAND_TAGLINE = 'Creator Page';
@@ -85,7 +87,11 @@ export function renderSiteHeader({ activePath, brandHref = '/', variant = 'defau
     `<a class="brand" href="${brandHref}">${brandMark}${brandCopy}</a>`,
     `<button aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" class="nav-toggle" type="button">${NAV_ICON}</button>`,
     `<nav aria-label="Primary navigation" class="site-nav" id="site-nav"><ul>${items}<li><a class="nav-cta" href="${DISCORD_INVITE}">Join Discord</a></li></ul></nav>`,
-    '</div></header>'
+    renderDisplayToggle(),
+    '</div></header>',
+    // The settings dialog opens as a modal, in the top layer, so where it sits in the document
+    // does not affect how it is shown; after the header keeps it out of the header's landmark.
+    renderDisplaySettings()
   ].join('\n');
 }
 

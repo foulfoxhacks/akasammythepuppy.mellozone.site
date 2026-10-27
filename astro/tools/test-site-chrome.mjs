@@ -53,6 +53,8 @@ for (const file of (await htmlFiles(dist)).filter(isCanonicalPage)) {
     footerNav: block(html, /<nav[^>]*class="footer-links"[\s\S]*?<\/nav>/),
     legal: block(html, /<p class="footer-legal">[\s\S]*?<\/p>/),
     privacySignal: block(html, /<p class="footer-privacy-signal"[\s\S]*?<\/p>/),
+    displayDialog: block(html, /<dialog[^>]*id="display-settings"[\s\S]*?<\/dialog>/),
+    head: html.split('</head>')[0],
     breadcrumbs: [...html.matchAll(/<nav\b[^>]*aria-label="Breadcrumb"[^>]*>[\s\S]*?<\/nav>/g)].map((match) => match[0])
   });
 }
@@ -74,6 +76,18 @@ for (const document of documents) {
 
   // site-v18.js swaps in the sentence for the visitor's own signal; the page must carry all three,
   // a general sentence for visitors without JavaScript, and the way to the privacy choices.
+  // The Display settings button sits in the header and opens one dialog, and the head script
+  // applies saved choices before the first paint. Every page needs all three, or a saved theme or
+  // text size would apply on some pages and not others.
+  test(`${document.route} carries the display settings`, () => {
+    assert.match(document.header ?? '', /<button[^>]*aria-controls="display-settings"[^>]*data-display-open/, `${document.route}: no settings button in the header`);
+    assert.ok(document.displayDialog, `${document.route}: no settings dialog`);
+    for (const name of ['theme', 'text', 'spacing', 'font', 'links', 'motion']) {
+      assert.match(document.displayDialog, new RegExp(`name="${name}"`), `${document.route}: the dialog has no ${name} control`);
+    }
+    assert.ok(document.head.includes("localStorage.getItem('sammy-display')"), `${document.route}: the saved-preferences script is not in <head>`);
+  });
+
   test(`${document.route} shows the visitor's privacy signal in the footer`, () => {
     assert.ok(document.privacySignal, `${document.route} has no privacy signal in the footer`);
     for (const state of ['gpc', 'dnt', 'none']) {

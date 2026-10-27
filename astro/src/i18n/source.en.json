@@ -539,73 +539,6 @@
   "The directory exists partly because creator identities get copied, renamed, abandoned, and impersonated over time. If a TikTok, Instagram, Bluesky, X, Reddit, Steam, VRChat, Twitch, Kick, YouTube, GitHub, or community account is presented as mine, the Connect page is the place to verify whether I actually link to it.": [
     "/"
   ],
-  "Discord": [
-    "/",
-    "/work/",
-    "/community/",
-    "/schedule/",
-    "/connect/",
-    "/privacy/"
-  ],
-  "Twitch": [
-    "/",
-    "/work/",
-    "/connect/",
-    "/press/",
-    "/privacy/"
-  ],
-  "Kick": [
-    "/",
-    "/connect/",
-    "/privacy/"
-  ],
-  "YouTube": [
-    "/",
-    "/work/",
-    "/connect/",
-    "/press/",
-    "/privacy/"
-  ],
-  "TikTok": [
-    "/",
-    "/work/",
-    "/press/",
-    "/privacy/"
-  ],
-  "Instagram": [
-    "/",
-    "/work/",
-    "/connect/",
-    "/privacy/"
-  ],
-  "Bluesky": [
-    "/",
-    "/work/",
-    "/connect/",
-    "/press/"
-  ],
-  "X": [
-    "/",
-    "/connect/",
-    "/press/"
-  ],
-  "GitHub": [
-    "/",
-    "/press/"
-  ],
-  "Mello Zone": [
-    "/",
-    "/about/",
-    "/work/",
-    "/community/",
-    "/schedule/",
-    "/live/",
-    "/connect/",
-    "/press/",
-    "/projects/",
-    "/privacy/",
-    "/terms/"
-  ],
   "Open every official link": [
     "/"
   ],
@@ -706,6 +639,32 @@
     "/terms/"
   ],
   "Changelog": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Mello Zone": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "For machines": [
     "/",
     "/about/",
     "/work/",
@@ -855,17 +814,24 @@
   "Sammy's VRChat furry avatar used as the backdrop for official creator links": [
     "/"
   ],
-  "Official Sammy and Mello Zone links": [
-    "/"
-  ],
-  "Mello Zone Discord": [
-    "/"
-  ],
   "Quick answers": [
     "/"
   ],
   "Back to top": [
     "/"
+  ],
+  "Social profiles": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
   ],
   "Your browser sends Global Privacy Control, so analytics are off for this visit.": [
     "/",
@@ -1536,6 +1502,13 @@
   "Web": [
     "/work/"
   ],
+  "Discord": [
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/connect/",
+    "/privacy/"
+  ],
   "Telegram": [
     "/work/",
     "/community/",
@@ -1577,11 +1550,21 @@
   "The newest public posts and videos are refreshed by GitHub Actions and cached locally. The page itself does not have to call three social platforms every time somebody visits.": [
     "/work/"
   ],
+  "TikTok": [
+    "/work/",
+    "/press/",
+    "/privacy/"
+  ],
   "TikTok: Sammy in Motion": [
     "/work/"
   ],
   "View TikTok ↗": [
     "/work/"
+  ],
+  "Instagram": [
+    "/work/",
+    "/connect/",
+    "/privacy/"
   ],
   "Instagram: Content from the Life of Sammy": [
     "/work/"
@@ -1589,11 +1572,22 @@
   "View Instagram ↗": [
     "/work/"
   ],
+  "Bluesky": [
+    "/work/",
+    "/connect/",
+    "/press/"
+  ],
   "Bluesky: Content from the Blue Cloud": [
     "/work/"
   ],
   "View Bluesky ↗": [
     "/work/"
+  ],
+  "YouTube": [
+    "/work/",
+    "/connect/",
+    "/press/",
+    "/privacy/"
   ],
   "YouTube: Recent videos from Sammy": [
     "/work/"
@@ -1647,6 +1641,12 @@
   ],
   "Streamer, gamer, and fellow member of the wider VRChat community.": [
     "/work/"
+  ],
+  "Twitch": [
+    "/work/",
+    "/connect/",
+    "/press/",
+    "/privacy/"
   ],
   "VRChat Group": [
     "/work/"
@@ -3131,6 +3131,10 @@
   "Primary live-stream home for VRChat, gaming, and community nights.": [
     "/connect/"
   ],
+  "Kick": [
+    "/connect/",
+    "/privacy/"
+  ],
   "Alternate live channel and another place to catch a broadcast.": [
     "/connect/"
   ],
@@ -3172,6 +3176,10 @@
   ],
   "@akasammythepuppy.me": [
     "/connect/"
+  ],
+  "X": [
+    "/connect/",
+    "/press/"
   ],
   "@akasammythepup": [
     "/connect/"
@@ -3403,6 +3411,9 @@
     "/press/"
   ],
   "Official Profiles": [
+    "/press/"
+  ],
+  "GitHub": [
     "/press/"
   ],
   "WikiFur user page": [

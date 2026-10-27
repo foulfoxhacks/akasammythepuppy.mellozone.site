@@ -131,6 +131,67 @@
     privacySignal.dataset.state = state;
   }
 
+  // The header language menu works without JavaScript; this closes it on Escape and on a click
+  // elsewhere, and remembers a language the visitor picks.
+  const languageMenu = document.querySelector('.language-menu');
+  if (languageMenu) {
+    const LANGUAGE_KEY = 'sammy-language';
+    const chosenLanguage = () => { try { return localStorage.getItem(LANGUAGE_KEY); } catch { return null; } };
+    const chooseLanguage = (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} };
+    const languageLinks = [...languageMenu.querySelectorAll('a[lang]')];
+    languageLinks.forEach((link) => link.addEventListener('click', () => chooseLanguage(link.lang)));
+    document.addEventListener('click', (event) => {
+      if (languageMenu.open && !languageMenu.contains(event.target)) languageMenu.open = false;
+    });
+    languageMenu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !languageMenu.open) return;
+      languageMenu.open = false;
+      languageMenu.querySelector('summary')?.focus();
+    });
+
+    // A visitor whose browser prefers a language this page also has is offered it once, in that
+    // language. Nothing redirects: search engines and shared links always get the page asked for.
+    // The first preference the site has, or the page's own language, decides; Simplified Chinese is
+    // not offered to readers who ask for Traditional.
+    const primary = (tag) => tag.toLowerCase().split('-')[0];
+    const offerFor = (tag) => {
+      const wanted = tag.toLowerCase();
+      if (primary(wanted) === 'zh' && !/^zh(-(hans|cn|sg)(-|$)|$)/.test(wanted)) return null;
+      return languageLinks.find((link) => link.lang.toLowerCase() === wanted)
+        || languageLinks.find((link) => primary(link.lang) === primary(wanted)) || null;
+    };
+    const showOffer = (link) => {
+      const offer = document.createElement('aside');
+      offer.className = 'language-offer';
+      offer.lang = link.lang;
+      offer.setAttribute('aria-label', link.textContent);
+      const sentence = document.createElement('p');
+      sentence.textContent = link.dataset.offer;
+      const actions = document.createElement('div');
+      const go = document.createElement('a');
+      go.href = link.getAttribute('href');
+      go.hreflang = link.hreflang;
+      go.textContent = link.dataset.offerGo;
+      go.addEventListener('click', () => chooseLanguage(link.lang));
+      const dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.textContent = link.dataset.offerDismiss;
+      dismiss.addEventListener('click', () => { chooseLanguage(pageLanguage); offer.remove(); });
+      actions.append(go, dismiss);
+      offer.append(sentence, actions);
+      document.body.append(offer);
+    };
+    if (!chosenLanguage()) {
+      for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language || '']) {
+        if (!tag || primary(tag) === primary(pageLanguage)) break;
+        const link = offerFor(tag);
+        if (!link) continue;
+        if (!link.hasAttribute('aria-current') && link.dataset.offer) showOffer(link);
+        break;
+      }
+    }
+  }
+
   // Display settings. The head script from src/lib/display-preferences.ts has already applied the
   // saved choices; this runs the panel that changes them. Each change applies at once and is saved
   // in this browser only.

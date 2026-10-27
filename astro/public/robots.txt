@@ -156,6 +156,14 @@ Allow: /
 # Sitemap Location:
 Sitemap: https://akasammythepuppy.me/sitemap.xml
 Sitemap: https://akasammythepuppy.me/video-sitemap.xml
+# Each translated language has its own sitemap, with hreflang alternates for every version:
+Sitemap: https://akasammythepuppy.me/es/sitemap.xml
+Sitemap: https://akasammythepuppy.me/pt-br/sitemap.xml
+Sitemap: https://akasammythepuppy.me/de/sitemap.xml
+Sitemap: https://akasammythepuppy.me/fr/sitemap.xml
+Sitemap: https://akasammythepuppy.me/ru/sitemap.xml
+Sitemap: https://akasammythepuppy.me/ja/sitemap.xml
+Sitemap: https://akasammythepuppy.me/zh-cn/sitemap.xml
 
 # ---------------------------------------------------------------------------
 # END SAMMY MANAGED CONTENT [MODIFIED CONTENT FOR OPTIMIZATION]

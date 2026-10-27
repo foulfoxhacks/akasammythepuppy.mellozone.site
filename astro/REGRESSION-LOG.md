@@ -1,5 +1,75 @@
 # Screaming Frog follow-up regression log
 
+## Seven languages, language menu, footer icons — 2026-10-27
+
+- The pieces:
+  - `src/i18n/locales.mjs`: all seven languages are `indexed`; Russian, Japanese and Simplified
+    Chinese were added with a `short` code for the header button;
+  - `tools/i18n.mjs` adds the header language menu (`languageMenu`) to every built page, the footer
+    language list at the start of the `.footer-meta` row, hreflang everywhere, each indexed language's
+    `/<code>/sitemap.xml` (`languageSitemap`), and on translated pages the language's own sitemap in
+    the footer's machine links. `withoutLanguageLinks` strips earlier decoration first, so a page is
+    never decorated twice;
+  - the language offer sentences are `__suggest`, `__suggest_site`, `__suggest_go` and
+    `__suggest_dismiss` in each language file, carried as `data-offer*` on the menu links and shown
+    by `site-v18.js`;
+  - `src/lib/social-links.ts` holds the footer icons, extracted from `connect.html`; `MACHINE_LINKS`
+    in `site-chrome.ts` lists the machine-readable files; `src/pages/rss.xml.ts` is the new feed;
+  - `public/robots.txt` lists the seven language sitemaps; `public/_headers` types `/rss.xml` and
+    `/*/sitemap.xml`.
+- Order of work, to avoid translating twice: the footer and home page changes went in first, the
+  English sentences were extracted once from that build (two new: "For machines", "Social
+  profiles"; two gone with the button row), and only then were Russian, Japanese and Chinese
+  written. The four existing languages took the two new sentences directly, because the sentence
+  numbering had shifted and their numbered drafting batches no longer matched.
+- Failed on the way, then fixed:
+  - **The phone header overflowed.** A third button pushed the menu button off a 390 px screen.
+    Under 480 px the header buttons are 2.5rem, the language button shows only the globe, and the
+    name wraps onto two lines; an older rule that cut the name short with an ellipsis is overridden.
+  - **Footer icons wrapped 8 + 2.** A five-column grid fixed the wrap, but Sammy found the footer
+    uneven: the tall name-and-icons column beside a short block of right-aligned links left large,
+    irregular empty areas. The footer is now full-width rows (`site-chrome.ts`): the name with the
+    icons in one row (`.footer-top`), the page links between two rules, the languages with the
+    machine links, the privacy signal, the legal line. Thirteen links only divide evenly as one
+    row, seven columns or two, so those are the three layouts (one row from 80rem when the text
+    size is normal, seven columns below, two from 40rem). Icons spread across their own line under
+    48rem and take two rows of five under 32rem.
+  - **On phones the language and machine lists wrapped raggedly,** leaving `security.txt` alone on
+    a line. Under 40rem both use the page links' two columns. The first attempt did not line up:
+    `.footer-meta` keeps `justify-content: space-between` from its flex layout, and on a grid that
+    stops the auto column stretching, so the lists sat in a narrow column. An explicit
+    `minmax(0, 1fr)` column fixed it.
+  - **`layout-safety.ts` forced the footer links into one column under 24rem,** thirteen rows with an
+    empty strip beside them. That guarded against the old `nowrap` links overflowing; the links now
+    wrap inside their column, so the rule was removed and 320 px keeps two columns. Measured at
+    320–1440 px in English, French, German, Russian and Japanese, and at 1280 and 1440 px with
+    Larger text: no link wider than its column and no horizontal page scroll.
+  - **105 text-fit problems in Russian and Japanese.** Russian long words in headings got break
+    points, and the About statement line, large text that is not a heading, is marked
+    `data-hyphenate` so the build adds break points there too. Japanese `word-break: auto-phrase`
+    made phrases unbreakable and widened columns past phone screens on the home, About, Community
+    and Schedule pages; `overflow-wrap: anywhere` lets a phrase too wide for its column break.
+  - **axe failed `/ja/work/` and `/zh-cn/work/` on phones (`scrollable-region-focusable`).** The
+    SEO-INDEX terminal art in `work.html` is the same English text in every language, but on a
+    Japanese or Chinese page the browser's default monospace font is a CJK one that draws the box
+    lines full width, so the block grew to 412 px in a 322 px box and became a scroll area no
+    keyboard could reach. The `<pre>` is now `lang="en" translate="no"`, so it keeps the Latin
+    monospace font, and its English label is read with an English voice.
+  - **`test-themes` found 308 contrast failures, all on the language offer's accept link:**
+    dark-on-amber 2.9:1 in the light theme and white-on-yellow 1.27:1 in high contrast, on every
+    translated page (the test browser prefers English, so the offer shows there). The theme tokens
+    were right; `derive-theme-css.mjs` copies the base `a { color: inherit }` as
+    `:root[data-theme=…] a` at (0,2,1), which outranks `.language-offer a` at (0,1,1), so the link
+    took the card's text colour. `site-display.css` now sets the link colour again under
+    `:root[data-theme]`.
+  - **Text-fit read Japanese and Chinese sentences as single words.** Its word pattern now excludes
+    CJK characters, which break between any two characters by design.
+  - **The python edits to `test-site-chrome.mjs` wrote backspace characters** where `\b` was meant.
+    They were replaced, and files edited this way were scanned for control characters.
+  - **`test-indexing-surface`** changed on purpose: English pages gained hreflang alternates, the 77
+    translated pages became indexable routes, and robots.txt gained the language sitemaps. The
+    snapshot was rewritten with `node tools/indexing-surface.mjs --write`.
+
 ## Translated pages — 2026-10-27
 
 - The pieces:

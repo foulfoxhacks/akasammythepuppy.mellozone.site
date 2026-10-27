@@ -12,7 +12,8 @@
 // Checks, for every sitemap route plus the error page at 320, 390, 768, 1024 and 1440px:
 //   - no word in text set at 28px or larger is split across lines (smaller text may break long
 //     code, URLs and hashtags on purpose); a break at a soft hyphen is a hyphenation point the
-//     translation marks for a word too long for its heading (tools/i18n.mjs), not a split;
+//     translation marks for a word too long for its heading (tools/i18n.mjs), not a split, and
+//     Japanese and Chinese, written without spaces, may break between any two characters;
 //   - no visible text sits past either edge of the viewport, unless a scrolling ancestor lets the
 //     reader reach it;
 //   - no visible text is cut off by an ancestor that hides overflow (line clamps on cards are
@@ -99,7 +100,7 @@ try {
                 range.setEnd(node, index + 1);
                 return Math.max(...[...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
               };
-              const word = [...node.textContent.matchAll(/[^\s\u00a0 /–—\u00ad-]{3,}/g)].find((m) => {
+              const word = [...node.textContent.matchAll(/[^\s\u00a0 /–—\u00ad\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef-]{3,}/g)].find((m) => {
                 const lines = new Set();
                 for (let index = m.index; index < m.index + m[0].length; index++) lines.add(lineOf(index));
                 lines.delete(-Infinity);

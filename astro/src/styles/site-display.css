@@ -86,13 +86,11 @@
 /* Languages. tools/i18n.mjs adds the footer list on translated pages and their English originals,
    once a language is published, and the note on translated legal pages. */
 .footer-languages {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: .4rem 1.1rem;
-  margin: .2rem 0 0;
-  font-size: .8rem;
+  margin: 0;
 }
 .footer-languages > span {
   color: var(--display-muted);
@@ -107,6 +105,18 @@
 .footer-languages a[aria-current] {
   font-weight: 800;
   text-decoration: none;
+}
+/* Japanese and Chinese. Display headings are tracked tight for Latin capitals, which crowds
+   ideographs together, so they keep normal spacing; Japanese headings break between phrases
+   rather than between any two characters, where the browser supports it. */
+:root:is(:lang(ja), :lang(zh)) :is(h1, h2, h3) {
+  letter-spacing: normal;
+}
+:root:lang(ja) :is(h1, h2) {
+  word-break: auto-phrase;
+  /* A phrase wider than its column may still break: without this, phrase breaking made whole
+     phrases unbreakable and widened columns past a phone screen. */
+  overflow-wrap: anywhere;
 }
 .translation-note {
   max-width: 46rem;
@@ -148,15 +158,197 @@
 html:not([data-display-ready]) .display-toggle {
   display: none;
 }
+
+/* The language menu, beside the Display settings button. A <details> element, so it works without
+   JavaScript; site-v18.js closes it on Escape and on a click elsewhere. tools/i18n.mjs adds it to
+   every page once a language is built. */
+.language-menu {
+  position: relative;
+  flex: none;
+  margin-left: .6rem;
+}
+.language-menu > summary {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  height: 2.75rem;
+  padding: 0 .7rem;
+  border: 1px solid var(--display-line);
+  border-radius: .7rem;
+  background: #ffffff0f;
+  color: var(--display-text);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  list-style: none;
+  cursor: pointer;
+}
+.language-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.language-menu > summary svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.language-menu > summary:hover,
+.language-menu[open] > summary {
+  border-color: var(--display-accent);
+}
+.language-menu > summary:focus-visible {
+  outline: 3px solid var(--display-focus);
+  outline-offset: 3px;
+}
+.language-menu ul {
+  position: absolute;
+  top: calc(100% + .45rem);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: .15rem;
+  min-width: 13.5rem;
+  margin: 0;
+  padding: .4rem;
+  border: 1px solid var(--display-line);
+  border-radius: .85rem;
+  background: var(--display-surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  list-style: none;
+}
+.language-menu a {
+  display: block;
+  padding: .6rem .8rem;
+  border-radius: .55rem;
+  color: var(--display-text);
+  font-size: .92rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.language-menu a:hover {
+  background: var(--display-raised);
+}
+.language-menu a[aria-current] {
+  background: var(--display-selected);
+  font-weight: 800;
+}
+.language-menu a:focus-visible {
+  outline: 3px solid var(--display-focus);
+  outline-offset: -3px;
+}
+:root[data-theme=light] .language-menu > summary {
+  background: #0000000a;
+}
 @media (max-width: 58rem) {
+  .header-inner > .language-menu {
+    order: 2;
+    margin-left: auto;
+  }
   .header-inner > .display-toggle {
     order: 2;
+    margin-left: .5rem;
+  }
+  .header-inner:not(:has(> .language-menu)) > .display-toggle {
     margin-left: auto;
   }
   .header-inner > .nav-toggle {
     order: 3;
     margin-left: .5rem;
   }
+}
+/* A phone header now holds three buttons beside the name, which pushed the menu button off a 390px
+   screen. On narrow screens the buttons are a little smaller, the language button shows only the
+   globe, and the name may wrap onto two lines instead of pushing anything out. */
+@media (max-width: 30rem) {
+  .header-inner:has(> .language-menu) > .language-menu > summary,
+  .header-inner:has(> .language-menu) > .display-toggle,
+  .header-inner:has(> .language-menu) > .nav-toggle {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .header-inner:has(> .language-menu) > .language-menu > summary {
+    justify-content: center;
+    padding: 0;
+  }
+  .header-inner:has(> .language-menu) > .language-menu > summary span {
+    display: none;
+  }
+  .header-inner:has(> .language-menu) > :is(.display-toggle, .nav-toggle) {
+    margin-left: .4rem;
+  }
+  .header-inner:has(> .language-menu) .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: .55rem;
+  }
+  .header-inner:has(> .language-menu) .brand-copy {
+    min-width: 0;
+    white-space: normal;
+  }
+  .header-inner:has(> .language-menu) .brand-copy strong {
+    max-width: none;
+    overflow: visible;
+    font-size: .86rem;
+    line-height: 1.12;
+    text-overflow: clip;
+    white-space: normal;
+  }
+}
+
+/* Offered once to a visitor whose browser prefers a language the page has (site-v18.js). It is
+   fixed to a corner, so it never moves the page, and remembers the answer. */
+.language-offer {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  z-index: 80;
+  display: grid;
+  gap: .7rem;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--display-line);
+  border-radius: .9rem;
+  background: var(--display-surface);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .5);
+  color: var(--display-text);
+}
+.language-offer p {
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.45;
+}
+.language-offer div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.language-offer a,
+.language-offer button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 .9rem;
+  border: 1px solid var(--display-line);
+  border-radius: .6rem;
+  background: transparent;
+  color: var(--display-text);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.language-offer a {
+  border-color: var(--display-accent);
+  background: var(--display-accent);
+  color: var(--display-on-accent);
+}
+/* The derived themes copy the base `a { color: inherit }` at :root[data-theme] weight, which
+   would give this link the card's text colour on its accent background. */
+:root[data-theme] .language-offer a {
+  color: var(--display-on-accent);
+}
+.language-offer :is(a, button):focus-visible {
+  outline: 3px solid var(--display-focus);
+  outline-offset: 2px;
 }
 
 /* The panel: a modal dialog, so focus stays inside it and Escape closes it. */

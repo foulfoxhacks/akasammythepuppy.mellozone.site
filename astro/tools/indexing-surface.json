@@ -78,7 +78,16 @@
           "https://akasammythepuppy.me/about/"
         ],
         "alternate": [
-          "https://akasammythepuppy.me/about.md"
+          "https://akasammythepuppy.me/about.md",
+          "https://akasammythepuppy.me/about/ [en]",
+          "https://akasammythepuppy.me/about/ [x-default]",
+          "https://akasammythepuppy.me/de/about/ [de]",
+          "https://akasammythepuppy.me/es/about/ [es]",
+          "https://akasammythepuppy.me/fr/about/ [fr]",
+          "https://akasammythepuppy.me/ja/about/ [ja]",
+          "https://akasammythepuppy.me/pt-br/about/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/about/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/about/ [zh-CN]"
         ],
         "author": [
           "/about/"
@@ -983,6 +992,40 @@
           "WebSite"
         ]
       },
+      "/changelog/seven-languages-and-footer/": {
+        "title": "Seven languages, a language menu, profile icons and a For machines row | Sammy",
+        "description": "The site's main pages are now published in Spanish, Brazilian Portuguese, German, French, Russian, Japanese and Simplified Chinese, each with its own sitemap. A language menu sits in every page's header, the footer carries round profile icons and links to the files crawlers read, and the home page's row of platform buttons became one link to Connect.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/seven-languages-and-footer/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/seven-languages-and-footer/ [en-US]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/seven-languages-and-footer/",
+        "ogTitle": "Seven languages, a language menu, profile icons and a For machines row | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/social-growth-router-on-connect/": {
         "title": "Social growth router on Connect | Sammy",
         "description": "Connect now routes visitors by intent, sending discovery out to creator, community, project, and partner surfaces instead of acting as a flat link list.",
@@ -1217,7 +1260,16 @@
           "https://akasammythepuppy.me/community/"
         ],
         "alternate": [
-          "https://akasammythepuppy.me/community.md"
+          "https://akasammythepuppy.me/community.md",
+          "https://akasammythepuppy.me/community/ [en]",
+          "https://akasammythepuppy.me/community/ [x-default]",
+          "https://akasammythepuppy.me/de/community/ [de]",
+          "https://akasammythepuppy.me/es/community/ [es]",
+          "https://akasammythepuppy.me/fr/community/ [fr]",
+          "https://akasammythepuppy.me/ja/community/ [ja]",
+          "https://akasammythepuppy.me/pt-br/community/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/community/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/community/ [zh-CN]"
         ],
         "author": [
           "/about/"
@@ -1270,7 +1322,16 @@
           "https://akasammythepuppy.me/connect/"
         ],
         "alternate": [
-          "https://akasammythepuppy.me/connect.md"
+          "https://akasammythepuppy.me/connect.md",
+          "https://akasammythepuppy.me/connect/ [en]",
+          "https://akasammythepuppy.me/connect/ [x-default]",
+          "https://akasammythepuppy.me/de/connect/ [de]",
+          "https://akasammythepuppy.me/es/connect/ [es]",
+          "https://akasammythepuppy.me/fr/connect/ [fr]",
+          "https://akasammythepuppy.me/ja/connect/ [ja]",
+          "https://akasammythepuppy.me/pt-br/connect/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/connect/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/connect/ [zh-CN]"
         ],
         "author": [
           "/about/"
@@ -1295,6 +1356,1392 @@
           "WebSite"
         ]
       },
+      "/de/about/": {
+        "title": "Über Sammy The Femboy Puppy | Furry-VRChat-Creator",
+        "description": "Sammy The Femboy Puppy, auch bekannt als AKASammyThePuppy, ist Furry-VRChat-Creator, Streamer, Entwickler und Gründer von Mello Zone. Das ist die ganze Geschichte.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/about/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/about/ [en]",
+          "https://akasammythepuppy.me/about/ [x-default]",
+          "https://akasammythepuppy.me/de/about/ [de]",
+          "https://akasammythepuppy.me/es/about/ [es]",
+          "https://akasammythepuppy.me/fr/about/ [fr]",
+          "https://akasammythepuppy.me/ja/about/ [ja]",
+          "https://akasammythepuppy.me/pt-br/about/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/about/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/about/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/de/about/",
+        "ogTitle": "Über Sammy The Femboy Puppy | Furry-VRChat-Creator",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/de/community/": {
+        "title": "Wie Sammy Mello Zone aufgebaut hat | Gründer einer Furry-Community",
+        "description": "Wie Sammy Mello Zone gestaltet hat, eine SFW-Furry-Community ab 18 auf Discord, VRChat und Telegram. Beitrittsinfos und Events findest du auf mellozone.site.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/community/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/community/ [en]",
+          "https://akasammythepuppy.me/community/ [x-default]",
+          "https://akasammythepuppy.me/de/community/ [de]",
+          "https://akasammythepuppy.me/es/community/ [es]",
+          "https://akasammythepuppy.me/fr/community/ [fr]",
+          "https://akasammythepuppy.me/ja/community/ [ja]",
+          "https://akasammythepuppy.me/pt-br/community/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/community/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/community/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/de/community/",
+        "ogTitle": "Mello-Zone-Community | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/de/connect/": {
+        "title": "Offizielle Links von AKASammyThePuppy | Twitch, TikTok und VRChat",
+        "description": "Alle offiziellen Profile von Sammy The Femboy Puppy (AKASammyThePuppy): Twitch, Kick, YouTube, TikTok, VRChat, Discord, GitHub und Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/connect/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/connect/ [en]",
+          "https://akasammythepuppy.me/connect/ [x-default]",
+          "https://akasammythepuppy.me/de/connect/ [de]",
+          "https://akasammythepuppy.me/es/connect/ [es]",
+          "https://akasammythepuppy.me/fr/connect/ [fr]",
+          "https://akasammythepuppy.me/ja/connect/ [ja]",
+          "https://akasammythepuppy.me/pt-br/connect/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/connect/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/connect/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/de/connect/",
+        "ogTitle": "Offizielle Links von Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "Country",
+          "ImageObject",
+          "ListItem",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/de/": {
+        "title": "Sammy The Femboy Puppy (AKASammyThePuppy) | VRChat-Creator",
+        "description": "Offizielle Creator-Seite von Sammy The Femboy Puppy (AKASammyThePuppy): Furry-VRChat-Creator, Streamer, Entwickler und Gründer der Furry-Community Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/ [en-US]",
+          "https://akasammythepuppy.me/ [en]",
+          "https://akasammythepuppy.me/ [x-default]",
+          "https://akasammythepuppy.me/de/ [de]",
+          "https://akasammythepuppy.me/es/ [es]",
+          "https://akasammythepuppy.me/fr/ [fr]",
+          "https://akasammythepuppy.me/ja/ [ja]",
+          "https://akasammythepuppy.me/pt-br/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/de/",
+        "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | VRChat-Creator",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "Country",
+          "FAQPage",
+          "ImageObject",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "Question",
+          "WebSite"
+        ]
+      },
+      "/de/live/": {
+        "title": "Ist AKASammyThePuppy live? | Streams auf Twitch und in VRChat",
+        "description": "Offizieller Live-Hub von Sammy The Femboy Puppy: aktueller Twitch-Status, Kontext zu VRChat- und Gaming-Streams, Creator-Zeitplan, Community-Abende und offizielle Links zum Zuschauen.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/live/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/live/ [de]",
+          "https://akasammythepuppy.me/es/live/ [es]",
+          "https://akasammythepuppy.me/fr/live/ [fr]",
+          "https://akasammythepuppy.me/ja/live/ [ja]",
+          "https://akasammythepuppy.me/live/ [en]",
+          "https://akasammythepuppy.me/live/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/live/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/live/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/live/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/de/live/",
+        "ogTitle": "Ist AKASammyThePuppy live? | Streams auf Twitch und in VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/de/press/": {
+        "title": "Pressemappe von Sammy The Femboy Puppy | Bios, Fotos und Kontakt",
+        "description": "Offizielle Bios, Fotos, Namen, Projekte und Interviewkontakt von Sammy The Femboy Puppy (AKASammyThePuppy), Furry-VRChat-Creator und Gründer von Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/press/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/press/ [de]",
+          "https://akasammythepuppy.me/es/press/ [es]",
+          "https://akasammythepuppy.me/fr/press/ [fr]",
+          "https://akasammythepuppy.me/ja/press/ [ja]",
+          "https://akasammythepuppy.me/press/ [en]",
+          "https://akasammythepuppy.me/press/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/press/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/press/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/press/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/de/press/",
+        "ogTitle": "Pressemappe von Sammy The Femboy Puppy | Bios, Fotos und Kontakt",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/de/privacy/": {
+        "title": "Datenschutzerklärung | Sammy The Femboy Puppy",
+        "description": "Wie akasammythepuppy.me mit Besucherdaten, Analysen und Cookies umgeht und mit den Daten, die die Website von TikTok, Instagram, YouTube, Twitch, Kick, Discord und anderen verbundenen Plattformen erhält.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/privacy/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/privacy/ [de]",
+          "https://akasammythepuppy.me/es/privacy/ [es]",
+          "https://akasammythepuppy.me/fr/privacy/ [fr]",
+          "https://akasammythepuppy.me/ja/privacy/ [ja]",
+          "https://akasammythepuppy.me/privacy/ [en]",
+          "https://akasammythepuppy.me/privacy/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/privacy/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/privacy/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/privacy/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/de/privacy/",
+        "ogTitle": "Datenschutzerklärung | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/de/projects/": {
+        "title": "Sammys Entwicklungsprojekte | Tools für Discord, Streaming und SEO",
+        "description": "Sammys Open-Source-Tools: Discord Rich Presence für TikTok LIVE und Unity, Songwünsche für Pear Desktop, SEO-Diagnose und Rank Math für Next.js.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/projects/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/projects/ [de]",
+          "https://akasammythepuppy.me/es/projects/ [es]",
+          "https://akasammythepuppy.me/fr/projects/ [fr]",
+          "https://akasammythepuppy.me/ja/projects/ [ja]",
+          "https://akasammythepuppy.me/projects/ [en-US]",
+          "https://akasammythepuppy.me/projects/ [en]",
+          "https://akasammythepuppy.me/projects/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/projects/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/projects/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/projects/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/de/projects/",
+        "ogTitle": "Sammys Entwicklungsprojekte | Tools für Discord, Streaming und SEO",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "WebSite"
+        ]
+      },
+      "/de/schedule/": {
+        "title": "Sammys Stream-Zeitplan | Twitch, VRChat und Mello Zone",
+        "description": "Sieh dir den öffentlichen Zeitplan von Sammy The Femboy Puppy für Streams, VRChat, Gaming und Mello-Zone-Events an, mit Links für Live-Infos und kurzfristige Änderungen.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/schedule/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/schedule/ [de]",
+          "https://akasammythepuppy.me/es/schedule/ [es]",
+          "https://akasammythepuppy.me/fr/schedule/ [fr]",
+          "https://akasammythepuppy.me/ja/schedule/ [ja]",
+          "https://akasammythepuppy.me/pt-br/schedule/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/schedule/ [ru]",
+          "https://akasammythepuppy.me/schedule/ [en]",
+          "https://akasammythepuppy.me/schedule/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/schedule/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/de/schedule/",
+        "ogTitle": "Was",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/de/terms/": {
+        "title": "Nutzungsbedingungen | Sammy The Femboy Puppy",
+        "description": "Die Bedingungen für die Nutzung von akasammythepuppy.me, einschließlich Eigentum an Inhalten, Bedingungen von Drittplattformen, zulässiger Nutzung und Haftungsausschlüssen.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/terms/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/terms/ [de]",
+          "https://akasammythepuppy.me/es/terms/ [es]",
+          "https://akasammythepuppy.me/fr/terms/ [fr]",
+          "https://akasammythepuppy.me/ja/terms/ [ja]",
+          "https://akasammythepuppy.me/pt-br/terms/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/terms/ [ru]",
+          "https://akasammythepuppy.me/terms/ [en]",
+          "https://akasammythepuppy.me/terms/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/terms/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/de/terms/",
+        "ogTitle": "Nutzungsbedingungen | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/de/work/": {
+        "title": "Sammys Portfolio | VRChat-Avatare, Streaming und Entwicklung",
+        "description": "Sammys Portfolio mit Welpen- und Hunde-Avataren für VRChat, Streams, Softwareprojekten, Community-Arbeit bei Mello Zone und Musik, jeweils mit Belegen.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/de/work/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/work/ [de]",
+          "https://akasammythepuppy.me/es/work/ [es]",
+          "https://akasammythepuppy.me/fr/work/ [fr]",
+          "https://akasammythepuppy.me/ja/work/ [ja]",
+          "https://akasammythepuppy.me/pt-br/work/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/work/ [ru]",
+          "https://akasammythepuppy.me/work/ [en]",
+          "https://akasammythepuppy.me/work/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/work/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/de/work/",
+        "ogTitle": "Projekte und Inhalte | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "SoftwareSourceCode",
+          "WebSite"
+        ]
+      },
+      "/es/about/": {
+        "title": "Sobre Sammy The Femboy Puppy | Creador furry de VRChat",
+        "description": "Sammy The Femboy Puppy, también conocido como AKASammyThePuppy, es creador furry de VRChat, streamer, desarrollador y fundador de Mello Zone. Esta es la historia completa.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/about/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/about/ [en]",
+          "https://akasammythepuppy.me/about/ [x-default]",
+          "https://akasammythepuppy.me/de/about/ [de]",
+          "https://akasammythepuppy.me/es/about/ [es]",
+          "https://akasammythepuppy.me/fr/about/ [fr]",
+          "https://akasammythepuppy.me/ja/about/ [ja]",
+          "https://akasammythepuppy.me/pt-br/about/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/about/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/about/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/es/about/",
+        "ogTitle": "Sobre Sammy The Femboy Puppy | Creador furry de VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/es/community/": {
+        "title": "Cómo construyó Sammy Mello Zone | Fundador de una comunidad furry",
+        "description": "Cómo diseñó Sammy Mello Zone, una comunidad furry SFW para mayores de 18 años en Discord, VRChat y Telegram. La información para unirse y los eventos están en mellozone.site.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/community/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/community/ [en]",
+          "https://akasammythepuppy.me/community/ [x-default]",
+          "https://akasammythepuppy.me/de/community/ [de]",
+          "https://akasammythepuppy.me/es/community/ [es]",
+          "https://akasammythepuppy.me/fr/community/ [fr]",
+          "https://akasammythepuppy.me/ja/community/ [ja]",
+          "https://akasammythepuppy.me/pt-br/community/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/community/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/community/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/es/community/",
+        "ogTitle": "Comunidad Mello Zone | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/es/connect/": {
+        "title": "Enlaces oficiales de AKASammyThePuppy | Twitch, TikTok y VRChat",
+        "description": "Todos los perfiles oficiales de Sammy The Femboy Puppy (AKASammyThePuppy): Twitch, Kick, YouTube, TikTok, VRChat, Discord, GitHub y Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/connect/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/connect/ [en]",
+          "https://akasammythepuppy.me/connect/ [x-default]",
+          "https://akasammythepuppy.me/de/connect/ [de]",
+          "https://akasammythepuppy.me/es/connect/ [es]",
+          "https://akasammythepuppy.me/fr/connect/ [fr]",
+          "https://akasammythepuppy.me/ja/connect/ [ja]",
+          "https://akasammythepuppy.me/pt-br/connect/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/connect/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/connect/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/es/connect/",
+        "ogTitle": "Enlaces oficiales de Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "Country",
+          "ImageObject",
+          "ListItem",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/es/": {
+        "title": "Sammy The Femboy Puppy (AKASammyThePuppy) | Creador de VRChat",
+        "description": "Página oficial de creador de Sammy The Femboy Puppy (AKASammyThePuppy): creador furry de VRChat, streamer, desarrollador y fundador de la comunidad furry Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/ [en-US]",
+          "https://akasammythepuppy.me/ [en]",
+          "https://akasammythepuppy.me/ [x-default]",
+          "https://akasammythepuppy.me/de/ [de]",
+          "https://akasammythepuppy.me/es/ [es]",
+          "https://akasammythepuppy.me/fr/ [fr]",
+          "https://akasammythepuppy.me/ja/ [ja]",
+          "https://akasammythepuppy.me/pt-br/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/es/",
+        "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | Creador de VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "Country",
+          "FAQPage",
+          "ImageObject",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "Question",
+          "WebSite"
+        ]
+      },
+      "/es/live/": {
+        "title": "¿Está AKASammyThePuppy en vivo? | Streams de Twitch y VRChat",
+        "description": "Centro oficial de directos de Sammy The Femboy Puppy: estado actual en Twitch, contexto de los streams de VRChat y videojuegos, horario de creador, noches de comunidad y enlaces oficiales para verlo.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/live/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/live/ [de]",
+          "https://akasammythepuppy.me/es/live/ [es]",
+          "https://akasammythepuppy.me/fr/live/ [fr]",
+          "https://akasammythepuppy.me/ja/live/ [ja]",
+          "https://akasammythepuppy.me/live/ [en]",
+          "https://akasammythepuppy.me/live/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/live/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/live/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/live/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/es/live/",
+        "ogTitle": "¿Está AKASammyThePuppy en vivo? | Streams de Twitch y VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/es/press/": {
+        "title": "Kit de prensa de Sammy The Femboy Puppy | Biografías, fotos y contacto",
+        "description": "Biografías, fotos, nombres, proyectos y contacto para entrevistas oficiales de Sammy The Femboy Puppy (AKASammyThePuppy), creador furry de VRChat y fundador de Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/press/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/press/ [de]",
+          "https://akasammythepuppy.me/es/press/ [es]",
+          "https://akasammythepuppy.me/fr/press/ [fr]",
+          "https://akasammythepuppy.me/ja/press/ [ja]",
+          "https://akasammythepuppy.me/press/ [en]",
+          "https://akasammythepuppy.me/press/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/press/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/press/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/press/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/es/press/",
+        "ogTitle": "Kit de prensa de Sammy The Femboy Puppy | Biografías, fotos y contacto",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/es/privacy/": {
+        "title": "Política de privacidad | Sammy The Femboy Puppy",
+        "description": "Cómo trata akasammythepuppy.me los datos de los visitantes, la analítica y las cookies, y los datos que recibe de TikTok, Instagram, YouTube, Twitch, Kick, Discord y otras plataformas conectadas.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/privacy/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/privacy/ [de]",
+          "https://akasammythepuppy.me/es/privacy/ [es]",
+          "https://akasammythepuppy.me/fr/privacy/ [fr]",
+          "https://akasammythepuppy.me/ja/privacy/ [ja]",
+          "https://akasammythepuppy.me/privacy/ [en]",
+          "https://akasammythepuppy.me/privacy/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/privacy/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/privacy/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/privacy/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/es/privacy/",
+        "ogTitle": "Política de privacidad | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/es/projects/": {
+        "title": "Proyectos de desarrollo de Sammy | Herramientas de Discord, streaming y SEO",
+        "description": "Las herramientas de código abierto de Sammy: Discord Rich Presence para TikTok LIVE y Unity, peticiones de canciones para Pear Desktop, diagnóstico de SEO y Rank Math para Next.js.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/projects/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/projects/ [de]",
+          "https://akasammythepuppy.me/es/projects/ [es]",
+          "https://akasammythepuppy.me/fr/projects/ [fr]",
+          "https://akasammythepuppy.me/ja/projects/ [ja]",
+          "https://akasammythepuppy.me/projects/ [en-US]",
+          "https://akasammythepuppy.me/projects/ [en]",
+          "https://akasammythepuppy.me/projects/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/projects/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/projects/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/projects/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/es/projects/",
+        "ogTitle": "Proyectos de desarrollo de Sammy | Herramientas de Discord, streaming y SEO",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "WebSite"
+        ]
+      },
+      "/es/schedule/": {
+        "title": "Horario de streams de Sammy | Twitch, VRChat y Mello Zone",
+        "description": "Consulta el horario público de streams, VRChat, videojuegos y eventos de Mello Zone de Sammy The Femboy Puppy, con enlaces para el directo y los cambios de última hora.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/schedule/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/schedule/ [de]",
+          "https://akasammythepuppy.me/es/schedule/ [es]",
+          "https://akasammythepuppy.me/fr/schedule/ [fr]",
+          "https://akasammythepuppy.me/ja/schedule/ [ja]",
+          "https://akasammythepuppy.me/pt-br/schedule/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/schedule/ [ru]",
+          "https://akasammythepuppy.me/schedule/ [en]",
+          "https://akasammythepuppy.me/schedule/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/schedule/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/es/schedule/",
+        "ogTitle": "Qué",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/es/terms/": {
+        "title": "Términos del servicio | Sammy The Femboy Puppy",
+        "description": "Los términos de uso de akasammythepuppy.me, incluida la propiedad del contenido, los términos de plataformas de terceros, el uso aceptable y los descargos de responsabilidad.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/terms/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/terms/ [de]",
+          "https://akasammythepuppy.me/es/terms/ [es]",
+          "https://akasammythepuppy.me/fr/terms/ [fr]",
+          "https://akasammythepuppy.me/ja/terms/ [ja]",
+          "https://akasammythepuppy.me/pt-br/terms/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/terms/ [ru]",
+          "https://akasammythepuppy.me/terms/ [en]",
+          "https://akasammythepuppy.me/terms/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/terms/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/es/terms/",
+        "ogTitle": "Términos del servicio | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/es/work/": {
+        "title": "Portafolio de Sammy | Avatares de VRChat, streaming y desarrollo",
+        "description": "El portafolio de avatares de cachorros y caninos de VRChat de Sammy, sus streams, proyectos de software, trabajo de comunidad en Mello Zone y música, con las pruebas de cada uno.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/es/work/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/work/ [de]",
+          "https://akasammythepuppy.me/es/work/ [es]",
+          "https://akasammythepuppy.me/fr/work/ [fr]",
+          "https://akasammythepuppy.me/ja/work/ [ja]",
+          "https://akasammythepuppy.me/pt-br/work/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/work/ [ru]",
+          "https://akasammythepuppy.me/work/ [en]",
+          "https://akasammythepuppy.me/work/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/work/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/es/work/",
+        "ogTitle": "Proyectos y contenido | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "SoftwareSourceCode",
+          "WebSite"
+        ]
+      },
+      "/fr/about/": {
+        "title": "À propos de Sammy The Femboy Puppy | Créateur furry sur VRChat",
+        "description": "Sammy The Femboy Puppy, aussi connu sous le nom d’AKASammyThePuppy, est un créateur furry sur VRChat, streamer, développeur et fondateur de Mello Zone. Voici toute l’histoire.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/about/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/about/ [en]",
+          "https://akasammythepuppy.me/about/ [x-default]",
+          "https://akasammythepuppy.me/de/about/ [de]",
+          "https://akasammythepuppy.me/es/about/ [es]",
+          "https://akasammythepuppy.me/fr/about/ [fr]",
+          "https://akasammythepuppy.me/ja/about/ [ja]",
+          "https://akasammythepuppy.me/pt-br/about/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/about/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/about/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/fr/about/",
+        "ogTitle": "À propos de Sammy The Femboy Puppy | Créateur furry sur VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/fr/community/": {
+        "title": "Comment Sammy a construit Mello Zone | Fondateur d’une communauté furry",
+        "description": "Comment Sammy a conçu Mello Zone, une communauté furry SFW réservée aux 18 ans et plus sur Discord, VRChat et Telegram. Les informations pour rejoindre et les événements se trouvent sur mellozone.site.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/community/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/community/ [en]",
+          "https://akasammythepuppy.me/community/ [x-default]",
+          "https://akasammythepuppy.me/de/community/ [de]",
+          "https://akasammythepuppy.me/es/community/ [es]",
+          "https://akasammythepuppy.me/fr/community/ [fr]",
+          "https://akasammythepuppy.me/ja/community/ [ja]",
+          "https://akasammythepuppy.me/pt-br/community/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/community/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/community/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/fr/community/",
+        "ogTitle": "Communauté Mello Zone | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/fr/connect/": {
+        "title": "Liens officiels d’AKASammyThePuppy | Twitch, TikTok et VRChat",
+        "description": "Tous les profils officiels de Sammy The Femboy Puppy (AKASammyThePuppy) : Twitch, Kick, YouTube, TikTok, VRChat, Discord, GitHub et Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/connect/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/connect/ [en]",
+          "https://akasammythepuppy.me/connect/ [x-default]",
+          "https://akasammythepuppy.me/de/connect/ [de]",
+          "https://akasammythepuppy.me/es/connect/ [es]",
+          "https://akasammythepuppy.me/fr/connect/ [fr]",
+          "https://akasammythepuppy.me/ja/connect/ [ja]",
+          "https://akasammythepuppy.me/pt-br/connect/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/connect/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/connect/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/fr/connect/",
+        "ogTitle": "Liens officiels de Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "Country",
+          "ImageObject",
+          "ListItem",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/fr/": {
+        "title": "Sammy The Femboy Puppy (AKASammyThePuppy) | Créateur VRChat",
+        "description": "Page officielle de créateur de Sammy The Femboy Puppy (AKASammyThePuppy) : créateur furry sur VRChat, streamer, développeur et fondateur de la communauté furry Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/ [en-US]",
+          "https://akasammythepuppy.me/ [en]",
+          "https://akasammythepuppy.me/ [x-default]",
+          "https://akasammythepuppy.me/de/ [de]",
+          "https://akasammythepuppy.me/es/ [es]",
+          "https://akasammythepuppy.me/fr/ [fr]",
+          "https://akasammythepuppy.me/ja/ [ja]",
+          "https://akasammythepuppy.me/pt-br/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/fr/",
+        "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | Créateur VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "Country",
+          "FAQPage",
+          "ImageObject",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "Question",
+          "WebSite"
+        ]
+      },
+      "/fr/live/": {
+        "title": "AKASammyThePuppy est-il en direct ? | Streams Twitch et VRChat",
+        "description": "Point central officiel du direct de Sammy The Femboy Puppy : statut Twitch actuel, contexte des streams VRChat et jeux vidéo, programme du créateur, soirées communautaires et liens officiels pour regarder.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/live/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/live/ [de]",
+          "https://akasammythepuppy.me/es/live/ [es]",
+          "https://akasammythepuppy.me/fr/live/ [fr]",
+          "https://akasammythepuppy.me/ja/live/ [ja]",
+          "https://akasammythepuppy.me/live/ [en]",
+          "https://akasammythepuppy.me/live/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/live/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/live/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/live/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/fr/live/",
+        "ogTitle": "AKASammyThePuppy est-il en direct ? | Streams Twitch et VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/fr/press/": {
+        "title": "Dossier de presse de Sammy The Femboy Puppy | Biographies, photos et contact",
+        "description": "Biographies, photos, noms, projets et contact pour interviews officiels de Sammy The Femboy Puppy (AKASammyThePuppy), créateur furry sur VRChat et fondateur de Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/press/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/press/ [de]",
+          "https://akasammythepuppy.me/es/press/ [es]",
+          "https://akasammythepuppy.me/fr/press/ [fr]",
+          "https://akasammythepuppy.me/ja/press/ [ja]",
+          "https://akasammythepuppy.me/press/ [en]",
+          "https://akasammythepuppy.me/press/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/press/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/press/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/press/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/fr/press/",
+        "ogTitle": "Dossier de presse de Sammy The Femboy Puppy | Biographies, photos et contact",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/fr/privacy/": {
+        "title": "Politique de confidentialité | Sammy The Femboy Puppy",
+        "description": "La façon dont akasammythepuppy.me traite les données des visiteurs, la mesure d’audience et les cookies, ainsi que les données reçues de TikTok, Instagram, YouTube, Twitch, Kick, Discord et d’autres plateformes connectées.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/privacy/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/privacy/ [de]",
+          "https://akasammythepuppy.me/es/privacy/ [es]",
+          "https://akasammythepuppy.me/fr/privacy/ [fr]",
+          "https://akasammythepuppy.me/ja/privacy/ [ja]",
+          "https://akasammythepuppy.me/privacy/ [en]",
+          "https://akasammythepuppy.me/privacy/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/privacy/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/privacy/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/privacy/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/fr/privacy/",
+        "ogTitle": "Politique de confidentialité | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/fr/projects/": {
+        "title": "Projets de développement de Sammy | Outils Discord, streaming et SEO",
+        "description": "Les outils open source de Sammy : Discord Rich Presence pour TikTok LIVE et Unity, demandes de chansons pour Pear Desktop, diagnostic SEO et Rank Math pour Next.js.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/projects/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/projects/ [de]",
+          "https://akasammythepuppy.me/es/projects/ [es]",
+          "https://akasammythepuppy.me/fr/projects/ [fr]",
+          "https://akasammythepuppy.me/ja/projects/ [ja]",
+          "https://akasammythepuppy.me/projects/ [en-US]",
+          "https://akasammythepuppy.me/projects/ [en]",
+          "https://akasammythepuppy.me/projects/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/projects/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/projects/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/projects/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/fr/projects/",
+        "ogTitle": "Projets de développement de Sammy | Outils Discord, streaming et SEO",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "WebSite"
+        ]
+      },
+      "/fr/schedule/": {
+        "title": "Programme des streams de Sammy | Twitch, VRChat et Mello Zone",
+        "description": "Consultez le programme public de Sammy The Femboy Puppy pour les streams, VRChat, les jeux vidéo et les événements Mello Zone, avec des liens pour le direct et les changements de dernière minute.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/schedule/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/schedule/ [de]",
+          "https://akasammythepuppy.me/es/schedule/ [es]",
+          "https://akasammythepuppy.me/fr/schedule/ [fr]",
+          "https://akasammythepuppy.me/ja/schedule/ [ja]",
+          "https://akasammythepuppy.me/pt-br/schedule/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/schedule/ [ru]",
+          "https://akasammythepuppy.me/schedule/ [en]",
+          "https://akasammythepuppy.me/schedule/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/schedule/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/fr/schedule/",
+        "ogTitle": "Quoi",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/fr/terms/": {
+        "title": "Conditions d’utilisation | Sammy The Femboy Puppy",
+        "description": "Les conditions d’utilisation d’akasammythepuppy.me, notamment la propriété des contenus, les conditions des plateformes tierces, l’utilisation acceptable et les avertissements.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/terms/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/terms/ [de]",
+          "https://akasammythepuppy.me/es/terms/ [es]",
+          "https://akasammythepuppy.me/fr/terms/ [fr]",
+          "https://akasammythepuppy.me/ja/terms/ [ja]",
+          "https://akasammythepuppy.me/pt-br/terms/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/terms/ [ru]",
+          "https://akasammythepuppy.me/terms/ [en]",
+          "https://akasammythepuppy.me/terms/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/terms/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/fr/terms/",
+        "ogTitle": "Conditions d’utilisation | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/fr/work/": {
+        "title": "Portfolio de Sammy | Avatars VRChat, streaming et développement",
+        "description": "Le portfolio d’avatars chiots et canins VRChat de Sammy, ses streams, ses projets logiciels, son travail communautaire sur Mello Zone et sa musique, avec les preuves de chacun.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/fr/work/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/work/ [de]",
+          "https://akasammythepuppy.me/es/work/ [es]",
+          "https://akasammythepuppy.me/fr/work/ [fr]",
+          "https://akasammythepuppy.me/ja/work/ [ja]",
+          "https://akasammythepuppy.me/pt-br/work/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/work/ [ru]",
+          "https://akasammythepuppy.me/work/ [en]",
+          "https://akasammythepuppy.me/work/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/work/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/fr/work/",
+        "ogTitle": "Projets et contenus | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "SoftwareSourceCode",
+          "WebSite"
+        ]
+      },
       "/": {
         "title": "Sammy The Femboy Puppy (AKASammyThePuppy) | VRChat Creator",
         "description": "Official creator page for Sammy The Femboy Puppy (AKASammyThePuppy): furry VRChat creator, streamer, developer, and founder of the Mello Zone Furry Community.",
@@ -1306,7 +2753,16 @@
         ],
         "alternate": [
           "https://akasammythepuppy.me/ [en-US]",
-          "https://akasammythepuppy.me/index.md"
+          "https://akasammythepuppy.me/ [en]",
+          "https://akasammythepuppy.me/ [x-default]",
+          "https://akasammythepuppy.me/de/ [de]",
+          "https://akasammythepuppy.me/es/ [es]",
+          "https://akasammythepuppy.me/fr/ [fr]",
+          "https://akasammythepuppy.me/index.md",
+          "https://akasammythepuppy.me/ja/ [ja]",
+          "https://akasammythepuppy.me/pt-br/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/ [zh-CN]"
         ],
         "author": [
           "/about/"
@@ -1329,6 +2785,468 @@
           "Person",
           "ProfilePage",
           "Question",
+          "WebSite"
+        ]
+      },
+      "/ja/about/": {
+        "title": "Sammy The Femboy Puppyについて | VRChatのファーリークリエイター",
+        "description": "Sammy The Femboy Puppy（AKASammyThePuppy）は、VRChatのファーリークリエイター、配信者、開発者で、Mello Zoneの創設者です。そのすべての物語をここに。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/about/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/about/ [en]",
+          "https://akasammythepuppy.me/about/ [x-default]",
+          "https://akasammythepuppy.me/de/about/ [de]",
+          "https://akasammythepuppy.me/es/about/ [es]",
+          "https://akasammythepuppy.me/fr/about/ [fr]",
+          "https://akasammythepuppy.me/ja/about/ [ja]",
+          "https://akasammythepuppy.me/pt-br/about/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/about/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/about/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/ja/about/",
+        "ogTitle": "Sammy The Femboy Puppyについて | VRChatのファーリークリエイター",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/ja/community/": {
+        "title": "SammyがMello Zoneを作った方法 | ファーリーコミュニティの創設者",
+        "description": "Discord、VRChat、Telegramにまたがる、18歳以上を対象とした健全（SFW）なファーリーコミュニティ、Mello ZoneをSammyがどう設計したか。参加方法やイベントはmellozone.siteにあります。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/community/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/community/ [en]",
+          "https://akasammythepuppy.me/community/ [x-default]",
+          "https://akasammythepuppy.me/de/community/ [de]",
+          "https://akasammythepuppy.me/es/community/ [es]",
+          "https://akasammythepuppy.me/fr/community/ [fr]",
+          "https://akasammythepuppy.me/ja/community/ [ja]",
+          "https://akasammythepuppy.me/pt-br/community/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/community/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/community/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ja/community/",
+        "ogTitle": "Mello Zoneコミュニティ | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ja/connect/": {
+        "title": "AKASammyThePuppy公式リンク | Twitch、TikTok、VRChat",
+        "description": "Sammy The Femboy Puppy（AKASammyThePuppy）のすべての公式プロフィール：Twitch、Kick、YouTube、TikTok、VRChat、Discord、GitHub、Mello Zone。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/connect/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/connect/ [en]",
+          "https://akasammythepuppy.me/connect/ [x-default]",
+          "https://akasammythepuppy.me/de/connect/ [de]",
+          "https://akasammythepuppy.me/es/connect/ [es]",
+          "https://akasammythepuppy.me/fr/connect/ [fr]",
+          "https://akasammythepuppy.me/ja/connect/ [ja]",
+          "https://akasammythepuppy.me/pt-br/connect/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/connect/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/connect/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/ja/connect/",
+        "ogTitle": "Sammyの公式リンク",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "Country",
+          "ImageObject",
+          "ListItem",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/ja/": {
+        "title": "Sammy The Femboy Puppy（AKASammyThePuppy）| VRChatクリエイター",
+        "description": "Sammy The Femboy Puppy（AKASammyThePuppy）の公式クリエイターページ。VRChatのファーリークリエイター、配信者、開発者で、Mello Zoneファーリーコミュニティの創設者です。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/ [en-US]",
+          "https://akasammythepuppy.me/ [en]",
+          "https://akasammythepuppy.me/ [x-default]",
+          "https://akasammythepuppy.me/de/ [de]",
+          "https://akasammythepuppy.me/es/ [es]",
+          "https://akasammythepuppy.me/fr/ [fr]",
+          "https://akasammythepuppy.me/ja/ [ja]",
+          "https://akasammythepuppy.me/pt-br/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/ja/",
+        "ogTitle": "Sammy The Femboy Puppy（AKASammyThePuppy）| VRChatクリエイター",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "Country",
+          "FAQPage",
+          "ImageObject",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "Question",
+          "WebSite"
+        ]
+      },
+      "/ja/live/": {
+        "title": "AKASammyThePuppyは今ライブ中？ | TwitchとVRChatの配信",
+        "description": "Sammy The Femboy Puppyの公式ライブハブ：Twitchの現在の状況、VRChatやゲーム配信の内容、クリエイターのスケジュール、コミュニティナイト、公式の視聴リンク。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/live/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/live/ [de]",
+          "https://akasammythepuppy.me/es/live/ [es]",
+          "https://akasammythepuppy.me/fr/live/ [fr]",
+          "https://akasammythepuppy.me/ja/live/ [ja]",
+          "https://akasammythepuppy.me/live/ [en]",
+          "https://akasammythepuppy.me/live/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/live/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/live/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/live/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ja/live/",
+        "ogTitle": "AKASammyThePuppyは今ライブ中？ | TwitchとVRChatの配信",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ja/press/": {
+        "title": "Sammy The Femboy Puppyのプレスキット | プロフィール文、写真、連絡先",
+        "description": "VRChatのファーリークリエイターでMello Zoneの創設者、Sammy The Femboy Puppy（AKASammyThePuppy）の公式プロフィール文、写真、名前、プロジェクト、インタビューの連絡先。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/press/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/press/ [de]",
+          "https://akasammythepuppy.me/es/press/ [es]",
+          "https://akasammythepuppy.me/fr/press/ [fr]",
+          "https://akasammythepuppy.me/ja/press/ [ja]",
+          "https://akasammythepuppy.me/press/ [en]",
+          "https://akasammythepuppy.me/press/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/press/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/press/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/press/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/ja/press/",
+        "ogTitle": "Sammy The Femboy Puppyのプレスキット | プロフィール文、写真、連絡先",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ja/privacy/": {
+        "title": "プライバシーポリシー | Sammy The Femboy Puppy",
+        "description": "akasammythepuppy.meが訪問者のデータ、アナリティクス、Cookie、そしてTikTok、Instagram、YouTube、Twitch、Kick、Discordなどの接続しているプラットフォームから受け取るデータをどのように扱うか。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/privacy/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/privacy/ [de]",
+          "https://akasammythepuppy.me/es/privacy/ [es]",
+          "https://akasammythepuppy.me/fr/privacy/ [fr]",
+          "https://akasammythepuppy.me/ja/privacy/ [ja]",
+          "https://akasammythepuppy.me/privacy/ [en]",
+          "https://akasammythepuppy.me/privacy/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/privacy/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/privacy/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/privacy/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ja/privacy/",
+        "ogTitle": "プライバシーポリシー | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ja/projects/": {
+        "title": "Sammyの開発プロジェクト | Discord、配信、SEOのツール",
+        "description": "Sammyのオープンソースツール：TikTok LIVEとUnity向けのDiscord Rich Presence、Pear Desktopの楽曲リクエスト、SEO診断、Rank Math for Next.js。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/projects/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/projects/ [de]",
+          "https://akasammythepuppy.me/es/projects/ [es]",
+          "https://akasammythepuppy.me/fr/projects/ [fr]",
+          "https://akasammythepuppy.me/ja/projects/ [ja]",
+          "https://akasammythepuppy.me/projects/ [en-US]",
+          "https://akasammythepuppy.me/projects/ [en]",
+          "https://akasammythepuppy.me/projects/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/projects/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/projects/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/projects/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ja/projects/",
+        "ogTitle": "Sammyの開発プロジェクト | Discord、配信、SEOのツール",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "WebSite"
+        ]
+      },
+      "/ja/schedule/": {
+        "title": "Sammyの配信スケジュール | Twitch、VRChat、Mello Zone",
+        "description": "Sammy The Femboy Puppyの配信、VRChat、ゲーム、Mello Zoneイベントの公開スケジュール。ライブや直前の更新へのリンク付き。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/schedule/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/schedule/ [de]",
+          "https://akasammythepuppy.me/es/schedule/ [es]",
+          "https://akasammythepuppy.me/fr/schedule/ [fr]",
+          "https://akasammythepuppy.me/ja/schedule/ [ja]",
+          "https://akasammythepuppy.me/pt-br/schedule/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/schedule/ [ru]",
+          "https://akasammythepuppy.me/schedule/ [en]",
+          "https://akasammythepuppy.me/schedule/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/schedule/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ja/schedule/",
+        "ogTitle": "内容",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ja/terms/": {
+        "title": "利用規約 | Sammy The Femboy Puppy",
+        "description": "コンテンツの所有権、第三者のプラットフォームの規約、許容される利用、免責事項を含む、akasammythepuppy.meの利用規約。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/terms/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/terms/ [de]",
+          "https://akasammythepuppy.me/es/terms/ [es]",
+          "https://akasammythepuppy.me/fr/terms/ [fr]",
+          "https://akasammythepuppy.me/ja/terms/ [ja]",
+          "https://akasammythepuppy.me/pt-br/terms/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/terms/ [ru]",
+          "https://akasammythepuppy.me/terms/ [en]",
+          "https://akasammythepuppy.me/terms/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/terms/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ja/terms/",
+        "ogTitle": "利用規約 | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ja/work/": {
+        "title": "Sammyのポートフォリオ | VRChatアバター、配信、開発",
+        "description": "SammyのVRChatの子犬・犬系アバターのポートフォリオ、配信、ソフトウェアプロジェクト、Mello Zoneのコミュニティ活動、音楽。それぞれに実績を添えて紹介します。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ja/work/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/work/ [de]",
+          "https://akasammythepuppy.me/es/work/ [es]",
+          "https://akasammythepuppy.me/fr/work/ [fr]",
+          "https://akasammythepuppy.me/ja/work/ [ja]",
+          "https://akasammythepuppy.me/pt-br/work/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/work/ [ru]",
+          "https://akasammythepuppy.me/work/ [en]",
+          "https://akasammythepuppy.me/work/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/work/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ja/work/",
+        "ogTitle": "プロジェクトとコンテンツ | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "SoftwareSourceCode",
           "WebSite"
         ]
       },
@@ -1362,7 +3280,16 @@
           "https://akasammythepuppy.me/live/"
         ],
         "alternate": [
-          "https://akasammythepuppy.me/live.md"
+          "https://akasammythepuppy.me/de/live/ [de]",
+          "https://akasammythepuppy.me/es/live/ [es]",
+          "https://akasammythepuppy.me/fr/live/ [fr]",
+          "https://akasammythepuppy.me/ja/live/ [ja]",
+          "https://akasammythepuppy.me/live.md",
+          "https://akasammythepuppy.me/live/ [en]",
+          "https://akasammythepuppy.me/live/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/live/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/live/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/live/ [zh-CN]"
         ],
         "author": [
           "/about/"
@@ -1447,7 +3374,16 @@
           "https://akasammythepuppy.me/press/"
         ],
         "alternate": [
-          "https://akasammythepuppy.me/press.md"
+          "https://akasammythepuppy.me/de/press/ [de]",
+          "https://akasammythepuppy.me/es/press/ [es]",
+          "https://akasammythepuppy.me/fr/press/ [fr]",
+          "https://akasammythepuppy.me/ja/press/ [ja]",
+          "https://akasammythepuppy.me/press.md",
+          "https://akasammythepuppy.me/press/ [en]",
+          "https://akasammythepuppy.me/press/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/press/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/press/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/press/ [zh-CN]"
         ],
         "author": [
           "/about/"
@@ -1480,7 +3416,17 @@
         "canonical": [
           "https://akasammythepuppy.me/privacy/"
         ],
-        "alternate": [],
+        "alternate": [
+          "https://akasammythepuppy.me/de/privacy/ [de]",
+          "https://akasammythepuppy.me/es/privacy/ [es]",
+          "https://akasammythepuppy.me/fr/privacy/ [fr]",
+          "https://akasammythepuppy.me/ja/privacy/ [ja]",
+          "https://akasammythepuppy.me/privacy/ [en]",
+          "https://akasammythepuppy.me/privacy/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/privacy/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/privacy/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/privacy/ [zh-CN]"
+        ],
         "author": [
           "/about/"
         ],
@@ -1547,7 +3493,16 @@
           "https://akasammythepuppy.me/projects/"
         ],
         "alternate": [
-          "https://akasammythepuppy.me/projects/ [en-US]"
+          "https://akasammythepuppy.me/de/projects/ [de]",
+          "https://akasammythepuppy.me/es/projects/ [es]",
+          "https://akasammythepuppy.me/fr/projects/ [fr]",
+          "https://akasammythepuppy.me/ja/projects/ [ja]",
+          "https://akasammythepuppy.me/projects/ [en-US]",
+          "https://akasammythepuppy.me/projects/ [en]",
+          "https://akasammythepuppy.me/projects/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/projects/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/projects/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/projects/ [zh-CN]"
         ],
         "author": [
           "/about/"
@@ -1741,6 +3696,930 @@
           "WebSite"
         ]
       },
+      "/pt-br/about/": {
+        "title": "Sobre Sammy The Femboy Puppy | Criador furry de VRChat",
+        "description": "Sammy The Femboy Puppy, também conhecido como AKASammyThePuppy, é criador furry de VRChat, streamer, desenvolvedor e fundador do Mello Zone. Esta é a história completa.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/about/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/about/ [en]",
+          "https://akasammythepuppy.me/about/ [x-default]",
+          "https://akasammythepuppy.me/de/about/ [de]",
+          "https://akasammythepuppy.me/es/about/ [es]",
+          "https://akasammythepuppy.me/fr/about/ [fr]",
+          "https://akasammythepuppy.me/ja/about/ [ja]",
+          "https://akasammythepuppy.me/pt-br/about/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/about/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/about/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/about/",
+        "ogTitle": "Sobre Sammy The Femboy Puppy | Criador furry de VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/pt-br/community/": {
+        "title": "Como o Sammy construiu o Mello Zone | Fundador de comunidade furry",
+        "description": "Como o Sammy projetou o Mello Zone, uma comunidade furry SFW para maiores de 18 anos no Discord, VRChat e Telegram. As informações para entrar e os eventos ficam no mellozone.site.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/community/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/community/ [en]",
+          "https://akasammythepuppy.me/community/ [x-default]",
+          "https://akasammythepuppy.me/de/community/ [de]",
+          "https://akasammythepuppy.me/es/community/ [es]",
+          "https://akasammythepuppy.me/fr/community/ [fr]",
+          "https://akasammythepuppy.me/ja/community/ [ja]",
+          "https://akasammythepuppy.me/pt-br/community/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/community/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/community/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/community/",
+        "ogTitle": "Comunidade Mello Zone | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/pt-br/connect/": {
+        "title": "Links oficiais do AKASammyThePuppy | Twitch, TikTok e VRChat",
+        "description": "Todos os perfis oficiais do Sammy The Femboy Puppy (AKASammyThePuppy): Twitch, Kick, YouTube, TikTok, VRChat, Discord, GitHub e Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/connect/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/connect/ [en]",
+          "https://akasammythepuppy.me/connect/ [x-default]",
+          "https://akasammythepuppy.me/de/connect/ [de]",
+          "https://akasammythepuppy.me/es/connect/ [es]",
+          "https://akasammythepuppy.me/fr/connect/ [fr]",
+          "https://akasammythepuppy.me/ja/connect/ [ja]",
+          "https://akasammythepuppy.me/pt-br/connect/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/connect/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/connect/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/connect/",
+        "ogTitle": "Links oficiais do Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "Country",
+          "ImageObject",
+          "ListItem",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/pt-br/": {
+        "title": "Sammy The Femboy Puppy (AKASammyThePuppy) | Criador de VRChat",
+        "description": "Página oficial de criador do Sammy The Femboy Puppy (AKASammyThePuppy): criador furry de VRChat, streamer, desenvolvedor e fundador da comunidade furry Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/ [en-US]",
+          "https://akasammythepuppy.me/ [en]",
+          "https://akasammythepuppy.me/ [x-default]",
+          "https://akasammythepuppy.me/de/ [de]",
+          "https://akasammythepuppy.me/es/ [es]",
+          "https://akasammythepuppy.me/fr/ [fr]",
+          "https://akasammythepuppy.me/ja/ [ja]",
+          "https://akasammythepuppy.me/pt-br/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/",
+        "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | Criador de VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "Country",
+          "FAQPage",
+          "ImageObject",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "Question",
+          "WebSite"
+        ]
+      },
+      "/pt-br/live/": {
+        "title": "O AKASammyThePuppy está ao vivo? | Lives na Twitch e no VRChat",
+        "description": "Central oficial de lives do Sammy The Femboy Puppy: status atual na Twitch, contexto das lives de VRChat e jogos, agenda de criador, noites da comunidade e links oficiais para assistir.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/live/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/live/ [de]",
+          "https://akasammythepuppy.me/es/live/ [es]",
+          "https://akasammythepuppy.me/fr/live/ [fr]",
+          "https://akasammythepuppy.me/ja/live/ [ja]",
+          "https://akasammythepuppy.me/live/ [en]",
+          "https://akasammythepuppy.me/live/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/live/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/live/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/live/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/live/",
+        "ogTitle": "O AKASammyThePuppy está ao vivo? | Lives na Twitch e no VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/pt-br/press/": {
+        "title": "Press kit do Sammy The Femboy Puppy | Bios, fotos e contato",
+        "description": "Bios, fotos, nomes, projetos e contato para entrevistas oficiais do Sammy The Femboy Puppy (AKASammyThePuppy), criador furry de VRChat e fundador do Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/press/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/press/ [de]",
+          "https://akasammythepuppy.me/es/press/ [es]",
+          "https://akasammythepuppy.me/fr/press/ [fr]",
+          "https://akasammythepuppy.me/ja/press/ [ja]",
+          "https://akasammythepuppy.me/press/ [en]",
+          "https://akasammythepuppy.me/press/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/press/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/press/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/press/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/press/",
+        "ogTitle": "Press kit do Sammy The Femboy Puppy | Bios, fotos e contato",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/pt-br/privacy/": {
+        "title": "Política de Privacidade | Sammy The Femboy Puppy",
+        "description": "Como o akasammythepuppy.me trata os dados de visitantes, a análise de dados e os cookies, e os dados que recebe de TikTok, Instagram, YouTube, Twitch, Kick, Discord e outras plataformas conectadas.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/privacy/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/privacy/ [de]",
+          "https://akasammythepuppy.me/es/privacy/ [es]",
+          "https://akasammythepuppy.me/fr/privacy/ [fr]",
+          "https://akasammythepuppy.me/ja/privacy/ [ja]",
+          "https://akasammythepuppy.me/privacy/ [en]",
+          "https://akasammythepuppy.me/privacy/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/privacy/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/privacy/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/privacy/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/privacy/",
+        "ogTitle": "Política de Privacidade | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/pt-br/projects/": {
+        "title": "Projetos de desenvolvimento do Sammy | Ferramentas de Discord, streaming e SEO",
+        "description": "As ferramentas de código aberto do Sammy: Discord Rich Presence para TikTok LIVE e Unity, pedidos de música para o Pear Desktop, diagnóstico de SEO e Rank Math para Next.js.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/projects/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/projects/ [de]",
+          "https://akasammythepuppy.me/es/projects/ [es]",
+          "https://akasammythepuppy.me/fr/projects/ [fr]",
+          "https://akasammythepuppy.me/ja/projects/ [ja]",
+          "https://akasammythepuppy.me/projects/ [en-US]",
+          "https://akasammythepuppy.me/projects/ [en]",
+          "https://akasammythepuppy.me/projects/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/projects/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/projects/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/projects/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/projects/",
+        "ogTitle": "Projetos de desenvolvimento do Sammy | Ferramentas de Discord, streaming e SEO",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "WebSite"
+        ]
+      },
+      "/pt-br/schedule/": {
+        "title": "Agenda de lives do Sammy | Twitch, VRChat e Mello Zone",
+        "description": "Veja a agenda pública de lives, VRChat, jogos e eventos do Mello Zone do Sammy The Femboy Puppy, com links para o ao vivo e para mudanças de última hora.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/schedule/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/schedule/ [de]",
+          "https://akasammythepuppy.me/es/schedule/ [es]",
+          "https://akasammythepuppy.me/fr/schedule/ [fr]",
+          "https://akasammythepuppy.me/ja/schedule/ [ja]",
+          "https://akasammythepuppy.me/pt-br/schedule/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/schedule/ [ru]",
+          "https://akasammythepuppy.me/schedule/ [en]",
+          "https://akasammythepuppy.me/schedule/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/schedule/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/schedule/",
+        "ogTitle": "O quê",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/pt-br/terms/": {
+        "title": "Termos de Serviço | Sammy The Femboy Puppy",
+        "description": "Os termos de uso do akasammythepuppy.me, incluindo propriedade do conteúdo, termos de plataformas de terceiros, uso aceitável e isenções de responsabilidade.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/terms/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/terms/ [de]",
+          "https://akasammythepuppy.me/es/terms/ [es]",
+          "https://akasammythepuppy.me/fr/terms/ [fr]",
+          "https://akasammythepuppy.me/ja/terms/ [ja]",
+          "https://akasammythepuppy.me/pt-br/terms/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/terms/ [ru]",
+          "https://akasammythepuppy.me/terms/ [en]",
+          "https://akasammythepuppy.me/terms/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/terms/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/terms/",
+        "ogTitle": "Termos de Serviço | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/pt-br/work/": {
+        "title": "Portfólio do Sammy | Avatares de VRChat, streaming e desenvolvimento",
+        "description": "O portfólio de avatares de filhotes e caninos de VRChat do Sammy, suas lives, projetos de software, trabalho de comunidade no Mello Zone e música, com as evidências de cada um.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/pt-br/work/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/work/ [de]",
+          "https://akasammythepuppy.me/es/work/ [es]",
+          "https://akasammythepuppy.me/fr/work/ [fr]",
+          "https://akasammythepuppy.me/ja/work/ [ja]",
+          "https://akasammythepuppy.me/pt-br/work/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/work/ [ru]",
+          "https://akasammythepuppy.me/work/ [en]",
+          "https://akasammythepuppy.me/work/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/work/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/pt-br/work/",
+        "ogTitle": "Projetos e conteúdo | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "SoftwareSourceCode",
+          "WebSite"
+        ]
+      },
+      "/ru/about/": {
+        "title": "О Sammy The Femboy Puppy | Фурри-автор в VRChat",
+        "description": "Sammy The Femboy Puppy, также известный как AKASammyThePuppy, — фурри-автор в VRChat, стример, разработчик и основатель Mello Zone. Здесь вся история.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/about/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/about/ [en]",
+          "https://akasammythepuppy.me/about/ [x-default]",
+          "https://akasammythepuppy.me/de/about/ [de]",
+          "https://akasammythepuppy.me/es/about/ [es]",
+          "https://akasammythepuppy.me/fr/about/ [fr]",
+          "https://akasammythepuppy.me/ja/about/ [ja]",
+          "https://akasammythepuppy.me/pt-br/about/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/about/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/about/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/ru/about/",
+        "ogTitle": "О Sammy The Femboy Puppy | Фурри-автор в VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/ru/community/": {
+        "title": "Как Sammy создал Mello Zone | Основатель фурри-сообщества",
+        "description": "Как Sammy спроектировал Mello Zone — фурри-сообщество 18+ без откровенного контента (SFW) в Discord, VRChat и Telegram. Как вступить и события — на mellozone.site.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/community/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/community/ [en]",
+          "https://akasammythepuppy.me/community/ [x-default]",
+          "https://akasammythepuppy.me/de/community/ [de]",
+          "https://akasammythepuppy.me/es/community/ [es]",
+          "https://akasammythepuppy.me/fr/community/ [fr]",
+          "https://akasammythepuppy.me/ja/community/ [ja]",
+          "https://akasammythepuppy.me/pt-br/community/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/community/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/community/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ru/community/",
+        "ogTitle": "Сообщество Mello Zone | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ru/connect/": {
+        "title": "Официальные ссылки AKASammyThePuppy | Twitch, TikTok и VRChat",
+        "description": "Все официальные профили Sammy The Femboy Puppy (AKASammyThePuppy): Twitch, Kick, YouTube, TikTok, VRChat, Discord, GitHub и Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/connect/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/connect/ [en]",
+          "https://akasammythepuppy.me/connect/ [x-default]",
+          "https://akasammythepuppy.me/de/connect/ [de]",
+          "https://akasammythepuppy.me/es/connect/ [es]",
+          "https://akasammythepuppy.me/fr/connect/ [fr]",
+          "https://akasammythepuppy.me/ja/connect/ [ja]",
+          "https://akasammythepuppy.me/pt-br/connect/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/connect/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/connect/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/ru/connect/",
+        "ogTitle": "Официальные ссылки Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "Country",
+          "ImageObject",
+          "ListItem",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/ru/": {
+        "title": "Sammy The Femboy Puppy (AKASammyThePuppy) | Автор в VRChat",
+        "description": "Официальная страница Sammy The Femboy Puppy (AKASammyThePuppy): фурри-автор в VRChat, стример, разработчик и основатель фурри-сообщества Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/ [en-US]",
+          "https://akasammythepuppy.me/ [en]",
+          "https://akasammythepuppy.me/ [x-default]",
+          "https://akasammythepuppy.me/de/ [de]",
+          "https://akasammythepuppy.me/es/ [es]",
+          "https://akasammythepuppy.me/fr/ [fr]",
+          "https://akasammythepuppy.me/ja/ [ja]",
+          "https://akasammythepuppy.me/pt-br/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/ru/",
+        "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | Автор в VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "Country",
+          "FAQPage",
+          "ImageObject",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "Question",
+          "WebSite"
+        ]
+      },
+      "/ru/live/": {
+        "title": "AKASammyThePuppy в эфире? | Стримы на Twitch и в VRChat",
+        "description": "Официальный центр эфиров Sammy The Femboy Puppy: текущий статус на Twitch, контекст стримов в VRChat и игр, расписание, вечера сообщества и официальные ссылки для просмотра.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/live/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/live/ [de]",
+          "https://akasammythepuppy.me/es/live/ [es]",
+          "https://akasammythepuppy.me/fr/live/ [fr]",
+          "https://akasammythepuppy.me/ja/live/ [ja]",
+          "https://akasammythepuppy.me/live/ [en]",
+          "https://akasammythepuppy.me/live/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/live/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/live/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/live/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ru/live/",
+        "ogTitle": "AKASammyThePuppy в эфире? | Стримы на Twitch и в VRChat",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ru/press/": {
+        "title": "Пресс-кит Sammy The Femboy Puppy | Биографии, фото и контакты",
+        "description": "Официальные биографии, фото, имена, проекты и контакты для интервью с Sammy The Femboy Puppy (AKASammyThePuppy), фурри-автором в VRChat и основателем Mello Zone.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/press/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/press/ [de]",
+          "https://akasammythepuppy.me/es/press/ [es]",
+          "https://akasammythepuppy.me/fr/press/ [fr]",
+          "https://akasammythepuppy.me/ja/press/ [ja]",
+          "https://akasammythepuppy.me/press/ [en]",
+          "https://akasammythepuppy.me/press/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/press/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/press/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/press/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/ru/press/",
+        "ogTitle": "Пресс-кит Sammy The Femboy Puppy | Биографии, фото и контакты",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ru/privacy/": {
+        "title": "Политика конфиденциальности | Sammy The Femboy Puppy",
+        "description": "Как akasammythepuppy.me обращается с данными посетителей, аналитикой и cookie, а также с данными от TikTok, Instagram, YouTube, Twitch, Kick, Discord и других подключённых платформ.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/privacy/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/privacy/ [de]",
+          "https://akasammythepuppy.me/es/privacy/ [es]",
+          "https://akasammythepuppy.me/fr/privacy/ [fr]",
+          "https://akasammythepuppy.me/ja/privacy/ [ja]",
+          "https://akasammythepuppy.me/privacy/ [en]",
+          "https://akasammythepuppy.me/privacy/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/privacy/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/privacy/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/privacy/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ru/privacy/",
+        "ogTitle": "Политика конфиденциальности | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ru/projects/": {
+        "title": "Проекты Sammy для разработчиков | Инструменты для Discord, стриминга и SEO",
+        "description": "Инструменты Sammy с открытым кодом: Discord Rich Presence для TikTok LIVE и Unity, заказ песен для Pear Desktop, диагностика SEO и Rank Math для Next.js.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/projects/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/projects/ [de]",
+          "https://akasammythepuppy.me/es/projects/ [es]",
+          "https://akasammythepuppy.me/fr/projects/ [fr]",
+          "https://akasammythepuppy.me/ja/projects/ [ja]",
+          "https://akasammythepuppy.me/projects/ [en-US]",
+          "https://akasammythepuppy.me/projects/ [en]",
+          "https://akasammythepuppy.me/projects/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/projects/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/projects/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/projects/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ru/projects/",
+        "ogTitle": "Проекты Sammy для разработчиков | Инструменты для Discord, стриминга и SEO",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "WebSite"
+        ]
+      },
+      "/ru/schedule/": {
+        "title": "Расписание стримов Sammy | Twitch, VRChat и Mello Zone",
+        "description": "Публичное расписание стримов, VRChat, игр и событий Mello Zone от Sammy The Femboy Puppy со ссылками на эфиры и срочные обновления.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/schedule/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/schedule/ [de]",
+          "https://akasammythepuppy.me/es/schedule/ [es]",
+          "https://akasammythepuppy.me/fr/schedule/ [fr]",
+          "https://akasammythepuppy.me/ja/schedule/ [ja]",
+          "https://akasammythepuppy.me/pt-br/schedule/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/schedule/ [ru]",
+          "https://akasammythepuppy.me/schedule/ [en]",
+          "https://akasammythepuppy.me/schedule/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/schedule/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ru/schedule/",
+        "ogTitle": "Что",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ru/terms/": {
+        "title": "Условия использования | Sammy The Femboy Puppy",
+        "description": "Условия использования akasammythepuppy.me, включая права на контент, условия сторонних платформ, допустимое использование и отказ от ответственности.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/terms/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/terms/ [de]",
+          "https://akasammythepuppy.me/es/terms/ [es]",
+          "https://akasammythepuppy.me/fr/terms/ [fr]",
+          "https://akasammythepuppy.me/ja/terms/ [ja]",
+          "https://akasammythepuppy.me/pt-br/terms/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/terms/ [ru]",
+          "https://akasammythepuppy.me/terms/ [en]",
+          "https://akasammythepuppy.me/terms/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/terms/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ru/terms/",
+        "ogTitle": "Условия использования | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/ru/work/": {
+        "title": "Портфолио Sammy | Аватары VRChat, стриминг и разработка",
+        "description": "Портфолио Sammy: аватары щенков и псовых для VRChat, стримы, программные проекты, работа с сообществом Mello Zone и музыка — с подтверждением каждого пункта.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/ru/work/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/work/ [de]",
+          "https://akasammythepuppy.me/es/work/ [es]",
+          "https://akasammythepuppy.me/fr/work/ [fr]",
+          "https://akasammythepuppy.me/ja/work/ [ja]",
+          "https://akasammythepuppy.me/pt-br/work/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/work/ [ru]",
+          "https://akasammythepuppy.me/work/ [en]",
+          "https://akasammythepuppy.me/work/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/work/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/ru/work/",
+        "ogTitle": "Проекты и контент | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "SoftwareSourceCode",
+          "WebSite"
+        ]
+      },
       "/schedule.html": {
         "title": "Schedule moved | Sammy The Femboy Puppy",
         "description": null,
@@ -1771,7 +4650,16 @@
           "https://akasammythepuppy.me/schedule/"
         ],
         "alternate": [
-          "https://akasammythepuppy.me/schedule.md"
+          "https://akasammythepuppy.me/de/schedule/ [de]",
+          "https://akasammythepuppy.me/es/schedule/ [es]",
+          "https://akasammythepuppy.me/fr/schedule/ [fr]",
+          "https://akasammythepuppy.me/ja/schedule/ [ja]",
+          "https://akasammythepuppy.me/pt-br/schedule/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/schedule/ [ru]",
+          "https://akasammythepuppy.me/schedule.md",
+          "https://akasammythepuppy.me/schedule/ [en]",
+          "https://akasammythepuppy.me/schedule/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/schedule/ [zh-CN]"
         ],
         "author": [
           "/about/"
@@ -1803,7 +4691,17 @@
         "canonical": [
           "https://akasammythepuppy.me/terms/"
         ],
-        "alternate": [],
+        "alternate": [
+          "https://akasammythepuppy.me/de/terms/ [de]",
+          "https://akasammythepuppy.me/es/terms/ [es]",
+          "https://akasammythepuppy.me/fr/terms/ [fr]",
+          "https://akasammythepuppy.me/ja/terms/ [ja]",
+          "https://akasammythepuppy.me/pt-br/terms/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/terms/ [ru]",
+          "https://akasammythepuppy.me/terms/ [en]",
+          "https://akasammythepuppy.me/terms/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/terms/ [zh-CN]"
+        ],
         "author": [
           "/about/"
         ],
@@ -1855,7 +4753,16 @@
           "https://akasammythepuppy.me/work/"
         ],
         "alternate": [
-          "https://akasammythepuppy.me/work.md"
+          "https://akasammythepuppy.me/de/work/ [de]",
+          "https://akasammythepuppy.me/es/work/ [es]",
+          "https://akasammythepuppy.me/fr/work/ [fr]",
+          "https://akasammythepuppy.me/ja/work/ [ja]",
+          "https://akasammythepuppy.me/pt-br/work/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/work/ [ru]",
+          "https://akasammythepuppy.me/work.md",
+          "https://akasammythepuppy.me/work/ [en]",
+          "https://akasammythepuppy.me/work/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/work/ [zh-CN]"
         ],
         "author": [
           "/about/"
@@ -1879,10 +4786,472 @@
           "SoftwareSourceCode",
           "WebSite"
         ]
+      },
+      "/zh-cn/about/": {
+        "title": "关于 Sammy The Femboy Puppy | VRChat 兽圈创作者",
+        "description": "Sammy The Femboy Puppy，也被称为 AKASammyThePuppy，是 VRChat 兽圈创作者、主播、开发者和 Mello Zone 的创始人。这里是完整的故事。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/about/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/about/ [en]",
+          "https://akasammythepuppy.me/about/ [x-default]",
+          "https://akasammythepuppy.me/de/about/ [de]",
+          "https://akasammythepuppy.me/es/about/ [es]",
+          "https://akasammythepuppy.me/fr/about/ [fr]",
+          "https://akasammythepuppy.me/ja/about/ [ja]",
+          "https://akasammythepuppy.me/pt-br/about/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/about/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/about/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/about/",
+        "ogTitle": "关于 Sammy The Femboy Puppy | VRChat 兽圈创作者",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/community/": {
+        "title": "Sammy 如何建设 Mello Zone | 兽圈社区创始人",
+        "description": "Sammy 如何设计 Mello Zone：一个横跨 Discord、VRChat 和 Telegram、面向 18 岁以上、内容健全（SFW）的兽圈社区。加入方式和活动都在 mellozone.site 上。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/community/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/community/ [en]",
+          "https://akasammythepuppy.me/community/ [x-default]",
+          "https://akasammythepuppy.me/de/community/ [de]",
+          "https://akasammythepuppy.me/es/community/ [es]",
+          "https://akasammythepuppy.me/fr/community/ [fr]",
+          "https://akasammythepuppy.me/ja/community/ [ja]",
+          "https://akasammythepuppy.me/pt-br/community/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/community/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/community/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/community/",
+        "ogTitle": "Mello Zone 社区 | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/connect/": {
+        "title": "AKASammyThePuppy 官方链接 | Twitch、TikTok 与 VRChat",
+        "description": "Sammy The Femboy Puppy（AKASammyThePuppy）的所有官方主页：Twitch、Kick、YouTube、TikTok、VRChat、Discord、GitHub 和 Mello Zone。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/connect/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/connect/ [en]",
+          "https://akasammythepuppy.me/connect/ [x-default]",
+          "https://akasammythepuppy.me/de/connect/ [de]",
+          "https://akasammythepuppy.me/es/connect/ [es]",
+          "https://akasammythepuppy.me/fr/connect/ [fr]",
+          "https://akasammythepuppy.me/ja/connect/ [ja]",
+          "https://akasammythepuppy.me/pt-br/connect/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/connect/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/connect/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/connect/",
+        "ogTitle": "Sammy 官方链接",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "Country",
+          "ImageObject",
+          "ListItem",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/": {
+        "title": "Sammy The Femboy Puppy（AKASammyThePuppy）| VRChat 创作者",
+        "description": "Sammy The Femboy Puppy（AKASammyThePuppy）的官方创作者主页：VRChat 兽圈创作者、主播、开发者，也是 Mello Zone 兽圈社区的创始人。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/ [en-US]",
+          "https://akasammythepuppy.me/ [en]",
+          "https://akasammythepuppy.me/ [x-default]",
+          "https://akasammythepuppy.me/de/ [de]",
+          "https://akasammythepuppy.me/es/ [es]",
+          "https://akasammythepuppy.me/fr/ [fr]",
+          "https://akasammythepuppy.me/ja/ [ja]",
+          "https://akasammythepuppy.me/pt-br/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/",
+        "ogTitle": "Sammy The Femboy Puppy（AKASammyThePuppy）| VRChat 创作者",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "Country",
+          "FAQPage",
+          "ImageObject",
+          "Organization",
+          "Person",
+          "ProfilePage",
+          "Question",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/live/": {
+        "title": "AKASammyThePuppy 在直播吗？| Twitch 与 VRChat 直播",
+        "description": "Sammy The Femboy Puppy 的官方直播中心：当前 Twitch 状态、VRChat 和游戏直播内容、创作者日程、社区之夜和官方观看链接。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/live/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/live/ [de]",
+          "https://akasammythepuppy.me/es/live/ [es]",
+          "https://akasammythepuppy.me/fr/live/ [fr]",
+          "https://akasammythepuppy.me/ja/live/ [ja]",
+          "https://akasammythepuppy.me/live/ [en]",
+          "https://akasammythepuppy.me/live/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/live/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/live/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/live/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/live/",
+        "ogTitle": "AKASammyThePuppy 在直播吗？| Twitch 与 VRChat 直播",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/press/": {
+        "title": "Sammy The Femboy Puppy 媒体资料包 | 简介、照片与联系方式",
+        "description": "VRChat 兽圈创作者、Mello Zone 创始人 Sammy The Femboy Puppy（AKASammyThePuppy）的官方简介、照片、名称、项目和采访联系方式。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/press/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/press/ [de]",
+          "https://akasammythepuppy.me/es/press/ [es]",
+          "https://akasammythepuppy.me/fr/press/ [fr]",
+          "https://akasammythepuppy.me/ja/press/ [ja]",
+          "https://akasammythepuppy.me/press/ [en]",
+          "https://akasammythepuppy.me/press/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/press/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/press/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/press/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "profile",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/press/",
+        "ogTitle": "Sammy The Femboy Puppy 媒体资料包 | 简介、照片与联系方式",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "ProfilePage",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/privacy/": {
+        "title": "隐私政策 | Sammy The Femboy Puppy",
+        "description": "akasammythepuppy.me 如何处理访客数据、分析和 Cookie，以及从 TikTok、Instagram、YouTube、Twitch、Kick、Discord 和其他已连接平台接收的数据。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/privacy/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/privacy/ [de]",
+          "https://akasammythepuppy.me/es/privacy/ [es]",
+          "https://akasammythepuppy.me/fr/privacy/ [fr]",
+          "https://akasammythepuppy.me/ja/privacy/ [ja]",
+          "https://akasammythepuppy.me/privacy/ [en]",
+          "https://akasammythepuppy.me/privacy/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/privacy/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/privacy/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/privacy/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/privacy/",
+        "ogTitle": "隐私政策 | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/projects/": {
+        "title": "Sammy 的开发者项目 | Discord、直播与 SEO 工具",
+        "description": "Sammy 的开源工具：用于 TikTok LIVE 和 Unity 的 Discord Rich Presence、Pear Desktop 点歌、SEO 诊断和 Rank Math for Next.js。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/projects/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/projects/ [de]",
+          "https://akasammythepuppy.me/es/projects/ [es]",
+          "https://akasammythepuppy.me/fr/projects/ [fr]",
+          "https://akasammythepuppy.me/ja/projects/ [ja]",
+          "https://akasammythepuppy.me/projects/ [en-US]",
+          "https://akasammythepuppy.me/projects/ [en]",
+          "https://akasammythepuppy.me/projects/ [x-default]",
+          "https://akasammythepuppy.me/pt-br/projects/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/projects/ [ru]",
+          "https://akasammythepuppy.me/zh-cn/projects/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/projects/",
+        "ogTitle": "Sammy 的开发者项目 | Discord、直播与 SEO 工具",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/schedule/": {
+        "title": "Sammy 的直播日程 | Twitch、VRChat 与 Mello Zone",
+        "description": "查看 Sammy The Femboy Puppy 的公开直播、VRChat、游戏和 Mello Zone 活动日程，以及直播和临时更新的链接。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/schedule/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/schedule/ [de]",
+          "https://akasammythepuppy.me/es/schedule/ [es]",
+          "https://akasammythepuppy.me/fr/schedule/ [fr]",
+          "https://akasammythepuppy.me/ja/schedule/ [ja]",
+          "https://akasammythepuppy.me/pt-br/schedule/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/schedule/ [ru]",
+          "https://akasammythepuppy.me/schedule/ [en]",
+          "https://akasammythepuppy.me/schedule/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/schedule/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/schedule/",
+        "ogTitle": "内容",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/terms/": {
+        "title": "服务条款 | Sammy The Femboy Puppy",
+        "description": "akasammythepuppy.me 的使用条款，包括内容所有权、第三方平台条款、可接受的使用和免责声明。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/terms/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/terms/ [de]",
+          "https://akasammythepuppy.me/es/terms/ [es]",
+          "https://akasammythepuppy.me/fr/terms/ [fr]",
+          "https://akasammythepuppy.me/ja/terms/ [ja]",
+          "https://akasammythepuppy.me/pt-br/terms/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/terms/ [ru]",
+          "https://akasammythepuppy.me/terms/ [en]",
+          "https://akasammythepuppy.me/terms/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/terms/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/terms/",
+        "ogTitle": "服务条款 | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/zh-cn/work/": {
+        "title": "Sammy 的作品集 | VRChat 虚拟形象、直播与开发",
+        "description": "Sammy 的 VRChat 小狗和犬类虚拟形象作品集、直播、软件项目、Mello Zone 社区工作和音乐，每一项都附有佐证。",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/zh-cn/work/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/de/work/ [de]",
+          "https://akasammythepuppy.me/es/work/ [es]",
+          "https://akasammythepuppy.me/fr/work/ [fr]",
+          "https://akasammythepuppy.me/ja/work/ [ja]",
+          "https://akasammythepuppy.me/pt-br/work/ [pt-BR]",
+          "https://akasammythepuppy.me/ru/work/ [ru]",
+          "https://akasammythepuppy.me/work/ [en]",
+          "https://akasammythepuppy.me/work/ [x-default]",
+          "https://akasammythepuppy.me/zh-cn/work/ [zh-CN]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/zh-cn/work/",
+        "ogTitle": "项目与内容 | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
+          "ItemList",
+          "ListItem",
+          "Person",
+          "SoftwareSourceCode",
+          "WebSite"
+        ]
       }
     },
     "discovery": {
-      "robots.txt": "48683f37131f4684",
+      "robots.txt": "f92e1e08f227c197",
       "video-sitemap.xml": "737e562de1bb751e",
       "llms.txt": "048e7051a853f2cc",
       ".well-known/security.txt": "376e5474f88c71a3",
@@ -2061,6 +5430,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/search-titles-and-descriptions/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/seven-languages-and-footer/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

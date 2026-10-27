@@ -16,6 +16,7 @@
 // its own stylesheet, loads site-chrome.min.css derived from it (tools/derive-chrome-css.mjs).
 
 import { renderDisplaySettings, renderDisplayToggle } from './display-preferences';
+import { SOCIAL_LINKS } from './social-links';
 
 export const SITE = 'https://akasammythepuppy.me';
 export const AUTHOR = 'Sammy The Femboy Puppy';
@@ -54,6 +55,19 @@ export const FOOTER_NAV: ReadonlyArray<readonly [string, string]> = [
 export const LEGAL_NAV: ReadonlyArray<readonly [string, string]> = [
   ['/privacy/', 'Privacy'],
   ['/terms/', 'Terms']
+];
+
+/**
+ * The machine-readable files, linked as ordinary anchors from every footer so a crawler that
+ * lands on any page finds them, not only one that asks for robots.txt first. A translated page
+ * links its own language's sitemap (tools/i18n.mjs).
+ */
+export const MACHINE_LINKS: ReadonlyArray<readonly [string, string]> = [
+  ['/rss.xml', 'RSS'],
+  ['/sitemap.xml', 'Sitemap'],
+  ['/llms.txt', 'llms.txt'],
+  ['/robots.txt', 'robots.txt'],
+  ['/.well-known/security.txt', 'security.txt']
 ];
 
 export interface HeaderOptions {
@@ -115,6 +129,19 @@ function renderPrivacySignal() {
   return `<p class="footer-privacy-signal" data-privacy-signal data-text-gpc="${gpc}" data-text-dnt="${dnt}" data-text-none="${none}">${SHIELD_ICON}<span class="privacy-signal-copy"><span data-privacy-signal-text>${general}</span> <a href="/privacy/#choices">Your choices</a></span></p>`;
 }
 
+// Brand names and file names read the same in every language, so they are marked translate="no";
+// the labels around them are translated.
+function renderSocialLinks() {
+  const items = SOCIAL_LINKS.map(({ label, href, rel, svg, icon }) =>
+    `<li><a aria-label="${label}" href="${href}"${rel ? ` rel="${rel}"` : ''} translate="no"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" ${svg}>${icon}</svg></a></li>`);
+  return `<nav aria-label="Social profiles" class="footer-social"><ul>${items.join('')}</ul></nav>`;
+}
+
+function renderMachineLinks() {
+  const links = MACHINE_LINKS.map(([href, label]) => `<a href="${href}" translate="no">${label}</a>`);
+  return `<nav aria-label="For machines" class="footer-machines"><span>For machines</span>${links.join('')}</nav>`;
+}
+
 export interface FooterOptions {
   /** Pathname of the page being rendered; its own footer link is marked aria-current="page". */
   activePath?: string;
@@ -135,8 +162,13 @@ export function renderSiteFooter({ activePath, sectionPath }: FooterOptions = {}
     return `<a${current} href="${href}">${label}</a>`;
   };
   return [
-    `<footer class="site-footer"><div class="site-footer-inner"><div class="footer-brand"><strong>${AUTHOR}</strong><span>${BRAND_TAGLINE}</span>${renderPrivacySignal()}</div>`,
+    // Rows, each full width: the name with the profile icons, the page links, the languages with
+    // the machine-readable files, then the privacy signal and the legal line.
+    `<footer class="site-footer"><div class="site-footer-inner"><div class="footer-top"><div class="footer-brand"><strong>${AUTHOR}</strong><span>${BRAND_TAGLINE}</span></div>${renderSocialLinks()}</div>`,
     `<nav aria-label="Footer navigation" class="footer-links">${FOOTER_NAV.map(link).join('')}</nav>`,
+    // tools/i18n.mjs puts the language list at the start of this row on translated routes.
+    `<div class="footer-meta">${renderMachineLinks()}</div>`,
+    renderPrivacySignal(),
     `<p class="footer-legal"><span class="footer-legal-main"><span translate="no">© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span class="footer-policy">${LEGAL_NAV.map(link).join('')}</span></span><span>Design foundation: <a href="https://html5up.net/big-picture">Big Picture by HTML5 UP</a>.</span></p></div></footer>`
   ].join('\n');
 }

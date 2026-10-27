@@ -9,20 +9,26 @@
 //   review    published at /<code>/, marked noindex and left out of the sitemap and hreflang until
 //             someone fluent has read it (search engines treat unreviewed machine translation as
 //             low-quality content)
-//   indexed   published and indexable, listed in the sitemap with hreflang alternates
+//   indexed   published and indexable, with its own sitemap at /<code>/sitemap.xml (listed in
+//             robots.txt) and hreflang alternates on every version of its pages
 //
 // Changelog and blog entries stay in English. The media kit is left out for now: its figures and
 // sentences change daily from collected data, so a translated page would be part English.
+//
+// `short` is the code the header's language button shows.
 
 export const SITE = 'https://akasammythepuppy.me';
 
-export const DEFAULT_LOCALE = { code: 'en', lang: 'en-US', hreflang: 'en', ogLocale: 'en_US', name: 'English', prefix: '' };
+export const DEFAULT_LOCALE = { code: 'en', lang: 'en-US', hreflang: 'en', ogLocale: 'en_US', name: 'English', short: 'EN', prefix: '' };
 
 export const LOCALES = [
-  { code: 'es', lang: 'es', hreflang: 'es', ogLocale: 'es_ES', name: 'Español', prefix: '/es', status: 'draft' },
-  { code: 'pt-br', lang: 'pt-BR', hreflang: 'pt-BR', ogLocale: 'pt_BR', name: 'Português (Brasil)', prefix: '/pt-br', status: 'draft' },
-  { code: 'de', lang: 'de', hreflang: 'de', ogLocale: 'de_DE', name: 'Deutsch', prefix: '/de', status: 'draft' },
-  { code: 'fr', lang: 'fr', hreflang: 'fr', ogLocale: 'fr_FR', name: 'Français', prefix: '/fr', status: 'draft' }
+  { code: 'es', lang: 'es', hreflang: 'es', ogLocale: 'es_ES', name: 'Español', short: 'ES', prefix: '/es', status: 'indexed' },
+  { code: 'pt-br', lang: 'pt-BR', hreflang: 'pt-BR', ogLocale: 'pt_BR', name: 'Português (Brasil)', short: 'PT', prefix: '/pt-br', status: 'indexed' },
+  { code: 'de', lang: 'de', hreflang: 'de', ogLocale: 'de_DE', name: 'Deutsch', short: 'DE', prefix: '/de', status: 'indexed' },
+  { code: 'fr', lang: 'fr', hreflang: 'fr', ogLocale: 'fr_FR', name: 'Français', short: 'FR', prefix: '/fr', status: 'indexed' },
+  { code: 'ru', lang: 'ru', hreflang: 'ru', ogLocale: 'ru_RU', name: 'Русский', short: 'RU', prefix: '/ru', status: 'indexed' },
+  { code: 'ja', lang: 'ja', hreflang: 'ja', ogLocale: 'ja_JP', name: '日本語', short: 'JA', prefix: '/ja', status: 'indexed' },
+  { code: 'zh-cn', lang: 'zh-Hans', hreflang: 'zh-CN', ogLocale: 'zh_CN', name: '简体中文', short: 'ZH', prefix: '/zh-cn', status: 'indexed' }
 ];
 
 export const TRANSLATED_ROUTES = ['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/press/', '/projects/', '/privacy/', '/terms/'];

@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { htmlFiles } from './optimize-delivery.mjs';
-import { TRANSLATED_ROUTES, localeOfPath, localizedPath } from '../src/i18n/locales.mjs';
+import { LOCALES, TRANSLATED_ROUTES, localeOfPath, localizedPath } from '../src/i18n/locales.mjs';
 
 // Declared here rather than imported from src/lib/site-chrome.ts on purpose: the test states what
 // the navigation should be, independently of the code that renders it. A change to either one has
@@ -29,6 +29,17 @@ const EXPECTED_FOOTER = [
 // Policy pages are linked on the copyright line, not in the footer navigation.
 const EXPECTED_LEGAL = ['/privacy/', '/terms/'];
 const COPYRIGHT = 'Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.';
+// Sammy's profiles, as round icons in the footer, in this order. The Discord invite and Mello Zone
+// are community destinations rather than Sammy's own profiles, so only the others carry rel="me".
+const EXPECTED_SOCIAL = [
+  'https://discord.mellozone.site/', 'https://www.twitch.tv/akasammythepuppy', 'https://kick.com/akasammythepuppy',
+  'https://www.youtube.com/@akasammythepuppy', 'https://www.tiktok.com/@akasammythepuppy',
+  'https://www.instagram.com/akasammythepuppy', 'https://bsky.app/profile/akasammythepuppy.me',
+  'https://x.com/akasammythepup', 'https://github.com/foulfoxhacks', 'https://mellozone.site/'
+];
+const NOT_OWN_PROFILES = new Set(['https://discord.mellozone.site/', 'https://mellozone.site/']);
+// The machine-readable files, linked from every footer; an indexed language links its own sitemap.
+const EXPECTED_MACHINES = ['/rss.xml', '/sitemap.xml', '/llms.txt', '/robots.txt', '/.well-known/security.txt'];
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -51,6 +62,12 @@ const isCanonicalPage = (file) => {
   return name === 'index.html' || name === '404.html';
 };
 
+// The languages this build contains: every page's header offers each of them.
+const builtLanguages = [];
+for (const locale of LOCALES) {
+  if (await fs.stat(path.join(dist, ...locale.prefix.split('/').filter(Boolean), 'index.html')).then(() => true, () => false)) builtLanguages.push(locale);
+}
+
 const documents = [];
 for (const file of (await htmlFiles(dist)).filter(isCanonicalPage)) {
   const html = await fs.readFile(file, 'utf8');
@@ -66,6 +83,9 @@ for (const file of (await htmlFiles(dist)).filter(isCanonicalPage)) {
     legal: block(html, /<p class="footer-legal">[\s\S]*?<\/p>/),
     privacySignal: block(html, /<p class="footer-privacy-signal"[\s\S]*?<\/p>/),
     displayDialog: block(html, /<dialog[^>]*id="display-settings"[\s\S]*?<\/dialog>/),
+    social: block(html, /<nav aria-label="[^"]*" class="footer-social">[\s\S]*?<\/nav>/),
+    machines: block(html, /<nav aria-label="[^"]*" class="footer-machines">[\s\S]*?<\/nav>/),
+    languageMenu: block(html, /<details class="language-menu"[\s\S]*?<\/details>/),
     head: html.split('</head>')[0],
     breadcrumbs: [...html.matchAll(/<nav\b[^>]*aria-label="Breadcrumb"[^>]*>[\s\S]*?<\/nav>/g)].map((match) => match[0])
   });
@@ -98,6 +118,32 @@ for (const document of documents) {
       assert.match(document.displayDialog, new RegExp(`name="${name}"`), `${document.route}: the dialog has no ${name} control`);
     }
     assert.ok(document.head.includes("localStorage.getItem('sammy-display')"), `${document.route}: the saved-preferences script is not in <head>`);
+  });
+
+  test(`${document.route} links Sammy's profiles as footer icons`, () => {
+    assert.ok(document.social, `${document.route} has no profile icons in the footer`);
+    const links = [...document.social.matchAll(/<a\b[^>]*>/g)].map((match) => match[0]);
+    assert.deepEqual(hrefs(document.social), EXPECTED_SOCIAL);
+    for (const link of links) {
+      const href = link.match(/href="([^"]+)"/)[1];
+      assert.match(link, /aria-label="[^"]+"/, `${document.route}: the ${href} icon has no name`);
+      assert.equal(/\brel="me"/.test(link), !NOT_OWN_PROFILES.has(href), `${document.route}: rel="me" on ${href}`);
+    }
+  });
+
+  test(`${document.route} links the machine-readable files`, () => {
+    assert.ok(document.machines, `${document.route} has no For machines links`);
+    const sitemap = document.locale?.status === 'indexed' ? `${document.locale.prefix}/sitemap.xml` : '/sitemap.xml';
+    assert.deepEqual(hrefs(document.machines), EXPECTED_MACHINES.map((href) => href === '/sitemap.xml' ? sitemap : href));
+  });
+
+  test(`${document.route} offers every built language in the header`, () => {
+    if (!builtLanguages.length) return assert.equal(document.languageMenu, null, `${document.route}: a language menu with no languages built`);
+    assert.ok(document.languageMenu && document.header?.includes(document.languageMenu), `${document.route}: no language menu in the header`);
+    const items = [...document.languageMenu.matchAll(/<a\b[^>]*\bhreflang="([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(items, ['en', ...builtLanguages.map((locale) => locale.hreflang)], `${document.route}: language menu entries`);
+    const current = document.languageMenu.match(/<a aria-current="true"[^>]*hreflang="([^"]+)"/)?.[1];
+    assert.equal(current, document.locale?.hreflang ?? 'en', `${document.route}: the page's own language is not marked`);
   });
 
   test(`${document.route} shows the visitor's privacy signal in the footer`, () => {

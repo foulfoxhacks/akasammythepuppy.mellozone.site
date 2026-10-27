@@ -617,16 +617,6 @@ main {
   .button-row .button {
     width: 100%;
   }
-  .site-footer-inner {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-  .footer-links {
-    text-align: left;
-  }
-  .footer-links a {
-    margin: 0 1.15rem .65rem 0;
-  }
   .site-footer-inner p {
     grid-column: auto;
   }
@@ -1069,29 +1059,6 @@ main {
 .links-content {
   width: min(48rem, 100%);
 }
-.social-rail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .55rem;
-  margin: 1.5rem 0 0;
-}
-.social-rail a {
-  min-height: 2.8rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: .55rem .75rem;
-  border: 1px solid rgba(255, 255, 255, .76);
-  background: #120c1152;
-  color: #fff;
-  font-size: .76rem;
-  font-weight: 760;
-  text-decoration: none;
-}
-.social-rail a:hover {
-  background: #fff;
-  color: #171116;
-}
 .compact-faq {
   max-width: 39rem;
   margin-top: 2rem;
@@ -1239,13 +1206,6 @@ main {
   }
   .scene-button {
     width: 100%;
-  }
-  .social-rail {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .social-rail a {
-    text-align: center;
   }
   .links-scene {
     padding: calc(var(--header-height) + 4rem) 1.2rem 6rem;
@@ -4357,10 +4317,12 @@ li {
       transparent 24rem),
     #05040d;
 }
+/* Full-width rows instead of two columns: a tall brand column beside a short list of links left
+   an empty block under the links. */
 .site-footer-inner {
   min-height: 0;
-  grid-template-columns: minmax(14rem, .7fr) minmax(0, 1.3fr);
-  gap: 1.4rem 3rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.4rem;
   align-items: start;
   padding-block: clamp(2.2rem, 5vw, 3.4rem);
   color: #928b9d;
@@ -4382,54 +4344,144 @@ li {
   letter-spacing: .1em;
   text-transform: uppercase;
 }
+/* The top row: the name at the start, the profile icons at the end. More specific than the older
+   `.site-footer-inner > div:first-child` grid rule, which would otherwise stack them. */
+.site-footer .site-footer-inner > .footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
 /* The visitor's own privacy signal. site-v18.js sets data-state from the navigator values that
    site-analytics.js and the Worker use to decide whether analytics run. */
 /* Two columns: the shield, then the sentence with its link running on after it, so the link
    reads as part of the sentence instead of floating beside it. */
-.footer-brand .footer-privacy-signal {
+.site-footer .footer-privacy-signal {
   display: grid;
   grid-template-columns: 1.1rem minmax(0, 1fr);
   align-items: start;
   column-gap: .6rem;
-  max-width: 23rem;
-  margin: .85rem 0 0;
+  max-width: 46rem;
+  margin: 0;
   color: #b9b0bd;
   font-size: .76rem;
   line-height: 1.55;
 }
-.footer-brand .footer-privacy-signal a {
+.site-footer .footer-privacy-signal a {
   white-space: nowrap;
 }
-.footer-brand .privacy-signal-icon {
+.site-footer .privacy-signal-icon {
   width: 1.1rem;
   height: 1.1rem;
   /* Sits on the first line of text: half the line height minus half the icon. */
   margin-top: calc((1.55em - 1.1rem) / 2);
   color: #9a919f;
 }
-.footer-brand .privacy-signal-check {
+.site-footer .privacy-signal-check {
   display: none;
 }
-.footer-brand .footer-privacy-signal:is([data-state=gpc], [data-state=dnt]) .privacy-signal-icon {
+.site-footer .footer-privacy-signal:is([data-state=gpc], [data-state=dnt]) .privacy-signal-icon {
   color: #7fe0a6;
 }
-.footer-brand .footer-privacy-signal:is([data-state=gpc], [data-state=dnt]) .privacy-signal-check {
+.site-footer .footer-privacy-signal:is([data-state=gpc], [data-state=dnt]) .privacy-signal-check {
   display: inline;
 }
-/* Thirteen links wrapped greedily left one or two stranded on a line of their own at most widths
-   (12+1 on desktop and tablet). As inline blocks in a balanced block they split evenly instead.
-   Each link carries its spacing on the side that faces the free space, so the aligned edge stays
-   flush, and the bottom margin is taken back so the last line adds no space below. */
+/* Sammy's profiles as round icons across the top of the footer, in one row with even gaps. They
+   were a row of text buttons in the home page's links section, which only visitors who scrolled
+   that far saw; Connect stays the full, verified directory. */
+.site-footer .footer-social ul {
+  display: flex;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer .footer-social a {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid #ffffff29;
+  border-radius: 50%;
+  background: #ffffff0a;
+  color: #ddd5df;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.site-footer .footer-social a:hover,
+.site-footer .footer-social a:focus-visible {
+  border-color: #ff8dd0;
+  background: #ff8dd01f;
+  color: #fff;
+}
+.site-footer .footer-social svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+/* Once the name and the icons no longer fit on one line, the icons take a line of their own and
+   spread across it, first as one row of ten, then on phones as two rows of five. */
+@media (max-width: 48rem) {
+  .site-footer .footer-social {
+    flex: 1 1 100%;
+  }
+  .site-footer .footer-social ul {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 32rem) {
+  .site-footer .footer-social ul {
+    display: grid;
+    grid-template-columns: repeat(5, 2.5rem);
+    gap: .75rem 0;
+  }
+}
+/* The language list and the machine-readable files share one row: the languages lead and the
+   files sit at the far end. */
+.site-footer .footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem 2.5rem;
+}
+.site-footer .footer-machines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem 1.1rem;
+}
+.site-footer .footer-machines > span {
+  color: #948b99;
+  font-size: .7rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.site-footer .footer-machines a {
+  color: #aaa1ae;
+}
+/* The thirteen page links run the full width between two rules. Thirteen only divides evenly as
+   one row, as seven columns (seven and six) or as two (seven and six), so those are the layouts:
+   no line is left with one or two stranded links, and no block of empty space opens beside them.
+   Long translations wrap inside their column. */
 .footer-links {
-  display: block;
-  margin-bottom: -.65rem;
-  text-align: right;
-  text-wrap: balance;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .75rem 1.25rem;
+  padding-block: 1.1rem;
+  border-block: 1px solid rgba(255, 255, 255, .07);
+}
+/* One row where all thirteen fit. Larger text keeps the columns, which wrap instead. */
+@media (min-width: 80rem) {
+  :root:not([data-text=large], [data-text=larger]) .footer-links {
+    display: flex;
+    justify-content: space-between;
+  }
 }
 .footer-links a {
-  display: inline-block;
-  margin: 0 0 .65rem 1.15rem;
-  white-space: nowrap;
+  justify-self: start;
+  hyphens: auto;
+  overflow-wrap: break-word;
   color: #c8c0cc;
   font-weight: 720;
   text-decoration-thickness: 1px;
@@ -4467,16 +4519,6 @@ li {
   gap: .35rem 1rem;
 }
 @media (max-width: 50rem) {
-  .site-footer-inner {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-  .footer-links {
-    text-align: left;
-  }
-  .footer-links a {
-    margin: 0 1.15rem .65rem 0;
-  }
   .footer-legal {
     grid-column: auto;
     display: grid;
@@ -4490,13 +4532,26 @@ li {
     width: min(100% - 1.2rem, var(--content));
   }
   .footer-links {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .7rem 1rem;
-    margin-bottom: 0;
   }
-  .footer-links a {
-    margin: 0;
+  /* The language list and the machine-readable files follow the same two columns as the page
+     links, each under its own label, instead of wrapping raggedly. */
+  .site-footer .footer-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+  }
+  .site-footer :is(.footer-languages, .footer-machines) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem 1rem;
+  }
+  .site-footer :is(.footer-languages, .footer-machines) > span {
+    grid-column: 1 / -1;
+  }
+  .site-footer :is(.footer-languages, .footer-machines) a {
+    justify-self: start;
   }
   .footer-legal {
     line-height: 1.55;
@@ -5101,10 +5156,10 @@ li {
 .inner-page .footer-brand > span {
   color: #c99a5d;
 }
-.inner-page .footer-brand .footer-privacy-signal {
+.inner-page .footer-privacy-signal {
   color: #c8b49c;
 }
-.inner-page .footer-brand .footer-privacy-signal a {
+.inner-page .footer-privacy-signal a {
   color: #ffd083;
 }
 .inner-page .footer-links a {

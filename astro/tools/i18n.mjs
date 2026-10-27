@@ -277,6 +277,77 @@ export function languageSwitcher(route, current, locales, label = 'Language') {
   return `<nav aria-label="${escapeAttr(label)}" class="footer-languages" translate="no"><span>${label}</span>${links}</nav>`;
 }
 
+// What site-v18.js offers a visitor whose browser prefers another language the page has, in that
+// language: `page` when the same page exists in it, `site` when only the language's home page does.
+// Each language file carries its own as __suggest, __suggest_site, __suggest_go and
+// __suggest_dismiss.
+const ENGLISH_OFFER = {
+  page: 'This page is also available in English.',
+  site: 'Sammy’s site is also available in English.',
+  go: 'Read it in English',
+  dismiss: 'No thanks'
+};
+export const offerOf = (catalog) => ({
+  page: catalog.__suggest, site: catalog.__suggest_site, go: catalog.__suggest_go, dismiss: catalog.__suggest_dismiss
+});
+
+const GLOBE_ICON = '<svg aria-hidden="true" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9s1.3-6.4 3.9-9Z"></path></svg>';
+
+/**
+ * The header language menu: a <details> element, so it opens and its links work without
+ * JavaScript. `route` is the English route the page translates; a page with no translations
+ * (blog, changelog, media kit, project details) passes `ownPath` instead and offers each
+ * language's home page. `offers` maps a language code to its offer sentences.
+ */
+export function languageMenu({ route = null, ownPath = '/', current, locales, label = 'Language', offers = {} }) {
+  const items = [DEFAULT_LOCALE, ...locales].map((locale) => {
+    const href = route ? localizedPath(route, locale) : locale === DEFAULT_LOCALE ? ownPath : `${locale.prefix}/`;
+    const offer = locale === DEFAULT_LOCALE ? ENGLISH_OFFER : offers[locale.code] || {};
+    const sentence = route ? offer.page : offer.site;
+    const data = sentence && offer.go && offer.dismiss
+      ? ` data-offer="${escapeAttr(sentence)}" data-offer-go="${escapeAttr(offer.go)}" data-offer-dismiss="${escapeAttr(offer.dismiss)}"`
+      : '';
+    const here = locale.code === current.code ? ' aria-current="true"' : '';
+    return `<li><a${here}${data} href="${href}" hreflang="${locale.hreflang}" lang="${locale.lang}">${locale.name}</a></li>`;
+  }).join('');
+  const summary = `<summary aria-label="${escapeAttr(`${label}: ${current.name}`)}">${GLOBE_ICON}<span>${current.short}</span></summary>`;
+  return `<details class="language-menu" translate="no">${summary}<ul>${items}</ul></details>`;
+}
+
+const LANGUAGE_MENU = /<details class="language-menu"[\s\S]*?<\/details>/;
+const FOOTER_LANGUAGES = /<nav aria-label="[^"]*" class="footer-languages"[\s\S]*?<\/nav>/;
+const DISPLAY_BUTTON = '<button aria-controls="display-settings"';
+
+/** A page without the language links this tool adds, so a page decorated before is decorated once. */
+export const withoutLanguageLinks = (html) => html.replace(LANGUAGE_MENU, '').replace(FOOTER_LANGUAGES, '');
+
+const addLanguageMenu = (html, menu) => html.replace(DISPLAY_BUTTON, `${menu}${DISPLAY_BUTTON}`);
+const addFooterLanguages = (html, list) => html.replace('<div class="footer-meta">', `<div class="footer-meta">${list}`);
+
+/** One language's sitemap: its translated pages, each with every indexed version as an alternate. */
+export function languageSitemap(locale, englishSitemap) {
+  const english = new Map([...englishSitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => {
+    const field = (name) => entry.match(new RegExp(`<${name}>([^<]*)</${name}>`))?.[1];
+    return [new URL(field('loc')).pathname, { lastmod: field('lastmod'), changefreq: field('changefreq'), priority: field('priority') }];
+  }));
+  const versions = [DEFAULT_LOCALE, ...indexedLocales()];
+  const urls = TRANSLATED_ROUTES.map((route) => {
+    const { lastmod, changefreq, priority } = english.get(route) || {};
+    const alternates = versions.map((version) => `<xhtml:link rel="alternate" hreflang="${version.hreflang}" href="${routeUrl(route, version)}"/>`).join('')
+      + `<xhtml:link rel="alternate" hreflang="x-default" href="${routeUrl(route, DEFAULT_LOCALE)}"/>`;
+    return [
+      '<url>',
+      `<loc>${routeUrl(route, locale)}</loc>`,
+      lastmod ? `<lastmod>${lastmod}</lastmod>` : '',
+      changefreq ? `<changefreq>${changefreq}</changefreq>` : '',
+      priority ? `<priority>${priority}</priority>` : '',
+      alternates,
+      '</url>'
+    ].join('');
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
 function translateJsonLd(json, catalog, route, locale) {
   const englishUrl = routeUrl(route, DEFAULT_LOCALE);
   const localUrl = routeUrl(route, locale);
@@ -329,7 +400,8 @@ function hyphenator(list = '') {
  * Renders one language of a built English page. Returns { html, missing, rejected }: segments with
  * no translation, and translations refused because their tags differ from the English.
  */
-export function translatePage(english, { route, locale, catalog, locales }) {
+export function translatePage(source, { route, locale, catalog, locales, offers = {} }) {
+  const english = withoutLanguageLinks(source);
   const { root: tree } = parseHtml(english);
   const missing = [];
   const rejected = [];
@@ -346,10 +418,13 @@ export function translatePage(english, { route, locale, catalog, locales }) {
   }
   let html = english;
   for (const [start, end, text] of edits.sort((a, b) => b[0] - a[0])) html = html.slice(0, start) + text + html.slice(end);
+  // Display text: h1 and h2, and other large text a page marks with data-hyphenate.
   const hyphenate = hyphenator(catalog.__hyphenation);
   if (hyphenate) {
-    html = html.replace(/(<(h1|h2)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi, (match, open, tag, inner, close) =>
-      open + inner.replace(/(^|>)([^<]+)/g, (text, lead, words) => lead + hyphenate(words)) + close);
+    const inside = (match, open, tag, inner, close) =>
+      open + inner.replace(/(^|>)([^<]+)/g, (text, lead, words) => lead + hyphenate(words)) + close;
+    html = html.replace(/(<(h1|h2)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi, inside)
+      .replace(/(<(div|p)\b[^>]*\sdata-hyphenate\b[^>]*>)([\s\S]*?)(<\/\2>)/gi, inside);
   }
 
   const englishUrl = routeUrl(route, DEFAULT_LOCALE);
@@ -387,15 +462,25 @@ export function translatePage(english, { route, locale, catalog, locales }) {
   if (catalog.__legal_note && /^\/(privacy|terms)\/$/.test(route)) {
     bodyOut = bodyOut.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>)/i, `$1<p class="translation-note">${catalog.__legal_note}</p>`);
   }
-  bodyOut = bodyOut.replace('<p class="footer-legal">', `${languageSwitcher(route, locale, locales, catalog.__language || 'Language')}<p class="footer-legal">`);
+  const label = catalog.__language || 'Language';
+  bodyOut = addFooterLanguages(bodyOut, languageSwitcher(route, locale, locales, label));
+  bodyOut = addLanguageMenu(bodyOut, languageMenu({ route, current: locale, locales, label, offers }));
+  // An indexed language has its own sitemap; the footer's machine links point to it.
+  if (locale.status === 'indexed') bodyOut = bodyOut.replace('<a href="/sitemap.xml" translate="no">', `<a href="${locale.prefix}/sitemap.xml" translate="no">`);
   void englishUrl;
   return { html: `${headOut}</head>${bodyOut}`, missing: [...new Set(missing)], rejected: [...new Set(rejected)] };
 }
 
-/** The English page, given its language links: the switcher and, once indexed, hreflang. */
-export function decorateEnglish(english, { route, locales }) {
+/**
+ * The English page with its language links: the header menu on every page, and on a translated
+ * route the footer list and, once a language is indexed, hreflang.
+ */
+export function decorateEnglish(source, { route = null, ownPath = route || '/', locales, offers = {} }) {
+  const english = withoutLanguageLinks(source);
   const [head, ...rest] = english.split('</head>');
-  const body = rest.join('</head>').replace('<p class="footer-legal">', `${languageSwitcher(route, DEFAULT_LOCALE, locales)}<p class="footer-legal">`);
+  let body = addLanguageMenu(rest.join('</head>'), languageMenu({ route, ownPath, current: DEFAULT_LOCALE, locales, offers }));
+  if (!route) return `${head}</head>${body}`;
+  body = addFooterLanguages(body, languageSwitcher(route, DEFAULT_LOCALE, locales));
   return `${head}${hreflangLinks(route)}</head>${body}`;
 }
 
@@ -433,20 +518,56 @@ async function apply() {
     console.log('[i18n] no language is past draft; set I18N_PREVIEW=1 to build drafts for review');
     return;
   }
+  const catalogs = Object.fromEntries(await Promise.all(locales.map(async (locale) => [locale.code, await readCatalog(locale.code)])));
+  const offers = Object.fromEntries(locales.map((locale) => [locale.code, offerOf(catalogs[locale.code])]));
   for (const route of TRANSLATED_ROUTES) {
     const file = pageFile(route);
     const english = await fs.readFile(file, 'utf8');
     for (const locale of locales) {
-      const catalog = await readCatalog(locale.code);
-      const { html, missing, rejected } = translatePage(english, { route, locale, catalog, locales });
+      const { html, missing, rejected } = translatePage(english, { route, locale, catalog: catalogs[locale.code], locales, offers });
       const out = pageFile(route, locale);
       await fs.mkdir(path.dirname(out), { recursive: true });
       await fs.writeFile(out, html, 'utf8');
       const note = [missing.length && `${missing.length} untranslated`, rejected.length && `${rejected.length} rejected`].filter(Boolean).join(', ');
       console.log(`[i18n] ${localizedPath(route, locale)}${note ? ` (${note})` : ''}`);
     }
-    await fs.writeFile(file, decorateEnglish(english, { route, locales }), 'utf8');
+    await fs.writeFile(file, decorateEnglish(english, { route, locales, offers }), 'utf8');
   }
+  // Every other page has the header menu too, offering each language's home page.
+  let others = 0;
+  for (const { file, ownPath } of await untranslatedPages()) {
+    const html = await fs.readFile(file, 'utf8');
+    if (!html.includes(DISPLAY_BUTTON)) continue;
+    await fs.writeFile(file, decorateEnglish(html, { ownPath, locales, offers }), 'utf8');
+    others++;
+  }
+  console.log(`[i18n] language menu on ${others} page(s) without translations`);
+  const englishSitemap = await fs.readFile(path.join(dist, 'sitemap.xml'), 'utf8');
+  for (const locale of locales.filter((item) => item.status === 'indexed')) {
+    const out = path.join(dist, ...locale.prefix.split('/').filter(Boolean), 'sitemap.xml');
+    await fs.writeFile(out, languageSitemap(locale, englishSitemap), 'utf8');
+    console.log(`[i18n] ${locale.prefix}/sitemap.xml`);
+  }
+}
+
+/** The built English pages that have no translations, with the path each is served at. */
+async function untranslatedPages() {
+  const prefixes = new Set(LOCALES.map((locale) => locale.prefix.slice(1)));
+  const pages = [];
+  const walk = async (directory, segments) => {
+    for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (segments.length === 0 && (prefixes.has(entry.name) || ['_astro', 'assets'].includes(entry.name))) continue;
+        await walk(path.join(directory, entry.name), [...segments, entry.name]);
+      } else if (entry.name === 'index.html' || (entry.name === '404.html' && segments.length === 0)) {
+        const ownPath = entry.name === '404.html' ? '/' : `/${segments.map((segment) => `${segment}/`).join('')}`;
+        if (entry.name === 'index.html' && TRANSLATED_ROUTES.includes(ownPath)) continue;
+        pages.push({ file: path.join(directory, entry.name), ownPath });
+      }
+    }
+  };
+  await walk(dist, []);
+  return pages;
 }
 
 async function main() {

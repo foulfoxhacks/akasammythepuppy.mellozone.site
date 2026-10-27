@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { DEFAULT_LOCALE, LOCALES, SITE, TRANSLATED_ROUTES, builtLocales, localizedPath } from '../src/i18n/locales.mjs';
-import { CLIENT_STRINGS, SOURCE_FILE, extractSegments, parseHtml, readCatalog, segmentsOf, translatePage } from './i18n.mjs';
+import { CLIENT_STRINGS, SOURCE_FILE, extractSegments, languageSitemap, offerOf, parseHtml, readCatalog, segmentsOf, translatePage, withoutLanguageLinks } from './i18n.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -33,7 +33,7 @@ const source = JSON.parse(await fs.readFile(SOURCE_FILE, 'utf8'));
 const englishPages = Object.fromEntries(await Promise.all(TRANSLATED_ROUTES.map(async (route) => {
   // The built English page may already carry the language list from a published language; strip
   // it so every language is rendered from the same English.
-  const html = (await englishOf(route)).replace(/<nav aria-label="[^"]*" class="footer-languages"[\s\S]*?<\/nav>/, '');
+  const html = withoutLanguageLinks(await englishOf(route));
   return [route, html];
 })));
 
@@ -53,13 +53,15 @@ test('source.en.json lists the English sentences of the built pages', async () =
   assert.ok(Object.keys(source).length > 500, 'source.en.json looks empty');
 });
 
+const offers = Object.fromEntries(await Promise.all(LOCALES.map(async (locale) => [locale.code, offerOf(await readCatalog(locale.code))])));
+
 for (const locale of LOCALES) {
   test(`${locale.code} (${locale.status}): every page renders correctly`, async () => {
     const catalog = await readCatalog(locale.code);
     const locales = builtLocales(true);
     const missingFromSource = new Set();
     for (const route of TRANSLATED_ROUTES) {
-      const { html, missing, rejected } = translatePage(englishPages[route], { route, locale, catalog, locales });
+      const { html, missing, rejected } = translatePage(englishPages[route], { route, locale, catalog, locales, offers });
       assert.deepEqual(rejected, [], `${locale.code}${route}: translations whose tags differ from the English`);
       for (const key of missing) if (key in source) missingFromSource.add(key);
 
@@ -74,7 +76,7 @@ for (const locale of LOCALES) {
       assert.match(head, new RegExp(`"inLanguage":"${locale.lang}"`), `${locale.code}${route}: structured data language`);
 
       // Links to translated pages stay in the language; the language list is the exception.
-      const body = html.split('</head>')[1].replace(/<nav aria-label="[^"]*" class="footer-languages"[\s\S]*?<\/nav>/, '');
+      const body = withoutLanguageLinks(html.split('</head>')[1]);
       for (const [, href] of body.matchAll(/\shref="([^"]+)"/g)) {
         const target = href.replace(/^https:\/\/akasammythepuppy\.me/, '').replace(/[?#].*$/, '');
         if (TRANSLATED_ROUTES.includes(target)) assert.fail(`${locale.code}${route}: link to English ${href}`);
@@ -86,6 +88,12 @@ for (const locale of LOCALES) {
         assert.ok(switcher.includes(`href="${localizedPath(route, other)}"`), `${locale.code}${route}: language list lacks ${other.code}`);
       }
       assert.match(switcher, new RegExp(`aria-current="true" href="${localizedPath(route, locale)}"`), `${locale.code}${route}: current language not marked`);
+      const menu = html.match(/<details class="language-menu"[\s\S]*?<\/details>/)?.[0];
+      assert.ok(menu && /<header[\s\S]*<details class="language-menu"[\s\S]*<\/header>/.test(html), `${locale.code}${route}: no language menu in the header`);
+      assert.match(menu, new RegExp(`<a aria-current="true"[^>]*href="${localizedPath(route, locale)}"`), `${locale.code}${route}: the menu does not mark this language`);
+      for (const other of locales) {
+        assert.match(menu, new RegExp(`data-offer="[^"]+"[^>]*href="${localizedPath(route, other)}"`), `${locale.code}${route}: the menu has no offer sentence for ${other.code}`);
+      }
       assert.deepEqual(parseHtml(html).errors, [], `${locale.code}${route}: the translated page does not parse cleanly`);
       const data = head.match(/<script type="application\/json" id="client-strings">([\s\S]*?)<\/script>/)?.[1];
       if (data) {
@@ -135,11 +143,25 @@ test('every script sentence is still written by a script', async () => {
   for (const english of CLIENT_STRINGS) assert.ok(scripts.includes(`'${english}'`), `no script writes "${english}"; update CLIENT_STRINGS in tools/i18n.mjs`);
 });
 
-test('an indexed language is listed in the sitemap', async () => {
-  const sitemap = await fs.readFile(path.join(dist, 'sitemap.xml'), 'utf8');
-  for (const locale of LOCALES.filter((item) => item.status === 'indexed')) {
-    for (const route of TRANSLATED_ROUTES) {
-      assert.ok(sitemap.includes(`<loc>${SITE}${localizedPath(route, locale)}</loc>`), `${locale.code} is indexed but ${localizedPath(route, locale)} is not in the sitemap`);
+// Each indexed language has its own sitemap, listed in robots.txt; a language that is not indexed
+// has neither, so publishing or withdrawing one cannot skip a step.
+test('every indexed language has its own sitemap, listed in robots.txt', async () => {
+  const robots = await fs.readFile(path.join(root, 'public', 'robots.txt'), 'utf8');
+  const englishSitemap = await fs.readFile(path.join(dist, 'sitemap.xml'), 'utf8');
+  for (const locale of LOCALES) {
+    const address = `${SITE}${locale.prefix}/sitemap.xml`;
+    const file = path.join(dist, ...locale.prefix.split('/').filter(Boolean), 'sitemap.xml');
+    const built = await fs.readFile(file, 'utf8').catch(() => null);
+    if (locale.status !== 'indexed') {
+      assert.equal(built, null, `${locale.code} is not indexed but has a sitemap`);
+      assert.ok(!robots.includes(`Sitemap: ${address}`), `${locale.code} is not indexed but robots.txt lists its sitemap`);
+      continue;
     }
+    assert.ok(robots.includes(`Sitemap: ${address}`), `robots.txt does not list ${address}`);
+    assert.equal(built, languageSitemap(locale, englishSitemap), `${locale.prefix}/sitemap.xml is stale`);
+    for (const route of TRANSLATED_ROUTES) {
+      assert.ok(built.includes(`<loc>${SITE}${localizedPath(route, locale)}</loc>`), `${locale.prefix}/sitemap.xml lacks ${localizedPath(route, locale)}`);
+    }
+    assert.ok(!englishSitemap.includes(`${SITE}${locale.prefix}/`), `the English sitemap lists ${locale.code} pages`);
   }
 });

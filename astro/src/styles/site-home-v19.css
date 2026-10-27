@@ -902,35 +902,6 @@ main [id] {
 .links-content {
   width: min(55rem, 100%);
 }
-.social-rail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px;
-  margin: 1.5rem 0 0;
-  background: #b8733352;
-}
-.social-rail a {
-  min-height: 2.8rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: .58rem .8rem;
-  background: #0f0804d1;
-  color: #fff;
-  font-size: .75rem;
-  font-weight: 820;
-  text-decoration: none;
-  transition:
-    color .22s ease,
-    background .22s ease,
-    transform .22s var(--ease);
-}
-.social-rail a:hover,
-.social-rail a:focus-visible {
-  color: var(--ink);
-  background: var(--gold);
-  transform: translateY(-2px);
-}
 .faq-stack {
   max-width: 43rem;
   margin-top: 2rem;
@@ -1195,10 +1166,6 @@ main [id] {
         #05040d66,
         #05040de8 45%,
         #05040dfc);
-  }
-  .social-rail {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .feed-footer {
     align-items: flex-start;

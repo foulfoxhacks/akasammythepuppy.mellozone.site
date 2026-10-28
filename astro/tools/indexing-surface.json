@@ -313,6 +313,40 @@
           "WebSite"
         ]
       },
+      "/changelog/cookie-choices/": {
+        "title": "Cookie choices: nothing optional loads until you agree | Sammy",
+        "description": "A cookie bar now asks every visitor before any analytics or marketing load. Google Analytics joins Microsoft Clarity and Meta Pixel, all three wait for consent, Cookie choices in every footer changes or withdraws it, and the privacy policy says so.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/cookie-choices/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/cookie-choices/ [en-US]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/cookie-choices/",
+        "ogTitle": "Cookie choices: nothing optional loads until you agree | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/crawler-and-feed-stabilization/": {
         "title": "Crawler-semantic and content-feed stabilization | Sammy",
         "description": "Tracking pixels are now presentation-only in rendered HTML, while bounded social snapshots gained stricter ordering, validation, and correction handling.",
@@ -5350,6 +5384,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/astro-and-cloudflare-worker-release/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/cookie-choices/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

@@ -1,5 +1,54 @@
 # Screaming Frog follow-up regression log
 
+## Cookie choices and Google Analytics — 2026-10-27
+
+- The pieces:
+  - `public/assets/vendor/cookieconsent/3.1.0/` holds CookieConsent 3.1.0 (Orest Bida, MIT,
+    `LICENSE` beside it), taken from the release archive Sammy supplied. The other archive Sammy
+    supplied (Brainsum cookieconsent, ISC; its package says 1.5.2) was not used.
+  - `public/assets/js/site-analytics.js` reads `cc_cookie` itself and loads the library only when
+    there is something to ask (no valid consent and no GPC/DNT) or Cookie choices is clicked.
+    Analytics consent loads Google Analytics (`G-MGJELF5Z4R`, Consent Mode v2 defaulting every
+    storage type to denied) and Microsoft Clarity (`consentv2`); marketing consent loads Meta
+    Pixel and sends the Conversions API events. Revoking a loaded category reloads the page after
+    the library's `autoClear` removes its cookies. `CONSENT_REVISION` re-asks everyone when what
+    the site loads changes.
+  - The Tag Manager container Sammy also supplied (`GTM-W2KP8FQX`) is not loaded: a GA4 tag inside
+    it would double-count visits, and its no-script iframe loads before consent.
+  - `worker/src/consent.js`: `/api/meta/events` returns 204 `x-capi-status: no-consent` unless
+    `cc_cookie` includes marketing at the current revision.
+  - `worker/src/content-security-policy.js` allows `www.googletagmanager.com` (script and connect)
+    and `*.google-analytics.com` and `*.analytics.google.com` (connect).
+  - `site-chrome.ts` adds a Cookie choices button beside Privacy and Terms; `site-display.css`
+    styles the bar and panel from the display tokens and orders the buttons Reject all, Choose,
+    Accept all; `site-v18.js` holds the language offer until `cc:onConsent`.
+  - The no-script Meta Pixel image was removed from eight page sources, and the 404 page's inline
+    analytics (Clarity and Meta with no consent check) was replaced with the shared script.
+  - The privacy policy (approved wording) and seventeen consent strings in `CLIENT_STRINGS` were
+    translated into all seven languages (1155/1155 segments each).
+- Failed on the way, then fixed:
+  - **The local Worker would not start**: "Incorrect type for map entry 'CONSENT_REVISION'".
+    A Worker's main module may export only handlers; the consent constant and check had been
+    exported from `worker.js`. They live in `worker/src/consent.js` now. The Node-based
+    `test:worker` had passed, because it imports the module without the Workers runtime; only the
+    preview caught it.
+  - **The phone layout kept the library's button order** (Reject, Accept, Choose). Its 640px
+    rules set the button groups and margins with `!important`; the reorder matches them there.
+  - **`test-browser` failed "unversioned script" on ten pages** for
+    `/assets/vendor/cookieconsent/3.1.0/cookieconsent.umd.js`. It accepted only fingerprinted file
+    names; a vendored library is versioned by its release folder, which is never reused, so the
+    check now accepts `/assets/vendor/<name>/<x.y.z>/*.js`, and `_headers` caches `/assets/vendor/*`
+    as immutable like the fingerprinted scripts.
+  - **The per-page CSS would have dropped the bar's styles**: `#cc-main` and the library's class
+    names appear in no built page. `site-analytics.js` names `#cc-main` (it marks the bar
+    `data-nosnippet`), and the library classes are wrapped in `:is()`, which the purge keeps.
+- Verified with a browser walk-through that served the build as `https://akasammythepuppy.test`
+  and recorded and blocked every request to Google, Microsoft and Meta: nothing before a choice or
+  after Reject all; all three after Accept all, with Meta server events; Google and Clarity only
+  for analytics alone, with ad storage denied; no bar and nothing loaded under GPC; the bar in
+  Spanish on `/es/`; the language offer only after the bar is answered; Cookie choices reopening
+  the panel for a returning visitor.
+
 ## Polish, motion, section colours, live hero — 2026-10-27
 
 - The pieces:

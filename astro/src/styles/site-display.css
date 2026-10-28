@@ -352,6 +352,90 @@ html:not([data-display-ready]) .display-toggle {
 :root[data-theme] .language-offer a {
   color: var(--display-on-accent);
 }
+/* The cookie bar and Cookie choices panel (public/assets/vendor/cookieconsent, loaded by
+   site-analytics.js) in the site's colours. They read the display tokens, so they follow the dark,
+   light and high-contrast themes. :root raises these above the library's own #cc-main defaults,
+   which load later; the per-page CSS keeps them because site-analytics.js names #cc-main. */
+:root #cc-main {
+  --cc-font-family: inherit;
+  --cc-bg: var(--display-surface);
+  --cc-primary-color: var(--display-text);
+  --cc-secondary-color: var(--display-muted);
+  --cc-link-color: var(--display-accent);
+  --cc-btn-primary-bg: var(--display-accent);
+  --cc-btn-primary-color: var(--display-on-accent);
+  --cc-btn-primary-border-color: var(--display-accent);
+  --cc-btn-primary-hover-bg: var(--display-focus);
+  --cc-btn-primary-hover-color: var(--display-on-accent);
+  --cc-btn-primary-hover-border-color: var(--display-focus);
+  --cc-btn-secondary-bg: transparent;
+  --cc-btn-secondary-color: var(--display-text);
+  --cc-btn-secondary-border-color: var(--display-line);
+  --cc-btn-secondary-hover-bg: var(--display-selected);
+  --cc-btn-secondary-hover-color: var(--display-text);
+  --cc-btn-secondary-hover-border-color: var(--display-accent);
+  --cc-separator-border-color: var(--display-line);
+  --cc-toggle-on-bg: var(--display-accent);
+  --cc-toggle-off-bg: var(--display-muted);
+  --cc-toggle-on-knob-bg: var(--display-on-accent);
+  --cc-toggle-off-knob-bg: var(--display-surface);
+  --cc-toggle-readonly-bg: var(--display-line);
+  --cc-toggle-readonly-knob-bg: var(--display-surface);
+  --cc-toggle-readonly-knob-icon-color: var(--display-text);
+  --cc-section-category-border: var(--display-line);
+  --cc-cookie-category-block-bg: var(--display-raised);
+  --cc-cookie-category-block-border: var(--display-line);
+  --cc-cookie-category-block-hover-bg: var(--display-selected);
+  --cc-cookie-category-block-hover-border: var(--display-line);
+  --cc-cookie-category-expanded-block-bg: var(--display-raised);
+  --cc-cookie-category-expanded-block-hover-bg: var(--display-selected);
+  --cc-overlay-bg: rgba(0, 0, 0, .6);
+  --cc-footer-bg: var(--display-raised);
+  --cc-footer-color: var(--display-muted);
+  --cc-footer-border-color: var(--display-line);
+  --cc-modal-border-radius: .9rem;
+  --cc-btn-border-radius: .6rem;
+}
+/* The library's class names are wrapped in :is() so the per-page CSS keeps these rules: the classes
+   exist only once the library runs, in markup no build or first-party script contains. */
+:root #cc-main :is(.cm--bar) {
+  border-top: 1px solid var(--display-line);
+  box-shadow: 0 -1rem 2.5rem rgba(0, 0, 0, .45);
+}
+/* Reject all, Choose, Accept all, in one row of equal buttons (stacked on phones), as Sammy
+   approved: the library splits them into two groups with Accept all first. Its phone rules mark
+   the group display and the button margins !important, so these two do too. */
+:root #cc-main :is(.cm__btns) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+:root #cc-main :is(.cm__btns) :is(.cm__btn-group) {
+  display: contents !important;
+}
+:root #cc-main :is(.cm__btns) :is(.cm__btn) {
+  flex: 1 1 10rem;
+  margin: 0 !important;
+}
+:root #cc-main :is(.cm__btn[data-role=necessary]) {
+  order: 1;
+}
+:root #cc-main :is(.cm__btn[data-role=show]) {
+  order: 2;
+}
+:root #cc-main :is(.cm__btn[data-role=all]) {
+  order: 3;
+}
+:root #cc-main :is(.cm__desc, .pm__section-desc) a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+/* While the cookie bar is up it owns the bottom edge: the back-to-top button waits for it. */
+:root:is(.show--consent) body .back-to-top {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* The offer shares the bottom-right corner with the back-to-top button, which waits until the
    offer is closed. */
 :root:has(.language-offer) body .back-to-top {

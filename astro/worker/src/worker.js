@@ -3,6 +3,7 @@ import { socialPoller, platformContent } from './social-poller.js';
 import { adminRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
 import { serveFeedPage } from './feed-pages.js';
+import { hasMarketingConsent } from './consent.js';
 import { localeOfPath } from '../../src/i18n/locales.mjs';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
@@ -134,6 +135,12 @@ async function handleMetaCapi(request, env) {
     return new Response(null, {
       status: 204,
       headers: { 'cache-control': PRIVATE_REVALIDATE }
+    });
+  }
+  if (!hasMarketingConsent(request)) {
+    return new Response(null, {
+      status: 204,
+      headers: { 'cache-control': PRIVATE_REVALIDATE, 'x-capi-status': 'no-consent' }
     });
   }
 

@@ -170,7 +170,9 @@ export function renderSiteFooter({ activePath, sectionPath }: FooterOptions = {}
     // tools/i18n.mjs puts the language list at the start of this row on translated routes.
     `<div class="footer-meta">${renderMachineLinks()}</div>`,
     renderPrivacySignal(),
-    `<p class="footer-legal"><span class="footer-legal-main"><span translate="no">© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span class="footer-policy">${LEGAL_NAV.map(link).join('')}</span></span><span>Design foundation: <a href="https://html5up.net/big-picture">Big Picture by HTML5 UP</a>.</span></p></div></footer>`
+    // Cookie choices, beside Privacy and Terms, reopens the consent panel (site-analytics.js), so
+    // taking consent back is as easy as giving it, from every page.
+    `<p class="footer-legal"><span class="footer-legal-main"><span translate="no">© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span class="footer-policy">${LEGAL_NAV.map(link).join('')}<button class="footer-cookie-choices" data-cookie-choices type="button">Cookie choices</button></span></span><span>Design foundation: <a href="https://html5up.net/big-picture">Big Picture by HTML5 UP</a>.</span></p></div></footer>`
   ].join('\n');
 }
 

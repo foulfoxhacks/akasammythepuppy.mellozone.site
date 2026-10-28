@@ -138,9 +138,10 @@ test('a translated page keeps the English page\'s segment structure', () => {
 });
 
 test('every script sentence is still written by a script', async () => {
-  const scripts = (await Promise.all(['public/assets/js/site-v18.js', 'src/lib/lanyard-presence.js']
+  const scripts = (await Promise.all(['public/assets/js/site-v18.js', 'public/assets/js/site-analytics.js', 'src/lib/lanyard-presence.js']
     .map((file) => fs.readFile(path.join(root, file), 'utf8')))).join('\n');
-  for (const english of CLIENT_STRINGS) assert.ok(scripts.includes(`'${english}'`), `no script writes "${english}"; update CLIENT_STRINGS in tools/i18n.mjs`);
+  // A sentence with an apostrophe in it is written in double quotes.
+  for (const english of CLIENT_STRINGS) assert.ok(scripts.includes(`'${english}'`) || scripts.includes(`"${english}"`), `no script writes "${english}"; update CLIENT_STRINGS in tools/i18n.mjs`);
 });
 
 // Each indexed language has its own sitemap, listed in robots.txt; a language that is not indexed

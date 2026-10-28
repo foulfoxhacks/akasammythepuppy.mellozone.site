@@ -181,12 +181,17 @@
       offer.append(sentence, actions);
       document.body.append(offer);
     };
+    // A first visit is asked about cookies first (site-analytics.js). The offer waits until the
+    // cookie bar is answered, so the two never stack at the bottom of the screen.
+    const consentPending = !/(?:^|;\s*)cc_cookie=/.test(document.cookie)
+      && navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1' && window.doNotTrack !== '1';
+    const afterConsent = (show) => (consentPending ? window.addEventListener('cc:onConsent', show, { once: true }) : show());
     if (!chosenLanguage()) {
       for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language || '']) {
         if (!tag || primary(tag) === primary(pageLanguage)) break;
         const link = offerFor(tag);
         if (!link) continue;
-        if (!link.hasAttribute('aria-current') && link.dataset.offer) showOffer(link);
+        if (!link.hasAttribute('aria-current') && link.dataset.offer) afterConsent(() => showOffer(link));
         break;
       }
     }

@@ -109,10 +109,6 @@ main [id] {
 .skip-link:focus {
   top: 1rem;
 }
-.tracking-noscript-pixel {
-  display: none !important;
-  visibility: hidden !important;
-}
 .trail-pixel {
   position: fixed;
   z-index: 1999;

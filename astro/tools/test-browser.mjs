@@ -116,7 +116,10 @@ try {
         const scriptPath = new URL(src).pathname;
         const legacyHash = /^\/assets\/js\/versioned\/site-(?:v18|motion|analytics)\.min\.[a-f0-9]{20}\.js$/.test(scriptPath);
         const astroHash = /^\/_astro\/[\w.-]+\.[\w-]{8}\.js$/.test(scriptPath);
-        if (!legacyHash && !astroHash) fail(route,'unversioned script',src);
+        // A third-party library kept in the site is versioned by its release folder, which is
+        // never reused for different code (public/assets/vendor/cookieconsent/3.1.0/).
+        const vendorRelease = /^\/assets\/vendor\/[\w-]+\/\d+\.\d+\.\d+\/[\w.-]+\.js$/.test(scriptPath);
+        if (!legacyHash && !astroHash && !vendorRelease) fail(route,'unversioned script',src);
         if (astroHash) {
           const expected = await fs.readFile(new URL('../dist'+scriptPath,import.meta.url));
           const delivered = Buffer.from(await (await fetch(src)).arrayBuffer());

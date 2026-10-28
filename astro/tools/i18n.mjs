@@ -73,7 +73,25 @@ export const CLIENT_STRINGS = [
   // The Mello Zone article cards
   'Read article',
   'Blog cache refreshed {time}',
-  'Showing the last packaged Mello Zone articles while the feed cache refreshes.'
+  'Showing the last packaged Mello Zone articles while the feed cache refreshes.',
+  // The cookie bar and Cookie choices panel (public/assets/js/site-analytics.js)
+  'Cookies on this site',
+  'This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, and Meta Pixel measures visits that come from Facebook and Instagram. None of them load until you choose.',
+  'Privacy policy',
+  'Accept all',
+  'Reject all',
+  'Choose',
+  'Cookie choices',
+  'Save choices',
+  'Close',
+  'Pick what may load. You can change this at any time with Cookie choices at the bottom of every page.',
+  'Necessary',
+  'Remembers this choice in a cookie on this site for six months, and keeps your display and language settings in your browser if you change them. Cloudflare handles each request to deliver and protect the site.',
+  'Analytics',
+  'Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Both set their own cookies.',
+  'Marketing',
+  "Meta Pixel and the Meta Conversions API record page views so Sammy can measure visits from Meta's apps. They use Meta's cookies (_fbp and _fbc).",
+  "If your browser sends Global Privacy Control or Do Not Track, everything optional stays off and this banner isn't shown."
 ];
 
 // ---- parsing --------------------------------------------------------------------------------

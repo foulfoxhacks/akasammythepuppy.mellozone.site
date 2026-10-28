@@ -161,6 +161,8 @@ for (const document of documents) {
     assert.ok(policy, `${document.route} has no policy links on the legal line`);
     assert.deepEqual(hrefs(policy), inLanguage(EXPECTED_LEGAL, document.locale));
     assert.ok(document.legal.includes(COPYRIGHT), `${document.route} changed the copyright wording`);
+    // Taking consent back must be as easy as giving it, from every page.
+    assert.match(policy, /<button class="footer-cookie-choices" data-cookie-choices(?:="")? type="button">[^<]+<\/button>/, `${document.route} has no Cookie choices button beside the policy links`);
   });
 }
 

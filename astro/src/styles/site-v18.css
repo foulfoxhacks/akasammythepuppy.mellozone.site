@@ -4540,8 +4540,24 @@ li {
   border-top: 1px solid rgba(255, 255, 255, .07);
   color: #756e7a;
 }
-.footer-legal a {
+.footer-legal a,
+.footer-legal .footer-cookie-choices {
   color: #aaa1ae;
+}
+/* Cookie choices is a button, since it opens a panel rather than going anywhere; it looks like the
+   policy links beside it. Without JavaScript nothing optional can load, so there is nothing to
+   choose and it is hidden. */
+.footer-legal .footer-cookie-choices {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+html:not(.js) .footer-cookie-choices {
+  display: none;
 }
 /* Privacy and Terms sit beside the copyright, where legal links are looked for, instead of
    trailing the footer navigation onto a line of their own. */
@@ -4910,11 +4926,6 @@ li {
     transform: none;
   }
 }
-.tracking-noscript-frame,
-.tracking-noscript-pixel {
-  display: none !important;
-  visibility: hidden !important;
-}
 .connect-v18-disclosure[open] summary:after {
   content: "\2212";
 }
@@ -5214,7 +5225,8 @@ li {
 .inner-page .footer-legal {
   color: #8f7863;
 }
-.inner-page .footer-legal a {
+.inner-page .footer-legal a,
+.inner-page .footer-legal .footer-cookie-choices {
   color: #bca58c;
 }
 @media (max-width: 58rem) {

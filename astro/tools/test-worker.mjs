@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import worker from '../worker/src/worker.js';
+import { CONSENT_REVISION } from '../worker/src/consent.js';
 
 const SITE = 'https://akasammythepuppy.me';
+// The cookie bar's record of a visitor who allowed marketing; the Worker forwards nothing without it.
+const consentCookie = (categories, revision = CONSENT_REVISION) => `cc_cookie=${encodeURIComponent(JSON.stringify({ categories, revision }))}`;
+const CONSENT = consentCookie(['necessary', 'analytics', 'marketing']);
 
 function request(body, headers = {}) {
   return new Request(`${SITE}/api/meta/events`, {
@@ -11,6 +15,7 @@ function request(body, headers = {}) {
       origin: SITE,
       'content-type': 'application/json',
       'user-agent': 'worker-regression-test',
+      cookie: CONSENT,
       ...headers
     },
     body: typeof body === 'string' ? body : JSON.stringify(body)
@@ -75,6 +80,15 @@ const event = {
   }
 };
 
+// Without marketing consent nothing is forwarded, whatever else the request carries.
+for (const cookie of ['', consentCookie(['necessary', 'analytics']), consentCookie(['necessary', 'marketing'], CONSENT_REVISION + 1), 'cc_cookie=not-json']) {
+  const refused = await worker.fetch(request(event, { cookie }), { ...env, META_CAPI_ACCESS_TOKEN: 'unit-test-secret' });
+  assert.equal(refused.status, 204, cookie || 'no cookie');
+  assert.equal(refused.headers.get('x-capi-status'), 'no-consent', cookie || 'no cookie');
+}
+// The browser script and the Worker read the same consent revision.
+assert.match(await readFile(new URL('../public/assets/js/site-analytics.js', import.meta.url), 'utf8'), new RegExp(`CONSENT_REVISION = ${CONSENT_REVISION};`));
+
 const unconfigured = await worker.fetch(request(event), env);
 assert.equal(unconfigured.status, 204);
 assert.equal(unconfigured.headers.get('x-capi-status'), 'not-configured');
@@ -90,7 +104,7 @@ globalThis.fetch = async (url, init) => {
 };
 try {
   const response = await worker.fetch(request(event, {
-    cookie: '_fbp=fb.1.123.test',
+    cookie: `_fbp=fb.1.123.test; ${CONSENT}`,
     referer: `${SITE}/`,
     'CF-Connecting-IP': '203.0.113.10'
   }), { ...env, META_CAPI_ACCESS_TOKEN: 'unit-test-secret' });

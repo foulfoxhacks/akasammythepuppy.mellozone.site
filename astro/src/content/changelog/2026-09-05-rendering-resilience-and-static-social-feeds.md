@@ -2,7 +2,7 @@
 title: "Rendering resilience and build-rendered social feeds"
 summary: "Reveal motion now fails open, one script owns section visibility, and locally cached social cards are included in the initial Astro HTML."
 date: "2026-09-05"
-updated: "2026-10-27"
+updated: "2026-10-28"
 slug: "rendering-resilience-and-build-rendered-social-feeds"
 keywords:
   - "rendered HTML"
@@ -49,6 +49,7 @@ keywords:
 ## Automated content refreshes
 
 <!-- AUTOMATED_FEED_UPDATES:START -->
+- 2026-10-28T12:50:21.055Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-10-27T23:46:11.283Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-10-27T07:49:21.346Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-10-26T23:09:40.579Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
@@ -60,7 +61,6 @@ keywords:
 - 2026-10-24T10:55:49.119Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-10-24T00:40:06.730Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-10-22T07:32:35.045Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
-- 2026-10-22T01:29:21.496Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 <!-- AUTOMATED_FEED_UPDATES:END -->
 
 ## Reveal and loader resilience

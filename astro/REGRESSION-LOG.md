@@ -12,6 +12,11 @@
 - Checks: `test-site-chrome` expects the link on every page and compares the built file with the
   Person record on the built Connect page; `check-canonical-delivery` (`npm run check:live`) checks
   the live file and its type.
+- After the deploy (4aa2b68), `check:live` failed twice with one ECONNRESET each, on a different
+  http:// redirect each run (`http://akasammythepuppy.me/`, then a `www` Work URL with a query).
+  Fetched on their own, both returned 308 to the canonical https URL three times out of three, and
+  the next full run passed: connection resets from this machine during the burst of requests, not
+  the site. Its summary also still said "5 discovery endpoints"; the count now comes from the list.
 
 ## Seven languages, language menu, footer icons — 2026-10-27
 

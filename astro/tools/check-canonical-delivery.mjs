@@ -28,6 +28,8 @@ export function assertIndexable(url, response, html) {
   }
 }
 
+const DISCOVERY_ENDPOINTS = ['/robots.txt', '/sitemap.xml', '/video-sitemap.xml', '/llms.txt', '/profile.json', '/.well-known/security.txt'];
+
 export function assertRedirect(source, status, location) {
   assert.ok([301, 308].includes(status), `${source}: expected a permanent redirect, got ${status}`);
   const target = new URL(source);
@@ -86,7 +88,7 @@ async function main() {
     }
   }
 
-  for (const pathname of ['/robots.txt', '/sitemap.xml', '/video-sitemap.xml', '/llms.txt', '/profile.json', '/.well-known/security.txt']) {
+  for (const pathname of DISCOVERY_ENDPOINTS) {
     await check(pathname, async () => {
       const response = await get(`${SITE}${pathname}`);
       assert.equal(response.status, 200);
@@ -100,7 +102,7 @@ async function main() {
     });
   }
   if (failures.length) throw new Error(`${failures.length} live delivery check(s) failed.`);
-  console.log(`Canonical delivery passed: ${urls.length} pages × 3 user agents with matching HTML/HTTP robots, 12 redirects, and 5 discovery endpoints.`);
+  console.log(`Canonical delivery passed: ${urls.length} pages × 3 user agents with matching HTML/HTTP robots, 12 redirects, and ${DISCOVERY_ENDPOINTS.length} discovery endpoints.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

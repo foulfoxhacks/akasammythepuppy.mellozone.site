@@ -141,6 +141,29 @@ test('a community snapshot, with images linked from Mello Zone, is rendered into
   assert.equal(await (await get('/')).text(), await builtPage('/'), 'the home page has no community feed');
 });
 
+const liveLink = (html) => html.match(/<a\b[^>]*\bdata-live-hero(?:="")?[^>]*>/)?.[0] ?? '';
+const isHidden = (tag) => /\shidden(?:="")?(?=[\s/>])/.test(tag);
+
+test('a live snapshot shows the hero LIVE link and marks the hero, in every language', async () => {
+  const live = { live: true, platform: 'twitch', channel: 'akasammythepuppy', title: 'Test stream', updatedAt: new Date(Date.now() - 1000).toISOString() };
+  assert.ok(isHidden(liveLink(await builtPage('/'))), 'the built home page has the LIVE link hidden');
+
+  const get = await worker({ 'feed:live': live });
+  for (const pathname of ['/', '/es/', '/ja/']) {
+    const html = await (await get(pathname)).text();
+    assert.match(html, /<section\b[^>]*\bid="home"[^>]*\bdata-live="twitch"/, `${pathname}: hero marked live`);
+    assert.ok(liveLink(html) && !isHidden(liveLink(html)), `${pathname}: LIVE link shown`);
+  }
+  for (const pathname of ['/about/', '/work/']) {
+    assert.equal(await (await get(pathname)).text(), await builtPage(pathname), `${pathname} must be untouched`);
+  }
+
+  const offline = await worker({ 'feed:live': { ...live, live: false } });
+  const home = await (await offline('/')).text();
+  assert.doesNotMatch(home, /data-live="twitch"/);
+  assert.ok(isHidden(liveLink(home)), 'offline: LIVE link hidden');
+});
+
 test('a snapshot that fails validation leaves the page exactly as built', async () => {
   const insecure = retitled('Should never appear');
   insecure.items[0].url = 'http://insecure.example/';

@@ -1,8 +1,13 @@
+/* Eleven links wrapped greedily as eight and three. In columns they line up instead: six and
+   five across, four to a row on tablets, and one swipeable row on phones. Each column is as wide
+   as its longest label and the columns spread across the row, so no label breaks onto a second
+   line and makes its row taller than the other. */
 .work-jump-nav {
   width: min(100% - 2rem, var(--content));
-  display: flex;
-  flex-wrap: wrap;
-  gap: .55rem 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  justify-content: space-between;
+  gap: .7rem 1.2rem;
   margin: 0 auto;
   padding: 1.15rem 0;
   border-bottom: 1px solid var(--line);
@@ -324,6 +329,9 @@
   .credential-grid {
     grid-template-columns: 1fr;
   }
+  .work-jump-nav {
+    grid-template-columns: repeat(4, auto);
+  }
 }
 @media (max-width: 56rem) {
   .experience-feature-grid {
@@ -336,6 +344,7 @@
     grid-template-columns: 1fr;
   }
   .work-jump-nav {
+    display: flex;
     overflow-x: auto;
     flex-wrap: nowrap;
     scrollbar-width: thin;

@@ -83,6 +83,12 @@
   display: none;
 }
 
+/* The platform mark on a feed post with no image is drawn white for the dark design; on the light
+   page it stays dark. */
+:root[data-theme=light] .social-feed-card .feed-card-no-image > img {
+  filter: drop-shadow(0 0 1.25rem var(--platform-color));
+}
+
 /* Languages. tools/i18n.mjs adds the footer list on translated pages and their English originals,
    once a language is published, and the note on translated legal pages. */
 .footer-languages {
@@ -345,6 +351,12 @@ html:not([data-display-ready]) .display-toggle {
    would give this link the card's text colour on its accent background. */
 :root[data-theme] .language-offer a {
   color: var(--display-on-accent);
+}
+/* The offer shares the bottom-right corner with the back-to-top button, which waits until the
+   offer is closed. */
+:root:has(.language-offer) body .back-to-top {
+  opacity: 0;
+  pointer-events: none;
 }
 .language-offer :is(a, button):focus-visible {
   outline: 3px solid var(--display-focus);
@@ -625,6 +637,64 @@ html:not([data-display-ready]) .display-toggle {
   outline: 3px solid var(--display-focus) !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 0 6px var(--display-focus-halo) !important;
+}
+
+/* Moving between pages: the old page fades out and the new one rises in, while the header stays
+   where it is. A browser without cross-document view transitions changes page as before. */
+@view-transition {
+  navigation: auto;
+}
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-old(root) {
+  animation: site-page-out .18s ease both;
+}
+::view-transition-new(root) {
+  animation: site-page-in .36s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes site-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes site-page-in {
+  from {
+    opacity: 0;
+    translate: 0 .75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+:root[data-motion=reduce]::view-transition-group(*),
+:root[data-motion=reduce]::view-transition-old(*),
+:root[data-motion=reduce]::view-transition-new(*) {
+  animation: none !important;
+}
+
+/* Section headings on the inner pages wipe up into view as they are scrolled to. Only clip-path
+   and position move, never opacity, so a heading is never drawn faded at any point. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root:not([data-motion=reduce]) .inner-page main h2 {
+      animation: heading-wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+}
+@keyframes heading-wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 .9rem;
+  }
+  to {
+    clip-path: inset(0 0 -.25em 0);
+    translate: 0 0;
+  }
 }
 
 /* Reduce motion, for visitors who want it whatever their device setting. This mirrors the

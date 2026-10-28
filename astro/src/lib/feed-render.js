@@ -23,7 +23,6 @@ export const SOCIAL_HOME_PLATFORMS = ['tiktok', 'instagram', 'bluesky'];
 export const SOCIAL_GROUP_LIMIT = 4;
 
 const platformLabels = { tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' };
-const platformGlyphs = { tiktok: 'TT', instagram: 'IG', bluesky: 'BS', youtube: 'YT' };
 const platformUrls = {
   tiktok: 'https://www.tiktok.com/@akasammythepuppy',
   instagram: 'https://www.instagram.com/akasammythepuppy',
@@ -54,9 +53,11 @@ export function renderSocialCard(item, fallback = false) {
   const title = cleanText(item.title || item.text || `${platformLabel(platform)} post`);
   const text = cleanText(item.text);
   const imageAlt = cleanText(item.imageAlt || `${platformLabel(platform)} preview: ${title || 'creator post'}`);
+  // A post without an image (most Bluesky posts) shows the platform's own mark on its colour
+  // instead of an empty panel. It used to show a two-letter code such as "BS".
   const image = item.image
     ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(imageAlt)}" width="${Number(item.imageWidth) || 1280}" height="${Number(item.imageHeight) || 720}" loading="lazy" decoding="async"/>`
-    : `<div class="feed-card-no-image" aria-hidden="true">${escapeHtml(platformGlyphs[platform] || 'POST')}</div>`;
+    : `<div class="feed-card-no-image" data-platform="${escapeHtml(platform)}" aria-hidden="true">${platformIcons[platform] ? `<img src="${escapeHtml(platformIcons[platform])}" alt="" width="64" height="64"/>` : ''}</div>`;
   const icon = platformIcons[platform]
     ? `<img src="${escapeHtml(platformIcons[platform])}" alt="${escapeHtml(platformLabel(platform))}" width="15" height="15" aria-hidden="true"/>`
     : '';
@@ -171,6 +172,22 @@ const checkDates = (name, snapshot) => {
   if (!Number.isFinite(Date.parse(snapshot.generatedAt))) throw Error(`${name}: generatedAt is not a date`);
   if (Date.parse(snapshot.generatedAt) > Date.now() + 60000) throw Error(`${name}: generatedAt is in the future`);
 };
+
+// ── Live ────────────────────────────────────────────────────────────────────────────────────
+
+// While Sammy is live on Twitch the home hero shows its "LIVE now on Twitch" link and takes its
+// live look. Every built home page carries the link with `hidden`. The build applies the packaged
+// status and the Worker the latest snapshot, both through these attribute changes, so the two
+// cannot disagree about what live looks like. A null value removes the attribute.
+export const isLiveOnTwitch = (snapshot) => snapshot?.live === true && (snapshot.platform ?? 'twitch') === 'twitch';
+
+export function liveHeroAttributes(snapshot) {
+  const live = isLiveOnTwitch(snapshot);
+  return [
+    ['#home', { 'data-live': live ? 'twitch' : null }],
+    ['[data-live-hero]', { hidden: live ? null : '' }]
+  ];
+}
 
 export const FEED_VALIDATORS = {
   social(snapshot) {

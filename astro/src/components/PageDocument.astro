@@ -1,6 +1,7 @@
 ---
 import { injectStaticSocialFeeds } from '../lib/static-social-feed';
 import { injectStaticCommunityFeed } from '../lib/static-community-feed';
+import { injectStaticLiveStatus } from '../lib/static-live-status';
 import { injectPageKeywords } from '../lib/page-topics';
 import { LAYOUT_SAFETY_STYLE } from '../lib/layout-safety';
 import { DISPLAY_HEAD } from '../lib/display-preferences';
@@ -15,7 +16,7 @@ const revealSafety = '<style>.js .reveal:not(.reveal-pending){opacity:1;transfor
 // The shared header and footer come from src/lib/site-chrome.ts; the page's own pathname
 // decides which navigation entry is marked as current.
 const withChrome = injectSiteChrome(source, { activePath: Astro.url.pathname });
-const renderedSource = injectPageKeywords(await injectStaticCommunityFeed(await injectStaticSocialFeeds(withChrome)));
+const renderedSource = injectPageKeywords(await injectStaticLiveStatus(await injectStaticCommunityFeed(await injectStaticSocialFeeds(withChrome))));
 const document = renderedSource
   .replace(/^\s*<!doctype html>\s*/i, '')
   .replace('</head>', `${LAYOUT_SAFETY_STYLE}${revealSafety}${DISPLAY_HEAD}</head>`)

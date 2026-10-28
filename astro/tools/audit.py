@@ -708,7 +708,10 @@ for marker in ["runLoader", "startHeroMotion", "loader-running", "sammy-intro-se
     if marker in motion_source:
         errors.append(f"motion script must not restore the startup intro: {marker}")
 home_css = (SOURCE / "public" / "assets" / "css" / "site-home-v19.min.css").read_text(encoding="utf-8")
-for marker in ["site-loader", "title-in", "hero-drift", "ring-spin", "portal-breathe"]:
+# The startup intro (a loading overlay and timed title entrances) stays out. Slow ambient motion in
+# the hero, which delays nothing, was approved again by Sammy on 2026-10-27, so the old
+# "hero-drift", "ring-spin" and "portal-breathe" names are no longer blocked.
+for marker in ["site-loader", "title-in"]:
     if marker in home_css:
         errors.append(f"homepage CSS must not restore startup animation: {marker}")
 for relative in ROUTES:

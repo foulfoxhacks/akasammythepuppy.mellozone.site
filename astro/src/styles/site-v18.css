@@ -1079,31 +1079,39 @@ main {
   color: #d4c9d2;
   font-size: .83rem;
 }
+/* In the bottom-right corner, where a floating control is expected, instead of the middle of the
+   screen over the text being read; dark and amber like the rest of the site instead of a bright
+   white circle. */
 .back-to-top {
   position: fixed;
-  left: 50%;
-  bottom: 1rem;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   z-index: 70;
   width: 2.65rem;
   height: 2.65rem;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(0, 0, 0, .12);
+  border: 1px solid rgba(255, 200, 87, .45);
   border-radius: 50%;
-  background: #fffffff5;
-  color: #21161c;
+  background: rgba(18, 10, 6, .92);
+  color: #ffd083;
   font-size: 1rem;
   font-weight: 900;
   text-decoration: none;
-  box-shadow: 0 .5rem 1.6rem #00000038;
+  box-shadow: 0 .5rem 1.6rem #0000005c, 0 0 1.2rem rgba(255, 104, 30, .18);
+  backdrop-filter: blur(8px);
   opacity: 0;
-  transform: translate(-50%, .7rem);
+  transform: translateY(.7rem);
   pointer-events: none;
-  transition: opacity .2s ease, transform .2s ease;
+  transition: opacity .22s ease, transform .22s ease, border-color .2s ease;
+}
+.back-to-top:hover,
+.back-to-top:focus-visible {
+  border-color: #ffc857;
 }
 .creator-home.show-top .back-to-top {
   opacity: 1;
-  transform: translate(-50%);
+  transform: none;
   pointer-events: auto;
 }
 @media (max-width: 880px) {
@@ -1400,16 +1408,45 @@ main {
   transform: scale(1.025);
   filter: brightness(1.04);
 }
+/* A post with no image: the platform's mark, glowing on its own colour. */
 .feed-card-no-image {
+  --platform-color: #ff8dd0;
   width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
   padding: 1.5rem;
-  color: #ffffff52;
-  font-size: clamp(2.8rem, 7vw, 5rem);
-  font-weight: 900;
-  letter-spacing: -.06em;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      color-mix(in srgb, var(--platform-color) 34%, transparent),
+      transparent 62%),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--platform-color) 14%, #0b0710),
+      #050308);
+}
+.feed-card-no-image[data-platform=bluesky] {
+  --platform-color: #1185fe;
+}
+.feed-card-no-image[data-platform=tiktok] {
+  --platform-color: #fe2c55;
+}
+.feed-card-no-image[data-platform=instagram] {
+  --platform-color: #e1306c;
+}
+.feed-card-no-image[data-platform=youtube] {
+  --platform-color: #ff0033;
+}
+.social-feed-card .feed-card-no-image img {
+  width: clamp(3rem, 22%, 4.5rem);
+  height: auto;
+  filter: invert(1) drop-shadow(0 0 1.25rem var(--platform-color));
+  transform: none;
+}
+.social-feed-card:is(:hover, :focus-visible) .feed-card-no-image img {
+  filter: invert(1) drop-shadow(0 0 1.75rem var(--platform-color));
+  transform: scale(1.06);
 }
 .feed-platform {
   position: absolute;
@@ -4660,10 +4697,15 @@ li {
 .inner-page .nav-cta {
   border-color: #ff994ab3;
 }
+/* clip rather than hidden: hidden made <main> a scroll container that never scrolls, so the
+   section headings' scroll-linked wipe (site-display.css) followed it and never played.
+   flow-root keeps the new formatting context hidden used to create, so margins inside still
+   stop at <main>'s edge. */
 .inner-page main {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  display: flow-root;
+  overflow: clip;
   background: transparent;
 }
 .inner-page main:before {

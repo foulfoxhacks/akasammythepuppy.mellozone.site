@@ -7,6 +7,7 @@
 
 import {
   SOCIAL_PLATFORMS,
+  liveHeroAttributes,
   renderCommunityCards,
   renderSocialGroup,
   renderSocialHome,
@@ -17,13 +18,15 @@ import { contentTag, readKvSnapshot } from './feeds.js';
 
 // Which feeds each page shows. Their containers are elements that survive the build unchanged.
 export const FEED_PAGES = {
-  '/': ['social'],
+  '/': ['social', 'live'],
   '/work/': ['social'],
   '/community/': ['community']
 };
 
-// [selector, { html } | { text }] pairs: what replaces each container's contents.
+// [selector, { html } | { text } | { attrs }] pairs: what replaces each container's contents, or
+// which of its attributes change.
 const REWRITES = {
+  live: (feed) => liveHeroAttributes(feed).map(([selector, attrs]) => [selector, { attrs }]),
   social(feed) {
     const label = socialUpdatedLabel(feed);
     return [
@@ -104,7 +107,12 @@ export function renderFeedPage(response, rewrites) {
   for (const [selector, content] of rewrites) {
     rewriter = rewriter.on(selector, {
       element(element) {
-        if ('html' in content) element.setInnerContent(content.html, { html: true });
+        if ('attrs' in content) {
+          for (const [name, value] of Object.entries(content.attrs)) {
+            if (value === null) element.removeAttribute(name);
+            else element.setAttribute(name, value);
+          }
+        } else if ('html' in content) element.setInnerContent(content.html, { html: true });
         else element.setInnerContent(content.text);
       }
     });

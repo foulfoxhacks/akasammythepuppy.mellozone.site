@@ -54,7 +54,9 @@ try {
     } catch (error) { fail(route, 'indexability', error.message); }
     const startup = await page.evaluate(() => ({
       loader: Boolean(document.querySelector('[data-site-loader],.site-loader,.loader-running,.loader-lock')),
-      animations: document.getAnimations().filter(a => a.effect?.target?.closest('.site-header,.hero-scene')).length,
+      // Nothing a visitor reads may animate in. Decorative layers marked aria-hidden (the hero
+      // portal and backdrop) may move: Sammy approved their slow ambient motion on 2026-10-27.
+      animations: document.getAnimations().filter(a => a.effect?.target?.closest('.site-header,.hero-scene') && !a.effect.target.closest('[aria-hidden="true"]')).length,
       titleHidden: [...document.querySelectorAll('h1,h1 span')].some(e => getComputedStyle(e).opacity === '0')
     }));
     entry.startup = startup;

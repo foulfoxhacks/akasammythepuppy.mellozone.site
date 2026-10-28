@@ -8,6 +8,10 @@
   --purple: #e75f12;
   --orange: #ff681e;
   --gold: #ffc857;
+  /* A second and third accent beside the amber: each section takes a mood from its photo. */
+  --violet: #9b6cff;
+  --pink: #ff8dd0;
+  --cyan: #5fd4ff;
   --header-height: 4.8rem;
   --content: 92rem;
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -124,7 +128,9 @@ main [id] {
   --zone-two: var(--purple);
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* clip, unlike hidden, does not make the section a scroll container, so a sticky photo inside
+     it sticks to the window. */
+  overflow: clip;
   border-top: 1px solid rgba(255, 255, 255, .08);
   background: var(--ink-soft);
 }
@@ -152,28 +158,31 @@ main [id] {
   transform: scale(1);
 }
 #about {
-  --zone: var(--blue);
-  --zone-two: var(--purple);
+  --zone: var(--violet);
+  --zone-two: var(--pink);
+  --focus-y: 22%;
 }
 #live {
-  --zone: var(--orange);
-  --zone-two: var(--gold);
+  --zone: var(--violet);
+  --zone-two: var(--orange);
+  --focus-y: 38%;
 }
 #content {
-  --zone: var(--purple);
-  --zone-two: var(--blue);
+  --zone: var(--pink);
+  --zone-two: var(--gold);
 }
 #community {
   --zone: var(--gold);
   --zone-two: var(--orange);
+  --focus-y: 45%;
 }
 #projects {
-  --zone: var(--blue);
-  --zone-two: var(--orange);
+  --zone: var(--cyan);
+  --zone-two: var(--violet);
 }
 #links {
-  --zone: var(--purple);
-  --zone-two: var(--gold);
+  --zone: var(--pink);
+  --zone-two: var(--violet);
 }
 .hero-scene {
   min-height: 100svh;
@@ -290,6 +299,121 @@ main [id] {
   border-color: #b87333c7;
   border-style: dashed;
 }
+/* The rings turn slowly, carrying their glowing points around the orbit; the inner ring turns the
+   other way and the core breathes. The reduced-motion rules stop all three where they began. */
+.portal-ring-outer {
+  animation: portal-turn 90s linear infinite;
+}
+.portal-ring-inner {
+  animation: portal-turn 140s linear infinite reverse;
+}
+.portal-core {
+  animation: portal-breathe 7s ease-in-out infinite;
+}
+@keyframes portal-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes portal-breathe {
+  50% {
+    opacity: .6;
+    scale: .96;
+  }
+}
+/* While Sammy is live on Twitch (data-live on the hero, set by the build from the packaged status
+   and by the Worker from the latest one), the hero shows its LIVE link with a pulsing dot, and
+   the portal glows Twitch violet and turns three times faster. */
+.hero-live {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 1.1rem;
+  padding: .45rem .9rem .45rem .7rem;
+  border: 1px solid rgba(176, 132, 255, .75);
+  border-radius: 999px;
+  background: rgba(30, 14, 52, .82);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  box-shadow: 0 0 1.6rem rgba(145, 70, 255, .45);
+}
+.hero-live[hidden] {
+  display: none;
+}
+.hero-live:hover,
+.hero-live:focus-visible {
+  border-color: #d6c2ff;
+}
+/* Drawn here rather than as an element in the link, so the link's text is exactly the sentence
+   the translations have. */
+.hero-live:before {
+  content: "";
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  background: #ff3b5c;
+  animation: live-pulse 1.6s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 59, 92, .7);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 .6rem rgba(255, 59, 92, 0);
+  }
+}
+.hero-scene[data-live] .instance-portal {
+  filter: drop-shadow(0 0 3rem rgba(145, 70, 255, .5));
+}
+.hero-scene[data-live] .portal-ring {
+  border-color: rgba(176, 132, 255, .85);
+  box-shadow: inset 0 0 2rem rgba(145, 70, 255, .35), 0 0 2.2rem rgba(145, 70, 255, .55);
+}
+.hero-scene[data-live] .portal-ring-outer {
+  animation-duration: 30s;
+}
+.hero-scene[data-live] .portal-ring:before,
+.hero-scene[data-live] .portal-ring:after {
+  background:
+    radial-gradient(
+      circle,
+      #fff,
+      #b084ff 32%,
+      transparent 70%);
+}
+/* Scrolling away from the hero, the photo sinks a little slower than the page and the portal
+   drifts up and fades: depth without any script. Scroll-linked motion ignores animation time, so
+   it is switched on only where motion is welcome rather than relying on the reduced-motion rules. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    :root:not([data-motion=reduce]) .hero-backdrop img {
+      animation: hero-sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+    :root:not([data-motion=reduce]) .instance-portal {
+      animation: portal-rise linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+  }
+}
+@keyframes hero-sink {
+  to {
+    translate: 0 14svh;
+  }
+}
+@keyframes portal-rise {
+  to {
+    translate: 0 -12svh;
+    opacity: .3;
+  }
+}
 .portal-core {
   inset: 28%;
   border: 1px solid rgba(255, 200, 87, .3);
@@ -356,7 +480,8 @@ main [id] {
   font-weight: 760;
 }
 .creator-tagline strong {
-  color: var(--gold);
+  color: var(--pink);
+  text-shadow: 0 0 1.1rem rgba(255, 141, 208, .45);
 }
 .hero-actions {
   display: flex;
@@ -412,7 +537,8 @@ main [id] {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  /* Each section sets where the faces are, so a crop to any shape keeps them in frame. */
+  object-position: center var(--focus-y, 50%);
   filter: saturate(.72) contrast(1.08) brightness(.72);
   transform: scale(1.1);
   transition: filter 1.25s ease, transform 1.6s var(--ease);
@@ -697,8 +823,10 @@ main [id] {
       #120905,
       var(--ink));
 }
+/* The same side margin as the split sections around it, so the heading and cards line up with
+   their cards instead of running to within 16px of the screen edge. */
 .feed-shell {
-  width: min(100% - 2rem, var(--content));
+  width: min(100% - 2 * clamp(1.5rem, 4vw, 4.5rem), var(--content));
   margin-inline: auto;
   padding-block: clamp(7rem, 10vw, 10rem);
 }
@@ -800,13 +928,43 @@ main [id] {
   filter: saturate(1.08);
   transform: scale(1.04);
 }
+/* A post with no image: the platform's mark, glowing on its own colour. */
 .feed-card-no-image {
+  --platform-color: #ff8dd0;
   height: 100%;
   display: grid;
   place-items: center;
-  color: #ffffff42;
-  font-size: 3rem;
-  font-weight: 900;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      color-mix(in srgb, var(--platform-color) 34%, transparent),
+      transparent 62%),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--platform-color) 14%, #0b0710),
+      #050308);
+}
+.feed-card-no-image[data-platform=bluesky] {
+  --platform-color: #1185fe;
+}
+.feed-card-no-image[data-platform=tiktok] {
+  --platform-color: #fe2c55;
+}
+.feed-card-no-image[data-platform=instagram] {
+  --platform-color: #e1306c;
+}
+.feed-card-no-image[data-platform=youtube] {
+  --platform-color: #ff0033;
+}
+.social-feed-card .feed-card-no-image img {
+  width: clamp(3rem, 22%, 4.5rem);
+  height: auto;
+  filter: invert(1) drop-shadow(0 0 1.25rem var(--platform-color));
+  transform: none;
+}
+.social-feed-card:is(:hover, :focus-visible) .feed-card-no-image img {
+  filter: invert(1) drop-shadow(0 0 1.75rem var(--platform-color));
+  transform: scale(1.06);
 }
 .feed-platform {
   position: absolute;
@@ -923,31 +1081,39 @@ main [id] {
   color: #cfc7d3;
   font-size: .84rem;
 }
+/* In the bottom-right corner, where a floating control is expected, instead of the middle of the
+   screen over the text being read; dark and amber like the rest of the site instead of a bright
+   white circle. */
 .back-to-top {
   position: fixed;
-  left: 50%;
-  bottom: 1rem;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   z-index: 70;
   width: 2.7rem;
   height: 2.7rem;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(0, 0, 0, .12);
+  border: 1px solid rgba(255, 200, 87, .45);
   border-radius: 50%;
-  background: #fffffff5;
-  color: #21161c;
+  background: rgba(18, 10, 6, .92);
+  color: #ffd083;
   font-size: 1rem;
   font-weight: 900;
   text-decoration: none;
-  box-shadow: 0 .5rem 1.6rem #0000003d;
+  box-shadow: 0 .5rem 1.6rem #0000005c, 0 0 1.2rem rgba(255, 104, 30, .18);
+  backdrop-filter: blur(8px);
   opacity: 0;
-  transform: translate(-50%, .7rem);
+  transform: translateY(.7rem);
   pointer-events: none;
-  transition: opacity .22s ease, transform .22s var(--ease);
+  transition: opacity .22s ease, transform .22s ease, border-color .2s ease;
+}
+.back-to-top:hover,
+.back-to-top:focus-visible {
+  border-color: #ffc857;
 }
 .show-top .back-to-top {
   opacity: 1;
-  transform: translate(-50%);
+  transform: none;
   pointer-events: auto;
 }
 .js .reveal {
@@ -989,28 +1155,32 @@ main [id] {
 .js .scene-copy.reveal.is-visible > *:nth-child(n+6) {
   transition-delay: .32s;
 }
+/* The photo and the card start on the same line. The card is usually the taller of the two, so
+   the photo stays in view beside it while the card is read and finishes level with its end.
+   Centring them against each other started the photo about 100px below the card, and a 12vh
+   margin on the card added a second empty band above the section's own padding. */
 @media (min-width: 64.01rem) {
   .split-scene,
   .split-scene.copy-first {
-    min-height: 125svh;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: 1fr;
-    align-items: center;
+    grid-template-rows: auto;
+    align-items: start;
     padding: clamp(5rem, 8vw, 9rem) clamp(1.5rem, 4vw, 4.5rem);
   }
   .split-scene .scene-visual {
     grid-row: 1;
-    min-height: 76svh;
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    min-height: 0;
     height: min(82svh, 58rem);
-    align-self: center;
+    align-self: start;
     box-shadow: 0 3rem 7rem #0000007a;
   }
   .split-scene .scene-copy {
     grid-row: 1;
     z-index: 4;
     min-height: 0;
-    align-self: center;
-    margin-block: 12vh;
+    align-self: start;
     padding: clamp(3rem, 5.2vw, 6rem);
     border: 1px solid rgba(255, 200, 87, .16);
     box-shadow: 0 2rem 6rem #00000094;
@@ -1064,13 +1234,18 @@ main [id] {
   .split-scene.copy-first .scene-visual {
     order: 1;
   }
+  /* Stacked, a portrait photo at full width ran to 1820px tall on a 1024px screen. */
   .scene-visual {
-    min-height: 70svh;
+    min-height: 0;
+    height: min(72svh, 44rem);
     clip-path: polygon(0 0, 94% 0, 100% 7%, 100% 100%, 0 100%);
   }
   .scene-copy {
     min-height: 70svh;
     padding: 6.5rem clamp(1.25rem, 6vw, 3rem);
+  }
+  .feed-shell {
+    width: min(100% - 2 * clamp(1.25rem, 6vw, 3rem), var(--content));
   }
   .feed-heading {
     grid-template-columns: 1fr;
@@ -1123,6 +1298,7 @@ main [id] {
   }
   .scene-visual {
     min-height: 0;
+    height: auto;
     aspect-ratio: 4 / 5;
   }
   .scene-visual-landscape {
@@ -1147,7 +1323,7 @@ main [id] {
     width: 100%;
   }
   .feed-shell {
-    width: min(100% - 1.2rem, var(--content));
+    width: min(100% - 2.4rem, var(--content));
     padding-block: 5.5rem;
   }
   .social-feed-grid {

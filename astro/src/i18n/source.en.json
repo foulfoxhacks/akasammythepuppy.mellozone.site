@@ -376,6 +376,9 @@
     "/privacy/",
     "/terms/"
   ],
+  "LIVE now on Twitch": [
+    "/"
+  ],
   "Hey, I'm Sammy. Thank you for stopping by my page!": [
     "/"
   ],
@@ -560,32 +563,6 @@
   "The Connect page keeps the creator, social, community, and contact links together in one place.": [
     "/"
   ],
-  "This site respects Global Privacy Control and Do Not Track.": [
-    "/",
-    "/about/",
-    "/work/",
-    "/community/",
-    "/schedule/",
-    "/live/",
-    "/connect/",
-    "/press/",
-    "/projects/",
-    "/privacy/",
-    "/terms/"
-  ],
-  "Your choices": [
-    "/",
-    "/about/",
-    "/work/",
-    "/community/",
-    "/schedule/",
-    "/live/",
-    "/connect/",
-    "/press/",
-    "/projects/",
-    "/privacy/",
-    "/terms/"
-  ],
   "Home": [
     "/",
     "/about/",
@@ -665,6 +642,32 @@
     "/terms/"
   ],
   "For machines": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "This site respects Global Privacy Control and Do Not Track.": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Your choices": [
     "/",
     "/about/",
     "/work/",
@@ -833,6 +836,19 @@
     "/privacy/",
     "/terms/"
   ],
+  "Footer navigation": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
   "Your browser sends Global Privacy Control, so analytics are off for this visit.": [
     "/",
     "/about/",
@@ -860,19 +876,6 @@
     "/terms/"
   ],
   "Your browser sends no privacy signal. Turn on Global Privacy Control to switch analytics off.": [
-    "/",
-    "/about/",
-    "/work/",
-    "/community/",
-    "/schedule/",
-    "/live/",
-    "/connect/",
-    "/press/",
-    "/projects/",
-    "/privacy/",
-    "/terms/"
-  ],
-  "Footer navigation": [
     "/",
     "/about/",
     "/work/",

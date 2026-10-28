@@ -1,5 +1,58 @@
 # Screaming Frog follow-up regression log
 
+## Polish, motion, section colours, live hero — 2026-10-27
+
+- The pieces:
+  - `site-home-v19.css`: desktop split sections align at the top (`align-items: start`, the
+    photo `position: sticky`), the card's `margin-block: 12vh` and the section's `125svh`
+    minimum are gone; `.creator-scene` is `overflow: clip` so the sticky photo sticks to the
+    window; each section sets `--focus-y` for its photo's `object-position`; stacked photos are
+    `min(72svh, 44rem)` tall on tablets; `.feed-shell` uses the split sections' side margins;
+    section moods use the new `--violet`, `--pink` and `--cyan`; the portal rings turn
+    (`portal-turn`), the core breathes, and the hero photo and portal move with the scroll
+    (`hero-sink`, `portal-rise`, scroll-driven, inside `prefers-reduced-motion: no-preference`
+    and `:root:not([data-motion=reduce])` because duration-based reduced-motion rules do not stop
+    scroll-linked animation).
+  - `site-portfolio-v24.css`: `.work-jump-nav` is a grid, `repeat(6, auto)` spread with
+    `space-between` (four columns under 64rem, a swipeable flex row under 48rem).
+  - `site-v18.css` and `site-home-v19.css`: `.back-to-top` in the bottom-right corner;
+    `site-display.css` hides it while `.language-offer` is on the page.
+  - `feed-render.js`: a post without an image renders the platform icon in
+    `.feed-card-no-image[data-platform]` instead of a two-letter code; `liveHeroAttributes()` is the
+    one definition of the live hero's attribute changes, applied by `src/lib/static-live-status.ts`
+    at build time and by `worker/src/feed-pages.js` (new `live` rewrite on `/`, with `{ attrs }`
+    support in `renderFeedPage`) at request time. Today nothing writes `feed:live` to KV: the
+    ten-minute `update-live-status` workflow commits `live-status.json`, so the hero follows each
+    deploy. The Worker path takes effect as soon as a live snapshot is stored.
+  - `site-display.css`: cross-document view transitions (`@view-transition`, the header named
+    `site-header`), turned off for reduced motion; inner-page `main h2` wipe in on a `view()`
+    timeline.
+- Failed on the way, then fixed:
+  - **Cropping a portrait photo to a wide tablet frame cut the faces off.** Each section now
+    names its focus point (About 22%, Live 38%, Community 45%).
+  - **"Professional experience" wrapped in an equal-width six-column grid,** making the first row
+    taller than the second. Columns now size to their longest label.
+  - **The feed's side margin on tablets was 41px against the sections' 48px.** `.feed-shell` takes
+    the tablet padding formula in the 64rem block.
+  - **The new hero link was not translated** (1150/1151 segments in every language). The pulsing
+    dot was an element inside the link, so the extracted sentence included its markup and matched
+    no translation. The dot is now `.hero-live:before`, and the link text is exactly "LIVE now on
+    Twitch", which every catalog already had from the Live page.
+  - **The inner-page heading wipe never played.** `.inner-page main` had `overflow: hidden`,
+    which makes `<main>` the scroll container a `view()` timeline follows, and `<main>` never
+    scrolls. It is `overflow: clip` with `display: flow-root` to keep the formatting context.
+  - **The live portal's glowing points stayed orange.** `:is(:before, :after)` is invalid,
+    pseudo-elements cannot go inside `:is()`, so the rule was dropped; it is two selectors now.
+  - **`audit.py` failed: "homepage CSS must not restore startup animation: portal-breathe".** The
+    2026-09-07 release removed the first-visit intro and the continuous hero animations, and the
+    audit blocked their names. Asked directly, Sammy chose to keep the slow turning rings and
+    breathing core (they delay nothing, and reduced motion stops them). The guard now blocks only
+    the startup intro's markers (`site-loader`, `title-in`, and the motion-script markers).
+  - **`test-browser` failed "immediate primary content" on `/` (5 animations).** It counted every
+    animation in the header and hero. It now counts those outside `[aria-hidden="true"]`, so the
+    decorative portal and backdrop may move while anything a visitor reads still may not animate
+    in; the loader and hidden-title checks are unchanged.
+
 ## profile.json in the For machines row — 2026-10-27
 
 - Sammy's example For machines row included `profile.json`, which the site did not have, so the

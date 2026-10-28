@@ -1,5 +1,18 @@
 # Screaming Frog follow-up regression log
 
+## profile.json in the For machines row — 2026-10-27
+
+- Sammy's example For machines row included `profile.json`, which the site did not have, so the
+  first release left it out. `src/pages/profile.json.ts` now builds it from the Person record
+  (`/#sammy`) in `src/page-source/connect.html`, the page that is the directory of Sammy's official
+  profiles; it adds only `@context`, so it cannot claim anything the Connect page does not. The
+  build fails if that record goes missing.
+- `MACHINE_LINKS` lists it between llms.txt and robots.txt; `public/_headers` serves it as
+  `application/ld+json` with `noindex, follow`, like llms.txt.
+- Checks: `test-site-chrome` expects the link on every page and compares the built file with the
+  Person record on the built Connect page; `check-canonical-delivery` (`npm run check:live`) checks
+  the live file and its type.
+
 ## Seven languages, language menu, footer icons — 2026-10-27
 
 - The pieces:

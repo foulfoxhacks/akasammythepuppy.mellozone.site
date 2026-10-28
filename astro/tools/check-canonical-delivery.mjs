@@ -86,11 +86,11 @@ async function main() {
     }
   }
 
-  for (const pathname of ['/robots.txt', '/sitemap.xml', '/video-sitemap.xml', '/llms.txt', '/.well-known/security.txt']) {
+  for (const pathname of ['/robots.txt', '/sitemap.xml', '/video-sitemap.xml', '/llms.txt', '/profile.json', '/.well-known/security.txt']) {
     await check(pathname, async () => {
       const response = await get(`${SITE}${pathname}`);
       assert.equal(response.status, 200);
-      assert.match(response.headers.get('content-type') || '', pathname.endsWith('.xml') ? /xml/i : /text\/plain/i);
+      assert.match(response.headers.get('content-type') || '', pathname.endsWith('.xml') ? /xml/i : pathname.endsWith('.json') ? /application\/ld\+json/i : /text\/plain/i);
       const body = await response.text();
       assert.ok(body.trim(), 'Discovery endpoint must not be empty');
       if (pathname === '/robots.txt') {

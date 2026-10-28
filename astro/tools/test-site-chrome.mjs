@@ -39,7 +39,7 @@ const EXPECTED_SOCIAL = [
 ];
 const NOT_OWN_PROFILES = new Set(['https://discord.mellozone.site/', 'https://mellozone.site/']);
 // The machine-readable files, linked from every footer; an indexed language links its own sitemap.
-const EXPECTED_MACHINES = ['/rss.xml', '/sitemap.xml', '/llms.txt', '/robots.txt', '/.well-known/security.txt'];
+const EXPECTED_MACHINES = ['/rss.xml', '/sitemap.xml', '/llms.txt', '/profile.json', '/robots.txt', '/.well-known/security.txt'];
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -200,4 +200,18 @@ test('no page carries more than one aria-current="page" per navigation', () => {
       assert.ok(count <= 1, `${document.route} ${name} has ${count} aria-current="page" links`);
     }
   }
+});
+
+// Every footer links /profile.json. It must say exactly what the Connect page, the directory of
+// Sammy's official profiles, says about Sammy, so a crawler reading either gets the same identity.
+test('profile.json is the Person record the Connect page publishes', async () => {
+  const profile = JSON.parse(await fs.readFile(path.join(dist, 'profile.json'), 'utf8'));
+  const connect = await fs.readFile(path.join(dist, 'connect', 'index.html'), 'utf8');
+  const person = [...connect.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .flatMap(([, json]) => { const data = JSON.parse(json); return data['@graph'] ?? [data]; })
+    .find((node) => node['@id'] === 'https://akasammythepuppy.me/#sammy' && [node['@type']].flat().includes('Person'));
+  assert.ok(person, 'the built Connect page has no Person record for /#sammy');
+  assert.equal(profile['@context'], 'https://schema.org');
+  const { '@context': _context, ...record } = profile;
+  assert.deepEqual(record, person);
 });

@@ -45,8 +45,12 @@ a tidier footer.
 - **The home page's Official Creator Links section** no longer has its row of platform buttons.
   Its "Open every official link" button to the Links page stays.
 - **For machines:** a footer row links to the RSS feed, the sitemap (each language's own on its
-  pages), llms.txt, robots.txt and security.txt, so a crawler finds them from any page.
+  pages), llms.txt, profile.json, robots.txt and security.txt, so a crawler finds them from any
+  page.
 - **A new RSS feed** at `/rss.xml` lists the changelog and blog entries, newest first.
+- **A profile file** at `/profile.json` gives Sammy's names, contact address, images and official
+  profiles in schema.org form. It is the same record the Links page publishes, read from that page
+  when the site is built, so the two always agree.
 - **An even layout:** the footer is now a stack of full-width rows instead of two columns, so
   there is no empty block under the page links. The page links sit between two thin rules, all in
   one row on wide screens, in seven even columns on laptops and tablets, and in two on phones. The

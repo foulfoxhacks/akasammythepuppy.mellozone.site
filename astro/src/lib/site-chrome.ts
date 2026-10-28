@@ -66,6 +66,7 @@ export const MACHINE_LINKS: ReadonlyArray<readonly [string, string]> = [
   ['/rss.xml', 'RSS'],
   ['/sitemap.xml', 'Sitemap'],
   ['/llms.txt', 'llms.txt'],
+  ['/profile.json', 'profile.json'],
   ['/robots.txt', 'robots.txt'],
   ['/.well-known/security.txt', 'security.txt']
 ];

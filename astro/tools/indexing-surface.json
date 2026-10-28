@@ -788,6 +788,40 @@
           "WebSite"
         ]
       },
+      "/changelog/keep-android-open/": {
+        "title": "A Keep Android Open ticker under the navigation | Sammy",
+        "description": "A slim ticker under every page's navigation counts down to 1 January 2027, the date keepandroidopen.org gives for Android becoming a locked-down platform, and links to the campaign. It scrolls slowly and evenly, pauses, closes, and holds still for anyone who asks for reduced motion.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/keep-android-open/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/keep-android-open/ [en-US]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/keep-android-open/",
+        "ogTitle": "A Keep Android Open ticker under the navigation | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/live-discord-presence/": {
         "title": "Discord presence now updates as it happens | Sammy",
         "description": "The home page presence card polled Lanyard every 60 seconds. It is now the site's first Svelte island, holding one Lanyard WebSocket, so a status, game or Spotify change appears as Discord reports it — and the page still ships the same server-rendered card before any JavaScript runs.",
@@ -5462,6 +5496,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/furry-con-archives-redesign-case-study/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/keep-android-open/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

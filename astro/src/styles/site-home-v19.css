@@ -12,9 +12,22 @@
   --violet: #9b6cff;
   --pink: #ff8dd0;
   --cyan: #5fd4ff;
-  --header-height: 4.8rem;
+  --header-row: 4.8rem;
+  --ticker-height: 2.25rem;
+  --header-height: calc(var(--header-row) + var(--ticker-height));
   --content: 92rem;
   --ease: cubic-bezier(.2, .8, .2, 1);
+}
+/* The Keep Android Open ticker's row: gone without JavaScript or once closed. Its own styles come
+   from site-v18.css through site-chrome.min.css, which carries rules but not keyframes, so the
+   scroll is declared here as well. */
+:root:is(:not(.js), [data-ticker=hidden]) {
+  --ticker-height: 0px;
+}
+@keyframes android-ticker-scroll {
+  to {
+    transform: translateX(-50%);
+  }
 }
 *,
 *:before,
@@ -1207,7 +1220,7 @@ main [id] {
 }
 @media (max-width: 64rem) {
   :root {
-    --header-height: 4.25rem;
+    --header-row: 4.25rem;
   }
   .instance-portal {
     top: 17%;

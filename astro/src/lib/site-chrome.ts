@@ -15,7 +15,7 @@
 // The styles are shared the same way: site-v18.css holds them, and the home page, which uses
 // its own stylesheet, loads site-chrome.min.css derived from it (tools/derive-chrome-css.mjs).
 
-import { renderDisplaySettings, renderDisplayToggle } from './display-preferences';
+import { ANDROID_TICKER_DEADLINE, renderDisplaySettings, renderDisplayToggle } from './display-preferences';
 import { SOCIAL_LINKS } from './social-links';
 
 export const SITE = 'https://akasammythepuppy.me';
@@ -87,6 +87,23 @@ export interface HeaderOptions {
 
 const NAV_ICON = '<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>';
 
+/**
+ * Keep Android Open: a slow ticker under the navigation, counting down to 1 January 2027, the date
+ * keepandroidopen.org gives for Android becoming a locked-down platform. It is written for this
+ * site rather than embedding the campaign's own banner script (GPL-3.0), and it links there.
+ * site-v18.js fills in the countdown in the page's language and runs the scroll; without
+ * JavaScript, once closed, or after the date, the row is not shown.
+ */
+const PAUSE_ICON = '<svg aria-hidden="true" class="android-ticker-pause-icon" fill="currentColor" viewBox="0 0 24 24"><rect height="14" rx="1" width="4" x="6" y="5"></rect><rect height="14" rx="1" width="4" x="14" y="5"></rect></svg><svg aria-hidden="true" class="android-ticker-play-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"></path></svg>';
+const TICKER_CLOSE_ICON = '<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"></path></svg>';
+
+function renderAndroidTicker() {
+  const item = `<span class="android-ticker-item"><strong translate="no">Keep Android Open</strong><span>Android will become a locked-down platform in <time data-android-countdown datetime="${ANDROID_TICKER_DEADLINE}"></time>.</span><a href="https://keepandroidopen.org/" rel="noopener" target="_blank" translate="no">keepandroidopen.org</a></span>`;
+  return `<div class="android-ticker" data-android-ticker><div class="android-ticker-viewport"><p class="android-ticker-track">${item}</p></div>`
+    + `<button aria-label="Pause the scrolling text" aria-pressed="false" class="android-ticker-button" data-android-ticker-pause type="button">${PAUSE_ICON}</button>`
+    + `<button aria-label="Hide the Keep Android Open message" class="android-ticker-button" data-android-ticker-close type="button">${TICKER_CLOSE_ICON}</button></div>`;
+}
+
 function navItem([href, label]: readonly [string, string], activePath?: string, currentKind: 'page' | 'location' = 'page') {
   const current = activePath && href === activePath ? ` aria-current="${currentKind}"` : '';
   return `<li><a${current} href="${href}">${label}</a></li>`;
@@ -103,7 +120,9 @@ export function renderSiteHeader({ activePath, brandHref = '/', variant = 'defau
     `<button aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" class="nav-toggle" type="button">${NAV_ICON}</button>`,
     `<nav aria-label="Primary navigation" class="site-nav" id="site-nav"><ul>${items}<li><a class="nav-cta" href="${DISCORD_INVITE}">Join Discord</a></li></ul></nav>`,
     renderDisplayToggle(),
-    '</div></header>',
+    '</div>',
+    renderAndroidTicker(),
+    '</header>',
     // The settings dialog opens as a modal, in the top layer, so where it sits in the document
     // does not affect how it is shown; after the header keeps it out of the header's landmark.
     renderDisplaySettings()

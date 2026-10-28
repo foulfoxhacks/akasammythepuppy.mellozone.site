@@ -142,6 +142,19 @@
     "/privacy/",
     "/terms/"
   ],
+  "Android will become a locked-down platform in <time data-android-countdown datetime=\"2027-01-01T00:00:00\"></time>.": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
   "Display settings": [
     "/",
     "/about/",
@@ -772,6 +785,32 @@
     "/terms/"
   ],
   "Primary navigation": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Pause the scrolling text": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Hide the Keep Android Open message": [
     "/",
     "/about/",
     "/work/",

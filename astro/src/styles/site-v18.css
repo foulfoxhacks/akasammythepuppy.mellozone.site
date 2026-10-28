@@ -6,7 +6,11 @@
   --purple:#8b5cf6;
   --cyan:#55e4ee;
   --line:rgba(255,255,255,.14);
-  --header-height:4.65rem;
+  /* The fixed header is the navigation row plus the Keep Android Open ticker under it. Every
+     rule that clears the header reads --header-height, so it makes room for both. */
+  --header-row:4.65rem;
+  --ticker-height:2.25rem;
+  --header-height:calc(var(--header-row) + var(--ticker-height));
   --content:76rem;
   --ease:cubic-bezier(.2,.8,.2,1);
 }
@@ -131,11 +135,132 @@ a {
 }
 .header-inner {
   width: min(100% - 2rem, var(--content));
-  min-height: var(--header-height);
+  min-height: var(--header-row);
   display: flex;
   align-items: center;
   gap: 1.2rem;
   margin-inline: auto;
+}
+/* Keep Android Open: a calm ticker as the header's second row (site-chrome.ts, site-v18.js).
+   Its height is fixed and part of --header-height, so nothing below it moves when it starts, and
+   without JavaScript or once closed the row and its height are gone before the first paint. It
+   scrolls at one slow, even speed with equal spacing between repeats, pauses on hover, focus or
+   the pause button, and holds still for reduced motion. */
+:root:is(:not(.js), [data-ticker=hidden]),
+:root:is(:not(.js), [data-ticker=hidden]) .site-header {
+  --ticker-height: 0px;
+}
+.site-header .android-ticker {
+  display: flex;
+  align-items: stretch;
+  height: var(--ticker-height);
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 200, 87, .2);
+  background: rgba(14, 8, 4, .94);
+  color: #e6d9c8;
+  font-size: .76rem;
+  line-height: 1;
+}
+:root:is(:not(.js), [data-ticker=hidden]) .site-header .android-ticker {
+  display: none;
+}
+.site-header .android-ticker-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+}
+.site-header .android-ticker[data-moving] .android-ticker-viewport {
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+.site-header .android-ticker-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 0 auto;
+}
+.site-header .android-ticker[data-moving] .android-ticker-track {
+  margin: 0;
+  animation: android-ticker-scroll var(--ticker-duration, 60s) linear infinite;
+}
+.site-header .android-ticker:is([data-paused], :hover, :focus-within) .android-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes android-ticker-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Every repeat is the same width, spacing and separator included, so the loop has no seam. */
+.site-header .android-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  padding-inline: 1.6rem;
+  white-space: nowrap;
+}
+.site-header .android-ticker-item:after {
+  content: "";
+  width: .3rem;
+  height: .3rem;
+  margin-left: 1.6rem;
+  border-radius: 50%;
+  background: #ffc857;
+}
+.site-header .android-ticker-item strong {
+  color: #ffc857;
+  font-size: .7rem;
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.site-header .android-ticker-item time {
+  color: #fff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.site-header .android-ticker-item a {
+  color: #ffd083;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.site-header .android-ticker-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid rgba(255, 200, 87, .2);
+  background: transparent;
+  color: #e6d9c8;
+  cursor: pointer;
+}
+.site-header .android-ticker-button:hover,
+.site-header .android-ticker-button:focus-visible {
+  color: #ffc857;
+}
+.site-header .android-ticker-button svg {
+  width: .85rem;
+  height: .85rem;
+}
+.site-header .android-ticker-button[aria-pressed=true] .android-ticker-pause-icon,
+.site-header .android-ticker-button:not([aria-pressed=true]) .android-ticker-play-icon {
+  display: none;
+}
+/* Still, as for reduced motion: one copy, centred when it fits and swiped sideways when it does
+   not, with nothing to pause. */
+.site-header .android-ticker:not([data-moving]) .android-ticker-viewport {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.site-header .android-ticker:not([data-moving]) [data-android-ticker-pause],
+.site-header .android-ticker:not([data-moving]) .android-ticker-item:after {
+  display: none;
+}
+/* Hidden until the countdown is written, so filling it in moves nothing a visitor can see. */
+.site-header .android-ticker:not([data-ready]) .android-ticker-track {
+  visibility: hidden;
 }
 .brand {
   display: inline-flex;
@@ -552,7 +677,7 @@ main {
 }
 @media (max-width: 58rem) {
   :root {
-    --header-height:4.1rem;
+    --header-row:4.1rem;
   }
   .header-inner {
     width: min(100% - 1.2rem, var(--content));
@@ -1163,7 +1288,7 @@ main {
 }
 @media (max-width: 600px) {
   :root {
-    --header-height:4.15rem;
+    --header-row:4.15rem;
   }
   .creator-home .header-inner {
     width: calc(100% - 1rem);
@@ -3795,7 +3920,8 @@ main {
   }
   .about-hero-grid {
     grid-template-columns: 1fr;
-    padding-top: 6rem;
+    /* Clears the fixed header, ticker included, by the gap the fixed 6rem used to leave. */
+    padding-top: calc(var(--header-height) + 2rem);
   }
   .about-hero-mark {
     width: min(20rem, 75vw);

@@ -1,5 +1,43 @@
 # Screaming Frog follow-up regression log
 
+## Keep Android Open ticker — 2026-10-28
+
+- The pieces:
+  - `site-chrome.ts` renders `.android-ticker` as the fixed header's second row: one message
+    with an empty `<time data-android-countdown datetime="2027-01-01T00:00:00">`, a pause button
+    (`aria-pressed`) and a close button. The campaign's GPL-3.0 `banner.js`, which Sammy supplied,
+    is not used or loaded; the ticker is original code linking to keepandroidopen.org.
+  - `--header-height` is now `--header-row` + `--ticker-height` in `site-v18.css` and
+    `site-home-v19.css`, so every rule that clears the header makes room for the ticker. The
+    ticker height is `0px` without `.js` or with `data-ticker="hidden"`, which the head script in
+    `display-preferences.ts` sets before the first paint when the ticker was closed in the last 30
+    days (`sammy-ticker-hidden`) or the date has passed.
+  - `site-v18.js` writes the countdown with `Intl.NumberFormat` units and `Intl.ListFormat` in the
+    page's language, once a minute; clones the message (inert, `aria-hidden`) until half the track
+    covers the strip and scrolls it by `translateX(-50%)` at 32 px/s; pauses on hover, focus or
+    the button; shows one still copy for reduced motion; hides itself after the deadline.
+  - `site-chrome.min.css` carries rules but not keyframes, so `android-ticker-scroll` is also
+    declared in `site-home-v19.css`.
+- Failed on the way, then fixed:
+  - **The About hero's breadcrumb sat under the taller header at 768 px and below** (`/about/`,
+    `/es/about/`): its `padding-top: 6rem` cleared the old 66 px header but not the new 103 px
+    one. It is `calc(var(--header-height) + 2rem)`. A walk of every canonical page at five
+    widths for text starting under the header found no other case.
+  - **Still mode shifted the layout by up to 0.0016** as the countdown filled the centred line
+    after the first paint. The track stays `visibility: hidden` until the countdown is written
+    (`data-ready`).
+  - **The separator dot followed the only copy in still mode**; it shows only while moving.
+  - **`test-browser` failed "immediate primary content" on all 54 routes** (one animation in the
+    header): the ticker's scroll. Sammy asked for a scrolling ticker; it pauses, holds still for
+    reduced motion and delays nothing, so the check now skips `[data-android-ticker]` as it skips
+    the decorative hero layers.
+  - **`test-responsive-a11y` failed "content past the right edge" on 262 of 272 checks**: the moving
+    ticker's message extends past a phone screen inside its clipped strip. It scrolls the whole
+    message past the reader, so a moving ticker is excused; held still it scrolls sideways, which
+    the check already accepts.
+  - **`test-text-fit` found 1188 cases of 10.88 px text**: the ticker's "Keep Android Open" label at
+    .68rem, under the 11 px floor. It is .7rem (11.2 px).
+
 ## Cookie choices and Google Analytics — 2026-10-27
 
 - The pieces:

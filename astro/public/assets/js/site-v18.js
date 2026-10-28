@@ -197,6 +197,77 @@
     }
   }
 
+  // Keep Android Open ticker (src/lib/site-chrome.ts). The countdown is written in the page's
+  // language, to the minute: ticking seconds would make the strip flicker. The scroll is CSS, over
+  // enough copies of the message for a seamless loop at one slow speed; the copies are inert, so
+  // screen readers and the keyboard meet the message once. Reduced motion shows one still copy.
+  const ticker = document.querySelector('[data-android-ticker]');
+  const root = document.documentElement;
+  if (ticker && root.dataset.ticker !== 'hidden') {
+    const TICKER_SPEED = 32; // pixels a second
+    const track = ticker.querySelector('.android-ticker-track');
+    const original = track.querySelector('.android-ticker-item');
+    const deadline = Date.parse(original.querySelector('[data-android-countdown]').getAttribute('datetime'));
+    const amount = (value, unit) => new Intl.NumberFormat(pageLanguage, { style: 'unit', unit, unitDisplay: 'long' }).format(value);
+    const both = (first, second) => (Intl.ListFormat ? new Intl.ListFormat(pageLanguage, { type: 'unit', style: 'long' }).format([first, second]) : `${first} ${second}`);
+    const remaining = () => {
+      const left = deadline - Date.now();
+      const days = Math.floor(left / 864e5);
+      const hours = Math.floor((left % 864e5) / 36e5);
+      return days > 0 ? both(amount(days, 'day'), amount(hours, 'hour')) : both(amount(hours, 'hour'), amount(Math.floor((left % 36e5) / 6e4), 'minute'));
+    };
+    const moving = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && root.dataset.motion !== 'reduce';
+    let itemWidth = 0;
+    const layout = () => {
+      track.querySelectorAll('[data-ticker-copy]').forEach((copy) => copy.remove());
+      ticker.removeAttribute('data-moving');
+      itemWidth = original.getBoundingClientRect().width;
+      if (!moving() || !itemWidth) return;
+      // Half the track must be at least as wide as the strip; the track then moves by one half.
+      const perHalf = Math.max(1, Math.ceil(ticker.clientWidth / itemWidth));
+      for (let index = 1; index < perHalf * 2; index += 1) {
+        const copy = original.cloneNode(true);
+        copy.dataset.tickerCopy = '';
+        copy.setAttribute('aria-hidden', 'true');
+        copy.inert = true;
+        track.append(copy);
+      }
+      ticker.style.setProperty('--ticker-duration', `${Math.round((perHalf * itemWidth) / TICKER_SPEED)}s`);
+      ticker.setAttribute('data-moving', '');
+    };
+    const tick = () => {
+      if (Date.now() >= deadline) {
+        root.dataset.ticker = 'hidden';
+        return;
+      }
+      const text = remaining();
+      track.querySelectorAll('[data-android-countdown]').forEach((time) => { time.textContent = text; });
+      if (Math.abs(original.getBoundingClientRect().width - itemWidth) > 0.5) layout();
+    };
+    tick();
+    layout();
+    ticker.setAttribute('data-ready', '');
+    window.setInterval(tick, 60000);
+    let resizeFrame = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(layout);
+    }).observe(ticker);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', layout);
+    new MutationObserver(layout).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+
+    const pause = ticker.querySelector('[data-android-ticker-pause]');
+    pause.addEventListener('click', () => {
+      const paused = pause.getAttribute('aria-pressed') !== 'true';
+      pause.setAttribute('aria-pressed', String(paused));
+      ticker.toggleAttribute('data-paused', paused);
+    });
+    ticker.querySelector('[data-android-ticker-close]').addEventListener('click', () => {
+      try { localStorage.setItem('sammy-ticker-hidden', String(Date.now())); } catch {}
+      root.dataset.ticker = 'hidden';
+    });
+  }
+
   // Display settings. The head script from src/lib/display-preferences.ts has already applied the
   // saved choices; this runs the panel that changes them. Each change applies at once and is saved
   // in this browser only.

@@ -18,8 +18,13 @@
 
 export const DISPLAY_STORAGE_KEY = 'sammy-display';
 export const DISPLAY_STYLESHEET = '/assets/css/site-display.min.css';
+// The Keep Android Open ticker under the navigation (site-chrome.ts): closing it hides it for 30
+// days, and it is gone after the date it counts down to. The head script applies both before the
+// first paint, so the header never changes height in front of the visitor.
+export const TICKER_STORAGE_KEY = 'sammy-ticker-hidden';
+export const ANDROID_TICKER_DEADLINE = '2027-01-01T00:00:00';
 
-const APPLY_SAVED = `(()=>{const d=document.documentElement;let p={};try{p=JSON.parse(localStorage.getItem('${DISPLAY_STORAGE_KEY}')||'{}')||{}}catch(e){}const m=q=>matchMedia(q).matches;const c=['dark','light','contrast'].includes(p.theme)?p.theme:'system';d.dataset.themeChoice=c;d.dataset.theme=c!=='system'?c:m('(prefers-contrast: more)')?'contrast':m('(prefers-color-scheme: light)')?'light':'dark';for(const[k,v]of[['text',['large','larger']],['spacing',['wide']],['font',['readable']],['links',['underline']],['motion',['reduce']]])if(v.includes(p[k]))d.dataset[k]=p[k];d.dataset.displayReady=''})();`;
+const APPLY_SAVED = `(()=>{const d=document.documentElement;let p={};try{p=JSON.parse(localStorage.getItem('${DISPLAY_STORAGE_KEY}')||'{}')||{}}catch(e){}const m=q=>matchMedia(q).matches;const c=['dark','light','contrast'].includes(p.theme)?p.theme:'system';d.dataset.themeChoice=c;d.dataset.theme=c!=='system'?c:m('(prefers-contrast: more)')?'contrast':m('(prefers-color-scheme: light)')?'light':'dark';for(const[k,v]of[['text',['large','larger']],['spacing',['wide']],['font',['readable']],['links',['underline']],['motion',['reduce']]])if(v.includes(p[k]))d.dataset[k]=p[k];try{const t=+localStorage.getItem('${TICKER_STORAGE_KEY}');if((t&&Date.now()-t<2592e6)||Date.now()>=Date.parse('${ANDROID_TICKER_DEADLINE}'))d.dataset.ticker='hidden'}catch(e){}d.dataset.displayReady=''})();`;
 
 export const DISPLAY_HEAD = `<script>${APPLY_SAVED}</script><link rel="stylesheet" href="${DISPLAY_STYLESHEET}"/>`;
 

@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/cloudflare';
 import { CONTENT_SECURITY_POLICY } from './content-security-policy.js';
 import { socialPoller, platformContent } from './social-poller.js';
 import { adminRequest } from './admin-connections.js';
@@ -15,8 +16,7 @@ const PAGE_CACHE_CONTROL = 'public, no-cache, max-age=0, must-revalidate';
 const PRIVATE_REVALIDATE = 'private, no-cache, max-age=0, must-revalidate';
 const INDEXABLE_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const NON_INDEXABLE_ROBOTS = 'noindex, follow';
-const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/press/', '/privacy/', '/terms/', '/blog/', '/changelog/', '/projects/', '/projects/seo-index-variscripts/', '/projects/pearconnect/', '/projects/tikcord/', '/projects/unitycord/', '/projects/rank-math-nextjs/', '/projects/furry-con-archives/']);
-INDEXABLE_PATHS.add('/media-kit/');
+const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/press/', '/privacy/', '/terms/', '/blog/', '/changelog/', '/projects/', '/projects//', '/media-kit/']);
 
 function isIndexablePath(pathname) {
   // A translated page is indexable only once its language is marked indexed: until someone fluent
@@ -311,58 +311,70 @@ function applyPageHeaders(response, pathname) {
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    const isLocalHost = url.hostname === 'localhost' ||
-      url.hostname === '127.0.0.1' ||
-      url.hostname === '[::1]';
+    Sentry.init({
+      dsn: env.SENTRY_DSN,
+      environment: 'production',
+      tracesSampleRate: Number(env.SENTRY_TRACES_SAMPLE_RATE ?? '0.1'),
+      enabled: Boolean(env.SENTRY_DSN)
+    });
 
-    if (url.protocol === 'http:' && !isLocalHost) {
-      url.protocol = 'https:';
-      return Response.redirect(url, 308);
-    }
+    try {
+      const url = new URL(request.url);
+      const isLocalHost = url.hostname === 'localhost' ||
+        url.hostname === '127.0.0.1' ||
+        url.hostname === '[::1]';
 
-    const moved = movedTarget(url);
-    if (moved) {
-      return new Response(null, {
-        status: 301,
-        headers: { location: moved.href, 'cache-control': 'public, max-age=86400' }
-      });
-    }
+      if (url.protocol === 'http:' && !isLocalHost) {
+        url.protocol = 'https:';
+        return Response.redirect(url, 308);
+      }
 
-    // Before anything that reads assets or logs crawler traffic: /admin/* is never a page of the
-    // site, is never cached and is never indexed, and its own module owns every response.
-    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
-      return adminRequest(request, env);
-    }
+      const moved = movedTarget(url);
+      if (moved) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: moved.href, 'cache-control': 'public, max-age=86400' }
+        });
+      }
 
-    if (url.pathname === '/api/meta/events') {
-      return handleMetaCapi(request, env);
-    }
-    if (url.pathname === '/api/social-poller/media-kit') {
-      return socialPoller(request, env);
-    }
-    const contentRoute=url.pathname.match(/^\/api\/social-poller\/content\/([a-z]+)$/);
-    if(contentRoute)return platformContent(request,env,contentRoute[1]);
-    const feedRoute = url.pathname.match(/^\/api\/feeds\/([a-z]+)$/);
-    if (feedRoute) return feedResponse(request, env, feedRoute[1]);
+      // Before anything that reads assets or logs crawler traffic: /admin/* is never a page of the
+      // site, is never cached and is never indexed, and its own module owns every response.
+      if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
+        return adminRequest(request, env);
+      }
 
-    const ua = request.headers.get('user-agent') || '';
-    if (CRAWLER_RE.test(ua)) {
-      console.log(JSON.stringify({
-        type: 'crawler',
-        crawler: ua.slice(0, 180),
-        path: url.pathname,
-        method: request.method,
-        ray: request.headers.get('cf-ray') || null
-      }));
-    }
+      if (url.pathname === '/api/meta/events') {
+        return handleMetaCapi(request, env);
+      }
+      if (url.pathname === '/api/social-poller/media-kit') {
+        return socialPoller(request, env);
+      }
+      const contentRoute=url.pathname.match(/^\/api\/social-poller\/content\/([a-z]+)$/);
+      if(contentRoute)return platformContent(request,env,contentRoute[1]);
+      const feedRoute = url.pathname.match(/^\/api\/feeds\/([a-z]+)$/);
+      if (feedRoute) return feedResponse(request, env, feedRoute[1]);
 
-    if (request.method === 'GET' || request.method === 'HEAD') {
-      const feedPage = await serveFeedPage(request, env, url.pathname);
-      if (feedPage) return applyPageHeaders(feedPage, url.pathname);
-    }
+      const ua = request.headers.get('user-agent') || '';
+      if (CRAWLER_RE.test(ua)) {
+        console.log(JSON.stringify({
+          type: 'crawler',
+          crawler: ua.slice(0, 180),
+          path: url.pathname,
+          method: request.method,
+          ray: request.headers.get('cf-ray') || null
+        }));
+      }
 
-    const assetResponse = await env.ASSETS.fetch(request);
-    return applyPageHeaders(assetResponse, url.pathname);
+      if (request.method === 'GET' || request.method === 'HEAD') {
+        const feedPage = await serveFeedPage(request, env, url.pathname);
+        if (feedPage) return applyPageHeaders(feedPage, url.pathname);
+      }
+
+      const assetResponse = await env.ASSETS.fetch(request);
+      return applyPageHeaders(assetResponse, url.pathname);
+    } catch (error) {
+      Sentry.captureException(error);
+      throw error;
+    }
   }
 };

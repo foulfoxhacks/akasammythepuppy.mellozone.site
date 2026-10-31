@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-31T06:58:57.713Z",
+  "generatedAt": "2026-10-31T13:38:08.083Z",
   "polledAt": "2026-10-31",
   "itemCount": 16,
   "sources": {
@@ -20,13 +20,27 @@
       "count": 7
     },
     "youtube": {
-      "ok": false,
+      "ok": true,
       "configured": true,
-      "count": 4,
-      "error": "404 Not Found; cached items preserved"
+      "count": 15
     }
   },
   "items": [
+    {
+      "id": "s0XHrLPA0ps",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "🕊️ #motivational #furryfandom #wordstoliveby #actionsspeaklouder",
+      "text": "🕊️ #motivational #furryfandom #wordstoliveby #actionsspeaklouder",
+      "url": "https://www.youtube.com/shorts/s0XHrLPA0ps",
+      "published": "2026-10-31T02:00:51+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-c558d37058e4a81171.webp",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: 🕊️ #motivational #furryfandom #wordstoliveby #actionsspeaklouder"
+    },
     {
       "id": "18363097486247633",
       "platform": "instagram",
@@ -239,21 +253,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: The snack that merps back, unexpectedly #VRChat #Protogen #FurryTikTok #VRChatComedy #FurryCom…"
-    },
-    {
-      "id": "hPpQzufLhhQ",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "R.I.P @Dolly Parton This message stands out...#ripdolly #bewhoyouare #vrchat #beyourself #viral",
-      "text": "R.I.P @Dolly Parton This message stands out...#ripdolly #bewhoyouare #vrchat #beyourself #viral",
-      "url": "https://www.youtube.com/shorts/hPpQzufLhhQ",
-      "published": "2026-08-27T00:32:58+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-f3c5286e749e0250f7.webp",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: R.I.P @Dolly Parton This message stands out...#ripdolly #bewhoyouare #vrchat #beyourself #viral"
     }
   ]
 }

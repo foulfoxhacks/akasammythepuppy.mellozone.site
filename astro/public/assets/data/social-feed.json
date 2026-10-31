@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-31T00:46:25.771Z",
+  "generatedAt": "2026-10-31T06:58:57.713Z",
   "polledAt": "2026-10-31",
   "itemCount": 16,
   "sources": {
@@ -28,6 +28,48 @@
   },
   "items": [
     {
+      "id": "18363097486247633",
+      "platform": "instagram",
+      "kind": "video",
+      "title": "Empty promises are everywhere these days.",
+      "text": "Empty promises are everywhere these days. Let's talk about what real support actually looks like when you are going through hard times. #RealSupport #MeaningfulConnections #Authenticity #Mindset",
+      "url": "https://www.instagram.com/reel/DfJAoQXNL9p/",
+      "published": "2026-10-31T01:46:37+0000",
+      "author": "akasammythepuppy",
+      "image": "/assets/social-cache/instagram-9f90b77ec459fb620e.webp",
+      "imageWidth": 540,
+      "imageHeight": 960,
+      "imageAlt": "Instagram preview: Empty promises are everywhere these days."
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mz55ohxd6s2g",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "Words without action are meaningless, are you guilty of the same thing?",
+      "text": "Words without action are meaningless, are you guilty of the same thing? Hoping others will change while they steal your peace ✌️🕊️ #motivational #furryfandom #wordstoliveby #actionsspeaklouder",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mz55ohxd6s2g",
+      "published": "2026-10-31T01:34:11.024Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-437652c6d9793cbcd7.webp",
+      "imageWidth": 540,
+      "imageHeight": 960,
+      "imageAlt": "Bluesky preview: Words without action are meaningless, are you guilty of the same thing?"
+    },
+    {
+      "id": "7702638615976824094",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Words without action are meaningless, are you guilty of the same thing?",
+      "text": "Words without action are meaningless, are you guilty of the same thing? Hoping others will change while they steal your peace ✌️🕊️ #motivational #furryfandom #wordstoliveby #actionsspeaklouder",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7702638615976824094?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-10-31T01:32:00.000Z",
+      "duration": 40,
+      "image": "/assets/social-cache/tiktok-878d1c137c8b1ef8ba.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Words without action are meaningless, are you guilty of the same thing?"
+    },
+    {
       "id": "7702333112382016798",
       "platform": "tiktok",
       "kind": "video",
@@ -40,20 +82,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: ThePhantomHyena, thank you for the incredible support in my LIVE!"
-    },
-    {
-      "id": "7702333151204347166",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "#tiktoklive #livehighlights #Fortnite #epicgaming",
-      "text": "#tiktoklive #livehighlights #Fortnite #epicgaming",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7702333151204347166?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-10-30T05:46:52.000Z",
-      "duration": 60,
-      "image": "/assets/social-cache/tiktok-ff1f5bd07dd10a75f0.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: #tiktoklive #livehighlights #Fortnite #epicgaming"
     },
     {
       "id": "7696165648904228126",
@@ -105,20 +133,6 @@
       "text": "I am not cyoot no i am nawt~",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mxib6pvrv226",
       "published": "2026-10-10T00:45:51.325Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mxedd3khr22q",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "The question: paws, maws, claws, and tails.",
-      "text": "The question: paws, maws, claws, and tails. What do you prefer?",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mxedd3khr22q",
-      "published": "2026-10-08T11:13:26.280Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,
@@ -210,20 +224,6 @@
       "imageWidth": 540,
       "imageHeight": 960,
       "imageAlt": "Instagram preview: One Fox, One Community, One Talk, who am I, what is mello zone."
-    },
-    {
-      "id": "18113791838075887",
-      "platform": "instagram",
-      "kind": "video",
-      "title": "Went looking for a late-night snack and found something that was not on the menu.",
-      "text": "Went looking for a late-night snack and found something that was not on the menu. 🤖🍔 MarshmelloFoxyyt Mello #vrchat #protogen #furrytiktok #vrchatcomedy #furrycommunity",
-      "url": "https://www.instagram.com/reel/Dcnsd9qiX61/",
-      "published": "2026-08-29T10:12:46+0000",
-      "author": "akasammythepuppy",
-      "image": "/assets/social-cache/instagram-01590f1e6ab71457ef.webp",
-      "imageWidth": 540,
-      "imageHeight": 960,
-      "imageAlt": "Instagram preview: Went looking for a late-night snack and found something that was not on the menu."
     },
     {
       "id": "thNUw_DEmL4",

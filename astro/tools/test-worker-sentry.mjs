@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { withSentry, createTransport } from '@sentry/cloudflare';
+import { sentryOptions } from '../worker/src/sentry.js';
+
+// The privacy policy says what a Worker error report holds (/privacy/, Hosting and security):
+// what failed, the page address, and the user agent and time zone, never the IP address, cookies,
+// other request headers, the query string or the body. These tests send real reports through a
+// capturing transport, with every request timed, and hold both the error report and the timing
+// span against that promise.
+const ENV = { SENTRY_DSN: 'https://public@o0.ingest.us.sentry.io/1', SENTRY_TRACES_SAMPLE_RATE: '1' };
+const SECRETS = ['secret-query', 'secret-cookie', '203.0.113.7', 'secret-header', 'secret-body'];
+const visitorRequest = (method) => new Request('https://akasammythepuppy.me/about/?ref=secret-query', {
+  method,
+  ...(method === 'POST' ? { body: 'secret-body' } : {}),
+  headers: {
+    cookie: 'cc_cookie=secret-cookie',
+    'cf-connecting-ip': '203.0.113.7',
+    'x-forwarded-for': '203.0.113.7',
+    'x-custom': 'secret-header',
+    'user-agent': 'TestAgent/1.0',
+    'content-type': 'text/plain'
+  }
+});
+const failing = async () => { throw new Error('test failure in the Worker'); };
+const succeeding = async () => new Response('ok');
+
+// Runs one request through the wrapped handler and returns everything sent to Sentry.
+async function report(env, fetch) {
+  // The SDK keeps one client per isolate; each run here needs its own, with its own transport.
+  delete globalThis.__SENTRY_CLOUDFLARE_CLIENT__;
+  const sent = [];
+  const transport = (options) => createTransport(options, async (request) => {
+    sent.push(typeof request.body === 'string' ? request.body : new TextDecoder().decode(request.body));
+    return { statusCode: 200 };
+  });
+  const handler = withSentry((workerEnv) => ({ ...sentryOptions(workerEnv), transport }), { fetch });
+  const pending = [];
+  const ctx = { waitUntil: (promise) => pending.push(promise), passThroughOnException() {} };
+  const outcome = handler.fetch(visitorRequest(fetch === failing ? 'POST' : 'GET'), env, ctx);
+  if (fetch === failing) await assert.rejects(outcome, /test failure in the Worker/, 'the error still fails the request');
+  else assert.equal(await (await outcome).text(), 'ok', 'the response is unchanged');
+  // A span ends once its response body has been read, and its flush is queued with waitUntil.
+  for (let settled = 0; settled < pending.length;) settled = (await Promise.all(pending)).length;
+  return sent.join('\n');
+}
+
+test('a Worker error report keeps the error and page address, and nothing identifying', async () => {
+  const sent = await report(ENV, failing);
+  assert.match(sent, /"type":"event"/);
+  assert.match(sent, /test failure in the Worker/);
+  assert.match(sent, /akasammythepuppy\.me\/about\//);
+  for (const secret of SECRETS) assert.ok(!sent.includes(secret), `an error report must not contain ${secret}`);
+});
+
+test('a timed request keeps the page address and user agent, and nothing identifying', async () => {
+  const sent = await report(ENV, succeeding);
+  assert.match(sent, /"type":"span"/);
+  assert.match(sent, /"url\.full":\{"value":"https:\/\/akasammythepuppy\.me\/about\/"/, 'the address loses its query string');
+  assert.match(sent, /TestAgent\/1\.0/, 'the policy discloses the user agent the SDK always adds');
+  for (const secret of SECRETS) assert.ok(!sent.includes(secret), `a timing span must not contain ${secret}`);
+});
+
+test('nothing is reported without SENTRY_DSN', async () => {
+  assert.equal(await report({}, failing), '');
+  assert.equal(await report({}, succeeding), '');
+});
+
+test('production binds the DSN and local previews blank it', async () => {
+  const wrangler = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
+  const scripts = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).scripts;
+  assert.match(wrangler, /"SENTRY_DSN": "https:\/\/[0-9a-f]+@o\d+\.ingest\.us\.sentry\.io\/\d+"/);
+  assert.match(wrangler, /"compatibility_flags": \["nodejs_compat"\]/, 'the SDK needs AsyncLocalStorage');
+  assert.match(scripts.preview, /--var SENTRY_DSN:$/, 'npm run preview must never report to Sentry');
+  assert.match(scripts.preview, /--route "localhost\/\*" --route "127\.0\.0\.1\/\*"/, 'preview keeps its route overrides');
+});

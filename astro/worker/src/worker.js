@@ -1,3 +1,5 @@
+import { withSentry } from '@sentry/cloudflare';
+import { sentryOptions } from './sentry.js';
 import { CONTENT_SECURITY_POLICY } from './content-security-policy.js';
 import { socialPoller, platformContent } from './social-poller.js';
 import { adminRequest } from './admin-connections.js';
@@ -309,7 +311,8 @@ function applyPageHeaders(response, pathname) {
   });
 }
 
-export default {
+// Unhandled errors reach Sentry, and still fail the request exactly as before (sentry.js).
+export default withSentry(sentryOptions, {
   async fetch(request, env) {
     const url = new URL(request.url);
     const isLocalHost = url.hostname === 'localhost' ||
@@ -365,4 +368,4 @@ export default {
     const assetResponse = await env.ASSETS.fetch(request);
     return applyPageHeaders(assetResponse, url.pathname);
   }
-};
+});

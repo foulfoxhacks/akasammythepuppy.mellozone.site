@@ -3,6 +3,10 @@
   "name": "akasammythepuppy-creator-astro",
   "main": "worker/src/worker.js",
   "compatibility_date": "2026-08-31",
+  // The Sentry SDK (worker/src/sentry.js) needs AsyncLocalStorage, which nodejs_compat provides.
+  "compatibility_flags": ["nodejs_compat"],
+  // Names the deployed version, which Sentry records as the release of each report.
+  "version_metadata": {"binding": "CF_VERSION_METADATA"},
   "workers_dev": true,
   "routes": [
     {
@@ -47,6 +51,9 @@
   "vars": {
     "SITE_ORIGIN": "https://akasammythepuppy.me",
     "META_PIXEL_ID": "1366628518782776",
-    "META_API_VERSION": "v25.0"
+    "META_API_VERSION": "v25.0",
+    // A DSN only says where reports go; it is public by design. `npm run preview` blanks it.
+    "SENTRY_DSN": "https://8190afe61b40972b2b266656e6b9eb20@o4510801594679296.ingest.us.sentry.io/4510801596514304",
+    "SENTRY_TRACES_SAMPLE_RATE": "0.1"
   }
 }

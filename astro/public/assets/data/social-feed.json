@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-10-31T13:38:08.083Z",
-  "polledAt": "2026-10-31",
+  "generatedAt": "2026-11-03T17:49:49.849Z",
+  "polledAt": "2026-11-03",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -26,6 +26,63 @@
     }
   },
   "items": [
+    {
+      "id": "sJ9ioOD8aes",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "AI use shouldn't mean excluding furries #Inclusion #FurryCommunity #MentalHealth #OpenDialogue",
+      "text": "AI use shouldn't mean excluding furries #Inclusion #FurryCommunity #MentalHealth #OpenDialogue",
+      "url": "https://www.youtube.com/shorts/sJ9ioOD8aes",
+      "published": "2026-11-02T18:05:42+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-cc9c246f8677104f27.webp",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: AI use shouldn't mean excluding furries #Inclusion #FurryCommunity #MentalHealth #OpenDialogue"
+    },
+    {
+      "id": "17901812541607606",
+      "platform": "instagram",
+      "kind": "video",
+      "title": "True acceptance means belonging without fear of judgment.",
+      "text": "True acceptance means belonging without fear of judgment. Let's talk about building real community instead of division. How do we do better? #Inclusion #FurryCommunity #MentalHealth #OpenDialogue",
+      "url": "https://www.instagram.com/reel/DfP4qE_BGtZ/",
+      "published": "2026-11-02T17:51:39+0000",
+      "author": "akasammythepuppy",
+      "image": "/assets/social-cache/instagram-f267b50d5e15230a1c.webp",
+      "imageWidth": 540,
+      "imageHeight": 960,
+      "imageAlt": "Instagram preview: True acceptance means belonging without fear of judgment."
+    },
+    {
+      "id": "7703619130322079006",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Stop dividing the Furry Fandom over AI and a person's belief or expression 🐾 #trueunity #furr…",
+      "text": "Stop dividing the Furry Fandom over AI and a person's belief or expression 🐾 #trueunity #furryfandom #furrycommunity #ai #stopthehate",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7703619130322079006?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-02T16:57:01.000Z",
+      "duration": 58,
+      "image": "/assets/social-cache/tiktok-6de99dc20db616ef2c.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Stop dividing the Furry Fandom over AI and a person's belief or expression 🐾 #trueunity #furr…"
+    },
+    {
+      "id": "17900788413609531",
+      "platform": "instagram",
+      "kind": "video",
+      "title": "#fortnite #furry #reelsviralシ",
+      "text": "#fortnite #furry #reelsviralシ",
+      "url": "https://www.instagram.com/reel/DfLwJ9nhBh3/",
+      "published": "2026-11-01T03:20:25+0000",
+      "author": "akasammythepuppy",
+      "image": "/assets/social-cache/instagram-bf66d9ae6210694dee.webp",
+      "imageWidth": 538,
+      "imageHeight": 960,
+      "imageAlt": "Instagram preview: #fortnite #furry #reelsviralシ"
+    },
     {
       "id": "s0XHrLPA0ps",
       "platform": "youtube",
@@ -82,34 +139,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: Words without action are meaningless, are you guilty of the same thing?"
-    },
-    {
-      "id": "7702333112382016798",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "ThePhantomHyena, thank you for the incredible support in my LIVE!",
-      "text": "ThePhantomHyena, thank you for the incredible support in my LIVE! I will keep creating better LIVE content! #tiktoklive #livehighlights #livegift #supergg",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7702333112382016798?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-10-30T05:47:03.000Z",
-      "duration": 6,
-      "image": "/assets/social-cache/tiktok-d99324c4c6afd0e4ce.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: ThePhantomHyena, thank you for the incredible support in my LIVE!"
-    },
-    {
-      "id": "7696165648904228126",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "whether its with friends or alone there's beauty in the fandom and even outside in the world.",
-      "text": "whether its with friends or alone there's beauty in the fandom and even outside in the world. #puphood #nature #newexperiences",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7696165648904228126?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-10-13T14:53:33.000Z",
-      "duration": null,
-      "image": "/assets/social-cache/tiktok-c92da2f1d1e552afdd.webp",
-      "imageWidth": 498,
-      "imageHeight": 960,
-      "imageAlt": "TikTok preview: whether its with friends or alone there's beauty in the fandom and even outside in the world."
     },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mxiordnbg226",
@@ -197,18 +226,18 @@
       "imageAlt": "YouTube preview: Oop, you've found puppy, what do you do?#pupplay #puppyhood #foundyou #contentcreator #boop"
     },
     {
-      "id": "18147454831554530",
-      "platform": "instagram",
+      "id": "7686937153879674142",
+      "platform": "tiktok",
       "kind": "video",
-      "title": "Five minutes in furry VRChat turns into a whole second life real quick.",
-      "text": "Five minutes in furry VRChat turns into a whole second life real quick. Let us talk about why this digital space feels like home. #vrchatavatar #vrchatfunny #virtualrealitygaming",
-      "url": "https://www.instagram.com/reel/Dc90k9BS4ly/",
-      "published": "2026-09-07T00:26:53+0000",
-      "author": "akasammythepuppy",
-      "image": "/assets/social-cache/instagram-5ca5789b866e76ab82.webp",
-      "imageWidth": 540,
-      "imageHeight": 960,
-      "imageAlt": "Instagram preview: Five minutes in furry VRChat turns into a whole second life real quick."
+      "title": "Life Update: what to expect with my content~ #furryfandom #update #lifeupdate #creatorchanges…",
+      "text": "Life Update: what to expect with my content~ #furryfandom #update #lifeupdate #creatorchanges #lifeshift",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7686937153879674142?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-09-18T18:02:15.000Z",
+      "duration": 56,
+      "image": "/assets/social-cache/tiktok-06a5a4c23a3c467b68.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Life Update: what to expect with my content~ #furryfandom #update #lifeupdate #creatorchanges…"
     },
     {
       "id": "rtDJ2rQNmAs",
@@ -224,35 +253,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: Who am I, what is mello zone.#vrchat #vrchatfurry #mellozone #akasammythepuppy #discordcommuni…"
-    },
-    {
-      "id": "18083726093293742",
-      "platform": "instagram",
-      "kind": "video",
-      "title": "One Fox, One Community, One Talk, who am I, what is mello zone.",
-      "text": "One Fox, One Community, One Talk, who am I, what is mello zone. #vrchat #vrchatfurry #mellozone #akasammythepuppy #discordcommunity",
-      "url": "https://www.instagram.com/reel/DcxsnHOj35m/",
-      "published": "2026-09-02T07:26:25+0000",
-      "author": "akasammythepuppy",
-      "image": "/assets/social-cache/instagram-437f68ea22d1364a81.webp",
-      "imageWidth": 540,
-      "imageHeight": 960,
-      "imageAlt": "Instagram preview: One Fox, One Community, One Talk, who am I, what is mello zone."
-    },
-    {
-      "id": "thNUw_DEmL4",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "The snack that merps back, unexpectedly #VRChat #Protogen #FurryTikTok #VRChatComedy #FurryCom…",
-      "text": "The snack that merps back, unexpectedly #VRChat #Protogen #FurryTikTok #VRChatComedy #FurryCommunity",
-      "url": "https://www.youtube.com/shorts/thNUw_DEmL4",
-      "published": "2026-08-29T10:02:22+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/social-e2e5341bcd03cba782.webp",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: The snack that merps back, unexpectedly #VRChat #Protogen #FurryTikTok #VRChatComedy #FurryCom…"
     }
   ]
 }

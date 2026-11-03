@@ -67,6 +67,26 @@ test('nothing is reported without SENTRY_DSN', async () => {
   assert.equal(await report({}, succeeding), '');
 });
 
+test('browsers load the pinned reporter only after Analytics consent, and may send to its origin', async () => {
+  const read = (file) => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+  const { devDependencies } = JSON.parse(await read('package.json'));
+  const analytics = await read('public/assets/js/site-analytics.js');
+  const library = `/assets/vendor/sentry/${devDependencies['@sentry/browser']}/sentry.min.js`;
+  assert.ok(analytics.includes(`const SENTRY_LIBRARY = '${library}';`), 'site-analytics.js loads the pinned @sentry/browser build');
+  assert.ok((await read(`public${library}`)).length > 0, 'run tools/build-sentry-browser.mjs after changing @sentry/browser');
+  await read(`public${library.replace('sentry.min.js', 'LICENSE')}`);
+  const loader = analytics.slice(analytics.indexOf('const loadAnalytics'), analytics.indexOf('const loadMeta'));
+  assert.match(loader, /if \(!allowed\('analytics'\)/, 'Sentry loads with the rest of Analytics, after consent');
+  assert.match(loader, /sentry\.src = SENTRY_LIBRARY/);
+  for (const off of ['userInfo: false', 'cookies: false', 'httpHeaders: { request: false, response: false }', 'httpBodies: []', 'urlQueryParams: false']) {
+    assert.ok(loader.includes(off), `the browser reporter keeps ${off}`);
+  }
+  const dsn = analytics.match(/const SENTRY_DSN = '([^']+)'/)[1];
+  assert.ok((await read('wrangler.jsonc')).includes(`"SENTRY_DSN": "${dsn}"`), 'the browser and the Worker report to one project');
+  const policy = await read('worker/src/content-security-policy.js');
+  assert.match(policy.match(/connect-src[^`]*/)[0], new RegExp(` ${new URL(dsn).origin.replace(/\./g, '\\.')}( |$)`));
+});
+
 test('production binds the DSN and local previews blank it', async () => {
   const wrangler = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
   const scripts = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).scripts;

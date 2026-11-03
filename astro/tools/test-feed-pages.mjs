@@ -27,12 +27,18 @@ const SITE = 'https://akasammythepuppy.me';
 const require = createRequire(import.meta.url);
 const { Miniflare, Response: WorkerResponse, convertV4MiniflareOptions } = createRequire(require.resolve('wrangler'))('miniflare');
 
+// The runtime settings come from wrangler.jsonc. With nodejs_compat, wrangler leaves node:*
+// imports (the Sentry SDK's) to workerd, and so does this bundle.
+const wrangler = await fs.readFile(path.join(root, 'wrangler.jsonc'), 'utf8');
+const compatibilityDate = wrangler.match(/"compatibility_date": "([^"]+)"/)[1];
+const compatibilityFlags = JSON.parse(wrangler.match(/"compatibility_flags": (\[[^\]]*\])/)?.[1] ?? '[]');
 const bundle = await build({
   entryPoints: [path.join(root, 'worker/src/worker.js')],
   bundle: true,
   format: 'esm',
   platform: 'neutral',
   conditions: ['workerd', 'worker', 'browser'],
+  external: compatibilityFlags.includes('nodejs_compat') ? ['node:*'] : [],
   write: false,
   logLevel: 'silent'
 });
@@ -68,7 +74,8 @@ async function worker(entries = {}) {
   const options = convertV4MiniflareOptions({
     modules: true,
     script,
-    compatibilityDate: '2026-08-31',
+    compatibilityDate,
+    compatibilityFlags,
     kvNamespaces: ['FEEDS'],
     serviceBindings: { ASSETS: assets },
     bindings: { SITE_ORIGIN: SITE }

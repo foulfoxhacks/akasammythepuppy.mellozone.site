@@ -3794,7 +3794,7 @@
   "How akasammythepuppy.me handles information about visitors, and the information it receives from the social platforms connected to Sammy’s own accounts.": [
     "/privacy/"
   ],
-  "Effective <time datetime=\"2026-10-27\">October 27, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
+  "Effective <time datetime=\"2026-11-03\">November 3, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
   "Summary": [
@@ -3818,7 +3818,7 @@
   "akasammythepuppy.me is the personal creator website of Sammy The Femboy Puppy (AKASammyThePuppy). It has no visitor accounts, sign-ups, comments or contact forms, and it does not ask you for personal information.": [
     "/privacy/"
   ],
-  "Optional analytics from Google, Microsoft and Meta load only if you agree to them in the cookie banner, and never when your browser sends a Global Privacy Control or Do Not Track signal.": [
+  "Optional analytics from Google, Microsoft, Meta and Sentry load only if you agree to them in the cookie banner, and never when your browser sends a Global Privacy Control or Do Not Track signal.": [
     "/privacy/"
   ],
   "The social accounts connected to this site are Sammy’s own. The site shows Sammy’s public posts and account totals. It does not access anyone else’s account or private information.": [
@@ -3833,10 +3833,13 @@
   "The site is hosted on Cloudflare. To deliver pages and protect the site from abuse, Cloudflare processes the technical details every web request carries: your IP address, your browser’s user agent, the page you asked for and the page that linked to it. A sample of these requests is logged for troubleshooting and kept under Cloudflare’s standard retention.": [
     "/privacy/"
   ],
+  "When the site’s server hits an error, it sends a report to Sentry, an error-monitoring service, so Sammy can fix it. The report records what failed, the page address you asked for, and your browser’s user agent and time zone. It does not include your IP address, cookies, other request headers, the query string or anything you sent. One request in ten is timed the same way, to find slow pages.": [
+    "/privacy/"
+  ],
   "Analytics and measurement": [
     "/privacy/"
   ],
-  "Three services help Sammy understand how the site is used:": [
+  "Four services help Sammy understand how the site is used:": [
     "/privacy/"
   ],
   "<strong>Meta Pixel and Meta Conversions API</strong> record page views and content views. They receive your IP address, browser user agent, the page address and referrer, Meta’s browser cookies (<code>_fbp</code> and <code>_fbc</code>) and any Facebook click identifier in the link you followed.": [
@@ -3848,7 +3851,10 @@
   "<strong>Google Analytics</strong> counts visits and the pages viewed. It receives your IP address, browser user agent and the page address and referrer, and sets its own cookies (<code>_ga</code> and <code>_ga_</code> followed by an identifier).": [
     "/privacy/"
   ],
-  "None of them load until you agree in the cookie banner, and you can change your choice at any time with Cookie choices at the bottom of every page. Google Analytics and Microsoft Clarity are analytics; Meta Pixel and Meta Conversions API are marketing, and the site’s server forwards events to Meta only when you have allowed marketing. If your browser sends a Global Privacy Control or Do Not Track signal, none of them load, the banner is not shown, and the server forwards nothing to Meta.": [
+  "<strong>Sentry</strong> records errors in your browser on this site, such as a script that failed, and times one page load in ten. It receives your IP address and browser user agent like any request, plus the page address and details of the error, and it sets no cookies.": [
+    "/privacy/"
+  ],
+  "None of them load until you agree in the cookie banner, and you can change your choice at any time with Cookie choices at the bottom of every page. Google Analytics, Microsoft Clarity and Sentry are analytics; Meta Pixel and Meta Conversions API are marketing, and the site’s server forwards events to Meta only when you have allowed marketing. If your browser sends a Global Privacy Control or Do Not Track signal, none of them load, the banner is not shown, and the server forwards nothing to Meta.": [
     "/privacy/"
   ],
   "Embedded and live content": [
@@ -3965,7 +3971,7 @@
   "Privacy questions and requests: <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
-  "Last Updated: <time datetime=\"2026-10-27\">October 27, 2026</time>": [
+  "Last Updated: <time datetime=\"2026-11-03\">November 3, 2026</time>": [
     "/privacy/"
   ],
   "Privacy Policy | Sammy The Femboy Puppy": [

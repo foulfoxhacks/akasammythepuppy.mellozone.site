@@ -2,6 +2,9 @@
     const META_PIXEL_ID = '1366628518782776';
     const META_CAPI_ENDPOINT = '/api/meta/events';
     const GA_MEASUREMENT_ID = 'G-MGJELF5Z4R';
+    // Built by tools/build-sentry-browser.mjs; the DSN is the Worker's (wrangler.jsonc).
+    const SENTRY_LIBRARY = '/assets/vendor/sentry/11.10.0/sentry.min.js';
+    const SENTRY_DSN = 'https://8190afe61b40972b2b266656e6b9eb20@o4510801594679296.ingest.us.sentry.io/4510801596514304';
     const pageTitle = document.title;
     const isLocalPreview = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
     const pendingBrowserEvents = [];
@@ -12,7 +15,7 @@
     // in the first-party cc_cookie, which the Worker also reads before forwarding events to Meta.
     // Raising CONSENT_REVISION asks everyone again, for when what the site loads changes.
     const CONSENT_COOKIE = 'cc_cookie';
-    const CONSENT_REVISION = 1;
+    const CONSENT_REVISION = 2;
     const CONSENT_LIBRARY = '/assets/vendor/cookieconsent/3.1.0/cookieconsent.umd.js';
     const CONSENT_STYLES = '/assets/vendor/cookieconsent/3.1.0/cookieconsent.css';
 
@@ -133,6 +136,32 @@
         document.head.appendChild(clarity);
       }
       window.clarity('consentv2', { analytics_Storage: 'granted', ad_Storage: granted.has('marketing') ? 'granted' : 'denied' });
+
+      // Sentry reports errors in this site's own scripts and times one page load in ten. Like the
+      // Worker's reports, these leave out cookies, headers and the query string, and never fill in
+      // who the visitor is (/privacy/, Analytics and measurement).
+      if (!document.querySelector('script[data-sammy-sentry]')) {
+        const sentry = document.createElement('script');
+        sentry.async = true;
+        sentry.dataset.sammySentry = 'true';
+        sentry.src = SENTRY_LIBRARY;
+        sentry.addEventListener('load', () => window.Sentry?.init({
+          dsn: SENTRY_DSN,
+          environment: 'production',
+          allowUrls: [/^https:\/\/akasammythepuppy\.me\//],
+          integrations: [window.Sentry.browserTracingIntegration()],
+          tracesSampleRate: 0.1,
+          tracePropagationTargets: [/^\//, /^https:\/\/akasammythepuppy\.me\//],
+          dataCollection: {
+            userInfo: false,
+            cookies: false,
+            httpHeaders: { request: false, response: false },
+            httpBodies: [],
+            urlQueryParams: false
+          }
+        }));
+        document.head.appendChild(sentry);
+      }
     };
 
     const loadMeta = () => {
@@ -251,7 +280,7 @@
                   },
                   {
                     title: say('Analytics'),
-                    description: say('Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Both set their own cookies.'),
+                    description: say('Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Both set their own cookies. Sentry reports errors in the site’s scripts and sets none.'),
                     linkedCategory: 'analytics'
                   },
                   {

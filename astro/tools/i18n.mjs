@@ -88,7 +88,7 @@ export const CLIENT_STRINGS = [
   'Necessary',
   'Remembers this choice in a cookie on this site for six months, and keeps your display and language settings in your browser if you change them. Cloudflare handles each request to deliver and protect the site.',
   'Analytics',
-  'Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Both set their own cookies.',
+  'Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Both set their own cookies. Sentry reports errors in the site’s scripts and sets none.',
   'Marketing',
   "Meta Pixel and the Meta Conversions API record page views so Sammy can measure visits from Meta's apps. They use Meta's cookies (_fbp and _fbc).",
   "If your browser sends Global Privacy Control or Do Not Track, everything optional stays off and this banner isn't shown."

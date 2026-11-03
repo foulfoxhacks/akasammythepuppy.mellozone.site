@@ -1,6 +1,7 @@
 ---
 title: "The stylesheet now says what actually applies"
 summary: "site-v18.css declared 67 properties that a later identical selector had already replaced, so reading it gave values that were not in effect. Removing them changes nothing a visitor sees, and a check proves it."
+description: "site-v18.css declared 67 properties that a later identical selector replaced. Removing them changes nothing a visitor sees, and a check proves it."
 date: 2026-10-03
 updated: "2026-10-03"
 slug: stylesheet-states-what-applies

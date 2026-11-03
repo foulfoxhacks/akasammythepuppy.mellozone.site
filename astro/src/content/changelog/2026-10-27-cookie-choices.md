@@ -1,6 +1,7 @@
 ---
 title: "Cookie choices: nothing optional loads until you agree"
 summary: "A cookie bar now asks every visitor before any analytics or marketing load. Google Analytics joins Microsoft Clarity and Meta Pixel, all three wait for consent, Cookie choices in every footer changes or withdraws it, and the privacy policy says so."
+description: "A cookie bar asks every visitor before analytics or marketing load. Google Analytics, Clarity and Meta Pixel wait for consent, changeable from any footer."
 date: 2026-10-27
 updated: "2026-10-27"
 slug: cookie-choices

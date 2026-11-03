@@ -1,5 +1,108 @@
 # Screaming Frog follow-up regression log
 
+## Search clean-up, SDRNova T25 and the ticker switch — 2026-11-03
+
+- The pieces:
+  - `tools/i18n.mjs` rewrites `<body itemid>` to the translated URL, matching the JSON-LD `@id`
+    it already localized. Search Console's "Missing field mainEntity" on `/zh-cn/press/` was the
+    English `itemid` on `itemtype=ProfilePage`: with no JSON-LD node to merge with, it read as a
+    second ProfilePage. `test-i18n.mjs` now fails on any translated page whose `itemid` is not its
+    own; it failed in all seven languages without the fix.
+  - `/blog/` is `["CollectionPage","Blog"]`: `primaryImageOfPage` is a WebPage property, so the
+    plain `Blog` node was the one schema.org validation error.
+  - `ArticlePage`, `ProjectDocument`, `blog.html` and `changelog.html` declare `x-default`. The
+    home page and the projects hub drop their own `en-US` alternate: both are translated routes
+    that `i18n.mjs` already gives `en` and `x-default`.
+  - The Mello Zone Organization on home and connect carries the `logo` and `sameAs` that
+    mellozone.site publishes in its own record.
+  - `content.config.ts` adds `searchTitle` (60) and `description` (160); for changelog entries
+    the build fails if a long title or summary has neither. `ArticlePage` adds its ` | Sammy` suffix
+    only while the title fits. Blog posts are exempt: their title and summary are Sammy's.
+  - Changelog entries link their older and newer neighbours (`.entry-pager`), and the deploys entry
+    links the blog post it already named.
+  - Display settings has a ticker switch; `site-v18.js` moved the ticker into `startTicker()` so it
+    can start after load, and `showTicker()` serves the close button, the switch and Reset.
+  - SDRNova T25 is the sixth project, at `44ad46d` (v0.4.2). `INDEXABLE_PATHS` includes it, and
+    `test-projects.mjs` reads each image's `imageDate`.
+- Failed on the way, then fixed:
+  - **The draft SDRNova record said v0.3.0 was the latest release.** It was reviewed on 29 October
+    and sat unpublished while v0.4.0, v0.4.1 and v0.4.2 shipped. A check of the repository before
+    release caught it. Re-reviewed: DMR Tier III trunking moved from unsupported to supported,
+    control channel hunting replaced a listed gap, and the Setup tab is gone from the interface.
+  - **The uncommitted SDRNova work was lost with its folder** when the repository moved to a fresh
+    clone. It was rebuilt from the earlier session's transcript and scratch files.
+  - **`test-projects.mjs` assumed every image was dated 20260907**, which a project with its own
+    `imageDate` would have failed.
+  - **`ProjectDocument`'s new `x-default` doubled the hub's**, because the hub is a translated
+    route. Found by re-running the audit against the build, not by a test.
+  - **A hub description of 159 characters implied the SEO tools were for Next.js**; only Rank Math
+    is. Rewritten to keep each project accurate at 160.
+  - **`test-press` failed "all five press project references"** because it looped over every
+    project, and the press kit deliberately lists five. Adding SDRNova there would be press copy
+    nobody wrote, so the test now names the five it covers.
+  - **`test-indexing-surface` reported 196 differences**, as it should for this release: x-default
+    alternates, titles, descriptions, the blog's schema type, four new routes, `llms.txt` and the
+    sitemap, with no change to any robots or canonical signal. Reviewed, then written with
+    `node tools/indexing-surface.mjs --write`.
+- Found and left, for a separate decision:
+  - **`test:a11y` has failed in the Validate workflow on every push since 847f5b9** (129 text-fit
+    problems at c8a3a4e and 9d4ace2) while passing locally on the same code. The site uses system
+    fonts, and the Ubuntu runner falls back to the much wider DejaVu Sans.
+  - **`check:feeds` can time out at four minutes** while Cloudflare is still deploying: run
+    41687911819 failed although the snapshot it waited for went live.
+
+## Sentry release failure, recovery and redo — 2026-11-03
+
+- What broke (4fe4cb4, 82d5f27, 56887cc, 6101c39, 8df5bb8, 31 October):
+  - `worker.js` called `Sentry.init()`; `@sentry/cloudflare` 11.10.0 has no `init` export (it
+    wraps the handler with `withSentry`). Every request threw `TypeError: Sentry.init is not a
+    function`. Production was rolled back from the Cloudflare dashboard at 17:59 UTC and version
+    `28b56780` (f456284) promoted at 18:02. `main` kept the commits, so `test:worker` failed in
+    every scheduled workflow from 31 October 18:00 to the push of this release: no social,
+    community or live-status refresh and no health report for three days.
+  - `INDEXABLE_PATHS` lost the seven project guides, replaced by `'/projects//'`. The
+    sitemap-driven loop in `test-worker.mjs` would have caught it, but the test crashed first.
+  - `npm audit --omit=dev --audit-level=high` failed: `@sentry/cloudflare` declares `wrangler` as
+    a peer, which put miniflare's `undici` 7.0.0–7.30.0 into the production graph.
+  - `src/lib/sentry.ts` was never imported; the Vite plugin had no token in any build.
+  - The clone that made 6101c39 had `core.autocrlf=true` (Git for Windows' system default).
+    `route-lastmod.mjs` hashed CRLF sources, so all 40 routes' lastmod moved to 2026-10-31.
+- Recovery: 69bbd14 reverts the five commits (astro/ identical to f456284); ce90b5c adds
+  `.gitattributes` (`* text=auto eol=lf`) and normalizes line endings in the lastmod hash.
+- Redo:
+  - Worker: `export default withSentry(sentryOptions, {...})`, options in `worker/src/sentry.js`
+    with `dataCollection` turning off user info, cookies, headers, bodies and query parameters.
+    `wrangler.jsonc` adds `nodejs_compat` (AsyncLocalStorage), the version-metadata binding, the DSN
+    and a 0.1 trace rate; `npm run preview` passes `--var SENTRY_DSN:`. wrangler 4.153.0 (the
+    oldest with `undici` 7.30.1); `workerd@1.20261023.1` added to `allowScripts`.
+  - Browser: `tools/build-sentry-browser.mjs` bundles `init` and `browserTracingIntegration`
+    from the pinned `@sentry/browser` devDependency into
+    `public/assets/vendor/sentry/11.10.0/sentry.min.js` (201 KB, 69 KB gzipped), because the
+    npm package no longer ships CDN bundles. `site-analytics.js` loads it inside
+    `loadAnalytics`, so after Analytics consent, never with GPC/DNT or on a local preview, with
+    `allowUrls` limited to the site and the same `dataCollection`. CSP `connect-src` adds the
+    ingest origin. `CONSENT_REVISION` is 2 in both `site-analytics.js` and `consent.js`.
+  - Privacy policy and the cookie bar's Analytics text name Sentry, as Sammy approved; seven
+    catalogs updated (1160/1160).
+- Failed on the way, then fixed:
+  - **`httpBodies: false` made the SDK's own wrapper throw** ("httpBodies.includes is not a
+    function") on every request with a body, even with no DSN. It takes a list: `[]`.
+    `httpHeaders` takes `{ request, response }`. Caught by the new `tools/test-sentry.mjs`, which
+    sends real reports through a capturing transport and checks them against the policy.
+  - **The timing-span test saw nothing** because the SDK keeps one client per isolate in
+    `globalThis.__SENTRY_CLOUDFLARE_CLIENT__`; every test's reports went to the first test's
+    transport, which also made "nothing without a DSN" pass for the wrong reason. Each run now
+    starts with a fresh client.
+  - **`test-feed-pages` could not bundle the Worker**: esbuild could not resolve `node:async_hooks`
+    and other built-ins. Wrangler leaves `node:*` to workerd under `nodejs_compat`; the test now
+    reads the date and flags from `wrangler.jsonc` and does the same.
+  - **`cf workers check` tried to convert the project to the Astro Cloudflare adapter** (it ran
+    `astro add cloudflare` and added a `cf` devDependency). The adapter install failed; the
+    dependency was removed and `package.json` restored. Do not use it on this project.
+  - **The npm advisory endpoint reset connections from this machine** (ECONNRESET) during local
+    audits; a retry passed. CI runs the audit itself.
+- The gzipped Worker grows from 21.5 KB to 137 KB with the SDK.
+
 ## Keep Android Open ticker — 2026-10-28
 
 - The pieces:

@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-38 invariants across 8 suites.
+39 invariants across 8 suites.
 
 ## audit
 
@@ -370,4 +370,13 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-feeds-api.mjs`  
 **First recorded:** 2026-10-25
+
+### sentry-reports-keep-the-privacy-promise
+
+**Must hold:** A Worker error report and timing span hold what failed, the page address, and the user agent and time zone, and never the IP address, cookies, other headers, the query string or the body. No report is sent without SENTRY_DSN, and an error still fails the request. The browser reporter is the pinned build, loads only after Analytics consent, and may send only to the origin the CSP names.
+
+**What went wrong:** The first Sentry release called Sentry.init(), which @sentry/cloudflare does not have, so the Worker threw on every request and every scheduled workflow failed for three days. Rebuilding it, httpBodies: false made the SDK's own wrapper throw on every request with a body, even with no DSN. The SDK's default collection would also have contradicted the privacy policy.
+
+**Enforced by:** `tools/test-sentry.mjs`  
+**First recorded:** 2026-11-03
 

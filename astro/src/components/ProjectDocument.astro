@@ -5,6 +5,8 @@ import { renderSiteHeader, renderSiteFooter, SITE, AUTHOR } from '../lib/site-ch
 interface Props { title: string; description: string; keywords: string[]; path: string; name: string; entity: any; project?: any; mediaKit?: boolean; }
 const { title, description, keywords, path, entity, project, mediaKit = false } = Astro.props;
 const canonical = SITE + path;
+// The hub is published in every language, and tools/i18n.mjs writes its language links.
+const translated = path === '/projects/';
 const robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const image = SITE + (project?.image || (mediaKit ? '/assets/images/profile-sammy-16x9.jpg' : '/assets/images/social-card-v8.jpg'));
 const imageWidth = project?.imageWidth || 1200;
@@ -27,7 +29,7 @@ const schema = {'@context':'https://schema.org','@graph':[
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><meta name="color-scheme" content="dark"/><meta name="theme-color" content="#100c08"/><meta name="format-detection" content="telephone=no"/>
 <title>{title}</title><meta name="description" content={description}/><meta name="keywords" content={keywords.join(', ')}/><meta name="author" content={AUTHOR}/><meta name="publisher" content={AUTHOR}/>
 {['robots','googlebot','bingbot'].map(name=><meta name={name} content={robots}/>)}
-<link rel="canonical" href={canonical}/><link rel="alternate" hreflang="en-US" href={canonical}/><link rel="author" href="/about/"/><link rel="describedby" href={`${SITE}/llms.txt`}/><link rel="me" href="https://github.com/foulfoxhacks"/><link rel="me" href="https://bsky.app/profile/akasammythepuppy.me"/>
+<link rel="canonical" href={canonical}/>{!translated && <link rel="alternate" hreflang="en-US" href={canonical}/>}{!translated && <link rel="alternate" hreflang="x-default" href={canonical}/>}<link rel="author" href="/about/"/><link rel="describedby" href={`${SITE}/llms.txt`}/><link rel="me" href="https://github.com/foulfoxhacks"/><link rel="me" href="https://bsky.app/profile/akasammythepuppy.me"/>
 <meta property="og:type" content="website"/><meta property="og:site_name" content={AUTHOR}/><meta property="og:locale" content="en_US"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/><meta property="og:image" content={image}/><meta property="og:image:secure_url" content={image}/><meta property="og:image:type" content={imageType}/><meta property="og:image:width" content={imageWidth}/><meta property="og:image:height" content={imageHeight}/><meta property="og:image:alt" content={imageAlt}/>
 <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:site" content="@akasammythepup"/><meta name="twitter:creator" content="@akasammythepup"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={image}/><meta name="twitter:image:alt" content={imageAlt}/>
 <link rel="image_src" href={image}/><link rel="icon" href="/assets/images/favicon-v8.png" type="image/png"/><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon-v8.png"/><link rel="manifest" href="/site.webmanifest"/>

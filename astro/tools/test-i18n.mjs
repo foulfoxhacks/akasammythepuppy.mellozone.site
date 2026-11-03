@@ -74,6 +74,14 @@ for (const locale of LOCALES) {
       assert.match(head.match(/<meta[^>]*name="robots"[^>]*>/)?.[0] ?? '', robots, `${locale.code}${route}: robots`);
       assert.doesNotMatch(head, /type="text\/markdown"/, `${locale.code}${route}: the English Markdown alternate is dropped`);
       assert.match(head, new RegExp(`"inLanguage":"${locale.lang}"`), `${locale.code}${route}: structured data language`);
+      // The microdata on <body> names this page, as the JSON-LD does: an English itemid made a
+      // translated press page a second, incomplete ProfilePage in Search Console.
+      const itemid = html.match(/<body\b[^>]*\bitemid="([^"]+)"/)?.[1];
+      assert.equal(itemid, `${localUrl}#page`, `${locale.code}${route}: body itemid`);
+      const ids = [...head.matchAll(/"@id":"([^"]+)"/g)].map((match) => match[1]);
+      if (/itemtype="https:\/\/schema\.org\/ProfilePage"/.test(html.match(/<body\b[^>]*>/)[0])) {
+        assert.ok(ids.includes(itemid), `${locale.code}${route}: the ProfilePage microdata has no JSON-LD node to complete it`);
+      }
 
       // Links to translated pages stay in the language; the language list is the exception.
       const body = withoutLanguageLinks(html.split('</head>')[1]);

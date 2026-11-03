@@ -1,6 +1,7 @@
 ---
 title: "Search titles and descriptions written from real searches"
 summary: "Sixteen pages have new search titles, and eight have new descriptions, chosen from what people actually typed into Google and Bing before reaching the site: the AKASammyThePuppy name, VRChat puppy avatars, and the developer tools by their own names."
+description: "Sixteen search titles and eight descriptions rewritten from what people typed into Google and Bing before reaching the site."
 date: 2026-10-26
 updated: "2026-10-26"
 slug: search-titles-and-descriptions

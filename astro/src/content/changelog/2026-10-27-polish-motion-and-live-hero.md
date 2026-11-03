@@ -1,6 +1,8 @@
 ---
 title: "Tidier sections, gentle motion, section colours and a live hero"
+searchTitle: "Tidier sections, gentle motion and a live hero"
 summary: "Home sections line up, the Bluesky card shows its own mark, the Work page's section links sit in even columns and the back-to-top button moved to the corner. Pages now fade into each other, the hero portal turns, each home section takes a colour from its photo, and the hero lights up while Sammy is live on Twitch."
+description: "Home sections line up, pages fade into each other, the hero portal turns, sections take colours from their photos, and the hero lights up when Sammy is live."
 date: 2026-10-27
 updated: "2026-10-27"
 slug: polish-motion-and-live-hero

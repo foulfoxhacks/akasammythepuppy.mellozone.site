@@ -1,6 +1,7 @@
 ---
 title: "The admin sign-in button now reaches GitHub"
 summary: "The platform connections page went live with its GitHub sign-in, and the sign-in button did nothing: the page's own security policy blocked the redirect to GitHub. GitHub is now a permitted destination, and a check ties the policy to where sign-in actually goes."
+description: "The admin page’s GitHub sign-in did nothing: its own security policy blocked the redirect. GitHub is now allowed, and a check ties the policy to sign-in."
 date: 2026-10-26
 updated: "2026-10-26"
 slug: admin-sign-in-reaches-github

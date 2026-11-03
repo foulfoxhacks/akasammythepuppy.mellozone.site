@@ -1,6 +1,7 @@
 ---
 title: "The footer shows each visitor their own privacy signal"
 summary: "Every page's footer now tells visitors whether their browser sends Global Privacy Control or Do Not Track, and that analytics are off for the visit when it does, using the same check that decides whether analytics load at all."
+description: "Every footer now tells visitors whether their browser sends Global Privacy Control or Do Not Track, and that analytics stay off when it does."
 date: 2026-10-26
 updated: "2026-10-26"
 slug: footer-privacy-signal

@@ -203,11 +203,30 @@
   // screen readers and the keyboard meet the message once. Reduced motion shows one still copy.
   const ticker = document.querySelector('[data-android-ticker]');
   const root = document.documentElement;
-  if (ticker && root.dataset.ticker !== 'hidden') {
+  const TICKER_HIDDEN_KEY = 'sammy-ticker-hidden';
+  const tickerDeadline = ticker ? Date.parse(ticker.querySelector('[data-android-countdown]').getAttribute('datetime')) : 0;
+  let tickerStarted = false;
+  // Closing the ticker hides it for 30 days (display-preferences.ts); Display settings can bring
+  // it back sooner, or close it.
+  const showTicker = (show) => {
+    try {
+      if (show) localStorage.removeItem(TICKER_HIDDEN_KEY);
+      else localStorage.setItem(TICKER_HIDDEN_KEY, String(Date.now()));
+    } catch { /* Private windows can refuse storage; the choice still applies to this page. */ }
+    if (show && Date.now() < tickerDeadline) {
+      delete root.dataset.ticker;
+      startTicker();
+    } else {
+      root.dataset.ticker = 'hidden';
+    }
+  };
+  function startTicker() {
+    if (!ticker || tickerStarted) return;
+    tickerStarted = true;
     const TICKER_SPEED = 32; // pixels a second
     const track = ticker.querySelector('.android-ticker-track');
     const original = track.querySelector('.android-ticker-item');
-    const deadline = Date.parse(original.querySelector('[data-android-countdown]').getAttribute('datetime'));
+    const deadline = tickerDeadline;
     const amount = (value, unit) => new Intl.NumberFormat(pageLanguage, { style: 'unit', unit, unitDisplay: 'long' }).format(value);
     const both = (first, second) => (Intl.ListFormat ? new Intl.ListFormat(pageLanguage, { type: 'unit', style: 'long' }).format([first, second]) : `${first} ${second}`);
     const remaining = () => {
@@ -262,11 +281,9 @@
       pause.setAttribute('aria-pressed', String(paused));
       ticker.toggleAttribute('data-paused', paused);
     });
-    ticker.querySelector('[data-android-ticker-close]').addEventListener('click', () => {
-      try { localStorage.setItem('sammy-ticker-hidden', String(Date.now())); } catch {}
-      root.dataset.ticker = 'hidden';
-    });
+    ticker.querySelector('[data-android-ticker-close]').addEventListener('click', () => showTicker(false));
   }
+  if (ticker && root.dataset.ticker !== 'hidden') startTicker();
 
   // Display settings. The head script from src/lib/display-preferences.ts has already applied the
   // saved choices; this runs the panel that changes them. Each change applies at once and is saved
@@ -306,7 +323,13 @@
       // A device that asks for reduced motion always gets it, so the box is checked and fixed.
       form.elements.motion.checked = motionQuery.matches || Boolean(prefs.motion);
       form.elements.motion.disabled = motionQuery.matches;
+      // The ticker's own switch, not one of the saved preferences; gone once its date has passed.
+      if (form.elements.ticker) {
+        form.elements.ticker.checked = root.dataset.ticker !== 'hidden';
+        form.elements.ticker.closest('label').hidden = !ticker || Date.now() >= tickerDeadline;
+      }
     };
+    form.elements.ticker?.addEventListener('change', () => showTicker(form.elements.ticker.checked));
     const fromForm = () => {
       const prefs = {};
       const theme = form.elements.theme.value;
@@ -326,6 +349,7 @@
     displayDialog.querySelector('[data-display-reset]')?.addEventListener('click', () => {
       save({});
       apply({});
+      if (ticker) showTicker(true);
       fill({});
     });
     displayOpen.addEventListener('click', () => {

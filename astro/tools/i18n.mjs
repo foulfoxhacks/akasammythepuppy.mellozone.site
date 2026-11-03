@@ -475,8 +475,12 @@ export function translatePage(source, { route, locale, catalog, locales, offers 
   if (Object.keys(client).length) {
     headOut += `<script type="application/json" id="client-strings">${JSON.stringify(client).replace(/</g, '\\u003c')}</script>`;
   }
+  // The page's microdata names the page the way its JSON-LD does, so the two describe one page.
+  // Left English, a translated press page declared a second ProfilePage with no mainEntity, which
+  // Search Console reported as invalid.
   let bodyOut = rest.join('</head>')
-    .replace(/(\shref=")([^"]+)(")/g, (match, open, href, close) => `${open}${localiseHref(href, locale)}${close}`);
+    .replace(/(\shref=")([^"]+)(")/g, (match, open, href, close) => `${open}${localiseHref(href, locale)}${close}`)
+    .replace(` itemid="${englishUrl}#page"`, ` itemid="${localUrl}#page"`);
   if (catalog.__legal_note && /^\/(privacy|terms)\/$/.test(route)) {
     bodyOut = bodyOut.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>)/i, `$1<p class="translation-note">${catalog.__legal_note}</p>`);
   }

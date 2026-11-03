@@ -1,6 +1,8 @@
 ---
 title: "A privacy policy and terms of service for every platform review"
+searchTitle: "A privacy policy and terms of service"
 summary: "The site now has a privacy policy and terms of service at /privacy/ and /terms/, written from what the code actually does, so one pair of pages can answer TikTok, Meta, Google, Twitch and Kick app reviews alike."
+description: "A privacy policy and terms of service at /privacy/ and /terms/, written from what the code does, answer TikTok, Meta, Google, Twitch and Kick reviews."
 date: 2026-10-26
 updated: "2026-10-26"
 slug: privacy-policy-and-terms

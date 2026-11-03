@@ -1,6 +1,7 @@
 ---
 title: "Text that fits at every width"
 summary: "A check of every page at five screen widths found headings split mid-word, buttons pushed off the screen, a table wider than a phone and labels under 11 pixels. All of it is fixed, and a new test fails any release that brings it back."
+description: "Headings split mid-word, buttons off screen, a table wider than a phone and tiny labels are fixed, and a test fails any release that brings them back."
 date: 2026-10-26
 updated: "2026-10-26"
 slug: text-that-fits

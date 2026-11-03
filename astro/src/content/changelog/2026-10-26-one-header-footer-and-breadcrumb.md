@@ -1,6 +1,7 @@
 ---
 title: "One header, footer and breadcrumb style on every page"
 summary: "The home page's header and footer now come from the same styles as every other page, the error page has the full header and footer, Privacy and Terms sit beside the copyright line, and every breadcrumb looks the same and clears the header on phones."
+description: "The home and error pages share every page’s header and footer, Privacy and Terms sit beside the copyright line, and every breadcrumb looks the same."
 date: 2026-10-26
 updated: "2026-10-26"
 slug: one-header-footer-and-breadcrumb

@@ -1,6 +1,8 @@
 ---
 title: "Display settings: light and high-contrast themes, larger text and reading options"
+searchTitle: "Display settings: themes, larger text and reading options"
 summary: "A Display settings button in every page's header now offers a light theme, a high-contrast theme, larger text, wider spacing, a readable font, underlined links with bold focus outlines, and reduced motion. Choices are saved in the visitor's browser and apply before the page appears."
+description: "A Display settings button in every header offers light and high-contrast themes, larger text, wider spacing, a readable font, link underlines and less motion."
 date: 2026-10-27
 updated: "2026-10-27"
 slug: display-settings

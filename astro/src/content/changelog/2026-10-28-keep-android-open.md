@@ -1,6 +1,7 @@
 ---
 title: "A Keep Android Open ticker under the navigation"
 summary: "A slim ticker under every page's navigation counts down to 1 January 2027, the date keepandroidopen.org gives for Android becoming a locked-down platform, and links to the campaign. It scrolls slowly and evenly, pauses, closes, and holds still for anyone who asks for reduced motion."
+description: "A slim ticker under every page’s navigation counts down to 1 January 2027 for the Keep Android Open campaign. It scrolls slowly, pauses, closes and holds still."
 date: 2026-10-28
 updated: "2026-10-28"
 slug: keep-android-open

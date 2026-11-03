@@ -178,7 +178,7 @@
     {
       "id": "mobile-navigation-works-by-keyboard",
       "invariant": "At phone and tablet width the collapsed navigation opens with Enter and closes with Escape, aria-expanded tracks the state, and every entry is visible when open.",
-      "regression": "test-browser.mjs only ran axe at 1440x900 in each page's initial state, so the open mobile menu \u2014 the state a keyboard or screen-reader user lands in \u2014 was never checked.",
+      "regression": "test-browser.mjs only ran axe at 1440x900 in each page's initial state, so the open mobile menu — the state a keyboard or screen-reader user lands in — was never checked.",
       "firstSeen": "2026-09-30",
       "enforcedBy": [
         "tools/test-responsive-a11y.mjs"
@@ -282,7 +282,7 @@
     {
       "id": "admin-surface-is-closed-by-default",
       "invariant": "/admin/* is never cached, never indexed, never framed, and acts only for a signed session belonging to the one permitted GitHub account. An unconfigured deployment switches it off rather than opening it.",
-      "regression": "New surface, and the one with the widest blast radius in the repository: it holds live platform credentials. The failure modes are asserted rather than reasoned about \u2014 no session, another GitHub account, a tampered or expired session cookie, a mismatched or replayed OAuth state, a GET where a POST is required, and a missing binding.",
+      "regression": "New surface, and the one with the widest blast radius in the repository: it holds live platform credentials. The failure modes are asserted rather than reasoned about — no session, another GitHub account, a tampered or expired session cookie, a mismatched or replayed OAuth state, a GET where a POST is required, and a missing binding.",
       "firstSeen": "2026-10-02",
       "enforcedBy": [
         "tools/test-admin-connections.mjs"
@@ -292,7 +292,7 @@
     {
       "id": "a-grant-is-verified-before-it-is-stored",
       "invariant": "A platform grant reaches the store only after its granted scopes cover what was asked for and its account identity matches the expected handle, and it is sealed before it reaches KV.",
-      "regression": "Without both checks, a consent screen completed on the wrong account, or granted without the scope the metric needs, would silently replace a working grant with one that cannot do the job \u2014 the same class of failure as the TikTok grant that returns videos but no statistics.",
+      "regression": "Without both checks, a consent screen completed on the wrong account, or granted without the scope the metric needs, would silently replace a working grant with one that cannot do the job — the same class of failure as the TikTok grant that returns videos but no statistics.",
       "firstSeen": "2026-10-02",
       "enforcedBy": [
         "tools/test-admin-connections.mjs"
@@ -323,7 +323,7 @@
     {
       "id": "no-overridden-declarations",
       "invariant": "No authored stylesheet declares a property that a later identical selector in the same at-rule context has already overridden, so reading the file gives the value that is actually in effect.",
-      "regression": "site-v18.css grew in three layers \u2014 a base release around line 400, a redesign around line 1000 and another around line 4400 \u2014 and each re-declared selectors the earlier ones had set. 67 declarations across 30 selectors could never apply, including .status-pill stating seven properties that a later identical rule replaced and .inner-page declaring four brand custom properties twice. The per-page purge keeps them out of delivered bytes, so they cost nothing to serve and were invisible to Lighthouse; what they cost was anyone reading the file to find out what a selector does.",
+      "regression": "site-v18.css grew in three layers — a base release around line 400, a redesign around line 1000 and another around line 4400 — and each re-declared selectors the earlier ones had set. 67 declarations across 30 selectors could never apply, including .status-pill stating seven properties that a later identical rule replaced and .inner-page declaring four brand custom properties twice. The per-page purge keeps them out of delivered bytes, so they cost nothing to serve and were invisible to Lighthouse; what they cost was anyone reading the file to find out what a selector does.",
       "firstSeen": "2026-10-03",
       "enforcedBy": [
         "tools/test-css-duplicates.mjs"
@@ -376,7 +376,7 @@
     {
       "id": "feed-pages-render-kv-snapshots-safely",
       "invariant": "The home, work and community pages show a valid KV feed snapshot with exactly the markup the build would produce, are served byte-identical to the build when there is none, and carry an ETag that includes the snapshot, so a browser holding an older version always revalidates to the current feed.",
-      "regression": "New surface for phase 1 of moving feeds off rebuilds. Rendering at request time can go wrong without any source test noticing: markup drifting from the build, a rejected snapshot leaking into a page, other pages being rewritten, or \u2014 the subtle one \u2014 forwarding the browser's If-None-Match to the asset layer, which answers 304 for the built page even though the feed inside it has moved on, so returning visitors would keep a stale feed indefinitely. HTMLRewriter exists only in workerd, so the check runs the bundled Worker in Miniflare; a deliberate mutation that forwarded the conditional headers made it fail.",
+      "regression": "New surface for phase 1 of moving feeds off rebuilds. Rendering at request time can go wrong without any source test noticing: markup drifting from the build, a rejected snapshot leaking into a page, other pages being rewritten, or — the subtle one — forwarding the browser's If-None-Match to the asset layer, which answers 304 for the built page even though the feed inside it has moved on, so returning visitors would keep a stale feed indefinitely. HTMLRewriter exists only in workerd, so the check runs the bundled Worker in Miniflare; a deliberate mutation that forwarded the conditional headers made it fail.",
       "firstSeen": "2026-10-25",
       "enforcedBy": [
         "tools/test-feed-pages.mjs"
@@ -392,6 +392,16 @@
         "tools/test-i18n.mjs"
       ],
       "suite": "test:built"
+    },
+    {
+      "id": "sentry-reports-keep-the-privacy-promise",
+      "invariant": "A Worker error report and timing span hold what failed, the page address, and the user agent and time zone, and never the IP address, cookies, other headers, the query string or the body. No report is sent without SENTRY_DSN, and an error still fails the request. The browser reporter is the pinned build, loads only after Analytics consent, and may send only to the origin the CSP names.",
+      "regression": "The first Sentry release called Sentry.init(), which @sentry/cloudflare does not have, so the Worker threw on every request and every scheduled workflow failed for three days. Rebuilding it, httpBodies: false made the SDK's own wrapper throw on every request with a body, even with no DSN. The SDK's default collection would also have contradicted the privacy policy.",
+      "firstSeen": "2026-11-03",
+      "enforcedBy": [
+        "tools/test-sentry.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

@@ -1,6 +1,7 @@
 ---
 title: "Discord presence now updates as it happens"
 summary: "The home page presence card polled Lanyard every 60 seconds. It is now the site's first Svelte island, holding one Lanyard WebSocket, so a status, game or Spotify change appears as Discord reports it — and the page still ships the same server-rendered card before any JavaScript runs."
+description: "The home page’s Discord presence card is now a Svelte island on one Lanyard WebSocket, so a status, game or Spotify change appears as Discord reports it."
 date: 2026-10-24
 updated: "2026-10-24"
 slug: live-discord-presence

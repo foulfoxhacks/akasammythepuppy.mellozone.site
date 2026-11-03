@@ -1,6 +1,7 @@
 ---
 title: "Creator search identity and indexing governance"
 summary: "The search implementation was aligned around Sammy as the creator entity, first-party project evidence, the canonical domain, and Cloudflare-managed crawler policy."
+description: "Search setup aligned around Sammy as the creator entity, first-party project evidence, the canonical domain and Cloudflare-managed crawler policy."
 date: "2026-08-29"
 slug: "creator-search-identity-and-indexing-governance"
 keywords:

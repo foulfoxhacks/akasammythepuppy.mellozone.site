@@ -1,6 +1,7 @@
 ---
 title: "Platform connections move to an admin page"
 summary: "Three of the four credentials the content pipeline needs expire on their own, and one of them every four hours. They are now connected once on an admin page instead of pasted into repository secrets."
+description: "Three of the content pipeline’s four credentials expire on their own. They are now connected once on an admin page instead of pasted into repository secrets."
 date: 2026-10-02
 updated: "2026-10-02"
 slug: admin-platform-connections

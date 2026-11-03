@@ -56,6 +56,7 @@ export function renderDisplaySettings() {
     checkbox('font', 'readable', 'Readable font', 'Atkinson Hyperlegible'),
     checkbox('links', 'underline', 'Underline links and show bold focus outlines'),
     checkbox('motion', 'reduce', 'Reduce motion', 'Always on when your device asks for reduced motion'),
+    checkbox('ticker', 'shown', 'Show the Keep Android Open message', 'Closing it hides it for 30 days'),
     '</div></fieldset>',
     '<div class="display-settings-foot"><p>Saved in this browser only.</p><div class="display-actions"><button class="display-reset" data-display-reset type="button">Reset</button><button class="display-done" type="submit" value="done">Done</button></div></div>',
     '</form>',

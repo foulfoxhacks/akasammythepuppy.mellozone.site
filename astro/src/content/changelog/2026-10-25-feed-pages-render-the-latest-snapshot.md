@@ -1,6 +1,7 @@
 ---
 title: "Feed pages can now show a snapshot newer than the build"
 summary: "The Worker renders the latest social and Mello Zone snapshots into the home, work and community pages as they are served, with the same markup the build produces. Until the pollers write those snapshots, every page is served exactly as built."
+description: "The Worker renders the latest social and Mello Zone snapshots into the home, work and community pages as they are served, with the build’s own markup."
 date: 2026-10-25
 updated: "2026-10-25"
 slug: feed-pages-render-the-latest-snapshot

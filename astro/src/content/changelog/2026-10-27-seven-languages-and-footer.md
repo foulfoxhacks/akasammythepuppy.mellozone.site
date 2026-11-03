@@ -1,6 +1,8 @@
 ---
 title: "Seven languages, a language menu, profile icons and a For machines row"
+searchTitle: "Seven languages, a language menu and profile icons"
 summary: "The site's main pages are now published in Spanish, Brazilian Portuguese, German, French, Russian, Japanese and Simplified Chinese, each with its own sitemap. A language menu sits in every page's header, the footer carries round profile icons and links to the files crawlers read, and the home page's row of platform buttons became one link to Connect."
+description: "The main pages are published in Spanish, Brazilian Portuguese, German, French, Russian, Japanese and Simplified Chinese, with a language menu in every header."
 date: 2026-10-27
 updated: "2026-10-27"
 slug: seven-languages-and-footer

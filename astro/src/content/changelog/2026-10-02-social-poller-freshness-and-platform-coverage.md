@@ -1,6 +1,8 @@
 ---
 title: "Social poller: a refresh that had stopped, and nothing said so"
+searchTitle: "Social poller: a refresh that stopped silently"
 summary: "The hourly content pipeline stopped committing on 18 September and stayed silent for fourteen days. Every poller now records that it ran, a check fails when one stops, and four ways a platform could vanish are fixed."
+description: "The hourly content pipeline stopped for fourteen days without a word. Every poller now records that it ran, and a check fails when one stops."
 date: 2026-10-02
 updated: "2026-10-02"
 slug: social-poller-freshness-and-platform-coverage

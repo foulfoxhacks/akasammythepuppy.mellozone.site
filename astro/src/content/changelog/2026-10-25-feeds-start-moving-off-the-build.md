@@ -1,6 +1,7 @@
 ---
 title: "Feeds start moving off the build"
 summary: "Every social, community and live-status refresh used to commit a file and rebuild the whole site. The first two pieces of the replacement are in: one renderer for feed cards shared by the build and the Worker, and a Worker endpoint that serves the latest feed snapshots with a safe fallback."
+description: "Feed refreshes used to rebuild the whole site. The first pieces of the replacement are in: one shared feed-card renderer and a Worker feed endpoint."
 date: 2026-10-25
 updated: "2026-10-25"
 slug: feeds-start-moving-off-the-build

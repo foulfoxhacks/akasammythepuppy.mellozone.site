@@ -76,7 +76,10 @@ test('press retains the approved bios and exact original media downloads', async
 
 test('all five press project references retain guide and repository destinations', async () => {
   const html = section(await read('dist/press/index.html'), 'projects');
-  const projects = JSON.parse(await read('src/data/projects.json'));
+  // The press kit lists these five on purpose; a new project joins it only when its copy is written.
+  const listed = ['seo-index-variscripts', 'pearconnect', 'tikcord', 'unitycord', 'rank-math-nextjs'];
+  const projects = JSON.parse(await read('src/data/projects.json')).filter(project => listed.includes(project.slug));
+  assert.equal(projects.length, listed.length);
   const destinations = new Set(links(html).map(a => a.href));
   assert.ok(destinations.has('/projects/'));
   const markdown = await read('dist/press.md');

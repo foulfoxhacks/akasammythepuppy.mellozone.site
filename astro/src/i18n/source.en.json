@@ -350,6 +350,19 @@
     "/privacy/",
     "/terms/"
   ],
+  "Show the Keep Android Open message<small>Closing it hides it for 30 days</small>": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
   "Saved in this browser only.": [
     "/",
     "/about/",
@@ -1989,7 +2002,7 @@
   "Other things I've built": [
     "/work/"
   ],
-  "Smaller projects where streaming, Unity, Discord, and local automation overlap.": [
+  "Smaller projects where streaming, Unity, Discord, radio, and local automation overlap.": [
     "/work/"
   ],
   "<a href=\"/projects/\">Explore the developer project hub</a> for installation guides, license details, release history and the independent Rank Math for Next.js port.": [
@@ -2033,6 +2046,33 @@
     "/work/"
   ],
   "<strong>Demonstrates:</strong> multi-platform adapters, queue management, authentication flow, and smoke-tested streaming automation.": [
+    "/work/"
+  ],
+  "SDRNova T25": [
+    "/work/",
+    "/projects/"
+  ],
+  "A trunk-tracking radio scanner for Android that follows P25 systems and decodes DMR from a USB software-defined radio on a phone or tablet. Its releases are pre-release test builds.": [
+    "/work/"
+  ],
+  "Kotlin": [
+    "/work/",
+    "/projects/"
+  ],
+  "Jetpack Compose": [
+    "/work/",
+    "/projects/"
+  ],
+  "RTL-SDR": [
+    "/work/"
+  ],
+  "P25": [
+    "/work/"
+  ],
+  "DMR": [
+    "/work/"
+  ],
+  "<strong>Demonstrates:</strong> signal processing, error-correcting decoders, USB tuner drivers, and background audio on Android.": [
     "/work/"
   ],
   "Work history • operations • safety • service": [
@@ -2506,6 +2546,10 @@
   ],
   "PearConnect technologies": [
     "/work/"
+  ],
+  "SDRNova T25 technologies": [
+    "/work/",
+    "/projects/"
   ],
   "FedEx experience areas": [
     "/work/"
@@ -3090,7 +3134,7 @@
   "Is AKASammyThePuppy Live? | Twitch & VRChat Streams": [
     "/live/"
   ],
-  "Official live hub for Sammy The Femboy Puppy: current Twitch status, VRChat and gaming stream context, creator schedule, community nights, and official watch links.": [
+  "Live hub for Sammy The Femboy Puppy: current Twitch status, VRChat and gaming stream context, creator schedule, community nights and official watch links.": [
     "/live/"
   ],
   "Is AKASammyThePuppy Live? | Twitch &amp; VRChat Streams": [
@@ -3611,16 +3655,16 @@
   "Projects, with the details.": [
     "/projects/"
   ],
-  "Tools for diagnosing websites, connecting streams and bringing editor activity into Discord, plus selected contributor web work. Software projects keep source-backed setup notes and release history; case studies keep roles and attribution boundaries explicit.": [
+  "Tools for diagnosing websites, connecting streams, bringing editor activity into Discord and scanning radio systems on Android, plus selected contributor web work. Software projects keep source-backed setup notes and release history; case studies keep roles and attribution boundaries explicit.": [
     "/projects/"
   ],
-  "5 public repositories": [
+  "6 public repositories": [
     "/projects/"
   ],
   "1 web case study": [
     "/projects/"
   ],
-  "Reviewed <time datetime=\"2026-09-07\">September 7, 2026</time>": [
+  "Latest review <time datetime=\"2026-11-03\">November 3, 2026</time>": [
     "/projects/"
   ],
   "Selected web work": [
@@ -3642,6 +3686,9 @@
     "/projects/"
   ],
   "<span aria-hidden=\"true\">03</span>Editor integrations": [
+    "/projects/"
+  ],
+  "<span aria-hidden=\"true\">04</span>Radio &amp; SDR": [
     "/projects/"
   ],
   "01 / Collection": [
@@ -3716,6 +3763,24 @@
   "Editor-only Discord Rich Presence for Unity and VRChat Creator Companion projects, with project detection and editor activity updates.": [
     "/projects/"
   ],
+  "04 / Collection": [
+    "/projects/"
+  ],
+  "Radio &amp; SDR": [
+    "/projects/"
+  ],
+  "Architecture diagram": [
+    "/projects/"
+  ],
+  "Pre-release · v0.4.2": [
+    "/projects/"
+  ],
+  "A trunk-tracking radio scanner for Android that follows P25 systems and decodes DMR from a USB software-defined radio plugged into a phone or tablet.": [
+    "/projects/"
+  ],
+  "Java": [
+    "/projects/"
+  ],
   "A reference, not just a list": [
     "/projects/"
   ],
@@ -3776,10 +3841,16 @@
   "UnityCord Presence technologies": [
     "/projects/"
   ],
+  "Explore SDRNova T25 — Architecture diagram": [
+    "/projects/"
+  ],
+  "Diagram of SDRNova T25: a USB SDR or rtl_tcp source feeds a Kotlin receive core for P25 and DMR, which produces voice, a call log and recordings": [
+    "/projects/"
+  ],
   "Sammy&#39;s Developer Projects | Discord, Streaming &amp; SEO Tools": [
     "/projects/"
   ],
-  "Sammy’s open-source tools: Discord Rich Presence for TikTok LIVE and Unity, Pear Desktop song requests, SEO diagnostics and Rank Math for Next.js.": [
+  "Sammy’s open-source tools: an Android P25 scanner, Discord presence for TikTok LIVE and Unity, Pear Desktop requests, SEO diagnostics and Rank Math for Next.js.": [
     "/projects/"
   ],
   "Sammy's Developer Projects | Discord, Streaming &amp; SEO Tools": [
@@ -3977,7 +4048,7 @@
   "Privacy Policy | Sammy The Femboy Puppy": [
     "/privacy/"
   ],
-  "How akasammythepuppy.me handles visitor data, analytics and cookies, and the data it receives from TikTok, Instagram, YouTube, Twitch, Kick, Discord and other connected platforms.": [
+  "How akasammythepuppy.me handles visitor data, analytics and cookies, and data from TikTok, Instagram, YouTube, Twitch, Kick, Discord and other platforms.": [
     "/privacy/"
   ],
   "Terms of service": [

@@ -1,6 +1,8 @@
 ---
 title: "Translated pages: Spanish, Portuguese, German and French drafts"
+searchTitle: "Translated pages: Spanish, Portuguese, German, French"
 summary: "The site can now publish its main pages in other languages at their own addresses, with a language list in the footer. Spanish, Brazilian Portuguese, German and French drafts are written and in review; none is published yet, so nothing visitors see has changed."
+description: "The site can publish its main pages in other languages at their own addresses. Spanish, Portuguese, German and French drafts were written and put in review."
 date: 2026-10-27
 updated: "2026-10-27"
 slug: translated-pages

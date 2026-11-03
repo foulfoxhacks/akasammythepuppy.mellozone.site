@@ -3,13 +3,17 @@ import { getCollection } from 'astro:content';
 import ArticlePage from '../../components/ArticlePage.astro';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('changelog', ({ data }) => !data.draft);
-  return entries.map((entry) => ({
-    params: { slug: entry.data.slug || entry.id.replace(/\.md$/i, '') },
-    props: { entry }
+  // Oldest first, so each entry can link the one before it and the one after it.
+  const entries = (await getCollection('changelog', ({ data }) => !data.draft))
+    .sort((a, b) => a.data.date.getTime() - b.data.date.getTime() || a.id.localeCompare(b.id));
+  const slugOf = (entry) => entry.data.slug || entry.id.replace(/\.md$/i, '');
+  const link = (entry) => entry && { href: `/changelog/${slugOf(entry)}/`, title: entry.data.title };
+  return entries.map((entry, index) => ({
+    params: { slug: slugOf(entry) },
+    props: { entry, older: link(entries[index - 1]), newer: link(entries[index + 1]) }
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, older, newer } = Astro.props;
 ---
-<ArticlePage entry={entry} section="changelog" />
+<ArticlePage entry={entry} section="changelog" older={older} newer={newer} />

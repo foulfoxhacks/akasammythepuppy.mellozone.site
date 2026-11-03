@@ -1,6 +1,7 @@
 ---
 title: "Deploys restored, and the first blog post where it belongs"
 summary: "Cloudflare had refused two releases because its npm could not install the lockfile, so the live site stayed a release behind. That is fixed, the life update post now renders as a real blog article, and the security policy is back to naming exact script origins."
+description: "Cloudflare had refused two releases over the lockfile. Deploys work again, the life update is a real blog article, and the policy names exact script origins."
 date: 2026-10-25
 updated: "2026-10-25"
 slug: deploys-restored-and-blog-placement
@@ -41,7 +42,7 @@ nor the sitemap — those all come from the blog content collection in `src/cont
 
 The post now lives in that collection, unchanged except for one line: its body opened with a
 heading identical to its title, and the article template already renders the title as the page's
-only H1. It is served at `/blog/life-update-after-streaming/`, the address its own `slug` names.
+only H1. It is served at [`/blog/life-update-after-streaming/`](/blog/life-update-after-streaming/), the address its own `slug` names.
 
 Publishing the collection had also set `draft: false` on `src/content/blog/_collection.md`. That
 file holds the collection's description, not an article, so it was being published as a page of

@@ -56,9 +56,11 @@ const stylesheetSource = (href) => (href.endsWith('.min.css')
   ? `src/styles/${href.replace('.min.css', '.css')}`
   : `public/assets/css/${href}`);
 
+// Line endings are normalized so a date follows the content, not the checkout: a Windows clone
+// with CRLF endings would otherwise date every route to the day it was built.
 async function readIfPresent(relative) {
   try {
-    return await fs.readFile(path.join(root, relative), 'utf8');
+    return (await fs.readFile(path.join(root, relative), 'utf8')).replace(/\r\n/g, '\n');
   } catch {
     return '';
   }

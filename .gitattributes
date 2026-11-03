@@ -1,0 +1,4 @@
+# Check text files out with LF on every machine. The build hashes page sources into sitemap
+# lastmod dates (astro/tools/route-lastmod.mjs) and inline scripts into CSP hashes, so a Windows
+# checkout with CRLF endings would otherwise produce different output from CI and Cloudflare.
+* text=auto eol=lf

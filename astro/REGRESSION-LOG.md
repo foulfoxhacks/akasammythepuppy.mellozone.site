@@ -1,5 +1,27 @@
 # Screaming Frog follow-up regression log
 
+## After the 3 November release — 2026-11-03
+
+- Production passed: 58 sitemap routes on fresh GET and HEAD, a conditional 304 with the same robots
+  policy, `robots.txt` byte for byte, a clean console, and all five consent states. Sentry received
+  spans from version 82bf12e4 with no error issues. Lighthouse: home 94 mobile and 100 desktop,
+  `/projects/` 89 and the SDRNova guide 93 on mobile, all 100 for accessibility, best practices and SEO.
+- Failed, then fixed:
+  - **`test-sentry` failed in Validate on 66d5238** with a `transaction` envelope where it expected a
+    `span`, yet passed on the same commit in the social feed run minutes later, so it was flaky, not a
+    block on the feeds. With several SDK clients in one process, which transport receives a report
+    depends on timing. The file now shares one capture, waits briefly for a late flush, accepts
+    either envelope, and runs the no-DSN check first. Stable in 12 of 12 runs and 6 of 6 under CPU
+    load, and it still fails if query strings are collected.
+- Open:
+  - **IndexNow refused the release's 31 changed URLs** (the automatic limit is 10). That guard is
+    working as written; the URLs need one deliberate run with `force_baseline`.
+  - **The YouTube feed answers 404**, reported by `check-feed-delivery health social`. Cached items are
+    preserved, so pages are fine but YouTube content is not refreshing.
+- Do not run `cf workers check` here: it starts converting the project to the Astro Cloudflare
+  adapter. In a checkout shared with another session, do not stash either; `git replay` rebases
+  without touching working files.
+
 ## Search clean-up, SDRNova T25 and the ticker switch — 2026-11-03
 
 - The pieces:

@@ -26,15 +26,20 @@ const visitorRequest = (method) => new Request('https://akasammythepuppy.me/abou
 const failing = async () => { throw new Error('test failure in the Worker'); };
 const succeeding = async () => new Response('ok');
 
-// Runs one request through the wrapped handler and returns everything sent to Sentry.
-async function report(env, fetch) {
-  // The SDK keeps one client per isolate; each run here needs its own, with its own transport.
+// One capture for the whole file. The SDK keeps a client per isolate, and with several clients in
+// one process, which client's transport receives a report depends on timing. A shared capture
+// holds a report whichever client sends it.
+const sent = [];
+const transport = (options) => createTransport(options, async (request) => {
+  sent.push(typeof request.body === 'string' ? request.body : new TextDecoder().decode(request.body));
+  return { statusCode: 200 };
+});
+
+// Runs one request through the wrapped handler and returns everything sent to Sentry. A report can
+// reach the transport a moment after its flush is queued, so this waits for `awaited` if given.
+async function report(env, fetch, awaited) {
   delete globalThis.__SENTRY_CLOUDFLARE_CLIENT__;
-  const sent = [];
-  const transport = (options) => createTransport(options, async (request) => {
-    sent.push(typeof request.body === 'string' ? request.body : new TextDecoder().decode(request.body));
-    return { statusCode: 200 };
-  });
+  sent.length = 0;
   const handler = withSentry((workerEnv) => ({ ...sentryOptions(workerEnv), transport }), { fetch });
   const pending = [];
   const ctx = { waitUntil: (promise) => pending.push(promise), passThroughOnException() {} };
@@ -43,28 +48,34 @@ async function report(env, fetch) {
   else assert.equal(await (await outcome).text(), 'ok', 'the response is unchanged');
   // A span ends once its response body has been read, and its flush is queued with waitUntil.
   for (let settled = 0; settled < pending.length;) settled = (await Promise.all(pending)).length;
+  for (const deadline = Date.now() + 5000; awaited && !awaited.test(sent.join('\n')) && Date.now() < deadline;) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
   return sent.join('\n');
 }
 
-test('a Worker error report keeps the error and page address, and nothing identifying', async () => {
-  const sent = await report(ENV, failing);
-  assert.match(sent, /"type":"event"/);
-  assert.match(sent, /test failure in the Worker/);
-  assert.match(sent, /akasammythepuppy\.me\/about\//);
-  for (const secret of SECRETS) assert.ok(!sent.includes(secret), `an error report must not contain ${secret}`);
-});
-
-test('a timed request keeps the page address and user agent, and nothing identifying', async () => {
-  const sent = await report(ENV, succeeding);
-  assert.match(sent, /"type":"span"/);
-  assert.match(sent, /"url\.full":\{"value":"https:\/\/akasammythepuppy\.me\/about\/"/, 'the address loses its query string');
-  assert.match(sent, /TestAgent\/1\.0/, 'the policy discloses the user agent the SDK always adds');
-  for (const secret of SECRETS) assert.ok(!sent.includes(secret), `a timing span must not contain ${secret}`);
-});
-
+// First, so that no report from another test can still be on its way.
 test('nothing is reported without SENTRY_DSN', async () => {
   assert.equal(await report({}, failing), '');
   assert.equal(await report({}, succeeding), '');
+});
+
+test('a Worker error report keeps the error and page address, and nothing identifying', async () => {
+  const body = await report(ENV, failing, /"type":"event"/);
+  assert.match(body, /"type":"event"/);
+  assert.match(body, /test failure in the Worker/);
+  assert.match(body, /akasammythepuppy\.me\/about\//);
+  for (const secret of SECRETS) assert.ok(!body.includes(secret), `an error report must not contain ${secret}`);
+});
+
+// The SDK sends timing as a streamed span or as a transaction, and CI has seen both from the same
+// commit. The two lay the address out differently and carry the same promise.
+test('a timed request keeps the page address and user agent, and nothing identifying', async () => {
+  const body = await report(ENV, succeeding, /"type":"(?:span|transaction)"/);
+  assert.match(body, /"type":"(?:span|transaction)"/);
+  assert.match(body, /"url\.full":(?:\{"value":)?"https:\/\/akasammythepuppy\.me\/about\/"/, 'the address loses its query string');
+  assert.match(body, /TestAgent\/1\.0/, 'the policy discloses the user agent the SDK always adds');
+  for (const secret of SECRETS) assert.ok(!body.includes(secret), `a timing report must not contain ${secret}`);
 });
 
 test('browsers load the pinned reporter only after Analytics consent, and may send to its origin', async () => {

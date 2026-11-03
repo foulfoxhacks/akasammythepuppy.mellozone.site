@@ -18,7 +18,7 @@
   } from '../../../astro/src/lib/lanyard-presence.js';
 
   const REST_POLL_MS = 60000;
-  const DOT: Record<string, string> = { online: 'bg-emerald-400', idle: 'bg-amber', dnd: 'bg-rose-500', offline: 'bg-muted/50' };
+  const DOT: Record<string, string> = { online: 'bg-emerald-400', idle: 'bg-signal', dnd: 'bg-rose-500', offline: 'bg-muted/50' };
 
   let view = $state(localView(INITIAL_VIEW));
 
@@ -117,7 +117,7 @@
 
 <div class="flex items-center gap-4">
   <div class="relative shrink-0">
-    <img alt="Sammy's Discord profile image" class="size-16 rounded-2xl border border-line object-cover" height="64" src={view.avatar} width="64" />
+    <img alt="Sammy's Discord profile image" class="size-16 rounded-xs border border-line object-cover" height="64" src={view.avatar} width="64" />
     <span aria-hidden="true" class={['absolute -right-1 -bottom-1 size-4 rounded-full border-2 border-surface', DOT[view.status] ?? 'bg-muted/40']}></span>
   </div>
   <div class="min-w-0">

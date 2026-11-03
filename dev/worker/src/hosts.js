@@ -14,6 +14,18 @@ export const SECURITY_HEADERS = Object.freeze({
   'X-Frame-Options': 'DENY'
 });
 
+/**
+ * Addresses this site has moved: /projects/ became /tools/ when the tool pages moved here. A 301,
+ * so links and search history carry over.
+ */
+export function legacyRedirect(request) {
+  const url = new URL(request.url);
+  const moved = url.pathname.match(/^\/projects(?:\/([a-z0-9-]+))?\/?$/);
+  if (!moved) return null;
+  url.pathname = moved[1] ? `/tools/${moved[1]}/` : '/tools/';
+  return new Response(null, { status: 301, headers: { Location: url.toString(), 'Cache-Control': 'public, max-age=86400' } });
+}
+
 /** A 301 to the same path on the canonical origin for an alternate hostname, otherwise null. */
 export function canonicalRedirect(request) {
   const url = new URL(request.url);
@@ -69,5 +81,7 @@ export function withSecurityHeaders(response, pathname = '/') {
   const cache = response.status === 200 ? cacheControl(pathname) : null;
   if (cache) headers.set('Cache-Control', cache);
   else if (headers.get('Content-Type')?.includes('text/html')) withNoTransform(headers);
+  // Markdown versions are for language-model readers; the HTML page is the search landing page.
+  if (pathname.endsWith('.md')) headers.set('X-Robots-Tag', 'noindex, follow');
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

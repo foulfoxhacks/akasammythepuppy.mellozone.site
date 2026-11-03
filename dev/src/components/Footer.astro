@@ -1,15 +1,16 @@
 ---
-import { SITE_NAME } from '../lib/profile';
+import { HANDLE } from '../lib/profile';
 import { AUTHOR, COMMUNITY_SITE, CREATOR_SITE, SOCIAL_LINKS } from '../lib/shared';
 
 const year = new Date().getFullYear();
 const LINKS: ReadonlyArray<readonly [string, string]> = [
   ['/', 'Home'],
-  ['/about/', 'About'],
-  ['/projects/', 'Projects'],
+  ['/tools/', 'Tools'],
+  ['/case-studies/', 'Case studies'],
   ['/blog/', 'Blog'],
+  ['/about/', 'About'],
   ['/changelog/', 'Changelog'],
-  [`${CREATOR_SITE}/`, 'akasammythepuppy.me'],
+  [`${CREATOR_SITE}/`, 'Creator site'],
   [COMMUNITY_SITE, 'Mello Zone']
 ];
 // Linked from every footer, as on the creator site, so a crawler landing anywhere finds them.
@@ -23,20 +24,20 @@ const MACHINE_LINKS: ReadonlyArray<readonly [string, string]> = [
 const path = Astro.url.pathname;
 ---
 
-<footer class="mt-10 border-t border-line">
-  <div class="mx-auto grid w-[min(100%-2rem,76rem)] gap-5 py-8 text-sm">
+<footer class="mt-16 border-t border-line bg-surface/60">
+  <div class="mx-auto grid w-[min(100%-2rem,76rem)] gap-5 py-9 text-sm">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <p class="grid leading-tight">
-        <strong>{AUTHOR}</strong>
-        <span class="text-muted">{SITE_NAME}</span>
+        <strong class="font-mono">{HANDLE}<span class="text-accent">.dev</span></strong>
+        <span class="text-muted">{AUTHOR}</span>
       </p>
       <nav aria-label="Social profiles">
-        <ul class="flex flex-wrap gap-2">
+        <ul class="flex flex-wrap gap-1.5">
           {
             SOCIAL_LINKS.map(({ label, href, rel, svg, icon }) => (
               <li>
-                <a aria-label={label} class="grid size-10 place-items-center rounded-full border border-line text-muted transition-colors hover:border-pink hover:text-ink" href={href} rel={rel || undefined} translate="no">
-                  <svg aria-hidden="true" class="size-[1.1rem]" focusable="false" viewBox="0 0 24 24" set:html={icon} {...Object.fromEntries([...svg.matchAll(/([a-z-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]))} />
+                <a aria-label={label} class="grid size-10 place-items-center rounded-xs border border-line text-muted transition-colors hover:border-accent hover:text-ink" href={href} rel={rel || undefined} translate="no">
+                  <svg aria-hidden="true" class="size-[1.05rem]" focusable="false" viewBox="0 0 24 24" set:html={icon} {...Object.fromEntries([...svg.matchAll(/([a-z-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]))} />
                 </a>
               </li>
             ))
@@ -47,13 +48,13 @@ const path = Astro.url.pathname;
     <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-5 gap-y-2 text-muted">
       {LINKS.map(([href, label]) => <a aria-current={href === path ? 'page' : undefined} class="hover:text-ink aria-[current]:text-ink" href={href}>{label}</a>)}
     </nav>
-    <nav aria-label="For machines" class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-muted">
-      <span class="font-extrabold tracking-widest uppercase">For machines</span>
+    <nav aria-label="For machines" class="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono text-xs text-muted">
+      <span class="tracking-widest uppercase">For machines</span>
       {MACHINE_LINKS.map(([href, label]) => <a class="hover:text-ink" href={href} translate="no">{label}</a>)}
     </nav>
     <p class="text-xs text-muted">
       <span translate="no">© {year} Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span>
-      Bento layout adapted from <a class="link" href="https://github.com/tim-hub/techtim-astro-bento-portfolio">techtim-astro-bento-portfolio</a> by @tim-hub (MIT).
+      Layout foundation: <a class="link" href="https://github.com/tim-hub/techtim-astro-bento-portfolio">techtim-astro-bento-portfolio</a> by @tim-hub (MIT).
     </p>
   </div>
 </footer>

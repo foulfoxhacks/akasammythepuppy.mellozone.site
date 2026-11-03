@@ -76,6 +76,22 @@ test('HTML is gzipped by the Worker, since no-transform stops the edge compressi
   assert.equal((await fetchPage({ 'Accept-Encoding': 'gzip' }, asset(304))).status, 304);
 });
 
+test('the old /projects/ addresses redirect permanently to /tools/', async () => {
+  const hub = await get('https://foulfoxhacks.dev/projects/');
+  assert.equal(hub.status, 301);
+  assert.equal(hub.headers.get('Location'), 'https://foulfoxhacks.dev/tools/');
+  const tool = await get('https://foulfoxhacks.dev/projects/tikcord/');
+  assert.equal(tool.status, 301);
+  assert.equal(tool.headers.get('Location'), 'https://foulfoxhacks.dev/tools/tikcord/');
+  assert.equal((await get('https://foulfoxhacks.dev/tools/')).status, 200);
+});
+
+test('Markdown versions are noindex, so the HTML stays the search landing page', async () => {
+  const markdown = await get('https://foulfoxhacks.dev/tools/tikcord.md');
+  assert.equal(markdown.headers.get('X-Robots-Tag'), 'noindex, follow');
+  assert.equal((await get('https://foulfoxhacks.dev/tools/tikcord/')).headers.get('X-Robots-Tag'), null);
+});
+
 // Spotify ---------------------------------------------------------------------------------------
 
 const track = (name, id = name) => ({

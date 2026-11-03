@@ -4,10 +4,9 @@
 // changed there, or a changelog entry published there shows up here on the next build, and the two
 // sites cannot drift apart the way the twelve copies of the old site chrome did.
 
-export { projects, projectPath, sourceLink, PROJECT_REVIEW_DATE, type Project } from '../../../astro/src/lib/projects';
+export { projects, sourceLink, PROJECT_REVIEW_DATE, type Project } from '../../../astro/src/lib/projects';
 export { SOCIAL_LINKS, type SocialLink } from '../../../astro/src/lib/social-links';
 export { AUTHOR, SITE as CREATOR_SITE, COMMUNITY_SITE, DISCORD_INVITE, LOGO } from '../../../astro/src/lib/site-chrome';
-export { ANDROID_TICKER_DEADLINE } from '../../../astro/src/lib/display-preferences';
 
 export interface EngineeringNote {
   title: string;

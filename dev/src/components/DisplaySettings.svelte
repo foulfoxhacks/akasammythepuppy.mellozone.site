@@ -81,7 +81,7 @@
   aria-controls="display-settings"
   aria-haspopup="dialog"
   aria-label="Display settings"
-  class="display-toggle grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-line bg-raised/60 text-ink transition-colors hover:border-pink"
+  class="display-toggle grid size-11 shrink-0 cursor-pointer place-items-center rounded-xs border border-line bg-raised/60 text-ink transition-colors hover:border-accent"
   onclick={() => dialog.showModal()}
   type="button"
 >
@@ -91,20 +91,20 @@
 <dialog
   aria-labelledby="display-settings-title"
   bind:this={dialog}
-  class="display-settings m-auto w-[min(100%-2rem,32rem)] rounded-3xl border border-line bg-surface p-0 text-ink shadow-2xl"
+  class="display-settings m-auto w-[min(100%-2rem,32rem)] rounded-xs border border-line bg-surface p-0 text-ink shadow-2xl"
   id="display-settings"
   onclick={(event) => event.target === dialog && dialog.close()}
 >
   <form class="grid gap-5 p-6" method="dialog">
     <div class="flex items-center justify-between gap-4">
       <h2 class="text-lg font-bold" id="display-settings-title">Display settings</h2>
-      <button aria-label="Close display settings" class="grid size-9 cursor-pointer place-items-center rounded-lg border border-line hover:border-pink" type="submit" value="close">
+      <button aria-label="Close display settings" class="grid size-9 cursor-pointer place-items-center rounded-xs border border-line hover:border-accent" type="submit" value="close">
         <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
       </button>
     </div>
 
     <fieldset class="grid gap-2">
-      <legend class="mb-2 text-xs font-extrabold tracking-widest text-cyan uppercase">Theme</legend>
+      <legend class="mb-2 text-xs font-extrabold tracking-widest text-signal uppercase">Theme</legend>
       <div class="grid grid-cols-2 gap-2">
         {#each themeOptions as [value, label] (value)}
           <label class="option">
@@ -116,7 +116,7 @@
     </fieldset>
 
     <fieldset class="grid gap-2">
-      <legend class="mb-2 text-xs font-extrabold tracking-widest text-cyan uppercase">Text size</legend>
+      <legend class="mb-2 text-xs font-extrabold tracking-widest text-signal uppercase">Text size</legend>
       <div class="grid grid-cols-3 gap-2">
         {#each textOptions as [value, label] (value)}
           <label class="option">
@@ -128,7 +128,7 @@
     </fieldset>
 
     <fieldset class="grid gap-2">
-      <legend class="mb-2 text-xs font-extrabold tracking-widest text-cyan uppercase">Reading and motion</legend>
+      <legend class="mb-2 text-xs font-extrabold tracking-widest text-signal uppercase">Reading and motion</legend>
       <label class="option">
         <input checked={prefs.spacing} onchange={(e) => update({ spacing: e.currentTarget.checked })} type="checkbox" />
         <span>Wider line, word and letter spacing</span>
@@ -150,8 +150,8 @@
     <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
       <p class="text-sm text-muted">Saved in this browser only.</p>
       <div class="flex gap-2">
-        <button class="cursor-pointer rounded-xl border border-line px-4 py-2 text-sm font-semibold hover:border-pink" onclick={() => update({ ...DEFAULTS })} type="button">Reset</button>
-        <button class="cursor-pointer rounded-xl bg-pink px-4 py-2 text-sm font-bold text-on-accent" type="submit" value="done">Done</button>
+        <button class="cursor-pointer rounded-xs border border-line px-4 py-2 text-sm font-semibold hover:border-accent" onclick={() => update({ ...DEFAULTS })} type="button">Reset</button>
+        <button class="cursor-pointer rounded-xs bg-accent px-4 py-2 text-sm font-bold text-on-accent" type="submit" value="done">Done</button>
       </div>
     </div>
   </form>
@@ -171,11 +171,11 @@
     cursor: pointer;
   }
   .option:has(input:checked) {
-    border-color: var(--pink);
-    background: color-mix(in oklab, var(--pink) 14%, var(--surface));
+    border-color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 14%, var(--surface));
   }
   .option input {
     margin-top: .15rem;
-    accent-color: var(--pink);
+    accent-color: var(--accent);
   }
 </style>

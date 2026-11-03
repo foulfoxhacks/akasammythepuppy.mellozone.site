@@ -20,10 +20,12 @@ interface Props {
   article?: { published: Date; modified: Date; section: string; tags: string[] };
   /** The page's largest above-the-fold image, preloaded so it paints first. */
   preloadImage?: string;
+  /** A plain Markdown version of this page for language-model readers. */
+  alternateMarkdown?: string;
   noindex?: boolean;
 }
 
-const { title, description, pageType = 'WebPage', breadcrumbs, graph = [], article, preloadImage, noindex = false } = Astro.props;
+const { title, description, pageType = 'WebPage', breadcrumbs, graph = [], article, preloadImage, alternateMarkdown, noindex = false } = Astro.props;
 const canonical = absolute(Astro.url.pathname);
 
 const structuredData = {
@@ -66,10 +68,11 @@ const structuredData = {
     <link href="/assets/images/favicon-v8.png" rel="icon" sizes="192x192" type="image/png" />
     <link href="/assets/images/apple-touch-icon-v8.png" rel="apple-touch-icon" />
     <link href="/sitemap.xml" rel="sitemap" type="application/xml" />
+    {alternateMarkdown && <link href={alternateMarkdown} rel="alternate" type="text/markdown" />}
     <link href="/rss.xml" rel="alternate" title={`${SITE_NAME} blog and changelog`} type="application/rss+xml" />
     <link href={`${CREATOR_SITE}/`} rel="me" />
-    <meta content="#05040d" media="(prefers-color-scheme: dark)" name="theme-color" />
-    <meta content="#ededf6" media="(prefers-color-scheme: light)" name="theme-color" />
+    <meta content="#0a0705" media="(prefers-color-scheme: dark)" name="theme-color" />
+    <meta content="#f4ede3" media="(prefers-color-scheme: light)" name="theme-color" />
     <meta content={SITE_NAME} property="og:site_name" />
     <meta content="en_US" property="og:locale" />
     <meta content={article ? 'article' : pageType === 'ProfilePage' ? 'profile' : 'website'} property="og:type" />

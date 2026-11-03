@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GITHUB, HANDLE, WORK_INTRO } from '../../lib/profile';
+import { projects } from '../../lib/shared';
+import { DEVELOPMENT_INTRO, OTHER_REPOSITORIES, REPOSITORIES_POLLED } from '../../lib/about';
+import { PERSON_ID, absolute } from '../../lib/seo';
+import { formatDate } from '../../lib/content';
+import { shortStatus, toolPath, toolsByCategory } from '../../lib/tools';
+
+const groups = toolsByCategory();
+const listNode = {
+  '@type': 'ItemList',
+  '@id': `${absolute('/tools/')}#tools`,
+  name: 'Developer tools',
+  numberOfItems: projects.length,
+  itemListElement: projects.map((tool, index) => ({ '@type': 'ListItem', position: index + 1, url: absolute(toolPath(tool.slug)), name: tool.name })),
+  author: { '@id': PERSON_ID }
+};
+const pushed = (iso: string) => formatDate(new Date(iso), 'short');
+---
+
+<BaseLayout
+  breadcrumbs={[['Tools', '/tools/']]}
+  description="Open-source tools by Sammy (foulfoxhacks): a technical SEO toolkit, Discord Rich Presence bridges, song requests for streamers, and Unity editor tooling."
+  graph={[listNode]}
+  pageType="CollectionPage"
+  title={`Developer tools by Sammy | ${HANDLE}.dev`}
+>
+  <header class="pb-8">
+    <p class="bento-eyebrow">Source-backed software</p>
+    <h1 class="display"><span class="gradient-text">Tools</span></h1>
+    <p class="mt-5 max-w-3xl text-lg">{DEVELOPMENT_INTRO}</p>
+  </header>
+  <hr class="hairline" />
+
+  {
+    groups.map(([category, tools], groupIndex) => (
+      <section aria-labelledby={`group-${groupIndex}`} class="pt-10">
+        <p class="bento-eyebrow">{String(groupIndex + 1).padStart(2, '0')} / Category</p>
+        <h2 class="section-title" id={`group-${groupIndex}`}>{category}</h2>
+        <div class="mt-5 grid gap-3 md:grid-cols-2">
+          {tools.map((tool) => (
+            <article class="bento">
+              <h3 class="text-xl font-extrabold tracking-tight">
+                <a class="bento-cover hover:text-accent" href={toolPath(tool.slug)}>{tool.name}</a>
+              </h3>
+              <p class="mt-2 text-muted">{tool.summary}</p>
+              <p class="mt-auto flex flex-wrap gap-1.5 pt-4">
+                <span class="chip !text-signal">{shortStatus(tool)}</span>
+                {tool.languages.slice(0, 3).map((language) => <span class="chip">{language}</span>)}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <section aria-labelledby="more" class="pt-12">
+    <p class="bento-eyebrow">github.com/{HANDLE}</p>
+    <h2 class="section-title" id="more">More on GitHub</h2>
+    <p class="mt-2 max-w-2xl text-muted">Public repositories without a reviewed page yet. {WORK_INTRO}</p>
+    <ul class="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      {
+        OTHER_REPOSITORIES.map((repo) => (
+          <li class="bento !p-4">
+            <h3 class="font-bold">
+              <a class="hover:text-accent" href={repo.url} rel="noopener">{repo.name.replace(/-/g, ' ')}</a>
+            </h3>
+            {repo.description && <p class="mt-1 text-sm text-muted">{repo.description}</p>}
+            <p class="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
+              {repo.language && <span class="chip">{repo.language}</span>}
+              {repo.fork && <span class="chip">Fork</span>}
+              <span class="font-mono text-xs text-muted">{pushed(repo.pushedAt)}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-4 text-sm text-muted">
+      List as of {formatDate(new Date(`${REPOSITORIES_POLLED}T12:00:00Z`))}. <a class="link" href={GITHUB} rel="me noopener">All repositories on GitHub ↗</a>
+    </p>
+  </section>
+</BaseLayout>

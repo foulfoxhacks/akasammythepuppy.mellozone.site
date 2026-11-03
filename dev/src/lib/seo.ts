@@ -4,7 +4,8 @@
 // tools/test-built.mjs checks all of it against dist/.
 
 import { HANDLE, PERSON_DESCRIPTION, SITE, SITE_NAME } from './profile';
-import { AUTHOR, CREATOR_SITE, PROJECT_REVIEW_DATE, SOCIAL_LINKS } from './shared';
+import { getCollection } from 'astro:content';
+import { AUTHOR, CREATOR_SITE, PROJECT_REVIEW_DATE, SOCIAL_LINKS, projects } from './shared';
 import { entryModified, entryPath, published } from './content';
 import { ABOUT_UPDATED } from './about';
 
@@ -68,7 +69,7 @@ export interface Route {
  * existing.
  */
 export async function indexableRoutes(): Promise<Route[]> {
-  const [posts, changes] = await Promise.all([published('blog'), published('changelog')]);
+  const [posts, changes, studies] = await Promise.all([published('blog'), published('changelog'), getCollection('case-studies')]);
   const latest = (dates: Date[]) => new Date(Math.max(...dates.map((date) => date.getTime())));
   const reviewed = new Date(`${PROJECT_REVIEW_DATE}T12:00:00Z`);
   const about = new Date(`${ABOUT_UPDATED}T12:00:00Z`);
@@ -78,7 +79,10 @@ export async function indexableRoutes(): Promise<Route[]> {
   const routes: Route[] = [
     { path: '/', title: 'Home', lastmod: latest([reviewed, about, ...changeDates, ...postDates]) },
     { path: '/about/', title: 'About', lastmod: about },
-    { path: '/projects/', title: 'Projects', lastmod: reviewed },
+    { path: '/tools/', title: 'Tools', lastmod: reviewed },
+    ...projects.map((tool) => ({ path: `/tools/${tool.slug}/`, title: tool.name, lastmod: new Date(`${tool.reviewed}T12:00:00Z`) })),
+    { path: '/case-studies/', title: 'Case studies', lastmod: latest(studies.map((study) => study.data.updated)) },
+    ...studies.map((study) => ({ path: `/case-studies/${study.data.slug}/`, title: study.data.title, lastmod: study.data.updated })),
     { path: '/changelog/', title: 'Changelog', lastmod: latest(changeDates) },
     ...changes.map((entry) => ({ path: entryPath('changelog', entry), title: entry.data.title, lastmod: entryModified(entry) }))
   ];

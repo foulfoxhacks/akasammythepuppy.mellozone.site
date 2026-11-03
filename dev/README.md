@@ -1,7 +1,8 @@
 # foulfoxhacks.dev
 
-Sammy's developer site: a bento-grid portfolio of projects, skills, repositories, a blog and a
-changelog, sharing its identity, data and themes with the creator site in `../astro`.
+Where Sammy's software lives: a page for every tool with its install steps, known limits and
+releases, plus case studies, a blog and a changelog. `akasammythepuppy.me` is who Sammy is; this site
+is the developer work, sharing its identity, data and look with the creator site in `../astro`.
 
 | | |
 | --- | --- |
@@ -9,7 +10,7 @@ changelog, sharing its identity, data and themes with the creator site in `../as
 | Alternate addresses | `https://dev.akasammythepuppy.me` and `https://www.foulfoxhacks.dev`, answered with a 301 to the same path on the canonical origin |
 | Stack | Astro 7, Svelte 5 islands, Tailwind CSS v4, a Cloudflare Worker serving `dist/` |
 | Worker | `akasammythepuppy-mellozone-site`, connected to this repository with Workers Builds (root directory `dev/`) |
-| Routes | `/`, `/about/`, `/projects/`, `/blog/` and entries, `/changelog/` and entries, `/rss.xml`, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/.well-known/security.txt` |
+| Routes | `/`, `/tools/` and one page per tool, `/case-studies/` and entries, `/about/`, `/blog/` and entries, `/changelog/` and entries, `/rss.xml`, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/.well-known/security.txt` |
 
 ## Development
 
@@ -32,7 +33,7 @@ The dev site keeps no copy of anything the creator site owns. It reads it at bui
 
 | What | From |
 | --- | --- |
-| Reviewed projects | `astro/src/data/projects.json` via `astro/src/lib/projects.ts` |
+| Reviewed tools | `astro/src/data/projects.json` via `astro/src/lib/projects.ts`; `src/lib/tools.ts` adds this site's routes |
 | Profile links, name, logo, Discord invite | `astro/src/lib/social-links.ts`, `astro/src/lib/site-chrome.ts` |
 | The Person in structured data | the same `@id`, `https://akasammythepuppy.me/#sammy` |
 | Creator engineering notes | `astro/src/content/changelog/*.md`, linked to their canonical entries |
@@ -73,8 +74,8 @@ The client secret and refresh token stay Worker secrets; no browser ever sees th
 
 ## Themes and display settings
 
-The three themes are the creator site's own: its dark palette, and the light and high-contrast
-values its `tools/derive-theme-css.mjs` derives. Display settings offer the same choices — theme,
+The three themes are the colours the creator site actually shows: amber on near-black, and the
+light and high-contrast values from its `site-display.css`. Display settings offer the same choices — theme,
 text size, spacing, readable font, underlined links, reduced motion — saved in the browser only and
 applied before the first paint by the head script in `src/lib/display.ts`.
 
@@ -84,6 +85,8 @@ applied before the first paint by the head script in `src/lib/display.ts`.
   page; a JSON-LD graph with WebSite, the page, breadcrumbs, the shared Person, and per page an
   ItemList of SoftwareSourceCode (projects, repositories), a Blog, or a BlogPosting/TechArticle.
 - `sitemap.xml` with a last-modified date per route, from the same route list as `llms.txt`.
+- Each tool has a Markdown version at `/tools/<slug>.md` for language-model readers, marked `noindex`
+  by the Worker. Old `/projects/` addresses 301 to `/tools/`.
 - Project screenshots are AVIF and WebP at 480–1440 px (`src/components/ProjectImage.astro`);
   the hero image is preloaded; internal links prefetch on hover; `/_astro/` is cached for a year.
 

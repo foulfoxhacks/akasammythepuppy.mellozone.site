@@ -18,9 +18,6 @@ export const PERSON_DESCRIPTION = 'Furry creator, VRChat storyteller, streamer, 
 /** work.html, page introduction. */
 export const WORK_INTRO = 'A first-party record of what I build, the tools I use, and the projects that support each capability claim.';
 
-/** work.html, "Claim → project → evidence". */
-export const SKILLS_INTRO = 'I do not use percentage bars or detached technology lists. Each capability below points to work, source code, original media, or public infrastructure that shows where I used it.';
-
 export interface Skill {
   title: string;
   summary: string;
@@ -83,12 +80,3 @@ export const CREDENTIALS = [
   { title: 'General Mobile Radio Service Operator', kind: 'Radio communications' },
   { title: 'High School Diploma', kind: 'Harborcreek Youth Services High School' }
 ];
-
-/** work.html, Selected experience. */
-export const EXPERIENCE = [
-  { role: 'Package Handler', org: 'FedEx', when: 'October–December 2025', href: creator('/work/#experience-fedex') },
-  { role: 'Laborer', org: 'LMT Properties', when: 'June–July 2024', href: creator('/work/#experience-lmt') }
-];
-
-/** What foulfoxhacks.dev itself is built with. */
-export const STACK = ['Astro', 'Svelte', 'Tailwind CSS', 'Cloudflare Workers'];

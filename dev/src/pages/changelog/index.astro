@@ -43,9 +43,9 @@ const listNode = {
         {
           changes.map((entry) => (
             <li>
-              <a class="group/entry -mx-3 grid gap-1 rounded-xl px-3 py-3 transition-colors hover:bg-raised" href={entryPath('changelog', entry)}>
-                <time class="font-mono text-xs text-cyan" datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time>
-                <span class="font-semibold group-hover/entry:text-pink">{entry.data.title}</span>
+              <a class="group/entry -mx-3 grid gap-1 rounded-xs px-3 py-3 transition-colors hover:bg-raised" href={entryPath('changelog', entry)}>
+                <time class="font-mono text-xs text-signal" datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time>
+                <span class="font-semibold group-hover/entry:text-accent">{entry.data.title}</span>
                 <span class="text-sm text-muted">{entry.data.summary}</span>
               </a>
             </li>
@@ -61,8 +61,8 @@ const listNode = {
         {
           creatorNotes.map((note) => (
             <li>
-              <a class="group/note -mx-3 grid gap-0.5 rounded-xl px-3 py-2.5 transition-colors hover:bg-raised" href={note.url}>
-                <span class="font-semibold group-hover/note:text-pink">{note.title}</span>
+              <a class="group/note -mx-3 grid gap-0.5 rounded-xs px-3 py-2.5 transition-colors hover:bg-raised" href={note.url}>
+                <span class="font-semibold group-hover/note:text-accent">{note.title}</span>
                 <time class="font-mono text-xs text-muted" datetime={isoDay(note.date)}>{formatDate(note.date, 'short')}</time>
               </a>
             </li>

@@ -29,4 +29,24 @@ const changelog = defineCollection({
   schema: entrySchema
 });
 
-export const collections = { blog, changelog };
+// Case studies of web work for other projects, moved here from the creator site's /projects/.
+const caseStudies = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/case-studies' }),
+  schema: z.object({
+    title: z.string().min(1).max(90),
+    summary: z.string().min(50).max(320),
+    description: z.string().min(50).max(160),
+    date: z.coerce.date(),
+    updated: z.coerce.date(),
+    slug: z.string().regex(/^[a-z0-9-]+$/),
+    kind: z.string(),
+    work: z.string(),
+    subject: z.string(),
+    status: z.string(),
+    website: z.string().url(),
+    websiteLabel: z.string(),
+    keywords: z.array(z.string().min(1)).min(1).max(12)
+  })
+});
+
+export const collections = { blog, changelog, 'case-studies': caseStudies };

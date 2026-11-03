@@ -6,7 +6,7 @@ import repos from '../data/github-repos.json';
 import { projects } from './shared';
 
 /** Date the About page's own content last changed, for the sitemap. */
-export const ABOUT_UPDATED = '2026-10-29';
+export const ABOUT_UPDATED = '2026-11-03';
 
 /** about.html, "Creator • developer • community builder • still becoming". */
 export const ABOUT_EYEBROW = 'Creator • developer • community builder • still becoming';
@@ -38,12 +38,6 @@ export const WAYS_I_CREATE = {
 /** work.html, Development. */
 export const DEVELOPMENT_INTRO = 'I build tools around problems I actually run into: websites that need clearer technical visibility, Unity projects that need better editor tooling, and streaming setups where several platforms have to cooperate. Some projects stay small utilities. Others turn into maintained toolkits with installers, documentation, CI, local APIs, and cross-platform support.';
 
-/** about.html, Still in progress. */
-export const STILL_IN_PROGRESS = [
-  'Today I am still streaming, building avatars, writing software, experimenting with music, creating content, growing Mello Zone, working in VRChat, and discovering new things that somehow become projects.',
-  'There are still unfinished ideas everywhere. There are still mistakes. There are still difficult days. There is also considerably more possibility than I could see when this story began.'
-];
-
 const creator = (path: string) => `https://akasammythepuppy.me${path}`;
 
 /** Web platforms. Descriptions are work.html's, or the site's own published description. */
@@ -66,32 +60,18 @@ export const PLATFORMS = [
     href: 'https://webtools.mellozone.site/',
     text: 'The hosted SEO-INDEX VariScripts workbench for reviewing pasted evidence and CLI reports.',
     tags: ['Technical SEO', 'Diagnostics']
-  },
-  {
-    name: 'Furry Con Archives redesign',
-    href: creator('/projects/furry-con-archives/'),
-    text: 'A first-party case study of Sammy’s Furry Con Archives website redesign work, archive-discovery approach, and the separate FCA, Consurf and Mello Zone relationships.',
-    tags: ['Case study', 'Information architecture']
   }
 ];
 
-/** work.html, Selected and earlier experience. */
-export const WORK_HISTORY = [
-  { role: 'Package Handler', org: 'FedEx', when: 'October–December 2025', text: 'Worked in high-volume inbound and outbound package operations, including scanning, sorting, vehicle loading and unloading, shipment tracking, and safety-focused workflows under time constraints.' },
-  { role: 'Laborer', org: 'LMT Properties', when: 'June–July 2024', text: 'Supported residential renovation work including demolition, drywall installation and repair, cleanup, material handling, and job-site organization using hand and power tools.' },
-  { role: 'Cashier', org: 'Glassman, Marc Inc.', when: '2024', text: 'Customer service, POS and payment handling, store support, and loss-prevention procedures.' },
-  { role: 'Crew Member', org: "Wendy's S-Group", when: '2024', text: 'Order processing, food preparation, cleaning, drive-thru work, rush-period coordination, and safety procedures.' },
-  { role: 'Crew Member', org: "Primary Aim Wendy's", when: '2022–2023', text: 'Customer and food service, order accuracy, cleanliness, and team operations in a fast-paced environment.' },
-  { role: 'Employee', org: 'Maple Restaurant Ambridge', when: '2022', text: 'Commercial-kitchen sanitation, equipment use, waste handling, and keeping operations moving during peak periods.' },
-  { role: 'Laborer', org: 'Tiger Pause Youth Ministry', when: '2021–2022', text: 'Demolition, drywall, hand and power tools, material handling, cleanup, and general job-site support.' }
-];
-
-/** work.html, Certifications & Credentials and Education, with the notes published there. */
-export const CREDENTIAL_DETAILS = [
-  { title: 'OSHA 10-Hour', kind: 'Workplace safety training', note: 'Supports the safety and procedure-focused experience documented in logistics, renovation, and other hands-on work.' },
-  { title: 'Amateur Radio Operator', kind: 'Radio communications', note: 'Documents practical interest in radio communications and technical systems alongside original equipment media.' },
-  { title: 'General Mobile Radio Service Operator', kind: 'Radio communications', note: 'Documents experience with GMRS radio communication without expanding the claim beyond the supplied credential name.' },
-  { title: 'High School Diploma', kind: 'Education', note: 'Harborcreek Youth Services High School.' }
+/** work.html, Selected and earlier experience: roles and dates; the detail stays on the Work page. */
+export const EXPERIENCE_SUMMARY = [
+  { role: 'Package Handler', org: 'FedEx', when: 'October–December 2025' },
+  { role: 'Laborer', org: 'LMT Properties', when: 'June–July 2024' },
+  { role: 'Cashier', org: 'Glassman, Marc Inc.', when: '2024' },
+  { role: 'Crew Member', org: "Wendy's S-Group", when: '2024' },
+  { role: 'Crew Member', org: "Primary Aim Wendy's", when: '2022–2023' },
+  { role: 'Employee', org: 'Maple Restaurant Ambridge', when: '2022' },
+  { role: 'Laborer', org: 'Tiger Pause Youth Ministry', when: '2021–2022' }
 ];
 
 type Repo = (typeof repos.repos)[number];

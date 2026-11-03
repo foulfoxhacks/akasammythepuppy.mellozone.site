@@ -1,260 +1,92 @@
 ---
+// The developer side of Sammy. The personal story stays on the creator site's About page; this page
+// covers how Sammy builds, in Sammy's words, and the record behind it.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Bento from '../../components/Bento.astro';
-import { GITHUB, HANDLE, METHOD, SKILLS } from '../../lib/profile';
-import { CREATOR_SITE, COMMUNITY_SITE, projects } from '../../lib/shared';
-import { PERSON_ID, absolute } from '../../lib/seo';
-import { formatDate } from '../../lib/content';
-import {
-  ABOUT_EYEBROW,
-  CREDENTIAL_DETAILS,
-  DEVELOPMENT_INTRO,
-  LANGUAGES,
-  OTHER_REPOSITORIES,
-  PLATFORMS,
-  REPOSITORIES_POLLED,
-  STILL_IN_PROGRESS,
-  WAYS_I_CREATE,
-  WHO_I_AM,
-  WHY_I_BUILD,
-  WORK_HISTORY
-} from '../../lib/about';
+import { CREDENTIALS, GITHUB, HANDLE, METHOD, SKILLS } from '../../lib/profile';
+import { CREATOR_SITE } from '../../lib/shared';
+import { ABOUT_EYEBROW, EXPERIENCE_SUMMARY, LANGUAGES, OTHER_REPOSITORIES, WAYS_I_CREATE, WHO_I_AM, WHY_I_BUILD } from '../../lib/about';
+import { projects } from '../../lib/shared';
 
 const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
-// Written out in full so Tailwind finds them; a class assembled at runtime would never be generated.
-const BAR_WIDTHS = ['w-1/12', 'w-2/12', 'w-3/12', 'w-4/12', 'w-5/12', 'w-6/12', 'w-7/12', 'w-8/12', 'w-9/12', 'w-10/12', 'w-11/12', 'w-full'];
-const most = Math.max(...LANGUAGES.map(([, count]) => count));
-const barWidth = (count: number) => BAR_WIDTHS[Math.max(0, Math.round((count / most) * 12) - 1)];
-const pushed = (iso: string) => formatDate(new Date(iso), 'short');
-
-// Every public repository as source code by Sammy, so search engines can tie each one to the Person.
-const codeNode = {
-  '@type': 'ItemList',
-  '@id': `${absolute('/about/')}#repositories`,
-  name: 'Public repositories',
-  numberOfItems: repositoryCount,
-  itemListElement: [
-    ...projects.map((project) => ({ name: project.name, url: project.repository, language: project.languages, description: project.summary })),
-    ...OTHER_REPOSITORIES.map((repo) => ({ name: repo.name, url: repo.url, language: repo.language, description: repo.description }))
-  ].map((item, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    item: {
-      '@type': 'SoftwareSourceCode',
-      name: item.name,
-      codeRepository: item.url,
-      ...(item.language && item.language.length ? { programmingLanguage: item.language } : {}),
-      ...(item.description ? { description: item.description } : {}),
-      author: { '@id': PERSON_ID }
-    }
-  }))
-};
 ---
 
 <BaseLayout
   breadcrumbs={[['About', '/about/']]}
-  description={`About Sammy (${HANDLE}): why I build things, the web platforms I run, all ${repositoryCount} public repositories, the languages I work in, work history, credentials and education.`}
-  graph={[codeNode]}
+  description={`About Sammy (${HANDLE}): why the tools exist, how they get built, the ${LANGUAGES.length} languages across ${repositoryCount} public repositories, and the work record.`}
   pageType="AboutPage"
-  preloadImage="/assets/images/site-logo-192.webp"
   title={`About Sammy, developer & builder | ${HANDLE}.dev`}
 >
-  <div class="bento-grid grid grid-flow-dense gap-3 md:grid-cols-6 lg:grid-cols-12 lg:gap-4">
-    <!-- Who I am now -->
-    <section class="bento bento-in md:col-span-6 lg:col-span-8 lg:row-span-2">
-      <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
-        <div class="flex-1">
-          <p class="bento-eyebrow">{ABOUT_EYEBROW}</p>
-          <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">About <span class="gradient-text">Sammy</span></h1>
-        </div>
-        <img alt="Sammy The Femboy Puppy fox logo" class="order-first size-20 rounded-3xl border border-line sm:order-none sm:size-28" fetchpriority="high" height="192" src="/assets/images/site-logo-192.webp" width="192" />
+  <header class="grid items-end gap-6 pb-8 sm:grid-cols-[1fr_auto]">
+    <div>
+      <p class="bento-eyebrow">{ABOUT_EYEBROW}</p>
+      <h1 class="display">About <span class="gradient-text">Sammy</span></h1>
+    </div>
+    <img alt="Sammy The Femboy Puppy fox logo" class="size-28 rounded-xs border border-line sm:size-36" fetchpriority="high" height="192" src="/assets/images/site-logo-192.webp" width="192" />
+  </header>
+  <hr class="hairline" />
+
+  <div class="grid gap-3 pt-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <section aria-labelledby="why" class="bento">
+      <p class="bento-eyebrow">The recurring question</p>
+      <h2 class="section-title" id="why">Why I build things</h2>
+      <div class="mt-4 grid gap-3">
+        {WHY_I_BUILD.map((paragraph, index) => <p class:list={[index === 0 ? 'text-lg font-semibold' : 'text-muted']}>{paragraph}</p>)}
       </div>
-      <div class="mt-5 grid max-w-3xl gap-3 text-lg">
-        {WHO_I_AM.map((paragraph, index) => <p class:list={[index > 0 && 'text-base text-muted']}>{paragraph}</p>)}
-      </div>
-      <p class="mt-auto pt-5 text-sm">
-        <a class="link" href={`${CREATOR_SITE}/about/`}>Read the whole story on akasammythepuppy.me ↗</a>
-      </p>
     </section>
-
-    <Bento class="md:col-span-6 lg:col-span-4 lg:row-span-2" eyebrow="The recurring question" title="Why I build things">
-      <div class="mt-3 grid gap-3 text-sm text-muted">
-        {WHY_I_BUILD.map((paragraph, index) => <p class:list={[index === 0 && 'text-base font-semibold text-ink']}>{paragraph}</p>)}
-      </div>
-    </Bento>
-
-    <!-- Ways I create -->
-    <Bento class="md:col-span-6 lg:col-span-12" eyebrow="Different ways I create" title="Somewhere along the way, I became a creator too">
-      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          WAYS_I_CREATE.ways.map(({ title, text }) => (
-            <li class:list={['rounded-2xl border border-line bg-surface/60 p-4', title === 'Development' && 'border-pink/60']}>
-              <h3 class="font-bold">{title}</h3>
-              <p class="mt-1 text-sm text-muted">{text}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="mt-4 font-semibold">{WAYS_I_CREATE.closing}</p>
-    </Bento>
-
-    <!-- Development and languages -->
-    <Bento class="md:col-span-6 lg:col-span-7" eyebrow="Development" title="What I build">
-      <p class="mt-2 text-muted">{DEVELOPMENT_INTRO}</p>
-      <ol class="mt-4 flex flex-wrap gap-1.5">
-        {METHOD.steps.map((step, index) => <li class="chip"><span class="font-mono text-cyan">{index + 1}</span> {step}</li>)}
-      </ol>
-      <p class="mt-auto pt-4 text-sm"><a class="link" href="/#skills">Core skills and the evidence for each</a></p>
-    </Bento>
-
-    <Bento class="md:col-span-6 lg:col-span-5" eyebrow="Across my public code" title="Languages">
-      <ul class="mt-3 grid gap-x-5 gap-y-2 sm:grid-cols-2">
-        {
-          LANGUAGES.map(([language, count]) => (
-            <li class="grid grid-cols-[minmax(0,7rem)_1fr_auto] items-center gap-2 text-sm">
-              <span class="font-semibold">{language}</span>
-              <span aria-hidden="true" class="h-2 overflow-hidden rounded-full bg-line">
-                <span class:list={['block h-full rounded-full bg-linear-to-r from-pink to-cyan', barWidth(count)]} />
-              </span>
-              <span class="font-mono text-xs text-muted" title={`${count} ${count === 1 ? 'repository' : 'repositories'}`}>
-                {count}
-              </span>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="mt-auto pt-4 text-xs text-muted">Counted from the {repositoryCount} public repositories below.</p>
-    </Bento>
-
-    <!-- Every public repository -->
-    <section aria-labelledby="repositories" class="bento bento-in md:col-span-6 lg:col-span-12" id="repositories-section">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p class="bento-eyebrow">github.com/{HANDLE}</p>
-          <h2 class="text-xl font-bold tracking-tight" id="repositories">All {repositoryCount} public repositories</h2>
-        </div>
-        <a class="rounded-xl border border-line px-4 py-2 text-sm font-semibold transition-colors hover:border-pink" href={GITHUB} rel="me noopener">GitHub profile ↗</a>
-      </div>
-
-      <h3 class="mt-6 text-xs font-extrabold tracking-widest text-muted uppercase">Reviewed projects</h3>
-      <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          projects.map((project) => (
-            <li class="flex flex-col rounded-2xl border border-line bg-surface/60 p-4">
-              <p class="text-xs font-bold text-cyan">{project.category}</p>
-              <h4 class="mt-1 font-bold">
-                <a class="hover:text-pink" href={`/projects/#${project.slug}`}>{project.name}</a>
-              </h4>
-              <p class="mt-1 text-sm text-muted">{project.summary}</p>
-              <p class="mt-auto flex flex-wrap gap-1.5 pt-3">
-                <span class="chip !text-amber">{project.status.split(' · ')[0]}</span>
-                {project.languages.slice(0, 3).map((language) => <span class="chip">{language}</span>)}
-              </p>
-            </li>
-          ))
-        }
-      </ul>
-
-      <h3 class="mt-8 text-xs font-extrabold tracking-widest text-muted uppercase">More on GitHub</h3>
-      <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          OTHER_REPOSITORIES.map((repo) => (
-            <li class="flex flex-col rounded-2xl border border-line bg-surface/60 p-4">
-              <h4 class="font-bold">
-                <a class="hover:text-pink" href={repo.url} rel="noopener">{repo.name.replace(/-/g, ' ')}</a>
-              </h4>
-              {repo.description && <p class="mt-1 text-sm text-muted">{repo.description}</p>}
-              <p class="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
-                {repo.language && <span class="chip">{repo.language}</span>}
-                {repo.fork && <span class="chip">Fork</span>}
-                {repo.archived && <span class="chip">Archived</span>}
-                <span class="text-xs text-muted">Updated {pushed(repo.pushedAt)}</span>
-              </p>
-              {repo.homepage && !repo.homepage.startsWith(`${CREATOR_SITE}/work`) && (
-                <a class="link mt-2 text-xs" href={repo.homepage} rel="noopener">{repo.homepage.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗</a>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-      <p class="mt-4 text-xs text-muted">Repository list as of {formatDate(new Date(`${REPOSITORIES_POLLED}T12:00:00Z`))}.</p>
+    <section aria-labelledby="who" class="bento">
+      <p class="bento-eyebrow">Who I am now</p>
+      <h2 class="text-xl font-extrabold tracking-tight" id="who">Creator, community builder, developer</h2>
+      <p class="mt-3 text-muted">{WHO_I_AM[0]}</p>
+      <p class="mt-auto pt-4 text-sm"><a class="link" href={`${CREATOR_SITE}/about/`}>The whole story on akasammythepuppy.me ↗</a></p>
     </section>
+  </div>
 
-    <!-- Web platforms -->
-    <Bento class="md:col-span-6 lg:col-span-12" eyebrow="Live on the web" title="Web platforms">
-      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          PLATFORMS.map((platform) => (
-            <li class="flex flex-col rounded-2xl border border-line bg-surface/60 p-4">
-              <h3 class="font-bold">
-                <a class="hover:text-pink" href={platform.href}>{platform.name}</a>
-              </h3>
-              <p class="mt-1 text-sm text-muted">{platform.text}</p>
-              <p class="mt-auto flex flex-wrap gap-1 pt-3">{platform.tags.map((tag) => <span class="chip !text-[.7rem]">{tag}</span>)}</p>
-            </li>
-          ))
-        }
+  <section aria-labelledby="method" class="pt-12">
+    <p class="bento-eyebrow">How I work</p>
+    <h2 class="section-title" id="method">How I build</h2>
+    <p class="mt-3 max-w-3xl text-muted">{METHOD.summary}</p>
+    <ol class="mt-5 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+      {METHOD.steps.map((step, index) => <li class="bg-surface p-4"><span class="block font-mono text-xs text-accent">{String(index + 1).padStart(2, '0')}</span><span class="font-semibold">{step}</span></li>)}
+    </ol>
+  </section>
+
+  <section aria-labelledby="ways" class="pt-12">
+    <p class="bento-eyebrow">Different ways I create</p>
+    <h2 class="section-title" id="ways">{WAYS_I_CREATE.closing}</h2>
+    <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {WAYS_I_CREATE.ways.map(({ title, text }) => <li class:list={['bento !p-4', title === 'Development' && '!border-accent']}><h3 class="font-extrabold">{title}</h3><p class="mt-1 text-sm text-muted">{text}</p></li>)}
+    </ul>
+  </section>
+
+  <div class="grid gap-3 pt-12 lg:grid-cols-2">
+    <section aria-labelledby="languages" class="bento">
+      <p class="bento-eyebrow">Across {repositoryCount} public repositories</p>
+      <h2 class="text-xl font-extrabold tracking-tight" id="languages">Languages and frameworks</h2>
+      <ul class="mt-3 flex flex-wrap gap-1.5">
+        {LANGUAGES.map(([language, count]) => <li class="chip">{language} <span class="text-accent">{count}</span></li>)}
       </ul>
-    </Bento>
-
-    <!-- Skills summary -->
-    <Bento class="md:col-span-6 lg:col-span-5" eyebrow="Claim → project → evidence" title="Core skills">
-      <ul class="mt-3 grid gap-2 text-sm">
-        {
-          SKILLS.map((skill) => (
-            <li>
-              <span class="font-semibold">{skill.title}</span>
-              <span class="block text-xs text-muted">{skill.tools.join(' · ')}</span>
-            </li>
-          ))
-        }
-      </ul>
-      <a class="link mt-auto pt-4 text-sm" href="/#skills">Evidence for each skill</a>
-    </Bento>
-
-    <!-- Work history -->
-    <Bento class="md:col-span-6 lg:col-span-7 lg:row-span-2" eyebrow="Work history • operations • safety • service" title="Professional experience">
-      <p class="mt-2 text-sm text-muted">My software and creator projects show what I build. This work history shows how I operate: accurately, safely, collaboratively, and under real time constraints.</p>
-      <ol class="mt-4 grid gap-4 border-l border-line pl-5">
-        {
-          WORK_HISTORY.map(({ role, org, when, text }) => (
-            <li class="relative">
-              <span aria-hidden="true" class="absolute top-1.5 -left-[1.6rem] size-2.5 rounded-full border-2 border-surface bg-pink" />
-              <h3 class="font-semibold">
-                {role} <span class="font-normal text-muted">· {org}</span>
-              </h3>
-              <p class="font-mono text-xs text-cyan">{when}</p>
-              <p class="mt-1 text-sm text-muted">{text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </Bento>
-
-    <Bento class="md:col-span-6 lg:col-span-5" eyebrow="Exact titles only" title="Credentials & education">
+      <p class="mt-auto pt-4 text-sm"><a class="link" href="/tools/">Every tool</a> · <a class="link" href={GITHUB} rel="me noopener">GitHub ↗</a></p>
+    </section>
+    <section aria-labelledby="skills" class="bento">
+      <p class="bento-eyebrow">Claim → project → evidence</p>
+      <h2 class="text-xl font-extrabold tracking-tight" id="skills">Core skills</h2>
+      <ul class="mt-3 grid gap-1 text-sm">{SKILLS.map((skill) => <li>{skill.title}</li>)}</ul>
+      <p class="mt-auto pt-4 text-sm"><a class="link" href={`${CREATOR_SITE}/work/#work-skills`}>The evidence for each ↗</a></p>
+    </section>
+    <section aria-labelledby="history" class="bento">
+      <p class="bento-eyebrow">Work history</p>
+      <h2 class="text-xl font-extrabold tracking-tight" id="history">Professional experience</h2>
       <ul class="mt-3 grid gap-2">
-        {
-          CREDENTIAL_DETAILS.map(({ title, kind, note }) => (
-            <li class="rounded-xl border border-line bg-surface/60 px-3 py-2.5">
-              <span class="block text-sm font-semibold">{title}</span>
-              <span class="text-xs text-cyan">{kind}</span>
-              <p class="mt-1 text-xs text-muted">{note}</p>
-            </li>
-          ))
-        }
+        {EXPERIENCE_SUMMARY.map(({ role, org, when }) => <li class="text-sm"><span class="font-semibold">{role}</span> <span class="text-muted">· {org}</span> <span class="font-mono text-xs text-muted">{when}</span></li>)}
       </ul>
-    </Bento>
-
-    <!-- Still in progress -->
-    <Bento class="md:col-span-6 lg:col-span-12" eyebrow="Now" title="Still in progress">
-      <div class="mt-3 grid max-w-4xl gap-3 text-muted">
-        {STILL_IN_PROGRESS.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
-      <p class="mt-5 flex flex-wrap gap-2">
-        <a class="rounded-xl bg-pink px-4 py-2.5 text-sm font-bold text-on-accent transition hover:brightness-110" href="/projects/">See the projects</a>
-        <a class="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold transition-colors hover:border-pink" href={COMMUNITY_SITE}>Mello Zone ↗</a>
-        <a class="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold transition-colors hover:border-pink" href="/#contact">Contact</a>
-      </p>
-    </Bento>
+      <p class="mt-auto pt-4 text-sm"><a class="link" href={`${CREATOR_SITE}/work/#work-professional`}>Details on the Work page ↗</a></p>
+    </section>
+    <section aria-labelledby="credentials" class="bento">
+      <p class="bento-eyebrow">Exact titles only</p>
+      <h2 class="text-xl font-extrabold tracking-tight" id="credentials">Credentials and education</h2>
+      <ul class="mt-3 grid gap-2">
+        {CREDENTIALS.map(({ title, kind }) => <li class="text-sm"><span class="font-semibold">{title}</span> <span class="text-muted">· {kind}</span></li>)}
+      </ul>
+    </section>
   </div>
 </BaseLayout>

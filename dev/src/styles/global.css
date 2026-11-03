@@ -1,45 +1,39 @@
 @import "tailwindcss" source("../");
 
-/* Theme tokens. The dark values are the creator site's own (astro/src/styles/site-v18.css); the
-   light and high-contrast values are what tools/derive-theme-css.mjs derives from them there, so a
-   visitor moving between akasammythepuppy.me and foulfoxhacks.dev sees the same three themes. */
+/* Theme tokens. These are the colours the creator site actually shows: warm amber on near-black,
+   with the light and high-contrast values from astro/src/styles/site-display.css, so a visitor
+   moving between akasammythepuppy.me and foulfoxhacks.dev stays in one family. */
 :root {
   color-scheme: dark;
-  --bg-deep: #05040d;
-  --surface: #0b0918;
-  --surface-raised: #13102a;
-  --text: #fbf9ff;
-  --muted: #d0cade;
-  --pink: #ff5fcf;
-  --purple: #8b5cf6;
-  --cyan: #55e4ee;
-  --amber: #ffc857;
-  --on-accent: #12061a;
-  --line: rgba(255, 255, 255, .14);
-  --focus: #55e4ee;
-  --glow-a: rgba(255, 95, 207, .2);
-  --glow-b: rgba(139, 92, 246, .22);
-  --glow-c: rgba(85, 228, 238, .12);
+  --bg-deep: #0a0705;
+  --surface: #120c08;
+  --surface-raised: #1b120b;
+  --text: #fff3e4;
+  --muted: #cdb89f;
+  --accent: #ffc857;
+  --signal: #ffd083;
+  --ember: #f08a3c;
+  --on-accent: #1d1005;
+  --line: rgba(255, 200, 87, .22);
+  --grid: rgba(255, 200, 87, .045);
+  --focus: #ffd083;
 }
 :root[data-theme=light] {
   color-scheme: light;
-  --bg-deep: #ededf6;
-  --surface: #f8f7fc;
+  --bg-deep: #f4ede3;
+  --surface: #fbf7f1;
   --surface-raised: #ffffff;
-  --text: #131215;
-  --muted: #34313c;
-  --pink: #962576;
-  --purple: #6a48b9;
-  --cyan: #05464a;
-  --amber: #8f520c;
+  --text: #1d150d;
+  --muted: #5e4c39;
+  --accent: #8f520c;
+  --signal: #7a4a10;
+  --ember: #a34005;
   --on-accent: #ffffff;
-  --line: #16161624;
-  --focus: #6a48b9;
-  --glow-a: rgba(150, 37, 118, .1);
-  --glow-b: rgba(106, 72, 185, .12);
-  --glow-c: rgba(5, 70, 74, .07);
+  --line: rgba(122, 80, 30, .3);
+  --grid: rgba(122, 80, 30, .07);
+  --focus: #8f520c;
 }
-/* High contrast: pure black and white with one yellow accent, and no decorative glows. */
+/* High contrast: pure black and white with one yellow accent, and no decorative grid. */
 :root[data-theme=contrast] {
   color-scheme: dark;
   --bg-deep: #000;
@@ -47,16 +41,13 @@
   --surface-raised: #000;
   --text: #fff;
   --muted: #fff;
-  --pink: #ffe366;
-  --purple: #ffe366;
-  --cyan: #ffe366;
-  --amber: #ffe366;
+  --accent: #ffe366;
+  --signal: #ffe366;
+  --ember: #ffe366;
   --on-accent: #000;
   --line: #ffffff99;
+  --grid: transparent;
   --focus: #ffe366;
-  --glow-a: transparent;
-  --glow-b: transparent;
-  --glow-c: transparent;
 }
 
 @theme inline {
@@ -65,10 +56,9 @@
   --color-raised: var(--surface-raised);
   --color-ink: var(--text);
   --color-muted: var(--muted);
-  --color-pink: var(--pink);
-  --color-purple: var(--purple);
-  --color-cyan: var(--cyan);
-  --color-amber: var(--amber);
+  --color-accent: var(--accent);
+  --color-signal: var(--signal);
+  --color-ember: var(--ember);
   --color-on-accent: var(--on-accent);
   --color-line: var(--line);
   /* The creator site serves no webfont for body text, so neither does this one. */
@@ -95,21 +85,20 @@
   html {
     background: var(--bg-deep);
     scroll-behavior: smooth;
+    scroll-padding-top: 8rem;
   }
+  /* The workbench: a faint blueprint grid behind everything, as on the creator's project pages. */
   body {
     min-height: 100vh;
-    background:
-      radial-gradient(60rem 40rem at 8% -10%, var(--glow-b), transparent 60%),
-      radial-gradient(50rem 36rem at 100% 0%, var(--glow-a), transparent 55%),
-      radial-gradient(40rem 30rem at 50% 110%, var(--glow-c), transparent 60%),
-      var(--bg-deep);
-    background-attachment: fixed;
+    background-color: var(--bg-deep);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 4rem 4rem;
     color: var(--text);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background: color-mix(in oklab, var(--pink) 35%, transparent);
+    background: color-mix(in oklab, var(--accent) 35%, transparent);
   }
   :focus-visible {
     outline: 3px solid var(--focus);
@@ -118,77 +107,30 @@
 }
 
 @layer components {
-  /* A bento tile. Hover lifts only tiles that are links. */
-  .bento {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
-    padding: 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: 1.5rem;
-    background:
-      linear-gradient(180deg, color-mix(in oklab, var(--surface-raised) 88%, transparent), color-mix(in oklab, var(--surface) 94%, transparent));
-    box-shadow: 0 1px 0 color-mix(in oklab, white 6%, transparent) inset, 0 1.2rem 3rem -1.6rem rgb(0 0 0 / .55);
-    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  /* Display type, the creator site's signature, used once per page. */
+  .display {
+    font-size: clamp(2.9rem, 8.6vw, 6.8rem);
+    font-weight: 900;
+    letter-spacing: -.045em;
+    line-height: .95;
+    text-wrap: balance;
   }
-  .bento::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--pink) 60%, transparent), color-mix(in oklab, var(--cyan) 60%, transparent), transparent);
-    opacity: .7;
+  .display-md {
+    font-size: clamp(2.3rem, 5.6vw, 4.4rem);
+    font-weight: 900;
+    letter-spacing: -.035em;
+    line-height: 1;
+    text-wrap: balance;
   }
-  :root[data-theme=light] .bento {
-    box-shadow: 0 1.2rem 2.4rem -1.8rem rgb(40 30 60 / .35);
-  }
-  :root[data-theme=contrast] .bento {
-    border-color: #fff;
-    background: #000;
-    box-shadow: none;
-  }
-  :root[data-theme=contrast] .bento::before {
-    display: none;
-  }
-  .bento-link:hover,
-  .bento:has(.bento-cover:hover) {
-    border-color: color-mix(in oklab, var(--pink) 55%, var(--line));
-    transform: translateY(-2px);
-  }
-  /* A tile whose whole surface is one link: the heading's link is stretched over it. */
-  .bento-cover::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-  }
-  .bento-eyebrow {
-    margin: 0 0 .75rem;
-    color: var(--cyan);
-    font-size: .72rem;
-    font-weight: 800;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    padding: .22rem .6rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--surface-raised) 70%, transparent);
-    color: var(--muted);
-    font-size: .76rem;
-    font-weight: 650;
-    line-height: 1.4;
-    white-space: nowrap;
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.9rem);
+    font-weight: 900;
+    letter-spacing: -.03em;
+    line-height: 1.05;
+    text-wrap: balance;
   }
   .gradient-text {
-    background: linear-gradient(100deg, var(--pink), var(--purple) 45%, var(--cyan));
+    background: linear-gradient(100deg, var(--text), var(--accent) 45%, var(--ember));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -197,14 +139,126 @@
     background: none;
     color: var(--text);
   }
+  /* A numbered mono label: "01 / Web diagnostics". */
+  .bento-eyebrow {
+    margin: 0 0 .75rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  /* A panel on the workbench. Hover lifts only panels that are links. */
+  .bento {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--surface);
+    transition: border-color .2s ease;
+  }
+  :root[data-theme=contrast] .bento {
+    border-color: #fff;
+  }
+  .bento-link:hover,
+  .bento:has(.bento-cover:hover) {
+    border-color: var(--accent);
+  }
+  /* A tile whose whole surface is one link: the heading's link is stretched over it. */
+  .bento-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .68rem 1rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--accent) 9%, transparent);
+    color: var(--signal);
+    font-size: .92rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 18%, transparent);
+  }
+  .btn-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-primary:hover {
+    background: var(--signal);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .18rem .5rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
   .link {
-    color: var(--cyan);
+    color: var(--signal);
     text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, var(--cyan) 40%, transparent);
+    text-decoration-color: color-mix(in oklab, var(--signal) 45%, transparent);
     text-underline-offset: .2em;
   }
   .link:hover {
     text-decoration-color: currentColor;
+  }
+  /* A terminal panel: real output, never decoration standing in for it. */
+  .terminal {
+    overflow-x: auto;
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--signal);
+    font-family: var(--font-mono);
+    font-size: clamp(.68rem, 1.5vw, .86rem);
+    line-height: 1.32;
+  }
+  .hairline {
+    height: 1px;
+    border: 0;
+    background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 12%, transparent));
+  }
+  /* A definition list of facts, as in the "At a glance" panels. */
+  .facts {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+  }
+  .facts dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .facts dd {
+    margin: .1rem 0 0;
+    font-size: .92rem;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -375,7 +429,7 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
   font-weight: 700;
 }
 .prose-entry a {
-  color: var(--cyan);
+  color: var(--signal);
   text-decoration: underline;
   text-underline-offset: .2em;
 }
@@ -392,7 +446,7 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
   margin-top: .45em;
 }
 .prose-entry li::marker {
-  color: var(--pink);
+  color: var(--accent);
 }
 .prose-entry strong {
   color: var(--text);
@@ -418,7 +472,7 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
 }
 .prose-entry blockquote {
   padding-left: 1rem;
-  border-left: 3px solid var(--pink);
+  border-left: 3px solid var(--accent);
   color: var(--muted);
 }
 

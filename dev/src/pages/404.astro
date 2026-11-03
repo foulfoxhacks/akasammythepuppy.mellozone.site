@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Bento from '../components/Bento.astro';
+import { HANDLE } from '../lib/profile';
+---
+
+<BaseLayout description="This page does not exist on foulfoxhacks.dev. The home page, projects and changelog are a click away." noindex title={`Page not found | ${HANDLE}.dev`}>
+  <div class="bento-grid grid gap-3 md:grid-cols-6 lg:gap-4">
+    <section class="bento bento-in md:col-span-6">
+      <p class="bento-eyebrow font-mono">404</p>
+      <h1 class="text-4xl font-extrabold tracking-tight">Page not found</h1>
+      <p class="mt-3 text-muted">Nothing lives at this address.</p>
+    </section>
+    <Bento class="md:col-span-3" href="/" title="Home" />
+    <Bento class="md:col-span-3" href="/projects/" title="Projects" />
+  </div>
+</BaseLayout>

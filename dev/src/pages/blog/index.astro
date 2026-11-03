@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Bento from '../../components/Bento.astro';
+import { HANDLE } from '../../lib/profile';
+import { CREATOR_SITE } from '../../lib/shared';
+import { absolute } from '../../lib/seo';
+import { entryPath, formatDate, published } from '../../lib/content';
+
+const posts = await published('blog');
+const [latest, ...rest] = posts;
+
+const blogNode = {
+  '@type': 'Blog',
+  '@id': `${absolute('/blog/')}#blog`,
+  name: `${HANDLE}.dev blog`,
+  url: absolute('/blog/'),
+  blogPost: posts.map((post) => ({ '@id': `${absolute(entryPath('blog', post))}#article` }))
+};
+---
+
+<BaseLayout
+  breadcrumbs={[['Blog', '/blog/']]}
+  description={`Write-ups from ${HANDLE}: how Sammy's tools and websites are built, what went wrong along the way, and what changed because of it.`}
+  graph={[blogNode]}
+  noindex={posts.length === 0}
+  pageType="CollectionPage"
+  title={`Blog | ${HANDLE}.dev`}
+>
+  <div class="bento-grid grid gap-3 md:grid-cols-6 lg:grid-cols-12 lg:gap-4">
+    <section class="bento bento-in md:col-span-6 lg:col-span-8">
+      <p class="bento-eyebrow">Write-ups</p>
+      <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl"><span class="gradient-text">Blog</span></h1>
+      <p class="mt-4 max-w-2xl text-muted">How the tools and websites are built, and what was learned building them.</p>
+    </section>
+    <Bento class="md:col-span-6 lg:col-span-4" eyebrow="Subscribe" href="/rss.xml" title="RSS feed">
+      <p class="mt-2 text-sm text-muted">Blog posts and changelog entries in one feed.</p>
+    </Bento>
+
+    {
+      latest ? (
+        <>
+          <Bento class="md:col-span-6 lg:col-span-12" eyebrow={`Latest · ${formatDate(latest.data.date)}`} href={entryPath('blog', latest)} title={latest.data.title}>
+            <p class="mt-3 max-w-3xl text-muted">{latest.data.summary}</p>
+            <p class="mt-4 flex flex-wrap gap-1.5">{latest.data.keywords.slice(0, 5).map((keyword) => <span class="chip">{keyword}</span>)}</p>
+          </Bento>
+          {rest.map((post) => (
+            <Bento class="md:col-span-3 lg:col-span-4" eyebrow={formatDate(post.data.date, 'short')} headingLevel={2} href={entryPath('blog', post)} title={post.data.title}>
+              <p class="mt-2 line-clamp-3 text-sm text-muted">{post.data.summary}</p>
+            </Bento>
+          ))}
+        </>
+      ) : (
+        <section class="bento bento-in md:col-span-6 lg:col-span-12">
+          <h2 class="text-xl font-bold">The first post is on its way</h2>
+          <p class="mt-2 text-muted">
+            Until then, the <a class="link" href="/changelog/">changelog</a> records every change to this site, and the <a class="link" href={`${CREATOR_SITE}/blog/`}>creator site's blog</a> has the rest.
+          </p>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

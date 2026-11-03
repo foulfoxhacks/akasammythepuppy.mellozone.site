@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "foulfoxhacks-dev",
+  "main": "worker/src/worker.js",
+  "compatibility_date": "2026-08-31",
+  "workers_dev": true,
+  "routes": [
+    // The canonical origin. foulfoxhacks.dev has to be a zone on the same Cloudflare account
+    // before the first deploy, or wrangler cannot attach the custom domain.
+    {"pattern": "foulfoxhacks.dev", "custom_domain": true},
+    // The alternate address. The Worker answers it with a permanent redirect to the canonical
+    // origin, so the site is never served twice under two hostnames.
+    {"pattern": "dev.akasammythepuppy.me", "custom_domain": true}
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Every request reaches the Worker first, so the alternate hostname redirects for assets too.
+    "run_worker_first": true,
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "vars": {
+    "SITE_ORIGIN": "https://foulfoxhacks.dev"
+  }
+}

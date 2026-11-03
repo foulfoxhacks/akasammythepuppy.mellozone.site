@@ -1,0 +1,116 @@
+{
+  "polledAt": "2026-10-29",
+  "source": "https://github.com/foulfoxhacks",
+  "repos": [
+    {
+      "name": "SDRNova-T25",
+      "url": "https://github.com/foulfoxhacks/SDRNova-T25",
+      "description": "An Android Built Trunking Scanner App for Android - Because SDRTrunk didn't exist in APK form!",
+      "language": "Java",
+      "homepage": "https://sdrnova.akasammythepuppy.me",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-10-29T04:26:05Z"
+    },
+    {
+      "name": "social-poller",
+      "url": "https://github.com/foulfoxhacks/social-poller",
+      "description": "Cloudflare Worker for source-labeled social statistics, authorized aggregate imports, exact profile lookup and embeddable widgets. No social-page scraping.",
+      "language": "TypeScript",
+      "homepage": "https://socialpoller.mellozone.site",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-09-11T00:24:27Z"
+    },
+    {
+      "name": "WYSIWYG-ELEVATED",
+      "url": "https://github.com/foulfoxhacks/WYSIWYG-ELEVATED",
+      "description": "Early proof of concept WYSIWYG editor, inspired by Linktree and Carrd, with the aim to make broader page design more accessible and easy! star to stay updated",
+      "language": "",
+      "homepage": "",
+      "fork": true,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-09-09T07:37:39Z"
+    },
+    {
+      "name": "Temperature-Converter-But-Its-GAY",
+      "url": "https://github.com/foulfoxhacks/Temperature-Converter-But-Its-GAY",
+      "description": "Accessible multi-scale temperature converter with a pride-inspired retheme.",
+      "language": "CSS",
+      "homepage": "https://akasammythepuppy.me/work/",
+      "fork": true,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-09-07T21:50:08Z"
+    },
+    {
+      "name": "SyncifyX",
+      "url": "https://github.com/foulfoxhacks/SyncifyX",
+      "description": "Review-first YouTube Music likes to Spotify migration workflow.",
+      "language": "TypeScript",
+      "homepage": "https://akasammythepuppy.me/work/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-09-07T21:50:02Z"
+    },
+    {
+      "name": "Rank-Math-for-NextJS",
+      "url": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS",
+      "description": "Independent Next.js App Router port of Rank Math SEO 1.0.275 concepts and runtime surfaces.",
+      "language": "TypeScript",
+      "homepage": "https://akasammythepuppy.me/work/",
+      "fork": false,
+      "archived": false,
+      "stars": 1,
+      "pushedAt": "2026-09-07T21:49:53Z"
+    },
+    {
+      "name": "UnityCord-Presence",
+      "url": "https://github.com/foulfoxhacks/UnityCord-Presence",
+      "description": "Discord Rich Presence for Unity Editor and VRChat Creator Companion projects.",
+      "language": "C#",
+      "homepage": "https://akasammythepuppy.me/work/",
+      "fork": false,
+      "archived": false,
+      "stars": 2,
+      "pushedAt": "2026-09-07T21:49:39Z"
+    },
+    {
+      "name": "TikCord-Presence",
+      "url": "https://github.com/foulfoxhacks/TikCord-Presence",
+      "description": "Mirror TikTok LIVE state into Discord Rich Presence.",
+      "language": "TypeScript",
+      "homepage": "https://akasammythepuppy.me/work/",
+      "fork": false,
+      "archived": false,
+      "stars": 1,
+      "pushedAt": "2026-09-07T21:49:26Z"
+    },
+    {
+      "name": "PearConnect-Song-Requests",
+      "url": "https://github.com/foulfoxhacks/PearConnect-Song-Requests",
+      "description": "Local-first song requests for Pear Desktop with desktop/CLI workflows and streaming integrations.",
+      "language": "JavaScript",
+      "homepage": "https://pearconnect.mellozone.site/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-09-07T21:49:13Z"
+    },
+    {
+      "name": "SEO-INDEX-VariScripts",
+      "url": "https://github.com/foulfoxhacks/SEO-INDEX-VariScripts",
+      "description": "Cross-platform indexing, technical SEO, GEO and AEO diagnostic toolkit with CLI reports and a graphical workbench.",
+      "language": "Python",
+      "homepage": "https://webtools.mellozone.site/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-09-07T21:48:52Z"
+    }
+  ]
+}

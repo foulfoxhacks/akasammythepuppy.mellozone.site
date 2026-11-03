@@ -1,0 +1,135 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { APPLY_SAVED } from '../lib/display';
+import { SITE_NAME } from '../lib/profile';
+import { AUTHOR, CREATOR_SITE } from '../lib/shared';
+import { PERSON_ID, SOCIAL_CARD, WEBSITE_ID, absolute, breadcrumbNode, personNode, websiteNode } from '../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  /** schema.org type of the page itself. */
+  pageType?: 'ProfilePage' | 'AboutPage' | 'CollectionPage' | 'WebPage';
+  /** Breadcrumb trail after Home, as [name, path]. Omit on the home page. */
+  breadcrumbs?: ReadonlyArray<readonly [string, string]>;
+  /** More JSON-LD nodes for this page, such as an ItemList or a BlogPosting. */
+  graph?: Record<string, unknown>[];
+  /** Article metadata for Open Graph, on blog and changelog entries. */
+  article?: { published: Date; modified: Date; section: string; tags: string[] };
+  /** The page's largest above-the-fold image, preloaded so it paints first. */
+  preloadImage?: string;
+  noindex?: boolean;
+}
+
+const { title, description, pageType = 'WebPage', breadcrumbs, graph = [], article, preloadImage, noindex = false } = Astro.props;
+const canonical = absolute(Astro.url.pathname);
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    websiteNode(),
+    {
+      '@type': pageType,
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'en-US',
+      isPartOf: { '@id': WEBSITE_ID },
+      about: { '@id': PERSON_ID },
+      primaryImageOfPage: { '@type': 'ImageObject', url: absolute(SOCIAL_CARD.src), width: SOCIAL_CARD.width, height: SOCIAL_CARD.height },
+      ...(breadcrumbs ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}),
+      ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': PERSON_ID } } : {})
+    },
+    ...(breadcrumbs ? [{ '@id': `${canonical}#breadcrumb`, ...breadcrumbNode(breadcrumbs) }] : []),
+    personNode(),
+    ...graph
+  ]
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <script is:inline set:html={APPLY_SAVED} />
+    <title>{title}</title>
+    <meta content={description} name="description" />
+    <meta content={AUTHOR} name="author" />
+    <meta content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} name="robots" />
+    <link href={canonical} rel="canonical" />
+    {preloadImage && <link as="image" fetchpriority="high" href={preloadImage} rel="preload" />}
+    <link href="/assets/images/favicon.svg" rel="icon" type="image/svg+xml" />
+    <link href="/assets/images/favicon-v8.png" rel="icon" sizes="192x192" type="image/png" />
+    <link href="/assets/images/apple-touch-icon-v8.png" rel="apple-touch-icon" />
+    <link href="/sitemap.xml" rel="sitemap" type="application/xml" />
+    <link href="/rss.xml" rel="alternate" title={`${SITE_NAME} blog and changelog`} type="application/rss+xml" />
+    <link href={`${CREATOR_SITE}/`} rel="me" />
+    <meta content="#05040d" media="(prefers-color-scheme: dark)" name="theme-color" />
+    <meta content="#ededf6" media="(prefers-color-scheme: light)" name="theme-color" />
+    <meta content={SITE_NAME} property="og:site_name" />
+    <meta content="en_US" property="og:locale" />
+    <meta content={article ? 'article' : pageType === 'ProfilePage' ? 'profile' : 'website'} property="og:type" />
+    <meta content={title} property="og:title" />
+    <meta content={description} property="og:description" />
+    <meta content={canonical} property="og:url" />
+    <meta content={absolute(SOCIAL_CARD.src)} property="og:image" />
+    <meta content={String(SOCIAL_CARD.width)} property="og:image:width" />
+    <meta content={String(SOCIAL_CARD.height)} property="og:image:height" />
+    <meta content={SOCIAL_CARD.alt} property="og:image:alt" />
+    {
+      article && (
+        <>
+          <meta content={article.published.toISOString()} property="article:published_time" />
+          <meta content={article.modified.toISOString()} property="article:modified_time" />
+          <meta content={article.section} property="article:section" />
+          {article.tags.map((tag) => <meta content={tag} property="article:tag" />)}
+        </>
+      )
+    }
+    <meta content="summary_large_image" name="twitter:card" />
+    <meta content={title} name="twitter:title" />
+    <meta content={description} name="twitter:description" />
+    <meta content={absolute(SOCIAL_CARD.src)} name="twitter:image" />
+    <meta content={SOCIAL_CARD.alt} name="twitter:image:alt" />
+    <meta content="@akasammythepup" name="twitter:creator" />
+    <script is:inline set:html={JSON.stringify(structuredData)} type="application/ld+json" />
+  </head>
+  <body class="font-sans">
+    <Header />
+    <main class="mx-auto w-[min(100%-1.5rem,76rem)] py-6 sm:w-[min(100%-2rem,76rem)] sm:py-8" id="main">
+      {
+        breadcrumbs && (
+          <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted">
+            <ol class="flex flex-wrap items-center gap-1.5">
+              <li>
+                <a class="hover:text-ink" href="/">
+                  Home
+                </a>
+              </li>
+              {breadcrumbs.map(([name, path], index) => (
+                <li class="flex items-center gap-1.5">
+                  <span aria-hidden="true">/</span>
+                  {index === breadcrumbs.length - 1 ? (
+                    <span aria-current="page" class="text-ink">
+                      {name}
+                    </span>
+                  ) : (
+                    <a class="hover:text-ink" href={path}>
+                      {name}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

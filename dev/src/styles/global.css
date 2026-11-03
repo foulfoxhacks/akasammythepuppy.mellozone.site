@@ -1,0 +1,498 @@
+@import "tailwindcss" source("../");
+
+/* Theme tokens. The dark values are the creator site's own (astro/src/styles/site-v18.css); the
+   light and high-contrast values are what tools/derive-theme-css.mjs derives from them there, so a
+   visitor moving between akasammythepuppy.me and foulfoxhacks.dev sees the same three themes. */
+:root {
+  color-scheme: dark;
+  --bg-deep: #05040d;
+  --surface: #0b0918;
+  --surface-raised: #13102a;
+  --text: #fbf9ff;
+  --muted: #d0cade;
+  --pink: #ff5fcf;
+  --purple: #8b5cf6;
+  --cyan: #55e4ee;
+  --amber: #ffc857;
+  --on-accent: #12061a;
+  --line: rgba(255, 255, 255, .14);
+  --focus: #55e4ee;
+  --glow-a: rgba(255, 95, 207, .2);
+  --glow-b: rgba(139, 92, 246, .22);
+  --glow-c: rgba(85, 228, 238, .12);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg-deep: #ededf6;
+  --surface: #f8f7fc;
+  --surface-raised: #ffffff;
+  --text: #131215;
+  --muted: #34313c;
+  --pink: #962576;
+  --purple: #6a48b9;
+  --cyan: #05464a;
+  --amber: #8f520c;
+  --on-accent: #ffffff;
+  --line: #16161624;
+  --focus: #6a48b9;
+  --glow-a: rgba(150, 37, 118, .1);
+  --glow-b: rgba(106, 72, 185, .12);
+  --glow-c: rgba(5, 70, 74, .07);
+}
+/* High contrast: pure black and white with one yellow accent, and no decorative glows. */
+:root[data-theme=contrast] {
+  color-scheme: dark;
+  --bg-deep: #000;
+  --surface: #000;
+  --surface-raised: #000;
+  --text: #fff;
+  --muted: #fff;
+  --pink: #ffe366;
+  --purple: #ffe366;
+  --cyan: #ffe366;
+  --amber: #ffe366;
+  --on-accent: #000;
+  --line: #ffffff99;
+  --focus: #ffe366;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --glow-c: transparent;
+}
+
+@theme inline {
+  --color-bg: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-pink: var(--pink);
+  --color-purple: var(--purple);
+  --color-cyan: var(--cyan);
+  --color-amber: var(--amber);
+  --color-on-accent: var(--on-accent);
+  --color-line: var(--line);
+  /* The creator site serves no webfont for body text, so neither does this one. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+}
+
+@layer base {
+  html {
+    background: var(--bg-deep);
+    scroll-behavior: smooth;
+  }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(60rem 40rem at 8% -10%, var(--glow-b), transparent 60%),
+      radial-gradient(50rem 36rem at 100% 0%, var(--glow-a), transparent 55%),
+      radial-gradient(40rem 30rem at 50% 110%, var(--glow-c), transparent 60%),
+      var(--bg-deep);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--pink) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* A bento tile. Hover lifts only tiles that are links. */
+  .bento {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background:
+      linear-gradient(180deg, color-mix(in oklab, var(--surface-raised) 88%, transparent), color-mix(in oklab, var(--surface) 94%, transparent));
+    box-shadow: 0 1px 0 color-mix(in oklab, white 6%, transparent) inset, 0 1.2rem 3rem -1.6rem rgb(0 0 0 / .55);
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  }
+  .bento::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--pink) 60%, transparent), color-mix(in oklab, var(--cyan) 60%, transparent), transparent);
+    opacity: .7;
+  }
+  :root[data-theme=light] .bento {
+    box-shadow: 0 1.2rem 2.4rem -1.8rem rgb(40 30 60 / .35);
+  }
+  :root[data-theme=contrast] .bento {
+    border-color: #fff;
+    background: #000;
+    box-shadow: none;
+  }
+  :root[data-theme=contrast] .bento::before {
+    display: none;
+  }
+  .bento-link:hover,
+  .bento:has(.bento-cover:hover) {
+    border-color: color-mix(in oklab, var(--pink) 55%, var(--line));
+    transform: translateY(-2px);
+  }
+  /* A tile whose whole surface is one link: the heading's link is stretched over it. */
+  .bento-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+  .bento-eyebrow {
+    margin: 0 0 .75rem;
+    color: var(--cyan);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .22rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--surface-raised) 70%, transparent);
+    color: var(--muted);
+    font-size: .76rem;
+    font-weight: 650;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .gradient-text {
+    background: linear-gradient(100deg, var(--pink), var(--purple) 45%, var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  :root[data-theme=contrast] .gradient-text {
+    background: none;
+    color: var(--text);
+  }
+  .link {
+    color: var(--cyan);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--cyan) 40%, transparent);
+    text-underline-offset: .2em;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Display settings. html:not([data-display-ready]) means no JavaScript ran, so the button that
+   opens the panel would do nothing and stays hidden. */
+html:not([data-display-ready]) .display-toggle {
+  display: none;
+}
+.display-settings::backdrop {
+  background: rgb(4 3 10 / .6);
+  backdrop-filter: blur(4px);
+}
+:root[data-theme=light] .display-settings::backdrop {
+  background: rgb(40 28 60 / .4);
+}
+
+/* Recently played (SpotifyTicker.svelte): the header's second row. Its height is fixed and present
+   from the first paint, so nothing below it moves when tracks arrive; without JavaScript, or once
+   closed, the row is gone before the first paint. */
+:root {
+  --spotify: #1ed760;
+}
+:root[data-theme=light] {
+  --spotify: #0b7a37;
+}
+:root[data-theme=contrast] {
+  --spotify: #ffe366;
+}
+.ticker-row {
+  height: 2.25rem;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg-deep) 82%, transparent);
+}
+html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
+  display: none;
+}
+.spotify-ticker {
+  display: flex;
+  align-items: stretch;
+  width: min(100% - 2rem, 76rem);
+  height: 100%;
+  margin-inline: auto;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1;
+}
+.spotify-ticker-label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0;
+  padding-right: .9rem;
+  color: var(--spotify);
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.spotify-ticker-viewport {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.spotify-ticker[data-moving] .spotify-ticker-viewport {
+  mask-image: linear-gradient(90deg, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+}
+.spotify-ticker-track,
+.spotify-ticker-still {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+}
+.spotify-ticker[data-moving] .spotify-ticker-track {
+  animation: spotify-ticker-scroll var(--ticker-duration, 60s) linear infinite;
+}
+.spotify-ticker:is([data-paused], :hover, :focus-within) .spotify-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes spotify-ticker-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.spotify-ticker-copy {
+  display: flex;
+  align-items: center;
+}
+/* The second copy only exists to make the loop seamless. */
+.spotify-ticker:not([data-moving]) .spotify-ticker-copy[aria-hidden] {
+  display: none;
+}
+/* Every item ends with the same separator, so the loop has no seam. */
+.spotify-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.spotify-ticker-item::after {
+  content: "";
+  width: .25rem;
+  height: .25rem;
+  margin-inline: 1.1rem;
+  border-radius: 50%;
+  background: var(--spotify);
+  opacity: .7;
+}
+.spotify-ticker-still .spotify-ticker-item::after {
+  display: none;
+}
+.spotify-ticker-item:hover {
+  color: var(--text);
+}
+.spotify-ticker-item img {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: .25rem;
+}
+.spotify-ticker-item time {
+  font-variant-numeric: tabular-nums;
+  opacity: .75;
+}
+.spotify-ticker-live {
+  color: var(--spotify);
+  font-size: .64rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.spotify-ticker-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.spotify-ticker-button:hover {
+  color: var(--text);
+}
+
+/* Long-form text: blog posts and changelog entries. */
+.prose-entry {
+  max-width: 46rem;
+  font-size: 1.04rem;
+  line-height: 1.75;
+}
+.prose-entry > * + * {
+  margin-top: 1.1em;
+}
+.prose-entry h2 {
+  margin-top: 2em;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+.prose-entry h3 {
+  margin-top: 1.6em;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.prose-entry a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.prose-entry :is(ul, ol) {
+  padding-left: 1.3em;
+}
+.prose-entry ul {
+  list-style: disc;
+}
+.prose-entry ol {
+  list-style: decimal;
+}
+.prose-entry li + li {
+  margin-top: .45em;
+}
+.prose-entry li::marker {
+  color: var(--pink);
+}
+.prose-entry strong {
+  color: var(--text);
+  font-weight: 750;
+}
+.prose-entry :not(pre) > code {
+  padding: .1em .35em;
+  border: 1px solid var(--line);
+  border-radius: .35em;
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: .88em;
+}
+.prose-entry pre {
+  overflow-x: auto;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: .86rem;
+  line-height: 1.6;
+}
+.prose-entry blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid var(--pink);
+  color: var(--muted);
+}
+
+/* Text size. Scaling the content and footer with zoom reflows them the way browser zoom does. */
+:root[data-text=large] :is(main, body > footer) {
+  zoom: 1.125;
+}
+:root[data-text=larger] :is(main, body > footer) {
+  zoom: 1.25;
+}
+@media (max-width: 22.5rem) {
+  :root[data-text=larger] :is(main, body > footer) {
+    zoom: 1.125;
+  }
+}
+
+:root[data-spacing=wide] :is(main, body > footer) :is(p, li, dd, dt, blockquote, figcaption, label, small) {
+  line-height: 1.8 !important;
+  letter-spacing: .12em !important;
+  word-spacing: .16em !important;
+}
+
+:root[data-font=readable] body {
+  font-family: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root:is([data-links=underline], [data-theme=contrast]) :is(main, body > footer) :is(p, li, dd, small) a {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: max(1px, .08em) !important;
+  text-underline-offset: .2em !important;
+}
+:root:is([data-links=underline], [data-theme=contrast]) :focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px var(--bg-deep) !important;
+}
+
+:root[data-motion=reduce] *,
+:root[data-motion=reduce] *::before,
+:root[data-motion=reduce] *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Tiles rise in once, in order, as the page loads. */
+@keyframes bento-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.bento-in {
+  /* backwards, not both: once it ends the tile is free to move on hover. */
+  animation: bento-in .55s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+/* The stagger is set here rather than in a style attribute, which the hashed CSP would block. */
+.bento-grid > .bento-in:nth-child(2) { animation-delay: 45ms; }
+.bento-grid > .bento-in:nth-child(3) { animation-delay: 90ms; }
+.bento-grid > .bento-in:nth-child(4) { animation-delay: 135ms; }
+.bento-grid > .bento-in:nth-child(5) { animation-delay: 180ms; }
+.bento-grid > .bento-in:nth-child(6) { animation-delay: 225ms; }
+.bento-grid > .bento-in:nth-child(7) { animation-delay: 270ms; }
+.bento-grid > .bento-in:nth-child(8) { animation-delay: 315ms; }
+.bento-grid > .bento-in:nth-child(9) { animation-delay: 360ms; }
+.bento-grid > .bento-in:nth-child(n+10) { animation-delay: 405ms; }

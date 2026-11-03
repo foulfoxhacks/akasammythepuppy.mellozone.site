@@ -1,0 +1,94 @@
+---
+// One blog post or changelog entry: the article, its structured data, and the entries either side.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Bento from './Bento.astro';
+import { render } from 'astro:content';
+import { HANDLE } from '../lib/profile';
+import { PERSON_ID, SOCIAL_CARD, WEBSITE_ID, absolute } from '../lib/seo';
+import { type Entry, type EntryCollection, entryModified, entryPath, formatDate, isoDay } from '../lib/content';
+
+interface Props {
+  collection: EntryCollection;
+  entry: Entry;
+  newer?: Entry;
+  older?: Entry;
+}
+
+const { collection, entry, newer, older } = Astro.props;
+const { Content, headings } = await render(entry);
+const section = collection === 'blog' ? 'Blog' : 'Changelog';
+const path = entryPath(collection, entry);
+const modified = entryModified(entry);
+const minutes = Math.max(1, Math.round((entry.body ?? '').split(/\s+/).length / 220));
+
+const articleNode = {
+  '@type': collection === 'blog' ? 'BlogPosting' : 'TechArticle',
+  '@id': `${absolute(path)}#article`,
+  headline: entry.data.title,
+  description: entry.data.summary,
+  datePublished: entry.data.date.toISOString(),
+  dateModified: modified.toISOString(),
+  inLanguage: 'en-US',
+  keywords: entry.data.keywords.join(', '),
+  articleSection: section,
+  wordCount: (entry.body ?? '').split(/\s+/).filter(Boolean).length,
+  image: absolute(SOCIAL_CARD.src),
+  author: { '@id': PERSON_ID },
+  publisher: { '@id': PERSON_ID },
+  isPartOf: { '@id': WEBSITE_ID },
+  mainEntityOfPage: { '@id': `${absolute(path)}#webpage` }
+};
+---
+
+<BaseLayout
+  article={{ published: entry.data.date, modified, section, tags: entry.data.keywords }}
+  breadcrumbs={[[section, `/${collection}/`], [entry.data.title, path]]}
+  description={entry.data.description ?? entry.data.summary}
+  graph={[articleNode]}
+  noindex={entry.data.draft}
+  title={`${entry.data.title} | ${HANDLE}.dev`}
+>
+  <div class="bento-grid grid gap-3 lg:grid-cols-12 lg:gap-4">
+    <article class="bento bento-in p-6 sm:p-10 lg:col-span-9">
+      <p class="bento-eyebrow">{section}{entry.data.draft && ' · Draft'}</p>
+      <h1 class="max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{entry.data.title}</h1>
+      <p class="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
+        <time datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time>
+        {modified.getTime() !== entry.data.date.getTime() && <span>Updated <time datetime={isoDay(modified)}>{formatDate(modified)}</time></span>}
+        <span>{minutes} min read</span>
+      </p>
+      <p class="mt-5 max-w-3xl text-lg text-muted">{entry.data.summary}</p>
+      <div class="prose-entry mt-8 border-t border-line pt-8">
+        <Content />
+      </div>
+    </article>
+
+    <aside class="grid content-start gap-3 lg:col-span-3 lg:gap-4">
+      {
+        headings.filter((heading) => heading.depth === 2).length > 1 && (
+          <nav aria-label="On this page" class="bento bento-in">
+            <p class="bento-eyebrow">On this page</p>
+            <ul class="grid gap-2 text-sm">
+              {headings
+                .filter((heading) => heading.depth === 2)
+                .map((heading) => (
+                  <li>
+                    <a class="text-muted hover:text-ink" href={`#${heading.slug}`}>
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+        )
+      }
+      <section class="bento bento-in">
+        <p class="bento-eyebrow">Keywords</p>
+        <ul class="flex flex-wrap gap-1.5">{entry.data.keywords.map((keyword) => <li class="chip">{keyword}</li>)}</ul>
+      </section>
+    </aside>
+
+    {newer && <Bento class="lg:col-span-6" eyebrow="Newer" headingLevel={2} href={entryPath(collection, newer)} title={newer.data.title} />}
+    {older && <Bento class:list={['lg:col-span-6', !newer && 'lg:col-start-7']} eyebrow="Older" headingLevel={2} href={entryPath(collection, older)} title={older.data.title} />}
+  </div>
+</BaseLayout>

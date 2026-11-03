@@ -24,6 +24,13 @@ Production Worker:
 akasammythepuppy-creator-astro
 ```
 
+## Developer site
+
+[`dev/`](dev/) is foulfoxhacks.dev, Sammy's developer site: its own Astro project and Worker
+(`foulfoxhacks-dev`), which reads its projects, profile links, shared images and crawler policy
+from `astro/` at build time. See [`dev/README.md`](dev/README.md) and the developer-site rules in
+[`AGENTS.md`](AGENTS.md).
+
 ## Active development
 
 ```powershell

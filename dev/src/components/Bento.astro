@@ -1,0 +1,42 @@
+---
+// One bento tile. Span classes come from the page, so the grid is laid out in one place.
+// With href, the title's link is stretched over the whole tile; other links inside it stay
+// clickable because they sit above the stretched link (relative z-10).
+interface Props {
+  class?: string;
+  eyebrow?: string;
+  title?: string;
+  href?: string;
+  id?: string;
+  headingLevel?: 1 | 2 | 3;
+}
+
+const { class: className = '', eyebrow, title, href, id, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+const external = href?.startsWith('http');
+---
+
+<section class:list={['bento bento-in group', href && 'bento-link', className]} id={id}>
+  {eyebrow && <p class="bento-eyebrow">{eyebrow}</p>}
+  {
+    title && (
+      <Heading class="pr-8 text-xl font-bold tracking-tight text-balance">
+        {href ? (
+          <a class="bento-cover focus-visible:outline-none" href={href} rel={external ? 'noopener' : undefined}>
+            {title}
+          </a>
+        ) : (
+          title
+        )}
+      </Heading>
+    )
+  }
+  {
+    href && (
+      <svg aria-hidden="true" class="absolute top-6 right-6 size-5 text-muted transition-colors group-hover:text-pink" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M8 7h9v9" />
+      </svg>
+    )
+  }
+  <slot />
+</section>

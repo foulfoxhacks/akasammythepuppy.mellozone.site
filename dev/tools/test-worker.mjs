@@ -1,0 +1,122 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../worker/src/worker.js';
+import { SECURITY_HEADERS, cacheControl } from '../worker/src/hosts.js';
+import { recentlyPlayed, resetSpotifyToken, shapeRecent, trackView } from '../worker/src/spotify.js';
+
+const assets = { fetch: async () => new Response('<!doctype html>', { status: 200, headers: { 'Content-Type': 'text/html' } }) };
+const get = (url) => worker.fetch(new Request(url), { ASSETS: assets }, { waitUntil() {} });
+
+test('the alternate hostname redirects permanently to the same path on the canonical origin', async () => {
+  const response = await get('https://dev.akasammythepuppy.me/projects/?ref=a');
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('Location'), 'https://foulfoxhacks.dev/projects/?ref=a');
+});
+
+test('www redirects to the bare canonical host', async () => {
+  const response = await get('https://www.foulfoxhacks.dev/');
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('Location'), 'https://foulfoxhacks.dev/');
+});
+
+test('the canonical host serves the build with security headers', async () => {
+  const response = await get('https://foulfoxhacks.dev/');
+  assert.equal(response.status, 200);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) assert.equal(response.headers.get(name), value);
+});
+
+test('a local preview is served, not redirected', async () => {
+  const response = await get('http://127.0.0.1:8787/');
+  assert.equal(response.status, 200);
+});
+
+test('the entry module exports only the handler, since the runtime treats every export as an entrypoint', async () => {
+  const entry = await import('../worker/src/worker.js');
+  assert.deepEqual(Object.keys(entry), ['default']);
+});
+
+test('fingerprinted assets are cached for a year, shared assets for a week, HTML not overridden', async () => {
+  assert.equal(cacheControl('/_astro/client.C1Zroolg.js'), 'public, max-age=31536000, immutable');
+  assert.match(cacheControl('/assets/images/site-logo-96.webp'), /max-age=604800/);
+  assert.equal(cacheControl('/about/'), null);
+  const response = await get('https://foulfoxhacks.dev/_astro/x.js');
+  assert.equal(response.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+});
+
+// Spotify ---------------------------------------------------------------------------------------
+
+const track = (name, id = name) => ({
+  type: 'track',
+  name,
+  artists: [{ name: 'Artist A' }, { name: 'Artist B' }],
+  album: { name: 'Album', images: [{ url: 'https://i.scdn.co/640', width: 640 }, { url: 'https://i.scdn.co/64', width: 64 }, { url: 'https://i.scdn.co/300', width: 300 }] },
+  external_urls: { spotify: `https://open.spotify.com/track/${id}` }
+});
+
+test('a track keeps only what the ticker shows, with the smallest image of at least 64 px', () => {
+  assert.deepEqual(trackView(track('Song')), {
+    title: 'Song',
+    artists: 'Artist A, Artist B',
+    album: 'Album',
+    image: 'https://i.scdn.co/64',
+    url: 'https://open.spotify.com/track/Song'
+  });
+  assert.equal(trackView({ type: 'episode', name: 'A podcast' }), null);
+});
+
+test('repeated plays in a row show once, and now playing is set only while playing', () => {
+  const recent = { items: [{ track: track('One'), played_at: '2026-10-29T03:00:00Z' }, { track: track('One'), played_at: '2026-10-29T02:56:00Z' }, { track: track('Two'), played_at: '2026-10-29T02:50:00Z' }] };
+  const shaped = shapeRecent(recent, { is_playing: true, item: track('Live') }, new Date('2026-10-29T03:05:00Z'));
+  assert.deepEqual(shaped.tracks.map((t) => t.title), ['One', 'Two']);
+  assert.equal(shaped.nowPlaying.title, 'Live');
+  assert.equal(shaped.polledAt, '2026-10-29T03:05:00.000Z');
+  assert.equal(shapeRecent(recent, { is_playing: false, item: track('Paused') }).nowPlaying, null);
+});
+
+test('without credentials the endpoint says it is not configured', async () => {
+  const response = await worker.fetch(new Request('https://foulfoxhacks.dev/api/spotify/recent'), { ASSETS: assets }, { waitUntil() {} });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.deepEqual(await response.json(), { configured: false, nowPlaying: null, tracks: [] });
+  assert.equal(response.headers.get('X-Frame-Options'), 'DENY');
+});
+
+const env = { SPOTIFY_CLIENT_ID: 'id', SPOTIFY_CLIENT_SECRET: 'secret', SPOTIFY_REFRESH_TOKEN: 'refresh' };
+
+test('with credentials it refreshes the token once and serves a cacheable answer', async () => {
+  resetSpotifyToken();
+  const calls = [];
+  const fetcher = async (url, init = {}) => {
+    calls.push(String(url));
+    if (String(url).includes('/api/token')) {
+      assert.equal(init.headers.Authorization, `Basic ${btoa('id:secret')}`);
+      assert.equal(new URLSearchParams(init.body).get('refresh_token'), 'refresh');
+      return Response.json({ access_token: 'access', expires_in: 3600 });
+    }
+    assert.equal(init.headers.Authorization, 'Bearer access');
+    if (String(url).includes('recently-played')) return Response.json({ items: [{ track: track('One'), played_at: '2026-10-29T03:00:00Z' }] });
+    return new Response(null, { status: 204 });
+  };
+  const request = new Request('https://foulfoxhacks.dev/api/spotify/recent');
+  const first = await recentlyPlayed(request, env, { waitUntil() {} }, fetcher);
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get('Cache-Control'), 'public, max-age=120');
+  const body = await first.json();
+  assert.equal(body.tracks[0].title, 'One');
+  assert.equal(body.nowPlaying, null);
+  await recentlyPlayed(request, env, { waitUntil() {} }, fetcher);
+  assert.equal(calls.filter((url) => url.includes('/api/token')).length, 1, 'the access token is reused');
+});
+
+test('a refused token or a Spotify error answers 502 without leaking details', async () => {
+  resetSpotifyToken();
+  const refused = await recentlyPlayed(new Request('https://foulfoxhacks.dev/api/spotify/recent'), env, {}, async () => new Response('{}', { status: 400 }));
+  assert.equal(refused.status, 502);
+  assert.deepEqual(await refused.json(), { configured: true, error: 'token', nowPlaying: null, tracks: [] });
+
+  resetSpotifyToken();
+  const failing = async (url) => (String(url).includes('/api/token') ? Response.json({ access_token: 'a', expires_in: 3600 }) : new Response('', { status: 401 }));
+  const failed = await recentlyPlayed(new Request('https://foulfoxhacks.dev/api/spotify/recent'), env, {}, failing);
+  assert.equal(failed.status, 502);
+  assert.equal(failed.headers.get('Cache-Control'), 'no-store');
+});

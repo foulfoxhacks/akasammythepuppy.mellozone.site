@@ -1,0 +1,91 @@
+// Search and machine-readable identity for foulfoxhacks.dev, the same discipline as the creator
+// site (AGENTS.md, rule 7): every canonical route has one H1, complete index/follow directives, a
+// self-canonical, a structured identity, valid internal links and sitemap coverage.
+// tools/test-built.mjs checks all of it against dist/.
+
+import { HANDLE, PERSON_DESCRIPTION, SITE, SITE_NAME } from './profile';
+import { AUTHOR, CREATOR_SITE, PROJECT_REVIEW_DATE, SOCIAL_LINKS } from './shared';
+import { entryModified, entryPath, published } from './content';
+import { ABOUT_UPDATED } from './about';
+
+/** The creator site's Person, by the same @id, so both sites describe one person. */
+export const PERSON_ID = `${CREATOR_SITE}/#sammy`;
+export const WEBSITE_ID = `${SITE}/#website`;
+
+export const absolute = (path: string) => new URL(path, SITE).href;
+
+export const SOCIAL_CARD = { src: '/assets/images/social-card-v8.jpg', width: 1200, height: 630, alt: 'Sammy The Femboy Puppy fox logo' };
+
+export function personNode() {
+  return {
+    '@type': 'Person',
+    '@id': PERSON_ID,
+    name: AUTHOR,
+    alternateName: [HANDLE, 'Sammy Belcastro', 'AKASammyThePuppy', 'Sammy The Puppy', 'Sammy The Foxxo'],
+    url: `${CREATOR_SITE}/`,
+    image: { '@type': 'ImageObject', url: `${CREATOR_SITE}/assets/images/site-logo-512.webp`, width: 512, height: 512 },
+    description: PERSON_DESCRIPTION,
+    sameAs: [`${SITE}/`, ...SOCIAL_LINKS.filter((link) => link.rel === 'me').map((link) => link.href)]
+  };
+}
+
+export function websiteNode() {
+  return {
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    url: `${SITE}/`,
+    name: SITE_NAME,
+    alternateName: `${HANDLE}.dev`,
+    inLanguage: 'en-US',
+    publisher: { '@id': PERSON_ID },
+    author: { '@id': PERSON_ID }
+  };
+}
+
+/** Breadcrumb trail for a page, Home first. Each step is [name, path]. */
+export function breadcrumbNode(trail: ReadonlyArray<readonly [string, string]>) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Home', '/'] as const, ...trail].map(([name, path], index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: absolute(path)
+    }))
+  };
+}
+
+export interface Route {
+  path: string;
+  lastmod: Date;
+  /** Shown in llms.txt. */
+  title: string;
+}
+
+/**
+ * Every indexable route with its last-modified date. The sitemap, llms.txt and the built-site
+ * checks all read this list, so a page cannot be added without being listed, or listed without
+ * existing.
+ */
+export async function indexableRoutes(): Promise<Route[]> {
+  const [posts, changes] = await Promise.all([published('blog'), published('changelog')]);
+  const latest = (dates: Date[]) => new Date(Math.max(...dates.map((date) => date.getTime())));
+  const reviewed = new Date(`${PROJECT_REVIEW_DATE}T12:00:00Z`);
+  const about = new Date(`${ABOUT_UPDATED}T12:00:00Z`);
+  const changeDates = changes.map(entryModified);
+  const postDates = posts.map(entryModified);
+
+  const routes: Route[] = [
+    { path: '/', title: 'Home', lastmod: latest([reviewed, about, ...changeDates, ...postDates]) },
+    { path: '/about/', title: 'About', lastmod: about },
+    { path: '/projects/', title: 'Projects', lastmod: reviewed },
+    { path: '/changelog/', title: 'Changelog', lastmod: latest(changeDates) },
+    ...changes.map((entry) => ({ path: entryPath('changelog', entry), title: entry.data.title, lastmod: entryModified(entry) }))
+  ];
+  // An empty blog index is kept out of search until its first post is published.
+  if (posts.length) {
+    routes.push({ path: '/blog/', title: 'Blog', lastmod: latest(postDates) });
+    routes.push(...posts.map((entry) => ({ path: entryPath('blog', entry), title: entry.data.title, lastmod: entryModified(entry) })));
+  }
+  return routes;
+}

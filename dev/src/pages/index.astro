@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Bento from '../components/Bento.astro';
+import LivePresence from '../components/LivePresence.svelte';
+import Clock from '../components/Clock.svelte';
+import AndroidCountdown from '../components/AndroidCountdown.svelte';
+import {
+  CREDENTIALS,
+  EMAIL,
+  EXPERIENCE,
+  GITHUB,
+  HANDLE,
+  HOME_TIMEZONE,
+  METHOD,
+  PERSON_DESCRIPTION,
+  SKILLS,
+  SKILLS_INTRO,
+  STACK,
+  WORK_INTRO
+} from '../lib/profile';
+import { ANDROID_TICKER_DEADLINE, COMMUNITY_SITE, CREATOR_SITE, DISCORD_INVITE, engineeringNotes, projects } from '../lib/shared';
+import ProjectImage from '../components/ProjectImage.astro';
+import { entryPath, formatDate, isoDay, published } from '../lib/content';
+
+const [featured, ...rest] = projects;
+// This site's changelog and the creator site's, newest first, each marked with where it lives.
+const notes = [
+  ...(await published('changelog')).map((entry) => ({ title: entry.data.title, summary: entry.data.summary, date: entry.data.date, url: entryPath('changelog', entry), site: 'foulfoxhacks.dev' })),
+  ...engineeringNotes.map((note) => ({ ...note, site: 'akasammythepuppy.me' }))
+]
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, 4);
+const showAndroid = Date.now() < Date.parse(ANDROID_TICKER_DEADLINE);
+---
+
+<BaseLayout
+  description={`Sammy (${HANDLE}) builds SEO toolkits, Discord and streaming integrations, Unity tooling and websites. Projects, skills, evidence and engineering notes.`}
+  pageType="ProfilePage"
+  preloadImage="/assets/images/site-logo-192.webp"
+  title={`${HANDLE}.dev | Sammy's developer projects & engineering notes`}
+>
+  <div class="bento-grid grid grid-flow-dense grid-cols-1 gap-3 md:grid-cols-6 lg:grid-cols-12 lg:gap-4">
+    <!-- Introduction -->
+    <section class="bento bento-in md:col-span-6 lg:col-span-8 lg:row-span-2">
+      <div class="flex h-full flex-col gap-6 sm:flex-row sm:items-start">
+        <div class="flex-1">
+          <p class="bento-eyebrow font-mono normal-case tracking-normal">@{HANDLE}</p>
+          <h1 class="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">Hi, I'm <span class="gradient-text">Sammy</span>.</h1>
+          <p class="mt-4 max-w-2xl text-lg">{PERSON_DESCRIPTION}</p>
+          <p class="mt-3 max-w-2xl text-muted">{WORK_INTRO}</p>
+        </div>
+        <img alt="Sammy The Femboy Puppy fox logo" class="order-first size-24 rounded-3xl border border-line shadow-lg sm:order-none sm:size-36" fetchpriority="high" height="192" src="/assets/images/site-logo-192.webp" width="192" />
+      </div>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <a class="rounded-xl bg-pink px-4 py-2.5 text-sm font-bold text-on-accent transition hover:brightness-110" href="/projects/">See the projects</a>
+        <a class="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold transition-colors hover:border-pink" href="/about/">About me</a>
+        <a class="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold transition-colors hover:border-pink" href={GITHUB} rel="me noopener">GitHub</a>
+        <a class="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold transition-colors hover:border-pink" href="#contact">Contact</a>
+      </div>
+    </section>
+
+    <!-- Live Discord presence -->
+    <Bento class="md:col-span-6 lg:col-span-4" eyebrow="Right now">
+      <LivePresence client:visible />
+    </Bento>
+
+    <Bento class="md:col-span-3 lg:col-span-2" eyebrow="Your time">
+      <Clock client:idle />
+    </Bento>
+    <Bento class="md:col-span-3 lg:col-span-2" eyebrow="My time">
+      <Clock client:idle timeZone={HOME_TIMEZONE} />
+    </Bento>
+
+    <!-- Featured project -->
+    <Bento class="md:col-span-6 lg:col-span-6 lg:row-span-2" eyebrow={featured.category} href={`/projects/#${featured.slug}`} title={featured.name}>
+      <p class="mt-2 text-muted">{featured.summary}</p>
+      <ul class="mt-4 flex flex-wrap gap-1.5">{featured.languages.map((language) => <li class="chip">{language}</li>)}</ul>
+      <ProjectImage alt={featured.mediaAlt} class="mt-5 aspect-[16/10] w-full rounded-2xl border border-line object-cover object-top" sizes="(min-width: 1024px) 34rem, (min-width: 768px) 44rem, 100vw" src={featured.image} />
+    </Bento>
+
+    {
+      rest.map((project) => (
+        <Bento class="md:col-span-3 lg:col-span-3" eyebrow={project.category} headingLevel={3} href={`/projects/#${project.slug}`} title={project.name}>
+          <p class="mt-2 line-clamp-3 text-sm text-muted">{project.summary}</p>
+          <p class="mt-auto flex flex-wrap gap-1.5 pt-4">
+            <span class="chip">{project.languages[0]}</span>
+            <span class="chip !text-amber">{project.status.split(' · ')[0]}</span>
+          </p>
+        </Bento>
+      ))
+    }
+
+    <!-- Core skills -->
+    <Bento class="md:col-span-6 lg:col-span-8 lg:row-span-2" eyebrow="Claim → project → evidence" id="skills" title="Core skills & capabilities">
+      <p class="mt-2 max-w-3xl text-sm text-muted">{SKILLS_INTRO}</p>
+      <ol class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {
+          SKILLS.map((skill, index) => (
+            <li class="rounded-2xl border border-line bg-surface/60 p-4">
+              <p class="font-mono text-xs text-pink">{String(index + 1).padStart(2, '0')}</p>
+              <h3 class="mt-1 font-bold">{skill.title}</h3>
+              <p class="mt-1 text-sm text-muted">{skill.summary}</p>
+              <p class="mt-3 flex flex-wrap gap-1">{skill.tools.map((tool) => <span class="chip !text-[.7rem]">{tool}</span>)}</p>
+              <p class="mt-3 text-xs">
+                <span class="font-semibold text-muted">Evidence: </span>
+                {skill.evidence.map(({ label, href }, i) => (
+                  <>
+                    {i > 0 && ' · '}
+                    <a class="link" href={href}>{label}</a>
+                  </>
+                ))}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </Bento>
+
+    {
+      showAndroid && (
+        <Bento class="md:col-span-3 lg:col-span-4">
+          <AndroidCountdown client:visible deadline={ANDROID_TICKER_DEADLINE} />
+        </Bento>
+      )
+    }
+
+    <Bento class="md:col-span-3 lg:col-span-4" eyebrow="This site" title="Built with">
+      <ul class="mt-3 flex flex-wrap gap-1.5">{STACK.map((tool) => <li class="chip">{tool}</li>)}</ul>
+      <p class="mt-auto pt-4 text-sm text-muted">
+        Projects, profile links and notes are read from <a class="link" href={`${CREATOR_SITE}/`}>akasammythepuppy.me</a> at build time.
+      </p>
+    </Bento>
+
+    <!-- How I build -->
+    <Bento class="md:col-span-6 lg:col-span-5" eyebrow="How I work" title="How I build">
+      <p class="mt-2 text-sm text-muted">{METHOD.summary}</p>
+      <ol class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {
+          METHOD.steps.map((step, index) => (
+            <li class="rounded-xl border border-line bg-surface/60 px-3 py-2.5">
+              <span class="block font-mono text-xs text-cyan">{String(index + 1).padStart(2, '0')}</span>
+              <span class="text-sm font-semibold">{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </Bento>
+
+    <!-- Engineering notes: this site's changelog and the creator site's -->
+    <Bento class="md:col-span-6 lg:col-span-7" eyebrow="From the changelogs" id="notes" title="Engineering notes">
+      <ul class="mt-3 grid gap-1">
+        {
+          notes.map((note) => (
+            <li>
+              <a class="group/note -mx-3 grid gap-0.5 rounded-xl px-3 py-2.5 transition-colors hover:bg-raised" href={note.url}>
+                <span class="flex items-baseline justify-between gap-3">
+                  <span class="font-semibold group-hover/note:text-pink">{note.title}</span>
+                  <time class="shrink-0 font-mono text-xs text-muted" datetime={isoDay(note.date)}>{formatDate(note.date, 'short')}</time>
+                </span>
+                <span class="line-clamp-2 text-sm text-muted">{note.summary}</span>
+                <span class="font-mono text-[.7rem] text-cyan">{note.site}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="link mt-auto pt-3 text-sm" href="/changelog/">The full changelog</a>
+    </Bento>
+
+    <Bento class="md:col-span-3 lg:col-span-4" eyebrow="Exact titles only" title="Credentials & education">
+      <ul class="mt-3 grid gap-2">
+        {
+          CREDENTIALS.map(({ title, kind }) => (
+            <li class="rounded-xl border border-line bg-surface/60 px-3 py-2">
+              <span class="block text-sm font-semibold">{title}</span>
+              <span class="text-xs text-muted">{kind}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </Bento>
+
+    <Bento class="md:col-span-3 lg:col-span-4" eyebrow="Work history" title="Selected experience">
+      <ul class="mt-3 grid gap-3">
+        {
+          EXPERIENCE.map(({ role, org, when, href }) => (
+            <li>
+              <a class="font-semibold hover:text-pink" href={href}>{role}</a>
+              <p class="text-sm text-muted">{org} · {when}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="link mt-auto pt-4 text-sm" href={`${CREATOR_SITE}/work/#work-professional`}>Full work history ↗</a>
+    </Bento>
+
+    <Bento class="md:col-span-6 lg:col-span-4" eyebrow="Elsewhere" title="The rest of me">
+      <ul class="mt-3 grid gap-2 text-sm">
+        <li><a class="link" href={`${CREATOR_SITE}/`}>akasammythepuppy.me</a> <span class="text-muted">· creator site</span></li>
+        <li><a class="link" href={COMMUNITY_SITE}>mellozone.site</a> <span class="text-muted">· Mello Zone community</span></li>
+        <li><a class="link" href="https://webtools.mellozone.site/">webtools.mellozone.site</a> <span class="text-muted">· Web Workbench</span></li>
+      </ul>
+    </Bento>
+
+    <Bento class="md:col-span-6 lg:col-span-12" eyebrow="Get in touch" id="contact" title="Contact">
+      <div class="mt-3 flex flex-wrap gap-2">
+        <a class="rounded-xl bg-pink px-4 py-2.5 text-sm font-bold text-on-accent transition hover:brightness-110" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <a class="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold transition-colors hover:border-pink" href={GITHUB} rel="me noopener">github.com/{HANDLE}</a>
+        <a class="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold transition-colors hover:border-pink" href={DISCORD_INVITE}>Mello Zone Discord</a>
+      </div>
+    </Bento>
+  </div>
+</BaseLayout>

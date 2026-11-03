@@ -1,0 +1,4 @@
+Contact: mailto:contact@akasammythepuppy.me
+Expires: 2027-09-04T23:59:59Z
+Preferred-Languages: en
+Canonical: https://foulfoxhacks.dev/.well-known/security.txt

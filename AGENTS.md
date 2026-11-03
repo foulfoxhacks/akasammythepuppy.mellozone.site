@@ -16,3 +16,12 @@ For every repository change, including follow-up work:
 12. `npm run preview` must keep its local route overrides. Without them `wrangler dev` never invokes the Worker, and `test:browser`, `test:a11y`, `test:interactions`, `test:lighthouse` and `test:revalidation` all silently run against a self-redirect instead of the site.
 13. A poller must leave evidence that it ran. Every scheduled content refresh records `polledAt` in the file it publishes, carries a budget or a written exemption in `astro/tools/feed-freshness.json`, and is checked by `npm run check:freshness` in its own workflow and in the weekly health report. A page may not describe cached data as refreshed unless the data says when it was refreshed.
 14. Every site edit or release must update `/changelog` with the actual changes and verification. Keep the regression log current, including failed checks and their fixes; do not claim success before testing. Test fresh GET/HEAD and conditional 304 responses so HTTP robots policy cannot conflict with cached HTML metadata.
+
+## Developer site: `dev/` (foulfoxhacks.dev)
+
+`dev/` is Sammy's developer site, a separate Astro project and Worker (`foulfoxhacks-dev`). Rules 1, 3, 7, 8, 10 and 14 apply to it as written, with its own `dev/src/content/changelog/`. In addition:
+
+15. Keep the canonical origin `https://foulfoxhacks.dev`. `dev.akasammythepuppy.me` and `www.foulfoxhacks.dev` only ever answer a 301 to it, from the Worker.
+16. Copy nothing the creator site owns. Projects, profile links, the shared Person identity, changelog notes, shared images, fonts and the crawler policy are read from `astro/` at build time through `dev/src/lib/shared.ts`, `dev/tools/copy-shared-assets.mjs` and `dev/src/pages/robots.txt.ts`. Text quoted from creator pages lives in `dev/src/lib/profile.ts` and `dev/src/lib/about.ts`, marked with its source; change the creator page first.
+17. Before deployment, from `dev/`: `npm run test:worker`, `npm run build`, `npm run test:built`. The `Validate foulfoxhacks.dev` workflow runs these, and also runs when the shared inputs in `astro/` change.
+18. `dev/src/data/github-repos.json` is refreshed weekly by its own workflow, records `polledAt`, and is held to a 10-day budget by `npm run check:freshness` in `dev/`.

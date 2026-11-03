@@ -1,0 +1,78 @@
+name: Update foulfoxhacks.dev repository list
+
+# Refreshes dev/src/data/github-repos.json, the public repositories on foulfoxhacks.dev/about/.
+# Like the creator site's pollers it always records polledAt, so a stopped refresh is visible in Git,
+# and it fails when the list is older than its budget.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  # Shared with the creator site's feed writers, so two bots never push to main at once.
+  group: sammy-content-feed-writes
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: dev/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci --prefix dev
+
+      - name: Poll public repositories
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run --prefix dev sync:github
+
+      - name: Validate the refreshed site before publishing
+        working-directory: dev
+        run: |
+          npm run test:worker
+          npm run build
+          npm run test:built
+
+      - name: Commit the repository list
+        shell: bash
+        run: |
+          git add dev/src/data/github-repos.json
+          if git diff --cached --quiet; then
+            echo "Repository list did not change."
+            exit 0
+          fi
+
+          git config user.name "Sammy Dev Site Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update foulfoxhacks.dev repository list"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 2))
+          done
+
+      - name: Fail when the repository list has stopped refreshing
+        if: always()
+        run: npm run --prefix dev check:freshness

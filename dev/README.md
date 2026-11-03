@@ -1,0 +1,111 @@
+# foulfoxhacks.dev
+
+Sammy's developer site: a bento-grid portfolio of projects, skills, repositories, a blog and a
+changelog, sharing its identity, data and themes with the creator site in `../astro`.
+
+| | |
+| --- | --- |
+| Canonical origin | `https://foulfoxhacks.dev` |
+| Alternate addresses | `https://dev.akasammythepuppy.me` and `https://www.foulfoxhacks.dev`, answered with a 301 to the same path on the canonical origin |
+| Stack | Astro 7, Svelte 5 islands, Tailwind CSS v4, a Cloudflare Worker serving `dist/` |
+| Worker | `foulfoxhacks-dev` |
+| Routes | `/`, `/about/`, `/projects/`, `/blog/` and entries, `/changelog/` and entries, `/rss.xml`, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/.well-known/security.txt` |
+
+## Development
+
+```powershell
+cd dev
+npm ci
+npm run dev           # http://localhost:4321 — drafts show here, never in a build
+npm run test:worker   # redirects, headers, caching, the Spotify endpoint
+npm run build
+npm run test:built    # every built page: one H1, canonical, robots, Open Graph, JSON-LD, links, sitemap
+npm run preview       # the built site through the Worker, http://127.0.0.1:8788
+```
+
+The `Validate foulfoxhacks.dev` workflow runs the tests, the build and a Wrangler dry run on every
+change to `dev/` and to the shared inputs in `astro/`.
+
+## One source with the creator site
+
+The dev site keeps no copy of anything the creator site owns. It reads it at build time:
+
+| What | From |
+| --- | --- |
+| Reviewed projects | `astro/src/data/projects.json` via `astro/src/lib/projects.ts` |
+| Profile links, name, logo, Discord invite | `astro/src/lib/social-links.ts`, `astro/src/lib/site-chrome.ts` |
+| The Person in structured data | the same `@id`, `https://akasammythepuppy.me/#sammy` |
+| Creator engineering notes | `astro/src/content/changelog/*.md`, linked to their canonical entries |
+| Live Discord presence | `astro/src/lib/lanyard-presence.js` |
+| Keep Android Open deadline | `astro/src/lib/display-preferences.ts` |
+| Crawler policy | `astro/public/robots.txt`, rewritten only for host and sitemap by `src/pages/robots.txt.ts` |
+| Logo, favicons, social card, project screenshots, Atkinson Hyperlegible | `astro/public/assets/`, copied into `public/assets/` by `npm run shared:assets` before every dev and build run; that folder is ignored by Git |
+
+Text quoted from the creator site's Work & Skills and About pages lives in `src/lib/profile.ts` and
+`src/lib/about.ts`, each passage marked with its source page. Change the creator page first.
+
+## Content
+
+- **Blog** posts are Markdown in `src/content/blog/`, **changelog** entries in
+  `src/content/changelog/`, with the same frontmatter as the creator site plus an optional
+  `description` (at most 160 characters) for the search snippet; the schema requires it when the
+  summary is longer. `draft: true` keeps an entry out of every build. An empty blog index is
+  `noindex` and out of the sitemap until its first post is published.
+- **Every change to this site gets a changelog entry**, as on the creator site.
+- **Public repositories** on `/about/` come from `src/data/github-repos.json`. `npm run sync:github`
+  refreshes it; the `Update foulfoxhacks.dev repository list` workflow runs it weekly, records
+  `polledAt`, and `npm run check:freshness` fails when the list is more than 10 days old.
+
+## Recently played (Spotify)
+
+The ticker under the navigation shows Sammy's recently played tracks and what is playing now, from
+`/api/spotify/recent` on the Worker (`worker/src/spotify.js`), cached for two minutes. Until it is
+connected the ticker links to the Spotify profile instead. To connect it once:
+
+1. Create an app at https://developer.spotify.com/dashboard (Web API) with the redirect URI
+   `http://127.0.0.1:8888/callback`.
+2. Put `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in `dev/.dev.vars` (ignored by Git).
+3. `npm run spotify:authorize`, open the link it prints, and approve with Sammy's account. It saves
+   `SPOTIFY_REFRESH_TOKEN` to `.dev.vars` and prints the `wrangler secret put` commands for the
+   deployed Worker.
+
+The client secret and refresh token stay Worker secrets; no browser ever sees them.
+
+## Themes and display settings
+
+The three themes are the creator site's own: its dark palette, and the light and high-contrast
+values its `tools/derive-theme-css.mjs` derives. Display settings offer the same choices — theme,
+text size, spacing, readable font, underlined links, reduced motion — saved in the browser only and
+applied before the first paint by the head script in `src/lib/display.ts`.
+
+## Search and performance
+
+- One H1, a self-canonical, complete robots directives, Open Graph and Twitter metadata on every
+  page; a JSON-LD graph with WebSite, the page, breadcrumbs, the shared Person, and per page an
+  ItemList of SoftwareSourceCode (projects, repositories), a Blog, or a BlogPosting/TechArticle.
+- `sitemap.xml` with a last-modified date per route, from the same route list as `llms.txt`.
+- Project screenshots are AVIF and WebP at 480–1440 px (`src/components/ProjectImage.astro`);
+  the hero image is preloaded; internal links prefetch on hover; `/_astro/` is cached for a year.
+
+## Deployment
+
+Before the first deploy:
+
+1. Add `foulfoxhacks.dev` as a zone on the Cloudflare account that runs `akasammythepuppy.me`.
+2. `npm run deploy` from `dev/`. Wrangler attaches both custom domains in `wrangler.jsonc`.
+3. Check `https://dev.akasammythepuppy.me/` answers `301` to `https://foulfoxhacks.dev/`.
+
+Optional Worker secrets: the three `SPOTIFY_*` values above. Without them the ticker links to the
+Spotify profile instead.
+
+`.dev` is on the HSTS preload list, so the site only ever loads over HTTPS.
+
+## Security and privacy
+
+Astro emits a hashed Content-Security-Policy per page (`astro.config.mjs`); the Worker adds HSTS,
+`nosniff`, a referrer policy, a permissions policy and frame denial. The only third-party origins
+are Lanyard (`api.lanyard.rest`) for the live Discord presence, Discord's avatar CDN and Spotify's
+album-art CDN. The site sets no cookies and loads no analytics.
+
+The bento layout is adapted from techtim-astro-bento-portfolio (MIT); see
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

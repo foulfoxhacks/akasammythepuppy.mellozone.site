@@ -1,0 +1,16 @@
+---
+import EntryPage from '../../components/EntryPage.astro';
+import { entrySlug, published } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = await published('changelog');
+  return entries.map((entry, index) => ({
+    params: { slug: entrySlug(entry) },
+    props: { entry, newer: entries[index - 1], older: entries[index + 1] }
+  }));
+}
+
+const { entry, newer, older } = Astro.props;
+---
+
+<EntryPage collection="changelog" entry={entry} newer={newer} older={older} />

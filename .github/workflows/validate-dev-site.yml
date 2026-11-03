@@ -1,0 +1,96 @@
+name: Validate foulfoxhacks.dev
+
+# The developer site in dev/ reads its projects, profile links, changelog notes, shared images and
+# crawler policy from astro/, so a change to those inputs re-validates it too.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dev/**"
+      - "astro/src/data/**"
+      - "astro/src/lib/**"
+      - "astro/src/content/changelog/**"
+      - "astro/public/robots.txt"
+      - "astro/public/assets/images/**"
+      - "astro/public/assets/fonts/**"
+      - ".github/workflows/validate-dev-site.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "dev/**"
+      - "astro/src/data/**"
+      - "astro/src/lib/**"
+      - "astro/src/content/changelog/**"
+      - "astro/public/robots.txt"
+      - "astro/public/assets/images/**"
+      - "astro/public/assets/fonts/**"
+      - ".github/workflows/validate-dev-site.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-site-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate dev site + Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: dev
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: dev/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Audit production dependency graph
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Validate Worker JavaScript
+        run: node --check worker/src/worker.js && node --check worker/src/hosts.js && node --check worker/src/spotify.js
+
+      - name: Worker tests (redirects, headers, caching, Spotify endpoint)
+        run: npm run test:worker
+
+      - name: Build
+        run: npm run build
+
+      - name: Built-site checks (H1, canonical, robots, Open Graph, JSON-LD, links, sitemap)
+        run: npm run test:built
+
+      - name: Validate Wrangler configuration
+        run: npx wrangler deploy --dry-run
+
+      - name: Upload validation evidence
+        if: always()
+        # Evidence is best-effort: a full account artifact quota must not fail a run whose checks passed.
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: dev-site-validation-${{ github.run_id }}
+          path: |
+            dev/dist/
+            dev/package.json
+            dev/package-lock.json
+            dev/wrangler.jsonc
+            dev/src/data/github-repos.json
+          if-no-files-found: warn

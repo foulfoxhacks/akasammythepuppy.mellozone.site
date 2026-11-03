@@ -38,3 +38,11 @@ desktop.ini
 
 # Weekly Lighthouse and Search Console report output
 astro/.reports/
+
+# foulfoxhacks.dev: dependencies, generated output, and assets copied from astro/public
+dev/node_modules/
+dev/.astro/
+dev/dist/
+dev/.wrangler/
+dev/.dev.vars
+dev/public/assets/

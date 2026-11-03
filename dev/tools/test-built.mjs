@@ -1,0 +1,127 @@
+// Checks the built site in dist/ against the search and page rules the creator site follows
+// (AGENTS.md, rule 7): one H1, complete robots directives, a self-canonical, matching Open Graph,
+// a structured identity naming the shared Person, valid internal links and anchors, and a sitemap
+// that lists exactly the indexable pages. Run after `npm run build`.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SITE = 'https://foulfoxhacks.dev';
+const PERSON_ID = 'https://akasammythepuppy.me/#sammy';
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+
+const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? walk(join(dir, name)) : [join(dir, name)]));
+const pages = walk(dist)
+  .filter((file) => file.endsWith('.html'))
+  .map((file) => {
+    const rel = relative(dist, file).split(sep).join('/');
+    const path = rel === '404.html' ? '/404' : `/${rel.replace(/index\.html$/, '')}`;
+    return { file, path, html: readFileSync(file, 'utf8') };
+  });
+
+const attr = (html, pattern) => html.match(pattern)?.[1];
+const meta = (html, key) => attr(html, new RegExp(`<meta[^>]+(?:name|property)="${key}"[^>]*content="([^"]*)"|<meta[^>]+content="([^"]*)"[^>]+(?:name|property)="${key}"`))
+  ?? html.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]+(?:name|property)="${key}"`))?.[1];
+const canonicalOf = (html) => attr(html, /<link[^>]+href="([^"]+)"[^>]+rel="canonical"/) ?? attr(html, /<link[^>]+rel="canonical"[^>]+href="([^"]+)"/);
+const isIndexable = (html) => /index, follow/.test(meta(html, 'robots') ?? '') && !/noindex/.test(meta(html, 'robots') ?? '');
+const decode = (text) => text.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+
+test('the build produced the expected pages', () => {
+  const paths = pages.map((page) => page.path).sort();
+  for (const expected of ['/', '/about/', '/projects/', '/blog/', '/changelog/', '/404']) assert.ok(paths.includes(expected), `${expected} is built`);
+});
+
+for (const page of pages) {
+  test(`${page.path}: one H1, language, title and description`, () => {
+    assert.equal((page.html.match(/<h1[\s>]/g) ?? []).length, 1, 'exactly one <h1>');
+    assert.match(page.html, /<html lang="en"/);
+    const title = decode(attr(page.html, /<title>([^<]+)<\/title>/) ?? '');
+    assert.ok(title.length >= 10 && title.length <= 70, `title is 10–70 characters: "${title}" (${title.length})`);
+    const description = decode(meta(page.html, 'description') ?? '');
+    assert.ok(description.length >= 50 && description.length <= 170, `description is 50–170 characters (${description.length})`);
+  });
+
+  test(`${page.path}: robots, canonical and Open Graph agree`, () => {
+    const robots = meta(page.html, 'robots');
+    assert.ok(robots, 'has a robots meta tag');
+    if (page.path === '/404') {
+      assert.match(robots, /noindex/);
+      return;
+    }
+    const canonical = canonicalOf(page.html);
+    if (isIndexable(page.html)) assert.equal(canonical, `${SITE}${page.path}`, 'self-canonical');
+    assert.equal(meta(page.html, 'og:url'), canonical, 'og:url is the canonical');
+    for (const key of ['og:title', 'og:description', 'og:image', 'og:image:alt', 'twitter:card']) assert.ok(meta(page.html, key), `${key} is set`);
+  });
+
+  test(`${page.path}: structured data names the shared Person and the site`, () => {
+    const blocks = [...page.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(blocks.length, 1, 'one JSON-LD block');
+    const graph = JSON.parse(blocks[0][1])['@graph'];
+    const types = graph.map((node) => node['@type']);
+    assert.ok(graph.some((node) => node['@type'] === 'Person' && node['@id'] === PERSON_ID), 'Person with the creator site @id');
+    assert.ok(types.includes('WebSite'), 'WebSite node');
+    if (page.path !== '/' && page.path !== '/404') assert.ok(types.includes('BreadcrumbList'), 'BreadcrumbList on inner pages');
+    if (page.path.startsWith('/changelog/') && page.path !== '/changelog/') assert.ok(types.includes('TechArticle'), 'changelog entries are TechArticles');
+    if (page.path.startsWith('/blog/') && page.path !== '/blog/') assert.ok(types.includes('BlogPosting'), 'blog entries are BlogPostings');
+  });
+
+  test(`${page.path}: images carry alt text and dimensions`, () => {
+    for (const [tag] of page.html.matchAll(/<img\b[^>]*>/g)) {
+      assert.match(tag, /\salt="/, `alt on ${tag.slice(0, 80)}`);
+      assert.match(tag, /\swidth="\d+"/, `width on ${tag.slice(0, 80)}`);
+      assert.match(tag, /\sheight="\d+"/, `height on ${tag.slice(0, 80)}`);
+    }
+  });
+
+  test(`${page.path}: internal links and anchors resolve`, () => {
+    for (const [, raw] of page.html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)) {
+      const href = decode(raw);
+      if (/^(https?:|mailto:|\/\/)/.test(href)) continue;
+      if (href.startsWith('#')) {
+        assert.match(page.html, new RegExp(`\\sid="${decodeURIComponent(href.slice(1))}"`), `${href} on ${page.path} has a matching id`);
+        continue;
+      }
+      const url = new URL(href, `${SITE}${page.path}`);
+      const target = url.pathname.endsWith('/') ? join(dist, url.pathname, 'index.html') : join(dist, url.pathname);
+      assert.ok(existsSync(target), `${href} from ${page.path} resolves to a built file`);
+      if (url.hash && target.endsWith('.html')) {
+        const id = decodeURIComponent(url.hash.slice(1));
+        assert.match(readFileSync(target, 'utf8'), new RegExp(`\\sid="${id}"`), `${href} from ${page.path} has a matching id`);
+      }
+    }
+  });
+}
+
+test('the sitemap lists exactly the indexable pages, each with a last-modified date', () => {
+  const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+  const urls = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g)].map((match) => match[1]);
+  const listed = new Set(urls);
+  assert.equal(listed.size, urls.length, 'no duplicates');
+  const indexable = pages.filter((page) => page.path !== '/404' && isIndexable(page.html)).map((page) => `${SITE}${page.path}`);
+  assert.deepEqual([...listed].sort(), indexable.sort());
+});
+
+test("robots.txt carries the creator site's crawler policy with this site's host and sitemap", () => {
+  const robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
+  const source = readFileSync(new URL('../../astro/public/robots.txt', import.meta.url), 'utf8');
+  assert.match(robots, /^User-agent: \*\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: \/$/m);
+  assert.equal((robots.match(/^Content-Signal: /gm) ?? []).length, (source.match(/^Content-Signal: /gm) ?? []).length, 'every Content-Signal group carried over');
+  assert.equal((robots.match(/^User-agent: /gm) ?? []).length, (source.match(/^User-agent: /gm) ?? []).length, 'every named crawler carried over');
+  assert.deepEqual(robots.match(/^Sitemap: .+$/gm), [`Sitemap: ${SITE}/sitemap.xml`], "only this site's sitemap");
+  assert.doesNotMatch(robots, /Canonical host: https:\/\/akasammythepuppy\.me/);
+});
+
+test('the RSS feed and llms.txt link only to built pages', () => {
+  const rss = readFileSync(join(dist, 'rss.xml'), 'utf8');
+  const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
+  const links = [...rss.matchAll(/<link>([^<]+)<\/link>/g), ...llms.matchAll(/\]\((https:\/\/foulfoxhacks\.dev[^)]*)\)/g)].map((match) => match[1]);
+  assert.ok(links.length > 3);
+  for (const link of links.filter((href) => href.startsWith(SITE))) {
+    const { pathname } = new URL(link);
+    assert.ok(existsSync(join(dist, pathname, pathname.endsWith('/') ? 'index.html' : '')), `${link} is built`);
+  }
+});

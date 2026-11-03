@@ -46,6 +46,23 @@ export function withNoTransform(headers) {
   headers.set('Cache-Control', current ? `${current}, no-transform` : 'no-transform');
 }
 
+/**
+ * no-transform also stops the edge compressing, which sent HTML at four times its size, so the
+ * Worker gzips it instead. encodeBody: 'manual' tells the runtime the bytes are already encoded.
+ */
+export function compressHtml(request, response) {
+  const html = response.headers.get('Content-Type')?.includes('text/html');
+  const accepted = /\bgzip\b/i.test(request.headers.get('Accept-Encoding') ?? '');
+  if (!html || !accepted || !response.body || request.method !== 'GET' || response.headers.has('Content-Encoding')) return response;
+  const headers = new Headers(response.headers);
+  headers.set('Content-Encoding', 'gzip');
+  headers.delete('Content-Length');
+  headers.append('Vary', 'Accept-Encoding');
+  const etag = headers.get('ETag');
+  if (etag && !etag.startsWith('W/')) headers.set('ETag', `W/${etag}`);
+  return new Response(response.body.pipeThrough(new CompressionStream('gzip')), { status: response.status, statusText: response.statusText, headers, encodeBody: 'manual' });
+}
+
 export function withSecurityHeaders(response, pathname = '/') {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);

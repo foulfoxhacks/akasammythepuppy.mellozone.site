@@ -54,6 +54,28 @@ test('HTML is marked no-transform, keeping its revalidation, so the edge cannot 
   assert.equal(data.headers.get('Cache-Control'), null);
 });
 
+test('HTML is gzipped by the Worker, since no-transform stops the edge compressing it', async () => {
+  const body = '<!doctype html><title>x</title>'.repeat(200);
+  const asset = (status = 200) => ({ fetch: async () => new Response(status === 304 ? null : body, { status, headers: { 'Content-Type': 'text/html', 'Content-Length': String(body.length), ETag: '"abc"' } }) });
+  const fetchPage = (headers, env, method = 'GET') => worker.fetch(new Request('https://foulfoxhacks.dev/', { headers, method }), { ASSETS: env }, { waitUntil() {} });
+
+  const gzipped = await fetchPage({ 'Accept-Encoding': 'br, gzip' }, asset());
+  assert.equal(gzipped.headers.get('Content-Encoding'), 'gzip');
+  assert.equal(gzipped.headers.get('Content-Length'), null);
+  assert.match(gzipped.headers.get('Vary'), /Accept-Encoding/);
+  assert.equal(gzipped.headers.get('ETag'), 'W/"abc"');
+  assert.match(gzipped.headers.get('Cache-Control'), /no-transform/);
+  const bytes = new Uint8Array(await gzipped.clone().arrayBuffer());
+  assert.ok(bytes.length < body.length / 4, `compressed to ${bytes.length} of ${body.length}`);
+  assert.equal(await new Response(gzipped.body.pipeThrough(new DecompressionStream('gzip'))).text(), body);
+
+  const plain = await fetchPage({}, asset());
+  assert.equal(plain.headers.get('Content-Encoding'), null);
+  assert.equal(await plain.text(), body);
+  assert.equal((await fetchPage({ 'Accept-Encoding': 'gzip' }, asset(), 'HEAD')).headers.get('Content-Encoding'), null);
+  assert.equal((await fetchPage({ 'Accept-Encoding': 'gzip' }, asset(304))).status, 304);
+});
+
 // Spotify ---------------------------------------------------------------------------------------
 
 const track = (name, id = name) => ({

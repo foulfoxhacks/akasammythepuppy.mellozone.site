@@ -8,7 +8,7 @@
 // The page CSP is emitted by Astro as a <meta> tag with per-page hashes (astro.config.mjs).
 // Only the default export may live here; the runtime reads named exports as entrypoints.
 
-import { canonicalRedirect, withSecurityHeaders } from './hosts.js';
+import { canonicalRedirect, compressHtml, withSecurityHeaders } from './hosts.js';
 import { recentlyPlayed } from './spotify.js';
 
 export default {
@@ -17,6 +17,6 @@ export default {
     if (redirect) return redirect;
     const { pathname } = new URL(request.url);
     if (pathname === '/api/spotify/recent') return withSecurityHeaders(await recentlyPlayed(request, env, ctx), pathname);
-    return withSecurityHeaders(await env.ASSETS.fetch(request), pathname);
+    return compressHtml(request, withSecurityHeaders(await env.ASSETS.fetch(request), pathname));
   }
 };

@@ -61,7 +61,7 @@ creator site.
 
 ## Verification
 
-- `npm run test:worker` (12 checks) covers the redirects, headers, cache rules and the Spotify
+- `npm run test:worker` (13 checks) covers the redirects, headers, cache rules and the Spotify
   endpoint against mocked responses; `npm run test:built` (39 checks) covers every built page for
   one H1, its canonical, robots, Open Graph and JSON-LD, working internal links and anchors,
   sitemap coverage, and the crawler policy.
@@ -83,5 +83,7 @@ Found and fixed along the way:
   Analytics beacon to every page at the edge, and the Content Security Policy blocked it, logging
   an error in every visitor's console. HTML now goes out `no-transform`, so the edge leaves it as
   built, and this site still loads no analytics.
+- That fix caused a regression, found by Lighthouse a day later: `no-transform` also stops the edge
+  compressing, so the home page's HTML went out at 59.7 KB. The Worker now gzips HTML itself.
 - The site was also answering at its `workers.dev` address, a second public copy. That address is
   now off.

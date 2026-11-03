@@ -8,7 +8,7 @@ changelog, sharing its identity, data and themes with the creator site in `../as
 | Canonical origin | `https://foulfoxhacks.dev` |
 | Alternate addresses | `https://dev.akasammythepuppy.me` and `https://www.foulfoxhacks.dev`, answered with a 301 to the same path on the canonical origin |
 | Stack | Astro 7, Svelte 5 islands, Tailwind CSS v4, a Cloudflare Worker serving `dist/` |
-| Worker | `foulfoxhacks-dev` |
+| Worker | `akasammythepuppy-mellozone-site`, connected to this repository with Workers Builds (root directory `dev/`) |
 | Routes | `/`, `/about/`, `/projects/`, `/blog/` and entries, `/changelog/` and entries, `/rss.xml`, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/.well-known/security.txt` |
 
 ## Development
@@ -89,14 +89,21 @@ applied before the first paint by the head script in `src/lib/display.ts`.
 
 ## Deployment
 
-Before the first deploy:
+Every push to `main` deploys: the Worker is connected to this repository in the Cloudflare
+dashboard (Workers Builds, root directory `/dev`, build `npm run build`, deploy
+`npx wrangler deploy`), and Wrangler attaches the three custom domains in `wrangler.jsonc`. The
+`name` there must stay the dashboard Worker's name. `npm run deploy` from `dev/` still works for a
+manual deploy.
 
-1. Add `foulfoxhacks.dev` as a zone on the Cloudflare account that runs `akasammythepuppy.me`.
-2. `npm run deploy` from `dev/`. Wrangler attaches both custom domains in `wrangler.jsonc`.
-3. Check `https://dev.akasammythepuppy.me/` answers `301` to `https://foulfoxhacks.dev/`.
+A custom domain cannot attach over an existing A, AAAA or CNAME record at the same hostname. The
+registrar's parking records on `foulfoxhacks.dev` and `www` were removed for that; the
+verification TXT records stay.
 
-Optional Worker secrets: the three `SPOTIFY_*` values above. Without them the ticker links to the
-Spotify profile instead.
+Worker secrets: the three `SPOTIFY_*` values above. Without them the ticker links to the Spotify
+profile instead. They persist across deploys.
+
+If Wrangler reports "fetch failed" on this machine, prefix the command with
+`NODE_OPTIONS=--dns-result-order=ipv4first`; its IPv6 route to Cloudflare is unreliable.
 
 `.dev` is on the HSTS preload list, so the site only ever loads over HTTPS.
 

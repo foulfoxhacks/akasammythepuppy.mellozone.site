@@ -1,15 +1,19 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "foulfoxhacks-dev",
+  // The Worker created by connecting this repository in the Cloudflare dashboard (Workers Builds,
+  // root directory dev/): every push to main builds dev/ and deploys it under this name.
+  "name": "akasammythepuppy-mellozone-site",
   "main": "worker/src/worker.js",
   "compatibility_date": "2026-08-31",
   "workers_dev": true,
   "routes": [
-    // The canonical origin. foulfoxhacks.dev has to be a zone on the same Cloudflare account
-    // before the first deploy, or wrangler cannot attach the custom domain.
+    // The canonical origin, a zone on the same Cloudflare account. A custom domain cannot attach
+    // over an existing A, AAAA or CNAME record at the same name (the registrar's parking records
+    // had to go first); TXT verification records are unaffected.
     {"pattern": "foulfoxhacks.dev", "custom_domain": true},
-    // The alternate address. The Worker answers it with a permanent redirect to the canonical
+    // The alternate addresses. The Worker answers them with a permanent redirect to the canonical
     // origin, so the site is never served twice under two hostnames.
+    {"pattern": "www.foulfoxhacks.dev", "custom_domain": true},
     {"pattern": "dev.akasammythepuppy.me", "custom_domain": true}
   ],
   "observability": {

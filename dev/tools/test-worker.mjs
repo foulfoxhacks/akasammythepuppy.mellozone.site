@@ -43,6 +43,17 @@ test('fingerprinted assets are cached for a year, shared assets for a week, HTML
   assert.equal(response.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
 });
 
+test('HTML is marked no-transform, keeping its revalidation, so the edge cannot inject scripts the CSP would block', async () => {
+  const html = (status, cache) => ({ fetch: async () => new Response('<!doctype html>', { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...(cache ? { 'Cache-Control': cache } : {}) } }) });
+  const page = await worker.fetch(new Request('https://foulfoxhacks.dev/about/'), { ASSETS: html(200, 'public, max-age=0, must-revalidate') }, { waitUntil() {} });
+  assert.equal(page.headers.get('Cache-Control'), 'public, max-age=0, must-revalidate, no-transform');
+  const missing = await worker.fetch(new Request('https://foulfoxhacks.dev/nope/'), { ASSETS: html(404) }, { waitUntil() {} });
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers.get('Cache-Control'), 'no-transform');
+  const data = await worker.fetch(new Request('https://foulfoxhacks.dev/rss.xml'), { ASSETS: { fetch: async () => new Response('<rss/>', { headers: { 'Content-Type': 'application/rss+xml' } }) } }, { waitUntil() {} });
+  assert.equal(data.headers.get('Cache-Control'), null);
+});
+
 // Spotify ---------------------------------------------------------------------------------------
 
 const track = (name, id = name) => ({

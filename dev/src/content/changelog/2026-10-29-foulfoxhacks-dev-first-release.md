@@ -61,7 +61,7 @@ creator site.
 
 ## Verification
 
-- `npm run test:worker` (11 checks) covers the redirects, headers, cache rules and the Spotify
+- `npm run test:worker` (12 checks) covers the redirects, headers, cache rules and the Spotify
   endpoint against mocked responses; `npm run test:built` (39 checks) covers every built page for
   one H1, its canonical, robots, Open Graph and JSON-LD, working internal links and anchors,
   sitemap coverage, and the crawler policy.
@@ -79,3 +79,9 @@ Found and fixed along the way:
   as an error. Not being connected is a setting, so it is now a 200.
 - With real tracks the ticker never started scrolling: it measured half the track while the
   second, looping copy was hidden, and so always undercounted. It now measures one copy.
+- The first production sweep found what local testing could not: Cloudflare was adding its Web
+  Analytics beacon to every page at the edge, and the Content Security Policy blocked it, logging
+  an error in every visitor's console. HTML now goes out `no-transform`, so the edge leaves it as
+  built, and this site still loads no analytics.
+- The site was also answering at its `workers.dev` address, a second public copy. That address is
+  now off.

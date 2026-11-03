@@ -5,7 +5,8 @@
   "name": "akasammythepuppy-mellozone-site",
   "main": "worker/src/worker.js",
   "compatibility_date": "2026-08-31",
-  "workers_dev": true,
+  // Off, so the site has no second public copy at a workers.dev address.
+  "workers_dev": false,
   "routes": [
     // The canonical origin, a zone on the same Cloudflare account. A custom domain cannot attach
     // over an existing A, AAAA or CNAME record at the same name (the registrar's parking records

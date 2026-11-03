@@ -35,10 +35,22 @@ export function cacheControl(pathname) {
   return null;
 }
 
+/**
+ * HTML leaves the edge exactly as it was built. The pages' CSP lists a hash for every script, so
+ * anything Cloudflare adds on the way out is blocked and logged as an error in the visitor's
+ * console; on production it was adding its Web Analytics beacon to every page, which this site
+ * does not use. no-transform tells the edge to leave the response alone.
+ */
+export function withNoTransform(headers) {
+  const current = headers.get('Cache-Control');
+  headers.set('Cache-Control', current ? `${current}, no-transform` : 'no-transform');
+}
+
 export function withSecurityHeaders(response, pathname = '/') {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
   const cache = response.status === 200 ? cacheControl(pathname) : null;
   if (cache) headers.set('Cache-Control', cache);
+  else if (headers.get('Content-Type')?.includes('text/html')) withNoTransform(headers);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

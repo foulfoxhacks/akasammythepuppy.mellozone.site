@@ -47,7 +47,6 @@
   "vars": {
     "SITE_ORIGIN": "https://akasammythepuppy.me",
     "META_PIXEL_ID": "1366628518782776",
-    "META_API_VERSION": "v25.0",
-    "SENTRY_TRACES_SAMPLE_RATE": "0.1"
+    "META_API_VERSION": "v25.0"
   }
 }

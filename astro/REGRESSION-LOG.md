@@ -1,5 +1,30 @@
 # Screaming Frog follow-up regression log
 
+## Favicon and social cards from Sammy's art — 2026-11-04
+
+- `tools/build-brand-images.mjs` makes every icon and card from `src/assets/brand/sammy-art.webp`.
+  Tab icons crop to the face in a circle; app icons use the head on a solid background. `/favicon.ico`
+  holds PNG entries at 16, 32 and 48 pixels, and `sharp` cannot write .ico, so the tool writes the
+  directory itself. The v8 icons stay because `dev/tools/copy-shared-assets.mjs` still copies them.
+- `/favicon.ico` and `/apple-touch-icon.png` answered 404 before this.
+- Failed on the way, then fixed:
+  - **The first card ran diagonal bands through the text**, half hiding "Streamer". The art brings
+    its own stripes, so the bands went.
+  - **The title touched the snout and the art's paw print was clipped at the card's edge.** The art
+    moved 46px right, which took the paw off the card cleanly.
+  - **Privacy and Terms stayed on the old share image**, 16 pages across the languages, after this
+    change was recorded as covering them. A check of every built page's share tags found it.
+  - **Fixing those two then failed `tools/audit.py`**: `image_src must match og:image`, because the
+    fix moved the meta tags and left the `image_src` link behind.
+
+## Validate ran out of time — 2026-11-04
+
+- The run for `ab7644b` ended `cancelled` at 20 minutes 25 seconds. Nothing cancelled it: the job's
+  own `timeout-minutes: 20` did, partway through `test:a11y`. Text-fit had passed on 132 routes by
+  then, so the font fix held, and only the theme checks never ran.
+- It went unnoticed because earlier runs failed at text-fit and never reached the theme checks. With
+  that fixed, the whole job needs more than 20 minutes. The limit is now 35.
+
 ## Text-fit in CI, and headings sized in ch — 2026-11-03
 
 - `test-text-fit` had failed in the Validate workflow on every push since 847f5b9 (12 problems, then

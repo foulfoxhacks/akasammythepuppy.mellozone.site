@@ -20,7 +20,7 @@
         "ogType": "website",
         "ogUrl": null,
         "ogTitle": "Page not found | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -98,7 +98,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/about/",
         "ogTitle": "About Sammy The Femboy Puppy | Furry VRChat Creator",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -132,7 +132,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/blog/",
         "ogTitle": "Creator Updates &amp; Announcements | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-blog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -167,7 +167,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/blog/life-update-after-streaming/",
         "ogTitle": "Life Update: What Changed Since I Stepped Away From Streaming",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-blog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -202,7 +202,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/active-media-kit/",
         "ogTitle": "An active creator media kit | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -237,7 +237,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/admin-platform-connections/",
         "ogTitle": "Platform connections move to an admin page | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -272,7 +272,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/admin-sign-in-reaches-github/",
         "ogTitle": "The admin sign-in button now reaches GitHub | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -307,7 +307,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/astro-and-cloudflare-worker-release/",
         "ogTitle": "Astro and Cloudflare Worker release | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -342,7 +342,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/cookie-choices/",
         "ogTitle": "Cookie choices: nothing optional loads until you agree",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -377,7 +377,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/crawler-and-feed-stabilization/",
         "ogTitle": "Crawler-semantic and content-feed stabilization | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -412,7 +412,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/creator-page-redesign-and-local-social-feed/",
         "ogTitle": "Creator page redesign and local social feed | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -447,7 +447,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/creator-search-identity-and-indexing-governance/",
         "ogTitle": "Creator search identity and indexing governance | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -482,7 +482,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/creator-site-foundation/",
         "ogTitle": "Creator site foundation | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -517,7 +517,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/deploys-restored-and-blog-placement/",
         "ogTitle": "Deploys restored, and the first blog post where it belongs",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -552,7 +552,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/developer-guides-move-to-foulfoxhacks-dev/",
         "ogTitle": "The developer guides move to their own site | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -587,7 +587,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/developer-project-reference-hub/",
         "ogTitle": "Developer project reference hub | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -622,7 +622,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/display-settings/",
         "ogTitle": "Display settings: themes, larger text and reading options",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -657,7 +657,42 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/engineering-audit-and-verification-recovery/",
         "ogTitle": "Engineering audit: print and verification recovery | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/favicon-and-social-cards/": {
+        "title": "A new favicon, and social cards with Sammy&#39;s own art | Sammy",
+        "description": "Sammy's new character art is now the site's favicon and app icon, and each main page gets its own social card instead of one generic image.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/favicon-and-social-cards/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/favicon-and-social-cards/ [en-US]",
+          "https://akasammythepuppy.me/changelog/favicon-and-social-cards/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/favicon-and-social-cards/",
+        "ogTitle": "A new favicon, and social cards with Sammy's own art | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -692,7 +727,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/feed-pages-render-the-latest-snapshot/",
         "ogTitle": "Feed pages can now show a snapshot newer than the build",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -727,7 +762,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/feeds-start-moving-off-the-build/",
         "ogTitle": "Feeds start moving off the build | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -762,7 +797,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/footer-privacy-signal/",
         "ogTitle": "The footer shows each visitor their own privacy signal",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -797,7 +832,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/furry-con-archives-redesign-case-study/",
         "ogTitle": "Furry Con Archives portfolio reference release | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -832,7 +867,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/headings-fit-every-font/",
         "ogTitle": "Headings that fit in every font, and a check that means it",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -867,7 +902,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/changelog/",
         "ogTitle": "Changelog | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -901,7 +936,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/keep-android-open/",
         "ogTitle": "A Keep Android Open ticker under the navigation | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -936,7 +971,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/live-discord-presence/",
         "ogTitle": "Discord presence now updates as it happens | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -971,7 +1006,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/one-header-footer-and-breadcrumb/",
         "ogTitle": "One header, footer and breadcrumb style on every page",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1006,7 +1041,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/permanent-press-page/",
         "ogTitle": "A permanent press and media page | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1041,7 +1076,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/polish-motion-and-live-hero/",
         "ogTitle": "Tidier sections, gentle motion and a live hero | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1076,7 +1111,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/portfolio-creator-systems-and-professional-evidence/",
         "ogTitle": "Portfolio, creator systems, and professional evidence",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1111,7 +1146,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/privacy-policy-and-terms/",
         "ogTitle": "A privacy policy and terms of service | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1146,7 +1181,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/rendering-resilience-and-build-rendered-social-feeds/",
         "ogTitle": "Rendering resilience and build-rendered social feeds | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1181,7 +1216,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/sdrnova-t25-project/",
         "ogTitle": "SDRNova T25 joins the projects, and the hub evens out",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1216,7 +1251,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/search-cleanup/",
         "ogTitle": "A search clean-up across every language | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1251,7 +1286,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/search-titles-and-descriptions/",
         "ogTitle": "Search titles and descriptions written from real searches",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1286,7 +1321,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/sentry-error-reports/",
         "ogTitle": "Sentry error reports, after a release that broke | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1321,7 +1356,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/seven-languages-and-footer/",
         "ogTitle": "Seven languages, a language menu and profile icons | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1356,7 +1391,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/social-growth-router-on-connect/",
         "ogTitle": "Social growth router on Connect | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1391,7 +1426,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/social-poller-freshness-and-platform-coverage/",
         "ogTitle": "Social poller: a refresh that stopped silently | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1426,7 +1461,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/stratus-social-media-kit/",
         "ogTitle": "Stratus Social and clearer media-kit charts | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1461,7 +1496,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/stylesheet-states-what-applies/",
         "ogTitle": "The stylesheet now says what actually applies | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1496,7 +1531,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/text-that-fits/",
         "ogTitle": "Text that fits at every width | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1531,7 +1566,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/translated-pages/",
         "ogTitle": "Translated pages: Spanish, Portuguese, German, French",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1566,7 +1601,7 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/youtube-feed-api/",
         "ogTitle": "YouTube videos now arrive through YouTube's own API | Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1629,7 +1664,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/community/",
         "ogTitle": "Mello Zone Community | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-community.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1691,7 +1726,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/connect/",
         "ogTitle": "Official Sammy Links",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-connect.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1734,7 +1769,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/de/about/",
         "ogTitle": "Über Sammy The Femboy Puppy | Furry-VRChat-Creator",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1775,7 +1810,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/de/community/",
         "ogTitle": "Mello-Zone-Community | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-community.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1816,7 +1851,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/de/connect/",
         "ogTitle": "Offizielle Links von Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-connect.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1859,7 +1894,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/de/",
         "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | VRChat-Creator",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1903,7 +1938,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/de/live/",
         "ogTitle": "Ist AKASammyThePuppy live? | Streams auf Twitch und in VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-live.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1944,7 +1979,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/de/press/",
         "ogTitle": "Pressemappe: Sammy The Femboy Puppy | Bios, Fotos, Kontakt",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-press.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -1986,7 +2021,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/de/privacy/",
         "ogTitle": "Datenschutzerklärung | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2027,7 +2062,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/de/projects/",
         "ogTitle": "Sammys Entwicklungsprojekte | Tools für Discord, Streaming und SEO",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-projects.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2069,7 +2104,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/de/schedule/",
         "ogTitle": "Was",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-schedule.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2110,7 +2145,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/de/terms/",
         "ogTitle": "Nutzungsbedingungen | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2151,7 +2186,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/de/work/",
         "ogTitle": "Projekte und Inhalte | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-work.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2194,7 +2229,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/es/about/",
         "ogTitle": "Sobre Sammy The Femboy Puppy | Creador furry de VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2235,7 +2270,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/es/community/",
         "ogTitle": "Comunidad Mello Zone | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-community.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2276,7 +2311,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/es/connect/",
         "ogTitle": "Enlaces oficiales de Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-connect.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2319,7 +2354,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/es/",
         "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | Creador VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2363,7 +2398,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/es/live/",
         "ogTitle": "¿Está AKASammyThePuppy en vivo? | Streams de Twitch y VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-live.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2404,7 +2439,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/es/press/",
         "ogTitle": "Prensa: Sammy The Femboy Puppy | Biografías, fotos, contacto",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-press.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2446,7 +2481,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/es/privacy/",
         "ogTitle": "Política de privacidad | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2487,7 +2522,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/es/projects/",
         "ogTitle": "Proyectos de desarrollo de Sammy | Herramientas de Discord, streaming y SEO",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-projects.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2529,7 +2564,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/es/schedule/",
         "ogTitle": "Qué",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-schedule.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2570,7 +2605,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/es/terms/",
         "ogTitle": "Términos del servicio | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2611,7 +2646,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/es/work/",
         "ogTitle": "Proyectos y contenido | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-work.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2654,7 +2689,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/fr/about/",
         "ogTitle": "À propos de Sammy The Femboy Puppy | Créateur furry VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2695,7 +2730,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/fr/community/",
         "ogTitle": "Communauté Mello Zone | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-community.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2736,7 +2771,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/fr/connect/",
         "ogTitle": "Liens officiels de Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-connect.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2779,7 +2814,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/fr/",
         "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | Créateur VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2823,7 +2858,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/fr/live/",
         "ogTitle": "AKASammyThePuppy est-il en direct ? | Streams Twitch et VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-live.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2864,7 +2899,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/fr/press/",
         "ogTitle": "Presse : Sammy The Femboy Puppy | Bios, photos et contact",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-press.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2906,7 +2941,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/fr/privacy/",
         "ogTitle": "Politique de confidentialité | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2947,7 +2982,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/fr/projects/",
         "ogTitle": "Projets de développement de Sammy | Outils Discord, streaming et SEO",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-projects.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2989,7 +3024,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/fr/schedule/",
         "ogTitle": "Quoi",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-schedule.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3030,7 +3065,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/fr/terms/",
         "ogTitle": "Conditions d’utilisation | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3071,7 +3106,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/fr/work/",
         "ogTitle": "Projets et contenus | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-work.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3115,7 +3150,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/",
         "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | VRChat Creator",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3159,7 +3194,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/ja/about/",
         "ogTitle": "Sammy The Femboy Puppyについて | VRChatのファーリークリエイター",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3200,7 +3235,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ja/community/",
         "ogTitle": "Mello Zoneコミュニティ | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-community.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3241,7 +3276,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/ja/connect/",
         "ogTitle": "Sammyの公式リンク",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-connect.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3284,7 +3319,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/ja/",
         "ogTitle": "Sammy The Femboy Puppy（AKASammyThePuppy）| VRChatクリエイター",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3328,7 +3363,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ja/live/",
         "ogTitle": "AKASammyThePuppyは今ライブ中？ | TwitchとVRChatの配信",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-live.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3369,7 +3404,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/ja/press/",
         "ogTitle": "Sammy The Femboy Puppyのプレスキット | プロフィール文、写真、連絡先",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-press.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3411,7 +3446,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ja/privacy/",
         "ogTitle": "プライバシーポリシー | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3452,7 +3487,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ja/projects/",
         "ogTitle": "Sammyの開発プロジェクト | Discord、配信、SEOのツール",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-projects.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3494,7 +3529,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ja/schedule/",
         "ogTitle": "内容",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-schedule.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3535,7 +3570,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ja/terms/",
         "ogTitle": "利用規約 | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3576,7 +3611,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ja/work/",
         "ogTitle": "プロジェクトとコンテンツ | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-work.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3640,7 +3675,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/live/",
         "ogTitle": "Is AKASammyThePuppy Live? | Twitch &amp; VRChat Streams",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-live.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3674,7 +3709,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/media-kit/",
         "ogTitle": "Sammy The Femboy Puppy Media Kit | Audience &amp; Platforms",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-media-kit.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3735,7 +3770,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/press/",
         "ogTitle": "Sammy The Femboy Puppy Press Kit | Bios, Photos &amp; Contact",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-press.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3777,7 +3812,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/privacy/",
         "ogTitle": "Privacy Policy | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3818,7 +3853,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/projects/",
         "ogTitle": "Sammy's Developer Projects | Discord, Streaming &amp; SEO Tools",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-projects.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3860,7 +3895,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/pt-br/about/",
         "ogTitle": "Sobre Sammy The Femboy Puppy | Criador furry de VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3901,7 +3936,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/pt-br/community/",
         "ogTitle": "Comunidade Mello Zone | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-community.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3942,7 +3977,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/pt-br/connect/",
         "ogTitle": "Links oficiais do Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-connect.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -3985,7 +4020,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/pt-br/",
         "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | Criador VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4029,7 +4064,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/pt-br/live/",
         "ogTitle": "O AKASammyThePuppy está ao vivo? | Lives na Twitch e no VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-live.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4070,7 +4105,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/pt-br/press/",
         "ogTitle": "Press kit do Sammy The Femboy Puppy | Bios, fotos e contato",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-press.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4112,7 +4147,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/pt-br/privacy/",
         "ogTitle": "Política de Privacidade | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4153,7 +4188,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/pt-br/projects/",
         "ogTitle": "Projetos de desenvolvimento do Sammy | Ferramentas de Discord, streaming e SEO",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-projects.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4195,7 +4230,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/pt-br/schedule/",
         "ogTitle": "O quê",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-schedule.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4236,7 +4271,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/pt-br/terms/",
         "ogTitle": "Termos de Serviço | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4277,7 +4312,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/pt-br/work/",
         "ogTitle": "Projetos e conteúdo | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-work.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4320,7 +4355,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/ru/about/",
         "ogTitle": "О Sammy The Femboy Puppy | Фурри-автор в VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4361,7 +4396,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ru/community/",
         "ogTitle": "Сообщество Mello Zone | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-community.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4402,7 +4437,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/ru/connect/",
         "ogTitle": "Официальные ссылки Sammy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-connect.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4445,7 +4480,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/ru/",
         "ogTitle": "Sammy The Femboy Puppy (AKASammyThePuppy) | Автор в VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4489,7 +4524,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ru/live/",
         "ogTitle": "AKASammyThePuppy в эфире? | Стримы на Twitch и в VRChat",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-live.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4530,7 +4565,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/ru/press/",
         "ogTitle": "Пресс-кит Sammy The Femboy Puppy | Биографии, фото, контакты",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-press.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4572,7 +4607,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ru/privacy/",
         "ogTitle": "Политика конфиденциальности | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4613,7 +4648,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ru/projects/",
         "ogTitle": "Проекты Sammy для разработчиков | Инструменты для Discord, стриминга и SEO",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-projects.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4655,7 +4690,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ru/schedule/",
         "ogTitle": "Что",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-schedule.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4696,7 +4731,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ru/terms/",
         "ogTitle": "Условия использования | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4737,7 +4772,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/ru/work/",
         "ogTitle": "Проекты и контент | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-work.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4801,7 +4836,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/schedule/",
         "ogTitle": "What",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-schedule.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4842,7 +4877,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/terms/",
         "ogTitle": "Terms of Service | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4904,7 +4939,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/work/",
         "ogTitle": "Projects &amp; Content | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-work.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4947,7 +4982,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/about/",
         "ogTitle": "关于 Sammy The Femboy Puppy | VRChat 兽圈创作者",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -4988,7 +5023,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/community/",
         "ogTitle": "Mello Zone 社区 | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-community.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5029,7 +5064,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/connect/",
         "ogTitle": "Sammy 官方链接",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-connect.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5072,7 +5107,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/",
         "ogTitle": "Sammy The Femboy Puppy（AKASammyThePuppy）| VRChat 创作者",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5116,7 +5151,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/live/",
         "ogTitle": "AKASammyThePuppy 在直播吗？| Twitch 与 VRChat 直播",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-live.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5157,7 +5192,7 @@
         "ogType": "profile",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/press/",
         "ogTitle": "Sammy The Femboy Puppy 媒体资料包 | 简介、照片与联系方式",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-press.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5199,7 +5234,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/privacy/",
         "ogTitle": "隐私政策 | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5240,7 +5275,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/projects/",
         "ogTitle": "Sammy 的开发者项目 | Discord、直播与 SEO 工具",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-projects.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5282,7 +5317,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/schedule/",
         "ogTitle": "内容",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-schedule.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5323,7 +5358,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/terms/",
         "ogTitle": "服务条款 | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5364,7 +5399,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/zh-cn/work/",
         "ogTitle": "项目与内容 | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-work.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -5505,6 +5540,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/engineering-audit-and-verification-recovery/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/favicon-and-social-cards/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

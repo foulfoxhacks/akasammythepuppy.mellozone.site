@@ -32,7 +32,7 @@ jobs:
   verify:
     name: Validate Astro + Worker
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     defaults:
       run:

@@ -1,7 +1,7 @@
 const SITE = 'https://akasammythepuppy.me';
 const AUTHOR = 'Sammy The Femboy Puppy';
 const ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
-const DEFAULT_IMAGE = `${SITE}/assets/images/social-card-v8.jpg`;
+const DEFAULT_IMAGE = `${SITE}/assets/images/social/card-v9.jpg`;
 const DEFAULT_IMAGE_ALT = 'Sammy The Femboy Puppy creator page preview';
 const XFN_PROFILES = [
   'https://bsky.app/profile/akasammythepuppy.me',

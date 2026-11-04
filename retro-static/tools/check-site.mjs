@@ -44,7 +44,7 @@ for (const page of pages) {
   }
 
   for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
-    if (!/\balt="/.test(tag)) failures.push(`${page}: image with no alt attribute: ${tag.slice(0, 60)}`);
+    if (!/\balt="[^"]/.test(tag)) failures.push(`${page}: image with no alt text: ${tag.slice(0, 60)}`);
   }
 
   const h1s = (html.match(/<h1\b/g) ?? []).length;

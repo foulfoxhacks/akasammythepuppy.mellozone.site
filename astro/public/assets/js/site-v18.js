@@ -285,6 +285,26 @@
   }
   if (ticker && root.dataset.ticker !== 'hidden') startTicker();
 
+  // The live badge in the header. It needs a snapshot polled within ten minutes, the limit in
+  // src/lib/feed-render.js, so a poller that stops cannot leave every page saying Sammy is live.
+  const liveBadge = document.querySelector('[data-live-badge]');
+  const LIVE_FRESH_MS = 10 * 60 * 1000;
+  const checkLive = async () => {
+    try {
+      const response = await fetch('/api/feeds/live');
+      const snapshot = response.ok ? await response.json() : null;
+      liveBadge.hidden = !(snapshot?.live === true && Date.now() - Date.parse(snapshot.polledAt) < LIVE_FRESH_MS);
+    } catch {
+      liveBadge.hidden = true;
+    }
+  };
+  if (liveBadge) {
+    (window.requestIdleCallback ?? ((run) => setTimeout(run, 1500)))(checkLive);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkLive();
+    });
+  }
+
   // Display settings. The head script from src/lib/display-preferences.ts has already applied the
   // saved choices; this runs the panel that changes them. Each change applies at once and is saved
   // in this browser only.

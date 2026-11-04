@@ -109,6 +109,11 @@ function navItem([href, label]: readonly [string, string], activePath?: string, 
   return `<li><a${current} href="${href}">${label}</a></li>`;
 }
 
+// Hidden until site-v18.js finds a fresh live snapshot, so a page that cannot check says nothing.
+// Both strings are ones the site already has: the "Live" navigation entry, shown in capitals by the
+// stylesheet, and the home hero's "LIVE now on Twitch".
+const LIVE_BADGE = '<a aria-label="LIVE now on Twitch" class="live-badge" data-live-badge="" hidden="" href="/live/"><span>Live</span></a>';
+
 export function renderSiteHeader({ activePath, brandHref = '/', variant = 'default', currentKind = 'page' }: HeaderOptions = {}) {
   const headerClass = variant === 'creator' ? 'site-header creator-header' : 'site-header';
   const brandMark = `<span aria-hidden="true" class="brand-mark"><img alt="${LOGO.alt}" height="${LOGO.height}" src="${LOGO.src}" width="${LOGO.width}"/></span>`;
@@ -117,6 +122,7 @@ export function renderSiteHeader({ activePath, brandHref = '/', variant = 'defau
   return [
     `<header aria-label="Site header" class="${headerClass}"><div class="header-inner">`,
     `<a class="brand" href="${brandHref}">${brandMark}${brandCopy}</a>`,
+    LIVE_BADGE,
     `<button aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" class="nav-toggle" type="button">${NAV_ICON}</button>`,
     `<nav aria-label="Primary navigation" class="site-nav" id="site-nav"><ul>${items}<li><a class="nav-cta" href="${DISCORD_INVITE}">Join Discord</a></li></ul></nav>`,
     renderDisplayToggle(),

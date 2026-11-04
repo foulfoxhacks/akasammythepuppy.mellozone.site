@@ -270,6 +270,46 @@ a {
   color: #fff;
   text-decoration: none;
 }
+.site-header .live-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: .42rem;
+  padding: .42rem .62rem .42rem .5rem;
+  border-radius: 999px;
+  background: #5b21b6;
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 850;
+  letter-spacing: .08em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.site-header .live-badge[hidden] {
+  display: none;
+}
+.site-header .live-badge:hover,
+.site-header .live-badge:focus-visible {
+  background: #6d28d9;
+}
+.site-header .live-badge:before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: #ff3b5c;
+  animation: live-pulse 1.6s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 59, 92, .7);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 .5rem rgba(255, 59, 92, 0);
+  }
+}
 .brand-mark {
   width: 2.55rem;
   height: 2.55rem;
@@ -725,6 +765,33 @@ main {
   }
 }
 @media (max-width: 38rem) {
+  /* A phone header has no room for the pill, so the badge becomes a status dot on the logo. */
+  .header-inner {
+    position: relative;
+  }
+  .site-header .live-badge {
+    position: absolute;
+    left: 1.55rem;
+    top: 50%;
+    width: 1.5rem;
+    height: 1.5rem;
+    justify-content: center;
+    margin-top: -1.65rem;
+    padding: 0;
+    background: none;
+  }
+  .site-header .live-badge:hover,
+  .site-header .live-badge:focus-visible {
+    background: none;
+  }
+  .site-header .live-badge span {
+    display: none;
+  }
+  .site-header .live-badge:before {
+    width: .8rem;
+    height: .8rem;
+    border: 2px solid #fff;
+  }
   .section-inner,
   .page-hero-inner,
   .page-content,

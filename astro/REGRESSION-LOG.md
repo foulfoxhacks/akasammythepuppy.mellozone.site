@@ -17,6 +17,27 @@
   - **Fixing those two then failed `tools/audit.py`**: `image_src must match og:image`, because the
     fix moved the meta tags and left the `image_src` link behind.
 
+## Live badge and the Worker's live poller — 2026-11-04
+
+- `update-live-status.yml` says `*/10`, but GitHub ran it every five to seven hours, so a stream
+  could fall between runs. `worker/src/live-poller.js` polls Twitch from a cron trigger every two
+  minutes and writes `feed:live` to KV, which the Worker could already read but nothing ever wrote.
+- It does nothing until `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` are on the Worker. They have
+  never been there: `sync-worker-platform-secrets.yml` needs a `CLOUDFLARE_API_TOKEN` repository
+  secret that does not exist yet.
+- Offline polls write once an hour, to stay inside the free plan's KV writes. Live polls always
+  write, so `polledAt` goes stale if the poller stops. `isLiveOnTwitch` and the badge both give up
+  after ten minutes. The packaged snapshot has no `polledAt` and behaves as it did for the home page;
+  the badge needs `polledAt`, so it stays hidden on the packaged snapshot.
+- The app token is sealed with `ADMIN_GRANT_KEY`, because the Privacy Policy says platform
+  authorizations are stored encrypted.
+- Failed on the way, then fixed:
+  - **The numbers passed and the page looked wrong.** Measuring for overlap and overflow found
+    nothing at 320px, but a screenshot showed the name on four lines and the menu button squeezed.
+    Phones now get a status dot on the logo, and `test-live-badge.mjs` compares each page with and
+    without the badge, so a wrapped name or narrowed button fails.
+  - **The pill was 21.8px tall**, under the 24px minimum tap target. Found by the same test.
+
 ## Validate ran out of time — 2026-11-04
 
 - The run for `ab7644b` ended `cancelled` at 20 minutes 25 seconds. Nothing cancelled it: the job's

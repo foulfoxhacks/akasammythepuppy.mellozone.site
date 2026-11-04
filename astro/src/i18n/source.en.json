@@ -38,6 +38,19 @@
     "/privacy/",
     "/terms/"
   ],
+  "Live": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
   "About": [
     "/",
     "/about/",
@@ -91,19 +104,6 @@
     "/terms/"
   ],
   "Schedule": [
-    "/",
-    "/about/",
-    "/work/",
-    "/community/",
-    "/schedule/",
-    "/live/",
-    "/connect/",
-    "/press/",
-    "/projects/",
-    "/privacy/",
-    "/terms/"
-  ],
-  "Live": [
     "/",
     "/about/",
     "/work/",
@@ -403,7 +403,17 @@
     "/terms/"
   ],
   "LIVE now on Twitch": [
-    "/"
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
   ],
   "Hey, I'm Sammy. Thank you for stopping by my page!": [
     "/"

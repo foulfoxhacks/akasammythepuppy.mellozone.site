@@ -179,7 +179,16 @@ const checkDates = (name, snapshot) => {
 // live look. Every built home page carries the link with `hidden`. The build applies the packaged
 // status and the Worker the latest snapshot, both through these attribute changes, so the two
 // cannot disagree about what live looks like. A null value removes the attribute.
-export const isLiveOnTwitch = (snapshot) => snapshot?.live === true && (snapshot.platform ?? 'twitch') === 'twitch';
+//
+// A snapshot from the Worker's poller carries polledAt, and the poller rewrites it every two minutes
+// while Sammy is live, so one older than this means the poller stopped and the stream's state is
+// unknown. The packaged snapshot has no polledAt, and that comparison is false. site-v18.js holds
+// the same limit for the header badge.
+export const LIVE_FRESH_MS = 10 * 60 * 1000;
+
+export const isLiveOnTwitch = (snapshot, now = Date.now()) => snapshot?.live === true
+  && (snapshot.platform ?? 'twitch') === 'twitch'
+  && !(now - Date.parse(snapshot.polledAt) >= LIVE_FRESH_MS);
 
 export function liveHeroAttributes(snapshot) {
   const live = isLiveOnTwitch(snapshot);

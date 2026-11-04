@@ -34,10 +34,6 @@ ROUTES = {
 }
 ROUTES["media-kit/index.html"] = "/media-kit/"
 ROUTES["projects/index.html"] = "/projects/"
-ROUTES["projects/furry-con-archives/index.html"] = "/projects/furry-con-archives/"
-PROJECTS = json.loads((SOURCE / "src/data/projects.json").read_text(encoding="utf-8"))
-for project in PROJECTS:
-    ROUTES[f"projects/{project['slug']}/index.html"] = f"/projects/{project['slug']}/"
 for section in ("blog", "changelog"):
     section_root = DIST / section
     if section_root.exists():

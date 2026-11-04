@@ -17,7 +17,7 @@ const PAGE_CACHE_CONTROL = 'public, no-cache, max-age=0, must-revalidate';
 const PRIVATE_REVALIDATE = 'private, no-cache, max-age=0, must-revalidate';
 const INDEXABLE_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const NON_INDEXABLE_ROBOTS = 'noindex, follow';
-const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/press/', '/privacy/', '/terms/', '/blog/', '/changelog/', '/projects/', '/projects/seo-index-variscripts/', '/projects/pearconnect/', '/projects/tikcord/', '/projects/unitycord/', '/projects/rank-math-nextjs/', '/projects/sdrnova-t25/', '/projects/furry-con-archives/']);
+const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/press/', '/privacy/', '/terms/', '/blog/', '/changelog/', '/projects/']);
 INDEXABLE_PATHS.add('/media-kit/');
 
 function isIndexablePath(pathname) {
@@ -35,7 +35,16 @@ function isIndexablePath(pathname) {
 export const MOVED_PATHS = new Map([
   // Served for about four hours on 24 October 2026 as a bare Markdown page, before the post
   // joined the blog collection under its own slug.
-  ['/blog/2026-10-24-life-update-after-moving/', '/blog/life-update-after-streaming/']
+  ['/blog/2026-10-24-life-update-after-moving/', '/blog/life-update-after-streaming/'],
+  // The developer guides moved to foulfoxhacks.dev, Sammy's developer site, in November 2026.
+  // /projects/ stays here as the bridge to them.
+  ['/projects/seo-index-variscripts/', 'https://foulfoxhacks.dev/tools/seo-index-variscripts/'],
+  ['/projects/pearconnect/', 'https://foulfoxhacks.dev/tools/pearconnect/'],
+  ['/projects/tikcord/', 'https://foulfoxhacks.dev/tools/tikcord/'],
+  ['/projects/unitycord/', 'https://foulfoxhacks.dev/tools/unitycord/'],
+  ['/projects/rank-math-nextjs/', 'https://foulfoxhacks.dev/tools/rank-math-nextjs/'],
+  ['/projects/sdrnova-t25/', 'https://foulfoxhacks.dev/tools/sdrnova-t25/'],
+  ['/projects/furry-con-archives/', 'https://foulfoxhacks.dev/case-studies/furry-con-archives/']
 ]);
 
 // Old links may name the directory with or without its slash, or its index.html.

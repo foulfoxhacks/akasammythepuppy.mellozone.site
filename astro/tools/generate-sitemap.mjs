@@ -60,8 +60,6 @@ const routes = [
   { loc: `${SITE}/changelog/`, lastmod: entries.find((entry) => entry.section === 'changelog')?.updated || fallbackDate, changefreq: 'monthly', priority: '0.70' },
   { loc: `${SITE}/media-kit/`, lastmod: JSON.parse(await fs.readFile(path.join(ROOT,'public/assets/data/media-kit.json'),'utf8')).generatedAt.slice(0,10), changefreq:'daily', priority:'0.75' },
   { loc: `${SITE}/projects/`, lastmod: projectLastmod, changefreq: 'monthly', priority: '0.80' },
-  ...projects.map(project=>({loc:`${SITE}/projects/${project.slug}/`,lastmod:isoDate(project.reviewed,'reviewed',project.slug),changefreq:'monthly',priority:'0.75'})),
-  ...caseStudies.map(study=>({loc:`${SITE}/projects/${study.slug}/`,lastmod:isoDate(study.reviewed,'reviewed',study.slug),changefreq:'monthly',priority:'0.75'})),
   ...entries.map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' }))
 ];
 let sitemap = await fs.readFile(SITEMAP, 'utf8');

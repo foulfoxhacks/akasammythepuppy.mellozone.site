@@ -50,11 +50,11 @@ Searches for other creators' names, and sexual or abusive searches, were deliber
 | `/live/` | Is AKASammyThePuppy Live? \| Twitch & VRChat Streams |
 | `/media-kit/` | Sammy The Femboy Puppy Media Kit \| Audience & Platforms |
 | `/projects/` | Sammy's Developer Projects \| Discord, Streaming & SEO Tools |
-| `/projects/tikcord/` | TikCord: TikTok LIVE to Discord Rich Presence \| Sammy |
-| `/projects/unitycord/` | UnityCord: Discord Rich Presence for Unity & VCC \| Sammy |
-| `/projects/pearconnect/` | PearConnect: Pear Desktop Song Requests for Twitch & TikTok |
-| `/projects/rank-math-nextjs/` | Rank Math SEO for Next.js App Router \| Setup & Source |
-| `/projects/seo-index-variscripts/` | SEO-INDEX VariScripts: Technical SEO & Indexing Toolkit |
+| `https://foulfoxhacks.dev/tools/tikcord/` | TikCord: TikTok LIVE to Discord Rich Presence \| Sammy |
+| `https://foulfoxhacks.dev/tools/unitycord/` | UnityCord: Discord Rich Presence for Unity & VCC \| Sammy |
+| `https://foulfoxhacks.dev/tools/pearconnect/` | PearConnect: Pear Desktop Song Requests for Twitch & TikTok |
+| `https://foulfoxhacks.dev/tools/rank-math-nextjs/` | Rank Math SEO for Next.js App Router \| Setup & Source |
+| `https://foulfoxhacks.dev/tools/seo-index-variscripts/` | SEO-INDEX VariScripts: Technical SEO & Indexing Toolkit |
 
 Home, About, Work, Connect, Press, Community, Blog and Projects also have new descriptions. Each
 now opens with who or what the page is about, so it can stand on its own as a search snippet or be

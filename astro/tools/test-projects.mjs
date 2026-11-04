@@ -23,23 +23,8 @@ test('six deliberately authored projects have complete pinned source evidence',(
   assert.equal(new Set(projects.map(p=>p.searchTitle)).size,projects.length,'project search titles must be unique');
 });
 
-test('each guide exposes source, install, license and review content without JavaScript',async()=>{
+test('project media stays within its reviewed budget',async()=>{
   for(const p of projects){
-    const url=`${SITE}/projects/${p.slug}/`;
-    const html=await read(`dist/projects/${p.slug}/index.html`);
-    for(const id of ['overview','screenshots','features','install','documentation','license','releases','reference'])assert.ok(html.includes(`id="${id}"`),`${p.slug}: missing ${id}`);
-    assert.ok(html.includes(p.commit));
-    assert.ok(html.includes(p.repository));
-    assert.ok(html.includes(`datetime="${p.reviewed}"`));
-    assert.ok(html.includes(`href="${p.repository}/blob/${p.commit}/${p.licensePath}"`));
-    assert.ok(!html.includes('site-motion'),`${p.slug}: no entrance motion runtime`);
-    const nodes=graph(html),page=nodes.find(n=>n['@id']===url+'#page'),software=nodes.find(n=>n['@id']===url+'#software');
-    assert.deepEqual(page.mainEntity,{'@id':software['@id']});
-    assert.equal(software['@type'],'SoftwareSourceCode');
-    assert.equal(software.codeRepository,p.repository);
-    assert.equal(page.lastReviewed,p.reviewed);
-    assert.ok(!software.aggregateRating&&!software.offers,'Do not invent ratings or offers');
-    assert.ok(html.includes('srcset='),'Responsive local media must be generated');
     // Images are named for the day they were captured (src/lib/projects.ts).
     const image=await fs.readFile(new URL(`../public/assets/images/projects/${p.slug}-${p.imageDate??'20260907'}.webp`,import.meta.url));
     assert.ok(image.length<160_000,'Project image exceeds reviewed budget');
@@ -52,10 +37,10 @@ test('hub, navigation, source cards and sitemap link the project references',asy
   const sitemap=await read('dist/sitemap.xml');
   const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   for(const p of projects){
-    const path=`/projects/${p.slug}/`;
-    assert.ok(hub.includes(`href="${path}"`));
-    assert.ok(urls.includes(SITE+path));
-    if(p.slug!=='rank-math-nextjs')assert.ok(work.includes(`href="${path}"`));
+    const guide=`https://foulfoxhacks.dev/tools/${p.slug}/`;
+    assert.ok(hub.includes(`href="${guide}"`),`${p.slug}: hub links to the guide on the developer site`);
+    assert.ok(!urls.includes(`${SITE}/projects/${p.slug}/`),`${p.slug}: a moved guide stays out of the sitemap`);
+    if(p.slug!=='rank-math-nextjs')assert.ok(work.includes(`href="${guide}"`));
   }
   for(const url of urls){
     const route=new URL(url).pathname;
@@ -65,7 +50,7 @@ test('hub, navigation, source cards and sitemap link the project references',asy
     assert.equal((primary.match(/href="\/projects\/"/g)||[]).length,1);
   }
   const catalog=graph(hub).find(n=>n['@type']==='ItemList');
-  assert.deepEqual(catalog.itemListElement.map(n=>n.url),projects.map(p=>`${SITE}/projects/${p.slug}/`));
+  assert.deepEqual(catalog.itemListElement.map(n=>n.url),projects.map(p=>`https://foulfoxhacks.dev/tools/${p.slug}/`));
 });
 
 test('source availability and attribution caveats remain explicit',()=>{

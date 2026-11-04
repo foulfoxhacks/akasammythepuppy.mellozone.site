@@ -1,8 +1,8 @@
 # Project references and earned-link plan
 
-The canonical developer collection is `https://akasammythepuppy.me/projects/`.
-Work remains the broad portfolio; do not create duplicate keyword landing pages
-for the same software. The five curated records live in `src/data/projects.json`.
+The developer guides live at `https://foulfoxhacks.dev/tools/`, and `/projects/` here is the
+translated bridge to them. Work remains the broad portfolio; do not create duplicate keyword landing
+pages for the same software. The five curated records live in `src/data/projects.json`.
 Change review dates only after checking the corresponding public source and release
 history. `tools/review-project-sources.mjs` collects private local review evidence;
 it is not part of the visitor experience or an automatic publication workflow.
@@ -10,7 +10,7 @@ it is not part of the visitor experience or an automatic publication workflow.
 ## Next actions that require a separate external-repository edit
 
 1. Give each controlled GitHub repository a clearly labeled creator-project
-   reference link to its matching `.me/projects/<slug>/` page. Preserve existing
+   reference link to its matching `foulfoxhacks.dev/tools/<slug>/` page. Preserve existing
    product homepages and documentation destinations instead of replacing useful links.
 2. Add contextual links from genuine release notes or implementation tutorials.
    Link to the exact project or pinned source revision the article discusses.

@@ -5,7 +5,8 @@ const DEFAULT_IMAGE = `${SITE}/assets/images/social-card-v8.jpg`;
 const DEFAULT_IMAGE_ALT = 'Sammy The Femboy Puppy creator page preview';
 const XFN_PROFILES = [
   'https://bsky.app/profile/akasammythepuppy.me',
-  'https://github.com/foulfoxhacks'
+  'https://github.com/foulfoxhacks',
+  'https://foulfoxhacks.dev/'
 ];
 
 const PAGE_KEYWORDS: Record<string, readonly string[]> = {

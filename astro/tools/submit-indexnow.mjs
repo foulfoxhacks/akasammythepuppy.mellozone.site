@@ -77,7 +77,6 @@ for(const changedFile of changedFiles()){
   if(projectPage&&projectPage[1]!=='index'){
     const slug=slugify(projectPage[1]);
     if(slug){
-      urls.add(`${BASE}/projects/${slug}/`);
       urls.add(`${BASE}/projects/`);
     }
   }

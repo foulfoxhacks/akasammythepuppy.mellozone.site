@@ -14,7 +14,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const results=[];
 try{
  const context=await browser.newContext({extraHTTPHeaders:{DNT:'1','Sec-GPC':'1'},reducedMotion:'reduce'});
- for(const slug of ['',...projects.map(p=>p.slug)]){
+ for(const slug of ['']){
   const route='/projects/'+(slug?slug+'/':'');
   const page=await context.newPage();
   for(const width of [1440,1024,768,720,390,320]){

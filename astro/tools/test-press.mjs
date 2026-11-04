@@ -84,9 +84,9 @@ test('all five press project references retain guide and repository destinations
   assert.ok(destinations.has('/projects/'));
   const markdown = await read('dist/press.md');
   for (const project of projects) {
-    assert.ok(destinations.has(`/projects/${project.slug}/`));
+    assert.ok(destinations.has(`https://foulfoxhacks.dev/tools/${project.slug}/`));
     assert.ok(destinations.has(project.repository));
-    assert.ok(markdown.includes(`${SITE}/projects/${project.slug}/`));
+    assert.ok(markdown.includes(`https://foulfoxhacks.dev/tools/${project.slug}/`));
     assert.ok(markdown.includes(project.repository));
   }
 });

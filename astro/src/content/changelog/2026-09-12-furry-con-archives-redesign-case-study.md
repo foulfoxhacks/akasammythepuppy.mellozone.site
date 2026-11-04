@@ -8,7 +8,7 @@ keywords: ["Furry Con Archives", "website redesign", "archive web design", "Cons
 
 ## A first-party record of the archive work
 
-A new [Furry Con Archives redesign case study](/projects/furry-con-archives/)
+A new [Furry Con Archives redesign case study](https://foulfoxhacks.dev/case-studies/furry-con-archives/)
 documents my ongoing website redesign and development contribution for Furry Con
 Archives. It sits alongside the software project hub without being represented as
 one of the five repository-backed software projects.

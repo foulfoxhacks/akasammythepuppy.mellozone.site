@@ -23,13 +23,13 @@ This file covers the creator site at `https://akasammythepuppy.me/`. Prefer the 
 The canonical HTML pages below are statically rendered. Software references identify a manually reviewed source revision, setup requirements, limitations, license evidence and release history. The web case study documents a real contributor role and keeps external organizations distinct from Sammy-owned properties. A review date is not a software release date.
 
 - [Developer projects](https://akasammythepuppy.me/projects/): Software hub grouped into web diagnostics, streaming tools, editor integrations and radio, with selected contributor web work.
-- [Furry Con Archives website redesign](https://akasammythepuppy.me/projects/furry-con-archives/): First-party contributor case study documenting Sammy's site redesign work, archive/source attribution approach, and explicit boundaries among Furry Con Archives, Consurf and Mello Zone.
-- [SEO-INDEX VariScripts](https://akasammythepuppy.me/projects/seo-index-variscripts/): Cross-platform crawl, indexing and link-graph diagnostics; scores are diagnostic, not ranking guarantees.
-- [PearConnect](https://akasammythepuppy.me/projects/pearconnect/): Local-first song-request bridge for Pear Desktop; current reviewed release is a beta.
-- [TikCord](https://akasammythepuppy.me/projects/tikcord/): TikTok LIVE to Discord desktop Rich Presence.
-- [UnityCord](https://akasammythepuppy.me/projects/unitycord/): Windows Unity Editor/VCC Discord presence integration; MIT is declared in its README.
-- [Rank Math for Next.js](https://akasammythepuppy.me/projects/rank-math-nextjs/): Independent derivative port, not affiliated with or endorsed by Rank Math. Preserve upstream attribution.
-- [SDRNova T25](https://akasammythepuppy.me/projects/sdrnova-t25/): Trunk-tracking P25 and DMR scanner for Android using a USB SDR; releases are pre-release test builds untested on real hardware, receive only, no decryption.
+- [Furry Con Archives website redesign](https://foulfoxhacks.dev/case-studies/furry-con-archives/): First-party contributor case study documenting Sammy's site redesign work, archive/source attribution approach, and explicit boundaries among Furry Con Archives, Consurf and Mello Zone.
+- [SEO-INDEX VariScripts](https://foulfoxhacks.dev/tools/seo-index-variscripts/): Cross-platform crawl, indexing and link-graph diagnostics; scores are diagnostic, not ranking guarantees.
+- [PearConnect](https://foulfoxhacks.dev/tools/pearconnect/): Local-first song-request bridge for Pear Desktop; current reviewed release is a beta.
+- [TikCord](https://foulfoxhacks.dev/tools/tikcord/): TikTok LIVE to Discord desktop Rich Presence.
+- [UnityCord](https://foulfoxhacks.dev/tools/unitycord/): Windows Unity Editor/VCC Discord presence integration; MIT is declared in its README.
+- [Rank Math for Next.js](https://foulfoxhacks.dev/tools/rank-math-nextjs/): Independent derivative port, not affiliated with or endorsed by Rank Math. Preserve upstream attribution.
+- [SDRNova T25](https://foulfoxhacks.dev/tools/sdrnova-t25/): Trunk-tracking P25 and DMR scanner for Android using a USB SDR; releases are pre-release test builds untested on real hardware, receive only, no decryption.
 
 ## Site data and discovery
 

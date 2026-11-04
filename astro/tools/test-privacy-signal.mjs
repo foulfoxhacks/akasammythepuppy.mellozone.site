@@ -13,7 +13,7 @@ import { chromium } from 'playwright';
 const base = process.argv[2] || 'http://127.0.0.1:8787';
 // One page of each kind: the home page, a page-source page, an article, a project guide, the
 // media kit and the error page each assemble their footer differently.
-const ROUTES = ['/', '/about/', '/blog/life-update-after-streaming/', '/projects/tikcord/', '/media-kit/', '/missing-page-for-privacy-signal/'];
+const ROUTES = ['/', '/about/', '/blog/life-update-after-streaming/', '/projects/', '/media-kit/', '/missing-page-for-privacy-signal/'];
 const SIGNALS = {
   gpc: { signal: () => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true }), expect: /Global Privacy Control, so analytics are off/ },
   dnt: { signal: () => Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' }), expect: /Do Not Track, so analytics are off/ },

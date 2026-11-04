@@ -12,17 +12,17 @@ The new [developer project hub](/projects/) separates software reference materia
 from the broader [Work & Skills portfolio](/work/). Projects are grouped into
 web diagnostics, streaming tools and editor integrations.
 
-- [SEO-INDEX VariScripts](/projects/seo-index-variscripts/) covers diagnostic
+- [SEO-INDEX VariScripts](https://foulfoxhacks.dev/tools/seo-index-variscripts/) covers diagnostic
   workflows, the local workbench and the distinction between toolkit heuristics
   and search-engine outcomes.
-- [PearConnect Song Requests](/projects/pearconnect/) documents the reviewed beta,
+- [PearConnect Song Requests](https://foulfoxhacks.dev/tools/pearconnect/) documents the reviewed beta,
   the source setup path and the player-queue compatibility caveat.
-- [TikCord Presence](/projects/tikcord/) explains the TikTok LIVE bridge, local
+- [TikCord Presence](https://foulfoxhacks.dev/tools/tikcord/) explains the TikTok LIVE bridge, local
   Discord requirements and unofficial connector limitations.
-- [UnityCord Presence](/projects/unitycord/) records the Windows Unity Editor/VCC
+- [UnityCord Presence](https://foulfoxhacks.dev/tools/unitycord/) records the Windows Unity Editor/VCC
   integration and distinguishes its README license declaration from a standalone
   license file.
-- [Rank Math for Next.js](/projects/rank-math-nextjs/) identifies the independent
+- [Rank Math for Next.js](https://foulfoxhacks.dev/tools/rank-math-nextjs/) identifies the independent
   derivative port, upstream attribution and production-adapter requirements.
 
 ## Evidence and page organization

@@ -33,7 +33,13 @@
   falls back to KV and then the packaged snapshot. `isLiveOnTwitch` and the badge both give up once
   `polledAt` is ten minutes old. The packaged snapshot has no `polledAt`, so the home page treats it
   as before, and the badge stays hidden on it.
-- Known limits: viewers are the only signal, so a stream with nobody watching reads as offline.
+- **The badge linked to a page that disagreed with it.** `/live/` is built saying "Offline right
+  now", and only the slow GitHub job rebuilds it, so during a stream the header said live and the
+  page said offline. Found by reading the page after release. `site-v18.js` now updates that line
+  from the same check, using the badge's already translated label.
+- Known limits: viewers are the only signal, so a stream with nobody watching reads as offline. If
+  the GitHub job built `/live/` as live, this does not correct it: it only moves an offline page to
+  live and back.
 - `FEEDS` KV has no keys. Nothing writes it, though the comment in `feeds.js` says the pollers do.
 - Also failed on the way, then fixed:
   - **The numbers passed and the page looked wrong.** Measuring for overlap and overflow found

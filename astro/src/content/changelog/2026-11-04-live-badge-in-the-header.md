@@ -25,7 +25,8 @@ to seven hours, so a stream could start and end between two runs. The site now r
 viewer count that Sammy's social-poller service already collects every five minutes, and it needs
 no rebuild to change.
 
-The home page's "LIVE now on Twitch" link reads the same answer.
+The home page's "LIVE now on Twitch" link and the status line on the live page read the same
+answer, so the badge and the page it links to can't disagree.
 
 ## What it won't do
 

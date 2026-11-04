@@ -98,6 +98,36 @@ try {
     checks += 1;
   }
 
+  // The badge links to the live page, so that page must not disagree with it.
+  const statusLine = (page) => page.evaluate(() => {
+    const label = document.querySelector('.live-state-label');
+    const deck = document.querySelector('.live-state-deck');
+    return { text: label.textContent.trim(), state: label.dataset.liveState, deckShown: deck.getBoundingClientRect().height > 0, badge: document.querySelector('[data-live-badge]').getAttribute('aria-label') };
+  });
+  for (const route of ['/live/', '/es/live/', '/ja/live/']) {
+    const offline = await open(browser, route, { answer: answerWith(snapshot(new Date().toISOString(), false)) });
+    const before = await statusLine(offline.page);
+    await offline.context.close();
+    assert.equal(before.state, 'offline', `${route} while offline`);
+    assert.equal(before.deckShown, true, `${route} keeps its offline text while offline`);
+
+    const live = await open(browser, route, { answer: answerWith(fresh()) });
+    const during = await statusLine(live.page);
+    assert.equal(during.state, 'live', `${route} while live`);
+    assert.equal(during.text, during.badge, `${route} says what the badge says`);
+    assert.equal(during.deckShown, false, `${route} hides "no active stream" while live`);
+
+    // And back again when the stream ends, in the same tab.
+    await live.page.unroute('**/api/feeds/live');
+    await live.page.route('**/api/feeds/live', answerWith(snapshot(new Date().toISOString(), false)));
+    await live.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await live.page.waitForTimeout(300);
+    const after = await statusLine(live.page);
+    assert.deepEqual({ text: after.text, state: after.state, deckShown: after.deckShown }, { text: before.text, state: 'offline', deckShown: true }, `${route} after the stream`);
+    await live.context.close();
+    checks += 1;
+  }
+
   // Coming back to a tab re-checks, so a stream that ended while it was hidden clears the badge.
   const { context, page } = await open(browser, '/about/', { answer: answerWith(fresh()) });
   await page.unroute('**/api/feeds/live');

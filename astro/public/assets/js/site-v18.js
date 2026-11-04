@@ -289,13 +289,25 @@
   // src/lib/feed-render.js, so a poller that stops cannot leave every page saying Sammy is live.
   const liveBadge = document.querySelector('[data-live-badge]');
   const LIVE_FRESH_MS = 10 * 60 * 1000;
+  // The live page is built saying offline, and only the slow GitHub schedule rebuilds it, so it
+  // follows the badge here. The badge's label is already in the page's language.
+  const liveState = document.querySelector('[data-live-state="offline"]');
+  const offlineLabel = liveState?.textContent;
+  const liveDeck = document.querySelector('.live-state-deck');
+  const showLive = (live) => {
+    liveBadge.hidden = !live;
+    if (!liveState) return;
+    liveState.dataset.liveState = live ? 'live' : 'offline';
+    liveState.textContent = live ? liveBadge.getAttribute('aria-label') : offlineLabel;
+    if (liveDeck) liveDeck.hidden = live;
+  };
   const checkLive = async () => {
     try {
       const response = await fetch('/api/feeds/live');
       const snapshot = response.ok ? await response.json() : null;
-      liveBadge.hidden = !(snapshot?.live === true && Date.now() - Date.parse(snapshot.polledAt) < LIVE_FRESH_MS);
+      showLive(snapshot?.live === true && Date.now() - Date.parse(snapshot.polledAt) < LIVE_FRESH_MS);
     } catch {
-      liveBadge.hidden = true;
+      showLive(false);
     }
   };
   if (liveBadge) {

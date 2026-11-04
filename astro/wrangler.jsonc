@@ -24,8 +24,14 @@
     // Platform connections at /admin/: encrypted OAuth grants. Until its secrets are set the admin
     // surface answers 503 with a list of what is missing, and the content pipeline keeps using its
     // GitHub Actions secrets exactly as before. See the README.
-    {"binding": "ADMIN_GRANTS", "id": "fbd6932d25c14a5f85acc26522118d66"}
+    {"binding": "ADMIN_GRANTS", "id": "fbd6932d25c14a5f85acc26522118d66"},
+    // Reports from /api/report, sealed with ADMIN_GRANT_KEY, each with its own expiry.
+    {"binding": "REPORTS", "id": "fb824f8637e04987b6661e0712c92299"}
   ],
+  // The recipient is the REPORT_TO secret, so the address stays out of this file. This binding can
+  // reach verified destination addresses only, which is what keeps it free.
+  "send_email": [{"name": "REPORT_EMAIL", "allowed_sender_addresses": ["noreply-form@foulfoxhacks.dev"]}],
+  "ratelimits": [{"name": "REPORT_LIMIT", "namespace_id": "4101", "simple": {"limit": 5, "period": 60}}],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

@@ -24,6 +24,9 @@
 // are proven against Sammy's own apps or still need confirming in that platform's dashboard, and
 // a wrong value fails visibly on the page rather than silently.
 
+import { base64url, encoder, fromBase64url, seal, unseal } from './sealed.js';
+import { PLACES, TOPICS, deleteReport, listReports, sendTestReport } from './report.js';
+
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
 const SESSION_TTL_SECONDS = 8 * 3600;
@@ -118,9 +121,6 @@ export const PLATFORMS = {
   }
 };
 
-const encoder = new TextEncoder();
-const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-const fromBase64url = (value) => Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
 const randomToken = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
 function escapeHtml(value) {
@@ -141,28 +141,6 @@ async function equals(secret, a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const [left, right] = await Promise.all([sign(secret, a), sign(secret, b)]);
   return left === right;
-}
-
-async function aesKey(hex) {
-  if (!/^[0-9a-f]{64}$/i.test(String(hex || ''))) throw new Error('ADMIN_GRANT_KEY must be 64 hex characters');
-  const raw = Uint8Array.from(hex.match(/../g).map((byte) => Number.parseInt(byte, 16)));
-  return crypto.subtle.importKey('raw', raw, {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']);
-}
-
-// Grants are encrypted before they reach KV, so a leaked namespace listing is not a leaked
-// credential. Same scheme as the social-token-state file the poller already writes.
-async function seal(env, value) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aesKey(env.ADMIN_GRANT_KEY), encoder.encode(JSON.stringify(value)));
-  return JSON.stringify({v: 1, iv: base64url(iv), data: base64url(data)});
-}
-
-async function unseal(env, stored) {
-  if (!stored) return null;
-  const wrapper = JSON.parse(stored);
-  if (wrapper.v !== 1 || !wrapper.iv || !wrapper.data) return null;
-  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: fromBase64url(wrapper.iv)}, await aesKey(env.ADMIN_GRANT_KEY), fromBase64url(wrapper.data));
-  return JSON.parse(new TextDecoder().decode(plain));
 }
 
 function cookies(request) {
@@ -415,8 +393,45 @@ ${state === 'missing' ? '' : `<form method="post" action="/admin/disconnect/${id
 <p class="sub">Signed in as ${ADMIN_LOGIN}. Reconnecting replaces a grant only after its scopes and account are verified.</p>
 ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
 ${message ? `<p class="note">${escapeHtml(message)}</p>` : ''}
+<p><a href="/admin/reports">Reports</a></p>
 ${cards}
 <form method="post" action="/admin/logout"><button class="ghost">Sign out</button></form>`);
+}
+
+export function reportsPage(reports, {message} = {}) {
+  const cards = reports.map((report) => {
+    const remove = `<form method="post" action="/admin/reports/delete/${escapeHtml(report.handle)}"><button class="ghost">Delete</button></form>`;
+    if (report.unreadable) return `<article><h2>Unreadable report</h2><p>This one could not be opened.</p>${remove}</article>`;
+    return `<article>
+<h2>${escapeHtml(TOPICS[report.topic] ?? report.topic)} <span class="tag">${escapeHtml(PLACES[report.place] ?? report.place)}</span></h2>
+<small>${escapeHtml(report.receivedAt)}${report.when ? ` · happened: ${escapeHtml(report.when)}` : ''}</small>
+${report.link ? `<p>${escapeHtml(report.link)}</p>` : ''}
+<p style="white-space:pre-wrap">${escapeHtml(report.details)}</p>
+<small>Reply to: ${report.email ? escapeHtml(report.email) : 'none given'}</small>
+${remove}
+</article>`;
+  }).join('');
+  return page('Reports', `
+<h1>Reports</h1>
+<p class="sub"><a href="/admin/">Back to connections</a></p>
+${message ? `<p class="note">${escapeHtml(message)}</p>` : ''}
+${cards || '<p>No reports.</p>'}
+<form method="post" action="/admin/reports/test"><button class="ghost">Send a test report</button></form>`);
+}
+
+async function reportsRequest(request, env, path, url) {
+  if (!env.REPORTS) return html(page('Reports', '<h1>Reports</h1><p>The REPORTS binding is missing.</p>'), 503);
+  if (path === '/admin/reports') {
+    return html(reportsPage(await listReports(env), {message: url.searchParams.get('message')}));
+  }
+  if (request.method !== 'POST') return redirect('/admin/reports');
+  if (path === '/admin/reports/test') {
+    const emailed = await sendTestReport(env);
+    return redirect(`/admin/reports?message=${encodeURIComponent(emailed ? 'Test report saved and emailed.' : 'Test report saved, but the email failed.')}`);
+  }
+  const remove = path.match(/^\/admin\/reports\/delete\/(.+)$/);
+  if (remove && await deleteReport(env, decodeURIComponent(remove[1]))) return redirect('/admin/reports?message=Deleted.');
+  return redirect('/admin/reports');
 }
 
 // ---------------------------------------------------------------------------- routes
@@ -464,6 +479,8 @@ export async function adminRequest(request, env) {
       error: url.searchParams.get('error')
     }));
   }
+
+  if (path === '/admin/reports' || path.startsWith('/admin/reports/')) return reportsRequest(request, env, path, url);
 
   const connect = path.match(/^\/admin\/connect\/([a-z]+)$/);
   if (connect) return startConnect(request, env, connect[1]);

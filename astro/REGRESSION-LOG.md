@@ -17,6 +17,22 @@
   - **Fixing those two then failed `tools/audit.py`**: `image_src must match og:image`, because the
     fix moved the meta tags and left the `image_src` link behind.
 
+## Report backend — 2026-11-04
+
+- `/api/report` and `/admin/reports` are live, with no public form yet: the page's wording is not
+  approved, and the Privacy Policy still says the site has no contact forms. Nothing renders the
+  Turnstile widget, so no token can be obtained, and the endpoint refuses everything for now.
+- Sender is `noreply-form@foulfoxhacks.dev`. Sammy's first choice was this domain, but Email Routing
+  needs a domain's MX records to itself, and Zoho delivers `contact@akasammythepuppy.me`.
+  Enabling it through `/email/routing/dns` with a `name` failed with code 2007: that field is for
+  subdomains. The root domain uses `/email/routing/enable`.
+- `TURNSTILE_SECRET_KEY` and `REPORT_TO` are Worker secrets, set by API, and the Turnstile secret was
+  never printed. `seal` and `unseal` moved to `worker/src/sealed.js` so reports can use them without
+  a circular import.
+- Sending needs Sammy to verify the destination address first. Until then a report is still saved,
+  and the email failure reaches Sentry.
+- Retention is 12 months, which Sammy has not confirmed yet.
+
 ## Live badge, and a build that failed on a cron limit — 2026-11-04
 
 - `update-live-status.yml` says `*/10`, but GitHub ran it every five to seven hours, so a stream

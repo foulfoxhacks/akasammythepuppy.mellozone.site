@@ -5,6 +5,7 @@ import { socialPoller, platformContent } from './social-poller.js';
 import { adminRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
 import { serveFeedPage } from './feed-pages.js';
+import { reportRequest } from './report.js';
 import { hasMarketingConsent } from './consent.js';
 import { localeOfPath } from '../../src/i18n/locales.mjs';
 
@@ -345,6 +346,10 @@ export default withSentry(sentryOptions, {
     // site, is never cached and is never indexed, and its own module owns every response.
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
       return adminRequest(request, env);
+    }
+
+    if (url.pathname === '/api/report') {
+      return reportRequest(request, env);
     }
 
     if (url.pathname === '/api/meta/events') {

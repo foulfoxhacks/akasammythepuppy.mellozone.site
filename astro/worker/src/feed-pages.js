@@ -14,7 +14,7 @@ import {
   socialUpdatedLabel
 } from '../../src/lib/feed-render.js';
 import { localeOfPath } from '../../src/i18n/locales.mjs';
-import { contentTag, readKvSnapshot } from './feeds.js';
+import { contentTag, readSnapshot } from './feeds.js';
 
 // Which feeds each page shows. Their containers are elements that survive the build unchanged.
 export const FEED_PAGES = {
@@ -50,7 +50,7 @@ export async function feedPagePlan(env, pathname) {
   const rewrites = [];
   const tags = [];
   for (const name of names) {
-    const snapshot = await readKvSnapshot(env, name);
+    const snapshot = await readSnapshot(env, name);
     if (!snapshot) continue;
     try {
       rewrites.push(...REWRITES[name](snapshot));

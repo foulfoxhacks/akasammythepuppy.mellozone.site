@@ -54,7 +54,7 @@
     "live": {
       "file": "assets/data/live-status.json",
       "schedule": "every ten minutes (.github/workflows/update-live-status.yml)",
-      "exempt": "This file records a broadcast state, not a refresh: tools/update-live-status.mjs writes it only when the live state actually changes, and a daily liveness bump would commit a no-op change and re-notify search engines every day. Its freshness is covered by the health step in its own workflow. The Worker's cron (worker/src/live-poller.js) also writes this snapshot to KV with polledAt, every poll while live and hourly otherwise, and the site stops saying Sammy is live once polledAt is ten minutes old."
+      "exempt": "This file records a broadcast state, not a refresh: tools/update-live-status.mjs writes it only when the live state actually changes, and a daily liveness bump would commit a no-op change and re-notify search engines every day. Its freshness is covered by the health step in its own workflow. Live pages and the header badge read a fresher answer from the social-poller Worker (worker/src/live-status.js), which carries polledAt, and the site stops saying Sammy is live once polledAt is ten minutes old."
     }
   }
 }

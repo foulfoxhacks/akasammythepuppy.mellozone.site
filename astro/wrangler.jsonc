@@ -15,8 +15,6 @@
     }
   ],
   "keep_vars": true,
-  // worker/src/live-poller.js. GitHub's schedule is too late for live status: see that file.
-  "triggers": {"crons": ["*/2 * * * *"]},
   "services": [{"binding": "SOCIAL_POLLER", "service": "social-poller"}],
   "kv_namespaces": [
     // Latest social, community and live snapshots, served at /api/feeds/* and rendered into pages

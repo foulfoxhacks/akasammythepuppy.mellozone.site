@@ -151,13 +151,13 @@ async function aesKey(hex) {
 
 // Grants are encrypted before they reach KV, so a leaked namespace listing is not a leaked
 // credential. Same scheme as the social-token-state file the poller already writes.
-export async function seal(env, value) {
+async function seal(env, value) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aesKey(env.ADMIN_GRANT_KEY), encoder.encode(JSON.stringify(value)));
   return JSON.stringify({v: 1, iv: base64url(iv), data: base64url(data)});
 }
 
-export async function unseal(env, stored) {
+async function unseal(env, stored) {
   if (!stored) return null;
   const wrapper = JSON.parse(stored);
   if (wrapper.v !== 1 || !wrapper.iv || !wrapper.data) return null;

@@ -17,21 +17,25 @@
   - **Fixing those two then failed `tools/audit.py`**: `image_src must match og:image`, because the
     fix moved the meta tags and left the `image_src` link behind.
 
-## Live badge and the Worker's live poller — 2026-11-04
+## Live badge, and a build that failed on a cron limit — 2026-11-04
 
 - `update-live-status.yml` says `*/10`, but GitHub ran it every five to seven hours, so a stream
-  could fall between runs. `worker/src/live-poller.js` polls Twitch from a cron trigger every two
-  minutes and writes `feed:live` to KV, which the Worker could already read but nothing ever wrote.
-- It does nothing until `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` are on the Worker. They have
-  never been there: `sync-worker-platform-secrets.yml` needs a `CLOUDFLARE_API_TOKEN` repository
-  secret that does not exist yet.
-- Offline polls write once an hour, to stay inside the free plan's KV writes. Live polls always
-  write, so `polledAt` goes stale if the poller stops. `isLiveOnTwitch` and the badge both give up
-  after ten minutes. The packaged snapshot has no `polledAt` and behaves as it did for the home page;
-  the badge needs `polledAt`, so it stays hidden on the packaged snapshot.
-- The app token is sealed with `ADMIN_GRANT_KEY`, because the Privacy Policy says platform
-  authorizations are stored encrypted.
-- Failed on the way, then fixed:
+  could fall between runs.
+- **`bcbb8c1` failed its Workers Build.** It added a cron trigger for a new poller, and the account
+  is on Workers Free, at the limit of five cron triggers. `wrangler deploy` uploaded the code and
+  then failed on the schedule, so the site updated while the build reported failure. Every later
+  push would have failed the same way. Nothing tests this before release: `wrangler deploy --dry-run`
+  sends no API requests, and the deploy was only caught by reading the schedule back afterwards.
+- **The fix removed the need for a cron.** `social-poller` already polls the Twitch viewer count every
+  five minutes through DecAPI, with no credentials, and the site was already bound to it.
+  `worker/src/live-status.js` reads that, and the new poller and its Twitch credentials are gone.
+- A count over ten minutes old, or marked not current after a failed poll, is rejected, and the feed
+  falls back to KV and then the packaged snapshot. `isLiveOnTwitch` and the badge both give up once
+  `polledAt` is ten minutes old. The packaged snapshot has no `polledAt`, so the home page treats it
+  as before, and the badge stays hidden on it.
+- Known limits: viewers are the only signal, so a stream with nobody watching reads as offline.
+- `FEEDS` KV has no keys. Nothing writes it, though the comment in `feeds.js` says the pollers do.
+- Also failed on the way, then fixed:
   - **The numbers passed and the page looked wrong.** Measuring for overlap and overflow found
     nothing at 320px, but a screenshot showed the name on four lines and the menu button squeezed.
     Phones now get a status dot on the logo, and `test-live-badge.mjs` compares each page with and

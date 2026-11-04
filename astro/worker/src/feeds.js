@@ -7,11 +7,13 @@
 // site has, and says which one it used in x-feed-source.
 
 import { FEED_VALIDATORS } from '../../src/lib/feed-render.js';
+import { latestLive } from './live-status.js';
 
 export const FEEDS = {
   social: { key: 'feed:social', packaged: '/assets/data/social-feed.json', maxAge: 60 },
   community: { key: 'feed:community', packaged: '/assets/data/mellozone-blog.json', maxAge: 300 },
-  live: { key: 'feed:live', packaged: '/assets/data/live-status.json', maxAge: 30 }
+  // `latest` reads a fresher source than KV, and comes first when the binding is there.
+  live: { key: 'feed:live', packaged: '/assets/data/live-status.json', maxAge: 30, latest: latestLive }
 };
 
 // KV keeps a copy at the edge for this long before checking for a newer write. 60 seconds is the
@@ -25,22 +27,36 @@ async function fromKv(env, feed, validate) {
 }
 
 const logRejected = (name, error) => console.log(JSON.stringify({
-  type: 'feed_kv_rejected',
+  type: 'feed_snapshot_rejected',
   feed: name,
   reason: String(error?.message || error).slice(0, 160)
 }));
 
-/**
- * The snapshot from KV when there is a valid one, otherwise null. Pages use this: without a newer
- * snapshot the built page already shows the packaged one, so there is nothing to fall back to.
- */
-export async function readKvSnapshot(env, name) {
+async function readNewest(env, name) {
+  const feed = FEEDS[name];
+  const validate = FEED_VALIDATORS[name];
+  if (feed.latest && env.SOCIAL_POLLER) {
+    try {
+      return { snapshot: validate(await feed.latest(env)), source: 'social-poller' };
+    } catch (error) {
+      logRejected(name, error);
+    }
+  }
   try {
-    return await fromKv(env, FEEDS[name], FEED_VALIDATORS[name]);
+    const snapshot = await fromKv(env, feed, validate);
+    return snapshot && { snapshot, source: 'kv' };
   } catch (error) {
     logRejected(name, error);
     return null;
   }
+}
+
+/**
+ * The newest valid snapshot, otherwise null. Pages use this: without a newer snapshot the built
+ * page already shows the packaged one, so there is nothing to fall back to.
+ */
+export async function readSnapshot(env, name) {
+  return (await readNewest(env, name))?.snapshot ?? null;
 }
 
 async function fromBuild(request, env, feed, validate) {
@@ -50,12 +66,12 @@ async function fromBuild(request, env, feed, validate) {
 }
 
 /**
- * Returns { snapshot, source } for a known feed name, preferring KV and falling back to the build.
+ * Returns { snapshot, source } for a known feed name, falling back to the build.
  * Throws only when neither has an acceptable snapshot.
  */
 export async function readFeed(request, env, name) {
-  const snapshot = await readKvSnapshot(env, name);
-  if (snapshot) return { snapshot, source: 'kv' };
+  const newest = await readNewest(env, name);
+  if (newest) return newest;
   return { snapshot: await fromBuild(request, env, FEEDS[name], FEED_VALIDATORS[name]), source: 'build' };
 }
 

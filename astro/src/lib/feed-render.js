@@ -180,10 +180,9 @@ const checkDates = (name, snapshot) => {
 // status and the Worker the latest snapshot, both through these attribute changes, so the two
 // cannot disagree about what live looks like. A null value removes the attribute.
 //
-// A snapshot from the Worker's poller carries polledAt, and the poller rewrites it every two minutes
-// while Sammy is live, so one older than this means the poller stopped and the stream's state is
-// unknown. The packaged snapshot has no polledAt, and that comparison is false. site-v18.js holds
-// the same limit for the header badge.
+// A snapshot from social-poller carries polledAt, renewed every five minutes, so one older than this
+// means polling stopped and the stream's state is unknown. The packaged snapshot has no polledAt,
+// and that comparison is false. site-v18.js holds the same limit for the header badge.
 export const LIVE_FRESH_MS = 10 * 60 * 1000;
 
 export const isLiveOnTwitch = (snapshot, now = Date.now()) => snapshot?.live === true

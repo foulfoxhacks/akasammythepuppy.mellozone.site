@@ -951,7 +951,7 @@
       },
       "/changelog/live-badge-in-the-header/": {
         "title": "A live badge in the header | Sammy The Femboy Puppy",
-        "description": "Every page's header can now show when Sammy is live on Twitch, from a check on the site's own server that runs every two minutes.",
+        "description": "Every page's header can now show when Sammy is live on Twitch, from a viewer count checked every five minutes.",
         "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",

@@ -5,7 +5,6 @@ import { socialPoller, platformContent } from './social-poller.js';
 import { adminRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
 import { serveFeedPage } from './feed-pages.js';
-import { pollLive } from './live-poller.js';
 import { hasMarketingConsent } from './consent.js';
 import { localeOfPath } from '../../src/i18n/locales.mjs';
 
@@ -323,11 +322,6 @@ function applyPageHeaders(response, pathname) {
 
 // Unhandled errors reach Sentry, and still fail the request exactly as before (sentry.js).
 export default withSentry(sentryOptions, {
-  async scheduled(controller, env) {
-    const outcome = await pollLive(env);
-    console.log(JSON.stringify({ type: 'live_poll', outcome }));
-  },
-
   async fetch(request, env) {
     const url = new URL(request.url);
     const isLocalHost = url.hostname === 'localhost' ||

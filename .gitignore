@@ -46,3 +46,7 @@ dev/dist/
 dev/.wrangler/
 dev/.dev.vars
 dev/public/assets/
+
+# The Foxxo Den: dependencies and Wrangler state
+retro-static/node_modules/
+retro-static/.wrangler/

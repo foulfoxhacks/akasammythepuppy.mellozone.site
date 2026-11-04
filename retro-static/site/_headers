@@ -1,0 +1,14 @@
+# Read by Workers static assets, never served.
+# frame-src and frame-ancestors must stay 'self': every page loads inside the shell's iframe.
+# data: in img-src is what lets the WIGGLE switch freeze GIFs into still frames.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/img/*
+  Cache-Control: public, max-age=86400
+
+/fonts/*
+  Cache-Control: public, max-age=604800

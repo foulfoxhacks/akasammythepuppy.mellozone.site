@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/page.css">
+<script src="js/page.js"></script>
+</head>
+<body>
+<main id="page">
+  <h1><span class="glitter">PHOTO ALBUM</span></h1>
+  <p class="center note">VRChat snaps, lovingly crushed down to 32 colors so they load on your 56k. Click to view!</p>
+
+  <div class="album">
+    <button data-cap="Sammy and Mello in the purple flower field, with rocks floating overhead."><img src="img/snap-flowers.png" alt="Sammy and Mello face each other in a field of purple flowers."><span>flower field</span></button>
+    <button data-cap="Watching the sunset over the water. Lighthouse not included."><img src="img/snap-sunset.png" alt="Mello sits holding Sammy on a dock at sunset, with a lighthouse in the distance."><span>sunset dock</span></button>
+    <button data-cap="Golden hour on the deck. Arm warmers on. Vibes immaculate."><img src="img/snap-deck.png" alt="Sammy sits on a wooden deck at sunset wearing striped arm and leg warmers."><span>golden hour</span></button>
+    <button data-cap="Beach day with the crew."><img src="img/snap-beach.png" alt="A group of colorful furry avatars huddled together on a pink-skied beach."><span>beach crew</span></button>
+    <button data-cap="Spooky wallpaper hangout. Very cozy, somehow."><img src="img/snap-party.png" alt="Friends sitting on a blanket in a room with ghostly wallpaper."><span>spooky hangs</span></button>
+  </div>
+
+  <span class="chain"></span>
+  <p class="center">Want more? I post on <a href="https://www.instagram.com/akasammythepuppy">Instagram</a> and <a href="https://bsky.app/profile/akasammythepuppy.me">Bluesky</a>.</p>
+
+  <div id="lightbox" hidden>
+    <div class="win" role="dialog" aria-label="Photo viewer">
+      <header><span></span><button aria-label="Close photo">x</button></header>
+      <img alt="">
+      <p></p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

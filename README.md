@@ -31,6 +31,12 @@ akasammythepuppy-creator-astro
 from `astro/` at build time. See [`dev/README.md`](dev/README.md) and the developer-site rules in
 [`AGENTS.md`](AGENTS.md).
 
+## Retro site
+
+[`retro-static/`](retro-static/) is The Foxxo Den at https://retro.akasammythepuppy.me/: plain HTML, CSS and
+JavaScript with no build step, served by its own assets-only Worker (`akasammythepuppy-retro-static`).
+See [`retro-static/README.md`](retro-static/README.md) and the retro-site rules in [`AGENTS.md`](AGENTS.md).
+
 ## Active development
 
 ```powershell

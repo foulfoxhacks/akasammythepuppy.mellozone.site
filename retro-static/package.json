@@ -1,0 +1,13 @@
+{
+  "name": "retro-static",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node tools/check-site.mjs",
+    "preview": "wrangler dev --port 8789",
+    "deploy": "npm run check && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.152.0"
+  }
+}

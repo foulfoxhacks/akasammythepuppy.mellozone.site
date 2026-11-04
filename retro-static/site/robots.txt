@@ -1,0 +1,4 @@
+# The Foxxo Den. Same content signal as akasammythepuppy.me, whose robots.txt is the full policy.
+User-agent: *
+Content-Signal: search=yes,ai-train=no,use=reference
+Allow: /

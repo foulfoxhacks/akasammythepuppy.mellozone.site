@@ -1,0 +1,55 @@
+name: Validate The Foxxo Den
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "retro-static/**"
+      - ".github/workflows/validate-retro-static.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "retro-static/**"
+      - ".github/workflows/validate-retro-static.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retro-static-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate retro site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: retro-static
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: retro-static/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Check the site is self-contained
+        run: npm run check
+
+      - name: Validate Wrangler configuration
+        run: npx wrangler deploy --dry-run

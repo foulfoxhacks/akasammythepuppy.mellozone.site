@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Assets only: there is no Worker script, so site/ is served exactly as it sits in the repository.
+  "name": "akasammythepuppy-retro-static",
+  // The newest date the pinned Wrangler's runtime accepts; `wrangler dev` refuses to start past it.
+  "compatibility_date": "2026-10-26",
+  // Off, so the site has no second public copy at a workers.dev address.
+  "workers_dev": false,
+  "routes": [{"pattern": "retro.akasammythepuppy.me", "custom_domain": true}],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  },
+  "assets": {
+    "directory": "./site",
+    // Not force-trailing-slash: js/page.js works out the page name from the last path segment.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

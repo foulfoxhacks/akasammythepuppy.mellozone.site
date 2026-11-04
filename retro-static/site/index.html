@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Foxxo Den</title>
+<meta name="description" content="Sammy's little corner of the old web: a fox, a pile of GIFs, and a UFO nobody can explain.">
+<link rel="canonical" href="https://retro.akasammythepuppy.me/">
+<link rel="icon" href="img/favicon.gif" type="image/gif">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/den.css">
+<noscript><style>#splash{display:none}</style></noscript>
+</head>
+<body>
+<div id="sky"></div>
+
+<div id="splash">
+  <div id="dial">
+    <img class="logo" src="img/logo.gif" alt="The Foxxo Den">
+    <div class="row">
+      <img src="img/sammy-wave.gif" alt="Sammy waving hello">
+      <div id="term" role="status"></div>
+    </div>
+    <div id="enter">
+      <button id="in-sound">ENTER WITH SOUND</button>
+      <button id="in-quiet" class="alt">ENTER QUIETLY</button>
+    </div>
+    <small>Lots of motion ahead. There's a WIGGLE switch in the top corner if it gets to be too much.</small>
+  </div>
+</div>
+
+<div id="wrap">
+  <header id="top">
+    <div class="toggles">
+      <button id="t-sound" aria-pressed="false">MUSIC: OFF</button>
+      <button id="t-sfx" aria-pressed="true">BLIPS: ON</button>
+      <button id="t-calm" aria-pressed="true">WIGGLE: ON</button>
+    </div>
+    <div id="title">
+      <div id="logo-wrap">
+        <canvas id="fire" aria-hidden="true"></canvas>
+        <a id="logo-link" href="#home" aria-label="The Foxxo Den, home"><img id="logo" src="img/logo.gif" alt="The Foxxo Den"></a>
+      </div>
+      <marquee class="ticker" scrollamount="4">*** WELCOME TO THE FOXXO DEN *** REMEMBER YOU DESERVE TO EXIST *** #KEEPITMELLO *** NOW WITH 100% MORE CHAINS *** PLEASE WIPE YOUR PAWS ***</marquee>
+    </div>
+    <div id="clock" aria-label="Clock"><b id="clk">--:--:--</b><span id="day"></span></div>
+  </header>
+
+  <nav id="nav" aria-label="Main">
+    <a href="home.html" target="main" aria-current="page">Home</a>
+    <a href="about.html" target="main">About</a>
+    <a href="ref.html" target="main">Ref Sheet</a>
+    <a href="gallery.html" target="main">Gallery</a>
+    <a href="workshop.html" target="main">Workshop</a>
+    <a href="zone.html" target="main">Mello Zone</a>
+    <a href="arcade.html" target="main">Arcade</a>
+    <a href="links.html" target="main">Links</a>
+  </nav>
+
+  <main id="cols">
+    <aside id="left">
+      <section class="box">
+        <h2><span>ONLINE NOW</span></h2>
+        <div class="box-in" id="away">
+          <img src="img/sammy-bust.gif" alt="Sammy's buddy icon">
+          <p><b>SammyFoxxo</b><span id="awaytxt"></span></p>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2><span>BUDDY LIST</span></h2>
+        <details class="buddy" open>
+          <summary>Watch (3)</summary>
+          <ul>
+            <li><a href="https://www.twitch.tv/akasammythepuppy" target="_blank" rel="noopener">Twitch</a></li>
+            <li><a href="https://kick.com/akasammythepuppy" target="_blank" rel="noopener">Kick</a></li>
+            <li><a href="https://www.youtube.com/@akasammythepuppy" target="_blank" rel="noopener">YouTube</a></li>
+          </ul>
+        </details>
+        <details class="buddy" open>
+          <summary>Post (3)</summary>
+          <ul>
+            <li><a href="https://www.tiktok.com/@akasammythepuppy" target="_blank" rel="noopener">TikTok</a></li>
+            <li><a href="https://www.instagram.com/akasammythepuppy" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://bsky.app/profile/akasammythepuppy.me" target="_blank" rel="noopener">Bluesky</a></li>
+          </ul>
+        </details>
+        <details class="buddy">
+          <summary>Mello Zone (3)</summary>
+          <ul>
+            <li><a href="https://mellozone.site/" target="_blank" rel="noopener">Website</a></li>
+            <li><a href="https://discord.mellozone.site/" target="_blank" rel="noopener">Discord</a></li>
+            <li><a href="https://vrc.group/MELLO.5355" target="_blank" rel="noopener">VRChat group</a></li>
+          </ul>
+        </details>
+        <details class="buddy">
+          <summary>Build (2)</summary>
+          <ul>
+            <li><a href="https://github.com/foulfoxhacks" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://akasammythepuppy.me" target="_blank" rel="noopener">Main site</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="box">
+        <h2><span>HEY WEBSURFER</span></h2>
+        <div class="sidepad">
+          You have sniffed around here
+          <div class="odo" id="odo" aria-label="Your visit count"></div>
+          times!
+          <p class="tiny">(this only counts you. you're the visitor that matters.)</p>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2><span>DROP A LINE</span></h2>
+        <div class="sidepad">
+          <img src="img/mail.gif" alt="" width="32" height="26"><br>
+          <a href="mailto:contact@akasammythepuppy.me">Email me!</a><br>
+          or say hi in the <a href="https://discord.mellozone.site/" target="_blank" rel="noopener">Discord</a>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2><span>FRIENDS</span></h2>
+        <div class="sidepad buttons">
+          <a href="https://mellozone.site/" target="_blank" rel="noopener"><img src="img/btn-mellozone.gif" alt="Mello Zone"></a>
+          <a href="https://marshmellofoxy.com" target="_blank" rel="noopener"><img src="img/btn-goodpup.gif" alt="Mello's site: certified good pup"></a>
+          <a href="https://www.twitch.tv/akasammythepuppy" target="_blank" rel="noopener"><img src="img/btn-live.gif" alt="Watch me live"></a>
+        </div>
+      </section>
+    </aside>
+
+    <section id="center">
+      <div id="browser">
+        <div id="bar">
+          <span id="win-title">FoxScape Navigator</span>
+          <button id="b-min" aria-label="Minimize">_</button>
+          <button id="b-max" aria-label="Maximize">o</button>
+          <button id="b-close" aria-label="Close">x</button>
+        </div>
+        <div id="tools">
+          <button id="b-back">Back</button>
+          <button id="b-fwd">Fwd</button>
+          <button id="b-reload">Reload</button>
+          <button id="b-home">Home</button>
+          <img id="throb" src="img/throbber-still.png" alt="">
+        </div>
+        <form id="addr">
+          <label for="url">Location:</label>
+          <input id="url" value="fox://den/home.html" spellcheck="false" autocomplete="off">
+        </form>
+        <iframe id="view" name="main" src="home.html" title="Page content"></iframe>
+        <div id="status">
+          <div id="status-text">Document: Done</div>
+          <div id="progress"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <aside id="right">
+      <section class="box"><div id="mood"></div></section>
+
+      <section id="amp" aria-label="FoxAmp music player">
+        <div class="amp-head"><span>FOXAMP</span><span>v2.91</span></div>
+        <div class="lcd">
+          <div id="amptime">00:00</div>
+          <canvas id="ampviz" width="37" height="15" aria-hidden="true"></canvas>
+          <div id="ampname"><span></span></div>
+        </div>
+        <div class="ctrl">
+          <button id="a-prev" aria-label="Previous tune">|&lt;</button>
+          <button id="a-play" aria-label="Play or pause" aria-pressed="false">&#9654;</button>
+          <button id="a-stop" aria-label="Stop">[]</button>
+          <button id="a-next" aria-label="Next tune">&gt;|</button>
+        </div>
+        <label>VOL <input id="a-vol" type="range" min="0" max="100" value="35"></label>
+      </section>
+
+      <section id="pet" aria-label="Pocket Sammy virtual pet">
+        <p class="brand">POCKET SAMMY</p>
+        <canvas id="petlcd" width="100" height="60" role="img" aria-label="A tiny Sammy on an LCD screen"></canvas>
+        <div class="row">
+          <button data-act="feed">Feed</button>
+          <button data-act="play">Play</button>
+          <button data-act="boop">Boop</button>
+          <button data-act="nap">Nap</button>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2><span>TO-DO</span></h2>
+        <div class="box-in">
+          <ul id="todo">
+            <li>Finish this website</li>
+            <li>Add more gallery pics</li>
+            <li>Teach the UFO a new trick</li>
+            <li>Stream tonight</li>
+            <li>Pet Mello</li>
+            <li>Drink some water</li>
+            <li>Sleep (lol)</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2><span>MOON WATCH</span></h2>
+        <div class="sidepad">
+          <canvas id="moon" width="32" height="32" aria-hidden="true"></canvas>
+          <p class="tiny">tonight: <span id="moonname"></span></p>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2><span>JUNK DRAWER</span></h2>
+        <div class="sidepad buttons">
+          <img src="img/btn-anybrowser.gif" alt="Best viewed with eyes">
+          <img src="img/btn-nocookies.gif" alt="No cookies, only treats">
+          <img src="img/btn-y2k.gif" alt="Y2K compliant">
+          <img src="img/btn-socks.gif" alt="Striped socks">
+          <img src="img/btn-56k.gif" alt="56k warning">
+          <img src="img/btn-html.gif" alt="Plain old HTML">
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="foot">
+    <div id="flames"></div>
+    <div class="blinkies">
+      <img src="img/blink-exist.gif" alt="You deserve to exist">
+      <img src="img/blink-mello.gif" alt="#KeepItMello">
+      <img src="img/blink-foxxo.gif" alt="Foxxo on the loose">
+      <img src="img/blink-socks.gif" alt="Socks are a lifestyle">
+      <img src="img/blink-gold.gif" alt="Gold chain gang">
+      <img src="img/blink-awoo.gif" alt="Awooooo">
+    </div>
+    <p>&copy; 2026 Sammy. No cookies, no trackers, just treats.
+      <a id="secretpaw" href="#secret" aria-label="A suspicious paw print"><img src="img/paw16.png" alt="" width="16" height="16"></a></p>
+  </footer>
+</div>
+
+<div id="fx" aria-hidden="true"></div>
+<div id="ufo"><button aria-label="A UFO piloted by a fox"><img src="img/ufox.gif" alt=""></button><div id="beam"></div></div>
+<div id="chaser" aria-hidden="true"></div>
+<div id="buddy">
+  <div id="bubble" hidden><button class="x" aria-label="Close tip">x</button><span id="bubbletxt"></span></div>
+  <button id="buddybtn" aria-label="Sammy, your helpful assistant"><img src="img/sammy-idle.gif" alt=""></button>
+</div>
+
+<script src="js/amp.js"></script>
+<script src="js/den.js"></script>
+<script src="js/pet.js"></script>
+</body>
+</html>

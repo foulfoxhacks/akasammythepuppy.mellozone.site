@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-03T23:19:51.048Z",
-  "polledAt": "2026-11-03",
+  "generatedAt": "2026-11-04T03:48:30.612Z",
+  "polledAt": "2026-11-04",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -20,10 +20,9 @@
       "count": 7
     },
     "youtube": {
-      "ok": false,
+      "ok": true,
       "configured": true,
-      "count": 4,
-      "error": "404 Not Found; cached items preserved"
+      "count": 15
     }
   },
   "items": [
@@ -35,7 +34,7 @@
       "title": "AI use shouldn't mean excluding furries #Inclusion #FurryCommunity #MentalHealth #OpenDialogue",
       "text": "AI use shouldn't mean excluding furries #Inclusion #FurryCommunity #MentalHealth #OpenDialogue",
       "url": "https://www.youtube.com/shorts/sJ9ioOD8aes",
-      "published": "2026-11-02T18:05:42+00:00",
+      "published": "2026-11-02T18:05:42Z",
       "author": "Sammy The Femboy Puppy",
       "image": "/assets/social-cache/youtube-cc9c246f8677104f27.webp",
       "imageWidth": 480,
@@ -92,7 +91,7 @@
       "title": "🕊️ #motivational #furryfandom #wordstoliveby #actionsspeaklouder",
       "text": "🕊️ #motivational #furryfandom #wordstoliveby #actionsspeaklouder",
       "url": "https://www.youtube.com/shorts/s0XHrLPA0ps",
-      "published": "2026-10-31T02:00:51+00:00",
+      "published": "2026-10-31T02:00:51Z",
       "author": "Sammy The Femboy Puppy",
       "image": "/assets/social-cache/youtube-c558d37058e4a81171.webp",
       "imageWidth": 480,
@@ -219,7 +218,7 @@
       "title": "Oop, you've found puppy, what do you do?#pupplay #puppyhood #foundyou #contentcreator #boop",
       "text": "Oop, you've found puppy, what do you do?#pupplay #puppyhood #foundyou #contentcreator #boop",
       "url": "https://www.youtube.com/shorts/Ka79Rl534DY",
-      "published": "2026-09-22T17:44:58+00:00",
+      "published": "2026-09-22T17:44:58Z",
       "author": "Sammy The Femboy Puppy",
       "image": "/assets/social-cache/youtube-e8ec7c6905219712b2.webp",
       "imageWidth": 480,
@@ -248,7 +247,7 @@
       "title": "Who am I, what is mello zone.#vrchat #vrchatfurry #mellozone #akasammythepuppy #discordcommuni…",
       "text": "Who am I, what is mello zone.#vrchat #vrchatfurry #mellozone #akasammythepuppy #discordcommunity",
       "url": "https://www.youtube.com/shorts/rtDJ2rQNmAs",
-      "published": "2026-09-02T07:26:52+00:00",
+      "published": "2026-09-02T07:26:52Z",
       "author": "Sammy The Femboy Puppy",
       "image": "/assets/social-cache/youtube-aa20c0238c83654810.webp",
       "imageWidth": 480,

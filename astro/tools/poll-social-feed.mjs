@@ -5,7 +5,7 @@
  * - TikTok: official Display API (`video.list`) using OAuth user tokens.
  * - Instagram: official Instagram API for a Professional account.
  * - Bluesky: public `app.bsky.feed.getAuthorFeed` endpoint; no auth required.
- * - YouTube: official public channel RSS, limited to recent Shorts.
+ * - YouTube: official Data API with YOUTUBE_API_KEY, falling back to the public channel RSS.
  * - Final previews are downloaded into assets/social-cache so visitors do not
  *   depend on expiring TikTok/Instagram CDN URLs.
  * - Rotating TikTok/Instagram tokens can be persisted as AES-256-GCM encrypted
@@ -36,6 +36,7 @@ const TIKTOK_USERNAME = process.env.TIKTOK_USERNAME || 'akasammythepuppy';
 const INSTAGRAM_API_VERSION = process.env.INSTAGRAM_API_VERSION || 'v25.0';
 const INSTAGRAM_AUTH_MODE = String(process.env.INSTAGRAM_AUTH_MODE || 'auto').toLowerCase();
 const YOUTUBE_CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID || 'UCug0-yBZw7F7CXfIymeBrYQ';
+const YOUTUBE_API_ITEMS = 15;
 const USER_AGENT = 'AKASammyThePuppy-SocialFeed/1.0 (+https://akasammythepuppy.me/)';
 
 function clampInt(value, fallback, min, max) {
@@ -452,7 +453,58 @@ async function fetchInstagram(state, keyConfigured) {
   return { configured: true, items };
 }
 
-async function fetchYouTube() {
+function youtubeItem({ videoId, link, title: rawTitle, description: rawDescription, thumbnail, published }) {
+  const title = normalizeText(rawTitle, 160);
+  const description = normalizeText(rawDescription, 500);
+  const short = /\/shorts\//i.test(link);
+  return {
+    id: videoId,
+    platform: 'youtube',
+    kind: 'video',
+    format: short ? 'short' : 'upload',
+    title: titleFromText(title, short ? 'YouTube Short' : 'YouTube video'),
+    text: description || title,
+    url: link,
+    imageRemote: thumbnail,
+    published,
+    author: 'Sammy The Femboy Puppy'
+  };
+}
+
+// The Data API is the primary source: from late October 2026 the public feed below answered 404 or
+// 500 to more than half of all polls, for YouTube's own channel as well. A poll costs three of the
+// key's 10,000 daily quota units.
+async function fetchYouTubeFromApi(key) {
+  const root = 'https://www.googleapis.com/youtube/v3/';
+  const auth = `&key=${encodeURIComponent(key)}`;
+  const channel = YOUTUBE_CHANNEL_ID.slice(2);
+  const playlist = (prefix, maxResults) => `${root}playlistItems?part=contentDetails&maxResults=${maxResults}&playlistId=${prefix}${channel}${auth}`;
+  const ids = (await fetchJson(playlist('UU', YOUTUBE_API_ITEMS))).items
+    ?.map((entry) => entry.contentDetails?.videoId)
+    .filter((id) => /^[\w-]{11}$/.test(id ?? ''));
+  if (!ids?.length) throw new Error('no uploads in the channel playlist');
+  const videos = (await fetchJson(`${root}videos?part=snippet&id=${ids.join(',')}${auth}`)).items;
+  if (!Array.isArray(videos)) throw new Error('no video details');
+  // UUSH is the channel's Shorts playlist. It is undocumented, so losing it costs only the /shorts/
+  // address: a Short opens at /watch as well.
+  const shorts = await fetchJson(playlist('UUSH', 50))
+    .then((list) => new Set(list.items?.map((entry) => entry.contentDetails?.videoId)))
+    .catch(() => new Set());
+  const items = videos.map((video) => {
+    if (video.snippet?.channelId !== YOUTUBE_CHANNEL_ID) throw new Error('a video from another channel');
+    return youtubeItem({
+      videoId: video.id,
+      link: shorts.has(video.id) ? `https://www.youtube.com/shorts/${video.id}` : `https://www.youtube.com/watch?v=${video.id}`,
+      title: video.snippet.title,
+      description: video.snippet.description,
+      thumbnail: video.snippet.thumbnails?.high?.url || `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
+      published: video.snippet.publishedAt || null
+    });
+  }).filter((item) => item.published);
+  return { configured: true, items };
+}
+
+async function fetchYouTubeFromFeed() {
   const url = new URL('https://www.youtube.com/feeds/videos.xml');
   url.searchParams.set('channel_id', YOUTUBE_CHANNEL_ID);
   const response = await fetchWithTimeout(url);
@@ -466,23 +518,34 @@ async function fetchYouTube() {
     const videoId = xmlText(entry, 'yt:videoId');
     const link = entry.match(/<link\s+rel="alternate"\s+href="([^"]+)"\s*\/>/i)?.[1] || '';
     if (!videoId || !/youtube\.com\//i.test(link)) return null;
-    const title = normalizeText(xmlText(entry, 'title'), 160);
-    const description = normalizeText(xmlText(entry, 'media:description'), 500);
     const thumbnail = entry.match(/<media:thumbnail\s+url="([^"]+)"/i)?.[1] || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-    return {
-      id: videoId,
-      platform: 'youtube',
-      kind: 'video',
-      format: /\/shorts\//i.test(link) ? 'short' : 'upload',
-      title: titleFromText(title, /\/shorts\//i.test(link) ? 'YouTube Short' : 'YouTube video'),
-      text: description || title,
-      url: decodeXml(link),
-      imageRemote: decodeXml(thumbnail),
-      published: xmlText(entry, 'published') || null,
-      author: 'Sammy The Femboy Puppy'
-    };
+    return youtubeItem({
+      videoId,
+      link: decodeXml(link),
+      title: xmlText(entry, 'title'),
+      description: xmlText(entry, 'media:description'),
+      thumbnail: decodeXml(thumbnail),
+      published: xmlText(entry, 'published') || null
+    });
   }).filter((item) => item?.url && item?.published);
   return { configured: true, items };
+}
+
+// A failure message is published in social-feed.json, so the key is taken out of it.
+export async function fetchYouTube() {
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key) return fetchYouTubeFromFeed();
+  try {
+    return await fetchYouTubeFromApi(key);
+  } catch (error) {
+    const reason = String(error.message).replaceAll(key, '[key]');
+    warn(`YouTube API failed (${reason}); trying the public feed`);
+    try {
+      return await fetchYouTubeFromFeed();
+    } catch (feedError) {
+      throw new Error(`API: ${reason}; feed: ${feedError.message}`);
+    }
+  }
 }
 
 function extractBlueskyImage(embed) {

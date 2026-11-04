@@ -1,5 +1,23 @@
 # Screaming Frog follow-up regression log
 
+## YouTube moves to the Data API — 2026-11-03
+
+- `check-feed-delivery health social` failed on `youtube: 404 Not Found; cached items preserved`. The
+  feed history showed it flapping since at least 27 October: 12 of the last 21 recorded polls failed.
+- Ruled out by measurement:
+  - **The channel ID** is right: the channel page, its canonical address and its RSS link agree.
+  - **The User-Agent.** One browser-UA request answered 200, which looked like the cause, but 32
+    repeated requests from curl, a browser UA, a bot UA and Node's fetch all answered 404 or 500.
+    YouTube's own channel answered 404 too. That 200 was chance.
+  - **Lost items.** "15 fetched" against "4 cached" is not a loss: four are shown either way.
+- Fix: `fetchYouTube` uses the Data API when `YOUTUBE_API_KEY` is set and falls back to RSS, both
+  through `youtubeItem`. The poll step in `update-social-feed.yml` now receives the key.
+- Failed on the way, then fixed:
+  - **A build in the shared checkout would have carried another session's uncommitted `astro/`
+    edits** into the sitemap and crawler snapshot, so this was built in a clean `git worktree`.
+  - **A worktree under the scratch directory failed with "Filename too long"**: the repository's
+    changelog paths pass Windows' limit there. A short path works.
+
 ## After the 3 November release — 2026-11-03
 
 - Production passed: 58 sitemap routes on fresh GET and HEAD, a conditional 304 with the same robots

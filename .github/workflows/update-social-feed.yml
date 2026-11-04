@@ -48,6 +48,7 @@ jobs:
           INSTAGRAM_API_VERSION: ${{ vars.INSTAGRAM_API_VERSION }}
           INSTAGRAM_AUTH_MODE: ${{ vars.INSTAGRAM_AUTH_MODE }}
           YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           SOCIAL_FEED_STATE_KEY: ${{ secrets.SOCIAL_FEED_STATE_KEY }}
           SOCIAL_FEED_LIMIT: "16"
           SOCIAL_FEED_SOURCE_LIMIT: "12"

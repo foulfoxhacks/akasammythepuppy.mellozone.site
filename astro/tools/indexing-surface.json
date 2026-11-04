@@ -1509,6 +1509,41 @@
           "WebSite"
         ]
       },
+      "/changelog/youtube-feed-api/": {
+        "title": "YouTube videos now arrive through YouTube&#39;s own API | Sammy",
+        "description": "The site now reads YouTube through the official API, after the public feed began failing more than half of its polls. The feed stays as a fallback.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/youtube-feed-api/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/youtube-feed-api/ [en-US]",
+          "https://akasammythepuppy.me/changelog/youtube-feed-api/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/youtube-feed-api/",
+        "ogTitle": "YouTube videos now arrive through YouTube's own API | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social-card-v8.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/community.html": {
         "title": "Community moved | Sammy The Femboy Puppy",
         "description": null,
@@ -5573,6 +5608,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/translated-pages/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/youtube-feed-api/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

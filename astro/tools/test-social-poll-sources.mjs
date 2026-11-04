@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {resolveSource, selectFeedItems} from './poll-social-feed.mjs';
+import {fetchYouTube, resolveSource, selectFeedItems} from './poll-social-feed.mjs';
 
 // The poller's per-source decisions are the difference between "a platform is quiet" and "a
 // platform silently vanished from the site". Each branch is asserted here rather than inferred
@@ -104,4 +104,119 @@ test('the feed limit is respected', () => {
     tiktok: {items: Array.from({length: 12}, (_, index) => item('tiktok', `2026-08-${String(index + 10)}`))}
   };
   assert.equal(selectFeedItems(results, 16).length, 16);
+});
+
+// YouTube's Data API is the primary source and its public feed the fallback. The feed answered 404
+// or 500 to most polls from late October 2026, so each path is asserted against a stand-in fetch.
+const CHANNEL = 'UCug0-yBZw7F7CXfIymeBrYQ';
+const KEY = 'test-youtube-key';
+const json = (body, status = 200) => new Response(JSON.stringify(body), {status});
+const video = (id, snippet = {}) => ({id, snippet: {
+  channelId: CHANNEL,
+  title: `Title of ${id}`,
+  description: `About ${id}`,
+  publishedAt: '2026-11-01T12:00:00Z',
+  thumbnails: {high: {url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`}},
+  ...snippet
+}});
+const playlist = (...ids) => ({items: ids.map((videoId) => ({contentDetails: {videoId}}))});
+const SHORT = 'shortvideo1', UPLOAD = 'uploadvide1';
+const feedXml = `<feed><entry><yt:videoId>feedvideo01</yt:videoId><title>From the feed</title>
+<link rel="alternate" href="https://www.youtube.com/shorts/feedvideo01"/><published>2026-10-01T00:00:00+00:00</published>
+<media:thumbnail url="https://i1.ytimg.com/vi/feedvideo01/hqdefault.jpg"/><media:description>Feed text</media:description></entry></feed>`;
+const api = {
+  uploads: () => json(playlist(UPLOAD, SHORT)),
+  shorts: () => json(playlist(SHORT)),
+  videos: () => json({items: [video(UPLOAD), video(SHORT)]}),
+  feed: () => new Response(feedXml)
+};
+
+async function withYouTube(routes, run, key = KEY) {
+  const real = {fetch: globalThis.fetch, key: process.env.YOUTUBE_API_KEY, warn: console.warn};
+  const requests = [];
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    requests.push(url);
+    const route = url.includes('feeds/videos.xml') ? routes.feed
+      : url.includes('/videos?') ? routes.videos
+      : url.includes('playlistId=UUSH') ? routes.shorts
+      : routes.uploads;
+    return route ? route() : new Response('', {status: 404, statusText: 'Not Found'});
+  };
+  if (key) process.env.YOUTUBE_API_KEY = key;
+  else delete process.env.YOUTUBE_API_KEY;
+  console.warn = () => {};
+  try {
+    return await run(requests);
+  } finally {
+    globalThis.fetch = real.fetch;
+    console.warn = real.warn;
+    if (real.key === undefined) delete process.env.YOUTUBE_API_KEY;
+    else process.env.YOUTUBE_API_KEY = real.key;
+  }
+}
+
+test('YouTube comes from the Data API, and the public feed is not asked', async () => {
+  await withYouTube(api, async (requests) => {
+    const {items, configured} = await fetchYouTube();
+    assert.equal(configured, true);
+    const [upload, short] = items;
+    assert.deepEqual([upload.format, upload.url], ['upload', `https://www.youtube.com/watch?v=${UPLOAD}`]);
+    assert.deepEqual([short.format, short.url], ['short', `https://www.youtube.com/shorts/${SHORT}`]);
+    assert.equal(upload.platform, 'youtube');
+    assert.equal(upload.title, `Title of ${UPLOAD}`);
+    assert.equal(upload.text, `About ${UPLOAD}`);
+    assert.equal(upload.imageRemote, `https://i.ytimg.com/vi/${UPLOAD}/hqdefault.jpg`);
+    assert.equal(upload.published, '2026-11-01T12:00:00Z');
+    assert.equal(requests.filter((url) => url.includes('feeds/videos.xml')).length, 0);
+    assert.ok(requests[0].includes(`playlistId=UU${CHANNEL.slice(2)}`), 'the uploads playlist follows from the channel ID');
+  });
+});
+
+test('losing the undocumented Shorts playlist costs only the /shorts/ address', async () => {
+  await withYouTube({...api, shorts: undefined}, async () => {
+    const {items} = await fetchYouTube();
+    assert.equal(items.length, 2);
+    assert.ok(items.every((entry) => entry.format === 'upload' && entry.url.includes('/watch?v=')), 'every video still opens at /watch');
+  });
+});
+
+test('the public feed takes over when the API fails, in the same item shape', async () => {
+  await withYouTube({feed: api.feed}, async () => {
+    const [entry] = (await fetchYouTube()).items;
+    assert.deepEqual([entry.id, entry.format, entry.title, entry.text], ['feedvideo01', 'short', 'From the feed', 'Feed text']);
+    assert.equal(entry.url, 'https://www.youtube.com/shorts/feedvideo01');
+  });
+});
+
+test('a video from another channel is refused rather than published', async () => {
+  const routes = {...api, videos: () => json({items: [video(UPLOAD, {channelId: 'UCsomeoneelse'})]})};
+  await withYouTube(routes, async () => {
+    assert.deepEqual((await fetchYouTube()).items.map((entry) => entry.id), ['feedvideo01']);
+  });
+});
+
+test('an API with no uploads is a failure, not an empty channel', async () => {
+  await withYouTube({...api, uploads: () => json({items: []})}, async () => {
+    assert.deepEqual((await fetchYouTube()).items.map((entry) => entry.id), ['feedvideo01']);
+  });
+});
+
+test('when both sources fail, both reasons are reported and the key is not', async () => {
+  const uploads = () => json({error: {message: `Bad request for key ${KEY}`}}, 403);
+  await withYouTube({uploads}, async () => {
+    await assert.rejects(fetchYouTube(), (error) => {
+      assert.match(error.message, /^API: 403 Bad request for key \[key\]; feed: 404 Not Found$/);
+      assert.ok(!error.message.includes(KEY), 'this message is published in social-feed.json');
+      return true;
+    });
+  });
+});
+
+test('without a key the public feed is the only source', async () => {
+  await withYouTube({feed: api.feed}, async (requests) => {
+    assert.equal((await fetchYouTube()).items.length, 1);
+    assert.equal(requests.length, 1);
+    assert.ok(requests[0].includes('feeds/videos.xml'));
+  }, null);
 });

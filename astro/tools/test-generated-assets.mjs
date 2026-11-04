@@ -16,6 +16,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const BUNDLES = [
   { source: 'public/assets/js/site-v18.js', bundle: 'public/assets/js/site-v18.min.js', loader: 'js' },
   { source: 'public/assets/js/site-motion.js', bundle: 'public/assets/js/site-motion.min.js', loader: 'js' },
+  { source: 'public/assets/js/report-form.js', bundle: 'public/assets/js/report-form.min.js', loader: 'js' },
   { source: 'public/assets/js/site-analytics.js', bundle: 'public/assets/js/site-analytics.min.js', loader: 'js' },
   { source: 'src/styles/site-v18.css', bundle: 'public/assets/css/site-v18.min.css', loader: 'css' },
   { source: 'src/styles/site-home-v19.css', bundle: 'public/assets/css/site-home-v19.min.css', loader: 'css' },

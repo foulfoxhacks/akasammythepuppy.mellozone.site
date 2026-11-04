@@ -59,6 +59,14 @@ const routeMap=new Map([
   ['src/pages/press.astro','/press/'],
   ['src/page-source/privacy.html','/privacy/'],
   ['src/page-source/terms.html','/terms/'],
+  ['src/page-source/trust.html','/trust/'],
+  ['src/page-source/stream-rules.html','/stream-rules/'],
+  ['src/page-source/conduct.html','/conduct/'],
+  ['src/page-source/do-not-share.html','/do-not-share/'],
+  ['src/page-source/report.html','/report/'],
+  ['src/page-source/gdpr.html','/trust/gdpr/'],
+  ['src/page-source/responsible-ai.html','/trust/responsible-ai/'],
+  ['src/page-source/coppa.html','/trust/coppa/'],
   ['src/pages/media-kit.astro','/media-kit/'],
   ['src/pages/projects/index.astro','/projects/']
 ]);

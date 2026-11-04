@@ -20,6 +20,7 @@ const INDEXABLE_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1
 const NON_INDEXABLE_ROBOTS = 'noindex, follow';
 const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/press/', '/privacy/', '/terms/', '/blog/', '/changelog/', '/projects/']);
 INDEXABLE_PATHS.add('/media-kit/');
+for (const path of ['/trust/', '/stream-rules/', '/conduct/', '/do-not-share/', '/report/', '/trust/gdpr/', '/trust/responsible-ai/', '/trust/coppa/']) INDEXABLE_PATHS.add(path);
 
 function isIndexablePath(pathname) {
   // A translated page is indexable only once its language is marked indexed: until someone fluent

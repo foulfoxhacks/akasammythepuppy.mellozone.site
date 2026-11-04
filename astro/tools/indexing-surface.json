@@ -1649,6 +1649,41 @@
           "WebSite"
         ]
       },
+      "/changelog/trust-and-safety-pages/": {
+        "title": "Trust and safety pages | Sammy The Femboy Puppy",
+        "description": "New pages cover stream rules, conduct, GDPR, responsible AI and children's privacy, and the report form is now open. The Terms and Privacy Policy changed too.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/trust-and-safety-pages/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/trust-and-safety-pages/ [en-US]",
+          "https://akasammythepuppy.me/changelog/trust-and-safety-pages/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/trust-and-safety-pages/",
+        "ogTitle": "Trust and safety pages | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/youtube-feed-api/": {
         "title": "YouTube videos now arrive through YouTube&#39;s own API | Sammy",
         "description": "The site now reads YouTube through the official API, after the public feed began failing more than half of its polls. The feed stays as a fallback.",
@@ -1735,6 +1770,37 @@
         "ogUrl": "https://akasammythepuppy.me/community/",
         "ogTitle": "Mello Zone Community | Sammy The Femboy Puppy",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-community.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/conduct/": {
+        "title": "Conduct Policy | Sammy The Femboy Puppy",
+        "description": "How people treat each other in Sammy’s spaces. Hate, harassment and scams aren’t welcome in chat, DMs, voice, VRChat or in person.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/conduct/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/conduct/",
+        "ogTitle": "Conduct Policy | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -2267,6 +2333,37 @@
           "ListItem",
           "Person",
           "SoftwareSourceCode",
+          "WebSite"
+        ]
+      },
+      "/do-not-share/": {
+        "title": "Do Not Share My Information | Sammy The Femboy Puppy",
+        "description": "What counts as private for Sammy The Femboy Puppy, what’s fine to share, and what to do if you see private information posted.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/do-not-share/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/do-not-share/",
+        "ogTitle": "Do Not Share My Information | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
           "WebSite"
         ]
       },
@@ -4396,6 +4493,37 @@
           "WebSite"
         ]
       },
+      "/report/": {
+        "title": "Report a Problem | Sammy The Femboy Puppy",
+        "description": "Tell Sammy about abuse, a scam, private information being shared, or something broken on this site. Every report is read.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/report/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/report/",
+        "ogTitle": "Report a Problem | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/ru/about/": {
         "title": "О Sammy The Femboy Puppy | Фурри-автор в VRChat",
         "description": "Sammy The Femboy Puppy, также известный как AKASammyThePuppy, — фурри-автор в VRChat, стример, разработчик и основатель Mello Zone. Здесь вся история.",
@@ -4918,6 +5046,37 @@
           "WebSite"
         ]
       },
+      "/stream-rules/": {
+        "title": "Stream Rules | Sammy The Femboy Puppy",
+        "description": "The rules for Sammy’s stream chat, and a guide for new viewers who haven’t met furry, pup, therian or age regression spaces before.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/stream-rules/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/stream-rules/",
+        "ogTitle": "Stream Rules | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/terms/": {
         "title": "Terms of Service | Sammy The Femboy Puppy",
         "description": "The terms for using akasammythepuppy.me, including content ownership, third-party platform terms, acceptable use and disclaimers.",
@@ -4955,6 +5114,139 @@
           "ImageObject",
           "ListItem",
           "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/trust/coppa/": {
+        "title": "Children’s Privacy | Sammy The Femboy Puppy",
+        "description": "akasammythepuppy.me is for adults aged 18 and over. What it collects, and what parents and guardians can do.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/trust/coppa/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/trust/coppa/",
+        "ogTitle": "Children’s Privacy | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "BreadcrumbList",
+          "FAQPage",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "Question",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/trust/gdpr/": {
+        "title": "GDPR and Your Rights | Sammy The Femboy Puppy",
+        "description": "If you’re in the EU or UK, the GDPR and UK GDPR give you rights over your personal data. How they apply to akasammythepuppy.me.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/trust/gdpr/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/trust/gdpr/",
+        "ogTitle": "GDPR and Your Rights | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "BreadcrumbList",
+          "FAQPage",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "Question",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/trust/": {
+        "title": "Trust and Safety | Sammy The Femboy Puppy",
+        "description": "How akasammythepuppy.me and Sammy’s streams keep people safe, how your information is handled, and where to go if something’s wrong.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/trust/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/trust/",
+        "ogTitle": "Trust and Safety | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/trust/responsible-ai/": {
+        "title": "Responsible AI | Sammy The Femboy Puppy",
+        "description": "AI may be used on akasammythepuppy.me. Where it helps, where it doesn’t, and what happens with your data.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/trust/responsible-ai/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/trust/responsible-ai/",
+        "ogTitle": "Responsible AI | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Answer",
+          "BreadcrumbList",
+          "FAQPage",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "Question",
           "WebPage",
           "WebSite"
         ]
@@ -5777,6 +6069,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/trust-and-safety-pages/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/youtube-feed-api/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -5789,10 +6087,22 @@
           "images": 1
         },
         {
+          "loc": "https://akasammythepuppy.me/conduct/",
+          "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/connect/",
           "changefreq": "monthly",
           "priority": "0.80",
           "images": 6
+        },
+        {
+          "loc": "https://akasammythepuppy.me/do-not-share/",
+          "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
         },
         {
           "loc": "https://akasammythepuppy.me/live/",
@@ -5825,13 +6135,49 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/report/",
+          "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/schedule/",
           "changefreq": "daily",
           "priority": "0.80",
           "images": 1
         },
         {
+          "loc": "https://akasammythepuppy.me/stream-rules/",
+          "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/terms/",
+          "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/trust/",
+          "changefreq": "yearly",
+          "priority": "0.40",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/trust/coppa/",
+          "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/trust/gdpr/",
+          "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/trust/responsible-ai/",
           "changefreq": "yearly",
           "priority": "0.30",
           "images": 0

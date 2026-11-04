@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 
 export function fingerprintedScript(filename,bytes) {
-  if (!/^site-(v18|motion|analytics)\.min\.js$/.test(filename)) throw new Error('Unexpected script');
+  if (!/^(site-(v18|motion|analytics)|report-form)\.min\.js$/.test(filename)) throw new Error('Unexpected script');
   const hash=createHash('sha256').update(bytes).digest('hex').slice(0,20);
   return `/assets/js/versioned/${filename.replace(/\.js$/,'')}.${hash}.js`;
 }
@@ -19,7 +19,7 @@ export function rewriteScripts(html,manifest) {
 async function main() {
   const manifest=new Map();
   await fs.mkdir('dist/assets/js/versioned',{recursive:true});
-  for(const filename of ['site-v18.min.js','site-motion.min.js','site-analytics.min.js']) {
+  for(const filename of ['site-v18.min.js','site-motion.min.js','site-analytics.min.js','report-form.min.js']) {
     const source=`/assets/js/${filename}`;
     const bytes=await fs.readFile(path.join('dist',source));
     const destination=fingerprintedScript(filename,bytes);
@@ -34,6 +34,6 @@ async function main() {
     }
   }
   await walk('dist');
-  console.log('[scripts] Three first-party bundles fingerprinted; originals retained');
+  console.log('[scripts] Four first-party bundles fingerprinted; originals retained');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)await main();

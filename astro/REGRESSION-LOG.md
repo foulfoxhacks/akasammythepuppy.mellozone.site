@@ -17,6 +17,28 @@
   - **Fixing those two then failed `tools/audit.py`**: `image_src must match og:image`, because the
     fix moved the meta tags and left the `image_src` link behind.
 
+## Trust pages, the report form, and a stale GitHub secret — 2026-11-04
+
+- **Admin sign-in failed with "GitHub did not return a token".** GitHub redirected back with a code,
+  so the client ID and redirect were fine, and the failure was the token exchange. The code hid
+  GitHub's answer behind `.catch(() => ({}))`. A probe with the real client ID and a fake code answers
+  `incorrect_client_credentials` for a wrong secret and `bad_verification_code` for a right one. The
+  secret on record failed that, so it has been regenerated since. The page now shows GitHub's error
+  code, which is not secret.
+- The new pages are English only. Privacy and Terms are translated, so their 33 new segments went into
+  all seven catalogs. If a page is added to `TRANSLATED_ROUTES`, its text must be translated first.
+- Turnstile loads on first use of the form, not with the page, so readers never fetch it.
+  `challenges.cloudflare.com` is in `script-src` and `frame-src`.
+- The guestbook was in the approved wording, but it does not exist, so it is out of the published
+  text. Add it back to Privacy, GDPR, COPPA and Terms on the day it ships.
+- Failed on the way, then fixed:
+  - **A heredoc lost backslashes** in a script, twice. JavaScript that holds regular expressions or
+    escapes goes in a real file, not a `node - <<'EOF'` block.
+  - **`indexOf` found the summary line instead of the body** in a changelog file, cutting off its
+    frontmatter. Files with frontmatter get rewritten whole.
+  - **The preview stopped mid-run twice**, which reports as `ECONNREFUSED` from the suite running at
+    the time. Check `curl` before reading such a failure as a site problem.
+
 ## Report backend — 2026-11-04
 
 - `/api/report` and `/admin/reports` are live, with no public form yet: the page's wording is not

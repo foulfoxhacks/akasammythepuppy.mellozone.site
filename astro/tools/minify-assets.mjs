@@ -20,7 +20,7 @@ import { DISPLAY_BUNDLE, displayBundle } from './derive-theme-css.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const JS_SOURCES = ['site-v18.js', 'site-motion.js', 'site-analytics.js'];
+const JS_SOURCES = ['site-v18.js', 'site-motion.js', 'site-analytics.js', 'report-form.js'];
 const CSS_SOURCES = ['site-v18.css', 'site-home-v19.css', 'site-portfolio-v24.css', 'site-feed-v23.css'];
 
 async function minify(inputPath, outputPath, loader) {

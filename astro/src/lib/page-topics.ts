@@ -102,6 +102,62 @@ const PAGE_KEYWORDS: Record<string, readonly string[]> = {
     'Astro',
     'Cloudflare Worker'
   ],
+  [`${SITE}/trust/`]: [
+    "Sammy The Femboy Puppy trust and safety",
+    "community safety",
+    "privacy",
+    "report a problem",
+    "stream rules"
+  ],
+  [`${SITE}/stream-rules/`]: [
+    "Sammy The Femboy Puppy stream rules",
+    "stream chat rules",
+    "furry community",
+    "pup community",
+    "VRChat streams"
+  ],
+  [`${SITE}/conduct/`]: [
+    "Sammy The Femboy Puppy conduct policy",
+    "harassment policy",
+    "hate speech policy",
+    "scam warning",
+    "VRChat safety"
+  ],
+  [`${SITE}/do-not-share/`]: [
+    "Sammy The Femboy Puppy privacy request",
+    "doxxing",
+    "do not share",
+    "impersonation",
+    "creator safety"
+  ],
+  [`${SITE}/report/`]: [
+    "Report a problem",
+    "report abuse",
+    "Sammy The Femboy Puppy",
+    "report a scam",
+    "community safety"
+  ],
+  [`${SITE}/trust/gdpr/`]: [
+    "GDPR",
+    "UK GDPR",
+    "data protection rights",
+    "Sammy The Femboy Puppy privacy",
+    "data controller"
+  ],
+  [`${SITE}/trust/responsible-ai/`]: [
+    "Responsible AI",
+    "AI disclosure",
+    "AI-assisted code",
+    "Sammy The Femboy Puppy",
+    "AI training policy"
+  ],
+  [`${SITE}/trust/coppa/`]: [
+    "COPPA",
+    "children’s privacy",
+    "parents and guardians",
+    "Sammy The Femboy Puppy",
+    "under 13"
+  ],
   [`${SITE}/privacy/`]: [
     'Sammy The Femboy Puppy privacy policy',
     'website analytics',
@@ -136,7 +192,15 @@ const PAGE_LABELS: Record<string, string> = {
   [`${SITE}/blog/`]: 'Blog',
   [`${SITE}/changelog/`]: 'Changelog',
   [`${SITE}/privacy/`]: 'Privacy',
-  [`${SITE}/terms/`]: 'Terms'
+  [`${SITE}/terms/`]: 'Terms',
+  [`${SITE}/trust/`]: "Trust",
+  [`${SITE}/stream-rules/`]: "Stream rules",
+  [`${SITE}/conduct/`]: "Conduct policy",
+  [`${SITE}/do-not-share/`]: "Do not share",
+  [`${SITE}/report/`]: "Report",
+  [`${SITE}/trust/gdpr/`]: "GDPR",
+  [`${SITE}/trust/responsible-ai/`]: "Responsible AI",
+  [`${SITE}/trust/coppa/`]: "Children’s privacy"
 };
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -24,7 +24,7 @@
     "test:built": "node --test tools/test-dead-css.mjs tools/test-site-chrome.mjs tools/test-link-names.mjs tools/test-indexing-surface.mjs tools/test-live-islands.mjs tools/test-moved-paths.mjs tools/test-feed-pages.mjs tools/test-i18n.mjs",
     "check:live": "node tools/check-canonical-delivery.mjs",
     "test:revalidation": "node tools/check-revalidation.mjs",
-    "test:browser": "node tools/test-browser.mjs && node tools/test-privacy-signal.mjs && node tools/test-live-badge.mjs",
+    "test:browser": "node tools/test-browser.mjs && node tools/test-privacy-signal.mjs && node tools/test-live-badge.mjs && node tools/test-report-form.mjs",
     "test:lighthouse": "node tools/test-lighthouse.mjs",
     "test:interactions": "node tools/test-interactions.mjs",
     "test:a11y": "node tools/test-responsive-a11y.mjs && node tools/test-text-fit.mjs && node tools/test-themes.mjs",

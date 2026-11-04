@@ -42,7 +42,15 @@ export const AUTHORED_ROUTES = {
   '/connect/': 'connect.html',
   '/press/': 'press.html',
   '/privacy/': 'privacy.html',
-  '/terms/': 'terms.html'
+  '/terms/': 'terms.html',
+  '/trust/': 'trust.html',
+  '/stream-rules/': 'stream-rules.html',
+  '/conduct/': 'conduct.html',
+  '/do-not-share/': 'do-not-share.html',
+  '/report/': 'report.html',
+  '/trust/gdpr/': 'gdpr.html',
+  '/trust/responsible-ai/': 'responsible-ai.html',
+  '/trust/coppa/': 'coppa.html'
 };
 
 // Islands a page source renders through <!--island:NAME--> markers. Their server-rendered markup is

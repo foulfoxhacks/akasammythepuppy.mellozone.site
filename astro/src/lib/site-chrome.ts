@@ -54,7 +54,8 @@ export const FOOTER_NAV: ReadonlyArray<readonly [string, string]> = [
 /** Policy pages, linked beside the copyright line rather than in the footer navigation. */
 export const LEGAL_NAV: ReadonlyArray<readonly [string, string]> = [
   ['/privacy/', 'Privacy'],
-  ['/terms/', 'Terms']
+  ['/terms/', 'Terms'],
+  ['/trust/', 'Trust']
 ];
 
 /**

@@ -531,7 +531,9 @@ async function finishGithubLogin(request, env) {
     signal: AbortSignal.timeout(15000)
   }).then((response) => response.json()).catch(() => ({}));
   if (!token.access_token) {
-    return html(page('Sign-in failed', '<h1>Sign-in failed</h1><p>GitHub did not return a token. Start again from <a href="/admin/">the admin page</a>.</p>'), 400);
+    const reason = String(token.error ?? 'no_answer').slice(0, 60);
+    console.log(JSON.stringify({type: 'admin_sign_in_failed', reason}));
+    return html(page('Sign-in failed', `<h1>Sign-in failed</h1><p>GitHub did not return a token (${escapeHtml(reason)}). Start again from <a href="/admin/">the admin page</a>.</p>`), 400);
   }
 
   const who = await fetch('https://api.github.com/user', {

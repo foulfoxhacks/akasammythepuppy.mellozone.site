@@ -742,6 +742,19 @@
     "/privacy/",
     "/terms/"
   ],
+  "Trust": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
   "Cookie choices": [
     "/",
     "/about/",
@@ -3875,7 +3888,7 @@
   "How akasammythepuppy.me handles information about visitors, and the information it receives from the social platforms connected to Sammy’s own accounts.": [
     "/privacy/"
   ],
-  "Effective <time datetime=\"2026-11-03\">November 3, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
+  "Effective <time datetime=\"2026-11-04\">November 4, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
   "Summary": [
@@ -3896,7 +3909,7 @@
   "Data deletion": [
     "/privacy/"
   ],
-  "akasammythepuppy.me is the personal creator website of Sammy The Femboy Puppy (AKASammyThePuppy). It has no visitor accounts, sign-ups, comments or contact forms, and it does not ask you for personal information.": [
+  "akasammythepuppy.me is the personal creator website of Sammy The Femboy Puppy (AKASammyThePuppy), who runs and controls it. It has no visitor accounts or sign-ups. It only receives personal information from you if you choose to send a report.": [
     "/privacy/"
   ],
   "Optional analytics from Google, Microsoft, Meta and Sentry load only if you agree to them in the cookie banner, and never when your browser sends a Global Privacy Control or Do Not Track signal.": [
@@ -3959,6 +3972,15 @@
   "The site sets one cookie for visitors, <code>cc_cookie</code>, which remembers your cookie choices for six months. Google, Microsoft and Meta set their own cookies only if you allow them, as described above. The owner-only admin area uses cookies that are strictly necessary for signing in.": [
     "/privacy/"
   ],
+  "Reports": [
+    "/privacy/"
+  ],
+  "The <a href=\"/report/\">report form</a> collects what you write and, if you choose to give it, your email address. Your report is stored encrypted on Cloudflare, and a copy is emailed to Sammy through Cloudflare and Zoho. It’s used only to look into and act on the problem. Reports are kept for 12 months, unless they’re needed longer to protect someone’s safety or meet a legal duty. Please don’t include anyone’s private details unless they’re needed.": [
+    "/privacy/"
+  ],
+  "Cloudflare Turnstile protects the form from bots. It loads when you start using the form, checks signals from your browser and device, and Cloudflare handles those under its own privacy policy. The site doesn’t store your IP address with a report.": [
+    "/privacy/"
+  ],
   "To keep its creator pages current, the site connects to Sammy’s own accounts through each platform’s official API, with Sammy’s authorization. These connections are not used to sign visitors in, and they never request access to anyone else’s account. The information is used only to display Sammy’s public content and dated account totals on the home, work and media kit pages. It is not sold, not used to target advertising and not combined with visitor analytics.": [
     "/privacy/"
   ],
@@ -4004,6 +4026,9 @@
   "A stored platform authorization is deleted as soon as that platform is disconnected.": [
     "/privacy/"
   ],
+  "Reports are kept for 12 months.": [
+    "/privacy/"
+  ],
   "To ask for any information this site holds about you to be deleted, email <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a> with the subject “Data deletion request”.": [
     "/privacy/"
   ],
@@ -4028,7 +4053,7 @@
   "Children": [
     "/privacy/"
   ],
-  "This site is not directed to children under 13, and it does not knowingly collect personal information from them.": [
+  "This site is for adults aged 18 and over. It is not directed to children, and it does not knowingly collect personal information from anyone under 18. See <a href=\"/trust/coppa/\">Children’s privacy</a>.": [
     "/privacy/"
   ],
   "Use Cookie choices at the bottom of any page to change or withdraw your consent.": [
@@ -4038,6 +4063,12 @@
     "/privacy/"
   ],
   "Block or clear cookies in your browser settings.": [
+    "/privacy/"
+  ],
+  "To remove a report you sent, email the contact address below.": [
+    "/privacy/"
+  ],
+  "People in the EU and UK can read more about their rights on the <a href=\"/trust/gdpr/\">GDPR page</a>.": [
     "/privacy/"
   ],
   "Depending on where you live, you may have the right to access, correct or delete personal information about you, or to object to its use. To exercise any of these rights, use the contact address below.": [
@@ -4052,8 +4083,9 @@
   "Privacy questions and requests: <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
-  "Last Updated: <time datetime=\"2026-11-03\">November 3, 2026</time>": [
-    "/privacy/"
+  "Last Updated: <time datetime=\"2026-11-04\">November 4, 2026</time>": [
+    "/privacy/",
+    "/terms/"
   ],
   "Privacy Policy | Sammy The Femboy Puppy": [
     "/privacy/"
@@ -4070,7 +4102,7 @@
   "The terms for using akasammythepuppy.me, the personal creator website of Sammy The Femboy Puppy (AKASammyThePuppy).": [
     "/terms/"
   ],
-  "Effective <time datetime=\"2026-10-26\">October 26, 2026</time>.": [
+  "Effective <time datetime=\"2026-11-04\">November 4, 2026</time>.": [
     "/terms/"
   ],
   "Using the site": [
@@ -4091,7 +4123,28 @@
   "Disclaimer": [
     "/terms/"
   ],
+  "Liability": [
+    "/terms/"
+  ],
   "By using akasammythepuppy.me you agree to these terms and to the <a href=\"/privacy/\">Privacy Policy</a>. If you do not agree, please do not use the site. The site presents Sammy’s creator work, streams, community and projects. It has no visitor accounts and offers no paid services.": [
+    "/terms/"
+  ],
+  "Who runs this site": [
+    "/terms/"
+  ],
+  "akasammythepuppy.me is run and controlled by Sammy The Femboy Puppy. In these terms, “Sammy” means the person who runs it.": [
+    "/terms/"
+  ],
+  "Community rules": [
+    "/terms/"
+  ],
+  "The <a href=\"/stream-rules/\">stream rules</a> and <a href=\"/conduct/\">conduct policy</a> are part of these terms when you use the report form or take part in Sammy’s streams.": [
+    "/terms/"
+  ],
+  "Your age": [
+    "/terms/"
+  ],
+  "You must be at least 18 to send anything through this site or take part in Sammy’s streams and community spaces. See <a href=\"/trust/coppa/\">Children’s privacy</a>.": [
     "/terms/"
   ],
   "Content and ownership": [
@@ -4154,6 +4207,21 @@
   "Do not impersonate Sammy or suggest an affiliation or endorsement that does not exist.": [
     "/terms/"
   ],
+  "Reports and moderation": [
+    "/terms/"
+  ],
+  "Reports are private. Sammy may use them to look into a problem, act on it and share what’s needed with a platform or the authorities.": [
+    "/terms/"
+  ],
+  "Sammy decides what appears on this site and in Sammy’s spaces, and may remove anything or block anyone from the report form or chat, with or without notice. Sammy isn’t obliged to monitor everything.": [
+    "/terms/"
+  ],
+  "Copyright complaints": [
+    "/terms/"
+  ],
+  "If something here infringes your copyright, use the <a href=\"/report/\">report form</a> or email <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a> with the work, the page address and your contact details.": [
+    "/terms/"
+  ],
   "Accuracy of figures and schedules": [
     "/terms/"
   ],
@@ -4166,7 +4234,31 @@
   "Links to other websites are provided for convenience. Their content and privacy practices are their own.": [
     "/terms/"
   ],
-  "The site is provided as it is, without warranties of any kind. To the fullest extent the law allows, Sammy is not liable for any loss arising from use of the site or reliance on its content.": [
+  "Nothing on this site is legal, medical, financial or mental health advice. Guides and project notes are shared as they are, and you use them at your own risk.": [
+    "/terms/"
+  ],
+  "The site is provided as it is and as available, without warranties of any kind, to the fullest extent the law allows. Sammy doesn’t promise that it will be uninterrupted, secure or error-free.": [
+    "/terms/"
+  ],
+  "Limitation of liability": [
+    "/terms/"
+  ],
+  "To the fullest extent the law allows, Sammy isn’t liable for any indirect, incidental, special or consequential loss, or for loss of data, profits or goodwill, arising from your use of the site. This includes reliance on its content, third-party services and what other people post or do.": [
+    "/terms/"
+  ],
+  "Because the site is free, Sammy’s total liability for any claim is limited to US$100. Nothing here limits liability that can’t be limited by law, including for death or personal injury caused by negligence, for fraud, or for your rights as a consumer where you live.": [
+    "/terms/"
+  ],
+  "If your misuse of the site or breach of these terms leads to a claim against Sammy, you agree to cover the reasonable costs of that claim, where the law allows.": [
+    "/terms/"
+  ],
+  "Governing law": [
+    "/terms/"
+  ],
+  "These terms are governed by the laws of the US state where Sammy lives, unless the law where you live gives you rights that can’t be waived.": [
+    "/terms/"
+  ],
+  "If part of these terms can’t be enforced, the rest still applies. If a translation of these terms differs from the English version, the English version applies.": [
     "/terms/"
   ],
   "Changes to these terms": [
@@ -4176,9 +4268,6 @@
     "/terms/"
   ],
   "Questions about these terms: <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
-    "/terms/"
-  ],
-  "Last Updated: <time datetime=\"2026-10-26\">October 26, 2026</time>": [
     "/terms/"
   ],
   "Terms of Service | Sammy The Femboy Puppy": [

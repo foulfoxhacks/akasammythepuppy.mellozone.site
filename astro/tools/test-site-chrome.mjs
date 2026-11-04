@@ -27,7 +27,7 @@ const EXPECTED_FOOTER = [
   '/press/', '/media-kit/', '/blog/', '/changelog/', 'https://mellozone.site/'
 ];
 // Policy pages are linked on the copyright line, not in the footer navigation.
-const EXPECTED_LEGAL = ['/privacy/', '/terms/'];
+const EXPECTED_LEGAL = ['/privacy/', '/terms/', '/trust/'];
 const COPYRIGHT = 'Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.';
 // Sammy's profiles, as round icons in the footer, in this order. The Discord invite and Mello Zone
 // are community destinations rather than Sammy's own profiles, so only the others carry rel="me".

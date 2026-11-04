@@ -50,7 +50,10 @@ export const AUTHORED_ROUTES = {
   '/report/': 'report.html',
   '/trust/gdpr/': 'gdpr.html',
   '/trust/responsible-ai/': 'responsible-ai.html',
-  '/trust/coppa/': 'coppa.html'
+  '/trust/coppa/': 'coppa.html',
+  '/now/': 'now.html',
+  '/avatars/': 'avatars.html',
+  '/buttons/': 'buttons.html'
 };
 
 // Islands a page source renders through <!--island:NAME--> markers. Their server-rendered markup is

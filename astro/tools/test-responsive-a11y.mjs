@@ -108,6 +108,9 @@ try {
           // The Keep Android Open ticker moves its whole message past the reader, with a pause
           // button; held still for reduced motion it scrolls instead, which isInsideScroller covers.
           if (element.closest('[data-android-ticker][data-moving]')) continue;
+          // The community logos move past the reader the same way, and stop on hover or focus. On a
+          // touch screen or with reduced motion they scroll instead, which isInsideScroller covers.
+          if (element.closest('[data-marquee]')) continue;
           if (!carriesContent(element) || isDecorative(element, style) || isInsideScroller(element)) continue;
           const selector = element.tagName.toLowerCase()
             + (typeof element.className === 'string' && element.className ? `.${element.className.trim().split(/\s+/)[0]}` : '');

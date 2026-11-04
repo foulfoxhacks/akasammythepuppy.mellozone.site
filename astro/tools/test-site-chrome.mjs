@@ -24,7 +24,7 @@ const EXPECTED_PRIMARY = [
 ];
 const EXPECTED_FOOTER = [
   '/', '/about/', '/work/', '/projects/', '/community/', '/schedule/', '/live/', '/connect/',
-  '/press/', '/media-kit/', '/blog/', '/changelog/', 'https://mellozone.site/'
+  '/press/', '/media-kit/', '/blog/', '/changelog/', '/now/', '/avatars/', '/buttons/', 'https://mellozone.site/'
 ];
 // Policy pages are linked on the copyright line, not in the footer navigation.
 const EXPECTED_LEGAL = ['/privacy/', '/terms/', '/trust/'];

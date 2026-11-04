@@ -17,6 +17,21 @@
   - **Fixing those two then failed `tools/audit.py`**: `image_src must match og:image`, because the
     fix moved the meta tags and left the `image_src` link behind.
 
+## Now, avatars, buttons, communities and the build number — 2026-11-04
+
+- The footer's template credit moved to `/trust/#credits`, not away: Big Picture by HTML5 UP is CC BY
+  3.0, and `LICENSE.txt` and the comment in `home.html` still say so.
+- `tools/stamp-build.mjs` runs after `i18n.mjs apply`, because a number that changes on every build
+  cannot be a catalog key. Every deploy now changes every page's bytes, so ETags change per deploy.
+- `/now/` came from the 24 October blog post, then the return to streaming. `/about/` says "still
+  streaming", which read wrong during the break and is true again.
+- The logo panels are baked onto a dark background, because three of the four logos are white and
+  the themes would have put them on a light one.
+- `/avatars/` credits only what the site already knows: Sammy's work, the base named in each entry,
+  and the character or owner. No base model creators are named, because none are on record.
+- "Caretaker Little Xavier (Daddy Xavier)" is listed as "Xavier Mini Canine" in the gallery, because
+  the conduct and stream rules say age regression stays non-sexual. `/work/` keeps the original name.
+
 ## Trust pages, the report form, and a stale GitHub secret — 2026-11-04
 
 - **Admin sign-in failed with "GitHub did not return a token".** GitHub redirected back with a code,

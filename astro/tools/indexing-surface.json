@@ -110,6 +110,72 @@
           "WebSite"
         ]
       },
+      "/avatars/": {
+        "title": "VRChat Avatar Gallery | Sammy The Femboy Puppy",
+        "description": "A gallery of VRChat avatars by Sammy The Femboy Puppy, with notes on the character, reference and base behind each one.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/avatars/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/avatars/",
+        "ogTitle": "VRChat Avatar Gallery | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/blog/back-to-streaming/": {
+        "title": "I&#39;m Back: Better Internet and a New Start on Stream | Sammy",
+        "description": "I've started streaming again now that I have better internet. Here's what changed, what's staying different, and where to find me.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/blog/back-to-streaming/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/blog/back-to-streaming/ [en-US]",
+          "https://akasammythepuppy.me/blog/back-to-streaming/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/blog/back-to-streaming/",
+        "ogTitle": "I'm Back: Better Internet and a New Start on Stream | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-blog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BlogPosting",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/blog/": {
         "title": "Creator Updates &amp; Announcements | Sammy The Femboy Puppy",
         "description": "Announcements and life updates from Sammy The Femboy Puppy (AKASammyThePuppy) on streaming, VRChat, projects and Mello Zone.",
@@ -172,6 +238,37 @@
         "h1Count": 1,
         "schemaTypes": [
           "BlogPosting",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/buttons/": {
+        "title": "88×31 Buttons | Sammy The Femboy Puppy",
+        "description": "An 88×31 button for linking to Sammy The Femboy Puppy, plus buttons for Mello Zone and foulfoxhacks.dev.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/buttons/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/buttons/",
+        "ogTitle": "88×31 Buttons | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
           "BreadcrumbList",
           "ImageObject",
           "ListItem",
@@ -1006,6 +1103,41 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/live-discord-presence/",
         "ogTitle": "Discord presence now updates as it happens | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/now-avatars-and-communities/": {
+        "title": "A now page and an avatar gallery | Sammy",
+        "description": "New pages for what Sammy is doing now, VRChat avatars and 88×31 buttons, plus a scrolling communities section and a build number in every footer.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/now-avatars-and-communities/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/now-avatars-and-communities/ [en-US]",
+          "https://akasammythepuppy.me/changelog/now-avatars-and-communities/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/now-avatars-and-communities/",
+        "ogTitle": "A now page and an avatar gallery | Sammy",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -3907,6 +4039,37 @@
         "h1Count": 0,
         "schemaTypes": []
       },
+      "/now/": {
+        "title": "Now | Sammy The Femboy Puppy",
+        "description": "What Sammy The Femboy Puppy is doing now: projects, community and a slower, more sustainable rhythm.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/now/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/now/",
+        "ogTitle": "Now | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/press/": {
         "title": "Sammy The Femboy Puppy Press Kit | Bios, Photos &amp; Contact",
         "description": "Official bios, photos, names, projects and interview contact for Sammy The Femboy Puppy (AKASammyThePuppy), furry VRChat creator and Mello Zone founder.",
@@ -5805,15 +5968,33 @@
           "images": 2
         },
         {
+          "loc": "https://akasammythepuppy.me/avatars/",
+          "changefreq": "yearly",
+          "priority": "0.40",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/blog/",
           "changefreq": "weekly",
           "priority": "0.75",
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/blog/back-to-streaming/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/blog/life-update-after-streaming/",
           "changefreq": "monthly",
           "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/buttons/",
+          "changefreq": "yearly",
+          "priority": "0.20",
           "images": 0
         },
         {
@@ -5956,6 +6137,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/live-discord-presence/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/now-avatars-and-communities/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0
@@ -6114,6 +6301,12 @@
           "loc": "https://akasammythepuppy.me/media-kit/",
           "changefreq": "daily",
           "priority": "0.75",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/now/",
+          "changefreq": "monthly",
+          "priority": "0.40",
           "images": 0
         },
         {

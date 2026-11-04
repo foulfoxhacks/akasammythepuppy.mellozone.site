@@ -73,5 +73,19 @@
 .report-done{padding:1rem 1.25rem;border-left:3px solid var(--sammy-gold);background:#150c06}
 .report-done:focus{outline:none}
 @media(max-width:640px){.trust-links li{grid-template-columns:1fr;gap:.25rem}.trust-table,.trust-table tbody,.trust-table tr,.trust-table th,.trust-table td{display:block;width:100%}.trust-table thead{display:none}.trust-table tr{padding:.85rem 0;border-bottom:1px solid var(--reference-line)}.trust-table :where(th,td){padding:.15rem 0;border:0}.trust-table tbody th{font-weight:700;margin-bottom:.25rem}.trust-table td:before{content:attr(data-label) ": ";color:var(--muted)}}
+/* Avatar gallery and buttons. */
+.avatar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
+.avatar-card{display:flex;flex-direction:column;gap:.4rem;scroll-margin-top:calc(var(--header-height,96px) + 1rem)}
+.avatar-frame{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;margin-bottom:.5rem;overflow:hidden;border:1px solid var(--reference-line);background:#150c06}
+.avatar-frame img{width:100%;height:100%;object-fit:contain}
+.avatar-card h3{margin:0}
+.avatar-note{color:var(--sammy-gold);font-size:.85rem;font-weight:700}
+.avatar-credit{margin-top:auto;padding-top:.4rem;color:var(--muted);font-size:.875rem}
+.site-button-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.site-button-row img{display:block;width:88px;height:31px;image-rendering:pixelated}
+.button-code{margin-top:.75rem;padding:1rem;overflow-x:auto;border:1px solid var(--reference-line);background:#150c06;font-size:.85rem}
+.button-code code{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){.avatar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.avatar-grid{grid-template-columns:1fr}}
 @media print{.site-header,.site-footer,.press-jump,.skip-link{display:none!important}.press-sheet{padding:0;color:#111;max-width:none}.press-sheet :where(h1,h2,h3,p,dd,a){color:#111}.press-section{break-inside:avoid}.press-media{grid-template-columns:1fr 1fr}.press-credit{background:none}}
 .press-sheet *{min-width:0}.press-sheet :where(h1,h2,h3,p,li,dd,a){overflow-wrap:anywhere}.press-section h2{letter-spacing:-.035em}.press-jump a{padding:.35rem .7rem;border:1px solid var(--reference-line);background:#150c06;font-size:.8rem;font-weight:800;text-transform:uppercase;text-decoration:none}.press-jump a:hover{border-color:var(--sammy-gold)}

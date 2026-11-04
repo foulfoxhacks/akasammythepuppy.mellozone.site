@@ -37,6 +37,9 @@ ROUTES = {
     "trust/gdpr/index.html": "/trust/gdpr/",
     "trust/responsible-ai/index.html": "/trust/responsible-ai/",
     "trust/coppa/index.html": "/trust/coppa/",
+    "now/index.html": "/now/",
+    "avatars/index.html": "/avatars/",
+    "buttons/index.html": "/buttons/",
     "blog/index.html": "/blog/",
     "changelog/index.html": "/changelog/",
 }

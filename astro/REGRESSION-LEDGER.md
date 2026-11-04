@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-39 invariants across 8 suites.
+40 invariants across 8 suites.
 
 ## audit
 
@@ -172,6 +172,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-i18n.mjs`  
 **First recorded:** 2026-10-27
+
+### build-number-in-every-footer
+
+**Must hold:** Every built page with a footer shows a real build number, made of the build date and commit, never the placeholder.
+
+**What went wrong:** The number is stamped after translation because it cannot be a catalog key, so a page that skips that step would quietly ship saying dev.
+
+**Enforced by:** `tools/test-build-number.mjs`  
+**First recorded:** 2026-11-04
 
 
 ## test:delivery

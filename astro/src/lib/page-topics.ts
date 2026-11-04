@@ -158,6 +158,27 @@ const PAGE_KEYWORDS: Record<string, readonly string[]> = {
     "Sammy The Femboy Puppy",
     "under 13"
   ],
+  [`${SITE}/now/`]: [
+    "Sammy The Femboy Puppy now",
+    "now page",
+    "creator update",
+    "current projects",
+    "Anthroverse 2027"
+  ],
+  [`${SITE}/avatars/`]: [
+    "VRChat avatar gallery",
+    "Sammy The Femboy Puppy avatars",
+    "VRChat avatar customization",
+    "furry avatars",
+    "Unity avatar work"
+  ],
+  [`${SITE}/buttons/`]: [
+    "88x31 button",
+    "furry webring",
+    "Sammy The Femboy Puppy",
+    "small web",
+    "link buttons"
+  ],
   [`${SITE}/privacy/`]: [
     'Sammy The Femboy Puppy privacy policy',
     'website analytics',
@@ -193,6 +214,9 @@ const PAGE_LABELS: Record<string, string> = {
   [`${SITE}/changelog/`]: 'Changelog',
   [`${SITE}/privacy/`]: 'Privacy',
   [`${SITE}/terms/`]: 'Terms',
+  [`${SITE}/now/`]: "Now",
+  [`${SITE}/avatars/`]: "Avatars",
+  [`${SITE}/buttons/`]: "Buttons",
   [`${SITE}/trust/`]: "Trust",
   [`${SITE}/stream-rules/`]: "Stream rules",
   [`${SITE}/conduct/`]: "Conduct policy",

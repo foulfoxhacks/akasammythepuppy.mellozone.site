@@ -402,6 +402,16 @@
         "tools/test-sentry.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "build-number-in-every-footer",
+      "invariant": "Every built page with a footer shows a real build number, made of the build date and commit, never the placeholder.",
+      "regression": "The number is stamped after translation because it cannot be a catalog key, so a page that skips that step would quietly ship saying dev.",
+      "firstSeen": "2026-11-04",
+      "enforcedBy": [
+        "tools/test-build-number.mjs"
+      ],
+      "suite": "test:built"
     }
   ]
 }

@@ -2373,6 +2373,97 @@ main {
       transparent 16rem),
     #100c12;
 }
+.community-marquee {
+  display: flex;
+  gap: 1rem;
+  margin: 1.5rem 0 2.25rem;
+  overflow: hidden;
+  border-radius: .9rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+.community-marquee-track {
+  display: flex;
+  flex: none;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: community-marquee 38s linear infinite;
+}
+.community-marquee:hover .community-marquee-track,
+.community-marquee:focus-within .community-marquee-track {
+  animation-play-state: paused;
+}
+.community-marquee:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+.community-marquee-track a {
+  display: block;
+  border-radius: .9rem;
+}
+.community-marquee-track img {
+  display: block;
+  width: clamp(14rem, 24vw, 20rem);
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+}
+@keyframes community-marquee {
+  to {
+    transform: translateX(calc(-100% - 1rem));
+  }
+}
+.community-around-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+.community-around-grid h3 {
+  margin-bottom: .6rem;
+}
+.community-around-grid p + p {
+  margin-top: .6rem;
+}
+.community-around-grid ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.community-around-grid li + li {
+  margin-top: .6rem;
+}
+@media (max-width: 58rem) {
+  .community-around-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+/* Hovering is how the logos pause, and a touch screen cannot hover, so there they stay still. */
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .community-marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .community-marquee-track {
+    animation: none;
+  }
+  .community-marquee-track[aria-hidden="true"] {
+    display: none;
+  }
+}
+:root[data-motion="reduce"] .community-marquee {
+  overflow-x: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+:root[data-motion="reduce"] .community-marquee-track {
+  animation: none;
+}
+:root[data-motion="reduce"] .community-marquee-track[aria-hidden="true"] {
+  display: none;
+}
 .community-network-row {
   display: flex;
   justify-content: space-between;

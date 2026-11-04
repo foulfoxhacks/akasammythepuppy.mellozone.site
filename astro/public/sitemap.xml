@@ -148,16 +148,36 @@
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
+  <url>
+    <loc>https://akasammythepuppy.me/now/</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.40</priority>
+  </url>
+  <url>
+    <loc>https://akasammythepuppy.me/avatars/</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.40</priority>
+  </url>
+  <url>
+    <loc>https://akasammythepuppy.me/buttons/</loc>
+    <lastmod>2026-11-04</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.20</priority>
+  </url>
   <!-- GENERATED CONTENT ROUTES -->
-  <url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-10-24</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-11-04</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/</loc><lastmod>2026-11-04</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
   <url><loc>https://akasammythepuppy.me/media-kit/</loc><lastmod>2026-11-04</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/projects/</loc><lastmod>2026-11-03</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://akasammythepuppy.me/blog/back-to-streaming/</loc><lastmod>2026-11-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/life-update-after-streaming/</loc><lastmod>2026-10-24</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/rendering-resilience-and-build-rendered-social-feeds/</loc><lastmod>2026-11-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/active-media-kit/</loc><lastmod>2026-11-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/favicon-and-social-cards/</loc><lastmod>2026-11-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/live-badge-in-the-header/</loc><lastmod>2026-11-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/now-avatars-and-communities/</loc><lastmod>2026-11-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/report-form-groundwork/</loc><lastmod>2026-11-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/trust-and-safety-pages/</loc><lastmod>2026-11-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/developer-guides-move-to-foulfoxhacks-dev/</loc><lastmod>2026-11-03</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>

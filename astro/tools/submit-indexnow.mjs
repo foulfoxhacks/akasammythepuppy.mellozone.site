@@ -67,6 +67,9 @@ const routeMap=new Map([
   ['src/page-source/gdpr.html','/trust/gdpr/'],
   ['src/page-source/responsible-ai.html','/trust/responsible-ai/'],
   ['src/page-source/coppa.html','/trust/coppa/'],
+  ['src/page-source/now.html','/now/'],
+  ['src/page-source/avatars.html','/avatars/'],
+  ['src/page-source/buttons.html','/buttons/'],
   ['src/pages/media-kit.astro','/media-kit/'],
   ['src/pages/projects/index.astro','/projects/']
 ]);

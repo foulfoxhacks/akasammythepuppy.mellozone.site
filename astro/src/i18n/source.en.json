@@ -664,6 +664,45 @@
     "/privacy/",
     "/terms/"
   ],
+  "Now": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Avatars": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Buttons": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
   "Mello Zone": [
     "/",
     "/about/",
@@ -768,7 +807,7 @@
     "/privacy/",
     "/terms/"
   ],
-  "Design foundation: <a href=\"https://html5up.net/big-picture\">Big Picture by HTML5 UP</a>.": [
+  "Site build": [
     "/",
     "/about/",
     "/work/",
@@ -1222,9 +1261,6 @@
     "/about/"
   ],
   "A way to share the strange, spontaneous moments I was already living in VRChat and gaming.": [
-    "/about/"
-  ],
-  "Avatars": [
     "/about/"
   ],
   "A place where technology, identity, character design, and VRChat all collide.": [
@@ -2737,6 +2773,30 @@
   "See every official Mello Zone platform ↗": [
     "/community/"
   ],
+  "Around the fandom": [
+    "/community/"
+  ],
+  "Communities I’ve worked with": [
+    "/community/"
+  ],
+  "Find me at cons": [
+    "/community/"
+  ],
+  "<a href=\"https://anthroverse.org/\">Anthroverse 2027</a>, February 18–21, 2027, near Dayton, Ohio.": [
+    "/community/"
+  ],
+  "Anthroverse is run by Black Hills Anthropomorphic Arts, a 501(c)(3) nonprofit that supports animal welfare.": [
+    "/community/"
+  ],
+  "Fandom contributions": [
+    "/community/"
+  ],
+  "<strong>Furry Refuge:</strong> prior developer and station manager. I was responsible for the Alexa skill and the station’s platform expansion, and the work gave me the knowledge to run my own community.": [
+    "/community/"
+  ],
+  "<strong>Anthroverse:</strong> registration staff and proud team member.": [
+    "/community/"
+  ],
   "What I want it to feel like": [
     "/community/"
   ],
@@ -2906,6 +2966,33 @@
     "/community/"
   ],
   "How the core Mello Zone platforms work together": [
+    "/community/"
+  ],
+  "Communities Sammy has worked with": [
+    "/community/"
+  ],
+  "Anthroverse": [
+    "/community/"
+  ],
+  "Black Hills Anthropomorphic Arts": [
+    "/community/"
+  ],
+  "Furry Con Archives": [
+    "/community/"
+  ],
+  "Furry Refuge": [
+    "/community/"
+  ],
+  "https://anthroverse.org/": [
+    "/community/"
+  ],
+  "https://anthroverse.org/about/": [
+    "/community/"
+  ],
+  "https://foulfoxhacks.dev/case-studies/furry-con-archives/": [
+    "/community/"
+  ],
+  "https://furryrefuge.com/": [
     "/community/"
   ],
   "Photos from Mello Zone VRChat community nights": [

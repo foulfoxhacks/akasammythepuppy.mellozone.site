@@ -19,9 +19,19 @@ npm run preview   # http://localhost:8789, with the real asset handling and head
 
 ## Deploy
 
+Every push to `main` that changes `retro-static/` deploys: the Worker is connected to this repository with Workers Builds (root directory `/retro-static`, build `npm run check`, deploy `npx wrangler deploy`, watching `retro-static/*`). The `name` in `wrangler.jsonc` must stay that Worker's name.
+
+For a manual deploy:
+
 ```powershell
 cd retro-static
 npm run deploy
+```
+
+If that stops with `fetch failed`, Node is probably trying a flaky IPv6 route to Cloudflare. Prefer IPv4 for that terminal and run it again:
+
+```powershell
+$env:NODE_OPTIONS = "--dns-result-order=ipv4first"
 ```
 
 ## Edit it

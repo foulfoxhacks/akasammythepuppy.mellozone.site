@@ -1,5 +1,27 @@
 # Screaming Frog follow-up regression log
 
+## Text-fit in CI, and headings sized in ch — 2026-11-03
+
+- `test-text-fit` had failed in the Validate workflow on every push since 847f5b9 (12 problems, then
+  129) while passing locally on the same code. It was never reported as a site problem because the
+  workflow's result was not watched; Workers Builds deploys regardless of it.
+- Cause, measured rather than assumed: with no Linux here, a test injected a font under the name
+  `ui-sans-serif`, which leads the stack and which Chrome treats as an ordinary family.
+  `CSS.getPlatformFontsForNode` confirmed the swap. Verdana, a stand-in for DejaVu Sans, gave 116
+  problems in nearly CI's language spread (de 18, fr 16, pt-br 14, ru 47). Arial, metric-identical to
+  Liberation Sans, gave 43, in nine real cases.
+- The real bug: `max-width` in `ch`. `ch` is the width of the font's zero, about .6em in Segoe UI
+  Black but .556em in Arial Bold. "Development" measured 272px natively and 276px in Arial, while its box
+  went from 278px to 258px. Display headings now use `em` at their native proportions. Paragraph
+  measures keep `ch`, where a slightly different width harms nothing.
+- Translated words too long for their heading joined `__hyphenation` in es, de, fr and ru.
+- `tools/ci-fonts.conf` points `system-ui`, `sans` and `sans-serif` at Liberation Sans in CI, and
+  `tools/check-text-font.mjs` fails the run if Chrome renders anything else.
+- Failed on the way, then fixed:
+  - **The first lead was wrong.** The word looked too wide for the font; it was the box that moved.
+  - **`/ru/live/` still split "эфире?" at 768px** after the first pass, found by re-running only the
+    failing pages. It joined the hyphenation list.
+
 ## YouTube moves to the Data API — 2026-11-03
 
 - `check-feed-delivery health social` failed on `youtube: 404 Not Found; cached items preserved`. The

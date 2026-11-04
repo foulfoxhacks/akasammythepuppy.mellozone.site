@@ -252,6 +252,18 @@ jobs:
           done
           echo "Worker preview delivery: PASS"
 
+      # The site uses each visitor's system font, and Ubuntu's default is far wider than a phone's,
+      # so text-fit failed here on words that fit on real devices. See tools/ci-fonts.conf.
+      - name: Measure text in a representative system font
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/fontconfig"
+          cp tools/ci-fonts.conf "$HOME/.config/fontconfig/fonts.conf"
+          fc-cache -f
+          fc-match system-ui
+          node tools/check-text-font.mjs http://127.0.0.1:8787 "Liberation Sans"
+
       - name: Run browser regression suite
         env:
           CHROME_PATH: /usr/bin/google-chrome

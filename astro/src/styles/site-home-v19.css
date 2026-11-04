@@ -623,10 +623,12 @@ main [id] {
 }
 /* 10ch was narrower than "DEVELOPMENT" in this weight and case (about 11.3ch), so the word split
    mid-way at every width. The longest heading word has to fit the measure. */
+/* In em, not ch: ch is the width of this font's zero, so the box shrank on a phone's narrower digits
+   and "Development" split mid-word, though the word itself was no wider. */
 .scene-copy h2,
 .links-content h2,
 .feed-heading h2 {
-  max-width: min(11.6ch, 100%);
+  max-width: min(7.1em, 100%);
   margin: 0 0 1.5rem;
   color: transparent;
   background:

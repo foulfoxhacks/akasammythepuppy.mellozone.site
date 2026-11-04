@@ -1224,7 +1224,7 @@
   "client:Read article": "Читать статью",
   "client:Blog cache refreshed {time}": "Кеш блога обновлён: {time}",
   "client:Showing the last packaged Mello Zone articles while the feed cache refreshes.": "Показаны последние сохранённые статьи Mello Zone, пока обновляется кеш ленты.",
-  "__hyphenation": "Офи|ци|аль|ные Ру|ко|вод|ство плат|фор|мах кон|фи|ден|ци|аль|но|сти ис|поль|зо|ва|ния под|роб|но|стя|ми опре|де|лён|но|сти при|над|леж|но|стью со|об|ще|ством",
+  "__hyphenation": "Офи|ци|аль|ные Ру|ко|вод|ство плат|фор|мах кон|фи|ден|ци|аль|но|сти ис|поль|зо|ва|ния под|роб|но|стя|ми опре|де|лён|но|сти при|над|леж|но|стью со|об|ще|ством Про|фес|си|о|наль|ная со|об|ще|ства сей|час эфи|ре",
   "client:Cookies on this site": "Файлы cookie на этом сайте",
   "client:This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, and Meta Pixel measures visits that come from Facebook and Instagram. None of them load until you choose.": "Этот сайт работает без файлов cookie. Если вы согласитесь, Microsoft Clarity и Google Analytics будут измерять, как используются страницы, а Meta Pixel — визиты из Facebook и Instagram. Ничего из этого не загрузится, пока вы не сделаете выбор.",
   "client:Privacy policy": "Политика конфиденциальности",

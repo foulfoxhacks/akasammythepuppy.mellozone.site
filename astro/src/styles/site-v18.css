@@ -596,7 +596,7 @@ main {
   font-weight: 760;
 }
 .page-hero h1 {
-  max-width: 15ch;
+  max-width: 9em;
   font-size: clamp(3.2rem, 7vw, 6.2rem);
 }
 .page-hero p:last-child {
@@ -2586,10 +2586,10 @@ main {
 .community-hero-copy {
   padding-block: clamp(5rem, 10vw, 8rem) clamp(4rem, 8vw, 6rem);
 }
-/* 10.5ch was narrower than "COMMUNITIES" (about 11.1ch), which split mid-word at every desktop
-   width. */
+/* Wide enough for "COMMUNITIES", which once split mid-word at every width. In em, not ch: ch
+   follows the width of each font's zero, so the box would shrink on a phone's narrower digits. */
 .community-hero-copy h1 {
-  max-width: min(11.6ch, 100%);
+  max-width: min(7.1em, 100%);
   font-size: clamp(4rem, 8vw, 7.6rem);
   line-height: .9;
   letter-spacing: -.065em;
@@ -3735,7 +3735,7 @@ main {
   border-bottom: 1px solid var(--line);
 }
 .about-build-instinct h2 {
-  max-width: 8ch;
+  max-width: 4.6em;
 }
 .about-build-copy p {
   line-height: 1.75;
@@ -3859,7 +3859,7 @@ main {
   padding-block: clamp(6rem, 11vw, 9rem) 3rem;
 }
 .about-ending h2 {
-  max-width: 9ch;
+  max-width: 5.2em;
 }
 .about-end-links {
   border-top: 1px solid var(--line);

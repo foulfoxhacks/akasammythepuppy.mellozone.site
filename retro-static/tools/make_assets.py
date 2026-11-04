@@ -843,6 +843,26 @@ def make_decor():
     save_gif(fr, p('favicon.gif'), 400)
 
 
+def make_social_card():
+    """1200x630 link preview: the logo over the sunset dock, on the starfield."""
+    W, H = 1200, 630
+    card = Image.new('RGBA', (W, H), hexc('#08031c'))
+    stars = Image.open(p('stars-still.png')).convert('RGBA')
+    for y in range(0, H, stars.height):
+        for x in range(0, W, stars.width):
+            card.alpha_composite(stars, (x, y))
+    logo = scale(Image.open(p('logo-still.png')).convert('RGBA'), 2)
+    card.alpha_composite(logo, ((W - logo.width) // 2, 8))
+    sunset = Image.open(p('sunset.gif'))
+    sunset.seek(3)
+    scene = scale(sunset.convert('RGBA'), 4)
+    d = ImageDraw.Draw(card)
+    left, top = (W - scene.width) // 2, H - scene.height - 14
+    d.rectangle((left - 6, top - 6, left + scene.width + 5, top + scene.height + 5), fill=hexc('#ffd23f'))
+    card.alpha_composite(scene, (left, top))
+    card.convert('RGB').save(p('social-card.png'), optimize=True)
+
+
 def make_gallery(src):
     if not src or not os.path.isdir(src):
         print('skip gallery (no source folder)')
@@ -874,6 +894,7 @@ if __name__ == '__main__':
     make_cursors()
     make_buttons()
     make_decor()
+    make_social_card()
     make_gallery(sys.argv[1] if len(sys.argv) > 1 else None)
     total = sum(os.path.getsize(p(f)) for f in os.listdir(OUT))
     print(len(os.listdir(OUT)), 'files', total // 1024, 'KB')

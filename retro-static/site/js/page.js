@@ -1,12 +1,10 @@
-/* Runs inside each page: talks to the shell, handles calm mode, small page toys. */
+/* Runs inside each page: talks to the shell, handles calm mode, small page toys.
+   Every page also works on its own URL. Never redirect a page into the shell from here: search
+   engines would treat that as a redirect to the home page and drop the page from their index. */
 (function () {
   var root = document.documentElement;
   var framed = window.top !== window.self;
-  if (!framed && !root.hasAttribute('data-standalone')) {
-    var name = location.pathname.split('/').pop().replace(/\.html$/, '') || 'home';
-    location.replace('index.html#' + name);
-    return;
-  }
+  root.classList.toggle('framed', framed);
 
   function send(msg) { if (framed) { msg.den = msg.den || 'x'; parent.postMessage(msg, '*'); } }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -80,6 +78,14 @@
     setCalm(root.classList.contains('calm'));
     Array.prototype.forEach.call(document.querySelectorAll('a[href^="http"],a[href^="mailto"]'), function (a) {
       a.target = '_blank'; a.rel = 'noopener';
+    });
+
+    /* old-school hover tooltips: every picture and link says what it is */
+    Array.prototype.forEach.call(document.images, function (i) { if (i.alt && !i.title) i.title = i.alt; });
+    Array.prototype.forEach.call(document.links, function (a) {
+      if (a.title) return;
+      var img = a.querySelector('img');
+      a.title = a.getAttribute('aria-label') || a.textContent.trim() || (img && img.alt) || '';
     });
 
     /* typewriter: <div data-type>text</div> */

@@ -79,7 +79,7 @@
   function known(n) { return PAGES.indexOf(n) >= 0; }
   function go(n) {
     var name = (n || 'home').toLowerCase().replace(/^.*\//, '').replace(/\.html?$/, '').trim() || 'home';
-    view.src = (known(name) ? name : '404') + '.html';
+    view.src = known(name) ? name : '404';
     loading(name);
   }
   var bar = $('progress').firstElementChild, loadTimer;
@@ -101,9 +101,9 @@
     $('throb').src = 'img/throbber-still.png';
     setStatus('Document: Done (' + rand(0.2, 2.9).toFixed(1) + ' secs at 56k)');
     $('url').value = 'fox://den/' + name + '.html';
-    $('win-title').textContent = 'FoxScape Navigator - [' + (title || name) + ']';
+    $('win-title').textContent = 'FoxScape Navigator - [' + (title || name).split(' | ')[0] + ']';
     Array.prototype.forEach.call(document.querySelectorAll('#nav a'), function (a) {
-      if (a.getAttribute('href') === name + '.html') a.setAttribute('aria-current', 'page');
+      if (a.getAttribute('href') === name) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
     if (name !== '404' && location.hash.slice(1) !== name) {
@@ -122,6 +122,7 @@
     if (innerWidth < 1041) view.scrollIntoView({ block: 'start' });
     else scrollTo(0, 0);
   });
+  $('logo-link').addEventListener('click', function (e) { e.preventDefault(); go('home'); scrollTo(0, 0); });
   $('b-back').onclick = function () { history.back(); };
   $('b-fwd').onclick = function () { history.forward(); };
   $('b-reload').onclick = function () { loading($('url').value.replace(/^.*\//, '').replace('.html', '')); view.src = view.src; };
@@ -133,11 +134,68 @@
 
   addEventListener('hashchange', function () { go(location.hash.slice(1)); });
 
+  /* ---------- no gaps: all three columns end at the same line ---------- */
+  var pageHeight = 520, settling = false;
+  var MIN_TRACKS = 4, MIN_FILL = 28, GAP = 10;
+  function balance() {
+    settling = false;
+    var fills = [$('fill-left'), $('fill-right')];
+    var tracks = document.querySelectorAll('#sp-list li');
+    fills.forEach(function (f) {
+      f.hidden = true; f.style.height = '';
+      f.previousElementSibling.style.minHeight = '';
+    });
+    Array.prototype.forEach.call(tracks, function (li, i) { li.hidden = i >= MIN_TRACKS; });
+    var wide = innerWidth > 1040;
+    if (!wide) { view.style.height = Math.max(520, pageHeight) + 'px'; return; }
+    // A short page grows to meet the side columns...
+    var chrome = $('browser').offsetHeight - view.offsetHeight;
+    var side = Math.max($('left').offsetHeight, $('right').offsetHeight);
+    view.style.height = Math.max(520, pageHeight, side - chrome - GAP) + 'px';
+    // ...and a tall page gets more recent plays, then a filler panel for whatever is left.
+    var line = $('center').offsetHeight;
+    for (var i = MIN_TRACKS; i < tracks.length; i++) {
+      tracks[i].hidden = false;
+      if ($('right').offsetHeight > line) { tracks[i].hidden = true; break; }
+    }
+    [[$('left'), fills[0]], [$('right'), fills[1]]].forEach(function (pair) {
+      var room = line - pair[0].offsetHeight;
+      if (room < MIN_FILL) {
+        // Too little for a panel, so the column's last box stretches instead.
+        var last = pair[1].previousElementSibling;
+        if (room > 0) last.style.minHeight = last.offsetHeight + room + 'px';
+        return;
+      }
+      pair[1].hidden = false;
+      pair[1].style.height = room - GAP + 'px';
+    });
+  }
+  function settle() {
+    if (settling) return;
+    settling = true;
+    setTimeout(balance, 30); // a timer, not a frame: background tabs get no frames, and it must still run
+  }
+  addEventListener('resize', settle);
+  document.addEventListener('den:layout', function () { tooltips(); settle(); });
+  document.addEventListener('toggle', settle, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
+
+  /* old-school hover tooltips: every picture and link says what it is */
+  function tooltips() {
+    Array.prototype.forEach.call(document.images, function (i) { if (i.alt && !i.title) i.title = i.alt; });
+    Array.prototype.forEach.call(document.links, function (a) {
+      if (a.title) return;
+      var img = a.querySelector('img');
+      a.title = a.getAttribute('aria-label') || a.textContent.trim() || (img && img.alt) || '';
+    });
+  }
+  tooltips();
+
   /* ---------- messages from pages inside the fake browser ---------- */
   addEventListener('message', function (e) {
     var d = e.data;
     if (e.source !== view.contentWindow || !d || !d.den) return;
-    if (d.den === 'height') view.style.height = Math.max(520, d.h) + 'px';
+    if (d.den === 'height') { pageHeight = d.h; settle(); }
     else if (d.den === 'page') { loaded(d.name, d.title); if (calm) view.contentWindow.postMessage({ den: 'calm', on: true }, '*'); }
     else if (d.den === 'move') {
       var r = view.getBoundingClientRect();
@@ -262,8 +320,8 @@
       var dur = rand(9, 19);
       d.style.animationDuration = dur + 's';
       d.style.animationDelay = -rand(0, dur) + 's';
-      var im = new Image();
-      im.src = 'img/' + pick(kinds) + '.gif'; im.alt = '';
+      var im = document.createElement('i');
+      im.style.backgroundImage = 'url(img/' + pick(kinds) + '.gif)';
       im.style.animationDuration = rand(1.6, 3.4) + 's';
       d.appendChild(im);
       fx.appendChild(d);
@@ -291,8 +349,8 @@
     if (calm || document.hidden) return;
     [['img/run-sammy.gif', 0], ['img/run-mello.gif', 1150]].forEach(function (r) {
       setTimeout(function () {
-        var i = new Image();
-        i.src = r[0]; i.alt = ''; i.className = 'runner';
+        var i = document.createElement('i');
+        i.style.backgroundImage = 'url(' + r[0] + ')'; i.className = 'runner';
         document.body.appendChild(i);
         setTimeout(function () { i.remove(); }, 7200);
       }, r[1]);
@@ -307,8 +365,8 @@
     mx = x; my = y; lastMove = Date.now();
     if (calm || lastMove - lastTrail < 55) return;
     lastTrail = lastMove;
-    var s = new Image();
-    s.src = pick(sparks); s.alt = ''; s.className = 'trail';
+    var s = document.createElement('i');
+    s.style.backgroundImage = 'url(' + pick(sparks) + ')'; s.className = 'trail';
     s.style.left = x + rand(-6, 10) + 'px'; s.style.top = y + rand(-2, 14) + 'px';
     document.body.appendChild(s);
     setTimeout(function () { s.remove(); }, 700);
@@ -358,7 +416,7 @@
   function dialog(title, text, buttons, icon) {
     var d = document.createElement('div');
     d.className = 'dlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', title);
-    d.innerHTML = '<header><span></span><button aria-label="Close">x</button></header><div class="body"><img alt="" src="' + (icon || 'img/sammy-bust.gif') + '"><p></p></div><footer></footer>';
+    d.innerHTML = '<header><span></span><button aria-label="Close">x</button></header><div class="body"><img alt="Sammy" src="' + (icon || 'img/sammy-bust.gif') + '"><p></p></div><footer></footer>';
     d.querySelector('header span').textContent = title;
     d.querySelector('p').textContent = text;
     var shut = function () { d.remove(); };

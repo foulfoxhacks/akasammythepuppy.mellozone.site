@@ -9,6 +9,9 @@
 
 export const SPOTIFY_SCOPES = ['user-read-recently-played', 'user-read-currently-playing'];
 export const SPOTIFY_CACHE_SECONDS = 120;
+// The retro site shows these plays in a side box and reads them from its own hostname, which
+// browsers refuse without this permission. No other origin gets it.
+export const RETRO_SITE_ORIGIN = 'https://retro.akasammythepuppy.me';
 const TOKEN_URL = 'https://accounts.spotify.com/api/token';
 const PLAYER_API = 'https://api.spotify.com/v1/me/player';
 const LIMIT = 20;
@@ -18,6 +21,13 @@ let accessToken = { value: '', expires: 0 };
 
 const json = (body, status, cache = 'no-store') =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache } });
+
+/** The same response, readable by the retro site. A cached response's headers cannot be changed. */
+export function allowRetroSite(response) {
+  const headers = new Headers(response.headers);
+  headers.set('Access-Control-Allow-Origin', RETRO_SITE_ORIGIN);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 
 /** The fields the ticker shows, from a Web API track object; null for episodes and missing data. */
 export function trackView(track) {

@@ -130,6 +130,14 @@ test('without credentials the endpoint says it is not configured', async () => {
   assert.equal(response.headers.get('X-Frame-Options'), 'DENY');
 });
 
+test('only the Spotify endpoint is readable cross-origin, and only by the retro site', async () => {
+  const context = { waitUntil() {} };
+  const api = await worker.fetch(new Request('https://foulfoxhacks.dev/api/spotify/recent'), { ASSETS: assets }, context);
+  assert.equal(api.headers.get('Access-Control-Allow-Origin'), 'https://retro.akasammythepuppy.me');
+  const page = await worker.fetch(new Request('https://foulfoxhacks.dev/'), { ASSETS: assets }, context);
+  assert.equal(page.headers.get('Access-Control-Allow-Origin'), null);
+});
+
 const env = { SPOTIFY_CLIENT_ID: 'id', SPOTIFY_CLIENT_SECRET: 'secret', SPOTIFY_REFRESH_TOKEN: 'refresh' };
 
 test('with credentials it refreshes the token once and serves a cacheable answer', async () => {

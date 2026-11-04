@@ -34,8 +34,8 @@ from `astro/` at build time. See [`dev/README.md`](dev/README.md) and the develo
 ## Retro site
 
 [`retro-static/`](retro-static/) is The Foxxo Den at https://retro.akasammythepuppy.me/: plain HTML, CSS and
-JavaScript with no build step, served by its own assets-only Worker (`akasammythepuppy-retro-static`,
-deployed by Workers Builds on every push to `main` that changes `retro-static/`). See [`retro-static/README.md`](retro-static/README.md) and the retro-site rules in [`AGENTS.md`](AGENTS.md).
+JavaScript with no build step, served by its own assets-only Worker (`akasammythepuppy-retro-static`).
+It is not connected to Workers Builds, so deploy it with `npm run deploy` from `retro-static/`. See [`retro-static/README.md`](retro-static/README.md) and the retro-site rules in [`AGENTS.md`](AGENTS.md).
 
 ## Active development
 

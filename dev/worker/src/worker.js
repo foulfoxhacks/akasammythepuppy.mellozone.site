@@ -9,14 +9,14 @@
 // Only the default export may live here; the runtime reads named exports as entrypoints.
 
 import { canonicalRedirect, compressHtml, legacyRedirect, withSecurityHeaders } from './hosts.js';
-import { recentlyPlayed } from './spotify.js';
+import { allowRetroSite, recentlyPlayed } from './spotify.js';
 
 export default {
   async fetch(request, env, ctx) {
     const redirect = canonicalRedirect(request) ?? legacyRedirect(request);
     if (redirect) return redirect;
     const { pathname } = new URL(request.url);
-    if (pathname === '/api/spotify/recent') return withSecurityHeaders(await recentlyPlayed(request, env, ctx), pathname);
+    if (pathname === '/api/spotify/recent') return allowRetroSite(withSecurityHeaders(await recentlyPlayed(request, env, ctx), pathname));
     return compressHtml(request, withSecurityHeaders(await env.ASSETS.fetch(request), pathname));
   }
 };

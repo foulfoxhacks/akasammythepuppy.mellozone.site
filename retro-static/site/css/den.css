@@ -32,6 +32,7 @@ html.calm #sky { background-image: url(../img/stars-still.png); }
 }
 #logo { position: relative; display: block; width: 544px; }
 #logo-link { display: block; background: none; }
+#site-title { margin: 0; font-size: inherit; line-height: 0; }
 html.calm #fire { display: none; }
 #tagline { font: 12px "Silkscreen", monospace; color: var(--pink); margin: 0; }
 marquee.ticker {
@@ -106,6 +107,41 @@ marquee.ticker {
 #away p { margin: 0; font-size: 18px; line-height: 1; color: #ffe680; min-height: 54px; }
 #away b { display: block; font: 12px "Silkscreen", monospace; color: #7fff9a; }
 
+/* Live Discord box */
+.dc-top { display: flex; gap: 8px; align-items: center; }
+#dc-avatar { width: 56px; height: 56px; flex: none; border: 2px inset var(--gray); background: #000; }
+#dc-name { display: block; color: var(--gold); font-weight: normal; font-size: 20px; line-height: 1; overflow-wrap: anywhere; }
+#dc-status { display: inline-block; margin-top: 3px; font: 12px/1.2 "Silkscreen", monospace; color: #c8b8e8; }
+#dc-status::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; background: #6a6a7a; border: 1px solid #000; }
+#dc-status[data-status="online"]::before { background: #7fff9a; }
+#dc-status[data-status="idle"]::before { background: var(--gold); }
+#dc-status[data-status="dnd"]::before { background: #ff5a5a; }
+#dc-activity { margin: 6px 0 0; font-size: 18px; line-height: 1; overflow-wrap: anywhere; }
+#dc-devices:empty { display: none; }
+
+/* Live Spotify box */
+#sp-now { display: flex; gap: 7px; align-items: center; color: var(--cream); text-decoration: none; }
+#sp-now:visited { color: var(--cream); }
+#sp-art { width: 60px; height: 60px; flex: none; border: 2px inset var(--gray); }
+#sp-art[hidden] { display: none; }
+#sp-label { display: block; font: 11px/1.2 "Silkscreen", monospace; color: #7fff9a; }
+#sp-title { display: block; color: var(--gold); font-weight: normal; font-size: 19px; line-height: 1; overflow-wrap: anywhere; }
+#sp-artist { display: block; font-size: 17px; line-height: 1; color: #d0c0ee; overflow-wrap: anywhere; }
+#sp-list { list-style: none; margin: 7px 0 0; padding: 0; }
+#sp-list li { border-top: 1px dotted #3a2a6a; }
+#sp-list a { display: flex; gap: 6px; align-items: center; padding: 3px 0; color: var(--cream); text-decoration: none; }
+#sp-list a:visited { color: var(--cream); }
+#sp-list img { width: 28px; height: 28px; flex: none; }
+#sp-list span { min-width: 0; }
+#sp-list b, #sp-list i { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-style: normal; font-weight: normal; line-height: 1; }
+#sp-list b { font-size: 17px; }
+#sp-list i { font-size: 15px; color: #c8b8e8; }
+
+/* Takes up what is left of a column, so the three columns end level. */
+.filler { background: url(../img/sammy-nap.gif) center no-repeat, url(../img/bg-paws.png); }
+#fill-right { background-image: url(../img/spinstar.gif), url(../img/bg-paws.png); }
+html.calm .filler { background-image: url(../img/bg-paws.png); }
+
 .buddy { margin: 0; }
 .buddy summary {
   padding: 3px 6px; list-style: none; font: 13px "Silkscreen", monospace; color: var(--gold); background: var(--panel2);
@@ -176,6 +212,7 @@ html.calm #ampname span { padding-left: 0; }
 #flames { height: 20px; background: url(../img/flames.gif) repeat-x bottom; }
 html.calm #flames { background: none; border-bottom: 2px solid var(--orange); }
 #foot p { margin: 6px 0; font-size: 18px; color: #d0c0ee; }
+#foot #blurb { max-width: 760px; margin: 8px auto; line-height: 1.1; }
 #foot .blinkies { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 6px 0; }
 #foot .blinkies img { display: block; width: 150px; height: 20px; }
 #secretpaw { opacity: .22; background: none; }
@@ -184,7 +221,7 @@ html.calm #flames { background: none; border-bottom: 2px solid var(--orange); }
 /* ---------- overlays ---------- */
 #fx { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 40; }
 .faller { position: absolute; top: -32px; animation: fall linear infinite; }
-.faller img { display: block; animation: sway ease-in-out infinite alternate; }
+.faller i { display: block; width: 16px; height: 16px; background: center no-repeat; image-rendering: pixelated; animation: sway ease-in-out infinite alternate; }
 @keyframes fall { to { transform: translateY(calc(100vh + 64px)); } }
 @keyframes sway { from { transform: translateX(-22px); } to { transform: translateX(22px); } }
 
@@ -204,7 +241,7 @@ html.calm #flames { background: none; border-bottom: 2px solid var(--orange); }
 
 #chaser { position: fixed; left: 0; top: 0; width: 40px; height: 32px; z-index: 50; pointer-events: none; background: url(../img/sheet-sammy.png) 0 0 no-repeat; image-rendering: pixelated; }
 
-.runner { position: fixed; bottom: 2px; left: -60px; width: 40px; height: 32px; z-index: 46; pointer-events: none; image-rendering: pixelated; animation: dash 7s linear forwards; }
+.runner { position: fixed; bottom: 2px; left: -60px; width: 40px; height: 32px; z-index: 46; pointer-events: none; background: center no-repeat; image-rendering: pixelated; animation: dash 7s linear forwards; }
 @keyframes dash { to { left: calc(100vw + 60px); } }
 
 #buddy { position: fixed; right: 6px; bottom: 0; z-index: 48; }

@@ -1,6 +1,6 @@
 # The Foxxo Den
 
-Sammy's retro site, live at **https://retro.akasammythepuppy.me/**. It is plain HTML, CSS and JavaScript with no build step, so `site/` is served exactly as it sits here.
+Sammy's retro site, live at **https://retro.akasammythepuppy.me/**. It is plain HTML, CSS and JavaScript with no build step, so `site/` is served exactly as it sits here. The only things it reaches out for are the two live side boxes.
 
 | | |
 | --- | --- |
@@ -19,14 +19,14 @@ npm run preview   # http://localhost:8789, with the real asset handling and head
 
 ## Deploy
 
-Every push to `main` that changes `retro-static/` deploys: the Worker is connected to this repository with Workers Builds (root directory `/retro-static`, build `npm run check`, deploy `npx wrangler deploy`, watching `retro-static/*`). The `name` in `wrangler.jsonc` must stay that Worker's name.
-
-For a manual deploy:
+This Worker is not connected to Workers Builds yet, so pushing to `main` does **not** deploy it. Deploy by hand:
 
 ```powershell
 cd retro-static
 npm run deploy
 ```
+
+To have pushes deploy it, connect the Worker in the Cloudflare dashboard (Workers Builds) with root directory `/retro-static`, build command `npm run check`, deploy command `npx wrangler deploy`, branch `main`, and build watch path `retro-static/*`. The `name` in `wrangler.jsonc` must stay that Worker's name.
 
 If that stops with `fetch failed`, Node is probably trying a flaky IPv6 route to Cloudflare. Prefer IPv4 for that terminal and run it again:
 
@@ -48,11 +48,22 @@ $env:NODE_OPTIONS = "--dns-result-order=ipv4first"
 
 To add a page: copy any page, add a link to the `#nav` block in `index.html`, and add its name to `PAGES` in `js/den.js`.
 
+## Search
+
+Each page is a real page at its own clean URL (`/about`, `/gallery`, and so on) with its own title, description, canonical, social tags and structured data. Opened directly, a page shows a small nav and an "Enter the full Den" button; inside the shell that nav is hidden.
+
+When you add a page, give it the same head tags and add it to `site/sitemap.xml`. `npm run check` fails if a page is missing any of these. `/secret` and the 404 stay out of search, and `/home` points its canonical at `/`.
+
+## Live side boxes
+
+`site/js/live.js` runs the two live boxes. Discord comes from Lanyard, and Spotify comes from the poller at `https://foulfoxhacks.dev/api/spotify/recent`, which allows this hostname by name (`RETRO_SITE_ORIGIN` in `dev/worker/src/spotify.js`). If the site ever moves hostnames, change that too. Either box falls back to a plain message if its source is down.
+
 ## Rules the site depends on
 
-- `site/_headers` sets the Content Security Policy. Scripts must stay in external files, and `frame-src` must stay `'self'` because every page loads inside the shell's iframe.
+- `site/_headers` sets the Content Security Policy. Scripts must stay in external files, `frame-src` must stay `'self'` because the shell shows every page in an iframe, and `connect-src` lists the only hosts `live.js` may reach.
 - `html_handling` must stay `auto-trailing-slash`. `js/page.js` reads the page name from the last path segment, which is empty with a trailing slash.
 - The 404 page must stay `404.html`, the name `not_found_handling` looks for.
+- Never send a page into the shell with a JavaScript redirect. Search engines would drop it from their index.
 
 ## Good to know
 

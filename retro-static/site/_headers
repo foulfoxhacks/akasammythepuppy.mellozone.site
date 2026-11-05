@@ -13,3 +13,10 @@
 
 /fonts/*
   Cache-Control: public, max-age=604800
+
+# The one path other sites may frame: the adopted pet widget. This policy replaces the site-wide
+# one here, and is stricter, because the widget loads only its own files and talks to nothing.
+/embed/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-ancestors *; base-uri 'none'; form-action 'none'

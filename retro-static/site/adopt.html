@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" itemscope itemtype="https://schema.org/WebApplication">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adopt a Free Pixel Foxxo Pet for Your Website | The Foxxo Den</title>
+<meta name="description" content="Design a free pixel foxxo pet for your website. Pick a name, colors and accessories, then take home an animated GIF, a live virtual pet widget and an adoption certificate.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="keywords" content="adopt a pixel pet, free website pet, virtual pet widget, pixel fox, adoptable pixel pets, animated pet GIF, Neocities pet, Carrd pet, SpaceHey pet, forum signature pet, old web, retro website, The Foxxo Den">
+<meta name="author" content="Sammy The Femboy Puppy">
+<meta name="publisher" content="Sammy The Femboy Puppy">
+<link rel="canonical" href="https://retro.akasammythepuppy.me/adopt">
+<link rel="author" href="https://akasammythepuppy.me/about/">
+<link rel="publisher" href="https://akasammythepuppy.me/">
+<link rel="image_src" href="https://retro.akasammythepuppy.me/img/social-card.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Foxxo Den">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Adopt a Free Pixel Foxxo Pet for Your Website | The Foxxo Den">
+<meta property="og:description" content="Design a free pixel foxxo pet for your website. Pick a name, colors and accessories, then take home an animated GIF, a live virtual pet widget and an adoption certificate.">
+<meta property="og:url" content="https://retro.akasammythepuppy.me/adopt">
+<meta property="og:image" content="https://retro.akasammythepuppy.me/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Foxxo Den logo above pixel art of Sammy and Mello on a dock at sunset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@akasammythepup">
+<meta name="twitter:creator" content="@akasammythepup">
+<meta name="twitter:title" content="Adopt a Free Pixel Foxxo Pet for Your Website | The Foxxo Den">
+<meta name="twitter:description" content="Design a free pixel foxxo pet for your website. Pick a name, colors and accessories, then take home an animated GIF, a live virtual pet widget and an adoption certificate.">
+<meta name="twitter:image" content="https://retro.akasammythepuppy.me/img/social-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://retro.akasammythepuppy.me/adopt#app","url":"https://retro.akasammythepuppy.me/adopt","name":"Adopt-a-Foxxo","description":"Design a free pixel foxxo pet for your website. Pick a name, colors and accessories, then take home an animated GIF, a live virtual pet widget and an adoption certificate.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en","isPartOf":{"@id":"https://retro.akasammythepuppy.me/#website"},"author":{"@id":"https://akasammythepuppy.me/#sammy"},"publisher":{"@id":"https://akasammythepuppy.me/#sammy"}}</script>
+<link rel="icon" href="img/favicon.gif" type="image/gif">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/adopt.css">
+<script src="js/page.js"></script>
+<script src="js/gif.js" defer></script>
+<script src="js/pet-embed.js" defer></script>
+<script src="js/adopt.js" defer></script>
+</head>
+<body>
+<nav class="solo" aria-label="The Foxxo Den">
+  <a class="solo-logo" href="/"><img src="img/logo-still.png" alt="The Foxxo Den" width="544" height="76"></a>
+  <p>
+    <a href="about">About</a>
+    <a href="ref">Ref Sheet</a>
+    <a href="gallery">Gallery</a>
+    <a href="workshop">Workshop</a>
+    <a href="zone">Mello Zone</a>
+    <a href="arcade">Arcade</a>
+    <a href="links">Links</a>
+    <a href="adopt">Adopt</a>
+  </p>
+  <a class="btn" href="/">Enter the full Den</a>
+</nav>
+<main id="page">
+  <h1><span class="glitter">ADOPT-A-FOXXO</span></h1>
+  <p class="center note">My yard is full of spare foxxos, and every one of them wants a website to live on. Name one, paint one, and take one home. It's free, there's no sign-up, and it all happens in your browser, so nothing you make here gets sent anywhere.</p>
+  <noscript><p class="center">The customizer needs JavaScript, but you can still <a href="img/foxxo-sample.gif" download>grab this orange foxxo as a GIF</a>.</p></noscript>
+
+  <div class="adopt-top">
+    <section class="box" aria-labelledby="adopt-yard-title">
+      <h2 id="adopt-yard-title"><span>THE YARD</span></h2>
+      <div class="box-in">
+        <button type="button" id="adopt-boop" class="yard" aria-label="Pet your foxxo">
+          <canvas id="adopt-yard" width="120" height="72" role="img" aria-label="Your pixel foxxo in a sunny yard"></canvas>
+        </button>
+        <p class="adopt-tip">Click the yard for scritches</p>
+        <p id="adopt-msg" role="status">Your foxxo is waking up...</p>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="adopt-make-title">
+      <h2 id="adopt-make-title"><span>MAKE YOUR FOXXO</span></h2>
+      <div class="box-in">
+        <fieldset id="adopt-form" disabled>
+          <label class="adopt-label" for="adopt-name">Name (16 characters at most)</label>
+          <input class="adopt-text" id="adopt-name" type="text" maxlength="16" placeholder="Foxxo" autocomplete="off" spellcheck="false">
+
+          <fieldset>
+            <legend>Palettes</legend>
+            <div class="presets" id="adopt-presets"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Colors</legend>
+            <div class="colors">
+              <label><input type="color" id="adopt-fur" data-slot="fur" value="#d9622b"> Fur</label>
+              <label><input type="color" id="adopt-belly" data-slot="belly" value="#fff0dc"> Belly</label>
+              <label><input type="color" id="adopt-mark" data-slot="mark" value="#fff8ee"> Ear and tail tips</label>
+              <label><input type="color" id="adopt-paws" data-slot="paws" value="#4a3040"> Paws</label>
+              <label><input type="color" id="adopt-eyes" data-slot="eyes" value="#3a2410"> Eyes</label>
+              <label><input type="color" id="adopt-gear" data-slot="gear" value="#ff5a8a"> Accessory</label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Accessory</legend>
+            <div class="wears">
+              <label><input type="radio" name="wear" value="none" checked> None</label>
+              <label><input type="radio" name="wear" value="bow"> Bow</label>
+              <label><input type="radio" name="wear" value="flower"> Flower</label>
+              <label><input type="radio" name="wear" value="hat"> Party hat</label>
+              <label><input type="radio" name="wear" value="crown"> Crown</label>
+              <label><input type="radio" name="wear" value="scarf"> Scarf</label>
+            </div>
+          </fieldset>
+
+          <div class="adopt-buttons">
+            <button type="button" class="btn" id="adopt-surprise">Surprise me</button>
+            <button type="button" class="btn" id="adopt-reset">Start over</button>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+  </div>
+
+  <span class="chain"></span>
+  <h2 class="sec">TAKE YOUR FOXXO HOME</h2>
+
+  <div class="adopt-home">
+    <section class="box" aria-labelledby="adopt-gif-title">
+      <h2 id="adopt-gif-title"><span>ANIMATED GIF</span></h2>
+      <div class="box-in">
+        <p>The easy way. A GIF is just a picture, so it works where scripts are banned: Neocities, Carrd, SpaceHey, forum signatures, your old blog. Download it, upload it to your site, then paste the code.</p>
+        <div class="gif-row">
+          <figure>
+            <div class="floor"><img id="adopt-gif" src="img/foxxo-sample.gif" alt="An orange pixel foxxo sitting, blinking and wagging its tail" width="80" height="64"></div>
+            <figcaption id="adopt-gif-size">Your GIF</figcaption>
+          </figure>
+          <div>
+            <label class="adopt-label" for="adopt-move">Pose</label>
+            <select class="adopt-pick" id="adopt-move">
+              <option value="idle">Hanging out</option>
+              <option value="zoom">Zoomies</option>
+              <option value="nap">Napping</option>
+            </select>
+            <label class="adopt-label" for="adopt-scale">Size</label>
+            <select class="adopt-pick" id="adopt-scale">
+              <option value="1">Tiny (40 x 32)</option>
+              <option value="2" selected>Cozy (80 x 64)</option>
+              <option value="3">Big (120 x 96)</option>
+            </select>
+            <button type="button" class="btn" id="adopt-gif-save" disabled>Download GIF</button>
+          </div>
+        </div>
+        <label class="adopt-label" for="adopt-gif-code">HTML for your page</label>
+        <textarea id="adopt-gif-code" readonly></textarea>
+        <button type="button" class="btn" data-copy="adopt-gif-code">Copy HTML</button>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="adopt-live-title">
+      <h2 id="adopt-live-title"><span>LIVE VIRTUAL PET</span></h2>
+      <div class="box-in">
+        <p>For sites that allow iframes. Your foxxo walks around its yard, naps when it gets bored, and your visitors can feed it, pet it and play with it.</p>
+        <label class="adopt-label" for="adopt-live-code">HTML for your page</label>
+        <textarea id="adopt-live-code" readonly></textarea>
+        <button type="button" class="btn" data-copy="adopt-live-code">Copy HTML</button>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="adopt-cert-title">
+      <h2 id="adopt-cert-title"><span>ADOPTION CERTIFICATE</span></h2>
+      <div class="box-in">
+        <p>It's not official until there's paperwork. Print it, frame it, or put it next to your hit counter.</p>
+        <canvas id="adopt-cert" width="800" height="600" role="img" aria-label="An adoption certificate for your foxxo"></canvas>
+        <button type="button" class="btn" id="adopt-cert-save" disabled>Download certificate</button>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="adopt-share-title">
+      <h2 id="adopt-share-title"><span>SHARE THIS DESIGN</span></h2>
+      <div class="box-in">
+        <p>This link opens this page with your exact foxxo already made. Show it off, or save it to tweak your foxxo later.</p>
+        <label class="adopt-label" for="adopt-share">Link to your design</label>
+        <input class="adopt-text" id="adopt-share" type="text" readonly>
+        <button type="button" class="btn" data-copy="adopt-share">Copy link</button>
+      </div>
+    </section>
+  </div>
+
+  <span class="chain"></span>
+
+  <div class="adopt-copy">
+    <h2 class="sec">WHAT DOES ADOPTING COST?</h2>
+    <p>One link. The GIF code and the widget both point back to this page, so the next person who spots your foxxo can adopt one too. Please leave that link in. That's the whole adoption fee, and it's how the yard keeps finding homes.</p>
+
+    <h2 class="sec">WHERE CAN MY FOXXO LIVE?</h2>
+    <ul class="paw">
+      <li><b>Sites that block scripts:</b> Carrd, SpaceHey, profile pages and most forums. Use the GIF, because it's a plain image.</li>
+      <li><b>Hand-made sites:</b> on Neocities or anywhere else that allows iframes, you can use the GIF, the live pet, or both.</li>
+      <li><b>Forums that use BBCode:</b> upload the GIF somewhere, then wrap it in a link: <code>[url=https://retro.akasammythepuppy.me/adopt][img]YOUR-GIF-ADDRESS[/img][/url]</code></li>
+    </ul>
+
+    <h2 class="sec">IS THE LIVE PET A REAL VIRTUAL PET?</h2>
+    <p>It is! It has belly, fun and love meters that slowly drop, like the little virtual pets we all forgot to feed in the 90s. Each visitor's care is remembered in their own browser, so everyone who stops by looks after their own copy of your foxxo.</p>
+
+    <h2 class="sec">CAN I ADOPT MORE THAN ONE?</h2>
+    <p>As many as you like. Foxxos love company. Make a whole skulk of them, give each one a different scarf, and let them run around your sidebar.</p>
+  </div>
+</main>
+</body>
+</html>

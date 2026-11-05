@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Adopted Foxxo | The Foxxo Den</title>
+<meta name="description" content="A little pixel foxxo adopted from The Foxxo Den. Feed it, pet it and play with it.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/favicon.gif" type="image/gif">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/adopt.css">
+<script src="../js/pet-embed.js" defer></script>
+</head>
+<body class="foxxo-embed">
+<main id="foxxo-widget">
+  <h1 id="foxxo-name">Foxxo</h1>
+  <button type="button" id="foxxo-boop" class="yard" aria-label="Pet your foxxo">
+    <canvas id="foxxo-yard" width="120" height="72" role="img" aria-label="A pixel foxxo in a sunny yard"></canvas>
+  </button>
+  <div class="gauges">
+    <span id="foxxo-belly-label">Belly</span>
+    <div id="foxxo-belly" class="gauge" role="progressbar" aria-labelledby="foxxo-belly-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><i></i></div>
+    <span id="foxxo-fun-label">Fun</span>
+    <div id="foxxo-fun" class="gauge" role="progressbar" aria-labelledby="foxxo-fun-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><i></i></div>
+    <span id="foxxo-love-label">Love</span>
+    <div id="foxxo-love" class="gauge" role="progressbar" aria-labelledby="foxxo-love-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+  </div>
+  <div class="acts">
+    <button type="button" class="btn" data-act="feed">Feed</button>
+    <button type="button" class="btn" data-act="pet">Pet</button>
+    <button type="button" class="btn" data-act="play">Play</button>
+  </div>
+  <p id="foxxo-msg" role="status">Waking up...</p>
+  <p class="own"><a href="../adopt" target="_blank" rel="noopener">Adopt your own</a></p>
+</main>
+</body>
+</html>

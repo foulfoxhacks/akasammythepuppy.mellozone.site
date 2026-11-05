@@ -9,6 +9,7 @@
 
 export const SPOTIFY_SCOPES = ['user-read-recently-played', 'user-read-currently-playing'];
 export const SPOTIFY_CACHE_SECONDS = 120;
+const CACHE_CONTROL = `public, max-age=${SPOTIFY_CACHE_SECONDS}`;
 // The retro site shows these plays in a side box and reads them from its own hostname, which
 // browsers refuse without this permission. No other origin gets it.
 export const RETRO_SITE_ORIGIN = 'https://retro.akasammythepuppy.me';
@@ -27,6 +28,18 @@ export function allowRetroSite(response) {
   const headers = new Headers(response.headers);
   headers.set('Access-Control-Allow-Origin', RETRO_SITE_ORIGIN);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+/**
+ * A cached answer with its two-minute lifetime back. On production caches.default returns a hit
+ * with max-age=14400, Cloudflare's default Browser Cache TTL, in place of the Cache-Control it was
+ * stored with, which told browsers to keep the plays for four hours. Age stays, so a browser counts
+ * the time already spent at the edge.
+ */
+function withStoredLifetime(cached) {
+  const headers = new Headers(cached.headers);
+  headers.set('Cache-Control', CACHE_CONTROL);
+  return new Response(cached.body, { status: cached.status, statusText: cached.statusText, headers });
 }
 
 /** The fields the ticker shows, from a Web API track object; null for episodes and missing data. */
@@ -88,7 +101,7 @@ export async function recentlyPlayed(request, env, ctx, fetcher = fetch) {
   const cache = typeof caches === 'undefined' ? null : caches.default;
   const key = new Request(new URL('/api/spotify/recent', request.url).href);
   const cached = await cache?.match(key);
-  if (cached) return cached;
+  if (cached) return withStoredLifetime(cached);
 
   const token = await getAccessToken(env, fetcher);
   if (!token) return json({ configured: true, error: 'token', nowPlaying: null, tracks: [] }, 502);
@@ -104,7 +117,7 @@ export async function recentlyPlayed(request, env, ctx, fetcher = fetch) {
     return json({ configured: true, error: 'spotify', nowPlaying: null, tracks: [] }, 502);
   }
   const currentBody = current.status === 200 ? await current.json() : null;
-  const response = json(shapeRecent(await recent.json(), currentBody), 200, `public, max-age=${SPOTIFY_CACHE_SECONDS}`);
+  const response = json(shapeRecent(await recent.json(), currentBody), 200, CACHE_CONTROL);
   if (cache) ctx?.waitUntil(cache.put(key, response.clone()));
   return response;
 }

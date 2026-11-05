@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/src/worker.js';
 import { SECURITY_HEADERS, cacheControl } from '../worker/src/hosts.js';
-import { recentlyPlayed, resetSpotifyToken, shapeRecent, trackView } from '../worker/src/spotify.js';
+import { SPOTIFY_CACHE_SECONDS, recentlyPlayed, resetSpotifyToken, shapeRecent, trackView } from '../worker/src/spotify.js';
 
 const assets = { fetch: async () => new Response('<!doctype html>', { status: 200, headers: { 'Content-Type': 'text/html' } }) };
 const get = (url) => worker.fetch(new Request(url), { ASSETS: assets }, { waitUntil() {} });
@@ -163,6 +163,27 @@ test('with credentials it refreshes the token once and serves a cacheable answer
   assert.equal(body.nowPlaying, null);
   await recentlyPlayed(request, env, { waitUntil() {} }, fetcher);
   assert.equal(calls.filter((url) => url.includes('/api/token')).length, 1, 'the access token is reused');
+});
+
+test('a cached answer keeps the two-minute lifetime, not the Browser Cache TTL a cache hit comes back with', async () => {
+  const body = JSON.stringify({ configured: true, nowPlaying: null, tracks: [] });
+  // What caches.default.match() hands back on production: the stored answer with its header replaced.
+  const hit = () => new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=14400', 'CF-Cache-Status': 'HIT', Age: '45' } });
+  globalThis.caches = { default: { match: async () => hit(), put: async () => assert.fail('a hit is not stored again') } };
+  try {
+    const response = await worker.fetch(new Request('https://foulfoxhacks.dev/api/spotify/recent'), { ASSETS: assets, ...env }, { waitUntil() {} });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Cache-Control'), `public, max-age=${SPOTIFY_CACHE_SECONDS}`);
+    assert.equal(response.headers.get('Age'), '45', 'browsers subtract the time already spent at the edge');
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://retro.akasammythepuppy.me');
+    assert.equal(response.headers.get('X-Frame-Options'), 'DENY');
+    assert.equal(await response.text(), body);
+    const unreachable = async () => assert.fail('a hit does not reach Spotify');
+    const direct = await recentlyPlayed(new Request('https://foulfoxhacks.dev/api/spotify/recent'), env, { waitUntil() {} }, unreachable);
+    assert.equal(direct.headers.get('Cache-Control'), `public, max-age=${SPOTIFY_CACHE_SECONDS}`);
+  } finally {
+    delete globalThis.caches;
+  }
 });
 
 test('a refused token or a Spotify error answers 502 without leaking details', async () => {

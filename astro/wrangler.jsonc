@@ -31,7 +31,13 @@
   // The recipient is the REPORT_TO secret, so the address stays out of this file. This binding can
   // reach verified destination addresses only, which is what keeps it free.
   "send_email": [{"name": "REPORT_EMAIL", "allowed_sender_addresses": ["noreply-form@foulfoxhacks.dev"]}],
-  "ratelimits": [{"name": "REPORT_LIMIT", "namespace_id": "4101", "simple": {"limit": 5, "period": 60}}],
+  "ratelimits": [
+    {"name": "REPORT_LIMIT", "namespace_id": "4101", "simple": {"limit": 5, "period": 60}},
+    {"name": "GUESTBOOK_LIMIT", "namespace_id": "4102", "simple": {"limit": 3, "period": 60}},
+    {"name": "BOOP_LIMIT", "namespace_id": "4103", "simple": {"limit": 30, "period": 60}}
+  ],
+  // The boop total and guestbook messages. The schema is in tools/site-db.sql.
+  "d1_databases": [{"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b"}],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

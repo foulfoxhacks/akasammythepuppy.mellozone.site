@@ -703,6 +703,19 @@
     "/privacy/",
     "/terms/"
   ],
+  "Guestbook": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
   "Mello Zone": [
     "/",
     "/about/",
@@ -3996,7 +4009,7 @@
   "Data deletion": [
     "/privacy/"
   ],
-  "akasammythepuppy.me is the personal creator website of Sammy The Femboy Puppy (AKASammyThePuppy), who runs and controls it. It has no visitor accounts or sign-ups. It only receives personal information from you if you choose to send a report.": [
+  "akasammythepuppy.me is the personal creator website of Sammy The Femboy Puppy (AKASammyThePuppy), who runs and controls it. It has no visitor accounts or sign-ups. It only receives personal information from you if you choose to send a report or sign the guestbook.": [
     "/privacy/"
   ],
   "Optional analytics from Google, Microsoft, Meta and Sentry load only if you agree to them in the cookie banner, and never when your browser sends a Global Privacy Control or Do Not Track signal.": [
@@ -4059,13 +4072,16 @@
   "The site sets one cookie for visitors, <code>cc_cookie</code>, which remembers your cookie choices for six months. Google, Microsoft and Meta set their own cookies only if you allow them, as described above. The owner-only admin area uses cookies that are strictly necessary for signing in.": [
     "/privacy/"
   ],
-  "Reports": [
+  "Reports and the guestbook": [
     "/privacy/"
   ],
   "The <a href=\"/report/\">report form</a> collects what you write and, if you choose to give it, your email address. Your report is stored encrypted on Cloudflare, and a copy is emailed to Sammy through Cloudflare and Zoho. It’s used only to look into and act on the problem. Reports are kept for 12 months, unless they’re needed longer to protect someone’s safety or meet a legal duty. Please don’t include anyone’s private details unless they’re needed.": [
     "/privacy/"
   ],
-  "Cloudflare Turnstile protects the form from bots. It loads when you start using the form, checks signals from your browser and device, and Cloudflare handles those under its own privacy policy. The site doesn’t store your IP address with a report.": [
+  "The <a href=\"/guestbook/\">guestbook</a> collects the display name and message you enter. Messages are reviewed before they appear and are public once approved, so please don’t post private information. They stay until you ask for removal or Sammy takes them down.": [
+    "/privacy/"
+  ],
+  "Cloudflare Turnstile protects both forms from bots. It loads when you start using a form, checks signals from your browser and device, and Cloudflare handles those under its own privacy policy. The site doesn’t store your IP address with a report or guestbook message.": [
     "/privacy/"
   ],
   "To keep its creator pages current, the site connects to Sammy’s own accounts through each platform’s official API, with Sammy’s authorization. These connections are not used to sign visitors in, and they never request access to anyone else’s account. The information is used only to display Sammy’s public content and dated account totals on the home, work and media kit pages. It is not sold, not used to target advertising and not combined with visitor analytics.": [
@@ -4113,7 +4129,7 @@
   "A stored platform authorization is deleted as soon as that platform is disconnected.": [
     "/privacy/"
   ],
-  "Reports are kept for 12 months.": [
+  "Reports are kept for 12 months, and guestbook messages stay until they’re removed.": [
     "/privacy/"
   ],
   "To ask for any information this site holds about you to be deleted, email <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a> with the subject “Data deletion request”.": [
@@ -4152,7 +4168,7 @@
   "Block or clear cookies in your browser settings.": [
     "/privacy/"
   ],
-  "To remove a report you sent, email the contact address below.": [
+  "To remove a report you sent or a guestbook message, email the contact address below.": [
     "/privacy/"
   ],
   "People in the EU and UK can read more about their rights on the <a href=\"/trust/gdpr/\">GDPR page</a>.": [
@@ -4225,7 +4241,7 @@
   "Community rules": [
     "/terms/"
   ],
-  "The <a href=\"/stream-rules/\">stream rules</a> and <a href=\"/conduct/\">conduct policy</a> are part of these terms when you use the report form or take part in Sammy’s streams.": [
+  "The <a href=\"/stream-rules/\">stream rules</a> and <a href=\"/conduct/\">conduct policy</a> are part of these terms when you use the report form or guestbook, or take part in Sammy’s streams.": [
     "/terms/"
   ],
   "Your age": [
@@ -4294,13 +4310,16 @@
   "Do not impersonate Sammy or suggest an affiliation or endorsement that does not exist.": [
     "/terms/"
   ],
-  "Reports and moderation": [
+  "Reports, the guestbook and moderation": [
+    "/terms/"
+  ],
+  "You keep ownership of what you post in the guestbook. By posting it, you let Sammy show, store, moderate and remove it on this site, at no cost. You confirm that you have the right to post it and that it doesn’t break these terms or anyone’s rights.": [
     "/terms/"
   ],
   "Reports are private. Sammy may use them to look into a problem, act on it and share what’s needed with a platform or the authorities.": [
     "/terms/"
   ],
-  "Sammy decides what appears on this site and in Sammy’s spaces, and may remove anything or block anyone from the report form or chat, with or without notice. Sammy isn’t obliged to monitor everything.": [
+  "Sammy decides what appears on this site and in Sammy’s spaces, and may remove anything or block anyone from the report form, guestbook or chat, with or without notice. Sammy isn’t obliged to monitor everything.": [
     "/terms/"
   ],
   "Copyright complaints": [

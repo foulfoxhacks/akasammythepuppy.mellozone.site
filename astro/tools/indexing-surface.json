@@ -942,6 +942,41 @@
           "WebSite"
         ]
       },
+      "/changelog/guestbook-boop-and-security-check/": {
+        "title": "A guestbook and a boop counter | Sammy The Femboy Puppy",
+        "description": "The site now has a moderated guestbook and a boop counter on Sammy's art, and the admin area starts with a Cloudflare Turnstile security check.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/guestbook-boop-and-security-check/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/guestbook-boop-and-security-check/ [en-US]",
+          "https://akasammythepuppy.me/changelog/guestbook-boop-and-security-check/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/guestbook-boop-and-security-check/",
+        "ogTitle": "A guestbook and a boop counter | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/headings-fit-every-font/": {
         "title": "Headings that fit in every font, and a check that means it",
         "description": "Headings no longer split mid-word in fonts phones use, and the release check that had failed since 27 October now measures a representative font.",
@@ -3416,6 +3451,37 @@
           "ListItem",
           "Person",
           "SoftwareSourceCode",
+          "WebSite"
+        ]
+      },
+      "/guestbook/": {
+        "title": "Guestbook | Sammy The Femboy Puppy",
+        "description": "Sign Sammy The Femboy Puppy’s guestbook, and read messages from other visitors.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/guestbook/"
+        ],
+        "alternate": [],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/guestbook/",
+        "ogTitle": "Guestbook | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
           "WebSite"
         ]
       },
@@ -6118,6 +6184,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/guestbook-boop-and-security-check/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/headings-fit-every-font/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -6288,6 +6360,12 @@
         {
           "loc": "https://akasammythepuppy.me/do-not-share/",
           "changefreq": "yearly",
+          "priority": "0.30",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/guestbook/",
+          "changefreq": "weekly",
           "priority": "0.30",
           "images": 0
         },

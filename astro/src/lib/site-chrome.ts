@@ -44,7 +44,8 @@ export const FOOTER_EXTRA_NAV: ReadonlyArray<readonly [string, string]> = [
   ['/changelog/', 'Changelog'],
   ['/now/', 'Now'],
   ['/avatars/', 'Avatars'],
-  ['/buttons/', 'Buttons']
+  ['/buttons/', 'Buttons'],
+  ['/guestbook/', 'Guestbook']
 ];
 
 export const FOOTER_NAV: ReadonlyArray<readonly [string, string]> = [

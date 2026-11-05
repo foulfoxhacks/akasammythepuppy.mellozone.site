@@ -26,6 +26,8 @@
 
 import { base64url, encoder, fromBase64url, seal, unseal } from './sealed.js';
 import { PLACES, TOPICS, deleteReport, listReports, sendTestReport } from './report.js';
+import { approveEntry, deleteEntry, listEntries } from './guestbook.js';
+import { passesTurnstile } from './turnstile.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -372,6 +374,15 @@ form{display:inline-block;margin:.6rem .4rem 0 0}
 .note{border-left:3px solid var(--gold);padding-left:.75rem;color:var(--muted);font-size:.92rem}
 .error{border-left:3px solid var(--bad);padding-left:.75rem;color:var(--ink)}
 a{color:var(--gold)}
+.gate{max-width:34rem;margin:8vh auto 0}
+.gate-site{display:flex;align-items:center;gap:.7rem;margin-bottom:1.5rem;font-size:1.15rem;font-weight:700}
+.gate-site img{border-radius:.7rem}
+.gate h1{font-size:2rem}
+.gate form{display:block;margin:1rem 0}
+.gate .cf-turnstile{min-height:65px;margin-bottom:.9rem}
+.gate details{margin-top:1.5rem;color:var(--muted)}
+.gate summary{cursor:pointer;color:var(--ink)}
+.gate-foot{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
 </style></head><body><main>${body}</main></body></html>`;
 }
 
@@ -393,7 +404,7 @@ ${state === 'missing' ? '' : `<form method="post" action="/admin/disconnect/${id
 <p class="sub">Signed in as ${ADMIN_LOGIN}. Reconnecting replaces a grant only after its scopes and account are verified.</p>
 ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
 ${message ? `<p class="note">${escapeHtml(message)}</p>` : ''}
-<p><a href="/admin/reports">Reports</a></p>
+<p><a href="/admin/reports">Reports</a> · <a href="/admin/guestbook">Guestbook</a></p>
 ${cards}
 <form method="post" action="/admin/logout"><button class="ghost">Sign out</button></form>`);
 }
@@ -434,6 +445,68 @@ async function reportsRequest(request, env, path, url) {
   return redirect('/admin/reports');
 }
 
+const TURNSTILE_SITE_KEY = '0x4AAAAAAFzwQzs8EIYK1Uoq';
+// The sign-in page is the one admin page with a script, so it gets its own policy: Turnstile only.
+const GATE_CSP = ADMIN_CSP
+  .replace("script-src 'none'", 'script-src https://challenges.cloudflare.com')
+  .replace("img-src 'none'", "img-src 'self'")
+  .replace("default-src 'none'", "default-src 'none'; frame-src https://challenges.cloudflare.com; connect-src https://challenges.cloudflare.com");
+
+// The way in. It is real Cloudflare Turnstile in this site's own look, and it says so. The Ray ID is
+// Cloudflare's own for this request, which is what anyone would quote if the check went wrong.
+function gatePage(request, {error} = {}) {
+  const ray = String(request.headers.get('cf-ray') ?? '').slice(0, 40);
+  return page('Security check', `
+<div class="gate">
+<p class="gate-site"><img alt="" height="44" src="/assets/images/site-logo-96.webp" width="44"/><span>akasammythepuppy.me</span></p>
+<h1>Security check</h1>
+<p class="sub">This is the way into the site’s admin area. A quick check makes sure you’re a person and not a bot, and then GitHub takes it from there.</p>
+${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
+<form method="post" action="/admin/login">
+<div class="cf-turnstile" data-action="admin" data-sitekey="${TURNSTILE_SITE_KEY}" data-theme="dark"></div>
+<button>Sign in with GitHub</button>
+</form>
+<details><summary>Why is this taking longer?</summary><p>This can happen on an older computer or a slow connection. Give it a moment, and if it still doesn’t finish, refresh this page.</p></details>
+<p class="gate-foot">${ray ? `Ray ID: <code>${escapeHtml(ray)}</code> · ` : ''}Protected by Cloudflare Turnstile</p>
+</div>
+<script async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>`);
+}
+
+async function passesGate(request, env) {
+  const form = await request.formData().catch(() => null);
+  const token = form?.get('cf-turnstile-response');
+  if (typeof token !== 'string' || !token) return false;
+  return passesTurnstile(env, token, request.headers.get('cf-connecting-ip') ?? '', 'admin');
+}
+
+export function guestbookAdminPage(entries, {message} = {}) {
+  const cards = entries.map((entry) => `<article>
+<h2>${escapeHtml(entry.name)} <span class="tag ${entry.status === 'approved' ? 'connected' : 'expiring'}">${escapeHtml(entry.status)}</span></h2>
+<small>${escapeHtml(entry.date)}</small>
+<p style="white-space:pre-wrap">${escapeHtml(entry.message)}</p>
+${entry.status === 'approved' ? '' : `<form method="post" action="/admin/guestbook/approve/${escapeHtml(entry.id)}"><button>Approve</button></form>`}
+<form method="post" action="/admin/guestbook/delete/${escapeHtml(entry.id)}"><button class="ghost">Delete</button></form>
+</article>`).join('');
+  return page('Guestbook', `
+<h1>Guestbook</h1>
+<p class="sub"><a href="/admin/">Back to connections</a></p>
+${message ? `<p class="note">${escapeHtml(message)}</p>` : ''}
+${cards || '<p>No messages.</p>'}`);
+}
+
+async function guestbookAdmin(request, env, path, url) {
+  if (!env.SITE_DB) return html(page('Guestbook', '<h1>Guestbook</h1><p>The SITE_DB binding is missing.</p>'), 503);
+  if (path === '/admin/guestbook') {
+    return html(guestbookAdminPage(await listEntries(env), {message: url.searchParams.get('message')}));
+  }
+  if (request.method !== 'POST') return redirect('/admin/guestbook');
+  const approve = path.match(/^\/admin\/guestbook\/approve\/(.+)$/);
+  if (approve && await approveEntry(env, decodeURIComponent(approve[1]))) return redirect('/admin/guestbook?message=Approved.');
+  const remove = path.match(/^\/admin\/guestbook\/delete\/(.+)$/);
+  if (remove && await deleteEntry(env, decodeURIComponent(remove[1]))) return redirect('/admin/guestbook?message=Deleted.');
+  return redirect('/admin/guestbook');
+}
+
 // ---------------------------------------------------------------------------- routes
 
 export async function adminRequest(request, env) {
@@ -453,11 +526,26 @@ export async function adminRequest(request, env) {
 <small>See the "Platform connections" section of the README. Until they exist the content pipeline keeps using its GitHub Actions secrets, unchanged.</small></article>`), 503);
   }
 
-  if (path === '/admin/login') return startGithubLogin(request, env);
+  if (path === '/admin/login') {
+    // Without a Turnstile secret there is nothing to check against, and GitHub is still the gate.
+    if (env.TURNSTILE_SECRET_KEY) {
+      if (request.method !== 'POST') return redirect('/admin/');
+      const failed = (message, status) => html(gatePage(request, {error: message}), status, {'content-security-policy': GATE_CSP});
+      try {
+        if (!await passesGate(request, env)) return failed('The security check didn’t finish. Please try again.', 403);
+      } catch {
+        return failed('The security check could not be reached. Please try again.', 503);
+      }
+    }
+    return startGithubLogin(request, env);
+  }
   if (path === '/admin/callback') return finishGithubLogin(request, env);
 
   const session = await readSession(request, env);
   if (!session) {
+    if (path === '/admin' && env.TURNSTILE_SECRET_KEY) {
+      return html(gatePage(request), 200, {'content-security-policy': GATE_CSP});
+    }
     if (path === '/admin') {
       return html(page('Sign in', `<h1>Platform connections</h1>
 <p class="sub">This page holds the credentials the content pipeline uses. Sign in with the ${ADMIN_LOGIN} GitHub account.</p>
@@ -481,6 +569,7 @@ export async function adminRequest(request, env) {
   }
 
   if (path === '/admin/reports' || path.startsWith('/admin/reports/')) return reportsRequest(request, env, path, url);
+  if (path === '/admin/guestbook' || path.startsWith('/admin/guestbook/')) return guestbookAdmin(request, env, path, url);
 
   const connect = path.match(/^\/admin\/connect\/([a-z]+)$/);
   if (connect) return startConnect(request, env, connect[1]);

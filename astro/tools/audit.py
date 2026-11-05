@@ -40,6 +40,7 @@ ROUTES = {
     "now/index.html": "/now/",
     "avatars/index.html": "/avatars/",
     "buttons/index.html": "/buttons/",
+    "guestbook/index.html": "/guestbook/",
     "blog/index.html": "/blog/",
     "changelog/index.html": "/changelog/",
 }

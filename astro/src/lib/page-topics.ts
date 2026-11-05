@@ -179,6 +179,11 @@ const PAGE_KEYWORDS: Record<string, readonly string[]> = {
     "small web",
     "link buttons"
   ],
+  [`${SITE}/guestbook/`]: [
+    "Sammy The Femboy Puppy guestbook",
+    "guestbook",
+    "visitor messages"
+  ],
   [`${SITE}/privacy/`]: [
     'Sammy The Femboy Puppy privacy policy',
     'website analytics',
@@ -217,6 +222,7 @@ const PAGE_LABELS: Record<string, string> = {
   [`${SITE}/now/`]: "Now",
   [`${SITE}/avatars/`]: "Avatars",
   [`${SITE}/buttons/`]: "Buttons",
+  [`${SITE}/guestbook/`]: "Guestbook",
   [`${SITE}/trust/`]: "Trust",
   [`${SITE}/stream-rules/`]: "Stream rules",
   [`${SITE}/conduct/`]: "Conduct policy",

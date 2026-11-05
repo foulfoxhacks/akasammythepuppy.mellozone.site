@@ -70,6 +70,7 @@ const routeMap=new Map([
   ['src/page-source/now.html','/now/'],
   ['src/page-source/avatars.html','/avatars/'],
   ['src/page-source/buttons.html','/buttons/'],
+  ['src/page-source/guestbook.html','/guestbook/'],
   ['src/pages/media-kit.astro','/media-kit/'],
   ['src/pages/projects/index.astro','/projects/']
 ]);

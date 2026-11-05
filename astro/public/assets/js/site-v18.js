@@ -285,6 +285,40 @@
   }
   if (ticker && root.dataset.ticker !== 'hidden') startTicker();
 
+  // Boop the snoot on /now/. The button and the total are built here, so a reader without
+  // JavaScript just sees the art.
+  const boop = document.querySelector('[data-boop]');
+  if (boop) {
+    const art = boop.querySelector('.boop-art');
+    const button = document.createElement('button');
+    button.className = 'boop-button';
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Boop the snoot');
+    art.append(button);
+    const tally = document.createElement('p');
+    tally.className = 'boop-tally';
+    tally.setAttribute('aria-live', 'polite');
+    boop.append(tally);
+    let boops = 0;
+    const show = () => { tally.textContent = `Boops so far: ${boops.toLocaleString()}`; };
+    fetch('/api/boop').then((response) => (response.ok ? response.json() : null)).then((data) => {
+      if (data) { boops = data.boops; show(); }
+    }).catch(() => {});
+    button.addEventListener('click', async () => {
+      boops += 1;
+      show();
+      art.classList.remove('is-booped');
+      void art.offsetWidth;
+      art.classList.add('is-booped');
+      try {
+        const response = await fetch('/api/boop', { method: 'POST' });
+        if (response.ok) { boops = (await response.json()).boops; show(); }
+      } catch {
+        // The count catches up on the next visit.
+      }
+    });
+  }
+
   // The live badge in the header. It needs a snapshot polled within ten minutes, the limit in
   // src/lib/feed-render.js, so a poller that stops cannot leave every page saying Sammy is live.
   const liveBadge = document.querySelector('[data-live-badge]');

@@ -87,5 +87,19 @@
 .button-code code{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:900px){.avatar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.avatar-grid{grid-template-columns:1fr}}
+/* Boop and guestbook. */
+.boop{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center}
+.boop-art{position:relative;width:min(100%,17rem)}
+.boop-art img{display:block;width:100%;height:auto;border-radius:.75rem}
+.boop-button{position:absolute;left:13%;top:30%;width:20%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.boop-button:focus-visible{outline:3px solid var(--sammy-gold);outline-offset:2px}
+.boop-art.is-booped img{animation:boop-squish .22s ease-out}
+.boop-tally{font-size:1.25rem;font-weight:700}
+@keyframes boop-squish{40%{transform:scale(.97) translateX(.35rem)}}
+@media(prefers-reduced-motion:reduce){.boop-art.is-booped img{animation:none}}
+.guestbook-list{list-style:none;padding:0!important;max-width:72ch!important}
+.guestbook-list li{margin:0!important;padding:1rem 0}
+.guestbook-list li+li{border-top:1px solid var(--reference-line)}
+.guestbook-meta{margin-top:.35rem;color:var(--muted);font-size:.875rem}
 @media print{.site-header,.site-footer,.press-jump,.skip-link{display:none!important}.press-sheet{padding:0;color:#111;max-width:none}.press-sheet :where(h1,h2,h3,p,dd,a){color:#111}.press-section{break-inside:avoid}.press-media{grid-template-columns:1fr 1fr}.press-credit{background:none}}
 .press-sheet *{min-width:0}.press-sheet :where(h1,h2,h3,p,li,dd,a){overflow-wrap:anywhere}.press-section h2{letter-spacing:-.035em}.press-jump a{padding:.35rem .7rem;border:1px solid var(--reference-line);background:#150c06;font-size:.8rem;font-weight:800;text-transform:uppercase;text-decoration:none}.press-jump a:hover{border-color:var(--sammy-gold)}

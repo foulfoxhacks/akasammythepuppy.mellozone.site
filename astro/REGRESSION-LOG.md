@@ -17,6 +17,26 @@
   - **Fixing those two then failed `tools/audit.py`**: `image_src must match og:image`, because the
     fix moved the meta tags and left the `image_src` link behind.
 
+## Guestbook, boop counter and the admin security check — 2026-11-04
+
+- A new D1 database, `creator-site`, holds the boop total and guestbook messages. Its schema is in
+  `tools/site-db.sql`, applied by hand. D1 rather than KV because a read-then-write on KV can lose
+  boops, and the free plan allows 1,000 KV writes a day against 100,000 D1 row writes.
+- `passesTurnstile` moved to `worker/src/turnstile.js` and now takes the action, so each form's
+  token only works for that form.
+- The admin sign-in is the one admin page with a script, so it has its own policy, allowing only
+  `challenges.cloudflare.com`. It is real Turnstile in the site's own look, and it says so. It is not
+  a copy of Cloudflare's page. `/admin/login` only accepts a POST with a passing token, except when
+  `TURNSTILE_SECRET_KEY` is missing, which is what keeps the older sign-in tests valid.
+- The Privacy Policy, Terms, GDPR, COPPA and Responsible AI pages now mention the guestbook, as
+  planned on the day it shipped.
+- Failed on the way, then fixed:
+  - **`/api/boop` and `/api/guestbook` answered 500 in the preview.** The local D1 had no tables, because
+    the schema is applied by hand. `npm run preview` now applies `tools/site-db.sql` first, and both
+    routes answer a 503 on any database failure rather than crashing.
+  - **An install script stopped halfway** on a line ending with a comma, and its repair then hit the
+    heredoc backslash problem again. Only re-run what did not apply.
+
 ## Now, avatars, buttons, communities and the build number — 2026-11-04
 
 - The footer's template credit moved to `/trust/#credits`, not away: Big Picture by HTML5 UP is CC BY

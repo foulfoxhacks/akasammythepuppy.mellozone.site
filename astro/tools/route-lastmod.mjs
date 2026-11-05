@@ -53,7 +53,8 @@ export const AUTHORED_ROUTES = {
   '/trust/coppa/': 'coppa.html',
   '/now/': 'now.html',
   '/avatars/': 'avatars.html',
-  '/buttons/': 'buttons.html'
+  '/buttons/': 'buttons.html',
+  '/guestbook/': 'guestbook.html'
 };
 
 // Islands a page source renders through <!--island:NAME--> markers. Their server-rendered markup is

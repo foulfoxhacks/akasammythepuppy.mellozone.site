@@ -12,9 +12,9 @@
 
 import { captureException } from '@sentry/cloudflare';
 import { seal, unseal } from './sealed.js';
+import { passesTurnstile, visitorKey } from './turnstile.js';
 
 const SENDER = { email: 'noreply-form@foulfoxhacks.dev', name: 'Site reports' };
-const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const MAX_BODY_BYTES = 16 * 1024;
 // Sammy has not confirmed this period yet: see the report page draft.
 const RETENTION_SECONDS = 365 * 24 * 60 * 60;
@@ -74,25 +74,6 @@ export function readForm(body) {
   if (fields.email && !isEmail(fields.email)) invalid.push('email');
   if (body?.ageConfirmed !== true) invalid.push('ageConfirmed');
   return invalid.length ? { invalid } : { fields };
-}
-
-async function passesTurnstile(env, token, ip) {
-  const response = await fetch(SITEVERIFY, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
-    signal: AbortSignal.timeout(5000)
-  });
-  if (!response.ok) throw Error(`siteverify ${response.status}`);
-  const result = await response.json();
-  // A token proves a browser passed on some page, so it must be from this site's own form.
-  return result.success === true && result.hostname === new URL(env.SITE_ORIGIN).hostname && result.action === 'report';
-}
-
-// The limiter needs a stable key per visitor, and a hash keeps the address itself out of it.
-async function visitorKey(ip) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
-  return [...new Uint8Array(digest)].slice(0, 16).map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 // KV lists keys in order, so counting down from a large number puts the newest report first.
@@ -161,7 +142,7 @@ export async function reportRequest(request, env) {
 
   let passed = false;
   try {
-    passed = typeof body.token === 'string' && body.token.length > 0 && await passesTurnstile(env, body.token, ip);
+    passed = typeof body.token === 'string' && body.token.length > 0 && await passesTurnstile(env, body.token, ip, 'report');
   } catch (error) {
     captureException(error);
     return answer({ error: 'unavailable' }, 503);

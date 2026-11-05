@@ -361,13 +361,13 @@ test('the server\'s numbers still match the game', () => {
 
 // Runs the real site/js/fetch.js with a stand-in canvas. Frames are stepped by hand, because
 // requestAnimationFrame does not fire in a hidden tab, or here.
-function loadGame({ storage = {}, board, random, canvas = {} } = {}) {
+function loadGame({ storage = {}, board, random, canvas = {}, today, buttons = [], probe = false } = {}) {
   const listeners = {};
   const quiet = new Proxy({}, { get: (target, name) => (name in target ? target[name] : () => {}), set: (target, name, value) => { target[name] = value; return true; } });
   const element = { width: 0, height: 0, getContext: () => quiet, addEventListener() {}, getBoundingClientRect: () => ({ left: 0, width: 272 }), focus() {}, ...canvas };
   let frame = null;
   const sandbox = {
-    document: { getElementById: () => element, querySelectorAll: () => [] },
+    document: { getElementById: () => element, querySelectorAll: () => buttons },
     Image: class {},
     localStorage: { getItem: (key) => storage[key] ?? null, setItem: (key, value) => { storage[key] = String(value); } },
     addEventListener: (name, handler) => { listeners[name] = handler; },
@@ -377,7 +377,11 @@ function loadGame({ storage = {}, board, random, canvas = {} } = {}) {
   if (board) sandbox.denBoard = board;
   vm.createContext(sandbox);
   if (random) { sandbox.fake = random; vm.runInContext('Math.random = fake', sandbox); }
-  vm.runInContext(fetchJs, sandbox);
+  if (today) vm.runInContext(`Date = class extends Date { constructor() { super('${today}T12:00:00Z'); } }`, sandbox);
+  sandbox.dropped = [];
+  const source = probe ? fetchJs.replace('drops++;', 'drops++; dropped.push([tick, items[items.length - 1].k, items[items.length - 1].x, items[items.length - 1].v]);') : fetchJs;
+  assert.equal(source !== fetchJs, probe);
+  vm.runInContext(source, sandbox);
   let time = 0;
   return {
     press: (key, target = {}) => listeners.keydown({ key, target, preventDefault() {} }),
@@ -413,18 +417,28 @@ test('a perfect player fed the best possible drops never beats the ceiling, and 
   }
 });
 
-function dailyDrops(mode, moves) {
+// Plays a daily run holding one key, and returns every drop with the tick it appeared on.
+function dailyDrops(today, key) {
   const started = [];
-  const game = loadGame({ board: { runStart: (...args) => started.push(args), runOver() {} } });
-  const items = [];
-  const realFilter = Array.prototype.filter;
+  const button = { getAttribute: () => 'daily', setAttribute() {}, addEventListener(name, handler) { this.click = handler; } };
+  const game = loadGame({ today, buttons: [button], probe: true, board: { runStart: (...args) => started.push(args), runOver() {} } });
   game.step(1);
-  if (mode) {
-    const buttons = [{ getAttribute: () => 'daily', setAttribute() {}, addEventListener(name, handler) { this.click = handler; } }];
-    return { started, game, items, buttons, realFilter, moves };
-  }
-  return { started, game, items };
+  button.click();
+  game.press(' ');
+  game.press(key);
+  game.step(3000);
+  assert.deepEqual(started, [['daily', today]]);
+  return JSON.parse(JSON.stringify(game.context.dropped)); // out of the sandbox's realm, for deepEqual
 }
+
+test('a daily run drops the same things at the same moments, however the player plays', () => {
+  const left = dailyDrops('2026-11-04', 'ArrowLeft');
+  const right = dailyDrops('2026-11-04', 'ArrowRight');
+  const shared = Math.min(left.length, right.length);
+  assert.equal(shared >= 20, true, `only ${shared} drops to compare`);
+  assert.deepEqual(left.slice(0, shared), right.slice(0, shared));
+  assert.notDeepEqual(dailyDrops('2026-11-05', 'ArrowLeft').slice(0, shared), left.slice(0, shared));
+});
 
 test('without community.js the game plays and the local high score still saves', () => {
   const storage = { 'den.fetch': '3' };

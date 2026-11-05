@@ -11,7 +11,9 @@ const ORIGIN = 'https://retro.akasammythepuppy.me';
 // Pages that deliberately stay out of search, and the one whose canonical is the home page.
 const NOINDEX = new Set(['secret', '404']);
 const CANONICAL_HOME = new Set(['index', 'home']);
-// Only live.js talks to the network. Everything it reaches must also be in the policy.
+// Only these scripts talk to the network. Everything live.js reaches must also be in the policy,
+// and community.js stays on this site's own /api/*, which needs 'self'.
+const NETWORK_SCRIPTS = new Set(['live.js', 'community.js']);
 const LIVE_HOSTS = ['https://api.lanyard.rest', 'wss://api.lanyard.rest', 'https://foulfoxhacks.dev'];
 const failures = [];
 let checked = 0;
@@ -91,7 +93,8 @@ for (const script of readdirSync(join(site, 'js'))) {
   execFileSync(process.execPath, ['--check', path]);
   const js = readFileSync(path, 'utf8');
   for (const [reference] of js.matchAll(/img\/[a-z0-9-]+\.(?:gif|png)/g)) resolves(site, reference, script);
-  if (script !== 'live.js' && /\b(fetch|XMLHttpRequest|WebSocket)\s*\(/.test(js)) failures.push(`${script}: network call outside live.js`);
+  if (!NETWORK_SCRIPTS.has(script) && /\b(fetch|XMLHttpRequest|WebSocket)\s*\(/.test(js)) failures.push(`${script}: network call outside ${[...NETWORK_SCRIPTS].join(' and ')}`);
+  if (script === 'community.js' && /\b(?:https?|wss?):/.test(js)) failures.push(`${script}: reaches another host`);
   if (/location\.(replace|assign|href\s*=)/.test(js)) failures.push(`${script}: JavaScript redirect would hide pages from search`);
 }
 
@@ -99,6 +102,7 @@ const policy = readFileSync(join(site, '_headers'), 'utf8');
 for (const host of LIVE_HOSTS) {
   if (!policy.includes(host)) failures.push(`_headers: connect-src is missing ${host}`);
 }
+if (!/connect-src[^;]*'self'/.test(policy)) failures.push("_headers: connect-src is missing 'self'");
 
 const shell = readFileSync(join(site, 'js', 'den.js'), 'utf8');
 const list = /var PAGES = \[([^\]]+)\]/.exec(shell)[1].match(/'[^']+'/g).map((name) => name.slice(1, -1));

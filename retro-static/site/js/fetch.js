@@ -16,11 +16,34 @@
   var state = 'title', score, lives, items, sammy, keys = {}, spawn, speed, tick = 0, flash = 0, pops;
   var pointerX = null;
 
+  /* Daily challenge: the date picks the drops, so everyone plays the same day. */
+  var wantDaily = false, daily = false, drops = 0, rand = Math.random;
+  function utcDay() { return new Date().toISOString().slice(0, 10); }
+  function seeded(text) {
+    var s = 2166136261;
+    for (var i = 0; i < text.length; i++) s = Math.imul(s ^ text.charCodeAt(i), 16777619);
+    s = (s >>> 0) || 1;
+    return function () {
+      s ^= s << 13; s >>>= 0;
+      s ^= s >>> 17;
+      s ^= s << 5; s >>>= 0;
+      return s / 4294967296;
+    };
+  }
+  /* Classic ramps up with your score. Daily ramps with the drop count, so how well you play can
+     never change what falls or when. worker/rules.js mirrors these numbers to spot fake scores. */
+  function pace() { return daily ? drops : score; }
+
   function reset() {
-    score = 0; lives = 3; items = []; pops = []; spawn = 0; speed = .9; flash = 0;
+    score = 0; lives = 3; items = []; pops = []; spawn = 0; speed = .9; flash = 0; drops = 0;
     sammy = { x: W / 2, dir: 1 };
     pointerX = null;
     state = 'play';
+    daily = wantDaily;
+    var day = daily ? utcDay() : null;
+    rand = daily ? seeded(day) : Math.random;
+    /* community.js is optional: without it the game simply stays local. */
+    if (window.denBoard) denBoard.runStart(daily ? 'daily' : 'classic', day);
   }
 
   var KINDS = [
@@ -30,7 +53,7 @@
     { k: 'bug', pts: 0, w: 26 }
   ];
   function roll() {
-    var r = Math.random() * 114;
+    var r = rand() * 114;
     for (var i = 0; i < KINDS.length; i++) { r -= KINDS[i].w; if (r < 0) return KINDS[i]; }
     return KINDS[0];
   }
@@ -79,10 +102,11 @@
 
     if (--spawn <= 0) {
       var k = roll();
-      items.push({ k: k.k, pts: k.pts, x: 12 + Math.random() * (W - 24), y: -8, v: speed + Math.random() * .7 });
-      spawn = Math.max(14, 44 - score / 6);
+      items.push({ k: k.k, pts: k.pts, x: 12 + rand() * (W - 24), y: -8, v: speed + rand() * .7 });
+      drops++;
+      spawn = Math.max(14, 44 - pace() / 6);
     }
-    speed = Math.min(2.6, .9 + score / 120);
+    speed = Math.min(2.6, .9 + pace() / 120);
 
     items = items.filter(function (it) {
       it.y += it.v;
@@ -110,6 +134,7 @@
       best = score;
       try { localStorage.setItem('den.fetch', best); } catch (e) {}
     }
+    if (window.denBoard) denBoard.runOver(score);
   }
 
   function draw() {
@@ -132,6 +157,7 @@
       pops.forEach(function (p) { text(p.t, p.x, p.y, p.c, 8, 'center'); });
       text('SCORE ' + score, 6, 13, '#ffd23f');
       text('HI ' + best, W / 2, 13, '#7fd0ff', 8, 'center');
+      if (daily) text('DAILY', 6, 25, '#7fff9a');
       for (var i = 0; i < lives; i++) { px(W - 14 - i * 12, 6, 3, 3, '#ff4f8a'); px(W - 10 - i * 12, 6, 3, 3, '#ff4f8a'); px(W - 14 - i * 12, 8, 7, 2, '#ff4f8a'); px(W - 12 - i * 12, 10, 3, 2, '#ff4f8a'); }
     }
     if (flash % 4 > 1) { c.fillStyle = 'rgba(255,60,80,.28)'; c.fillRect(0, 0, W, H); }
@@ -142,6 +168,7 @@
       drawItem({ k: 'sock', x: 112, y: 98 }); text('3', 126, 102, '#fff0dc');
       drawItem({ k: 'chain', x: 156, y: 98 }); text('5', 170, 102, '#fff0dc');
       drawItem({ k: 'bug', x: 204, y: 98 }); text('!!', 214, 102, '#ff5a5a');
+      text(wantDaily ? 'DAILY ' + utcDay() : 'CLASSIC', W / 2, 120, '#7fd0ff', 8, 'center');
       if ((tick >> 5) % 2 === 0) text('PRESS SPACE OR TAP', W / 2, 134, '#7fff9a', 8, 'center');
     }
     if (state === 'over') {
@@ -162,6 +189,8 @@
 
   function start() { if (state !== 'play') reset(); }
   addEventListener('keydown', function (e) {
+    /* The page has a form and buttons now: typing initials must not steer Sammy or restart. */
+    if (/^(INPUT|BUTTON|A)$/.test(e.target.tagName || '')) return;
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     keys[k] = true;
     if (k === ' ' || k === 'ArrowLeft' || k === 'ArrowRight') e.preventDefault();
@@ -174,4 +203,17 @@
   }
   cv.addEventListener('pointerdown', function (e) { start(); aim(e); });
   cv.addEventListener('pointermove', aim);
+
+  /* A run in progress is left alone: the choice applies to the next one. */
+  var modes = document.querySelectorAll('[data-mode]');
+  Array.prototype.forEach.call(modes, function (button) {
+    button.addEventListener('click', function () {
+      wantDaily = button.getAttribute('data-mode') === 'daily';
+      Array.prototype.forEach.call(modes, function (other) {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+      if (state !== 'play') state = 'title';
+      cv.focus();
+    });
+  });
 })();

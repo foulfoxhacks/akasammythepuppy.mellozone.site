@@ -19,14 +19,14 @@ npm run preview   # http://localhost:8789, with the real asset handling and head
 
 ## Deploy
 
-This Worker is not connected to Workers Builds yet, so pushing to `main` does **not** deploy it. Deploy by hand:
+Every push to `main` that changes `retro-static/` deploys: the Worker is connected to this repository with Workers Builds (root directory `/retro-static`, build `npm run check`, deploy `npx wrangler deploy`, watching `retro-static/*`). The `name` in `wrangler.jsonc` must stay that Worker's name.
+
+For a manual deploy:
 
 ```powershell
 cd retro-static
 npm run deploy
 ```
-
-To have pushes deploy it, connect the Worker in the Cloudflare dashboard (Workers Builds) with root directory `/retro-static`, build command `npm run check`, deploy command `npx wrangler deploy`, branch `main`, and build watch path `retro-static/*`. The `name` in `wrangler.jsonc` must stay that Worker's name.
 
 If that stops with `fetch failed`, Node is probably trying a flaky IPv6 route to Cloudflare. Prefer IPv4 for that terminal and run it again:
 
@@ -57,6 +57,12 @@ When you add a page, give it the same head tags and add it to `site/sitemap.xml`
 ## Live side boxes
 
 `site/js/live.js` runs the two live boxes. Discord comes from Lanyard, and Spotify comes from the poller at `https://foulfoxhacks.dev/api/spotify/recent`, which allows this hostname by name (`RETRO_SITE_ORIGIN` in `dev/worker/src/spotify.js`). If the site ever moves hostnames, change that too. Either box falls back to a plain message if its source is down.
+
+## Tools people can use
+
+- `/maker` builds 88x31 buttons and 150x20 blinkies in the browser and exports GIF and PNG through `site/js/gif.js`.
+- `/adopt` customizes a pixel foxxo and exports a GIF, a certificate and a snippet. `/embed/pet` is the live widget other sites can frame, which is why `site/_headers` has its own `/embed/*` block.
+- The guestbook lives on the main site at https://akasammythepuppy.me/guestbook/, so there is one moderation queue. This site only links to it.
 
 ## Rules the site depends on
 

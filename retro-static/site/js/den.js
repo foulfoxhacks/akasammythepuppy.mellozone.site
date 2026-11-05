@@ -3,7 +3,7 @@
    Things you will probably want to edit live in EDIT ME right below.      */
 (function () {
   /* ======================= EDIT ME ======================= */
-  var PAGES = ['home', 'about', 'ref', 'gallery', 'workshop', 'zone', 'arcade', 'links', 'secret'];
+  var PAGES = ['home', 'about', 'ref', 'gallery', 'workshop', 'zone', 'arcade', 'maker', 'adopt', 'links', 'secret'];
   var AWAY = [
     'brb, fixing a bug i made fixing a bug',
     'probably in VRChat rn',
@@ -31,6 +31,8 @@
     gallery: 'These are real VRChat snaps, crunched down to 32 colours.',
     zone: 'Mello is the blue one. I am the loud one.',
     links: 'Take my button! Please! It gets lonely!',
+    maker: 'Everything you make here stays in your browser until you save it.',
+    adopt: 'Every foxxo deserves a good home. Ideally yours.',
     secret: 'You found it. I knew you would.'
   };
   /* ======================================================= */

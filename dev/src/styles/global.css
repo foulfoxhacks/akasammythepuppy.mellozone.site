@@ -1,71 +1,31 @@
 @import "tailwindcss" source("../");
 
-/* Theme tokens. These are the colours the creator site actually shows: warm amber on near-black,
-   with the light and high-contrast values from astro/src/styles/site-display.css, so a visitor
-   moving between akasammythepuppy.me and foulfoxhacks.dev stays in one family. */
-:root {
-  color-scheme: dark;
-  --bg-deep: #0a0705;
-  --surface: #120c08;
-  --surface-raised: #1b120b;
-  --text: #fff3e4;
-  --muted: #cdb89f;
-  --accent: #ffc857;
-  --signal: #ffd083;
-  --ember: #f08a3c;
-  --on-accent: #1d1005;
-  --line: rgba(255, 200, 87, .22);
-  --grid: rgba(255, 200, 87, .045);
-  --focus: #ffd083;
-}
-:root[data-theme=light] {
-  color-scheme: light;
-  --bg-deep: #f4ede3;
-  --surface: #fbf7f1;
-  --surface-raised: #ffffff;
-  --text: #1d150d;
-  --muted: #5e4c39;
-  --accent: #8f520c;
-  --signal: #7a4a10;
-  --ember: #a34005;
-  --on-accent: #ffffff;
-  --line: rgba(122, 80, 30, .3);
-  --grid: rgba(122, 80, 30, .07);
-  --focus: #8f520c;
-}
-/* High contrast: pure black and white with one yellow accent, and no decorative grid. */
-:root[data-theme=contrast] {
-  color-scheme: dark;
-  --bg-deep: #000;
-  --surface: #000;
-  --surface-raised: #000;
-  --text: #fff;
-  --muted: #fff;
-  --accent: #ffe366;
-  --signal: #ffe366;
-  --ember: #ffe366;
-  --on-accent: #000;
-  --line: #ffffff99;
-  --grid: transparent;
-  --focus: #ffe366;
-}
+/* The Fox Manual. This site is set like a printed technical manual: two inks on paper, one serif,
+   a reading measure of about seventy characters, section numbers hanging in the left margin and
+   notes in the right. There are no cards, shadows or rounded corners, because paper has none. A
+   rule is only drawn where a printer would draw one. */
 
-@theme inline {
-  --color-bg: var(--bg-deep);
-  --color-surface: var(--surface);
-  --color-raised: var(--surface-raised);
-  --color-ink: var(--text);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-signal: var(--signal);
-  --color-ember: var(--ember);
-  --color-on-accent: var(--on-accent);
-  --color-line: var(--line);
-  /* The creator site serves no webfont for body text, so neither does this one. */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+@font-face {
+  font-family: Vollkorn;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/vollkorn/files/vollkorn-latin-400-normal.woff2") format("woff2");
 }
-
+@font-face {
+  font-family: Vollkorn;
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/vollkorn/files/vollkorn-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: Vollkorn;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/vollkorn/files/vollkorn-latin-700-normal.woff2") format("woff2");
+}
 @font-face {
   font-family: "Atkinson Hyperlegible";
   font-style: normal;
@@ -81,217 +41,577 @@
   src: url("/assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
 }
 
+/* Paper is the default, so a visitor without JavaScript gets the printed page. */
+:root {
+  color-scheme: light;
+  --paper: #efe7d6;
+  --ink: #211a12;
+  --faded: #594c3b;
+  --spot: #a63a0e;
+  --hair: rgba(33, 26, 18, .3);
+  --plate-blend: multiply;
+  --plate-filter: grayscale(1) contrast(1.1);
+  --serif: Vollkorn, Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+/* The night edition: the same sheet, printed in reverse. */
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --paper: #16110b;
+  --ink: #efe4cf;
+  --faded: #bcac92;
+  --spot: #f2a24c;
+  --hair: rgba(239, 228, 207, .3);
+  --plate-blend: normal;
+  --plate-filter: grayscale(1) contrast(1.05) brightness(.92);
+}
+:root[data-theme=contrast] {
+  color-scheme: dark;
+  --paper: #000;
+  --ink: #fff;
+  --faded: #fff;
+  --spot: #ffe366;
+  --hair: #fff;
+  --plate-blend: normal;
+  --plate-filter: none;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--faded);
+  --font-sans: var(--serif);
+  --font-mono: var(--mono);
+}
+
 @layer base {
   html {
-    background: var(--bg-deep);
+    background: var(--paper);
     scroll-behavior: smooth;
-    scroll-padding-top: 8rem;
   }
-  /* The workbench: a faint blueprint grid behind everything, as on the creator's project pages. */
   body {
     min-height: 100vh;
-    background-color: var(--bg-deep);
-    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 4rem 4rem;
-    color: var(--text);
-    line-height: 1.6;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: clamp(1.06rem, 1rem + .28vw, 1.19rem);
+    line-height: 1.52;
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures;
+    hanging-punctuation: first;
     -webkit-font-smoothing: antialiased;
   }
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--hair);
+    text-underline-offset: .16em;
+  }
+  a:hover {
+    color: var(--spot);
+    text-decoration-color: currentColor;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
   ::selection {
-    background: color-mix(in oklab, var(--accent) 35%, transparent);
+    background: var(--spot);
+    color: var(--paper);
   }
   :focus-visible {
-    outline: 3px solid var(--focus);
+    outline: 2px solid var(--spot);
     outline-offset: 3px;
   }
 }
 
-@layer components {
-  /* Display type, the creator site's signature, used once per page. */
-  .display {
-    font-size: clamp(2.9rem, 8.6vw, 6.8rem);
-    font-weight: 900;
-    letter-spacing: -.045em;
-    line-height: .95;
-    text-wrap: balance;
+/* The running head: the title of the book on the left, the sections on the right, and a printer's
+   double rule under them. */
+.runner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1.6rem;
+  width: min(100% - 2.5rem, 64rem);
+  margin-inline: auto;
+  padding: .85rem 0 .55rem;
+  border-bottom: 3px double var(--ink);
+  font-size: .94em;
+}
+.runner-name {
+  margin-right: auto;
+  font-weight: 700;
+  text-decoration: none;
+}
+.runner ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem 1.15rem;
+}
+.runner nav a {
+  text-decoration: none;
+}
+.runner nav a[aria-current] {
+  color: var(--spot);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
+}
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+.skip:focus {
+  left: 1rem;
+  top: .5rem;
+  z-index: 10;
+  padding: .3rem .6rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The sheet: a text column with room for a number on its left and notes on its right. */
+main {
+  width: min(100% - 2.5rem, 64rem);
+  margin-inline: auto;
+  padding-bottom: 2rem;
+}
+.col {
+  position: relative;
+  max-width: 39rem;
+}
+.part {
+  margin-top: 3.2rem;
+}
+.part > h2,
+.lead-h {
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
+  line-height: 1.05;
+  letter-spacing: -.012em;
+}
+.entry {
+  margin-top: 2.1rem;
+}
+.entry::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.entry h3,
+.col h3 {
+  font-size: 1.32em;
+  line-height: 1.16;
+}
+.col p + p,
+.col p + ul,
+.col ul + p {
+  margin-top: .72em;
+}
+.entry p,
+.col > p {
+  margin-top: .4em;
+}
+.no {
+  color: var(--spot);
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+.part-no {
+  font-size: .94em;
+}
+.crumbs {
+  margin-top: 1.2rem;
+  color: var(--faded);
+  font-size: .9em;
+}
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .4rem;
+}
+.crumbs li + li::before {
+  content: "› ";
+}
+.title {
+  margin-top: 1.4rem;
+  font-size: clamp(2.5rem, 1.5rem + 5vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+.standfirst {
+  margin-top: .8rem;
+  font-size: 1.24em;
+  font-style: italic;
+  line-height: 1.34;
+}
+
+/* Notes in the outer margin. They float clear of the text, so a long note never moves a line. */
+.note {
+  color: var(--faded);
+  font-size: .84em;
+  line-height: 1.36;
+}
+.note b {
+  color: var(--ink);
+}
+.note + .note {
+  margin-top: .6rem;
+}
+.note a {
+  color: var(--ink);
+}
+.facts dt {
+  margin-top: .5rem;
+  font-style: italic;
+}
+.facts dt:first-child {
+  margin-top: 0;
+}
+.facts dd {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.prose .no {
+  font-size: 1rem;
+  letter-spacing: 0;
+  line-height: inherit;
+}
+.prose-h {
+  font-size: 1.32em;
+  line-height: 1.16;
+}
+.plate-img {
+  mix-blend-mode: var(--plate-blend);
+  filter: var(--plate-filter);
+}
+
+/* Figures: real screenshots, captioned and numbered, with a hair rule instead of a frame. */
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--hair);
+}
+figcaption {
+  margin-top: .35rem;
+  color: var(--faded);
+  font-size: .84em;
+  line-height: 1.34;
+}
+figcaption b {
+  color: var(--ink);
+}
+.fig {
+  margin-top: 1.3rem;
+}
+
+/* Body text in articles and tool sections. */
+.prose h2 {
+  margin-top: 2.2rem;
+  font-size: 1.62em;
+  line-height: 1.12;
+}
+.prose h3 {
+  margin-top: 1.4rem;
+  font-size: 1.2em;
+  line-height: 1.2;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose pre,
+.prose blockquote {
+  margin-top: .7em;
+}
+.prose ul,
+.manual-list {
+  padding-left: 1.2em;
+  list-style: "– ";
+}
+.prose ol {
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+.prose li + li,
+.manual-list li + li {
+  margin-top: .3em;
+}
+.prose blockquote {
+  padding-left: 1em;
+  border-left: 2px solid var(--spot);
+  font-style: italic;
+}
+.prose code,
+.note code {
+  font-family: var(--mono);
+  font-size: .82em;
+  overflow-wrap: anywhere;
+}
+/* Commands are set flush and typewritten, marked by a single rule, as in a printed procedure. */
+pre {
+  overflow-x: auto;
+  margin-top: .7em;
+  padding: .1rem 0 .1rem .9rem;
+  border-left: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: .8em;
+  line-height: 1.5;
+  tab-size: 2;
+}
+/* The technical manual's CAUTION: the word on its own line, between rules, before the text. */
+.caution {
+  margin-top: 1.2rem;
+  padding: .55rem 0 .7rem;
+  border-block: 2px solid var(--ink);
+}
+.caution > p:first-child {
+  color: var(--spot);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Tables: three horizontal rules and no boxes, the way a printed table is ruled. */
+table {
+  width: 100%;
+  margin-top: .9rem;
+  border-collapse: collapse;
+  border-block: 2px solid var(--ink);
+  font-size: .94em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+thead th {
+  padding: .3rem .8rem .3rem 0;
+  border-bottom: 1px solid var(--ink);
+  font-style: italic;
+  font-weight: 400;
+  text-align: left;
+}
+tbody th,
+tbody td {
+  padding: .42rem .8rem .42rem 0;
+  border-bottom: 1px solid var(--hair);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+}
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+tbody th a {
+  font-weight: 700;
+}
+td.nowrap,
+th.nowrap {
+  white-space: nowrap;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* The title page. */
+.cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  grid-template-rows: auto 1fr auto;
+  gap: 1.4rem 2.5rem;
+  min-height: calc(100svh - 6.6rem);
+  padding-block: 1.6rem 1.8rem;
+}
+.cover-mark {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--faded);
+  font-size: .94em;
+}
+.cover h1 {
+  grid-column: 1;
+  align-self: center;
+  font-size: clamp(3.1rem, 1.5rem + 8.6vw, 8.2rem);
+  line-height: .94;
+  letter-spacing: -.028em;
+}
+.cover h1 em {
+  color: var(--spot);
+  font-style: italic;
+  font-weight: 400;
+}
+.plate {
+  grid-column: 2;
+  align-self: center;
+}
+.plate img {
+  mix-blend-mode: var(--plate-blend);
+  filter: var(--plate-filter);
+  border-color: var(--ink);
+}
+.cover-foot {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 2.5rem;
+  padding-top: .9rem;
+  border-top: 1px solid var(--ink);
+}
+.cover-lead {
+  font-size: 1.1em;
+  line-height: 1.38;
+}
+/* A contents page, with dotted leaders running to the count. */
+.contents li {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+}
+.contents .leader {
+  flex: 1;
+  border-bottom: 1px dotted var(--faded);
+  transform: translateY(-.22em);
+}
+.contents a {
+  text-decoration: none;
+}
+.contents .count {
+  color: var(--faded);
+  font-size: .9em;
+  font-variant-numeric: lining-nums;
+}
+
+/* The colophon closes the book. */
+.colophon {
+  width: min(100% - 2.5rem, 64rem);
+  margin: 3rem auto 0;
+  padding: .7rem 0 2rem;
+  border-top: 3px double var(--ink);
+  color: var(--faded);
+  font-size: .84em;
+  line-height: 1.5;
+}
+.colophon p + p {
+  margin-top: .4rem;
+}
+.colophon a {
+  color: var(--ink);
+}
+.colophon .sections {
+  color: var(--ink);
+  font-size: 1.1em;
+}
+.tailpiece {
+  margin: 2rem 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--faded);
+  font-size: .7rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: pre;
+}
+
+/* On a wide sheet the numbers hang in the left margin and the notes sit in the right one. */
+@media (min-width: 62rem) {
+  .col {
+    margin-left: 4.2rem;
   }
-  .display-md {
-    font-size: clamp(2.3rem, 5.6vw, 4.4rem);
-    font-weight: 900;
-    letter-spacing: -.035em;
-    line-height: 1;
-    text-wrap: balance;
-  }
-  .section-title {
-    font-size: clamp(1.8rem, 4vw, 2.9rem);
-    font-weight: 900;
-    letter-spacing: -.03em;
-    line-height: 1.05;
-    text-wrap: balance;
-  }
-  .gradient-text {
-    background: linear-gradient(100deg, var(--text), var(--accent) 45%, var(--ember));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  :root[data-theme=contrast] .gradient-text {
-    background: none;
-    color: var(--text);
-  }
-  /* A numbered mono label: "01 / Web diagnostics". */
-  .bento-eyebrow {
-    margin: 0 0 .75rem;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: .74rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-  }
-  /* A panel on the workbench. Hover lifts only panels that are links. */
-  .bento {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    background: var(--surface);
-    transition: border-color .2s ease;
-  }
-  :root[data-theme=contrast] .bento {
-    border-color: #fff;
-  }
-  .bento-link:hover,
-  .bento:has(.bento-cover:hover) {
-    border-color: var(--accent);
-  }
-  /* A tile whose whole surface is one link: the heading's link is stretched over it. */
-  .bento-cover::after {
-    content: "";
+  .no {
     position: absolute;
-    inset: 0;
-    z-index: 1;
+    left: -4.2rem;
+    width: 3.8rem;
   }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    padding: .68rem 1rem;
-    border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
-    border-radius: 2px;
-    background: color-mix(in oklab, var(--accent) 9%, transparent);
-    color: var(--signal);
-    font-size: .92rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-decoration: none;
-    transition: background .15s ease, border-color .15s ease;
+  .entry,
+  .part {
+    position: relative;
   }
-  .btn:hover {
-    border-color: var(--accent);
-    background: color-mix(in oklab, var(--accent) 18%, transparent);
+  .note {
+    float: right;
+    clear: right;
+    width: 15rem;
+    margin: .2rem -18.5rem .7rem 0;
   }
-  .btn-primary {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
+  .wide {
+    width: calc(100% + 18.5rem);
+    max-width: none;
   }
-  .btn-primary:hover {
-    background: var(--signal);
+  .prose figure,
+  .fig {
+    clear: none;
   }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    padding: .18rem .5rem;
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: .72rem;
-    line-height: 1.5;
-    white-space: nowrap;
+}
+@media (max-width: 61.99rem) {
+  .no {
+    display: block;
+    margin-bottom: -.1rem;
+    font-size: .9em;
   }
-  .link {
-    color: var(--signal);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, var(--signal) 45%, transparent);
-    text-underline-offset: .2em;
+  .note {
+    margin-top: .7rem;
+    padding-left: .8rem;
+    border-left: 1px solid var(--hair);
   }
-  .link:hover {
-    text-decoration-color: currentColor;
+}
+@media (max-width: 44rem) {
+  .cover {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 0;
   }
-  /* A terminal panel: real output, never decoration standing in for it. */
-  .terminal {
-    overflow-x: auto;
-    margin: 0;
-    padding: 1.1rem 1.25rem;
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    background: var(--surface);
-    color: var(--signal);
-    font-family: var(--font-mono);
-    font-size: clamp(.68rem, 1.5vw, .86rem);
-    line-height: 1.32;
+  .plate {
+    grid-column: 1;
+    grid-row: 2;
+    width: 9rem;
   }
-  .hairline {
-    height: 1px;
+  .cover h1 {
+    grid-row: 3;
+  }
+  .cover-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  table.stack,
+  table.stack tbody,
+  table.stack tr,
+  table.stack th,
+  table.stack td {
+    display: block;
+    width: 100%;
+    padding-right: 0;
     border: 0;
-    background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 12%, transparent));
   }
-  /* A definition list of facts, as in the "At a glance" panels. */
-  .facts {
-    display: grid;
-    gap: .75rem;
-    margin: 0;
+  table.stack thead {
+    position: absolute;
+    left: -100vw;
   }
-  .facts dt {
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: .7rem;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+  table.stack tr {
+    padding: .45rem 0;
+    border-bottom: 1px solid var(--hair);
   }
-  .facts dd {
-    margin: .1rem 0 0;
-    font-size: .92rem;
-    overflow-wrap: anywhere;
+  table.stack tr:last-child {
+    border-bottom: 0;
+  }
+  table.stack tbody th,
+  table.stack tbody td {
+    padding-block: 0;
   }
 }
 
-/* Display settings. html:not([data-display-ready]) means no JavaScript ran, so the button that
-   opens the panel would do nothing and stays hidden. */
-html:not([data-display-ready]) .display-toggle {
-  display: none;
-}
-.display-settings::backdrop {
-  background: rgb(4 3 10 / .6);
-  backdrop-filter: blur(4px);
-}
-:root[data-theme=light] .display-settings::backdrop {
-  background: rgb(40 28 60 / .4);
-}
-
-/* Recently played (SpotifyTicker.svelte): the header's second row. Its height is fixed and present
-   from the first paint, so nothing below it moves when tracks arrive; without JavaScript, or once
-   closed, the row is gone before the first paint. */
-:root {
-  --spotify: #1ed760;
-}
-:root[data-theme=light] {
-  --spotify: #0b7a37;
-}
-:root[data-theme=contrast] {
-  --spotify: #ffe366;
-}
+/* Recently played: one line of small italic under the running head. It is the only moving thing on
+   the page, so it moves slowly, and it stops on hover, on focus, and for reduced motion. Its height
+   is fixed from the first paint; without JavaScript, or once closed, the row is not there. */
 .ticker-row {
-  height: 2.25rem;
+  width: min(100% - 2.5rem, 64rem);
+  height: 2rem;
+  margin-inline: auto;
   overflow: hidden;
-  border-top: 1px solid var(--line);
-  background: color-mix(in oklab, var(--bg-deep) 82%, transparent);
+  border-bottom: 1px solid var(--hair);
 }
 html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
   display: none;
@@ -299,24 +619,17 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
 .spotify-ticker {
   display: flex;
   align-items: stretch;
-  width: min(100% - 2rem, 76rem);
   height: 100%;
-  margin-inline: auto;
-  color: var(--muted);
-  font-size: .76rem;
+  color: var(--faded);
+  font-size: .8rem;
+  font-style: italic;
   line-height: 1;
 }
 .spotify-ticker-label {
   display: flex;
   align-items: center;
-  gap: .4rem;
   margin: 0;
-  padding-right: .9rem;
-  color: var(--spotify);
-  font-size: .66rem;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  padding-right: .8rem;
   white-space: nowrap;
 }
 .spotify-ticker-viewport {
@@ -326,7 +639,7 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
   overflow: hidden;
 }
 .spotify-ticker[data-moving] .spotify-ticker-viewport {
-  mask-image: linear-gradient(90deg, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
 }
 .spotify-ticker-track,
 .spotify-ticker-still {
@@ -354,162 +667,159 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
 .spotify-ticker:not([data-moving]) .spotify-ticker-copy[aria-hidden] {
   display: none;
 }
-/* Every item ends with the same separator, so the loop has no seam. */
 .spotify-ticker-item {
   display: inline-flex;
   align-items: center;
-  gap: .45rem;
+  gap: .35rem;
+  padding-right: 1.5rem;
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
 }
-.spotify-ticker-item::after {
-  content: "";
-  width: .25rem;
-  height: .25rem;
-  margin-inline: 1.1rem;
-  border-radius: 50%;
-  background: var(--spotify);
-  opacity: .7;
-}
-.spotify-ticker-still .spotify-ticker-item::after {
-  display: none;
-}
 .spotify-ticker-item:hover {
-  color: var(--text);
+  color: var(--spot);
 }
 .spotify-ticker-item img {
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: .25rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  filter: var(--plate-filter);
 }
 .spotify-ticker-item time {
-  font-variant-numeric: tabular-nums;
-  opacity: .75;
+  font-variant-numeric: lining-nums;
 }
 .spotify-ticker-live {
-  color: var(--spotify);
-  font-size: .64rem;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  color: var(--spot);
+  font-weight: 400;
 }
 .spotify-ticker-button {
   display: grid;
   flex: none;
   place-items: center;
-  width: 2rem;
+  width: 1.7rem;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--faded);
   cursor: pointer;
 }
 .spotify-ticker-button:hover {
-  color: var(--text);
+  color: var(--ink);
 }
 
-/* Long-form text: blog posts and changelog entries. */
-.prose-entry {
-  max-width: 46rem;
-  font-size: 1.04rem;
-  line-height: 1.75;
-}
-.prose-entry > * + * {
-  margin-top: 1.1em;
-}
-.prose-entry h2 {
-  margin-top: 2em;
-  font-size: 1.4rem;
-  font-weight: 800;
-  letter-spacing: -.01em;
-}
-.prose-entry h3 {
-  margin-top: 1.6em;
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-.prose-entry a {
-  color: var(--signal);
+/* Display settings: a text button in the running head, and a plain sheet of options. */
+.display-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--hair);
+  text-underline-offset: .16em;
 }
-.prose-entry :is(ul, ol) {
-  padding-left: 1.3em;
+.display-toggle:hover {
+  color: var(--spot);
 }
-.prose-entry ul {
-  list-style: disc;
+html:not([data-display-ready]) .display-toggle {
+  display: none;
 }
-.prose-entry ol {
-  list-style: decimal;
+.display-settings {
+  width: min(100% - 2rem, 30rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
 }
-.prose-entry li + li {
-  margin-top: .45em;
+.display-settings::backdrop {
+  background: rgb(20 15 8 / .55);
 }
-.prose-entry li::marker {
-  color: var(--accent);
+.ds-form {
+  padding: 1.1rem 1.3rem 1.2rem;
 }
-.prose-entry strong {
-  color: var(--text);
-  font-weight: 750;
+.ds-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: .35rem;
+  border-bottom: 3px double var(--ink);
 }
-.prose-entry :not(pre) > code {
-  padding: .1em .35em;
-  border: 1px solid var(--line);
-  border-radius: .35em;
-  background: var(--surface-raised);
-  font-family: var(--font-mono);
-  font-size: .88em;
+.ds-head h2 {
+  font-size: 1.25em;
 }
-.prose-entry pre {
-  overflow-x: auto;
-  padding: 1rem 1.2rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: .86rem;
-  line-height: 1.6;
+.ds-form fieldset {
+  margin-top: .85rem;
 }
-.prose-entry blockquote {
-  padding-left: 1rem;
-  border-left: 3px solid var(--accent);
-  color: var(--muted);
+.ds-form legend {
+  font-style: italic;
+}
+.ds-form label {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  margin-top: .2rem;
+  cursor: pointer;
+}
+.ds-form input {
+  accent-color: var(--spot);
+}
+.ds-form small {
+  display: block;
+  color: var(--faded);
+}
+.ds-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--ink);
+  color: var(--faded);
+  font-size: .9em;
+}
+.ds-form button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.ds-form button + button {
+  margin-left: .8rem;
 }
 
 /* Text size. Scaling the content and footer with zoom reflows them the way browser zoom does. */
-:root[data-text=large] :is(main, body > footer) {
+:root[data-text=large] :is(main, .colophon) {
   zoom: 1.125;
 }
-:root[data-text=larger] :is(main, body > footer) {
+:root[data-text=larger] :is(main, .colophon) {
   zoom: 1.25;
 }
 @media (max-width: 22.5rem) {
-  :root[data-text=larger] :is(main, body > footer) {
+  :root[data-text=larger] :is(main, .colophon) {
     zoom: 1.125;
   }
 }
-
-:root[data-spacing=wide] :is(main, body > footer) :is(p, li, dd, dt, blockquote, figcaption, label, small) {
+:root[data-spacing=wide] :is(main, .colophon) :is(p, li, dd, dt, td, th, blockquote, figcaption, label) {
   line-height: 1.8 !important;
-  letter-spacing: .12em !important;
+  letter-spacing: .1em !important;
   word-spacing: .16em !important;
 }
-
 :root[data-font=readable] body {
   font-family: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
 }
-
-:root:is([data-links=underline], [data-theme=contrast]) :is(main, body > footer) :is(p, li, dd, small) a {
-  text-decoration-line: underline !important;
+:root:is([data-links=underline], [data-theme=contrast]) a {
+  text-decoration-color: currentColor !important;
   text-decoration-thickness: max(1px, .08em) !important;
-  text-underline-offset: .2em !important;
 }
 :root:is([data-links=underline], [data-theme=contrast]) :focus-visible {
-  outline: 3px solid var(--focus) !important;
+  outline: 3px solid var(--spot) !important;
   outline-offset: 3px !important;
-  box-shadow: 0 0 0 6px var(--bg-deep) !important;
 }
-
 :root[data-motion=reduce] *,
 :root[data-motion=reduce] *::before,
 :root[data-motion=reduce] *::after {
@@ -529,24 +839,11 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
   }
 }
 
-/* Tiles rise in once, in order, as the page loads. */
-@keyframes bento-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
+/* On actual paper the manual prints as itself. */
+@media print {
+  .runner nav,
+  .ticker-row,
+  .display-toggle {
+    display: none;
   }
 }
-.bento-in {
-  /* backwards, not both: once it ends the tile is free to move on hover. */
-  animation: bento-in .55s cubic-bezier(.2, .8, .2, 1) backwards;
-}
-/* The stagger is set here rather than in a style attribute, which the hashed CSP would block. */
-.bento-grid > .bento-in:nth-child(2) { animation-delay: 45ms; }
-.bento-grid > .bento-in:nth-child(3) { animation-delay: 90ms; }
-.bento-grid > .bento-in:nth-child(4) { animation-delay: 135ms; }
-.bento-grid > .bento-in:nth-child(5) { animation-delay: 180ms; }
-.bento-grid > .bento-in:nth-child(6) { animation-delay: 225ms; }
-.bento-grid > .bento-in:nth-child(7) { animation-delay: 270ms; }
-.bento-grid > .bento-in:nth-child(8) { animation-delay: 315ms; }
-.bento-grid > .bento-in:nth-child(9) { animation-delay: 360ms; }
-.bento-grid > .bento-in:nth-child(n+10) { animation-delay: 405ms; }

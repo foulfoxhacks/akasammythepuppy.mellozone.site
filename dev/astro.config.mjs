@@ -15,7 +15,9 @@ export default defineConfig({
   integrations: [svelte()],
   trailingSlash: 'always',
   build: {
-    format: 'directory'
+    format: 'directory',
+    // The stylesheet is small; inlining it removes the one render-blocking request.
+    inlineStylesheets: 'always'
   },
   compressHTML: true,
   // Internal pages start loading when a link is hovered or focused, so navigation feels instant.

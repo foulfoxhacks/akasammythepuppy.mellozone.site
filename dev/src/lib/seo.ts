@@ -36,7 +36,7 @@ export function websiteNode() {
     '@id': WEBSITE_ID,
     url: `${SITE}/`,
     name: SITE_NAME,
-    alternateName: `${HANDLE}.dev`,
+    alternateName: ['The Fox Manual', `${HANDLE}.dev`],
     inLanguage: 'en-US',
     publisher: { '@id': PERSON_ID },
     author: { '@id': PERSON_ID }

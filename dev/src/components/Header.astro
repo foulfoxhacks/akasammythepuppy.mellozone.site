@@ -1,52 +1,25 @@
 ---
 import DisplaySettings from './DisplaySettings.svelte';
 import SpotifyTicker from './SpotifyTicker.svelte';
-import { HANDLE, GITHUB, SPOTIFY_PROFILE } from '../lib/profile';
-import { CREATOR_SITE, LOGO } from '../lib/shared';
+import { GITHUB, SPOTIFY_PROFILE } from '../lib/profile';
+import { MANUAL_TITLE, SECTIONS } from '../lib/manual';
 
 const path = Astro.url.pathname;
-const NAV: ReadonlyArray<readonly [string, string]> = [
-  ['/tools/', 'Tools'],
-  ['/case-studies/', 'Case studies'],
-  ['/blog/', 'Blog'],
-  ['/about/', 'About'],
-  ['/changelog/', 'Changelog']
-];
 // The page itself is marked "page"; an entry inside a section marks its section as "location".
 const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'location' : undefined);
 ---
 
-<header class="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-xl">
-  <a class="sr-only z-[60] bg-ink px-4 py-2 font-bold text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3" href="#main">Skip to main content</a>
-  <div class="mx-auto flex w-[min(100%-2rem,76rem)] flex-wrap items-center gap-x-4 gap-y-1 py-3">
-    <a class="mr-auto flex items-center gap-3" href="/">
-      <img alt="" class="size-10 rounded-full border border-line" height={LOGO.height} src={LOGO.src} width={LOGO.width} />
-      <span class="grid leading-tight">
-        <strong class="font-mono text-base tracking-tight">{HANDLE}<span class="text-accent">.dev</span></strong>
-        <small class="font-mono text-[.7rem] tracking-wider text-muted uppercase">The Dev Sammy</small>
-      </span>
-    </a>
-    <nav aria-label="Primary navigation" class="order-3 -mx-2 w-full overflow-x-auto lg:order-none lg:mx-0 lg:w-auto">
-      <ul class="flex items-center gap-0.5 text-sm font-semibold whitespace-nowrap">
-        {
-          NAV.map(([href, label]) => (
-            <li>
-              <a aria-current={current(href)} class="block border-b-2 border-transparent px-3 py-2 text-muted transition-colors hover:text-ink aria-[current]:border-accent aria-[current]:text-ink" href={href}>
-                {label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    <div class="flex items-center gap-2">
-      <a aria-label="GitHub profile" class="grid size-11 place-items-center rounded-xs border border-line text-ink transition-colors hover:border-accent" href={GITHUB} rel="me noopener">
-        <svg aria-hidden="true" class="size-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
-      </a>
-      <DisplaySettings client:idle />
-    </div>
-  </div>
-  <div class="ticker-row">
-    <SpotifyTicker client:idle profileUrl={SPOTIFY_PROFILE} />
-  </div>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="runner">
+  <a class="runner-name" href="/">{MANUAL_TITLE}</a>
+  <nav aria-label="Primary navigation">
+    <ul>
+      {SECTIONS.map((section) => <li><a aria-current={current(section.href)} href={section.href}>{section.title}</a></li>)}
+      <li><a href={GITHUB} rel="me noopener">GitHub</a></li>
+    </ul>
+  </nav>
+  <DisplaySettings client:idle />
 </header>
+<div class="ticker-row">
+  <SpotifyTicker client:idle profileUrl={SPOTIFY_PROFILE} />
+</div>

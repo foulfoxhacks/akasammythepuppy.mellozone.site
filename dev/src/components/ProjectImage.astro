@@ -9,13 +9,14 @@ interface Props {
   /** The project's public image path, as projects.ts gives it. */
   src: string;
   alt: string;
+  title?: string;
   sizes: string;
   class?: string;
   /** For an image above the fold: load at once, at high priority. */
   eager?: boolean;
 }
 
-const { src, alt, sizes, class: className, eager = false } = Astro.props;
+const { src, alt, title, sizes, class: className, eager = false } = Astro.props;
 const originals = import.meta.glob<{ default: ImageMetadata }>('../../../astro/public/assets/images/projects/*.webp', { eager: true });
 const file = src.split('/').pop();
 const original = Object.entries(originals).find(([path]) => path.endsWith(`/${file}`))?.[1].default;
@@ -32,5 +33,6 @@ const widths = [...new Set([480, 768, 1080, 1440].filter((width) => width < orig
   loading={eager ? 'eager' : 'lazy'}
   sizes={sizes}
   src={original}
+  title={title}
   widths={widths}
 />

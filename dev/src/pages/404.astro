@@ -1,17 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Bento from '../components/Bento.astro';
-import { HANDLE } from '../lib/profile';
+import { MANUAL_TITLE, SECTIONS } from '../lib/manual';
 ---
 
-<BaseLayout description="This page does not exist on foulfoxhacks.dev. The home page, projects and changelog are a click away." noindex title={`Page not found | ${HANDLE}.dev`}>
-  <div class="bento-grid grid gap-3 md:grid-cols-6 lg:gap-4">
-    <section class="bento bento-in md:col-span-6">
-      <p class="bento-eyebrow font-mono">404</p>
-      <h1 class="text-4xl font-extrabold tracking-tight">Page not found</h1>
-      <p class="mt-3 text-muted">Nothing lives at this address.</p>
-    </section>
-    <Bento class="md:col-span-3" href="/" title="Home" />
-    <Bento class="md:col-span-3" href="/tools/" title="Tools" />
+<BaseLayout description="This page does not exist on foulfoxhacks.dev. The home page, the tools and the changelog are a click away." noindex title={`Page not found | ${MANUAL_TITLE}`}>
+  <div class="col">
+    <h1 class="title">This page is not in the manual</h1>
+    <p class="standfirst">Nothing lives at this address. Try one of the sections instead.</p>
+    <ul class="manual-list entry">
+      <li><a href="/">The title page</a></li>
+      {SECTIONS.map((section) => <li><a href={section.href}>{section.no}. {section.title}</a></li>)}
+    </ul>
   </div>
 </BaseLayout>

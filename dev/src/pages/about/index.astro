@@ -1,11 +1,11 @@
 ---
-// The developer side of Sammy. The personal story stays on the creator site's About page; this page
-// covers how Sammy builds, in Sammy's words, and the record behind it.
+// The author's note: why these tools exist and how they get built, in Sammy's own words, and the
+// record behind them. The personal story stays on the creator site's About page.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CREDENTIALS, GITHUB, HANDLE, METHOD, SKILLS } from '../../lib/profile';
-import { CREATOR_SITE } from '../../lib/shared';
-import { ABOUT_EYEBROW, EXPERIENCE_SUMMARY, LANGUAGES, OTHER_REPOSITORIES, WAYS_I_CREATE, WHO_I_AM, WHY_I_BUILD } from '../../lib/about';
-import { projects } from '../../lib/shared';
+import { CREATOR_SITE, projects } from '../../lib/shared';
+import { EXPERIENCE_SUMMARY, LANGUAGES, OTHER_REPOSITORIES, WHY_I_BUILD } from '../../lib/about';
+import { MANUAL_TITLE } from '../../lib/manual';
 
 const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
 ---
@@ -13,80 +13,50 @@ const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
 <BaseLayout
   breadcrumbs={[['About', '/about/']]}
   description={`About Sammy (${HANDLE}): why the tools exist, how they get built, the ${LANGUAGES.length} languages across ${repositoryCount} public repositories, and the work record.`}
+  keywords={['Sammy', HANDLE, 'developer', 'open source', 'technical SEO', 'Unity', 'Discord integrations']}
   pageType="AboutPage"
-  title={`About Sammy, developer & builder | ${HANDLE}.dev`}
+  title={`About Sammy, developer and builder | ${MANUAL_TITLE}`}
 >
-  <header class="grid items-end gap-6 pb-8 sm:grid-cols-[1fr_auto]">
-    <div>
-      <p class="bento-eyebrow">{ABOUT_EYEBROW}</p>
-      <h1 class="display">About <span class="gradient-text">Sammy</span></h1>
+  <div class="col">
+    <p class="no">3</p>
+    <h1 class="title">About the author</h1>
+    <aside class="note">
+      <figure>
+        <img alt="Sammy The Femboy Puppy fox logo" class="plate-img" fetchpriority="high" height="192" sizes="(min-width: 62rem) 15rem, 100vw" src="/assets/images/site-logo-192.webp" srcset="/assets/images/site-logo-192.webp 192w, /assets/images/site-logo-512.webp 512w" title="Sammy, also known as foulfoxhacks" width="192" />
+        <figcaption>Sammy, also known as {HANDLE}. <a href={`${CREATOR_SITE}/about/`}>The whole story</a> is on the creator site.</figcaption>
+      </figure>
+    </aside>
+    <p class="standfirst">{WHY_I_BUILD[0]}</p>
+    <div class="prose">
+      {WHY_I_BUILD.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+
+      <h2 id="method"><span class="no">3.1</span>How I build</h2>
+      <p>{METHOD.summary}</p>
+      <ol>{METHOD.steps.map((step) => <li>{step}</li>)}</ol>
+
+      <h2 id="languages"><span class="no">3.2</span>Languages</h2>
+      <p>Counted across the {repositoryCount} public repositories in <a href="/tools/">section 1</a> and on <a href={GITHUB} rel="me noopener">GitHub</a>.</p>
     </div>
-    <img alt="Sammy The Femboy Puppy fox logo" class="size-28 rounded-xs border border-line sm:size-36" fetchpriority="high" height="192" src="/assets/images/site-logo-192.webp" width="192" />
-  </header>
-  <hr class="hairline" />
+    <table>
+      <thead><tr><th scope="col">Language or framework</th><th scope="col">Repositories</th></tr></thead>
+      <tbody>{LANGUAGES.map(([language, count]) => <tr><th scope="row">{language}</th><td>{count}</td></tr>)}</tbody>
+    </table>
 
-  <div class="grid gap-3 pt-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-    <section aria-labelledby="why" class="bento">
-      <p class="bento-eyebrow">The recurring question</p>
-      <h2 class="section-title" id="why">Why I build things</h2>
-      <div class="mt-4 grid gap-3">
-        {WHY_I_BUILD.map((paragraph, index) => <p class:list={[index === 0 ? 'text-lg font-semibold' : 'text-muted']}>{paragraph}</p>)}
-      </div>
-    </section>
-    <section aria-labelledby="who" class="bento">
-      <p class="bento-eyebrow">Who I am now</p>
-      <h2 class="text-xl font-extrabold tracking-tight" id="who">Creator, community builder, developer</h2>
-      <p class="mt-3 text-muted">{WHO_I_AM[0]}</p>
-      <p class="mt-auto pt-4 text-sm"><a class="link" href={`${CREATOR_SITE}/about/`}>The whole story on akasammythepuppy.me ↗</a></p>
-    </section>
-  </div>
+    <div class="prose">
+      <h2 id="skills"><span class="no">3.3</span>Skills</h2>
+      <ul>{SKILLS.map((skill) => <li>{skill.title}</li>)}</ul>
+      <p><a href={`${CREATOR_SITE}/work/#work-skills`}>The evidence for each</a> is on the Work page.</p>
 
-  <section aria-labelledby="method" class="pt-12">
-    <p class="bento-eyebrow">How I work</p>
-    <h2 class="section-title" id="method">How I build</h2>
-    <p class="mt-3 max-w-3xl text-muted">{METHOD.summary}</p>
-    <ol class="mt-5 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
-      {METHOD.steps.map((step, index) => <li class="bg-surface p-4"><span class="block font-mono text-xs text-accent">{String(index + 1).padStart(2, '0')}</span><span class="font-semibold">{step}</span></li>)}
-    </ol>
-  </section>
-
-  <section aria-labelledby="ways" class="pt-12">
-    <p class="bento-eyebrow">Different ways I create</p>
-    <h2 class="section-title" id="ways">{WAYS_I_CREATE.closing}</h2>
-    <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {WAYS_I_CREATE.ways.map(({ title, text }) => <li class:list={['bento !p-4', title === 'Development' && '!border-accent']}><h3 class="font-extrabold">{title}</h3><p class="mt-1 text-sm text-muted">{text}</p></li>)}
-    </ul>
-  </section>
-
-  <div class="grid gap-3 pt-12 lg:grid-cols-2">
-    <section aria-labelledby="languages" class="bento">
-      <p class="bento-eyebrow">Across {repositoryCount} public repositories</p>
-      <h2 class="text-xl font-extrabold tracking-tight" id="languages">Languages and frameworks</h2>
-      <ul class="mt-3 flex flex-wrap gap-1.5">
-        {LANGUAGES.map(([language, count]) => <li class="chip">{language} <span class="text-accent">{count}</span></li>)}
-      </ul>
-      <p class="mt-auto pt-4 text-sm"><a class="link" href="/tools/">Every tool</a> · <a class="link" href={GITHUB} rel="me noopener">GitHub ↗</a></p>
-    </section>
-    <section aria-labelledby="skills" class="bento">
-      <p class="bento-eyebrow">Claim → project → evidence</p>
-      <h2 class="text-xl font-extrabold tracking-tight" id="skills">Core skills</h2>
-      <ul class="mt-3 grid gap-1 text-sm">{SKILLS.map((skill) => <li>{skill.title}</li>)}</ul>
-      <p class="mt-auto pt-4 text-sm"><a class="link" href={`${CREATOR_SITE}/work/#work-skills`}>The evidence for each ↗</a></p>
-    </section>
-    <section aria-labelledby="history" class="bento">
-      <p class="bento-eyebrow">Work history</p>
-      <h2 class="text-xl font-extrabold tracking-tight" id="history">Professional experience</h2>
-      <ul class="mt-3 grid gap-2">
-        {EXPERIENCE_SUMMARY.map(({ role, org, when }) => <li class="text-sm"><span class="font-semibold">{role}</span> <span class="text-muted">· {org}</span> <span class="font-mono text-xs text-muted">{when}</span></li>)}
-      </ul>
-      <p class="mt-auto pt-4 text-sm"><a class="link" href={`${CREATOR_SITE}/work/#work-professional`}>Details on the Work page ↗</a></p>
-    </section>
-    <section aria-labelledby="credentials" class="bento">
-      <p class="bento-eyebrow">Exact titles only</p>
-      <h2 class="text-xl font-extrabold tracking-tight" id="credentials">Credentials and education</h2>
-      <ul class="mt-3 grid gap-2">
-        {CREDENTIALS.map(({ title, kind }) => <li class="text-sm"><span class="font-semibold">{title}</span> <span class="text-muted">· {kind}</span></li>)}
-      </ul>
-    </section>
+      <h2 id="record"><span class="no">3.4</span>Work record</h2>
+    </div>
+    <table class="stack">
+      <thead><tr><th scope="col">Role</th><th scope="col">Organization</th><th scope="col">Dates</th></tr></thead>
+      <tbody>{EXPERIENCE_SUMMARY.map(({ role, org, when }) => <tr><th scope="row">{role}</th><td>{org}</td><td class="nowrap">{when}</td></tr>)}</tbody>
+    </table>
+    <div class="prose">
+      <p><a href={`${CREATOR_SITE}/work/#work-professional`}>Role details</a> are on the Work page.</p>
+      <h2 id="credentials"><span class="no">3.5</span>Credentials and education</h2>
+      <ul>{CREDENTIALS.map(({ title, kind }) => <li>{title} ({kind})</li>)}</ul>
+    </div>
   </div>
 </BaseLayout>

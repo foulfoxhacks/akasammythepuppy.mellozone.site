@@ -6,16 +6,7 @@ import repos from '../data/github-repos.json';
 import { projects } from './shared';
 
 /** Date the About page's own content last changed, for the sitemap. */
-export const ABOUT_UPDATED = '2026-11-03';
-
-/** about.html, "Creator • developer • community builder • still becoming". */
-export const ABOUT_EYEBROW = 'Creator • developer • community builder • still becoming';
-
-/** about.html, Who I am now. */
-export const WHO_I_AM = [
-  'I am Sammy, also known as Sammy The Puppy, Sammy The Foxxo, and AKASammyThePuppy. I create content, build community-focused technology, spend a lot of time in VRChat, stream, experiment with music and web projects, build avatars, and somehow keep finding new ideas to chase.',
-  'But the things I make make more sense when you know a little about the person behind them. My path here has not been particularly straightforward.'
-];
+export const ABOUT_UPDATED = '2026-11-04';
 
 /** about.html, The recurring question: Why I build things. */
 export const WHY_I_BUILD = [
@@ -23,17 +14,6 @@ export const WHY_I_BUILD = [
   'That question has turned into websites, integrations, Discord tooling, streaming utilities, SEO software, Unity projects, automation, and other experiments that were originally supposed to be small.',
   'I enjoy discovering how something works, taking it apart, and realizing I could probably build my own version. Sometimes I also discover three days later that I absolutely underestimated what I was getting into.'
 ];
-
-/** about.html, Somewhere along the way, I became a creator too. */
-export const WAYS_I_CREATE = {
-  closing: 'I am not a streamer who occasionally codes, or a developer who happens to be furry. They are different ways I create.',
-  ways: [
-    { title: 'Streaming', text: 'A way to share the strange, spontaneous moments I was already living in VRChat and gaming.' },
-    { title: 'Avatars', text: 'A place where technology, identity, character design, and VRChat all collide.' },
-    { title: 'Development', text: 'Solving my own problems gradually turned into tools, websites, integrations, and systems other people can use.' },
-    { title: 'Music', text: 'A place to experiment without needing every project to have a practical reason to exist.' }
-  ]
-};
 
 /** work.html, Development. */
 export const DEVELOPMENT_INTRO = 'I build tools around problems I actually run into: websites that need clearer technical visibility, Unity projects that need better editor tooling, and streaming setups where several platforms have to cooperate. Some projects stay small utilities. Others turn into maintained toolkits with installers, documentation, CI, local APIs, and cross-platform support.';

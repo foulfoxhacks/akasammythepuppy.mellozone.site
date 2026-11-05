@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import regularFont from '@fontsource/vollkorn/files/vollkorn-latin-400-normal.woff2?url';
+import boldFont from '@fontsource/vollkorn/files/vollkorn-latin-700-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { APPLY_SAVED } from '../lib/display';
@@ -10,6 +12,8 @@ import { PERSON_ID, SOCIAL_CARD, WEBSITE_ID, absolute, breadcrumbNode, personNod
 interface Props {
   title: string;
   description: string;
+  /** The terms this page is about, for the keywords meta tag. */
+  keywords?: string[];
   /** schema.org type of the page itself. */
   pageType?: 'ProfilePage' | 'AboutPage' | 'CollectionPage' | 'WebPage';
   /** Breadcrumb trail after Home, as [name, path]. Omit on the home page. */
@@ -18,15 +22,14 @@ interface Props {
   graph?: Record<string, unknown>[];
   /** Article metadata for Open Graph, on blog and changelog entries. */
   article?: { published: Date; modified: Date; section: string; tags: string[] };
-  /** The page's largest above-the-fold image, preloaded so it paints first. */
-  preloadImage?: string;
   /** A plain Markdown version of this page for language-model readers. */
   alternateMarkdown?: string;
   noindex?: boolean;
 }
 
-const { title, description, pageType = 'WebPage', breadcrumbs, graph = [], article, preloadImage, alternateMarkdown, noindex = false } = Astro.props;
+const { title, description, keywords = [], pageType = 'WebPage', breadcrumbs, graph = [], article, alternateMarkdown, noindex = false } = Astro.props;
 const canonical = absolute(Astro.url.pathname);
+const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -53,17 +56,23 @@ const structuredData = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <script is:inline set:html={APPLY_SAVED} />
+    <link as="font" crossorigin href={boldFont} rel="preload" type="font/woff2" />
+    <link as="font" crossorigin href={regularFont} rel="preload" type="font/woff2" />
     <title>{title}</title>
     <meta content={description} name="description" />
+    {keywords.length > 0 && <meta content={keywords.join(', ')} name="keywords" />}
     <meta content={AUTHOR} name="author" />
-    <meta content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} name="robots" />
+    <meta content={robots} name="robots" />
+    <meta content={robots} name="googlebot" />
+    <meta content={robots} name="bingbot" />
     <link href={canonical} rel="canonical" />
-    {preloadImage && <link as="image" fetchpriority="high" href={preloadImage} rel="preload" />}
+    <link href={canonical} hreflang="en-US" rel="alternate" />
+    <link href={canonical} hreflang="x-default" rel="alternate" />
     <link href="/assets/images/favicon.svg" rel="icon" type="image/svg+xml" />
     <link href="/assets/images/favicon-v8.png" rel="icon" sizes="192x192" type="image/png" />
     <link href="/assets/images/apple-touch-icon-v8.png" rel="apple-touch-icon" />
@@ -71,8 +80,8 @@ const structuredData = {
     {alternateMarkdown && <link href={alternateMarkdown} rel="alternate" type="text/markdown" />}
     <link href="/rss.xml" rel="alternate" title={`${SITE_NAME} blog and changelog`} type="application/rss+xml" />
     <link href={`${CREATOR_SITE}/`} rel="me" />
-    <meta content="#0a0705" media="(prefers-color-scheme: dark)" name="theme-color" />
-    <meta content="#f4ede3" media="(prefers-color-scheme: light)" name="theme-color" />
+    <meta content="#efe7d6" media="(prefers-color-scheme: light)" name="theme-color" />
+    <meta content="#16110b" media="(prefers-color-scheme: dark)" name="theme-color" />
     <meta content={SITE_NAME} property="og:site_name" />
     <meta content="en_US" property="og:locale" />
     <meta content={article ? 'article' : pageType === 'ProfilePage' ? 'profile' : 'website'} property="og:type" />
@@ -99,34 +108,17 @@ const structuredData = {
     <meta content={absolute(SOCIAL_CARD.src)} name="twitter:image" />
     <meta content={SOCIAL_CARD.alt} name="twitter:image:alt" />
     <meta content="@akasammythepup" name="twitter:creator" />
-    <script is:inline set:html={JSON.stringify(structuredData)} type="application/ld+json" />
+    <script is:inline set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} type="application/ld+json" />
   </head>
-  <body class="font-sans">
+  <body>
     <Header />
-    <main class="mx-auto w-[min(100%-1.5rem,76rem)] py-6 sm:w-[min(100%-2rem,76rem)] sm:py-8" id="main">
+    <main id="main">
       {
         breadcrumbs && (
-          <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted">
-            <ol class="flex flex-wrap items-center gap-1.5">
-              <li>
-                <a class="hover:text-ink" href="/">
-                  Home
-                </a>
-              </li>
-              {breadcrumbs.map(([name, path], index) => (
-                <li class="flex items-center gap-1.5">
-                  <span aria-hidden="true">/</span>
-                  {index === breadcrumbs.length - 1 ? (
-                    <span aria-current="page" class="text-ink">
-                      {name}
-                    </span>
-                  ) : (
-                    <a class="hover:text-ink" href={path}>
-                      {name}
-                    </a>
-                  )}
-                </li>
-              ))}
+          <nav aria-label="Breadcrumb" class="crumbs">
+            <ol>
+              <li><a href="/">Home</a></li>
+              {breadcrumbs.map(([name, path], index) => <li>{index === breadcrumbs.length - 1 ? <span aria-current="page">{name}</span> : <a href={path}>{name}</a>}</li>)}
             </ol>
           </nav>
         )

@@ -1,7 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { HANDLE } from '../../lib/profile';
+import { MANUAL_TITLE } from '../../lib/manual';
 import { PERSON_ID, WEBSITE_ID, absolute } from '../../lib/seo';
 import { formatDate, isoDay } from '../../lib/content';
 
@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 }
 
 const { study } = Astro.props as { study: CollectionEntry<'case-studies'> };
-const { Content, headings } = await render(study);
+const { Content } = await render(study);
 const { data } = study;
 const path = `/case-studies/${data.slug}/`;
 const entity = {
@@ -32,33 +32,22 @@ const entity = {
   breadcrumbs={[['Case studies', '/case-studies/'], [data.title, path]]}
   description={data.description}
   graph={[entity]}
-  title={`${data.title} | ${HANDLE}.dev`}
+  keywords={data.keywords}
+  title={`${data.title} | ${MANUAL_TITLE}`}
 >
-  <header class="pb-8">
-    <p class="bento-eyebrow">{data.kind}</p>
-    <h1 class="display-md"><span class="gradient-text">{data.title}</span></h1>
-    <p class="mt-5 max-w-3xl text-lg sm:text-xl">{data.summary}</p>
-    <p class="mt-6"><a class="btn btn-primary" href={data.website} rel="noopener">{data.websiteLabel} ↗</a></p>
-  </header>
-  <hr class="hairline" />
-  <div class="grid gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
-    <div class="prose-entry min-w-0 !max-w-none"><Content /></div>
-    <aside aria-label="Case study facts" class="grid content-start gap-4 lg:sticky lg:top-40">
-      <div class="bento !p-4">
-        <p class="bento-eyebrow">At a glance</p>
-        <dl class="facts">
-          <div><dt>Work type</dt><dd>{data.work}</dd></div>
-          <div><dt>Subject</dt><dd>{data.subject}</dd></div>
-          <div><dt>Status</dt><dd>{data.status}</dd></div>
-          <div><dt>Reviewed</dt><dd><time datetime={isoDay(data.updated)}>{formatDate(data.updated)}</time></dd></div>
-        </dl>
-      </div>
-      <nav aria-label="On this page" class="bento !p-4">
-        <p class="bento-eyebrow">On this page</p>
-        <ul class="grid gap-1.5 text-sm">
-          {headings.filter((heading) => heading.depth === 2).map((heading) => <li><a class="text-muted hover:text-ink" href={`#${heading.slug}`}>{heading.text}</a></li>)}
-        </ul>
-      </nav>
+  <article class="col">
+    <p class="no">2.1</p>
+    <h1 class="title">{data.title}</h1>
+    <aside class="note">
+      <dl class="facts">
+        <dt>Work</dt><dd>{data.work}</dd>
+        <dt>Subject</dt><dd>{data.subject}</dd>
+        <dt>Status</dt><dd>{data.status}</dd>
+        <dt>Reviewed</dt><dd><time datetime={isoDay(data.updated)}>{formatDate(data.updated)}</time></dd>
+        <dt>Site</dt><dd><a href={data.website} rel="noopener">{data.websiteLabel}</a></dd>
+      </dl>
     </aside>
-  </div>
+    <p class="standfirst">{data.summary}</p>
+    <div class="prose"><Content /></div>
+  </article>
 </BaseLayout>

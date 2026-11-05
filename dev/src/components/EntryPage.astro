@@ -1,9 +1,8 @@
 ---
 // One blog post or changelog entry: the article, its structured data, and the entries either side.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Bento from './Bento.astro';
 import { render } from 'astro:content';
-import { HANDLE } from '../lib/profile';
+import { MANUAL_TITLE } from '../lib/manual';
 import { PERSON_ID, SOCIAL_CARD, WEBSITE_ID, absolute } from '../lib/seo';
 import { type Entry, type EntryCollection, entryModified, entryPath, formatDate, isoDay } from '../lib/content';
 
@@ -15,11 +14,11 @@ interface Props {
 }
 
 const { collection, entry, newer, older } = Astro.props;
-const { Content, headings } = await render(entry);
+const { Content } = await render(entry);
 const section = collection === 'blog' ? 'Blog' : 'Changelog';
 const path = entryPath(collection, entry);
 const modified = entryModified(entry);
-const minutes = Math.max(1, Math.round((entry.body ?? '').split(/\s+/).length / 220));
+const words = (entry.body ?? '').split(/\s+/).filter(Boolean).length;
 
 const articleNode = {
   '@type': collection === 'blog' ? 'BlogPosting' : 'TechArticle',
@@ -31,7 +30,7 @@ const articleNode = {
   inLanguage: 'en-US',
   keywords: entry.data.keywords.join(', '),
   articleSection: section,
-  wordCount: (entry.body ?? '').split(/\s+/).filter(Boolean).length,
+  wordCount: words,
   image: absolute(SOCIAL_CARD.src),
   author: { '@id': PERSON_ID },
   publisher: { '@id': PERSON_ID },
@@ -45,50 +44,29 @@ const articleNode = {
   breadcrumbs={[[section, `/${collection}/`], [entry.data.title, path]]}
   description={entry.data.description ?? entry.data.summary}
   graph={[articleNode]}
+  keywords={entry.data.keywords}
   noindex={entry.data.draft}
-  title={`${entry.data.title} | ${HANDLE}.dev`}
+  title={`${entry.data.title} | ${MANUAL_TITLE}`}
 >
-  <div class="bento-grid grid gap-3 lg:grid-cols-12 lg:gap-4">
-    <article class="bento bento-in p-6 sm:p-10 lg:col-span-9">
-      <p class="bento-eyebrow">{section}{entry.data.draft && ' · Draft'}</p>
-      <h1 class="max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{entry.data.title}</h1>
-      <p class="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
-        <time datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time>
-        {modified.getTime() !== entry.data.date.getTime() && <span>Updated <time datetime={isoDay(modified)}>{formatDate(modified)}</time></span>}
-        <span>{minutes} min read</span>
-      </p>
-      <p class="mt-5 max-w-3xl text-lg text-muted">{entry.data.summary}</p>
-      <div class="prose-entry mt-8 border-t border-line pt-8">
-        <Content />
-      </div>
-    </article>
-
-    <aside class="grid content-start gap-3 lg:col-span-3 lg:gap-4">
-      {
-        headings.filter((heading) => heading.depth === 2).length > 1 && (
-          <nav aria-label="On this page" class="bento bento-in">
-            <p class="bento-eyebrow">On this page</p>
-            <ul class="grid gap-2 text-sm">
-              {headings
-                .filter((heading) => heading.depth === 2)
-                .map((heading) => (
-                  <li>
-                    <a class="text-muted hover:text-ink" href={`#${heading.slug}`}>
-                      {heading.text}
-                    </a>
-                  </li>
-                ))}
-            </ul>
-          </nav>
-        )
-      }
-      <section class="bento bento-in">
-        <p class="bento-eyebrow">Keywords</p>
-        <ul class="flex flex-wrap gap-1.5">{entry.data.keywords.map((keyword) => <li class="chip">{keyword}</li>)}</ul>
-      </section>
+  <article class="col">
+    <h1 class="title">{entry.data.title}</h1>
+    <aside class="note">
+      <dl class="facts">
+        <dt>Published</dt><dd><time datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time></dd>
+        {modified.getTime() !== entry.data.date.getTime() && <dt>Updated</dt><dd><time datetime={isoDay(modified)}>{formatDate(modified)}</time></dd>}
+        <dt>Length</dt><dd>{Math.max(1, Math.round(words / 220))} min read</dd>
+        {entry.data.draft && <dt>Status</dt><dd>Draft</dd>}
+      </dl>
     </aside>
-
-    {newer && <Bento class="lg:col-span-6" eyebrow="Newer" headingLevel={2} href={entryPath(collection, newer)} title={newer.data.title} />}
-    {older && <Bento class:list={['lg:col-span-6', !newer && 'lg:col-start-7']} eyebrow="Older" headingLevel={2} href={entryPath(collection, older)} title={older.data.title} />}
-  </div>
+    <p class="standfirst">{entry.data.summary}</p>
+    <div class="prose"><Content /></div>
+    {
+      (newer || older) && (
+        <nav aria-label={`More from the ${section.toLowerCase()}`} class="entry">
+          {newer && <p>Newer: <a href={entryPath(collection, newer)}>{newer.data.title}</a></p>}
+          {older && <p>Older: <a href={entryPath(collection, older)}>{older.data.title}</a></p>}
+        </nav>
+      )
+    }
+  </article>
 </BaseLayout>

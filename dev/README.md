@@ -74,8 +74,8 @@ The client secret and refresh token stay Worker secrets; no browser ever sees th
 
 ## Themes and display settings
 
-The three themes are the colours the creator site actually shows: amber on near-black, and the
-light and high-contrast values from its `site-display.css`. Display settings offer the same choices — theme,
+The themes are named for a printed page: Paper, Night edition and High contrast, and the site follows
+the device until a visitor chooses. Display settings offer the same choices as the creator site — theme,
 text size, spacing, readable font, underlined links, reduced motion — saved in the browser only and
 applied before the first paint by the head script in `src/lib/display.ts`.
 
@@ -117,5 +117,5 @@ Astro emits a hashed Content-Security-Policy per page (`astro.config.mjs`); the 
 are Lanyard (`api.lanyard.rest`) for the live Discord presence, Discord's avatar CDN and Spotify's
 album-art CDN. The site sets no cookies and loads no analytics.
 
-The bento layout is adapted from techtim-astro-bento-portfolio (MIT); see
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+The type is Vollkorn (SIL Open Font License 1.1). Earlier releases adapted their layout from
+techtim-astro-bento-portfolio (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

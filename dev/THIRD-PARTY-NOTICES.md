@@ -2,7 +2,7 @@
 
 ## techtim-astro-bento-portfolio
 
-The bento grid layout of foulfoxhacks.dev is adapted from
+Releases before The Fox Manual adapted their bento grid layout from
 [techtim-astro-bento-portfolio](https://github.com/tim-hub/techtim-astro-bento-portfolio). It was
 rewritten from React and shadcn/ui into Svelte and Tailwind CSS v4. None of the template's content
 (`src/content/`, CC BY 4.0) or images (`public/`, all rights reserved by their author) is used.
@@ -25,6 +25,12 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FO
 OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## Vollkorn
+
+The Fox Manual is set in Vollkorn, installed from `@fontsource/vollkorn`. Copyright 2018 The Vollkorn
+Project Authors (https://github.com/FAlthausen/Vollkorn-Typeface). It's licensed under the SIL Open
+Font License, Version 1.1, and the full license is in that package's `LICENSE` file.
 
 ## Atkinson Hyperlegible
 

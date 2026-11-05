@@ -1,18 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Bento from '../../components/Bento.astro';
-import { HANDLE } from '../../lib/profile';
+import { MANUAL_TITLE } from '../../lib/manual';
 import { CREATOR_SITE, engineeringNotes } from '../../lib/shared';
 import { absolute } from '../../lib/seo';
 import { entryPath, formatDate, isoDay, published } from '../../lib/content';
 
 const changes = await published('changelog');
-const creatorNotes = engineeringNotes.slice(0, 6);
+const creatorNotes = engineeringNotes.slice(0, 5);
 
 const listNode = {
   '@type': 'ItemList',
   '@id': `${absolute('/changelog/')}#entries`,
-  name: `${HANDLE}.dev changelog`,
+  name: `${MANUAL_TITLE} changelog`,
   itemListOrder: 'https://schema.org/ItemListOrderDescending',
   numberOfItems: changes.length,
   itemListElement: changes.map((entry, index) => ({ '@type': 'ListItem', position: index + 1, url: absolute(entryPath('changelog', entry)), name: entry.data.title }))
@@ -21,55 +20,37 @@ const listNode = {
 
 <BaseLayout
   breadcrumbs={[['Changelog', '/changelog/']]}
-  description={`Every change to ${HANDLE}.dev, with what changed, how it works and how it was verified, plus the latest engineering notes from akasammythepuppy.me.`}
+  description={`Every revision of ${MANUAL_TITLE}, with what changed, how it works and how it was verified, plus recent engineering notes from akasammythepuppy.me.`}
   graph={[listNode]}
+  keywords={['changelog', 'release notes', 'engineering notes', 'foulfoxhacks.dev']}
   pageType="CollectionPage"
-  title={`Changelog | ${HANDLE}.dev`}
+  title={`Changelog: every revision | ${MANUAL_TITLE}`}
 >
-  <div class="bento-grid grid gap-3 md:grid-cols-6 lg:grid-cols-12 lg:gap-4">
-    <section class="bento bento-in md:col-span-6 lg:col-span-8">
-      <p class="bento-eyebrow">What changed and how it was checked</p>
-      <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl"><span class="gradient-text">Changelog</span></h1>
-      <p class="mt-4 max-w-2xl text-muted">Every release of this site, with what it does, what changed under the hood, and how it was verified.</p>
-    </section>
-    <Bento class="md:col-span-6 lg:col-span-4" eyebrow="Subscribe" href="/rss.xml" title="RSS feed">
-      <p class="mt-2 text-sm text-muted">Blog posts and changelog entries in one feed.</p>
-    </Bento>
+  <div class="col">
+    <p class="no">5</p>
+    <h1 class="title">Changelog</h1>
+    <aside class="note"><p><a href="/rss.xml">RSS feed</a> for posts and changelog entries.</p></aside>
+    <p class="standfirst">Every revision of this manual: what changed, how it works, and how it was checked.</p>
 
-    <section class="bento bento-in md:col-span-6 lg:col-span-7" aria-labelledby="this-site">
-      <p class="bento-eyebrow">foulfoxhacks.dev</p>
-      <h2 class="text-xl font-bold" id="this-site">This site</h2>
-      <ol class="mt-4 grid gap-1">
-        {
-          changes.map((entry) => (
-            <li>
-              <a class="group/entry -mx-3 grid gap-1 rounded-xs px-3 py-3 transition-colors hover:bg-raised" href={entryPath('changelog', entry)}>
-                <time class="font-mono text-xs text-signal" datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time>
-                <span class="font-semibold group-hover/entry:text-accent">{entry.data.title}</span>
-                <span class="text-sm text-muted">{entry.data.summary}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
+    <section aria-labelledby="revisions" class="part wide">
+      <h2 id="revisions">Record of revisions</h2>
+      <table class="stack">
+        <thead><tr><th scope="col">Date</th><th scope="col">Revision</th></tr></thead>
+        <tbody>
+          {changes.map((entry) => <tr><td class="nowrap"><time datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date, 'short')}</time></td><th scope="row"><a href={entryPath('changelog', entry)}>{entry.data.title}</a></th></tr>)}
+        </tbody>
+      </table>
     </section>
 
-    <section class="bento bento-in md:col-span-6 lg:col-span-5" aria-labelledby="creator-notes">
-      <p class="bento-eyebrow">akasammythepuppy.me</p>
-      <h2 class="text-xl font-bold" id="creator-notes">Creator site engineering</h2>
-      <ul class="mt-4 grid gap-1">
-        {
-          creatorNotes.map((note) => (
-            <li>
-              <a class="group/note -mx-3 grid gap-0.5 rounded-xs px-3 py-2.5 transition-colors hover:bg-raised" href={note.url}>
-                <span class="font-semibold group-hover/note:text-accent">{note.title}</span>
-                <time class="font-mono text-xs text-muted" datetime={isoDay(note.date)}>{formatDate(note.date, 'short')}</time>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <a class="link mt-auto pt-3 text-sm" href={`${CREATOR_SITE}/changelog/`}>All {engineeringNotes.length} entries ↗</a>
+    <section aria-labelledby="creator" class="part wide">
+      <h2 id="creator">Creator site engineering</h2>
+      <table class="stack">
+        <thead><tr><th scope="col">Date</th><th scope="col">Entry on akasammythepuppy.me</th></tr></thead>
+        <tbody>
+          {creatorNotes.map((note) => <tr><td class="nowrap"><time datetime={isoDay(note.date)}>{formatDate(note.date, 'short')}</time></td><th scope="row"><a href={note.url}>{note.title}</a></th></tr>)}
+        </tbody>
+      </table>
+      <p class="entry"><a href={`${CREATOR_SITE}/changelog/`}>All {engineeringNotes.length} entries</a> on the creator site.</p>
     </section>
   </div>
 </BaseLayout>

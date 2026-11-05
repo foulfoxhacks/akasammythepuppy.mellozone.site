@@ -1,13 +1,13 @@
 ---
-// One tool's home: what it is, what it solves, how to install it, and what it cannot do. Headings
-// are the questions people search; the answers are the reviewed record's own text, and the first
-// sentence under each one stands alone so a search or answer engine can quote it.
+// One tool's chapter: the problem, whether it is ready, how to install it, and what it cannot do.
+// Headings are the questions people search; the answers are the reviewed record's own text.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectImage from '../../components/ProjectImage.astro';
 import { HANDLE } from '../../lib/profile';
 import { projects, sourceLink, type Project } from '../../lib/shared';
 import { PERSON_ID, absolute } from '../../lib/seo';
 import { relatedTools, releaseUrl, reviewedLabel, toolPath } from '../../lib/tools';
+import { toolNumber } from '../../lib/manual';
 
 export function getStaticPaths() {
   return projects.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
@@ -16,12 +16,12 @@ export function getStaticPaths() {
 const { tool } = Astro.props as { tool: Project };
 const path = toolPath(tool.slug);
 const canonical = absolute(path);
-const reviewed = reviewedLabel(tool);
+const no = toolNumber(tool);
 const related = relatedTools(tool);
-const release = releaseUrl(tool);
 const website = 'website' in tool ? (tool.website as string) : '';
 const websiteLabel = 'websiteLabel' in tool ? (tool.websiteLabel as string) : '';
 const RUNTIMES = ['React', 'Next.js', 'Node.js'];
+const keywords = tool.keywords.filter((keyword) => !keyword.includes('Sammy'));
 
 const entity = {
   '@type': 'SoftwareSourceCode',
@@ -33,21 +33,13 @@ const entity = {
   programmingLanguage: tool.languages.filter((name) => !RUNTIMES.includes(name)),
   runtimePlatform: tool.languages.filter((name) => RUNTIMES.includes(name)),
   license: sourceLink(tool, tool.licensePath),
-  keywords: tool.keywords.filter((keyword) => !keyword.includes('Sammy')).join(', '),
+  keywords: keywords.join(', '),
   dateModified: tool.reviewed,
   author: { '@id': PERSON_ID },
   maintainer: { '@id': PERSON_ID },
   isPartOf: { '@id': `${absolute('/tools/')}#tools` },
   image: absolute(tool.image)
 };
-const toc = [
-  ['overview', 'Overview'],
-  ['features', 'Features'],
-  ['install', 'Install'],
-  ['limits', 'Known limits'],
-  ['docs', 'Docs'],
-  ['releases', 'Releases']
-];
 ---
 
 <BaseLayout
@@ -55,104 +47,65 @@ const toc = [
   breadcrumbs={[['Tools', '/tools/'], [tool.name, path]]}
   description={tool.summary}
   graph={[entity]}
-  preloadImage={undefined}
+  keywords={keywords}
   title={tool.searchTitle}
 >
-  <header class="pb-8">
-    <p class="bento-eyebrow">{tool.category} / Tool reference</p>
-    <h1 class="display-md"><span class="gradient-text">{tool.name}</span></h1>
-    <p class="mt-5 max-w-3xl text-lg sm:text-xl">{tool.summary}</p>
-    <p class="mt-4 flex flex-wrap items-center gap-1.5">
-      <span class="chip !text-signal">{tool.status}</span>
-      <span class="chip">{tool.license}</span>
-      {tool.languages.map((language) => <span class="chip">{language}</span>)}
-    </p>
-    <p class="mt-6 flex flex-wrap gap-2">
-      <a class="btn btn-primary" href={tool.repository} rel="noopener">Source on GitHub ↗</a>
-      <a class="btn" href="#install">Install</a>
-      {website && <a class="btn" href={website} rel="noopener">{websiteLabel}</a>}
-    </p>
-  </header>
-  <hr class="hairline" />
-  <nav aria-label="On this page" class="flex flex-wrap gap-1.5 py-5">
-    {toc.map(([id, label]) => <a class="chip hover:border-accent hover:text-ink" href={`#${id}`}>{label}</a>)}
-  </nav>
+  <article class="col">
+    <p class="no">{no}</p>
+    <h1 class="title">{tool.name}</h1>
+    <aside class="note">
+      <dl class="facts">
+        <dt>Type</dt><dd>{tool.category}</dd>
+        <dt>Status</dt><dd>{tool.status}</dd>
+        <dt>Written in</dt><dd>{tool.languages.join(', ')}</dd>
+        <dt>License</dt><dd><a href={sourceLink(tool, tool.licensePath)} rel="noopener">{tool.license}</a></dd>
+        <dt>Source</dt><dd><a href={tool.repository} rel="noopener">GitHub repository</a></dd>
+        {website && <dt>Website</dt><dd><a href={website} rel="noopener">{websiteLabel}</a></dd>}
+        <dt>Reviewed</dt><dd><time datetime={tool.reviewed}>{reviewedLabel(tool)}</time>, at commit <a href={`${tool.repository}/tree/${tool.commit}`} rel="noopener"><code>{tool.commit.slice(0, 7)}</code></a></dd>
+        <dt>Maintainer</dt><dd><a href="/about/">Sammy ({HANDLE})</a></dd>
+      </dl>
+    </aside>
+    <p class="standfirst">{tool.summary}</p>
 
-  <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
-    <div class="prose-entry min-w-0 !max-w-none">
-      <section id="overview">
-        <h2>What problem does {tool.name} solve?</h2>
-        <p>{tool.problem}</p>
-        <h3>Is it ready to use?</h3>
-        <p>{tool.statusDetail}</p>
-        <figure class="mt-6">
-          <ProjectImage alt={tool.mediaAlt} class="h-auto w-full rounded-xs border border-line" eager sizes="(min-width: 1024px) 50rem, 100vw" src={tool.image} />
-          <figcaption class="mt-2 text-sm text-muted">{tool.mediaCaption}</figcaption>
-        </figure>
-      </section>
+    <div class="prose">
+      <h2 id="problem"><span class="no">{no}.1</span>What problem does {tool.name} solve?</h2>
+      <p>{tool.problem}</p>
+      <h3>Is it ready to use?</h3>
+      <p>{tool.statusDetail}</p>
+      <figure class="fig">
+        <ProjectImage alt={tool.mediaAlt} eager sizes="(min-width: 62rem) 39rem, 100vw" src={tool.image} title={`${tool.name}: ${tool.mediaKind}`} />
+        <figcaption><b>Fig. {no}</b> {tool.mediaCaption}</figcaption>
+      </figure>
 
-      <section id="features">
-        <h2>What does {tool.name} do?</h2>
-        <ul>{tool.features.map((feature) => <li>{feature}</li>)}</ul>
-      </section>
+      <h2 id="features"><span class="no">{no}.2</span>What does it do?</h2>
+      <ul>{tool.features.map((feature) => <li>{feature}</li>)}</ul>
 
-      <section id="install">
-        <h2>How do I install {tool.name}?</h2>
-        <h3>Before you install</h3>
-        <ul>{tool.requirements.map((item) => <li>{item}</li>)}</ul>
-        <p>{tool.installIntro}</p>
-        <pre><code>{tool.install}</code></pre>
-        <p>{tool.installNote}</p>
-      </section>
+      <h2 id="install"><span class="no">{no}.3</span>How do I install {tool.name}?</h2>
+      <p>You will need:</p>
+      <ul>{tool.requirements.map((item) => <li>{item}</li>)}</ul>
+      <p>{tool.installIntro}</p>
+      <pre><code>{tool.install}</code></pre>
+      <p>{tool.installNote}</p>
 
-      <section id="limits">
-        <h2>What are the known limits?</h2>
+      <h2 id="limits"><span class="no">{no}.4</span>What are its known limits?</h2>
+      <div class="caution">
+        <p>Caution</p>
         <ul>{tool.limitations.map((limit) => <li>{limit}</li>)}</ul>
-      </section>
-
-      <section id="docs">
-        <h2>Where is the documentation?</h2>
-        <ul>
-          {tool.docs.map((doc) => <li><a href={sourceLink(tool, doc.path)} rel="noopener">{doc.label}</a></li>)}
-          <li><a href={tool.repository} rel="noopener">{tool.name} repository</a></li>
-        </ul>
-        <h3>What is the license?</h3>
-        <p>{tool.licenseNote} <a href={sourceLink(tool, tool.licensePath)} rel="noopener">Read the {tool.license} license</a>.</p>
-      </section>
-
-      <section id="releases">
-        <h2>What changed recently?</h2>
-        <p>{tool.releaseNote}</p>
-        <p><a href={release} rel="noopener">{tool.releaseLabel ?? 'Release history'}</a></p>
-      </section>
-    </div>
-
-    <aside aria-label="Tool facts" class="grid content-start gap-4 lg:sticky lg:top-40">
-      <div class="bento !p-4">
-        <p class="bento-eyebrow">At a glance</p>
-        <dl class="facts">
-          <div><dt>Category</dt><dd>{tool.category}</dd></div>
-          <div><dt>Status</dt><dd>{tool.status}</dd></div>
-          <div><dt>License</dt><dd>{tool.license}</dd></div>
-          <div><dt>Reviewed</dt><dd><time datetime={tool.reviewed}>{reviewed}</time></dd></div>
-          <div><dt>Commit</dt><dd class="font-mono !text-xs"><a class="link" href={`${tool.repository}/tree/${tool.commit}`} rel="noopener">{tool.commit.slice(0, 7)}</a></dd></div>
-          <div><dt>Maintainer</dt><dd><a class="link" href="/about/">Sammy ({HANDLE})</a></dd></div>
-        </dl>
       </div>
+
+      <h2 id="docs"><span class="no">{no}.5</span>Where is the documentation?</h2>
+      <ul>{tool.docs.map((doc) => <li><a href={sourceLink(tool, doc.path)} rel="noopener">{doc.label}</a></li>)}</ul>
+      <p>{tool.licenseNote}</p>
+
+      <h2 id="releases"><span class="no">{no}.6</span>What changed recently?</h2>
+      <p>{tool.releaseNote} <a href={releaseUrl(tool)} rel="noopener">{tool.releaseLabel ?? 'Release history'}</a>.</p>
       {
         related.length > 0 && (
-          <div class="bento !p-4">
-            <p class="bento-eyebrow">Related tools</p>
-            <ul class="grid gap-2 text-sm">
-              {related.map((other) => (
-                <li>
-                  <a class="link" href={toolPath(other.slug)}>{other.name}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <p>
+            See also {related.map((other, index) => <>{index > 0 && ' and '}<a href={toolPath(other.slug)}>{toolNumber(other)}, {other.name}</a></>)}.
+          </p>
         )
       }
-    </aside>
-  </div>
+    </div>
+  </article>
 </BaseLayout>

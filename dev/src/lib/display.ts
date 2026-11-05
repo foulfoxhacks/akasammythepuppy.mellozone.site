@@ -31,7 +31,7 @@ export const TOGGLES = {
 
 /**
  * Runs in <head> before the first paint, so a saved theme or text size never flashes in after the
- * page appears. Without JavaScript nothing is set, the site shows its dark design, and the settings
+ * page appears. Without JavaScript nothing is set, the site shows Paper, and the settings
  * button stays hidden because it could not work.
  */
-export const APPLY_SAVED = `(()=>{const d=document.documentElement;let p={};try{p=JSON.parse(localStorage.getItem('${DISPLAY_STORAGE_KEY}')||'{}')||{}}catch(e){}const m=q=>matchMedia(q).matches;const c=['dark','light','contrast'].includes(p.theme)?p.theme:'system';d.dataset.themeChoice=c;d.dataset.theme=c!=='system'?c:m('(prefers-contrast: more)')?'contrast':m('(prefers-color-scheme: light)')?'light':'dark';for(const[k,v]of[['text',['large','larger']],['spacing',['wide']],['font',['readable']],['links',['underline']],['motion',['reduce']]])if(v.includes(p[k]))d.dataset[k]=p[k];try{const t=+localStorage.getItem('${TICKER_STORAGE_KEY}');if(t&&Date.now()-t<${TICKER_HIDE_MS})d.dataset.ticker='hidden'}catch(e){}d.dataset.displayReady=''})();`;
+export const APPLY_SAVED = `(()=>{const d=document.documentElement;let p={};try{p=JSON.parse(localStorage.getItem('${DISPLAY_STORAGE_KEY}')||'{}')||{}}catch(e){}const m=q=>matchMedia(q).matches;const c=['dark','light','contrast'].includes(p.theme)?p.theme:'system';d.dataset.themeChoice=c;d.dataset.theme=c!=='system'?c:m('(prefers-contrast: more)')?'contrast':m('(prefers-color-scheme: dark)')?'dark':'light';for(const[k,v]of[['text',['large','larger']],['spacing',['wide']],['font',['readable']],['links',['underline']],['motion',['reduce']]])if(v.includes(p[k]))d.dataset[k]=p[k];try{const t=+localStorage.getItem('${TICKER_STORAGE_KEY}');if(t&&Date.now()-t<${TICKER_HIDE_MS})d.dataset.ticker='hidden'}catch(e){}d.dataset.displayReady=''})();`;

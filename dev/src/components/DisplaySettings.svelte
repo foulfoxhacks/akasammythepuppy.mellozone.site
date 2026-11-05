@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Display settings button and panel, the same choices as the creator site's panel. The head
+  // The Display settings link and panel, the same choices as the creator site's panel. The head
   // script (src/lib/display.ts) has already applied any saved choice before the first paint; this
   // component reads it back from <html>, and writes each change to <html> and to localStorage.
   import { onMount } from 'svelte';
@@ -13,8 +13,8 @@
 
   const themeOptions = [
     ['system', 'Match my device'],
-    ['dark', 'Dark'],
-    ['light', 'Light'],
+    ['light', 'Paper'],
+    ['dark', 'Night edition'],
     ['contrast', 'High contrast']
   ];
   const textOptions = [
@@ -25,7 +25,7 @@
 
   const media = (query: string) => matchMedia(query).matches;
   const resolveTheme = (choice: string) =>
-    choice !== 'system' ? choice : media('(prefers-contrast: more)') ? 'contrast' : media('(prefers-color-scheme: light)') ? 'light' : 'dark';
+    choice !== 'system' ? choice : media('(prefers-contrast: more)') ? 'contrast' : media('(prefers-color-scheme: dark)') ? 'dark' : 'light';
 
   function apply(next: Prefs) {
     const root = document.documentElement;
@@ -68,7 +68,7 @@
       motion: data.motion === 'reduce'
     };
     // "Match my device" keeps following the device while the page is open.
-    const queries = ['(prefers-color-scheme: light)', '(prefers-contrast: more)'].map((q) => matchMedia(q));
+    const queries = ['(prefers-color-scheme: dark)', '(prefers-contrast: more)'].map((q) => matchMedia(q));
     const follow = () => {
       if (prefs.theme === 'system') document.documentElement.dataset.theme = resolveTheme('system');
     };
@@ -77,105 +77,36 @@
   });
 </script>
 
-<button
-  aria-controls="display-settings"
-  aria-haspopup="dialog"
-  aria-label="Display settings"
-  class="display-toggle grid size-11 shrink-0 cursor-pointer place-items-center rounded-xs border border-line bg-raised/60 text-ink transition-colors hover:border-accent"
-  onclick={() => dialog.showModal()}
-  type="button"
->
-  <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"></path></svg>
-</button>
+<button aria-controls="display-settings" aria-haspopup="dialog" class="display-toggle" onclick={() => dialog.showModal()} type="button">Display</button>
 
-<dialog
-  aria-labelledby="display-settings-title"
-  bind:this={dialog}
-  class="display-settings m-auto w-[min(100%-2rem,32rem)] rounded-xs border border-line bg-surface p-0 text-ink shadow-2xl"
-  id="display-settings"
-  onclick={(event) => event.target === dialog && dialog.close()}
->
-  <form class="grid gap-5 p-6" method="dialog">
-    <div class="flex items-center justify-between gap-4">
-      <h2 class="text-lg font-bold" id="display-settings-title">Display settings</h2>
-      <button aria-label="Close display settings" class="grid size-9 cursor-pointer place-items-center rounded-xs border border-line hover:border-accent" type="submit" value="close">
-        <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-      </button>
+<dialog aria-labelledby="display-settings-title" bind:this={dialog} class="display-settings" id="display-settings" onclick={(event) => event.target === dialog && dialog.close()}>
+  <form class="ds-form" method="dialog">
+    <div class="ds-head">
+      <h2 id="display-settings-title">Display settings</h2>
+      <button type="submit" value="close">Close</button>
     </div>
-
-    <fieldset class="grid gap-2">
-      <legend class="mb-2 text-xs font-extrabold tracking-widest text-signal uppercase">Theme</legend>
-      <div class="grid grid-cols-2 gap-2">
-        {#each themeOptions as [value, label] (value)}
-          <label class="option">
-            <input checked={prefs.theme === value} name="theme" onchange={() => update({ theme: value })} type="radio" {value} />
-            <span>{label}</span>
-          </label>
-        {/each}
-      </div>
+    <fieldset>
+      <legend>Printing</legend>
+      {#each themeOptions as [value, label] (value)}
+        <label><input checked={prefs.theme === value} name="theme" onchange={() => update({ theme: value })} type="radio" {value} /><span>{label}</span></label>
+      {/each}
     </fieldset>
-
-    <fieldset class="grid gap-2">
-      <legend class="mb-2 text-xs font-extrabold tracking-widest text-signal uppercase">Text size</legend>
-      <div class="grid grid-cols-3 gap-2">
-        {#each textOptions as [value, label] (value)}
-          <label class="option">
-            <input checked={prefs.text === value} name="text" onchange={() => update({ text: value })} type="radio" {value} />
-            <span>{label}</span>
-          </label>
-        {/each}
-      </div>
+    <fieldset>
+      <legend>Text size</legend>
+      {#each textOptions as [value, label] (value)}
+        <label><input checked={prefs.text === value} name="text" onchange={() => update({ text: value })} type="radio" {value} /><span>{label}</span></label>
+      {/each}
     </fieldset>
-
-    <fieldset class="grid gap-2">
-      <legend class="mb-2 text-xs font-extrabold tracking-widest text-signal uppercase">Reading and motion</legend>
-      <label class="option">
-        <input checked={prefs.spacing} onchange={(e) => update({ spacing: e.currentTarget.checked })} type="checkbox" />
-        <span>Wider line, word and letter spacing</span>
-      </label>
-      <label class="option">
-        <input checked={prefs.font} onchange={(e) => update({ font: e.currentTarget.checked })} type="checkbox" />
-        <span>Readable font <small class="block text-muted">Atkinson Hyperlegible</small></span>
-      </label>
-      <label class="option">
-        <input checked={prefs.links} onchange={(e) => update({ links: e.currentTarget.checked })} type="checkbox" />
-        <span>Underline links and show bold focus outlines</span>
-      </label>
-      <label class="option">
-        <input checked={prefs.motion} onchange={(e) => update({ motion: e.currentTarget.checked })} type="checkbox" />
-        <span>Reduce motion <small class="block text-muted">Always on when your device asks for reduced motion</small></span>
-      </label>
+    <fieldset>
+      <legend>Reading and motion</legend>
+      <label><input checked={prefs.spacing} onchange={(e) => update({ spacing: e.currentTarget.checked })} type="checkbox" /><span>Wider line, word and letter spacing</span></label>
+      <label><input checked={prefs.font} onchange={(e) => update({ font: e.currentTarget.checked })} type="checkbox" /><span>Readable font <small>Atkinson Hyperlegible</small></span></label>
+      <label><input checked={prefs.links} onchange={(e) => update({ links: e.currentTarget.checked })} type="checkbox" /><span>Underline links and show bold focus outlines</span></label>
+      <label><input checked={prefs.motion} onchange={(e) => update({ motion: e.currentTarget.checked })} type="checkbox" /><span>Reduce motion <small>Always on when your device asks for reduced motion</small></span></label>
     </fieldset>
-
-    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-      <p class="text-sm text-muted">Saved in this browser only.</p>
-      <div class="flex gap-2">
-        <button class="cursor-pointer rounded-xs border border-line px-4 py-2 text-sm font-semibold hover:border-accent" onclick={() => update({ ...DEFAULTS })} type="button">Reset</button>
-        <button class="cursor-pointer rounded-xs bg-accent px-4 py-2 text-sm font-bold text-on-accent" type="submit" value="done">Done</button>
-      </div>
+    <div class="ds-foot">
+      <span>Saved in this browser only.</span>
+      <span><button onclick={() => update({ ...DEFAULTS })} type="button">Reset</button><button type="submit" value="done">Done</button></span>
     </div>
   </form>
 </dialog>
-
-<style>
-  .option {
-    display: flex;
-    align-items: flex-start;
-    gap: .65rem;
-    padding: .7rem .8rem;
-    border: 1px solid var(--line);
-    border-radius: .85rem;
-    background: color-mix(in oklab, var(--surface-raised) 70%, transparent);
-    font-size: .92rem;
-    line-height: 1.35;
-    cursor: pointer;
-  }
-  .option:has(input:checked) {
-    border-color: var(--accent);
-    background: color-mix(in oklab, var(--accent) 14%, var(--surface));
-  }
-  .option input {
-    margin-top: .15rem;
-    accent-color: var(--accent);
-  }
-</style>

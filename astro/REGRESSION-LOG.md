@@ -1,5 +1,19 @@
 # Screaming Frog follow-up regression log
 
+## The Fox Manual redesign of foulfoxhacks.dev — 2026-11-05
+
+- `dev/` moved from the bento design to a printed field manual that Sammy chose. It ships on the
+  existing Worker. The separate Worker Sammy also asked for hasn't been created.
+- Failed on the way, then fixed:
+  - **`dev/tools/test-built.mjs` wouldn't load**: an unescaped slash in a regular expression ended it
+    early. The session that wrote it was interrupted before fixing it, which left the redesign
+    uncommitted for a day.
+  - **All 17 pages then failed the language check**, because the test still expected `lang="en"`
+    after the layout moved to `en-US`.
+  - **Lighthouse flagged About for a stretched image**: the 192-pixel logo shown at 356 pixels. The
+    home and About images now choose from the 192 and 512 files.
+- `4dce051`'s Validate run was cancelled, not failed: a newer push to `main` replaced it.
+
 ## Furry webring widget on /buttons/ — 2026-11-04
 
 - `worker/src/content-security-policy.js` now builds the policy per page. Only `/buttons/` allows

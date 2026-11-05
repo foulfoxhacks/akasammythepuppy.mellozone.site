@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Sammy's live Discord presence, in a bento tile. The protocol and wording come from the creator
+  // Sammy's live Discord presence, in a margin note. The protocol and wording come from the creator
   // site's src/lib/lanyard-presence.js, unchanged; this component only owns the socket and the
   // markup, the same split as astro/src/components/LanyardPresence.svelte.
   import { onMount } from 'svelte';
@@ -18,7 +18,6 @@
   } from '../../../astro/src/lib/lanyard-presence.js';
 
   const REST_POLL_MS = 60000;
-  const DOT: Record<string, string> = { online: 'bg-emerald-400', idle: 'bg-signal', dnd: 'bg-rose-500', offline: 'bg-muted/50' };
 
   let view = $state(localView(INITIAL_VIEW));
 
@@ -115,17 +114,5 @@
   });
 </script>
 
-<div class="flex items-center gap-4">
-  <div class="relative shrink-0">
-    <img alt="Sammy's Discord profile image" class="size-16 rounded-xs border border-line object-cover" height="64" src={view.avatar} width="64" />
-    <span aria-hidden="true" class={['absolute -right-1 -bottom-1 size-4 rounded-full border-2 border-surface', DOT[view.status] ?? 'bg-muted/40']}></span>
-  </div>
-  <div class="min-w-0">
-    <p class="flex flex-wrap items-center gap-2 font-bold">
-      {view.name}
-      <span class="chip">{view.statusLabel}</span>
-    </p>
-    {#if view.devices}<p class="mt-1 text-xs text-muted">{view.devices}</p>{/if}
-  </div>
-</div>
-<p aria-live="polite" class="mt-4 text-sm text-muted">{view.activity}</p>
+<p><b>{view.name}</b>, {view.statusLabel.toLowerCase()}.</p>
+<p aria-live="polite">{view.activity}</p>

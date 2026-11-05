@@ -37,7 +37,7 @@ test('the build produced the expected pages', () => {
 for (const page of pages) {
   test(`${page.path}: one H1, language, title and description`, () => {
     assert.equal((page.html.match(/<h1[\s>]/g) ?? []).length, 1, 'exactly one <h1>');
-    assert.match(page.html, /<html lang="en"/);
+    assert.match(page.html, /<html lang="en-US"/);
     const title = decode(attr(page.html, /<title>([^<]+)<\/title>/) ?? '');
     assert.ok(title.length >= 10 && title.length <= 70, `title is 10–70 characters: "${title}" (${title.length})`);
     const description = decode(meta(page.html, 'description') ?? '');
@@ -110,7 +110,7 @@ test('every reviewed tool has its own page, a software entity, install answer an
   assert.ok(tools.length >= 5, `found ${tools.length} tool pages`);
   for (const tool of tools) {
     assert.match(tool.html, /"@type":"SoftwareSourceCode"/, `${tool.path} has a software entity`);
-    assert.match(tool.html, /<h2[^>]*>How do I install /, `${tool.path} answers how to install`);
+    assert.match(tool.html, /<h2[^>]*>(?:<span[^>]*>[^<]*<\/span>)?How do I install /, `${tool.path} answers how to install`);
     assert.match(tool.html, /rel="alternate" type="text\/markdown"/, `${tool.path} links its Markdown version`);
     assert.ok(existsSync(join(dist, `${tool.path.replace(/\/$/, '')}.md`)), `${tool.path} has a Markdown version`);
   }

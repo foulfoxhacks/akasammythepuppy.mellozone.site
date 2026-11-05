@@ -34,6 +34,10 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/page.css">
 <script src="js/page.js"></script>
+<style>
+.btn[aria-pressed="true"] { background: var(--gold); border-style: inset; }
+#initials { width: 4.5em; padding: 3px; font: 16px "Silkscreen", monospace; text-align: center; text-transform: uppercase; }
+</style>
 </head>
 <body>
 <nav class="solo" aria-label="The Foxxo Den">
@@ -56,10 +60,48 @@
     <h2 class="rainbow">FOXXO FETCH</h2>
     <canvas id="game" width="272" height="184" tabindex="0" aria-label="Foxxo Fetch game. Use the arrow keys or your mouse to catch treats and dodge bugs."></canvas>
     <p class="hint">ARROWS, A/D, MOUSE OR TOUCH TO MOVE</p>
+    <p class="center">
+      <button class="btn" type="button" data-mode="classic" aria-pressed="true">CLASSIC</button>
+      <button class="btn" type="button" data-mode="daily" aria-pressed="false">DAILY CHALLENGE</button>
+    </p>
+    <form class="center" id="score-form" hidden>
+      <label class="hint" for="initials">YOUR 3 INITIALS</label>
+      <input id="initials" name="initials" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn" type="submit" id="score-send">POST IT</button>
+    </form>
+    <p class="hint" id="board-note" role="status"></p>
   </div>
   <p class="center" style="margin-top:10px">Bones are 1, socks are 3, gold chains are 5. Bugs cost a heart. I fix bugs for a living and they still get me.</p>
+  <div id="boards" hidden>
+    <section class="box">
+      <h2><span>DAILY CHALLENGE</span></h2>
+      <div class="box-in">
+        <p class="center">Everyone gets the same drops on <span id="daily-date"></span> UTC.</p>
+        <table class="stats" id="board-daily"></table>
+      </div>
+    </section>
+    <div class="cols2">
+      <section class="box">
+        <h2><span>THIS WEEK</span></h2>
+        <div class="box-in">
+          <p class="center">Resets Monday 00:00 UTC.</p>
+          <table class="stats" id="board-weekly"></table>
+        </div>
+      </section>
+      <section class="box">
+        <h2><span>ALL TIME</span></h2>
+        <div class="box-in">
+          <p class="center">The top ten, for keeps.</p>
+          <table class="stats" id="board-all"></table>
+        </div>
+      </section>
+    </div>
+    <p class="center">Three initials and that's it. No accounts, no cookies.</p>
+  </div>
+  <p class="center" id="boards-down" hidden>My scoreboard wandered off for a nap. You can still play, and your high score stays safe on this computer.</p>
   <p class="center"><img src="img/pawtrail.gif" alt="A trail of glowing paw prints" width="240" height="20"></p>
 </main>
+<script src="js/community.js"></script>
 <script src="js/fetch.js"></script>
 </body>
 </html>

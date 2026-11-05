@@ -22,7 +22,9 @@ it.
 - **[Now](/now/)** says what Sammy is doing at the moment.
 - **[Avatars](/avatars/)** gathers ten VRChat avatars in one gallery, with notes on the character,
   reference and base behind each.
-- **[Buttons](/buttons/)** has an 88×31 button for linking to this site, with code to copy.
+- **[Buttons](/buttons/)** has an 88×31 button for linking to this site, with code to copy, and the
+  [furry webring](https://furryring.neocities.org/)'s widget. Only this page's security policy allows
+  that script, and the [Privacy Policy](/privacy/) and [GDPR page](/trust/gdpr/) now name it.
 
 All three are linked from the footer.
 
@@ -45,4 +47,6 @@ asks for it.
 
 - `tools/test-build-number.mjs` checks that every built page shows a real build number, never the
   placeholder.
+- `tools/test-webring.mjs` runs the widget in a real browser against the page's real security
+  policy, before and after the ring lists this site, and with the ring unreachable.
 - The Validate sequence passed before release, including the browser and accessibility suites.

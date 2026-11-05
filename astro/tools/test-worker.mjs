@@ -152,6 +152,13 @@ assert.match(csp, /frame-ancestors 'self'/);
 assert.match(csp, /script-src 'self' 'sha256-/);
 const scriptPolicy = csp.split(';').find(value => value.trim().startsWith('script-src'));
 assert.doesNotMatch(scriptPolicy, /unsafe-inline|unsafe-eval|\*/);
+assert.doesNotMatch(csp, /furryring|unsafe-hashes/, 'only the buttons page may run the webring widget');
+
+const buttonsPage = await worker.fetch(new Request(`${SITE}/buttons/`), env);
+assert.equal(buttonsPage.status, 200);
+const buttonsScriptPolicy = buttonsPage.headers.get('content-security-policy').split(';').find(value => value.trim().startsWith('script-src'));
+assert.match(buttonsScriptPolicy, /https:\/\/furryring\.neocities\.org/);
+assert.doesNotMatch(buttonsScriptPolicy, /unsafe-inline|unsafe-eval|\*/);
 assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
 assert.equal(page.headers.get('strict-transport-security'), 'max-age=63072000; includeSubDomains; preload');
 assert.equal(page.headers.get('cache-control'), 'public, no-cache, max-age=0, must-revalidate');

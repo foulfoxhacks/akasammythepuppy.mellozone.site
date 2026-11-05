@@ -85,6 +85,11 @@
 .site-button-row img{display:block;width:88px;height:31px;image-rendering:pixelated}
 .button-code{margin-top:.75rem;padding:1rem;overflow-x:auto;border:1px solid var(--reference-line);background:#150c06;font-size:.85rem}
 .button-code code{white-space:pre-wrap;overflow-wrap:anywhere}
+#furryring:has(table){max-width:24rem;margin-top:.75rem;border:1px solid var(--reference-line)}
+#furryring table{width:100%;border-collapse:collapse}
+#furryring td{padding:.5rem .75rem;text-align:center;vertical-align:middle}
+#furryring a{display:inline-block;min-width:1.5rem;line-height:1.5rem}
+#furryring span{font-size:.85rem}
 @media(max-width:900px){.avatar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.avatar-grid{grid-template-columns:1fr}}
 /* Boop and guestbook. */

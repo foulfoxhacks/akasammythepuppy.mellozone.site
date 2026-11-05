@@ -1,6 +1,6 @@
 import { withSentry } from '@sentry/cloudflare';
 import { sentryOptions } from './sentry.js';
-import { CONTENT_SECURITY_POLICY } from './content-security-policy.js';
+import { contentSecurityPolicyFor } from './content-security-policy.js';
 import { socialPoller, platformContent } from './social-poller.js';
 import { adminRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
@@ -310,7 +310,7 @@ function applyPageHeaders(response, pathname) {
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   if (isHtml || revalidatedPage) {
-    headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+    headers.set('Content-Security-Policy', contentSecurityPolicyFor(pathname));
     headers.set('Cache-Control', PAGE_CACHE_CONTROL);
     const robots = canonicalPage && ((response.status >= 200 && response.status < 300) || revalidatedPage)
       ? INDEXABLE_ROBOTS

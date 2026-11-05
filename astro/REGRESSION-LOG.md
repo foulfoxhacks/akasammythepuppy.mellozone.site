@@ -1,5 +1,18 @@
 # Screaming Frog follow-up regression log
 
+## Furry webring widget on /buttons/ — 2026-11-04
+
+- `worker/src/content-security-policy.js` now builds the policy per page. Only `/buttons/` allows
+  `https://furryring.neocities.org`, and every other page keeps the policy it had.
+- The ring's widget marks its random link with an inline `onclick`, which the policy would block. A
+  hash of that exact handler under `'unsafe-hashes'` allows it, on this page only. The link's
+  `javascript:void(0)` href stays blocked, which is harmless because the handler has already sent the
+  visitor on.
+- The ring's own `onionring.css` can't load under `style-src`, so `press.css` styles `#furryring`.
+  The box only appears once there's a table in it, so an unreachable ring leaves no empty frame.
+- `tools/test-webring.mjs` stands in for the ring's two scripts, because the ring can't list this
+  site until the widget is live and a real run only ever shows the waiting message.
+
 ## Favicon and social cards from Sammy's art — 2026-11-04
 
 - `tools/build-brand-images.mjs` makes every icon and card from `src/assets/brand/sammy-art.webp`.

@@ -60,6 +60,7 @@ The canonical HTML pages below are statically rendered. Software references iden
 - [VRChat](https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72): Personal VRChat profile.
 - [Steam](https://steamcommunity.com/id/akasammythepuppy/): Steam profile.
 - [PlayStation](https://profile.playstation.com/itscutiesammyowo): PlayStation profile.
+- [The Foxxo Den](https://retro.akasammythepuppy.me/): Retro site.
 - [GitHub](https://github.com/foulfoxhacks): Development repositories and source projects.
 - [LinkedIn](https://www.linkedin.com/in/foulfoxhacks/): Professional profile.
 - [Spotify](https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz): Music profile.

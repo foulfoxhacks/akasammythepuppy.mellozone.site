@@ -1,7 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Assets only: there is no Worker script, so site/ is served exactly as it sits in the repository.
+  // site/ is served exactly as it sits in the repository. Only /api/* reaches the Worker script.
   "name": "akasammythepuppy-retro-static",
+  "main": "worker/worker.js",
   // The newest date the pinned Wrangler's runtime accepts; `wrangler dev` refuses to start past it.
   "compatibility_date": "2026-10-26",
   // Off, so the site has no second public copy at a workers.dev address.
@@ -9,12 +10,21 @@
   "routes": [{"pattern": "retro.akasammythepuppy.me", "custom_domain": true}],
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 0.1
+    "head_sampling_rate": 0.1,
+    // Off because invocation logs keep request metadata, and the Den stores no visitor addresses.
+    "logs": {"invocation_logs": false}
   },
   "assets": {
     "directory": "./site",
     // Not force-trailing-slash: js/page.js works out the page name from the last path segment.
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // The hit counter and the Foxxo Fetch boards. The schema is in migrations/.
+  "d1_databases": [{"binding": "DB", "database_name": "retro-den", "database_id": "ed1c771c-0f15-4ad5-9be3-993eb44eb2ed", "migrations_dir": "migrations"}],
+  // Covers every POST. A game costs two (run and score), and a short game takes about half a minute.
+  "ratelimits": [
+    {"name": "WRITE_LIMIT", "namespace_id": "4102", "simple": {"limit": 30, "period": 60}}
+  ]
 }

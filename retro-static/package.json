@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "check": "node tools/check-site.mjs",
+    "test:worker": "node --test tools/test-worker.mjs",
     "preview": "wrangler dev --port 8789",
     "deploy": "npm run check && wrangler deploy"
   },

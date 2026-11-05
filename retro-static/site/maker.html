@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en" itemscope itemtype="https://schema.org/WebApplication">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free 88x31 Button and Blinkie Maker | The Foxxo Den</title>
+<meta name="description" content="Make free 88x31 web buttons and 150x20 blinkies right in your browser. Pixel fonts, animation, GIF and PNG downloads and ready-to-paste HTML. No sign-up, nothing uploaded.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="keywords" content="88x31 button maker, 88x31 generator, blinkie maker, blinkie generator, web button maker, pixel button, animated GIF button, old web, Neocities, retro website, The Foxxo Den">
+<meta name="author" content="Sammy The Femboy Puppy">
+<meta name="publisher" content="Sammy The Femboy Puppy">
+<link rel="canonical" href="https://retro.akasammythepuppy.me/maker">
+<link rel="author" href="https://akasammythepuppy.me/about/">
+<link rel="publisher" href="https://akasammythepuppy.me/">
+<link rel="image_src" href="https://retro.akasammythepuppy.me/img/social-card.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Foxxo Den">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Free 88x31 Button and Blinkie Maker | The Foxxo Den">
+<meta property="og:description" content="Make free 88x31 web buttons and 150x20 blinkies right in your browser. Pixel fonts, animation, GIF and PNG downloads and ready-to-paste HTML. No sign-up, nothing uploaded.">
+<meta property="og:url" content="https://retro.akasammythepuppy.me/maker">
+<meta property="og:image" content="https://retro.akasammythepuppy.me/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Foxxo Den logo above pixel art of Sammy and Mello on a dock at sunset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@akasammythepup">
+<meta name="twitter:creator" content="@akasammythepup">
+<meta name="twitter:title" content="Free 88x31 Button and Blinkie Maker | The Foxxo Den">
+<meta name="twitter:description" content="Make free 88x31 web buttons and 150x20 blinkies right in your browser. Pixel fonts, animation, GIF and PNG downloads and ready-to-paste HTML. No sign-up, nothing uploaded.">
+<meta name="twitter:image" content="https://retro.akasammythepuppy.me/img/social-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://retro.akasammythepuppy.me/maker#webpage","url":"https://retro.akasammythepuppy.me/maker","name":"Free 88x31 Button and Blinkie Maker | The Foxxo Den","description":"Make free 88x31 web buttons and 150x20 blinkies right in your browser. Pixel fonts, animation, GIF and PNG downloads and ready-to-paste HTML. No sign-up, nothing uploaded.","inLanguage":"en","isPartOf":{"@id":"https://retro.akasammythepuppy.me/#website"},"mainEntity":{"@id":"https://retro.akasammythepuppy.me/maker#app"},"author":{"@id":"https://akasammythepuppy.me/#sammy"},"publisher":{"@id":"https://akasammythepuppy.me/#sammy"}},{"@type":"WebApplication","@id":"https://retro.akasammythepuppy.me/maker#app","url":"https://retro.akasammythepuppy.me/maker","name":"88x31 Button and Blinkie Maker","description":"A free browser tool for making 88x31 web buttons and 150x20 blinkies, with pixel fonts, patterned backgrounds, animation, GIF and PNG export and an HTML snippet.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and HTML5 canvas","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["88x31 buttons and 150x20 blinkies","Crisp pixel fonts","Patterned backgrounds and bevel or glitter borders","Blinking, scrolling, sparkling and color cycling animation","Animated GIF and PNG download","Ready-to-paste HTML snippet","Shareable design links"],"author":{"@id":"https://akasammythepuppy.me/#sammy"},"publisher":{"@id":"https://akasammythepuppy.me/#sammy"}}]}</script>
+<link rel="icon" href="img/favicon.gif" type="image/gif">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/maker.css">
+<script src="js/page.js"></script>
+</head>
+<body>
+<nav class="solo" aria-label="The Foxxo Den">
+  <a class="solo-logo" href="/"><img src="img/logo-still.png" alt="The Foxxo Den" width="544" height="76"></a>
+  <p>
+    <a href="about">About</a>
+    <a href="ref">Ref Sheet</a>
+    <a href="gallery">Gallery</a>
+    <a href="workshop">Workshop</a>
+    <a href="zone">Mello Zone</a>
+    <a href="arcade">Arcade</a>
+    <a href="links">Links</a>
+    <a href="maker" aria-current="page">Button Maker</a>
+  </p>
+  <a class="btn" href="/#maker">Enter the full Den</a>
+</nav>
+<main id="page">
+  <h1><span class="glitter">88x31 BUTTON AND BLINKIE MAKER</span></h1>
+  <p>Your site needs a tiny button and I have way too many pixels. Type your words, poke at everything, and walk away with a real 88x31 button or 150x20 blinkie. It's free, there's no sign-up, and the whole thing runs right here in your browser.</p>
+  <noscript><p class="note">This maker draws with JavaScript, so it needs that switched on. The guide further down still works without it.</p></noscript>
+
+  <section class="stage" id="stage" data-fmt="b" aria-label="Preview">
+    <div class="shots">
+      <figure>
+        <canvas id="big" width="88" height="31" role="img" aria-label="Preview of your design"></canvas>
+        <figcaption>ZOOMED IN</figcaption>
+      </figure>
+      <figure>
+        <canvas id="one" width="88" height="31" aria-hidden="true"></canvas>
+        <figcaption>REAL SIZE</figcaption>
+      </figure>
+    </div>
+    <p id="fit" role="status">Warming up the pixels...</p>
+    <div id="still" hidden>
+      <p>WIGGLE is off, so this preview holds still. Your saved GIF will still move.</p>
+      <label for="scrub">Peek at frame <output id="scrub-n" for="scrub">1</output></label>
+      <input id="scrub" type="range" min="1" max="1" value="1">
+    </div>
+  </section>
+
+  <div id="maker">
+    <div class="bar">
+      <button class="btn" id="random" type="button">Randomize!</button>
+      <button class="btn" id="undo" type="button" disabled>Undo</button>
+      <button class="btn" id="fresh" type="button">Start over</button>
+    </div>
+
+    <fieldset class="win">
+      <legend>What are we making?</legend>
+      <div class="pick">
+        <label><input type="radio" name="fmt" value="b" data-k="f" checked> 88x31 button</label>
+        <label><input type="radio" name="fmt" value="k" data-k="f"> 150x20 blinkie</label>
+      </div>
+    </fieldset>
+
+    <section class="win" aria-labelledby="presets-h">
+      <h2 id="presets-h">Starter presets</h2>
+      <p class="tip">Pick one to start from. Once you've typed your own words, they stay put.</p>
+      <div id="presets"></div>
+    </section>
+
+    <fieldset class="win">
+      <legend>Text</legend>
+      <div class="grid lines">
+        <label class="f">Line 1
+          <input id="t1" type="text" data-k="a" maxlength="32" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="f">Size
+          <select data-k="z" aria-label="Line 1 size"></select>
+        </label>
+        <label class="f">Line 2 (optional)
+          <input id="t2" type="text" data-k="b" maxlength="32" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="f">Size
+          <select data-k="y" aria-label="Line 2 size"></select>
+        </label>
+      </div>
+      <div class="grid">
+        <label class="f">Font
+          <select id="font" data-k="n"></select>
+        </label>
+        <label class="f">Edge
+          <select id="edge" data-k="e"></select>
+        </label>
+      </div>
+      <div class="swatches">
+        <label class="f">Line 1 color <input type="color" data-k="c"></label>
+        <label class="f">Line 2 color <input type="color" data-k="d"></label>
+        <label class="f" data-for="edge">Edge color <input type="color" data-k="o"></label>
+      </div>
+    </fieldset>
+
+    <div class="cols2 panels">
+      <fieldset class="win">
+        <legend>Background</legend>
+        <label class="f">Style
+          <select id="bg" data-k="g"></select>
+        </label>
+        <div class="swatches">
+          <label class="f" data-for="bg-a">First color <input type="color" data-k="p"></label>
+          <label class="f" data-for="bg-b">Second color <input type="color" data-k="q"></label>
+        </div>
+        <button class="btn" id="reroll" type="button" hidden>New stars</button>
+      </fieldset>
+
+      <fieldset class="win">
+        <legend>Border</legend>
+        <label class="f">Style
+          <select id="border" data-k="r"></select>
+        </label>
+        <div class="swatches">
+          <label class="f" data-for="border">Color <input type="color" data-k="s"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="win">
+        <legend>Animation</legend>
+        <label class="f">Style
+          <select id="anim" data-k="m"></select>
+        </label>
+        <label class="f" data-for="speed">Speed
+          <select data-k="v">
+            <option value="1">Slow</option>
+            <option value="2">Medium</option>
+            <option value="3">Fast</option>
+          </select>
+        </label>
+        <p class="tip">Flashing never goes past 3 times a second, even on Fast, so it stays kind to photosensitive eyes.</p>
+      </fieldset>
+
+      <fieldset class="win">
+        <legend>Small icon (optional)</legend>
+        <label class="f">Picture file
+          <input id="icon" type="file" accept="image/png,image/gif,image/jpeg,image/webp,image/bmp">
+        </label>
+        <div id="icon-tools" hidden>
+          <label class="f">Side
+            <select data-k="l">
+              <option value="l">Left</option>
+              <option value="r">Right</option>
+            </select>
+          </label>
+          <button class="btn" id="icon-off" type="button">Remove icon</button>
+        </div>
+        <p class="tip" id="icon-say" role="status">Your picture stays in this browser. It is never uploaded, and it isn't part of share links.</p>
+      </fieldset>
+    </div>
+
+    <section class="win" aria-labelledby="save-h">
+      <h2 id="save-h">Take it home</h2>
+      <div class="bar">
+        <button class="btn big" id="save-gif" type="button">Save GIF</button>
+        <button class="btn big" id="save-png" type="button">Save PNG</button>
+      </div>
+      <p class="tip">The PNG is one still frame. The GIF keeps all the animation.</p>
+      <p id="saved" role="status"></p>
+      <figure id="done" hidden>
+        <figcaption id="done-say"></figcaption>
+      </figure>
+      <label class="f" for="link">Share this design</label>
+      <div class="copyrow">
+        <input id="link" type="text" readonly aria-label="Link to this design">
+        <button class="btn" id="copy-link" type="button">Copy link</button>
+      </div>
+      <p id="link-say" class="tip" role="status">The link holds your whole design, so anyone can open it and remix it. Everything but the icon.</p>
+    </section>
+
+    <section class="win" aria-labelledby="snip-h">
+      <h2 id="snip-h">Paste this on your site</h2>
+      <div class="grid">
+        <label class="f">Your site's address
+          <input id="snip-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://yoursite.neocities.org/">
+        </label>
+        <label class="f">Image file name
+          <input id="snip-src" type="text" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <label class="f">Alt text, for visitors using screen readers
+        <input id="snip-alt" type="text" maxlength="120" autocomplete="off">
+      </label>
+      <p id="snip-say" class="tip" role="status"></p>
+      <label class="credit"><input id="credit" type="checkbox" checked> Add a visible "Made at The Foxxo Den" credit link. It's optional, but it makes my tail go.</label>
+      <textarea id="snippet" readonly aria-label="HTML code for your button"></textarea>
+      <div class="bar">
+        <button class="btn" id="copy-snip" type="button">Copy HTML</button>
+        <span id="snip-copied" class="tip" role="status"></span>
+      </div>
+    </section>
+  </div>
+
+  <span class="chain"></span>
+
+  <h2 class="sec">WHAT IS AN 88x31 BUTTON?</h2>
+  <p>An 88x31 button is a tiny web badge, exactly 88 pixels wide and 31 pixels tall. They go back to the 90s web, when people stuck them on their pages to link to friends and show off what they were into. You put my button on your site, I put yours on mine, and now we're neighbors. Small personal sites, Neocities pages included, still trade them today. Mine live on my <a href="links">button wall</a>.</p>
+
+  <h2 class="sec">WHAT IS A BLINKIE?</h2>
+  <p>A blinkie is a skinny little animated banner, usually 150x20 pixels, with one short line of text and something flashing or sparkling around it. Think bumper stickers for your homepage. People stack them on profiles and fan shrines to say what they love, what they're about, or that they've had too much coffee.</p>
+
+  <h2 class="sec">HOW TO USE YOUR BUTTON</h2>
+  <ol class="steps">
+    <li>Make your design, then press <b>Save GIF</b>. A design that holds still also works as a PNG.</li>
+    <li>Upload the file to your own site, in the same folder as your page.</li>
+    <li>Type your site's address into <b>Paste this on your site</b>, copy the HTML, and drop it into your page. If the image is in another folder, fix the file name to match.</li>
+    <li>Send the file to your friends so they can link back to you. That's how button walls grow.</li>
+  </ol>
+  <p>Host your own copy, please. I don't keep anything you make, so there's nothing here to hotlink.</p>
+
+  <h2 class="sec">GOOD TO KNOW</h2>
+  <dl class="faq">
+    <dt>Is it really free?</dt>
+    <dd>Yep. No account, no watermark, no catch. What you make is yours, so use it anywhere you like. The credit link is optional, and you can switch it off.</dd>
+    <dt>Where does my stuff go?</dt>
+    <dd>Nowhere. Your text, your icon and your finished GIF are all made in this browser tab, and none of it gets sent to me or anyone else.</dd>
+    <dt>Why does my text look so chunky?</dt>
+    <dd>On purpose! Normal text has soft, blurry edges, and that turns to mush at this size. I snap every letter to crisp, whole pixels instead, the way the old buttons looked.</dd>
+    <dt>My text doesn't fit. Help?</dt>
+    <dd>Silkscreen squeezes in the most letters. You can also drop the size, cut a word, or pick Scrolling text, which handles long lines happily.</dd>
+    <dt>Can I share a design with a friend?</dt>
+    <dd>Yes! The share link holds the whole design, so you can send it to someone and they can tweak it. An icon you added isn't included, because that stays with you.</dd>
+    <dt>Can my button have see-through parts?</dt>
+    <dd>Sure. Pick the See-through background. GIF pixels are either fully there or fully gone, so the edges stay sharp, and it looks best on a page of a similar color.</dd>
+  </dl>
+</main>
+<script src="js/gif.js"></script>
+<script src="js/maker.js"></script>
+</body>
+</html>

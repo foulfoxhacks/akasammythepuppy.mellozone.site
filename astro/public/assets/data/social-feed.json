@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-06T00:13:51.039Z",
+  "generatedAt": "2026-11-06T06:42:48.743Z",
   "polledAt": "2026-11-06",
   "itemCount": 16,
   "sources": {
@@ -17,7 +17,7 @@
     "bluesky": {
       "ok": true,
       "configured": true,
-      "count": 7
+      "count": 9
     },
     "youtube": {
       "ok": true,
@@ -26,6 +26,34 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mzmahwp6tc2c",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "ngl.link/akasammythep...",
+      "text": "ngl.link/akasammythep...",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mzmahwp6tc2c",
+      "published": "2026-11-06T01:34:08.905Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-2b2ab8983acb36bbc8.webp",
+      "imageWidth": 895,
+      "imageHeight": 960,
+      "imageAlt": "Bluesky preview: ngl.link/akasammythep..."
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mzmagxxchc2c",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "Genuinely I'd take a risk depending on what's said and if I have any proof in front that's via…",
+      "text": "Genuinely I'd take a risk depending on what's said and if I have any proof in front that's viable",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mzmagxxchc2c",
+      "published": "2026-11-06T01:33:36.663Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-24e7ff6e6ebf312848.webp",
+      "imageWidth": 960,
+      "imageHeight": 771,
+      "imageAlt": "Bluesky preview: Genuinely I'd take a risk depending on what's said and if I have any proof in front that's via…"
+    },
     {
       "id": "7704832364400184607",
       "platform": "tiktok",
@@ -167,34 +195,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: Words without action are meaningless, are you guilty of the same thing?"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mxiordnbg226",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "My greatest fear is to hurt those i love or care for but being bipolar and a fucking emotional…",
-      "text": "My greatest fear is to hurt those i love or care for but being bipolar and a fucking emotional mess, ill still fuck it up some how.",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mxiordnbg226",
-      "published": "2026-10-10T04:48:54.641Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mxibb3bctc26",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "Bluesky post",
-      "text": "",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mxibb3bctc26",
-      "published": "2026-10-10T00:47:10.342Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-aa503a11e0211e74fb.webp",
-      "imageWidth": 960,
-      "imageHeight": 580,
-      "imageAlt": "Bluesky preview: Bluesky post"
     },
     {
       "id": "7692297143536667934",

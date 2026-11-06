@@ -49,6 +49,7 @@ keywords:
 ## Automated content refreshes
 
 <!-- AUTOMATED_FEED_UPDATES:START -->
+- 2026-11-06T06:42:48.745Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-11-06T00:13:51.041Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-11-04T03:48:30.614Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-11-03T23:19:51.050Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
@@ -60,7 +61,6 @@ keywords:
 - 2026-10-30T01:56:56.207Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-10-29T09:55:18.829Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 - 2026-10-28T23:13:11.726Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
-- 2026-10-28T12:50:21.055Z — social content refreshed: tiktok 4, instagram 4, bluesky 4, youtube 4.
 <!-- AUTOMATED_FEED_UPDATES:END -->
 
 ## Reveal and loader resilience

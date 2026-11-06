@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-04T03:48:30.612Z",
-  "polledAt": "2026-11-04",
+  "generatedAt": "2026-11-06T00:13:51.039Z",
+  "polledAt": "2026-11-06",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -26,6 +26,34 @@
     }
   },
   "items": [
+    {
+      "id": "7704832364400184607",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Sammy and @Mello The Proto Puppy try Steak n' Shake for the 1st time.",
+      "text": "Sammy and @Mello The Proto Puppy try Steak n' Shake for the 1st time. Mmmm! #steaknshake #milkshake #review #firsttime #daytonohio",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7704832364400184607?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-05T23:24:47.000Z",
+      "duration": 54,
+      "image": "/assets/social-cache/tiktok-c34a849015a1fb2088.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Sammy and @Mello The Proto Puppy try Steak n' Shake for the 1st time."
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mzjdcobcv225",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "Love the Retro feel, check out this instead of my modern page retro.akasammythepuppy.me",
+      "text": "Love the Retro feel, check out this instead of my modern page retro.akasammythepuppy.me",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mzjdcobcv225",
+      "published": "2026-11-04T21:46:54.299Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "sJ9ioOD8aes",
       "platform": "youtube",
@@ -169,20 +197,6 @@
       "imageAlt": "Bluesky preview: Bluesky post"
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mxib6pvrv226",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "I am not cyoot no i am nawt~",
-      "text": "I am not cyoot no i am nawt~",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mxib6pvrv226",
-      "published": "2026-10-10T00:45:51.325Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
       "id": "7692297143536667934",
       "platform": "tiktok",
       "kind": "video",
@@ -224,20 +238,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: Oop, you've found puppy, what do you do?#pupplay #puppyhood #foundyou #contentcreator #boop"
-    },
-    {
-      "id": "7686937153879674142",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Life Update: what to expect with my content~ #furryfandom #update #lifeupdate #creatorchanges…",
-      "text": "Life Update: what to expect with my content~ #furryfandom #update #lifeupdate #creatorchanges #lifeshift",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7686937153879674142?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-09-18T18:02:15.000Z",
-      "duration": 56,
-      "image": "/assets/social-cache/tiktok-06a5a4c23a3c467b68.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Life Update: what to expect with my content~ #furryfandom #update #lifeupdate #creatorchanges…"
     },
     {
       "id": "rtDJ2rQNmAs",

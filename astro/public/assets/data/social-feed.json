@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-06T06:42:48.743Z",
+  "generatedAt": "2026-11-07T07:06:59.162Z",
   "polledAt": "2026-11-07",
   "itemCount": 16,
   "sources": {
@@ -26,6 +26,49 @@
     }
   },
   "items": [
+    {
+      "id": "wqaMgSdk0nk",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "Existance doesn't require approvals!!#lgtbqia #mountains #furrycommunity #riseup #youdeserveto…",
+      "text": "Existance doesn't require approvals!!#lgtbqia #mountains #furrycommunity #riseup #youdeservetoexist",
+      "url": "https://www.youtube.com/shorts/wqaMgSdk0nk",
+      "published": "2026-11-07T03:22:39Z",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-835bc733498b72097d.webp",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: Existance doesn't require approvals!!#lgtbqia #mountains #furrycommunity #riseup #youdeserveto…"
+    },
+    {
+      "id": "18180940519445920",
+      "platform": "instagram",
+      "kind": "video",
+      "title": "Existance doesn't require approvals!!",
+      "text": "Existance doesn't require approvals!! #lgtbqia #mountains #furrycommunity #riseup #youdeservetoexist",
+      "url": "https://www.instagram.com/reel/DfbNI9ZhJwS/",
+      "published": "2026-11-07T03:22:19+0000",
+      "author": "akasammythepuppy",
+      "image": "/assets/social-cache/instagram-1866a05014c31b599f.webp",
+      "imageWidth": 540,
+      "imageHeight": 960,
+      "imageAlt": "Instagram preview: Existance doesn't require approvals!!"
+    },
+    {
+      "id": "7705261852447558942",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Existance doesn't require approvals!!",
+      "text": "Existance doesn't require approvals!! #lgtbqia #mountains #furrycommunity #riseup #youdeservetoexist",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7705261852447558942?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-07T03:11:25.000Z",
+      "duration": 49,
+      "image": "/assets/social-cache/tiktok-dadef40a7d303d55e5.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Existance doesn't require approvals!!"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mzmahwp6tc2c",
       "platform": "bluesky",
@@ -197,34 +240,6 @@
       "imageAlt": "TikTok preview: Words without action are meaningless, are you guilty of the same thing?"
     },
     {
-      "id": "7692297143536667934",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "@C.M.G Did an adorable piece for me and my baby.",
-      "text": "@C.M.G Did an adorable piece for me and my baby. Send then some love back! #furryart #akasammythepuppy #furryfandom #art #cute",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7692297143536667934?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-10-03T04:41:54.000Z",
-      "duration": 8,
-      "image": "/assets/social-cache/tiktok-1e3ddf8cff0aaba9e2.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: @C.M.G Did an adorable piece for me and my baby."
-    },
-    {
-      "id": "18174642580447253",
-      "platform": "instagram",
-      "kind": "video",
-      "title": "A wild puppy has just appeared on your feed!",
-      "text": "A wild puppy has just appeared on your feed! What's your first move? Let me know in the comments! #PupPlay #VRChat #StreamerLife #TrueUnity",
-      "url": "https://www.instagram.com/reel/DdmThe3hI2L/",
-      "published": "2026-09-22T17:46:55+0000",
-      "author": "akasammythepuppy",
-      "image": "/assets/social-cache/instagram-de37fb7c2d06d1df1c.webp",
-      "imageWidth": 540,
-      "imageHeight": 960,
-      "imageAlt": "Instagram preview: A wild puppy has just appeared on your feed!"
-    },
-    {
       "id": "Ka79Rl534DY",
       "platform": "youtube",
       "kind": "video",
@@ -238,21 +253,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: Oop, you've found puppy, what do you do?#pupplay #puppyhood #foundyou #contentcreator #boop"
-    },
-    {
-      "id": "rtDJ2rQNmAs",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "Who am I, what is mello zone.#vrchat #vrchatfurry #mellozone #akasammythepuppy #discordcommuni…",
-      "text": "Who am I, what is mello zone.#vrchat #vrchatfurry #mellozone #akasammythepuppy #discordcommunity",
-      "url": "https://www.youtube.com/shorts/rtDJ2rQNmAs",
-      "published": "2026-09-02T07:26:52Z",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-aa20c0238c83654810.webp",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: Who am I, what is mello zone.#vrchat #vrchatfurry #mellozone #akasammythepuppy #discordcommuni…"
     }
   ]
 }

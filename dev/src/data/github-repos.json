@@ -1,17 +1,28 @@
 {
-  "polledAt": "2026-10-29",
+  "polledAt": "2026-11-09",
   "source": "https://github.com/foulfoxhacks",
   "repos": [
+    {
+      "name": "motorola_lineageos_mona_a16",
+      "url": "https://github.com/foulfoxhacks/motorola_lineageos_mona_a16",
+      "description": "A full Lineage OS port for Motorola G 5G devices as a public secondary repository.",
+      "language": "",
+      "homepage": "",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-11-08T22:07:41Z"
+    },
     {
       "name": "SDRNova-T25",
       "url": "https://github.com/foulfoxhacks/SDRNova-T25",
       "description": "An Android Built Trunking Scanner App for Android - Because SDRTrunk didn't exist in APK form!",
-      "language": "Java",
-      "homepage": "https://sdrnova.akasammythepuppy.me",
+      "language": "Kotlin",
+      "homepage": "https://sdrnova.foulfoxhacks.dev",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-10-29T04:26:05Z"
+      "pushedAt": "2026-11-03T14:25:02Z"
     },
     {
       "name": "social-poller",
@@ -62,7 +73,7 @@
       "url": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS",
       "description": "Independent Next.js App Router port of Rank Math SEO 1.0.275 concepts and runtime surfaces.",
       "language": "TypeScript",
-      "homepage": "https://akasammythepuppy.me/work/",
+      "homepage": "https://foulfoxhacks.dev/tools/rank-math-nextjs/",
       "fork": false,
       "archived": false,
       "stars": 1,
@@ -73,7 +84,7 @@
       "url": "https://github.com/foulfoxhacks/UnityCord-Presence",
       "description": "Discord Rich Presence for Unity Editor and VRChat Creator Companion projects.",
       "language": "C#",
-      "homepage": "https://akasammythepuppy.me/work/",
+      "homepage": "https://foulfoxhacks.dev/tools/unitycord/",
       "fork": false,
       "archived": false,
       "stars": 2,
@@ -84,7 +95,7 @@
       "url": "https://github.com/foulfoxhacks/TikCord-Presence",
       "description": "Mirror TikTok LIVE state into Discord Rich Presence.",
       "language": "TypeScript",
-      "homepage": "https://akasammythepuppy.me/work/",
+      "homepage": "https://foulfoxhacks.dev/tools/tikcord/",
       "fork": false,
       "archived": false,
       "stars": 1,

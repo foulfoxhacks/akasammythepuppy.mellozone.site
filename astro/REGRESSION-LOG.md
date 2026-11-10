@@ -1,5 +1,29 @@
 # Screaming Frog follow-up regression log
 
+## Admin control panel — 2026-11-09
+
+- `/admin/` is now an overview, and platform connections moved to `/admin/connections`. The OAuth
+  callback addresses didn't change, so no platform's app settings needed updating. Connect,
+  Forget and error redirects now land on `/admin/connections`, and the tests follow them there.
+- Each overview figure is read on its own and settles to `{ok, value}`, so a missing binding or a
+  failed read is a dash on one tile. The test environment has no `SITE_DB`, `REPORTS` or poller,
+  which is how that path is tested.
+- `ADMIN_CSP` now allows `img-src 'self'` for the logo and Sammy's art. Scripts stay `'none'`.
+- A `version_metadata` binding gives the overview the deployed version's id and time.
+- **Validate had failed on `main` since 2026-11-07**: the revised back-to-streaming post had a
+  `# ` line in its body, a second H1 next to the title, and `tools/audit.py` stopped there. Workers
+  Builds deploys without waiting for Validate, so the page went live that way. The line is a `## `
+  heading now, with its wording unchanged.
+- Failed on the way, then fixed:
+  - **The summary sentence listed all four platforms with commas and no "and"**, which read badly
+    beside the rest of the sentence. Three or more now become a count.
+  - **Sammy's art rendered as an oval**: the file isn't square. It's cropped to a circle now.
+  - **"View the site" sat alone on a third row of tabs on a phone.** It moved under the panel's name,
+    and the four tabs make an even two-by-two grid.
+  - **Three panel links and the panel name were under 24 pixels tall.** They have padding now.
+  - **The guestbook and reports pages showed raw ISO timestamps.** They now show a date and time in
+    Sammy's time zone, with the exact value in a `<time>` element.
+
 ## The Fox Manual redesign of foulfoxhacks.dev — 2026-11-05
 
 - `dev/` moved from the bento design to a printed field manual that Sammy chose. It ships on the

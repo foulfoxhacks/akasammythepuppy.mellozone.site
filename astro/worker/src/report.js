@@ -167,6 +167,12 @@ export async function listReports(env, limit = 100) {
   }));
 }
 
+/** How many reports are stored, for the admin overview. */
+export async function countReports(env) {
+  const { keys } = await env.REPORTS.list({ prefix: KEY_PREFIX, limit: 1000 });
+  return keys.length;
+}
+
 export async function deleteReport(env, handle) {
   if (!/^\d{13}:[0-9a-f-]{36}$/.test(handle)) return false;
   await env.REPORTS.delete(`${KEY_PREFIX}${handle}`);

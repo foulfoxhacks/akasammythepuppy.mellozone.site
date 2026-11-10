@@ -16,10 +16,15 @@ const answer = (body, status, cacheControl = 'no-store', extra = {}) => new Resp
   headers: { ...headers, 'cache-control': cacheControl, ...extra }
 });
 
+/** The running total, for the now page and the admin overview. */
+export async function boopTotal(env) {
+  const row = await env.SITE_DB.prepare("SELECT value FROM counters WHERE name = 'boops'").first();
+  return row?.value ?? 0;
+}
+
 async function handle(request, env) {
   if (request.method === 'GET') {
-    const row = await env.SITE_DB.prepare("SELECT value FROM counters WHERE name = 'boops'").first();
-    return answer({ boops: row?.value ?? 0 }, 200, 'public, max-age=30');
+    return answer({ boops: await boopTotal(env) }, 200, 'public, max-age=30');
   }
   if (request.method !== 'POST') return answer({ error: 'method_not_allowed' }, 405, 'no-store', { allow: 'GET, POST' });
   if (request.headers.get('origin') !== env.SITE_ORIGIN) return answer({ error: 'wrong_origin' }, 403);

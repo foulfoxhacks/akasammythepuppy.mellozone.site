@@ -115,6 +115,14 @@ export async function listEntries(env) {
 
 const validId = (id) => /^[0-9a-f-]{36}$/.test(id);
 
+/** How many messages wait for review and how many are public, for the admin overview. */
+export async function countEntries(env) {
+  const { results } = await env.SITE_DB.prepare('SELECT status, COUNT(*) AS total FROM guestbook GROUP BY status').all();
+  const counts = { pending: 0, approved: 0 };
+  for (const row of results ?? []) counts[row.status] = row.total;
+  return counts;
+}
+
 export async function approveEntry(env, id) {
   if (!validId(id)) return false;
   await env.SITE_DB.prepare("UPDATE guestbook SET status = 'approved' WHERE id = ?").bind(id).run();

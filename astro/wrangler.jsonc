@@ -16,6 +16,8 @@
   ],
   "keep_vars": true,
   "services": [{"binding": "SOCIAL_POLLER", "service": "social-poller"}],
+  // The deployed version's id and time, shown on the admin overview.
+  "version_metadata": {"binding": "CF_VERSION_METADATA"},
   "kv_namespaces": [
     // Latest social, community and live snapshots, served at /api/feeds/* and rendered into pages
     // at request time, so a feed refresh does not need a rebuild. Without a snapshot the Worker

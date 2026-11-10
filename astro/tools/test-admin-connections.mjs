@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import worker from '../worker/src/worker.js';
 import { PLATFORMS } from '../worker/src/admin-connections.js';
+import { overviewPage } from '../worker/src/admin-ui.js';
 
 const SITE = 'https://akasammythepuppy.me';
 const POLLER_TOKEN = 'p'.repeat(48);
@@ -181,7 +182,7 @@ test('connecting is a POST, and it asks for the scopes the platform is missing',
   const {session} = await signIn(env);
 
   // A GET cannot start a flow, so a link or a prefetch cannot.
-  assert.equal((await get('/admin/connect/tiktok', {env, cookie: session})).headers.get('location'), '/admin/');
+  assert.equal((await get('/admin/connect/tiktok', {env, cookie: session})).headers.get('location'), '/admin/connections');
 
   const start = await post('/admin/connect/tiktok', {env, cookie: session});
   assert.equal(start.status, 303);
@@ -264,13 +265,13 @@ test('a verified grant is stored encrypted and shows as connected', async () => 
   const env = stubEnv();
   const {session} = await signIn(env);
   const done = await connect(env, session);
-  assert.equal(done.headers.get('location'), '/admin/?connected=tiktok');
+  assert.equal(done.headers.get('location'), '/admin/connections?connected=tiktok');
 
   const stored = await env.ADMIN_GRANTS.get('grant:tiktok');
   assert.doesNotMatch(stored, /tt-access|tt-refresh|akasammythepuppy/, 'a grant must not be readable from the namespace');
   assert.match(stored, /"iv"/, 'and must be sealed rather than merely encoded');
 
-  const dashboard = await get('/admin/', {env, cookie: session});
+  const dashboard = await get('/admin/connections', {env, cookie: session});
   const body = await dashboard.text();
   assert.match(body, /TikTok <span class="tag connected">/);
   assert.match(body, /user\.info\.stats/);
@@ -371,7 +372,7 @@ test('a grant whose refresh credential has lapsed is reported as expired rather 
   } finally { upstream.restore(); }
 
   const {session} = await signIn(env);
-  assert.match(await (await get('/admin/', {env, cookie: session})).text(), /tag expired|tag expiring/);
+  assert.match(await (await get('/admin/connections', {env, cookie: session})).text(), /tag expired|tag expiring/);
 });
 
 test('forgetting a grant removes it', async () => {
@@ -380,7 +381,7 @@ test('forgetting a grant removes it', async () => {
   await connect(env, session);
   assert.ok(await env.ADMIN_GRANTS.get('grant:tiktok'));
 
-  assert.equal((await get('/admin/disconnect/tiktok', {env, cookie: session})).headers.get('location'), '/admin/');
+  assert.equal((await get('/admin/disconnect/tiktok', {env, cookie: session})).headers.get('location'), '/admin/connections');
   assert.ok(await env.ADMIN_GRANTS.get('grant:tiktok'), 'a GET must not delete anything');
 
   const response = await post('/admin/disconnect/tiktok', {env, cookie: session});
@@ -393,7 +394,7 @@ test('a grant sealed with a different key is reported, not treated as connected'
   const {session} = await signIn(env);
   await connect(env, session);
   const rotated = {...env, ADMIN_GRANT_KEY: 'b2'.repeat(32)};
-  assert.match(await (await get('/admin/', {env: rotated, cookie: session})).text(), /could not be decrypted/);
+  assert.match(await (await get('/admin/connections', {env: rotated, cookie: session})).text(), /could not be decrypted/);
   assert.equal((await get('/admin/api/grant/tiktok', {env: rotated, headers: {authorization: `Bearer ${POLLER_TOKEN}`}})).status, 409);
 });
 
@@ -418,6 +419,7 @@ test('the admin pages carry a policy a credential page should have', async () =>
   assert.match(policy, /script-src 'none'/, 'there is no script on this page and none should be allowed');
   assert.match(policy, /frame-ancestors 'none'/);
   assert.match(policy, /base-uri 'none'/);
+  assert.match(policy, /img-src 'self'(;|$)/, 'images come from this site only');
   // Every Connect button is a form that redirects to a consent screen, and a browser applies
   // form-action to that redirect, so each authorize origin has to be named.
   for (const definition of Object.values(PLATFORMS)) {
@@ -439,4 +441,101 @@ test('the Sign in with GitHub form may follow its redirect to GitHub', async () 
   const target = new URL(login.headers.get('location'));
   assert.equal(target.origin, 'https://github.com');
   assert.ok(formAction.includes(target.origin), `form-action ${formAction.join(' ')} must permit ${target.origin}`);
+});
+
+// ---------------------------------------------------------------------------- the overview
+
+// A database that answers the overview's two questions, and nothing else.
+function siteDb({pending = 0, approved = 0, boops = 0} = {}) {
+  return {
+    prepare(sql) {
+      const statement = {
+        bind: () => statement,
+        all: async () => {
+          if (/GROUP BY status/.test(sql)) return {results: [{status: 'pending', total: pending}, {status: 'approved', total: approved}]};
+          throw new Error(`unexpected query: ${sql}`);
+        },
+        first: async () => {
+          if (/FROM counters/.test(sql)) return {value: boops};
+          throw new Error(`unexpected query: ${sql}`);
+        }
+      };
+      return statement;
+    }
+  };
+}
+
+const poller = (viewers) => ({
+  fetch: async () => new Response(JSON.stringify({metrics: {viewers: {current: true, value: viewers, observedAt: new Date().toISOString()}}}), {headers: {'content-type': 'application/json'}})
+});
+
+test('the overview is the landing page once signed in, and marks itself in the tabs', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const response = await get('/admin/', {env, cookie: session});
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.match(body, /Sammy’s control panel/);
+  assert.match(body, /<h1 id="overview-title">(Still up|Good morning|Good afternoon|Good evening), Sammy<\/h1>/);
+  assert.match(body, /<a href="\/admin\/" aria-current="page">Overview<\/a>/);
+  assert.match(body, /<form method="post" action="\/admin\/logout">/, 'signing out is on every signed-in page');
+  assert.doesNotMatch(body, /<script/i, 'the overview runs no scripts');
+  for (const [path, label] of [['/admin/connections', 'Connections'], ['/admin/reports', 'Reports']]) {
+    const section = await (await get(path, {env: {...env, REPORTS: {list: async () => ({keys: []})}}, cookie: session})).text();
+    assert.match(section, new RegExp(`<a href="${path}" aria-current="page">${label}</a>`), `${path} marks its own tab`);
+  }
+});
+
+test('a missing binding or a failed read is a dash on its own tile, not an error page', async () => {
+  const env = stubEnv({SOCIAL_POLLER: {fetch: async () => { throw new Error('down'); }}});
+  const {session} = await signIn(env);
+  const response = await get('/admin/', {env, cookie: session});
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.equal((body.match(/<strong>–<\/strong>/g) ?? []).length, 4, 'guestbook, reports, boops and Twitch each show a dash');
+  assert.match(body, /Couldn’t be read just now/);
+  assert.match(body, /No fresh reading from the poller/);
+  assert.doesNotMatch(body, /class="count"/, 'no badge is invented when nothing could be counted');
+});
+
+test('the overview counts what waits and says so in one sentence', async () => {
+  const env = stubEnv({
+    SITE_DB: siteDb({pending: 2, approved: 5, boops: 1041}),
+    REPORTS: {list: async () => ({keys: [{name: 'report:1'}]})},
+    SOCIAL_POLLER: poller(3),
+    CF_VERSION_METADATA: {id: 'abcdef1234567890', tag: '', timestamp: '2026-11-09T15:00:00.000Z'}
+  });
+  const {session} = await signIn(env);
+  const body = await (await get('/admin/', {env, cookie: session})).text();
+  assert.match(body, /2 guestbook messages are waiting for you, 1 report is stored and 4 platforms need a look under Connections\./);
+  assert.match(body, /<span class="tile-label">Guestbook<\/span><strong>2<\/strong><span class="tile-note">messages waiting · 5 public<\/span>/);
+  assert.match(body, /<strong>1,041<\/strong>/);
+  assert.match(body, /class="tile live"[^>]*><span class="tile-label">Twitch<\/span><strong>Live<\/strong>/);
+  assert.match(body, /Guestbook <span class="count">2<span class="sr"> waiting<\/span><\/span>/);
+  assert.match(body, /Reports <span class="count">1<span class="sr"> stored<\/span><\/span>/);
+  assert.match(body, /<code>abcdef12<\/code>/, 'the deployed version is shown short');
+});
+
+test('everything the overview prints from outside is escaped', () => {
+  const data = {
+    guestbook: {ok: true, value: {pending: 0, approved: 0}},
+    reports: {ok: true, value: 0},
+    boops: {ok: true, value: 0},
+    live: {ok: false},
+    connections: {tiktok: {label: '<img src=x onerror=alert(1)>', state: 'missing"><script>'}},
+    version: {id: '<script>alert(1)</script>', timestamp: null}
+  };
+  const body = overviewPage(data);
+  assert.doesNotMatch(body, /<script>|<img src=x/);
+  assert.match(body, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
+
+test('the greeting follows the time in Sammy’s time zone', () => {
+  const data = {guestbook: {ok: false}, reports: {ok: false}, boops: {ok: false}, live: {ok: false}, connections: {}, version: null};
+  const at = (iso) => overviewPage(data, {now: new Date(iso)}).match(/<h1 id="overview-title">([^<]+)</)[1];
+  assert.equal(at('2026-11-09T08:00:00Z'), 'Still up, Sammy', '3 a.m. in New York');
+  assert.equal(at('2026-11-09T14:00:00Z'), 'Good morning, Sammy');
+  assert.equal(at('2026-11-09T19:00:00Z'), 'Good afternoon, Sammy');
+  assert.equal(at('2026-11-10T02:00:00Z'), 'Good evening, Sammy');
+  assert.match(overviewPage(data, {now: new Date('2026-11-09T14:00:00Z')}), /Nothing is waiting on you\. Go boop something\./);
 });

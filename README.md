@@ -111,10 +111,18 @@ the weekly health report, which is the only one of the three that can catch a wo
 disabled or not running at all — in September 2026 the hourly refresh stopped committing for
 fourteen days and nothing said so.
 
+## Admin control panel
+
+`/admin/` is Sammy's control panel. After the Turnstile check and GitHub sign-in it opens on an
+overview of guestbook messages waiting, stored reports, the boop total, live status, platform
+connections and the deployed version, read from the `CF_VERSION_METADATA` binding. Its tabs are
+Overview, Guestbook, Reports and Connections. The pages run no scripts; `worker/src/admin-ui.js`
+holds their shell and styles.
+
 ## Platform connections
 
-`/admin/` on the site Worker holds the OAuth grants the content pipeline uses, for the four
-platforms whose credentials cannot be maintained by hand:
+`/admin/connections` on the site Worker holds the OAuth grants the content pipeline uses, for the
+four platforms whose credentials cannot be maintained by hand:
 
 | Platform | Why it is here |
 | --- | --- |

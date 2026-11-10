@@ -67,6 +67,8 @@ export async function adminGrant(platform, env = process.env, fetcher = fetch, r
     accessToken: body.accessToken,
     scopes: Array.isArray(body.scopes) ? body.scopes : [],
     identity: body.identity || null,
+    accountId: body.accountId || null,
+    tokenType: body.tokenType || null,
     expiresAt: body.expiresAt || null
   };
 }

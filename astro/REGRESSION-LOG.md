@@ -3,11 +3,14 @@
 ## Validate failed on the admin panel's GitHub link — 2026-11-10
 
 - Validate failed on `f4788af` at "Validate canonical domain migration". That step greps `astro/`
-  for the old hostname `akasammythepuppy.mellozone.site`, and the overview's "Builds on GitHub"
-  link names the repository, which has the same name. The local sequence doesn't run that step,
-  so it passed before the push.
+  for the site's old Mello Zone subdomain, and the overview's "Builds on GitHub" link names the
+  repository, which has the same name. The local sequence doesn't run that step, so it passed
+  before the push.
 - The scan in `.github/workflows/deploy-cloudflare.yml` now ignores matches that are the
   repository's own GitHub address, and still fails on the bare hostname anywhere else.
+- **The first fix failed the same scan** (`44eed09`), because this note quoted the old hostname.
+  Write about it without spelling it out: the scan reads this file too. Before pushing, run the
+  same grep locally from `astro/`, filtering out the repository's GitHub address.
 
 ## Admin sign-in said only "no_answer" — 2026-11-10
 

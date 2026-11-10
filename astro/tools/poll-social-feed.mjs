@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { writeOptimizedCacheImage } from './image-cache.mjs';
 import { PUBLIC_ROOT, recordFeedCheck } from './feed-contract.mjs';
 import {activateReconnect} from './tiktok-grant.mjs';
-import {adminAccessToken} from './platform-grants.mjs';
+import {adminGrant} from './platform-grants.mjs';
 
 export const ROOT = PUBLIC_ROOT;
 const DATA_DIR = path.join(ROOT, 'assets', 'data');

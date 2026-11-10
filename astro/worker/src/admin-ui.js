@@ -8,19 +8,28 @@ export function escapeHtml(value) {
 }
 
 const TIME_ZONE = 'America/New_York';
-const REPOSITORY = 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site';
+export const REPOSITORY = 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site';
+export const SITE = 'https://akasammythepuppy.me';
 
+// The sidebar, grouped the way a WordPress admin is: running the site, its community, and the
+// platform accounts the content pipeline reads.
 export const SECTIONS = [
-  {path: '/admin', label: 'Overview'},
-  {path: '/admin/guestbook', label: 'Guestbook', count: 'guestbook', counted: 'waiting'},
-  {path: '/admin/reports', label: 'Reports', count: 'reports', counted: 'stored'},
-  {path: '/admin/connections', label: 'Connections'}
+  {path: '/admin', label: 'Overview', group: 'Site'},
+  {path: '/admin/content', label: 'Content', group: 'Site'},
+  {path: '/admin/seo', label: 'SEO', group: 'Site'},
+  {path: '/admin/settings', label: 'Settings', group: 'Site'},
+  {path: '/admin/guestbook', label: 'Guestbook', count: 'guestbook', counted: 'waiting', group: 'Community'},
+  {path: '/admin/reports', label: 'Reports', count: 'reports', counted: 'stored', group: 'Community'},
+  {path: '/admin/connections', label: 'Connections', group: 'Platforms'}
 ];
 
 const STYLES = `
 :root{color-scheme:dark;--ink:#f7f3ea;--muted:#b9b2a6;--line:#39332c;--panel:#1b1814;--bg:#120f0c;--gold:#efba65;--rust:#e08a45;--bad:#f08a7a;--ok:#8fd19e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:46rem;margin:0 auto;padding:2rem 1rem}.signed-in main{max-width:70rem;padding-top:0}
+main{max-width:46rem;margin:0 auto;padding:2rem 1rem}
+.frame{max-width:82rem;margin:0 auto;padding:0 1rem 2.5rem}
+.layout{display:grid;grid-template-columns:12.5rem minmax(0,1fr);gap:2rem;align-items:start;margin-top:1.5rem}
+.signed-in main{max-width:none;margin:0;padding:0;min-width:0}
 h1{font-size:1.5rem;margin:0 0 .25rem}p{margin:.4rem 0}
 .sub{color:var(--muted);margin-bottom:1.5rem}
 article{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:1rem 1.1rem;margin:.75rem 0}
@@ -52,9 +61,11 @@ a{color:var(--gold)}code{font-size:.9em}
 .brand-name{display:block;color:var(--ink);text-decoration:none;font-weight:700;font-size:1.05rem;line-height:1.3;padding:.15rem 0}
 .brand-site{display:inline-block;padding:.15rem 0;color:var(--muted);font-size:.85rem}
 .bar form{margin:0}
-.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:1rem 0 1.75rem}
-.tabs a{display:inline-flex;align-items:center;gap:.45rem;min-height:2.5rem;padding:.35rem .95rem;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none}
-.tabs a:hover{border-color:var(--gold)}
+.tabs{position:sticky;top:1rem;display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.tabs .group{margin:1rem 0 .3rem .9rem;color:var(--muted);font-size:.74rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.tabs .group:first-child{margin-top:0}
+.tabs a{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.45rem;min-height:2.5rem;padding:.35rem .9rem;border:1px solid transparent;border-radius:10px;color:var(--ink);text-decoration:none}
+.tabs a:hover{border-color:var(--line);background:var(--panel)}
 .tabs a[aria-current=page]{background:var(--gold);border-color:var(--gold);color:#241c10;font-weight:600}
 .count{min-width:1.5rem;padding:0 .45rem;border-radius:999px;background:var(--rust);color:#1d1006;font-size:.8rem;font-weight:700;text-align:center}
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.5rem;padding:1.75rem;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#2c1e12,#16110d 65%);overflow:hidden}
@@ -82,24 +93,57 @@ a.tile:hover{border-color:var(--gold)}
 .rows li:last-child{border-bottom:0}
 .rows .value{color:var(--muted);text-align:right}
 .panel form{margin:.75rem 0 0}
-@media(max-width:960px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.panels .panel:last-child{grid-column:1/-1}}
-@media(max-width:640px){.panels{grid-template-columns:1fr}.hero{grid-template-columns:1fr;padding:1.25rem}.hero img{grid-row:1}.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs a{justify-content:center}}
+.page-head{margin-bottom:1.25rem}.page-head .sub{margin-bottom:0}
+.settings{display:grid;gap:.75rem;max-width:44rem}
+.settings form{display:grid;gap:.85rem;margin:0}
+.field{display:grid;gap:.3rem}
+.field span{font-weight:600}.field small{margin:0}
+input[type=text],input[type=url],select{width:100%;min-height:2.6rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,select:focus-visible{border-color:var(--gold)}
+.choice{display:flex;align-items:center;gap:.6rem;min-height:2.5rem}
+.choice input{width:1.5rem;height:1.5rem;margin:0;accent-color:var(--gold)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}.actions form{margin:0}
+.preview{padding:.75rem 1rem;border-radius:12px;background:#efba65;color:#1d1309;font-weight:600;text-align:center}
+.filters{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.25rem 0 .75rem}
+.filters a{display:inline-flex;align-items:center;min-height:2.4rem;padding:.3rem .9rem;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none}
+.filters a[aria-current=page]{border-color:var(--gold);color:var(--gold);font-weight:600}
+.table-wrap{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow-x:auto}
+table.list{width:100%;border-collapse:collapse;font-size:.94rem}
+table.list th,table.list td{min-width:7rem;padding:.7rem .9rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.list thead th{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+table.list tr:last-child td{border-bottom:0}
+table.list td a{display:inline-block;min-width:1.5rem;padding:.15rem 0;overflow-wrap:anywhere}
+.measure{display:block;color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+.flag{display:inline-block;margin:0 .3rem .3rem 0;padding:.1rem .5rem;border:1px solid var(--rust);border-radius:999px;color:var(--rust);font-size:.8rem}
+.fine{color:var(--ok);font-size:.88rem}
+.clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.links{display:flex;flex-wrap:wrap;gap:.3rem 1rem}.links a{display:inline-block;padding:.2rem 0}
+@media(max-width:1100px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.panels .panel:last-child{grid-column:1/-1}}
+@media(max-width:960px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);gap:1.25rem;margin-top:1rem}.tabs{position:static;flex-direction:row;overflow-x:auto;gap:.4rem;padding-bottom:.35rem;scrollbar-width:thin}.tabs .group{display:none}.tabs a{flex:none;border-color:var(--line);border-radius:999px;padding:.35rem .95rem}}
+@media(max-width:700px){table.list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table.list,table.list tbody,table.list tr,table.list td{display:block;width:100%}table.list tr{padding:.6rem 0;border-bottom:1px solid var(--line)}table.list tr:last-child{border-bottom:0}table.list td{padding:.25rem .9rem;border:0}table.list td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}.clip{-webkit-line-clamp:3}table.list td{min-width:0}}
+@media(max-width:640px){.panels{grid-template-columns:1fr}.hero{grid-template-columns:1fr;padding:1.25rem}.hero img{grid-row:1}}
 @media(max-width:340px){.tiles{grid-template-columns:1fr}.tile{min-height:0}}
 `;
 
-/** The control panel's header and section tabs, shown on every signed-in page. */
+/** The control panel's header, shown on every signed-in page. */
+const header = () => `<header class="bar">
+<div class="brand"><img alt="" height="40" src="/assets/images/site-logo-96.webp" width="40"/><span><a class="brand-name" href="/admin/">Sammy’s control panel</a><a class="brand-site" href="/">akasammythepuppy.me</a></span></div>
+<form method="post" action="/admin/logout"><button class="ghost">Sign out</button></form>
+</header>`;
+
+/** The sidebar: a column of grouped sections on a wide screen, one scrolling row on a narrow one. */
 function navigation(current, counts = {}) {
-  const tabs = SECTIONS.map((section) => {
+  let group = null;
+  const items = SECTIONS.map((section) => {
+    const heading = section.group !== group ? `<p class="group" aria-hidden="true">${section.group}</p>` : '';
+    group = section.group;
     const count = counts[section.count];
     const badge = count ? ` <span class="count">${escapeHtml(count)}<span class="sr"> ${section.counted}</span></span>` : '';
     const here = section.path === current ? ' aria-current="page"' : '';
-    return `<a href="${section.path === '/admin' ? '/admin/' : section.path}"${here}>${section.label}${badge}</a>`;
+    return `${heading}<a href="${section.path === '/admin' ? '/admin/' : section.path}"${here}>${section.label}${badge}</a>`;
   }).join('');
-  return `<header class="bar">
-<div class="brand"><img alt="" height="40" src="/assets/images/site-logo-96.webp" width="40"/><span><a class="brand-name" href="/admin/">Sammy’s control panel</a><a class="brand-site" href="/">akasammythepuppy.me</a></span></div>
-<form method="post" action="/admin/logout"><button class="ghost">Sign out</button></form>
-</header>
-<nav class="tabs" aria-label="Admin sections">${tabs}</nav>`;
+  return `<nav class="tabs" aria-label="Admin sections">${items}</nav>`;
 }
 
 /**
@@ -110,7 +154,9 @@ export function page(title, body, {current, counts} = {}) {
   const signedIn = typeof current === 'string';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${escapeHtml(title)} · Sammy admin</title>
-<style>${STYLES}</style></head><body${signedIn ? ' class="signed-in"' : ''}><main>${signedIn ? navigation(current, counts) : ''}${body}</main></body></html>`;
+<style>${STYLES}</style></head>${signedIn
+    ? `<body class="signed-in"><div class="frame">${header()}<div class="layout">${navigation(current, counts)}<main>${body}</main></div></div></body></html>`
+    : `<body><main>${body}</main></body></html>`}`;
 }
 
 // ---------------------------------------------------------------------------- overview

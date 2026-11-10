@@ -31,6 +31,9 @@ import { boopTotal } from './boop.js';
 import { latestLive } from './live-status.js';
 import { passesTurnstile } from './turnstile.js';
 import { escapeHtml, overviewPage, page, when } from './admin-ui.js';
+import { contentPage, seoPage, settingsPage } from './admin-sections.js';
+import { readAnnouncement, readSettings, saveSetting } from './site-settings.js';
+import { submitChanged } from './indexnow.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -493,6 +496,60 @@ async function overviewData(env) {
   return {guestbook, reports, boops, live, connections, version: env.CF_VERSION_METADATA ?? null};
 }
 
+// ---------------------------------------------------------------------------- content, SEO, settings
+
+/** The build's SEO and content report (tools/admin-report.mjs), or null when this build has none. */
+async function readReport(env) {
+  try {
+    const response = await env.ASSETS.fetch(new Request('https://akasammythepuppy.me/admin/report.json'));
+    if (!response.ok) return null;
+    const report = await response.json();
+    return Array.isArray(report?.pages) && report.content ? report : null;
+  } catch {
+    return null;
+  }
+}
+
+async function settingsRequest(request, env, path, url, counts) {
+  if (!env.SITE_DB) return html(page('Settings', '<h1>Settings</h1><p>The SITE_DB binding is missing, so there’s nowhere to keep settings.</p>', {current: '/admin/settings', counts}), 503);
+  if (path === '/admin/settings') {
+    return html(settingsPage(await readSettings(env), {message: url.searchParams.get('message'), error: url.searchParams.get('error'), counts}));
+  }
+  if (request.method !== 'POST') return redirect('/admin/settings');
+  const form = await request.formData().catch(() => new FormData());
+  const saved = (message) => redirect(`/admin/settings?message=${encodeURIComponent(message)}`);
+
+  if (path === '/admin/settings/announcement') {
+    const {value, error} = readAnnouncement(form);
+    if (error) {
+      // Shown again with what was typed, so nothing has to be written twice.
+      const typed = {on: form.get('on') === '1', message: String(form.get('message') ?? ''), link: String(form.get('link') ?? ''), linkText: String(form.get('linkText') ?? '')};
+      return html(settingsPage({...await readSettings(env), announcement: typed}, {error, counts: await tabCounts(env)}), 400);
+    }
+    await saveSetting(env, 'announcement', value);
+    return saved(value.on ? 'Saved. The announcement is showing.' : 'Saved. The announcement is hidden.');
+  }
+  if (path === '/admin/settings/guestbook') {
+    const open = form.get('open') === '1';
+    await saveSetting(env, 'guestbook', {open});
+    return saved(open ? 'The guestbook is open again.' : 'The guestbook is closed to new messages.');
+  }
+  return redirect('/admin/settings');
+}
+
+async function seoRequest(request, env, path, url, counts) {
+  if (path === '/admin/seo') {
+    return html(seoPage(await readReport(env), {show: url.searchParams.get('show'), message: url.searchParams.get('message'), error: url.searchParams.get('error'), counts}));
+  }
+  if (path === '/admin/seo/indexnow' && request.method === 'POST') {
+    const form = await request.formData().catch(() => new FormData());
+    const days = [1, 7, 30].includes(Number(form.get('days'))) ? Number(form.get('days')) : 7;
+    const result = await submitChanged(env, days);
+    return redirect(`/admin/seo?${result.ok ? 'message' : 'error'}=${encodeURIComponent(result.text)}`);
+  }
+  return redirect('/admin/seo');
+}
+
 /** The numbers on the Guestbook and Reports tabs: what waits, and what is stored. */
 async function tabCounts(env) {
   const [guestbook, reports] = await Promise.all([settle(() => countEntries(env)), settle(() => countReports(env))]);
@@ -570,6 +627,9 @@ export async function adminRequest(request, env) {
   const counts = request.method === 'GET' ? await tabCounts(env) : {};
   if (path === '/admin/reports' || path.startsWith('/admin/reports/')) return reportsRequest(request, env, path, url, counts);
   if (path === '/admin/guestbook' || path.startsWith('/admin/guestbook/')) return guestbookAdmin(request, env, path, url, counts);
+  if (path === '/admin/settings' || path.startsWith('/admin/settings/')) return settingsRequest(request, env, path, url, counts);
+  if (path === '/admin/seo' || path.startsWith('/admin/seo/')) return seoRequest(request, env, path, url, counts);
+  if (path === '/admin/content') return html(contentPage(await readReport(env), {counts}));
 
   const connect = path.match(/^\/admin\/connect\/([a-z]+)$/);
   if (connect) return startConnect(request, env, connect[1]);

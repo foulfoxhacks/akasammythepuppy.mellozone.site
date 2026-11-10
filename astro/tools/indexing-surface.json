@@ -452,6 +452,41 @@
           "WebSite"
         ]
       },
+      "/changelog/admin-suite/": {
+        "title": "Admin panel: site controls, SEO and content | Sammy",
+        "description": "The admin panel adds Content, SEO and Settings: a site-wide announcement, a guestbook switch, an SEO audit of every page and IndexNow.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/admin-suite/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/admin-suite/ [en-US]",
+          "https://akasammythepuppy.me/changelog/admin-suite/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/admin-suite/",
+        "ogTitle": "Admin panel: site controls, SEO and content | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/astro-and-cloudflare-worker-release/": {
         "title": "Astro and Cloudflare Worker release | Sammy",
         "description": "The active creator site moved into Astro, the earlier static release was preserved, and production delivery, caching, identity, and image checks were tightened.",
@@ -6200,6 +6235,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/admin-sign-in-reaches-github/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/admin-suite/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

@@ -2,7 +2,10 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 
 const BASE='https://akasammythepuppy.me';
-const KEY='94ef0777735348ce92c756eed9e46e92';
+// The key whose file the site serves: public/2150d09272f847bba1debc471304f896.txt. IndexNow
+// accepts a submission first and checks the key file later, so a key without its file fails quietly.
+// Until 2026-11-10 this named a key that had no file.
+const KEY='2150d09272f847bba1debc471304f896';
 const KEY_LOCATION=`${BASE}/${KEY}.txt`;
 const AUTOMATIC_URL_LIMIT=10;
 

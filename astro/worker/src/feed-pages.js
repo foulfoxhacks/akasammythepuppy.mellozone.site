@@ -75,12 +75,20 @@ const matchesEtag = (header, etag) => (header || '').split(',')
   .map((value) => value.trim().replace(/^W\//, ''))
   .some((value) => value === etag || value === '*');
 
+/** Two plans as one: both sets of rewrites, and both tags in the ETag. */
+export function mergePlans(...plans) {
+  const present = plans.filter(Boolean);
+  if (!present.length) return null;
+  return {rewrites: present.flatMap((plan) => plan.rewrites), tag: present.map((plan) => plan.tag).join('.')};
+}
+
 /**
- * The page at `pathname` with the latest feed snapshots rendered into it, or null when there is
- * nothing newer than the build to render (the caller serves the built page as usual).
+ * The page at `pathname` with the latest feed snapshots, and anything in `extra` (the admin
+ * panel's site settings), rendered into it. Null when there is nothing to change from the build,
+ * so the caller serves the built page as usual.
  */
-export async function serveFeedPage(request, env, pathname) {
-  const plan = await feedPagePlan(env, pathname);
+export async function serveFeedPage(request, env, pathname, extra = null) {
+  const plan = mergePlans(await feedPagePlan(env, pathname), extra);
   if (!plan) return null;
 
   // Always ask for the full built page. Answered conditionally, the asset layer would return 304
@@ -113,6 +121,8 @@ export function renderFeedPage(response, rewrites) {
             else element.setAttribute(name, value);
           }
         } else if ('html' in content) element.setInnerContent(content.html, { html: true });
+        else if ('prepend' in content) element.prepend(content.prepend, { html: true });
+        else if ('replace' in content) element.replace(content.replace, { html: true });
         else element.setInnerContent(content.text);
       }
     });

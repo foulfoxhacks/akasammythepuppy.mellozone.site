@@ -15,6 +15,7 @@
     invalid: 'Please check the highlighted fields.',
     verification_failed: 'The bot check didn’t finish. Please try again.',
     too_many_messages: 'That’s a lot of messages in a short time. Please wait a minute and try again.',
+    guestbook_closed: 'The guestbook is closed to new messages right now.',
     waiting: 'The bot check is still running. Please send again in a moment.',
     failed: 'The guestbook isn’t working right now. Please try again later.'
   };

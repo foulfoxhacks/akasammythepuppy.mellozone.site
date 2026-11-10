@@ -116,8 +116,19 @@ fourteen days and nothing said so.
 `/admin/` is Sammy's control panel. After the Turnstile check and GitHub sign-in it opens on an
 overview of guestbook messages waiting, stored reports, the boop total, live status, platform
 connections and the deployed version, read from the `CF_VERSION_METADATA` binding. Its tabs are
-Overview, Guestbook, Reports and Connections. The pages run no scripts; `worker/src/admin-ui.js`
-holds their shell and styles.
+Overview, Content, SEO, Settings, Guestbook, Reports and Connections, grouped in a sidebar. The pages
+run no scripts; `worker/src/admin-ui.js` holds their shell and styles, and
+`worker/src/admin-sections.js` the Content, SEO and Settings pages.
+
+- **Settings** are site controls kept in the D1 `settings` table (`tools/site-db.sql`): an
+  announcement bar and a guestbook switch. `worker/src/site-settings.js` reads them, cached for
+  15 seconds, and `feed-pages.js` renders them into pages with the settings' tag in the ETag.
+  Apply the schema to the remote database before deploying code that needs a new table.
+- **Content and SEO** read `dist/admin/report.json`, which `tools/admin-report.mjs` writes at the
+  end of every build. Every `/admin/` address runs the Worker first, so it is never served as a
+  public file.
+- **IndexNow** from the SEO section uses `worker/src/indexnow.js`, with the same key as
+  `tools/submit-indexnow.mjs`: the one whose file is `public/2150d09272f847bba1debc471304f896.txt`.
 
 ## Platform connections
 

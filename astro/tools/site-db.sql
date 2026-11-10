@@ -9,3 +9,11 @@ CREATE TABLE IF NOT EXISTS guestbook (
   status TEXT NOT NULL DEFAULT 'pending'
 );
 CREATE INDEX IF NOT EXISTS guestbook_status ON guestbook (status, created_at);
+
+-- Site controls from the admin panel's Settings tab, one row per setting with its value as JSON.
+-- worker/src/site-settings.js reads them; a missing row means the default.
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);

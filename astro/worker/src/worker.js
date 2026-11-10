@@ -5,6 +5,7 @@ import { socialPoller, platformContent } from './social-poller.js';
 import { adminRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
 import { serveFeedPage } from './feed-pages.js';
+import { readSettings, settingsPagePlan } from './site-settings.js';
 import { reportRequest } from './report.js';
 import { boopRequest } from './boop.js';
 import { guestbookRequest } from './guestbook.js';
@@ -384,7 +385,8 @@ export default withSentry(sentryOptions, {
     }
 
     if (request.method === 'GET' || request.method === 'HEAD') {
-      const feedPage = await serveFeedPage(request, env, url.pathname);
+      const settingsPlan = await settingsPagePlan(await readSettings(env), url.pathname);
+      const feedPage = await serveFeedPage(request, env, url.pathname, settingsPlan);
       if (feedPage) return applyPageHeaders(feedPage, url.pathname);
     }
 

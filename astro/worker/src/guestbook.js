@@ -5,6 +5,7 @@
 
 import { captureException } from '@sentry/cloudflare';
 import { passesTurnstile, visitorKey } from './turnstile.js';
+import { readSettings } from './site-settings.js';
 
 const MAX_BODY_BYTES = 8 * 1024;
 const PUBLIC_LIMIT = 100;
@@ -58,6 +59,8 @@ async function handle(request, env) {
   if (request.method === 'GET') return publicList(env);
   if (request.method !== 'POST') return answer({ error: 'method_not_allowed' }, 405, 'no-store', { allow: 'GET, POST' });
   if (request.headers.get('origin') !== env.SITE_ORIGIN) return answer({ error: 'wrong_origin' }, 403);
+  // Closed from the admin panel's Settings tab. Checked before the bot check, so nothing is spent.
+  if ((await readSettings(env)).guestbook.open === false) return answer({ error: 'guestbook_closed' }, 403);
   if (!env.TURNSTILE_SECRET_KEY) return answer({ error: 'unavailable' }, 503);
 
   const ip = request.headers.get('cf-connecting-ip') ?? '';

@@ -1,5 +1,29 @@
 # Screaming Frog follow-up regression log
 
+## Admin suite: Content, SEO and Settings — 2026-11-10
+
+- **IndexNow had never used a verifiable key.** `tools/submit-indexnow.mjs` submitted with
+  `94ef…`, whose key file answers 404. The site serves `2150d09272f847bba1debc471304f896.txt`.
+  IndexNow takes the request first and checks the key later, so the workflow showed green every
+  time. The script and `worker/src/indexnow.js` both use the served key now, and
+  `tools/test-site-settings.mjs` fails if either drifts from the file.
+- Site settings change pages at request time, so they follow the feed-snapshot pattern: rewrites
+  through `renderFeedPage` (which gained `prepend` and `replace`), and the settings' tag in the
+  ETag. Each page's stylesheet is trimmed to the classes in its built HTML, so the banner and the
+  guestbook note carry inline styles. The CSP allows inline styles, not inline scripts.
+- The D1 `settings` table was created on the remote database before the push. Saving a setting
+  without it would have failed.
+- The SEO audit first flagged 8 `.html` files: old moved-page stubs and search-engine verification
+  files, which are meant to stay out of search. It now measures directory pages only, 153 of them.
+- Failed on the way, then fixed:
+  - **On a phone the page scrolled sideways by about 246 pixels.** The screen-reader text inside the
+    tab badges is absolutely positioned, so it escaped the scrolling tab row. The tab links are
+    positioned now, which keeps it inside.
+  - **The tables were cut off on the right** at desktop (SEO) and tablet (Content), because titles
+    were held to one line and the wrapper hid overflow. Titles wrap to two lines now, and the
+    wrapper scrolls if a table is ever wider.
+  - **The announcement checkbox and short page links like `/` were under 24 pixels.**
+
 ## Validate failed on the admin panel's GitHub link — 2026-11-10
 
 - Validate failed on `f4788af` at "Validate canonical domain migration". That step greps `astro/`

@@ -69,7 +69,8 @@ async function assets(request) {
 const running = [];
 after(() => Promise.all(running.map((mf) => mf.dispose())));
 
-async function worker(entries = {}) {
+// `settings` are admin-panel site settings, saved in a real D1 database with the site's schema.
+async function worker(entries = {}, settings = null) {
   // Miniflare 5 takes a new options shape; it converts the documented v4 one.
   const options = convertV4MiniflareOptions({
     modules: true,
@@ -77,6 +78,7 @@ async function worker(entries = {}) {
     compatibilityDate,
     compatibilityFlags,
     kvNamespaces: ['FEEDS'],
+    ...(settings ? { d1Databases: ['SITE_DB'] } : {}),
     serviceBindings: { ASSETS: assets },
     bindings: { SITE_ORIGIN: SITE }
   });
@@ -84,6 +86,14 @@ async function worker(entries = {}) {
   running.push(mf);
   const kv = await mf.getKVNamespace('FEEDS');
   for (const [key, value] of Object.entries(entries)) await kv.put(key, typeof value === 'string' ? value : JSON.stringify(value));
+  if (settings) {
+    const db = await mf.getD1Database('SITE_DB');
+    const schema = await fs.readFile(path.join(root, 'tools/site-db.sql'), 'utf8');
+    for (const statement of schema.replace(/--[^\n]*/g, '').split(';').map((part) => part.trim()).filter(Boolean)) await db.prepare(statement).run();
+    for (const [key, value] of Object.entries(settings)) {
+      await db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)').bind(key, JSON.stringify(value), new Date().toISOString()).run();
+    }
+  }
   return (pathname, init) => mf.dispatchFetch(`${SITE}${pathname}`, init);
 }
 
@@ -209,4 +219,64 @@ test('HEAD answers with the snapshot ETag and no body', async () => {
   assert.equal(head.status, 200);
   assert.match(head.headers.get('etag'), /-[0-9a-f]{32}"$/);
   assert.equal(await head.text(), '');
+});
+
+// ---------------------------------------------------------------------------- admin-panel settings
+
+const ANNOUNCEMENT = { on: true, message: 'Live tonight at 8 Eastern!', link: '/live/', linkText: 'Watch live' };
+const bannerOf = (html) => html.match(/<div class="site-announcement"[\s\S]*?<\/div>/)?.[0];
+
+test('with the settings at their defaults, pages are the built pages byte for byte', async () => {
+  const get = await worker({}, { announcement: { ...ANNOUNCEMENT, on: false }, guestbook: { open: true } });
+  for (const pathname of ['/', '/about/', '/guestbook/']) {
+    const response = await get(pathname);
+    const body = await response.text();
+    assert.equal(body, await builtPage(pathname), pathname);
+    assert.equal(response.headers.get('etag'), builtEtag(Buffer.from(body)), pathname);
+  }
+});
+
+test('an announcement shows at the top of every page’s main content, in every language', async () => {
+  const get = await worker({}, { announcement: ANNOUNCEMENT });
+  for (const pathname of ['/', '/about/', '/es/about/', '/blog/back-to-streaming/', '/guestbook/']) {
+    const body = await (await get(pathname)).text();
+    const banner = bannerOf(body);
+    assert.ok(banner, `${pathname} shows the banner`);
+    assert.match(banner, /Live tonight at 8 Eastern! <a href="\/live\/"[^>]*>Watch live<\/a>/);
+    assert.match(body, /<main id="main-content"[^>]*><div class="site-announcement"/, `${pathname}: first thing in main`);
+    assert.equal(body.replace(banner, ''), await builtPage(pathname), `${pathname}: nothing else changes`);
+  }
+});
+
+test('the ETag carries the settings, so a page from before a change is never sent a stale 304', async () => {
+  const built = await builtPage('/about/');
+  const before = builtEtag(Buffer.from(built));
+  const get = await worker({}, { announcement: ANNOUNCEMENT });
+  const response = await get('/about/');
+  const etag = response.headers.get('etag');
+  assert.match(etag, /^"built-[0-9a-f]{12}-s[0-9a-f]{12}"$/);
+  assert.equal((await get('/about/', { headers: { 'if-none-match': before } })).status, 200, 'the built page’s ETag fetches the new page');
+  const revalidated = await get('/about/', { headers: { 'if-none-match': etag } });
+  assert.equal(revalidated.status, 304);
+  assert.match(revalidated.headers.get('x-robots-tag'), /^index, follow/);
+  const reworded = await worker({}, { announcement: { ...ANNOUNCEMENT, message: 'Live now!' } });
+  assert.notEqual((await reworded('/about/')).headers.get('etag'), etag, 'a new message, a new ETag');
+});
+
+test('closing the guestbook replaces its form with a note, on the guestbook page only', async () => {
+  const get = await worker({}, { guestbook: { open: false } });
+  const body = await (await get('/guestbook/')).text();
+  assert.doesNotMatch(body, /data-guestbook-form/);
+  assert.match(body, /<p class="guestbook-closed" role="status"[^>]*>The guestbook is closed to new messages for now\./);
+  assert.match(body, /data-guestbook-list/, 'the approved messages stay');
+  assert.equal(await (await get('/about/')).text(), await builtPage('/about/'));
+});
+
+test('a feed snapshot and the announcement render together, with both in the ETag', async () => {
+  const get = await worker({ 'feed:social': retitled('Snapshot with a banner') }, { announcement: ANNOUNCEMENT });
+  const response = await get('/');
+  const body = await response.text();
+  assert.ok(body.includes('Snapshot with a banner'));
+  assert.ok(bannerOf(body));
+  assert.match(response.headers.get('etag'), /-[0-9a-f]{32}\.s[0-9a-f]{12}"$/);
 });

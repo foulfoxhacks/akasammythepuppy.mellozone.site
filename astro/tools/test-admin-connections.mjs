@@ -585,3 +585,151 @@ test('an unexpected error code from GitHub is shown as plain text', async () => 
   assert.doesNotMatch(body, /<script>/);
   assert.match(body, /<code>scriptalert1script<\/code>/, 'only letters, digits and underscores are kept');
 });
+
+// ---------------------------------------------------------------------------- content, SEO and settings
+
+const REPORT = {
+  generatedAt: '2026-11-10T12:00:00.000Z',
+  build: '2026.11.10-abc1234',
+  limits: {title: 60, descriptionMin: 50, descriptionMax: 160},
+  sitemap: ['/', '/about/'],
+  pages: [
+    {path: '/', listed: true, title: 'Sammy The Femboy Puppy', description: 'x'.repeat(120), robots: 'index, follow', h1Count: 1, ogImage: 'card.jpg', schemaTypes: ['Person'], issues: []},
+    {path: '/about/', listed: true, title: '<script>alert(1)</script>', description: 'Short.', robots: 'index, follow', h1Count: 2, ogImage: null, schemaTypes: [], issues: ['Description is only 6 characters', '2 main headings']},
+    {path: '/es/about/', listed: false, title: 'Acerca de', description: 'y'.repeat(100), robots: 'index, follow', h1Count: 1, ogImage: 'card.jpg', schemaTypes: ['Person'], issues: []}
+  ],
+  content: {
+    blog: [{file: 'astro/src/content/blog/2026-11-04-back-to-streaming.md', route: '/blog/back-to-streaming/', live: true, title: 'I’m Back!', searchTitle: null, summary: 'A summary that is long enough.', description: null, date: '2026-11-04', updated: null, draft: false, keywords: ['streaming'], words: 400, notes: []}],
+    changelog: [{file: 'astro/src/content/changelog/2026-11-09-admin-control-panel.md', route: '/changelog/admin-control-panel/', live: true, title: 'A control panel', searchTitle: 'An admin control panel', summary: 's', description: 'd', date: '2026-11-09', updated: '2026-11-10', draft: false, keywords: ['admin'], words: 500, notes: ['Search title is 61 characters']}]
+  }
+};
+
+const SITEMAP = '<urlset><url><loc>https://akasammythepuppy.me/</loc><lastmod>' + new Date().toISOString().slice(0, 10) + '</lastmod></url></urlset>';
+
+// Assets that answer the panel's report and the sitemap; everything else is a plain page.
+const reportAssets = (report = REPORT) => ({
+  fetch: async (request) => {
+    const {pathname} = new URL(request.url);
+    if (pathname === '/admin/report.json') return report ? new Response(JSON.stringify(report), {headers: {'content-type': 'application/json'}}) : new Response('not found', {status: 404});
+    if (pathname === '/sitemap.xml') return new Response(SITEMAP, {headers: {'content-type': 'application/xml'}});
+    return new Response('<!doctype html>', {headers: {'content-type': 'text/html'}});
+  }
+});
+
+// The settings statements, against a Map.
+function settingsStore() {
+  const store = new Map();
+  return {
+    store,
+    prepare(sql) {
+      let bound = [];
+      const statement = {
+        bind: (...values) => { bound = values; return statement; },
+        all: async () => /FROM settings/.test(sql) ? {results: [...store].map(([key, value]) => ({key, value}))} : {results: []},
+        first: async () => null,
+        run: async () => { if (/INSERT INTO settings/.test(sql)) store.set(bound[0], bound[1]); return {success: true}; }
+      };
+      return statement;
+    }
+  };
+}
+
+const postForm = (path, fields, {env, cookie}) => {
+  const body = new URLSearchParams(fields);
+  return worker.fetch(new Request(`${SITE}${path}`, {method: 'POST', headers: {cookie, 'content-type': 'application/x-www-form-urlencoded'}, body}), env);
+};
+
+test('the build report is only ever served inside a signed-in page, never as a file', async () => {
+  const env = stubEnv({ASSETS: reportAssets()});
+  const response = await get('/admin/report.json', {env});
+  assert.equal(response.status, 303);
+  assert.equal(response.headers.get('location'), '/admin/');
+  assert.doesNotMatch(await response.text(), /generatedAt/);
+});
+
+test('the sidebar groups every section, and each section marks itself', async () => {
+  const env = stubEnv({ASSETS: reportAssets(), SITE_DB: settingsStore()});
+  const {session} = await signIn(env);
+  const overview = await (await get('/admin/', {env, cookie: session})).text();
+  for (const group of ['Site', 'Community', 'Platforms']) assert.match(overview, new RegExp(`<p class="group" aria-hidden="true">${group}</p>`));
+  for (const [path, label] of [['/admin/content', 'Content'], ['/admin/seo', 'SEO'], ['/admin/settings', 'Settings']]) {
+    const response = await get(path, {env, cookie: session});
+    assert.equal(response.status, 200, path);
+    const body = await response.text();
+    assert.match(body, new RegExp(`<a href="${path}" aria-current="page">${label}</a>`), `${path} marks its own tab`);
+    assert.doesNotMatch(body, /<script/i, `${path} runs no scripts`);
+  }
+});
+
+test('the SEO section lists every page, flags what needs a look, and escapes what it shows', async () => {
+  const env = stubEnv({ASSETS: reportAssets()});
+  const {session} = await signIn(env);
+  const all = await (await get('/admin/seo', {env, cookie: session})).text();
+  assert.match(all, /build <code>2026\.11\.10-abc1234<\/code>/);
+  assert.match(all, /<a href="\/admin\/seo\?show=issues">Need a look \(1\)<\/a>/);
+  assert.match(all, /<span class="flag">2 main headings<\/span>/);
+  assert.doesNotMatch(all, /<script>alert/);
+  assert.match(all, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  const issues = await (await get('/admin/seo?show=issues', {env, cookie: session})).text();
+  assert.match(issues, /href="https:\/\/akasammythepuppy\.me\/about\/"/);
+  assert.doesNotMatch(issues, /href="https:\/\/akasammythepuppy\.me\/es\/about\/"/, 'pages without issues are filtered out');
+  const missing = await (await get('/admin/seo', {env: stubEnv({ASSETS: reportAssets(null)}), cookie: session})).text();
+  assert.match(missing, /This build has no report yet/);
+});
+
+test('IndexNow is sent from the SEO section with a POST, and the answer is reported back', async () => {
+  const env = stubEnv({ASSETS: reportAssets()});
+  const {session} = await signIn(env);
+  assert.equal((await get('/admin/seo/indexnow', {env, cookie: session})).headers.get('location'), '/admin/seo', 'a GET sends nothing');
+  const previous = globalThis.fetch;
+  const sent = [];
+  globalThis.fetch = async (url, init) => { sent.push({url: String(url), body: JSON.parse(init.body)}); return new Response(null, {status: 200}); };
+  try {
+    const response = await postForm('/admin/seo/indexnow', {days: '7'}, {env, cookie: session});
+    assert.match(decodeURIComponent(response.headers.get('location')), /^\/admin\/seo\?message=Sent 1 page changed in the last 7 days/);
+    assert.deepEqual(sent[0].body.urlList, ['https://akasammythepuppy.me/']);
+  } finally {
+    globalThis.fetch = previous;
+  }
+});
+
+test('the content library lists posts and changelog entries with their edit links', async () => {
+  const env = stubEnv({ASSETS: reportAssets()});
+  const {session} = await signIn(env);
+  const body = await (await get('/admin/content', {env, cookie: session})).text();
+  assert.match(body, /Blog posts \(1\)/);
+  assert.match(body, /Changelog \(1\)/);
+  assert.match(body, /href="https:\/\/github\.com\/foulfoxhacks\/akasammythepuppy\.mellozone\.site\/edit\/main\/astro\/src\/content\/blog\/2026-11-04-back-to-streaming\.md">Edit on GitHub<\/a>/);
+  assert.match(body, /<span class="flag">Search title is 61 characters<\/span>/);
+});
+
+test('settings save through the panel, and a mistake keeps what was typed', async () => {
+  const db = settingsStore();
+  const env = stubEnv({SITE_DB: db});
+  const {session} = await signIn(env);
+  assert.equal((await get('/admin/settings/announcement', {env, cookie: session})).headers.get('location'), '/admin/settings', 'a GET saves nothing');
+
+  const saved = await postForm('/admin/settings/announcement', {on: '1', message: 'Live tonight!', link: '/live/', linkText: 'Watch'}, {env, cookie: session});
+  assert.match(decodeURIComponent(saved.headers.get('location')), /message=Saved\. The announcement is showing\./);
+  assert.deepEqual(JSON.parse(db.store.get('announcement')), {on: true, message: 'Live tonight!', link: '/live/', linkText: 'Watch'});
+  assert.match(await (await get('/admin/settings', {env, cookie: session})).text(), /<p class="preview" aria-label="How it looks">Live tonight! <u>Watch<\/u><\/p>/);
+
+  const refused = await postForm('/admin/settings/announcement', {on: '1', message: 'Keep this text', link: 'javascript:alert(1)', linkText: 'Go'}, {env, cookie: session});
+  assert.equal(refused.status, 400);
+  const page = await refused.text();
+  assert.match(page, /The link must be a path on this site/);
+  assert.match(page, /name="message" maxlength="200" value="Keep this text"/, 'what was typed is still there');
+  assert.equal(JSON.parse(db.store.get('announcement')).message, 'Live tonight!', 'nothing was saved');
+
+  await postForm('/admin/settings/guestbook', {open: '0'}, {env, cookie: session});
+  assert.deepEqual(JSON.parse(db.store.get('guestbook')), {open: false});
+  assert.match(await (await get('/admin/settings', {env, cookie: session})).text(), /<button>Open the guestbook<\/button>/);
+});
+
+test('settings need a session like everything else', async () => {
+  const db = settingsStore();
+  const env = stubEnv({SITE_DB: db});
+  const response = await postForm('/admin/settings/announcement', {on: '1', message: 'Hijacked'}, {env, cookie: ''});
+  assert.equal(response.status, 303);
+  assert.equal(db.store.size, 0);
+});

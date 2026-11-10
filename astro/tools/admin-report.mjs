@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+// Writes dist/admin/report.json: the admin panel's SEO audit and content library.
+//
+// The panel runs in the Worker, which can't read the repository and shouldn't fetch every page to
+// check it. So the build measures each finished page once, here, from the same HTML search engines
+// get, and lists the blog and changelog entries with the fields behind their search snippets.
+// The file is never public: every /admin/ address goes to the Worker's admin routes, which serve
+// it only to a signed-in admin.
+//
+// Usage: node tools/admin-report.mjs   (runs last in postbuild)
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { indexingSurface } from './indexing-surface.mjs';
+import { buildNumber } from './stamp-build.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+const SITE = 'https://akasammythepuppy.me';
+
+// Where search results usually cut off, and the shortest description worth having.
+export const TITLE_MAX = 60;
+export const DESCRIPTION_MIN = 50;
+export const DESCRIPTION_MAX = 160;
+
+const decode = (text) => text == null ? null : text
+  .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+/** What a search engine would flag on one built page. */
+export function pageIssues(route, page) {
+  const issues = [];
+  const title = decode(page.title);
+  const description = decode(page.description);
+  if (!title) issues.push('No title');
+  else if (title.length > TITLE_MAX) issues.push(`Title is ${title.length} characters`);
+  if (!description) issues.push('No meta description');
+  else if (description.length > DESCRIPTION_MAX) issues.push(`Description is ${description.length} characters`);
+  else if (description.length < DESCRIPTION_MIN) issues.push(`Description is only ${description.length} characters`);
+  if (route !== '/404.html') {
+    const canonical = (page.canonical[0] ?? '').replace(/ \[[^\]]*\]$/, '');
+    if (canonical !== `${SITE}${route}`) issues.push('Canonical isn’t this page');
+    if (!/\bindex\b/.test(page.robots ?? '') || /noindex/.test(page.robots ?? '')) issues.push('Not set to be indexed');
+  }
+  if (page.h1Count !== 1) issues.push(`${page.h1Count} main headings`);
+  if (!page.ogImage) issues.push('No share image');
+  if (page.schemaTypes.includes('INVALID_JSON_LD')) issues.push('Structured data doesn’t parse');
+  else if (!page.schemaTypes.length) issues.push('No structured data');
+  return issues;
+}
+
+/** Just enough YAML for this site's frontmatter: plain keys, quoted strings and one list. */
+export function frontmatter(text) {
+  const block = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const data = {};
+  if (!block) return {data, body: text};
+  let list = null;
+  for (const line of block[1].split(/\r?\n/)) {
+    const item = line.match(/^\s+-\s+(.*)$/);
+    if (item && list) { data[list].push(unquote(item[1])); continue; }
+    const pair = line.match(/^([A-Za-z][\w]*):\s*(.*)$/);
+    if (!pair) continue;
+    const [, key, value] = pair;
+    if (value === '') { data[key] = []; list = key; continue; }
+    list = null;
+    data[key] = value === 'true' ? true : value === 'false' ? false : unquote(value);
+  }
+  return {data, body: text.slice(block[0].length)};
+}
+
+function unquote(value) {
+  const trimmed = value.trim();
+  if (/^".*"$/.test(trimmed)) {
+    try { return JSON.parse(trimmed); } catch { return trimmed.slice(1, -1); }
+  }
+  if (/^'.*'$/.test(trimmed)) return trimmed.slice(1, -1).replaceAll("''", "'");
+  return trimmed;
+}
+
+async function entries(collection, listed) {
+  const dir = path.join(root, 'src', 'content', collection);
+  const files = (await fs.readdir(dir)).filter((name) => name.endsWith('.md') && !name.startsWith('_')).sort().reverse();
+  return Promise.all(files.map(async (file) => {
+    const {data, body} = frontmatter(await fs.readFile(path.join(dir, file), 'utf8'));
+    const slug = data.slug || file.replace(/\.md$/, '');
+    const route = `/${collection}/${slug}/`;
+    const searchTitle = data.searchTitle || data.title || '';
+    const description = data.description || data.summary || '';
+    const notes = [];
+    if (searchTitle.length > TITLE_MAX) notes.push(`Search title is ${searchTitle.length} characters`);
+    if (description.length > DESCRIPTION_MAX) notes.push(`Search description is ${description.length} characters`);
+    return {
+      file: `astro/src/content/${collection}/${file}`,
+      route,
+      live: listed.has(route),
+      title: data.title ?? '',
+      searchTitle: data.searchTitle ?? null,
+      summary: data.summary ?? '',
+      description: data.description ?? null,
+      date: data.date ?? null,
+      updated: data.updated ?? null,
+      draft: data.draft === true,
+      keywords: Array.isArray(data.keywords) ? data.keywords : [],
+      words: body.split(/\s+/).filter((word) => /\w/.test(word)).length,
+      notes
+    };
+  }));
+}
+
+export async function adminReport(dir = dist) {
+  const {surface, volatile} = await indexingSurface(dir);
+  const listed = new Set(surface.sitemap.entries.map((entry) => new URL(entry.loc).pathname));
+  const pages = Object.entries(surface.routes)
+    // Pages only: the old moved-page stubs, verification files and the 404 page are .html files
+    // that are meant to stay out of search.
+    .filter(([route]) => route.endsWith('/') && !route.startsWith('/admin/'))
+    .map(([route, page]) => {
+      const title = decode(page.title);
+      const description = decode(page.description);
+      return {
+        path: route,
+        listed: listed.has(route),
+        title,
+        description,
+        robots: page.robots,
+        h1Count: page.h1Count,
+        ogImage: page.ogImage,
+        schemaTypes: page.schemaTypes,
+        lastmod: volatile.sitemapLastmod[`${SITE}${route}`] ?? null,
+        issues: pageIssues(route, page)
+      };
+    })
+    .sort((a, b) => Number(b.listed) - Number(a.listed) || a.path.localeCompare(b.path));
+  return {
+    generatedAt: new Date().toISOString(),
+    build: buildNumber(),
+    limits: {title: TITLE_MAX, descriptionMin: DESCRIPTION_MIN, descriptionMax: DESCRIPTION_MAX},
+    sitemap: [...listed].sort(),
+    pages,
+    content: {blog: await entries('blog', listed), changelog: await entries('changelog', listed)}
+  };
+}
+
+if (import.meta.url === `file://${process.argv[1].replaceAll('\\', '/').replace(/^\/?/, '/')}` || process.argv[1]?.endsWith('admin-report.mjs')) {
+  const report = await adminReport();
+  await fs.mkdir(path.join(dist, 'admin'), {recursive: true});
+  await fs.writeFile(path.join(dist, 'admin', 'report.json'), JSON.stringify(report));
+  const flagged = report.pages.filter((page) => page.issues.length).length;
+  console.log(`[admin-report] ${report.pages.length} pages measured, ${flagged} with something to look at; ${report.content.blog.length} posts and ${report.content.changelog.length} changelog entries`);
+}

@@ -39,6 +39,16 @@ test('a grant is requested for the right platform with the bearer token', async 
   assert.equal(seen[0].redirect, 'error', 'a redirect must not carry this token somewhere else');
 });
 
+test('Instagram asset metadata survives the grant handoff', async () => {
+  const grant = await adminGrant('instagram', env, async () => reply({
+    platform: 'instagram', accessToken: 'ig-access', accountId: '17800000000000000',
+    tokenType: 'SYSTEM_USER', identity: 'akasammythepuppy', scopes: ['instagram_basic']
+  }));
+  assert.equal(grant.accessToken, 'ig-access');
+  assert.equal(grant.accountId, '17800000000000000');
+  assert.equal(grant.tokenType, 'SYSTEM_USER');
+});
+
 test('every unusable answer falls back rather than throwing, and says why', async () => {
   for (const [status, body, expected] of [
     [401, {error: 'unauthorized'}, /rejected ADMIN_POLLER_TOKEN/],

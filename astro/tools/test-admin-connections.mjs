@@ -35,6 +35,10 @@ function stubEnv(overrides = {}) {
     TWITCH_CLIENT_SECRET: 'tw-secret',
     KICK_CLIENT_ID: 'kick-id',
     KICK_CLIENT_SECRET: 'kick-secret',
+    INSTAGRAM_CLIENT_ID: 'meta-app-id',
+    INSTAGRAM_CLIENT_SECRET: 'meta-app-secret',
+    INSTAGRAM_LOGIN_CONFIG_ID: '1839787597223215',
+    INSTAGRAM_API_VERSION: 'v26.0',
     ASSETS: {fetch: async () => new Response('<!doctype html>', {headers: {'content-type': 'text/html'}})},
     ...overrides
   };
@@ -42,7 +46,7 @@ function stubEnv(overrides = {}) {
 
 // Every upstream call the module makes, answered from a table. Anything unexpected throws, so a
 // test cannot accidentally pass by reaching the real internet.
-function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200, githubToken} = {}) {
+function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200, githubToken, instagramIdentity = 'akasammythepuppy', instagramScopes = ['instagram_basic']} = {}) {
   const calls = [];
   const previous = globalThis.fetch;
   globalThis.fetch = async (input, init = {}) => {
@@ -51,6 +55,19 @@ function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenSta
     const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json'}});
     if (url.startsWith('https://github.com/login/oauth/access_token')) return githubToken ? githubToken() : reply({access_token: 'gh-token'});
     if (url.startsWith('https://api.github.com/user')) return reply({login: githubLogin});
+    if (url.startsWith('https://graph.facebook.com/v26.0/oauth/access_token')) {
+      return reply({access_token: 'ig-system-access', token_type: 'bearer'});
+    }
+    if (url.startsWith('https://graph.facebook.com/v26.0/debug_token')) {
+      return reply({data: {
+        app_id: 'meta-app-id', is_valid: true, type: 'SYSTEM_USER', expires_at: 0,
+        scopes: instagramScopes,
+        granular_scopes: [{scope: 'instagram_basic', target_ids: ['17800000000000000']}]
+      }});
+    }
+    if (url.startsWith('https://graph.facebook.com/v26.0/17800000000000000')) {
+      return reply({id: '17800000000000000', username: instagramIdentity});
+    }
     if (url.startsWith('https://open.tiktokapis.com/v2/oauth/token')) {
       return reply(tokenStatus === 200 ? {
         access_token: 'tt-access', refresh_token: 'tt-refresh',
@@ -214,6 +231,47 @@ async function beginConnect(env, session, platform = 'tiktok') {
   const start = await post(`/admin/connect/${platform}`, {env, cookie: session});
   return new URL(start.headers.get('location')).searchParams.get('state');
 }
+
+
+test('Instagram uses Meta Unified Login and stores a verified system-user grant', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+
+  const start = await post('/admin/connect/instagram', {env, cookie: session});
+  assert.equal(start.status, 303);
+  const authorize = new URL(start.headers.get('location'));
+  assert.equal(authorize.origin + authorize.pathname, 'https://www.facebook.com/dialog/oauth');
+  assert.equal(authorize.searchParams.get('client_id'), 'meta-app-id');
+  assert.equal(authorize.searchParams.get('config_id'), '1839787597223215');
+  assert.equal(authorize.searchParams.get('response_type'), 'code');
+  assert.equal(authorize.searchParams.get('override_default_response_type'), 'true');
+  assert.equal(authorize.searchParams.get('redirect_uri'), `${SITE}/admin/oauth/instagram/callback`);
+  assert.ok(authorize.searchParams.get('state'));
+  assert.equal(authorize.searchParams.has('scope'), false, 'the configuration, not a scope query, controls permissions');
+
+  const upstream = stubFetch();
+  try {
+    const callback = await get(`/admin/oauth/instagram/callback?code=one-use-code&state=${authorize.searchParams.get('state')}`, {
+      env, cookie: `admin_oauth_state=${authorize.searchParams.get('state')}; ${session}`
+    });
+    assert.equal(callback.headers.get('location'), '/admin/connections?connected=instagram');
+    assert.ok(upstream.calls.some(call => call.url.startsWith('https://graph.facebook.com/v26.0/oauth/access_token')));
+    assert.ok(upstream.calls.some(call => call.url.startsWith('https://graph.facebook.com/v26.0/debug_token')));
+    assert.ok(upstream.calls.some(call => call.url.includes('/17800000000000000?fields=id%2Cusername')));
+  } finally { upstream.restore(); }
+
+  const stored = await env.ADMIN_GRANTS.get('grant:instagram');
+  assert.doesNotMatch(stored, /ig-system-access|meta-app-secret|akasammythepuppy/);
+  const grant = await get('/admin/api/grant/instagram', {env, headers: {authorization: `Bearer ${POLLER_TOKEN}`}});
+  assert.equal(grant.status, 200);
+  const body = await grant.json();
+  assert.equal(body.accessToken, 'ig-system-access');
+  assert.equal(body.identity, 'akasammythepuppy');
+  assert.equal(body.accountId, '17800000000000000');
+  assert.equal(body.tokenType, 'SYSTEM_USER');
+  assert.deepEqual(body.scopes, ['instagram_basic']);
+  assert.ok(!('refreshToken' in body));
+});
 
 test('a grant is stored only when its scopes and its account both check out', async () => {
   for (const [label, options, expected] of [

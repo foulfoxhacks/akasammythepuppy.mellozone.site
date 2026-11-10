@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { indexingSurface } from './indexing-surface.mjs';
 import { buildNumber } from './stamp-build.mjs';
+import { frontmatter } from '../worker/src/entries.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -48,34 +49,6 @@ export function pageIssues(route, page) {
   if (page.schemaTypes.includes('INVALID_JSON_LD')) issues.push('Structured data doesn’t parse');
   else if (!page.schemaTypes.length) issues.push('No structured data');
   return issues;
-}
-
-/** Just enough YAML for this site's frontmatter: plain keys, quoted strings and one list. */
-export function frontmatter(text) {
-  const block = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  const data = {};
-  if (!block) return {data, body: text};
-  let list = null;
-  for (const line of block[1].split(/\r?\n/)) {
-    const item = line.match(/^\s+-\s+(.*)$/);
-    if (item && list) { data[list].push(unquote(item[1])); continue; }
-    const pair = line.match(/^([A-Za-z][\w]*):\s*(.*)$/);
-    if (!pair) continue;
-    const [, key, value] = pair;
-    if (value === '') { data[key] = []; list = key; continue; }
-    list = null;
-    data[key] = value === 'true' ? true : value === 'false' ? false : unquote(value);
-  }
-  return {data, body: text.slice(block[0].length)};
-}
-
-function unquote(value) {
-  const trimmed = value.trim();
-  if (/^".*"$/.test(trimmed)) {
-    try { return JSON.parse(trimmed); } catch { return trimmed.slice(1, -1); }
-  }
-  if (/^'.*'$/.test(trimmed)) return trimmed.slice(1, -1).replaceAll("''", "'");
-  return trimmed;
 }
 
 async function entries(collection, listed) {

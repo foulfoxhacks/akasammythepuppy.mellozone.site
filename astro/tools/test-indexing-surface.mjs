@@ -24,8 +24,43 @@ test('the snapshot covers a full build', () => {
   assert.ok(Object.keys(surface.routes).length > 20, 'dist/ looks incomplete; run npm run build first');
 });
 
+// Blog posts and changelog entries are written rather than built. Their titles, descriptions and
+// share images, and whether they exist at all, change every time Sammy publishes, including from
+// the admin panel, so this comparison leaves the words to the content schema and tools/audit.py.
+// The structure of every entry that exists in both (canonical, robots, hreflang, Open Graph type,
+// structured data, H1 count) is still compared, and the tests below check every page, entries
+// included, for index, self-canonical and one H1.
+const ENTRY = /^\/(blog|changelog)\/[^/]+\/$/;
+const AUTHORED = ['title', 'description', 'ogTitle', 'ogImage'];
+
+export function withoutAuthoredText(expected, actual) {
+  const [before, after] = [structuredClone(expected), structuredClone(actual)];
+  const entries = (side) => Object.keys(side.routes).filter((route) => ENTRY.test(route));
+  for (const side of [before, after]) {
+    const other = side === before ? after : before;
+    for (const route of entries(side)) {
+      if (!other.routes[route]) delete side.routes[route];
+      else for (const field of AUTHORED) delete side.routes[route][field];
+    }
+    side.sitemap = { ...side.sitemap, entries: side.sitemap.entries.filter((entry) => !ENTRY.test(new URL(entry.loc).pathname)) };
+  }
+  return [before, after];
+}
+
+test('a post’s words can change, and posts can come and go, but nothing else moves unseen', () => {
+  const page = (title, robots = 'index, follow') => ({ title, description: 'd', ogTitle: title, ogImage: 'i', robots, canonical: ['c'], schemaTypes: ['BlogPosting'] });
+  const site = (routes, locs) => ({ routes, sitemap: { entries: locs.map((loc) => ({ loc: `https://akasammythepuppy.me${loc}`, changefreq: null, priority: null, images: 0 })) } });
+  const before = site({ '/about/': page('About'), '/blog/a/': page('Old title') }, ['/about/', '/blog/a/']);
+  const edited = site({ '/about/': page('About'), '/blog/a/': page('New title'), '/blog/b/': page('A new post') }, ['/about/', '/blog/a/', '/blog/b/']);
+  assert.deepEqual(diffSurface(...withoutAuthoredText(before, edited)), [], 'a retitled post and a new post are not crawler regressions');
+  const noindexed = site({ '/about/': page('About'), '/blog/a/': page('Old title', 'noindex') }, ['/about/', '/blog/a/']);
+  assert.equal(diffSurface(...withoutAuthoredText(before, noindexed)).length, 1, 'a post that stops being indexable still fails');
+  const retitledPage = site({ '/about/': page('About me'), '/blog/a/': page('Old title') }, ['/about/', '/blog/a/']);
+  assert.equal(diffSurface(...withoutAuthoredText(before, retitledPage)).length, 2, 'every other page is still compared word for word');
+});
+
 test('every crawler signal matches the committed snapshot', () => {
-  const differences = diffSurface(snapshot.surface, surface);
+  const differences = diffSurface(...withoutAuthoredText(snapshot.surface, surface));
   const listed = differences
     .map((d) => `${d.at}\n      expected: ${JSON.stringify(d.expected)}\n      actual:   ${JSON.stringify(d.actual)}`)
     .join('\n  ');

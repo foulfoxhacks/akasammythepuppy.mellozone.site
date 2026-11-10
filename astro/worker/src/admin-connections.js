@@ -34,6 +34,9 @@ import { escapeHtml, overviewPage, page, when } from './admin-ui.js';
 import { contentPage, seoPage, settingsPage } from './admin-sections.js';
 import { readAnnouncement, readSettings, saveSetting } from './site-settings.js';
 import { submitChanged } from './indexnow.js';
+import { editorPage } from './admin-editor.js';
+import { COLLECTIONS, entryFields, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
+import { ENTRY_FILE, readEntry, writeEntry } from './github-content.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -223,13 +226,26 @@ async function readSession(request, env) {
   return session;
 }
 
-async function issueSession(env, login) {
+// The session also carries the GitHub token from sign-in, sealed with ADMIN_GRANT_KEY, so the
+// Content editor can commit as Sammy through the mello-zone-cms app. It never reaches the browser
+// in readable form, and it lapses with the session.
+async function issueSession(env, login, githubToken = null) {
   const payload = base64url(encoder.encode(JSON.stringify({
     login,
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
-    csrf: randomToken()
+    csrf: randomToken(),
+    ...(githubToken ? {gh: await seal(env, {token: githubToken})} : {})
   })));
   return `${payload}.${await sign(env.ADMIN_SESSION_KEY, payload)}`;
+}
+
+/** The GitHub token sealed into this session at sign-in, or null for a session from before that. */
+async function sessionGithubToken(env, session) {
+  try {
+    return (await unseal(env, session?.gh))?.token ?? null;
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------- grants
@@ -550,6 +566,82 @@ async function seoRequest(request, env, path, url, counts) {
   return redirect('/admin/seo');
 }
 
+// ---------------------------------------------------------------------------- post editor
+
+const today = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York'}).format(new Date());
+const blankEntry = () => ({title: '', searchTitle: '', summary: '', description: '', date: today(), updated: '', slug: '', draft: false, keywords: '', body: ''});
+
+const editorProblem = (counts, title, text, status) => html(page(title, `<div class="page-head"><h1>${escapeHtml(title)}</h1></div>
+<p class="error" role="alert">${escapeHtml(text)}</p>
+<p><a href="/admin/content">Back to Content</a></p>`, {current: '/admin/content', counts}), status);
+
+async function editorRequest(request, env, path, url, counts, session) {
+  const token = await sessionGithubToken(env, session);
+
+  if (path === '/admin/content/new') {
+    const requested = url.searchParams.get('collection');
+    const collection = COLLECTIONS[requested] ? requested : 'blog';
+    return html(editorPage({collection, entry: blankEntry(), canPublish: Boolean(token), counts}));
+  }
+
+  if (path === '/admin/content/edit') {
+    const file = url.searchParams.get('file') ?? '';
+    const match = file.match(ENTRY_FILE);
+    if (!match) return editorProblem(counts, 'Not found', 'That isn’t a post or changelog file.', 404);
+    if (!token) return editorProblem(counts, 'Sign in again to edit', 'This session can’t read or publish posts yet. Sign out and sign in again, so the panel gets a fresh key from GitHub.', 403);
+    const loaded = await readEntry(token, file);
+    if (loaded.missing) return editorProblem(counts, 'Not found', 'That file isn’t on GitHub.', 404);
+    if (loaded.error) return editorProblem(counts, 'Can’t open that file', loaded.text, 502);
+    const entry = entryFields(loaded.text);
+    return html(editorPage({collection: match[1], file, sha: loaded.sha, entry, live: entry.draft ? null : `/${match[1]}/${entry.slug || match[3]}/`, counts}));
+  }
+
+  if (request.method !== 'POST') return redirect('/admin/content');
+  const form = await request.formData().catch(() => new FormData());
+  const collection = String(form.get('collection') ?? '');
+  const file = String(form.get('file') ?? '');
+  const sha = String(form.get('sha') ?? '');
+  const isNew = !file;
+  if (!COLLECTIONS[collection]) return redirect('/admin/content');
+  if (!isNew && (!ENTRY_FILE.test(file) || file.match(ENTRY_FILE)[1] !== collection)) return redirect('/admin/content');
+
+  const {value, errors} = readEntryForm(form, {collection, isNew});
+  // A refusal shows the editor again with everything as typed.
+  const again = async (extra, status) => html(editorPage({
+    collection, file, sha,
+    entry: {...value, keywords: value.keywords.join('\n')},
+    canPublish: Boolean(token),
+    counts: await tabCounts(env),
+    ...extra
+  }), status);
+  if (errors) return again({errors}, 400);
+  if (!token) return again({}, 403);
+
+  let target = file;
+  let previous = '';
+  if (isNew) {
+    target = newEntryFile(collection, value);
+    const existing = await readEntry(token, target);
+    if (existing.error) return again({error: existing.text}, 502);
+    if (!existing.missing) return again({errors: {slug: 'There’s already a post at that date and address. Change the address or the date.'}}, 409);
+  } else {
+    const current = await readEntry(token, file);
+    if (current.missing) return again({error: 'That file is gone from GitHub, so nothing was published.'}, 409);
+    if (current.error) return again({error: current.text}, 502);
+    if (current.sha !== sha) return again({error: 'The file changed on GitHub since you opened it, so nothing was published. Copy your changes, reload the editor and make them again.'}, 409);
+    previous = current.text;
+  }
+
+  const kind = COLLECTIONS[collection].toLowerCase();
+  const message = `${isNew ? 'Add' : 'Edit'} ${kind} “${value.title}”${value.draft ? ' (draft)' : ''} from the admin panel`;
+  const result = await writeEntry(token, target, serializeEntry(value, previous), {sha: isNew ? undefined : sha, message});
+  if (result.error) return again({error: result.text}, result.error === 'conflict' ? 409 : 502);
+  const done = value.draft
+    ? `Saved “${value.title}” as a draft. It isn’t on the site.`
+    : `Published “${value.title}”. The site rebuilds in about two minutes.`;
+  return redirect(`/admin/content?message=${encodeURIComponent(done)}`);
+}
+
 /** The numbers on the Guestbook and Reports tabs: what waits, and what is stored. */
 async function tabCounts(env) {
   const [guestbook, reports] = await Promise.all([settle(() => countEntries(env)), settle(() => countReports(env))]);
@@ -629,7 +721,8 @@ export async function adminRequest(request, env) {
   if (path === '/admin/guestbook' || path.startsWith('/admin/guestbook/')) return guestbookAdmin(request, env, path, url, counts);
   if (path === '/admin/settings' || path.startsWith('/admin/settings/')) return settingsRequest(request, env, path, url, counts);
   if (path === '/admin/seo' || path.startsWith('/admin/seo/')) return seoRequest(request, env, path, url, counts);
-  if (path === '/admin/content') return html(contentPage(await readReport(env), {counts}));
+  if (['/admin/content/new', '/admin/content/edit', '/admin/content/save'].includes(path)) return editorRequest(request, env, path, url, counts, session);
+  if (path === '/admin/content') return html(contentPage(await readReport(env), {counts, message: url.searchParams.get('message')}));
 
   const connect = path.match(/^\/admin\/connect\/([a-z]+)$/);
   if (connect) return startConnect(request, env, connect[1]);
@@ -732,7 +825,7 @@ async function finishGithubLogin(request, env) {
     return html(page('Not permitted', `<h1>Not permitted</h1><p>This admin surface is limited to one account.</p>`), 403);
   }
 
-  return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, who.login), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
+  return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, who.login, token.access_token), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
 }
 
 async function startConnect(request, env, platform) {

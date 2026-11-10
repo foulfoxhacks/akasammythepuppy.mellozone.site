@@ -699,7 +699,9 @@ test('the content library lists posts and changelog entries with their edit link
   const body = await (await get('/admin/content', {env, cookie: session})).text();
   assert.match(body, /Blog posts \(1\)/);
   assert.match(body, /Changelog \(1\)/);
-  assert.match(body, /href="https:\/\/github\.com\/foulfoxhacks\/akasammythepuppy\.mellozone\.site\/edit\/main\/astro\/src\/content\/blog\/2026-11-04-back-to-streaming\.md">Edit on GitHub<\/a>/);
+  assert.match(body, /<a href="\/admin\/content\/edit\?file=blog\/2026-11-04-back-to-streaming\.md">Edit<\/a>/);
+  assert.match(body, /href="https:\/\/github\.com\/foulfoxhacks\/akasammythepuppy\.mellozone\.site\/edit\/main\/astro\/src\/content\/blog\/2026-11-04-back-to-streaming\.md">on GitHub<\/a>/);
+  assert.match(body, /<a class="button" href="\/admin\/content\/new\?collection=blog">New blog post<\/a>/);
   assert.match(body, /<span class="flag">Search title is 61 characters<\/span>/);
 });
 
@@ -732,4 +734,199 @@ test('settings need a session like everything else', async () => {
   const response = await postForm('/admin/settings/announcement', {on: '1', message: 'Hijacked'}, {env, cookie: ''});
   assert.equal(response.status, 303);
   assert.equal(db.store.size, 0);
+});
+
+// ---------------------------------------------------------------------------- post editor
+
+const CONTENTS = 'https://api.github.com/repositories/1269481614/contents/astro/src/content/';
+const POST = `---
+title: "I’m Back!"
+summary: "A short summary of the post."
+date: 2026-11-04
+slug: back-to-streaming
+image: /assets/images/back.webp
+imageAlt: "Sammy waving"
+imageWidth: 1200
+imageHeight: 630
+keywords:
+  - streaming
+  - furry
+  - VRChat
+---
+
+## A lot has changed
+
+The post itself.
+`;
+const b64 = (value) => Buffer.from(value, 'utf8').toString('base64');
+const unb64 = (value) => Buffer.from(value, 'base64').toString('utf8');
+
+// GitHub's contents API for one repository, as a Map of path to {sha, text}.
+function githubStub(files = {}) {
+  const store = new Map(Object.entries(files).map(([path, value]) => [path, {sha: 'sha-1', text: value}]));
+  const calls = [];
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    const auth = new Headers(init.headers).get('authorization');
+    calls.push({url, method: init.method || 'GET', auth, body: init.body ? JSON.parse(init.body) : null});
+    if (!url.startsWith(CONTENTS)) throw new Error(`unexpected upstream call: ${url}`);
+    const path = url.slice(CONTENTS.length).split('?')[0];
+    if ((init.method || 'GET') === 'GET') {
+      if (path === 'blog' || path === 'changelog') return new Response('[]', {headers: {'content-type': 'application/json'}});
+      const found = store.get(path);
+      return found
+        ? new Response(JSON.stringify({sha: found.sha, content: b64(found.text)}), {headers: {'content-type': 'application/json'}})
+        : new Response('{"message":"Not Found"}', {status: 404});
+    }
+    const body = JSON.parse(init.body);
+    const existing = store.get(path);
+    if (existing && body.sha !== existing.sha) return new Response('{"message":"conflict"}', {status: 409});
+    store.set(path, {sha: 'sha-2', text: unb64(body.content)});
+    return new Response(JSON.stringify({commit: {sha: 'c0ffee', html_url: 'https://github.com/commit'}}), {status: existing ? 200 : 201, headers: {'content-type': 'application/json'}});
+  };
+  return {store, calls, restore: () => { globalThis.fetch = previous; }};
+}
+
+const editorForm = (fields) => ({
+  collection: 'blog', file: 'blog/2026-11-04-back-to-streaming.md', sha: 'sha-1',
+  title: 'I’m Back!', summary: 'A short summary of the post.', body: '## A lot has changed\n\nThe post, edited.',
+  date: '2026-11-04', updated: '2026-11-10', slug: 'back-to-streaming', keywords: 'streaming\nfurry\nVRChat', ...fields
+});
+
+test('sign-in seals the GitHub token into the session, never in readable form', async () => {
+  const {session} = await signIn(stubEnv());
+  const payload = JSON.parse(Buffer.from(session.split('=')[1].split('.')[0], 'base64url').toString('utf8'));
+  assert.ok(payload.gh, 'the session carries a sealed token');
+  assert.doesNotMatch(session + payload.gh, /gh-token/, 'the token itself never appears');
+});
+
+test('a post opens from GitHub in the editor with every field filled in', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
+  try {
+    const response = await get('/admin/content/edit?file=blog/2026-11-04-back-to-streaming.md', {env, cookie: session});
+    assert.equal(response.status, 200);
+    const page = await response.text();
+    assert.match(page, /<h1>Edit “I’m Back!”<\/h1>/);
+    assert.match(page, /<input id="title" name="title" type="text" maxlength="200" value="I’m Back!" required\/>/);
+    assert.match(page, /name="keywords"[^>]*>streaming\nfurry\nVRChat<\/textarea>/);
+    assert.match(page, /name="sha" value="sha-1"/);
+    assert.match(page, /<a href="https:\/\/akasammythepuppy\.me\/blog\/back-to-streaming\/">View the live page<\/a>/);
+    assert.doesNotMatch(page, /<script/i);
+    assert.equal(github.calls[0].auth, 'Bearer gh-token', 'GitHub is called with the token from sign-in');
+  } finally { github.restore(); }
+});
+
+test('publishing commits the edit as Sammy, and keeps the frontmatter the editor doesn’t touch', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
+  try {
+    const response = await postForm('/admin/content/save', editorForm(), {env, cookie: session});
+    assert.equal(response.status, 303);
+    assert.match(decodeURIComponent(response.headers.get('location')), /message=Published “I’m Back!”\. The site rebuilds in about two minutes\./);
+    const put = github.calls.find((call) => call.method === 'PUT');
+    assert.equal(put.body.message, 'Edit blog post “I’m Back!” from the admin panel');
+    assert.equal(put.body.branch, 'main');
+    assert.equal(put.body.sha, 'sha-1', 'the commit says which version it replaces');
+    const written = github.store.get('blog/2026-11-04-back-to-streaming.md').text;
+    assert.match(written, /^---\ntitle: "I’m Back!"\nsummary: "A short summary of the post\."\ndate: 2026-11-04\nupdated: "2026-11-10"\nslug: back-to-streaming\nkeywords:\n  - "streaming"\n  - "furry"\n  - "VRChat"\nimage: \/assets\/images\/back\.webp\nimageAlt: "Sammy waving"\nimageWidth: 1200\nimageHeight: 630\n---\n\n## A lot has changed\n\nThe post, edited\.\n$/);
+  } finally { github.restore(); }
+});
+
+test('a new post gets a dated file, made from its title, and can’t replace one that exists', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = githubStub({'blog/2026-11-10-taken.md': POST});
+  try {
+    const fields = {file: '', sha: '', slug: '', title: 'Streaming schedule: Fall 2026!', date: '2026-11-10', updated: '', draft: '1'};
+    const response = await postForm('/admin/content/save', editorForm(fields), {env, cookie: session});
+    assert.match(decodeURIComponent(response.headers.get('location')), /Saved “Streaming schedule: Fall 2026!” as a draft/);
+    const put = github.calls.find((call) => call.method === 'PUT');
+    assert.equal(put.url, `${CONTENTS}blog/2026-11-10-streaming-schedule-fall-2026.md`);
+    assert.equal(put.body.sha, undefined, 'a new file has no previous version');
+    assert.equal(put.body.message, 'Add blog post “Streaming schedule: Fall 2026!” (draft) from the admin panel');
+    assert.match(github.store.get('blog/2026-11-10-streaming-schedule-fall-2026.md').text, /\ndraft: true\n/);
+
+    const clash = await postForm('/admin/content/save', editorForm({...fields, slug: 'taken'}), {env, cookie: session});
+    assert.equal(clash.status, 409);
+    assert.match(await clash.text(), /already a post at that date and address/);
+  } finally { github.restore(); }
+});
+
+test('a post that would break the build or the audit is refused, with what was typed kept', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
+  try {
+    const cases = [
+      [{keywords: 'just\ntwo'}, /Give 3 to 12 keywords/],
+      [{body: 'Intro\n\n# A second main heading\n'}, /Line 3 starts with “# ”/],
+      [{searchTitle: 'x'.repeat(61)}, /Search titles are cut off after about 60 characters/],
+      [{date: '2026-13-40'}, /Pick the date it was published/],
+      [{title: ''}, /Give it a title/]
+    ];
+    for (const [fields, message] of cases) {
+      const response = await postForm('/admin/content/save', editorForm({...fields, summary: 'Keep this summary'}), {env, cookie: session});
+      assert.equal(response.status, 400, JSON.stringify(fields));
+      const page = await response.text();
+      assert.match(page, message);
+      assert.match(page, /Nothing was published/);
+      assert.match(page, />Keep this summary<\/textarea>/, 'what was typed is still there');
+    }
+    const changelog = await postForm('/admin/content/save', editorForm({collection: 'changelog', file: '', sha: '', title: 'x'.repeat(61)}), {env, cookie: session});
+    assert.match(await changelog.text(), /give a search title of 60 or less/, 'changelog entries need a search title when the title is long');
+    assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0, 'nothing was committed');
+  } finally { github.restore(); }
+});
+
+test('an edit made against an older version is refused instead of overwriting', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
+  try {
+    const response = await postForm('/admin/content/save', editorForm({sha: 'sha-0'}), {env, cookie: session});
+    assert.equal(response.status, 409);
+    assert.match(await response.text(), /changed on GitHub since you opened it/);
+    assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0);
+  } finally { github.restore(); }
+});
+
+test('the editor reaches only post and changelog files', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = githubStub();
+  try {
+    for (const file of ['../../wrangler.jsonc', 'blog/../../../.github/workflows/x.md', 'blog/notes.md', 'pages/2026-11-04-x.md', 'blog/2026-11-04-x.md.js']) {
+      const view = await get(`/admin/content/edit?file=${encodeURIComponent(file)}`, {env, cookie: session});
+      assert.equal(view.status, 404, file);
+      const save = await postForm('/admin/content/save', editorForm({file}), {env, cookie: session});
+      assert.equal(save.status, 303, file);
+    }
+    assert.equal(github.calls.length, 0, 'GitHub was never asked for anything');
+  } finally { github.restore(); }
+});
+
+test('a session from before publishing existed is asked to sign in again', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const [name, value] = session.split('=');
+  const payload = JSON.parse(Buffer.from(value.split('.')[0], 'base64url').toString('utf8'));
+  delete payload.gh;
+  // Re-sign the trimmed payload the way the Worker does.
+  const {createHmac} = await import('node:crypto');
+  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const signature = createHmac('sha256', env.ADMIN_SESSION_KEY).update(encoded).digest('base64url');
+  const old = `${name}=${encoded}.${signature}`;
+  const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
+  try {
+    const view = await get('/admin/content/edit?file=blog/2026-11-04-back-to-streaming.md', {env, cookie: old});
+    assert.equal(view.status, 403);
+    assert.match(await view.text(), /Sign out and sign in again/);
+    const save = await postForm('/admin/content/save', editorForm(), {env, cookie: old});
+    assert.equal(save.status, 403);
+    assert.equal(github.calls.length, 0);
+  } finally { github.restore(); }
 });

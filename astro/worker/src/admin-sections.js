@@ -136,7 +136,7 @@ function entryRows(list) {
 <td data-label="Date"><span class="measure">${escapeHtml(entry.date ?? '')}${entry.updated && entry.updated !== entry.date ? `, updated ${escapeHtml(entry.updated)}` : ''}</span></td>
 <td data-label="Status"><span class="tag ${entry.draft ? 'pending' : entry.live ? 'approved' : 'missing'}">${status}</span></td>
 <td data-label="In search"><span class="measure">Title ${searchTitle.length} · description ${description.length} characters · ${plural(entry.keywords.length, 'keyword')} · ${plural(entry.words, 'word')}</span>${entry.notes.length ? `<br/>${flags(entry.notes)}` : ''}</td>
-<td data-label="Edit"><a href="${escapeHtml(`${REPOSITORY}/edit/main/${entry.file}`)}">Edit on GitHub</a></td>
+<td data-label="Edit"><a href="/admin/content/edit?file=${escapeHtml(entry.file.replace(/^astro\/src\/content\//, ''))}">Edit</a> <span class="measure"><a href="${escapeHtml(`${REPOSITORY}/edit/main/${entry.file}`)}">on GitHub</a></span></td>
 </tr>`;
   }).join('');
 }
@@ -149,7 +149,7 @@ function entryTable(id, title, list) {
 </table></div>`;
 }
 
-export function contentPage(report, {counts} = {}) {
+export function contentPage(report, {counts, message} = {}) {
   if (!report) return missingReport('Content', '/admin/content', counts);
   const {blog, changelog} = report.content;
   const all = [...blog, ...changelog];
@@ -157,7 +157,9 @@ export function contentPage(report, {counts} = {}) {
   const notes = all.filter((entry) => entry.notes.length).length;
   return page('Content', `
 <div class="page-head"><h1>Content</h1>
-<p class="sub">Every blog post and changelog entry, with what search results show for it. Edit on GitHub opens the file, and saving it there publishes the change in a couple of minutes.</p></div>
+<p class="sub">Every blog post and changelog entry, with what search results show for it. Publishing commits the post to GitHub as you, and the site rebuilds in about two minutes.</p>
+<div class="actions"><a class="button" href="/admin/content/new?collection=blog">New blog post</a><a class="button ghost" href="/admin/content/new?collection=changelog">New changelog entry</a></div></div>
+${notices({message})}
 <div class="tiles">
 ${tile('Blog posts', blog.length.toLocaleString('en-US'), `${plural(blog.filter((entry) => entry.live).length, 'published post')}`)}
 ${tile('Changelog', changelog.length.toLocaleString('en-US'), 'entries, newest first')}

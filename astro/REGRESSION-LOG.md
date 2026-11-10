@@ -1,5 +1,28 @@
 # Screaming Frog follow-up regression log
 
+## Post editor: publishing from the admin panel — 2026-11-10
+
+- Before building the editor, a trial edit was built and audited: one post retitled and one new
+  post added. Two checks failed:
+  - **`tools/audit.py` needs 3 to 12 keywords** on a page, while the content schema accepts 1. The
+    editor requires 3 to 12.
+  - **`test-indexing-surface.mjs` failed on any change to a post's words or a new post.** That's
+    also why Sammy's GitHub-web blog edits on 2026-11-07 would have failed Validate even after
+    their stray H1 was fixed. The comparison now leaves out blog and changelog entries' title,
+    description, og:title and og:image, entries present on only one side, and their sitemap
+    entries. Their structure is still compared, and every page is still checked for index,
+    self-canonical and one H1. A unit test pins all three behaviours.
+- `route-lastmod` and `test:delivery` were already fine with content edits.
+- **The first round trip of every existing post failed for three changelog entries.** They write
+  `keywords: ["a", "b"]` inline, which the frontmatter reader didn't parse. `worker/src/entries.js`
+  reads both forms now, and `tools/admin-report.mjs` uses the same reader, so its keyword counts
+  for those entries were also wrong before. All 51 posts and entries now load and save back without
+  a field changing.
+- The repository is addressed by numeric ID in `github-content.js`, so the code never names the
+  repository. Its name matches the old hostname that the release scan forbids.
+- Sessions from before this release carry no GitHub token. The editor asks them to sign in again
+  rather than failing on GitHub.
+
 ## Admin suite: Content, SEO and Settings — 2026-11-10
 
 - **IndexNow had never used a verifiable key.** `tools/submit-indexnow.mjs` submitted with

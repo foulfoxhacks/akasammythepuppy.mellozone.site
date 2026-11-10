@@ -124,6 +124,12 @@ run no scripts; `worker/src/admin-ui.js` holds their shell and styles, and
   announcement bar and a guestbook switch. `worker/src/site-settings.js` reads them, cached for
   15 seconds, and `feed-pages.js` renders them into pages with the settings' tag in the ETag.
   Apply the schema to the remote database before deploying code that needs a new table.
+- **The post editor** (`worker/src/admin-editor.js`, `entries.js`, `github-content.js`) writes
+  blog posts and changelog entries by committing them to `main` through the GitHub contents API,
+  with the GitHub token from Sammy's sign-in. The token is sealed into the session cookie with
+  `ADMIN_GRANT_KEY`. The repository is addressed by its numeric ID, 1269481614, and only dated
+  files in `src/content/blog/` and `src/content/changelog/` can be read or written. Edits are
+  checked against the content schema and `tools/audit.py`'s rules before anything is committed.
 - **Content and SEO** read `dist/admin/report.json`, which `tools/admin-report.mjs` writes at the
   end of every build. Every `/admin/` address runs the Worker first, so it is never served as a
   public file.

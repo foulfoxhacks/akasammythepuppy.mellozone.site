@@ -1,5 +1,5 @@
 ---
-title: "Life Update: What Changed Since I Stepped Away From Streaming"
+title: "Life Update: What Changed Since I Left Streaming"
 summary: "A transparent update on what I've been doing since stepping back from streaming, what changed in my life, and where I'm heading next."
 date: "2026-10-24"
 updated: "2026-10-24"

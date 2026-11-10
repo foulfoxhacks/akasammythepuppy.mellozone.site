@@ -273,7 +273,7 @@ function grantState(grant, now = Date.now()) {
 
 
 function graphVersion(env) {
-  return /^v\\d+\\.\\d+$/.test(env.INSTAGRAM_API_VERSION || '') ? env.INSTAGRAM_API_VERSION : 'v26.0';
+  return /^v\d+\.\d+$/.test(env.INSTAGRAM_API_VERSION || '') ? env.INSTAGRAM_API_VERSION : 'v26.0';
 }
 
 function instagramRedirectUri(platform) {
@@ -331,9 +331,9 @@ async function inspectInstagramGrant(env, accessToken) {
   const assetIds = (data.granular_scopes || [])
     .filter((item) => item.scope === 'instagram_basic')
     .flatMap((item) => Array.isArray(item.target_ids) ? item.target_ids : [])
-    .filter((id) => /^\\d+$/.test(String(id)));
+    .filter((id) => /^\d+$/.test(String(id)));
   const candidates = [...new Set([env.INSTAGRAM_USER_ID, ...assetIds]
-    .filter((id) => typeof id === 'string' && /^\\d+$/.test(id)))];
+    .filter((id) => typeof id === 'string' && /^\d+$/.test(id)))];
   if (!candidates.length) {
     throw new Error('Instagram token is valid, but Meta returned no Instagram asset ID. Add the Instagram account to the login configuration or set INSTAGRAM_USER_ID on the Worker.');
   }

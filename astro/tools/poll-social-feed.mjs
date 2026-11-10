@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { writeOptimizedCacheImage } from './image-cache.mjs';
 import { PUBLIC_ROOT, recordFeedCheck } from './feed-contract.mjs';
 import {activateReconnect} from './tiktok-grant.mjs';
-import {adminAccessToken} from './platform-grants.mjs';
+import {adminGrant,adminAccessToken} from './platform-grants.mjs';
 
 export const ROOT = PUBLIC_ROOT;
 const DATA_DIR = path.join(ROOT, 'assets', 'data');
@@ -33,7 +33,7 @@ const FEED_LIMIT = clampInt(process.env.SOCIAL_FEED_LIMIT, 16, 4, 16);
 const SOURCE_LIMIT = clampInt(process.env.SOCIAL_FEED_SOURCE_LIMIT, 12, 6, 20);
 const BLUESKY_HANDLE = process.env.BLUESKY_HANDLE || 'akasammythepuppy.me';
 const TIKTOK_USERNAME = process.env.TIKTOK_USERNAME || 'akasammythepuppy';
-const INSTAGRAM_API_VERSION = process.env.INSTAGRAM_API_VERSION || 'v25.0';
+const INSTAGRAM_API_VERSION = process.env.INSTAGRAM_API_VERSION || 'v26.0';
 const INSTAGRAM_AUTH_MODE = String(process.env.INSTAGRAM_AUTH_MODE || 'auto').toLowerCase();
 const YOUTUBE_CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID || 'UCug0-yBZw7F7CXfIymeBrYQ';
 const YOUTUBE_API_ITEMS = 15;
@@ -110,12 +110,14 @@ async function loadEncryptedState(key) {
 export async function loadMediaKitTokens() {
   const state = await loadEncryptedState(parseStateKey(process.env.SOCIAL_FEED_STATE_KEY));
   const fromAdmin = Object.fromEntries(await Promise.all(['tiktok', 'instagram', 'twitch', 'kick']
-    .map(async (platform) => [platform, await adminAccessToken(platform, process.env, fetch, warn)])));
+    .map(async (platform) => [platform, await adminGrant(platform, process.env, fetch, warn)])));
   return {
-    tiktok: fromAdmin.tiktok || state.tiktok?.accessToken || process.env.TIKTOK_ACCESS_TOKEN || null,
-    instagram: fromAdmin.instagram || state.instagram?.accessToken || process.env.INSTAGRAM_ACCESS_TOKEN || null,
-    twitch: fromAdmin.twitch || process.env.TWITCH_ACCESS_TOKEN || null,
-    kick: fromAdmin.kick || process.env.KICK_ACCESS_TOKEN || null
+    tiktok: fromAdmin.tiktok?.accessToken || state.tiktok?.accessToken || process.env.TIKTOK_ACCESS_TOKEN || null,
+    instagram: fromAdmin.instagram?.accessToken || state.instagram?.accessToken || process.env.INSTAGRAM_ACCESS_TOKEN || null,
+    instagramUserId: fromAdmin.instagram?.accountId || process.env.INSTAGRAM_USER_ID || null,
+    instagramAuthMode: fromAdmin.instagram ? 'facebook' : INSTAGRAM_AUTH_MODE,
+    twitch: fromAdmin.twitch?.accessToken || process.env.TWITCH_ACCESS_TOKEN || null,
+    kick: fromAdmin.kick?.accessToken || process.env.KICK_ACCESS_TOKEN || null
   };
 }
 
@@ -343,8 +345,10 @@ async function fetchTikTok(state) {
 }
 
 async function maybeRefreshInstagramToken(state, keyConfigured) {
-  const administered = await adminAccessToken('instagram', process.env, fetch, warn);
-  if (administered) return administered;
+  const administered = await adminGrant('instagram', process.env, fetch, warn);
+  if (administered) {
+    return {accessToken: administered.accessToken, accountId: administered.accountId, mode: 'facebook'};
+  }
   const environmentToken = process.env.INSTAGRAM_ACCESS_TOKEN || null;
   let accessToken = environmentToken || state.instagram?.accessToken || null;
   if (!accessToken) return null;
@@ -374,7 +378,7 @@ async function maybeRefreshInstagramToken(state, keyConfigured) {
     if (!state.instagram?.accessToken && keyConfigured) {
       state.instagram = { accessToken, refreshedAt: new Date().toISOString() };
     }
-    return accessToken;
+    return {accessToken, accountId: process.env.INSTAGRAM_USER_ID || null, mode: INSTAGRAM_AUTH_MODE};
   }
 
   const url = new URL('https://graph.instagram.com/refresh_access_token');
@@ -395,19 +399,21 @@ async function maybeRefreshInstagramToken(state, keyConfigured) {
     // rather than losing the platform, and let the media request decide.
     warn(`instagram: token extension failed (${error.message}); continuing with the current token`);
   }
-  return accessToken;
+  return {accessToken, accountId: process.env.INSTAGRAM_USER_ID || null, mode: INSTAGRAM_AUTH_MODE};
 }
 
 async function fetchInstagram(state, keyConfigured) {
-  const accessToken = await maybeRefreshInstagramToken(state, keyConfigured);
-  if (!accessToken) return { configured: false, items: [] };
+  const credential = await maybeRefreshInstagramToken(state, keyConfigured);
+  if (!credential?.accessToken) return { configured: false, items: [] };
 
-  const userId = process.env.INSTAGRAM_USER_ID || 'me';
+  const {accessToken} = credential;
+  const mode = credential.mode || INSTAGRAM_AUTH_MODE;
+  const userId = credential.accountId || process.env.INSTAGRAM_USER_ID || 'me';
   const endpointCandidates = [];
-  if (INSTAGRAM_AUTH_MODE !== 'facebook') {
+  if (mode !== 'facebook') {
     endpointCandidates.push({ mode: 'instagram', url: new URL(`https://graph.instagram.com/${INSTAGRAM_API_VERSION}/${encodeURIComponent(userId)}/media`) });
   }
-  if (INSTAGRAM_AUTH_MODE !== 'instagram' && userId !== 'me') {
+  if (mode !== 'instagram' && userId !== 'me') {
     endpointCandidates.push({ mode: 'facebook', url: new URL(`https://graph.facebook.com/${INSTAGRAM_API_VERSION}/${encodeURIComponent(userId)}/media`) });
   }
   if (!endpointCandidates.length) {

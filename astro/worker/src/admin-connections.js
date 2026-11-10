@@ -9,7 +9,7 @@
 //     8 September 2026 while viewer counts, which an app token can read, kept refreshing.
 //   - A TikTok grant needs re-consent whenever its scope set changes. The current grant returns
 //     videos but no statistics, so it is missing user.info.stats.
-//   - A long-lived Instagram token expires sixty days after it is issued.
+//   - Instagram uses the Facebook Login for Business configuration and a system-user token.
 //
 // So this page is not a convenience. For Twitch it is the only maintainable way to hold the
 // credential at all.
@@ -92,29 +92,21 @@ export const PLATFORMS = {
   instagram: {
     label: 'Instagram',
     account: 'akasammythepuppy',
-    authorize: 'https://www.instagram.com/oauth/authorize',
-    token: 'https://api.instagram.com/oauth/access_token',
-    exchange: {
-      url: 'https://graph.instagram.com/access_token',
-      grantType: 'ig_exchange_token'
-    },
-    refresh: {
-      url: 'https://graph.instagram.com/refresh_access_token',
-      grantType: 'ig_refresh_token'
-    },
+    authorize: 'https://www.facebook.com/dialog/oauth',
+    token: 'https://graph.facebook.com/v26.0/oauth/access_token',
     clientIdParam: 'client_id',
     clientIdVar: 'INSTAGRAM_CLIENT_ID',
     clientSecretVar: 'INSTAGRAM_CLIENT_SECRET',
-    scopes: ['instagram_business_basic', 'instagram_business_manage_insights'],
+    configIdVar: 'INSTAGRAM_LOGIN_CONFIG_ID',
+    scopes: ['instagram_basic'],
     scopeSeparator: ',',
     pkce: false,
-    proven: false,
+    proven: true,
     identity: {
-      url: 'https://graph.instagram.com/me?fields=username',
-      pick: (body) => body?.username
+      url: 'https://graph.facebook.com/v26.0/me?fields=id,name',
+      pick: (body) => body?.name
     },
-    why: 'A long-lived token expires sixty days after it is issued and can only be extended while it is still valid.',
-    confirm: 'Instagram-Login endpoints and scope names could not be read from the build environment (Meta documentation requires a login). Confirm them against the app in the Meta dashboard; a wrong value fails on the consent screen with a named error rather than silently.'
+    why: 'Uses Facebook Login for Business and the configured system-user token. The Meta configuration controls token lifetime and granted assets; this setup is configured for a non-expiring token.'
   },
   kick: {
     label: 'Kick',
@@ -277,6 +269,101 @@ function grantState(grant, now = Date.now()) {
   }
   if (!grant.refreshToken && Number.isFinite(expires) && expires <= now) return {state: 'expired', detail: 'The access token has lapsed and there is nothing to refresh it with.'};
   return {state: 'connected', detail: `Account ${grant.identity}. Scopes ${(grant.scopes || []).join(', ')}.`};
+}
+
+
+function graphVersion(env) {
+  return /^v\d+\.\d+$/.test(env.INSTAGRAM_API_VERSION || '') ? env.INSTAGRAM_API_VERSION : 'v26.0';
+}
+
+function instagramRedirectUri(platform) {
+  return new URL(`/admin/oauth/${platform}/callback`, SITE_ORIGIN).toString();
+}
+
+async function instagramGraphJson(url, accessToken) {
+  const response = await fetch(url, {
+    headers: {authorization: `Bearer ${accessToken}`, accept: 'application/json'},
+    signal: AbortSignal.timeout(15000)
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || payload.error) {
+    const detail = payload.error?.message || payload.error_description || `HTTP ${response.status}`;
+    throw new Error(`Instagram Graph API: ${String(detail).slice(0, 180)}`);
+  }
+  return payload;
+}
+
+// Facebook Login for Business returns a one-use authorization code. Exchange it directly for
+// the configured business/system-user token. Do not run the Instagram Login 60-day exchange.
+async function exchangeInstagramCode(env, code, redirectUri) {
+  const url = new URL(`https://graph.facebook.com/${graphVersion(env)}/oauth/access_token`);
+  url.searchParams.set('client_id', env.INSTAGRAM_CLIENT_ID);
+  url.searchParams.set('client_secret', env.INSTAGRAM_CLIENT_SECRET);
+  url.searchParams.set('redirect_uri', redirectUri);
+  url.searchParams.set('code', code);
+  const response = await fetch(url, {headers: {accept: 'application/json'}, signal: AbortSignal.timeout(15000)});
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || payload.error || !payload.access_token) {
+    const detail = payload.error?.message || payload.error_description || `HTTP ${response.status}`;
+    throw new Error(`Instagram code exchange: ${String(detail).slice(0, 180)}`);
+  }
+  return payload;
+}
+
+// A system-user token's /me is the system user, not the Instagram profile. Inspect the token's
+// granted assets, then verify the selected Instagram account directly before storing anything.
+async function inspectInstagramGrant(env, accessToken) {
+  const appToken = `${env.INSTAGRAM_CLIENT_ID}|${env.INSTAGRAM_CLIENT_SECRET}`;
+  const debugUrl = new URL(`https://graph.facebook.com/${graphVersion(env)}/debug_token`);
+  debugUrl.searchParams.set('input_token', accessToken);
+  debugUrl.searchParams.set('access_token', appToken);
+  const debug = await instagramGraphJson(debugUrl, appToken);
+  const data = debug.data;
+  if (!data?.is_valid) throw new Error('Instagram token inspection says the access token is invalid');
+  if (String(data.app_id) !== String(env.INSTAGRAM_CLIENT_ID)) {
+    throw new Error('Instagram token belongs to a different Meta app');
+  }
+  const scopes = Array.isArray(data.scopes) ? data.scopes : [];
+  if (!scopes.includes('instagram_basic')) {
+    throw new Error(`Instagram token is missing instagram_basic; granted: ${scopes.join(', ') || 'none'}`);
+  }
+
+  const assetIds = (data.granular_scopes || [])
+    .filter((item) => item.scope === 'instagram_basic')
+    .flatMap((item) => Array.isArray(item.target_ids) ? item.target_ids : [])
+    .filter((id) => /^\d+$/.test(String(id)));
+  const candidates = [...new Set([env.INSTAGRAM_USER_ID, ...assetIds]
+    .filter((id) => typeof id === 'string' && /^\d+$/.test(id)))];
+  if (!candidates.length) {
+    throw new Error('Instagram token is valid, but Meta returned no Instagram asset ID. Add the Instagram account to the login configuration or set INSTAGRAM_USER_ID on the Worker.');
+  }
+
+  let verified = null;
+  for (const id of candidates) {
+    const profileUrl = new URL(`https://graph.facebook.com/${graphVersion(env)}/${encodeURIComponent(id)}`);
+    profileUrl.searchParams.set('fields', 'id,username');
+    try {
+      const profile = await instagramGraphJson(profileUrl, accessToken);
+      if (String(profile.username || '').toLowerCase() === 'akasammythepuppy') {
+        verified = {id: String(profile.id || id), username: String(profile.username)};
+        break;
+      }
+    } catch {
+      // A granular target may be a different asset type. Try the next candidate, if any.
+    }
+  }
+  if (!verified) {
+    throw new Error('Instagram consent did not grant access to the expected account @akasammythepuppy. Nothing was stored.');
+  }
+
+  const expiresAt = Number(data.expires_at);
+  return {
+    scopes,
+    identity: verified.username,
+    accountId: verified.id,
+    tokenType: data.type || 'UNKNOWN',
+    expiresAt: Number.isFinite(expiresAt) && expiresAt > 0 ? new Date(expiresAt * 1000).toISOString() : null
+  };
 }
 
 async function exchange(env, definition, parameters) {
@@ -935,7 +1022,7 @@ async function startConnect(request, env, platform) {
   const definition = PLATFORMS[platform];
   if (!definition) return errorRedirect('Unknown platform');
   if (request.method !== 'POST') return redirect('/admin/connections');
-  for (const name of [definition.clientIdVar, definition.clientSecretVar]) {
+  for (const name of [definition.clientIdVar, definition.clientSecretVar, ...(platform === 'instagram' ? [definition.configIdVar] : [])]) {
     if (!env[name]) return errorRedirect(`${name} is not set on the Worker, so ${definition.label} cannot be connected.`);
   }
 
@@ -946,8 +1033,17 @@ async function startConnect(request, env, platform) {
   const url = new URL(definition.authorize);
   url.searchParams.set(definition.clientIdParam, env[definition.clientIdVar]);
   url.searchParams.set('response_type', 'code');
-  url.searchParams.set('redirect_uri', new URL(`/admin/oauth/${platform}/callback`, request.url).toString());
-  url.searchParams.set('scope', definition.scopes.join(definition.scopeSeparator));
+  url.searchParams.set('redirect_uri', platform === 'instagram'
+    ? instagramRedirectUri(platform)
+    : new URL(`/admin/oauth/${platform}/callback`, request.url).toString());
+  if (platform === 'instagram') {
+    url.searchParams.set('config_id', env[definition.configIdVar]);
+    url.searchParams.set('display', 'popup');
+    url.searchParams.set('override_default_response_type', 'true');
+    url.searchParams.set('prompt', 'login');
+  } else {
+    url.searchParams.set('scope', definition.scopes.join(definition.scopeSeparator));
+  }
   url.searchParams.set('state', state);
   if (verifier) {
     const digest = await crypto.subtle.digest('SHA-256', encoder.encode(verifier));
@@ -974,15 +1070,31 @@ async function finishConnect(request, env, platform) {
   const {verifier} = JSON.parse(record);
 
   try {
+    const redirectUri = platform === 'instagram'
+      ? instagramRedirectUri(platform)
+      : new URL(`/admin/oauth/${platform}/callback`, request.url).toString();
+
+    if (platform === 'instagram') {
+      const token = await exchangeInstagramCode(env, code, redirectUri);
+      const inspected = await inspectInstagramGrant(env, token.access_token);
+      requireScopes(definition, inspected.scopes);
+      const grant = grantFromToken(definition, {...token, scope: inspected.scopes}, null);
+      grant.identity = inspected.identity;
+      grant.accountId = inspected.accountId;
+      grant.tokenType = inspected.tokenType;
+      grant.expiresAt = inspected.expiresAt;
+      await writeGrant(env, platform, grant);
+      return redirect(`/admin/connections?connected=${platform}`);
+    }
+
     let token = await exchange(env, definition, {
       grant_type: 'authorization_code',
       code,
-      redirect_uri: new URL(`/admin/oauth/${platform}/callback`, request.url).toString(),
+      redirect_uri: redirectUri,
       ...(verifier ? {code_verifier: verifier} : {})
     });
 
-    // Instagram's authorization code buys a short-lived token that must then be exchanged for
-    // the long-lived one; every other platform here returns what it will keep using.
+    // Other platforms return the access token that the Worker will keep using.
     if (definition.exchange && token.access_token) {
       const exchangeUrl = new URL(definition.exchange.url);
       exchangeUrl.searchParams.set('grant_type', definition.exchange.grantType);
@@ -1030,6 +1142,8 @@ async function machineGrant(request, env, platform) {
     expiresAt: grant.expiresAt,
     scopes: grant.scopes,
     identity: grant.identity,
+    accountId: grant.accountId || null,
+    tokenType: grant.tokenType || null,
     refreshedAt: grant.refreshedAt
   });
 }

@@ -4,7 +4,7 @@ summary: "The admin area now opens on an overview of what needs Sammy: guestbook
 description: "The admin area now opens on an overview: guestbook messages waiting, stored reports, boops, live status and platform connections."
 searchTitle: "An admin control panel"
 date: 2026-11-09
-updated: "2026-11-09"
+updated: "2026-11-10"
 slug: admin-control-panel
 keywords:
   - admin dashboard
@@ -43,6 +43,15 @@ as dates instead of raw timestamps.
 
 The admin pages still run no scripts at all. Everything is plain HTML and forms, and images can only
 come from this site. Only Sammy's GitHub account can sign in, as before.
+
+## Sign-in update, November 10
+
+Sign-in stopped with "GitHub did not return a token (no_answer)", which didn't say what went wrong.
+The request that trades GitHub's sign-in code for a token now names the site, as the rest of the
+admin's GitHub requests already did. A failed sign-in now shows GitHub's own error code, or the
+HTTP status of an answer that wasn't a token, or that GitHub couldn't be reached. New checks in
+`tools/test-admin-connections.mjs` cover each of those answers and confirm the page never shows
+the app's secret.
 
 ## Also fixed
 

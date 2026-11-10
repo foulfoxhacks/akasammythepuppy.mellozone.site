@@ -42,14 +42,14 @@ function stubEnv(overrides = {}) {
 
 // Every upstream call the module makes, answered from a table. Anything unexpected throws, so a
 // test cannot accidentally pass by reaching the real internet.
-function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200} = {}) {
+function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200, githubToken} = {}) {
   const calls = [];
   const previous = globalThis.fetch;
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
-    calls.push({url, method: init.method || 'GET', body: init.body ? String(init.body) : null});
+    calls.push({url, method: init.method || 'GET', body: init.body ? String(init.body) : null, userAgent: new Headers(init.headers).get('user-agent')});
     const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json'}});
-    if (url.startsWith('https://github.com/login/oauth/access_token')) return reply({access_token: 'gh-token'});
+    if (url.startsWith('https://github.com/login/oauth/access_token')) return githubToken ? githubToken() : reply({access_token: 'gh-token'});
     if (url.startsWith('https://api.github.com/user')) return reply({login: githubLogin});
     if (url.startsWith('https://open.tiktokapis.com/v2/oauth/token')) {
       return reply(tokenStatus === 200 ? {
@@ -538,4 +538,50 @@ test('the greeting follows the time in Sammy’s time zone', () => {
   assert.equal(at('2026-11-09T19:00:00Z'), 'Good afternoon, Sammy');
   assert.equal(at('2026-11-10T02:00:00Z'), 'Good evening, Sammy');
   assert.match(overviewPage(data, {now: new Date('2026-11-09T14:00:00Z')}), /Nothing is waiting on you\. Go boop something\./);
+});
+
+// ---------------------------------------------------------------------------- sign-in failures
+
+// Runs the GitHub callback with a chosen answer from the token endpoint.
+async function callbackWith(githubToken) {
+  const env = stubEnv();
+  const upstream = stubFetch({githubToken});
+  try {
+    const start = await get('/admin/login', {env});
+    const state = cookieValue(start, 'admin_oauth_state');
+    const done = await get(`/admin/callback?code=abc&state=${state}`, {env, cookie: `admin_oauth_state=${state}`});
+    return {status: done.status, body: await done.text(), calls: upstream.calls};
+  } finally { upstream.restore(); }
+}
+
+test('the token request to GitHub names itself, like the user lookup', async () => {
+  const {calls} = await callbackWith();
+  for (const prefix of ['https://github.com/login/oauth/access_token', 'https://api.github.com/user']) {
+    const call = calls.find((entry) => entry.url.startsWith(prefix));
+    assert.ok(call, `${prefix} was called`);
+    assert.equal(call.userAgent, 'akasammythepuppy-admin', `${prefix} sends a User-Agent`);
+  }
+});
+
+test('a failed sign-in says what GitHub answered, and never shows a credential', async () => {
+  const cases = [
+    [() => new Response('Request forbidden by administrative rules.', {status: 403, headers: {'content-type': 'text/plain'}}), /answered with something other than a token/, /<code>not_json<\/code>, HTTP 403/],
+    [() => new Response(JSON.stringify({error: 'incorrect_client_credentials', error_description: 'The client_id and/or client_secret passed are incorrect.'}), {headers: {'content-type': 'application/json'}}), /client ID or secret on the Worker needs checking/, /<code>incorrect_client_credentials<\/code>/],
+    [() => new Response(JSON.stringify({error: 'bad_verification_code'}), {headers: {'content-type': 'application/json'}}), /expired or was already used/, /<code>bad_verification_code<\/code>/],
+    [() => { throw new TypeError('network down'); }, /couldn’t reach GitHub/, /<code>unreachable<\/code>/],
+    [() => { throw Object.assign(new Error('slow'), {name: 'TimeoutError'}); }, /took too long/, /<code>timed_out<\/code>/]
+  ];
+  for (const [answer, hint, detail] of cases) {
+    const {status, body} = await callbackWith(answer);
+    assert.equal(status, 400);
+    assert.match(body, hint);
+    assert.match(body, detail);
+    assert.doesNotMatch(body, /gh-secret|admin_session=/, 'the client secret and a session never appear');
+  }
+});
+
+test('an unexpected error code from GitHub is shown as plain text', async () => {
+  const {body} = await callbackWith(() => new Response(JSON.stringify({error: '<script>alert(1)</script>'}), {headers: {'content-type': 'application/json'}}));
+  assert.doesNotMatch(body, /<script>/);
+  assert.match(body, /<code>scriptalert1script<\/code>/, 'only letters, digits and underscores are kept');
 });

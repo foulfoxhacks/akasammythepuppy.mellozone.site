@@ -597,6 +597,49 @@ async function startGithubLogin(request, env) {
   return redirect(url.toString(), {cookies: [setCookie(STATE_COOKIE, state, STATE_TTL_SECONDS)]});
 }
 
+// GitHub asks every API client to name itself, and the user lookup always did. The token request
+// didn't, and a sign-in that came back without a token said only "no_answer".
+const GITHUB_USER_AGENT = 'akasammythepuppy-admin';
+
+const SIGN_IN_HINTS = {
+  incorrect_client_credentials: 'GitHub didn’t accept this site’s app credentials, so the client ID or secret on the Worker needs checking.',
+  bad_verification_code: 'The code from GitHub had expired or was already used.',
+  redirect_uri_mismatch: 'The callback address doesn’t match the GitHub app’s settings.',
+  timed_out: 'GitHub took too long to answer.',
+  unreachable: 'The site couldn’t reach GitHub.',
+  not_json: 'GitHub answered with something other than a token.'
+};
+
+/**
+ * Trades the sign-in code for a token. Whatever happens, the answer says why there's no token:
+ * GitHub's own error code, the HTTP status of a reply that wasn't JSON, or that GitHub couldn't
+ * be reached. None of that is a credential.
+ */
+async function githubToken(env, code, redirectUri) {
+  let response;
+  try {
+    response = await fetch('https://github.com/login/oauth/access_token', {
+      method: 'POST',
+      headers: {'content-type': 'application/x-www-form-urlencoded', accept: 'application/json', 'user-agent': GITHUB_USER_AGENT},
+      body: new URLSearchParams({
+        client_id: env.ADMIN_GITHUB_CLIENT_ID,
+        client_secret: env.ADMIN_GITHUB_CLIENT_SECRET,
+        code,
+        redirect_uri: redirectUri
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+  } catch (error) {
+    return {error: error?.name === 'TimeoutError' ? 'timed_out' : 'unreachable'};
+  }
+  const text = await response.text().catch(() => '');
+  try {
+    return {status: response.ok ? undefined : response.status, ...JSON.parse(text)};
+  } catch {
+    return {status: response.status, error: 'not_json'};
+  }
+}
+
 async function finishGithubLogin(request, env) {
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
@@ -608,25 +651,19 @@ async function finishGithubLogin(request, env) {
   }
   await env.ADMIN_GRANTS.delete(`state:github:${state}`);
 
-  const token = await fetch('https://github.com/login/oauth/access_token', {
-    method: 'POST',
-    headers: {'content-type': 'application/x-www-form-urlencoded', accept: 'application/json'},
-    body: new URLSearchParams({
-      client_id: env.ADMIN_GITHUB_CLIENT_ID,
-      client_secret: env.ADMIN_GITHUB_CLIENT_SECRET,
-      code,
-      redirect_uri: new URL('/admin/callback', request.url).toString()
-    }),
-    signal: AbortSignal.timeout(15000)
-  }).then((response) => response.json()).catch(() => ({}));
+  const token = await githubToken(env, code, new URL('/admin/callback', request.url).toString());
   if (!token.access_token) {
-    const reason = String(token.error ?? 'no_answer').slice(0, 60);
-    console.log(JSON.stringify({type: 'admin_sign_in_failed', reason}));
-    return html(page('Sign-in failed', `<h1>Sign-in failed</h1><p>GitHub did not return a token (${escapeHtml(reason)}). Start again from <a href="/admin/">the admin page</a>.</p>`), 400);
+    const reason = String(token.error ?? 'no_error_given').replace(/[^a-z0-9_]/gi, '').slice(0, 60);
+    console.log(JSON.stringify({type: 'admin_sign_in_failed', reason, status: token.status ?? null}));
+    const hint = SIGN_IN_HINTS[reason] ?? (token.status ? `GitHub answered with HTTP ${token.status} instead of a token.` : 'GitHub sent no token and no reason.');
+    return html(page('Sign-in failed', `<h1>Sign-in failed</h1>
+<p>${escapeHtml(hint)}</p>
+<p class="note">What GitHub answered: <code>${escapeHtml(reason)}</code>${token.status ? `, HTTP ${escapeHtml(token.status)}` : ''}</p>
+<p>Start again from <a href="/admin/">the admin page</a>.</p>`), 400);
   }
 
   const who = await fetch('https://api.github.com/user', {
-    headers: {authorization: `Bearer ${token.access_token}`, accept: 'application/vnd.github+json', 'user-agent': 'akasammythepuppy-admin'},
+    headers: {authorization: `Bearer ${token.access_token}`, accept: 'application/vnd.github+json', 'user-agent': GITHUB_USER_AGENT},
     signal: AbortSignal.timeout(15000)
   }).then((response) => response.json()).catch(() => ({}));
 

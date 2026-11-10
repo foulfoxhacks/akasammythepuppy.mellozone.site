@@ -1,5 +1,20 @@
 # Screaming Frog follow-up regression log
 
+## Admin sign-in said only "no_answer" — 2026-11-10
+
+- Sammy's sign-in stopped at "GitHub did not return a token (no_answer)". The code turned every
+  token-endpoint answer that wasn't JSON, and every network failure, into that one word, so the
+  page couldn't say which happened. GitHub's own errors, such as a wrong client secret, would have
+  shown their real code instead.
+- The attempt isn't in the Worker's logs, which keep about one request in ten.
+- Reproducing it from outside didn't work either. The Cloudflare API connector's sandbox blocks
+  github.com outright ("requests to github.com are not allowed"), which looks like GitHub refusing
+  but isn't. Don't read that 403 as GitHub's answer.
+- The token request was the one GitHub call without a `User-Agent`. It sends one now.
+  `githubToken()` reports GitHub's error code, the HTTP status of a non-JSON answer, or
+  `timed_out` / `unreachable`, and the page shows that with a plain-language hint. Not verified
+  against a real sign-in yet: only Sammy can sign in.
+
 ## Admin control panel — 2026-11-09
 
 - `/admin/` is now an overview, and platform connections moved to `/admin/connections`. The OAuth

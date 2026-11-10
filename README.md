@@ -206,12 +206,12 @@ Finally, so the workflows can read grants: repository variable `ADMIN_GRANT_ENDP
 `https://akasammythepuppy.me`, and repository secret `ADMIN_POLLER_TOKEN` set to the same value as
 the Worker secret.
 
-`worker/src/admin-connections.js` keeps every platform's endpoints and scopes in one table, and
-each entry records whether those URLs are proven against Sammy's own apps. TikTok and Twitch are:
-the poller already calls those token endpoints. Instagram and Kick are not — Meta's documentation
-needs a login and Kick's is behind a robots rule, so their entries carry the correction note in
-`confirm`. A wrong value there fails on the consent screen with the platform's own error text
-shown on the page, not silently.
+`worker/src/admin-connections.js` keeps every platform's endpoints and scopes in one table.
+TikTok, Twitch and the new Instagram Unified Login path are configured; Kick still carries its
+confirmation note. Instagram permissions are defined by the Facebook Login for Business
+configuration, not by a `scope` query parameter. The current connection verifies
+`instagram_basic`; optional insights/demographic collection still requires the corresponding
+Meta permission to be added to the configuration and approved for the app.
 
 A grant is written only after its granted scopes and its account identity have both been checked,
 so a consent screen completed on the wrong account cannot replace a working grant, and grants are

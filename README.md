@@ -189,6 +189,15 @@ Each platform needs its client credentials on the Worker (`TIKTOK_CLIENT_KEY` an
 `INSTAGRAM_CLIENT_SECRET`, `KICK_CLIENT_ID` and `KICK_CLIENT_SECRET`) and this redirect URI
 registered in its developer console:
 
+For Instagram, `INSTAGRAM_CLIENT_ID` is the **Meta App ID** (not the legacy Instagram App ID),
+and `INSTAGRAM_CLIENT_SECRET` is the Meta App Secret. Add `INSTAGRAM_LOGIN_CONFIG_ID` as a
+regular, non-secret Worker variable with the Facebook Login for Business configuration ID.
+The current configuration uses a system-user access token and `instagram_basic`; the Worker
+exchanges the one-use code at Graph API, inspects the token, discovers the granted Instagram asset,
+and verifies the account before sealing the grant. It does not run the old 60-day Instagram Login
+token exchange. Optionally set `INSTAGRAM_USER_ID` on the Worker if Meta's token inspection does
+not return the Instagram asset ID. `INSTAGRAM_API_VERSION` defaults to `v26.0`.
+
 ```text
 https://akasammythepuppy.me/admin/oauth/<platform>/callback
 ```

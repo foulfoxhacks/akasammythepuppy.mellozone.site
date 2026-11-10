@@ -14,7 +14,7 @@ GitHub scheduling and upstream caches can introduce delays.
 | --- | --- | --- |
 | Bluesky | Followers, follows, posts | Public API, fixed approved handle |
 | GitHub | Followers, follows, public repositories, complete public-repository star sum | Public API, fixed approved login; Actions passes its ephemeral `GITHUB_TOKEN` only to fixed GitHub requests |
-| Instagram | Followers, following, posts, recent-post likes and average likes/comments; approved aggregate demographics | Existing professional-account token; username must match; insights require appropriate permission; optional `INSTAGRAM_USER_ID`, `INSTAGRAM_API_VERSION`, `INSTAGRAM_AUTH_MODE=facebook` |
+| Instagram | Followers, following, posts, recent-post likes and average likes/comments; approved aggregate demographics | Meta Facebook Login for Business system-user grant; verified Instagram asset ID is carried from the Worker; Facebook Graph API mode is the default; demographics require the separate insights permission |
 | TikTok | Followers, following, public video total, lifetime likes, sampled video averages | `user.info.profile` for username, `user.info.stats` for totals, `video.list` for samples; the app must have the scopes and the user must reauthorize them. Refresh alone cannot expand an existing grant. |
 | Twitch | Snapshot live viewers; optional follower total | Existing app client ID/secret; optional **user** `TWITCH_ACCESS_TOKEN` for followers |
 | YouTube | Public subscribers (rounded/hidden as reported), videos, views | Optional restricted `YOUTUBE_API_KEY` with Data API enabled |

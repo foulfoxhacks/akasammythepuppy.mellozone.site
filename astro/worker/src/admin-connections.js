@@ -32,9 +32,11 @@ import { latestLive } from './live-status.js';
 import { passesTurnstile } from './turnstile.js';
 import { escapeHtml, overviewPage, page, when } from './admin-ui.js';
 import { contentPage, seoPage, settingsPage } from './admin-sections.js';
-import { readAnnouncement, readSettings, saveSetting } from './site-settings.js';
+import { readAnnouncement, readSettings, readVerification, saveSetting } from './site-settings.js';
 import { submitChanged } from './indexnow.js';
 import { editorPage } from './admin-editor.js';
+import { importPage, importedEntry } from './admin-import.js';
+import { fetchFeed, htmlToMarkdown } from './feed-import.js';
 import { COLLECTIONS, entryFields, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
 import { ENTRY_FILE, readEntry, writeEntry } from './github-content.js';
 
@@ -545,6 +547,16 @@ async function settingsRequest(request, env, path, url, counts) {
     await saveSetting(env, 'announcement', value);
     return saved(value.on ? 'Saved. The announcement is showing.' : 'Saved. The announcement is hidden.');
   }
+  if (path === '/admin/settings/verification') {
+    const {value, error} = readVerification(form);
+    if (error) {
+      const typed = Object.fromEntries([...form.entries()].map(([key, entry]) => [key, String(entry)]));
+      return html(settingsPage({...await readSettings(env), verification: typed}, {error, counts: await tabCounts(env)}), 400);
+    }
+    await saveSetting(env, 'verification', value);
+    const count = Object.keys(value).length;
+    return saved(count ? `Saved ${count} verification ${count === 1 ? 'code' : 'codes'}. They’re on the home page now.` : 'Saved. No verification codes are set.');
+  }
   if (path === '/admin/settings/guestbook') {
     const open = form.get('open') === '1';
     await saveSetting(env, 'guestbook', {open});
@@ -633,13 +645,58 @@ async function editorRequest(request, env, path, url, counts, session) {
   }
 
   const kind = COLLECTIONS[collection].toLowerCase();
-  const message = `${isNew ? 'Add' : 'Edit'} ${kind} “${value.title}”${value.draft ? ' (draft)' : ''} from the admin panel`;
+  const from = value.source ? (() => { try { return ` from ${new URL(value.source).hostname}`; } catch { return ''; } })() : '';
+  const message = value.source
+    ? `Import ${kind} “${value.title}”${from}${value.draft ? ' (draft)' : ''} via the admin panel`
+    : `${isNew ? 'Add' : 'Edit'} ${kind} “${value.title}”${value.draft ? ' (draft)' : ''} from the admin panel`;
   const result = await writeEntry(token, target, serializeEntry(value, previous), {sha: isNew ? undefined : sha, message});
   if (result.error) return again({error: result.text}, result.error === 'conflict' ? 409 : 502);
   const done = value.draft
     ? `Saved “${value.title}” as a draft. It isn’t on the site.`
     : `Published “${value.title}”. The site rebuilds in about two minutes.`;
   return redirect(`/admin/content?message=${encodeURIComponent(done)}`);
+}
+
+// ---------------------------------------------------------------------------- blog import
+
+const MAX_SAVED_FEEDS = 20;
+
+async function importRequest(request, env, path, counts, session) {
+  const settings = await readSettings(env);
+  const feeds = settings.feeds?.list ?? [];
+  const show = async (extra, status = 200) => html(importPage({feeds, counts: request.method === 'GET' ? counts : await tabCounts(env), ...extra}), status);
+  if (path === '/admin/content/import' && request.method === 'GET') return show({});
+  if (request.method !== 'POST') return redirect('/admin/content/import');
+  const form = await request.formData().catch(() => new FormData());
+  const address = String(form.get('url') ?? '').trim();
+
+  if (path === '/admin/content/import/forget') {
+    if (env.SITE_DB) await saveSetting(env, 'feeds', {list: feeds.filter((item) => item.url !== address)});
+    return redirect('/admin/content/import');
+  }
+
+  const feed = await fetchFeed(address);
+  if (feed.error) return show({address, error: feed.error}, 400);
+
+  if (path === '/admin/content/import/item') {
+    const index = Number(form.get('index'));
+    const link = String(form.get('link') ?? '');
+    // The post is found again by its link, so a feed that changed order since still gives the right one.
+    const item = feed.items.find((candidate) => link && candidate.link === link) ?? feed.items[index];
+    if (!item) return show({address, feed, error: 'That post isn’t in the feed any more.'}, 404);
+    const entry = importedEntry(item, {today: today(), markdown: htmlToMarkdown(item.html, item.link || feed.url)});
+    return html(editorPage({collection: 'blog', entry, canPublish: Boolean(await sessionGithubToken(env, session)), counts: await tabCounts(env)}));
+  }
+
+  let message = null;
+  if (form.get('remember') === '1' && env.SITE_DB && !feeds.some((item) => item.url === feed.url)) {
+    if (feeds.length >= MAX_SAVED_FEEDS) message = `Up to ${MAX_SAVED_FEEDS} feeds can be saved. Forget one to add another.`;
+    else {
+      await saveSetting(env, 'feeds', {list: [...feeds, {url: feed.url, title: feed.title, addedAt: new Date().toISOString()}]});
+      message = 'Feed saved.';
+    }
+  }
+  return html(importPage({feeds: (await readSettings(env)).feeds?.list ?? feeds, feed, address: feed.url, message, counts: await tabCounts(env)}));
 }
 
 /** The numbers on the Guestbook and Reports tabs: what waits, and what is stored. */
@@ -722,6 +779,7 @@ export async function adminRequest(request, env) {
   if (path === '/admin/settings' || path.startsWith('/admin/settings/')) return settingsRequest(request, env, path, url, counts);
   if (path === '/admin/seo' || path.startsWith('/admin/seo/')) return seoRequest(request, env, path, url, counts);
   if (['/admin/content/new', '/admin/content/edit', '/admin/content/save'].includes(path)) return editorRequest(request, env, path, url, counts, session);
+  if (path === '/admin/content/import' || path.startsWith('/admin/content/import/')) return importRequest(request, env, path, counts, session);
   if (path === '/admin/content') return html(contentPage(await readReport(env), {counts, message: url.searchParams.get('message')}));
 
   const connect = path.match(/^\/admin\/connect\/([a-z]+)$/);

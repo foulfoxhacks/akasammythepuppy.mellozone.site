@@ -930,3 +930,92 @@ test('a session from before publishing existed is asked to sign in again', async
     assert.equal(github.calls.length, 0);
   } finally { github.restore(); }
 });
+
+// ---------------------------------------------------------------------------- verification and import
+
+test('verification codes save from Settings, and a bad one keeps what was typed', async () => {
+  const db = settingsStore();
+  const env = stubEnv({SITE_DB: db});
+  const {session} = await signIn(env);
+  const page = await (await get('/admin/settings', {env, cookie: session})).text();
+  assert.match(page, /<h2 id="verification-title">Search engine verification<\/h2>/);
+  const saved = await postForm('/admin/settings/verification', {google: '<meta name="google-site-verification" content="abc123">', bing: ''}, {env, cookie: session});
+  assert.match(decodeURIComponent(saved.headers.get('location')), /Saved 1 verification code/);
+  assert.deepEqual(JSON.parse(db.store.get('verification')), {google: 'abc123'});
+  const refused = await postForm('/admin/settings/verification', {google: 'abc123', yandex: 'bad"code'}, {env, cookie: session});
+  assert.equal(refused.status, 400);
+  const again = await refused.text();
+  assert.match(again, /Yandex Webmaster: a verification code is letters/);
+  assert.match(again, /name="yandex" maxlength="400" value="bad&quot;code"/);
+  assert.deepEqual(JSON.parse(db.store.get('verification')), {google: 'abc123'}, 'nothing was saved');
+});
+
+const FEED = `<rss version="2.0"><channel><title>Sammy elsewhere</title>
+<item><title>Old post</title><link>https://blog.example/old</link><pubDate>Mon, 03 Nov 2026 18:30:00 GMT</pubDate>
+<category>streaming</category><category>VRChat</category><category>furry</category>
+<description>A post from my old blog.</description></item></channel></rss>`;
+
+// The feed, then GitHub, answered from one stub.
+function importStub(files = {}) {
+  const github = githubStub(files);
+  const githubFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => String(input).startsWith('https://blog.example/')
+    ? new Response(FEED, {headers: {'content-type': 'application/rss+xml'}})
+    : githubFetch(input, init);
+  return github;
+}
+
+test('a feed is read, remembered, and a post opens in the editor with where it came from', async () => {
+  const db = settingsStore();
+  const env = stubEnv({SITE_DB: db});
+  const {session} = await signIn(env);
+  const github = importStub();
+  try {
+    assert.match(await (await get('/admin/content/import', {env, cookie: session})).text(), /No saved feeds yet/);
+    const read = await postForm('/admin/content/import', {url: 'https://blog.example/feed.xml', remember: '1'}, {env, cookie: session});
+    const list = await read.text();
+    assert.match(list, /Sammy elsewhere: 1 post \(RSS\)/);
+    assert.match(list, /Feed saved\./);
+    assert.equal(JSON.parse(db.store.get('feeds')).list[0].url, 'https://blog.example/feed.xml');
+
+    const opened = await postForm('/admin/content/import/item', {url: 'https://blog.example/feed.xml', index: '0', link: 'https://blog.example/old'}, {env, cookie: session});
+    const editor = await opened.text();
+    assert.match(editor, /<h1>New blog post<\/h1>/);
+    assert.match(editor, /name="title" type="text" maxlength="200" value="Old post"/);
+    assert.match(editor, /name="date" type="date" value="2026-11-03"/);
+    assert.match(editor, /<input type="hidden" name="source" value="https:\/\/blog\.example\/old"\/>/);
+    assert.match(editor, /I wrote this, or have permission to republish it in full/);
+    assert.match(editor, /\*Originally published at \[blog\.example\]\(https:\/\/blog\.example\/old\) on November 3, 2026\.\*/);
+  } finally { github.restore(); }
+});
+
+test('an imported post publishes only once permission is confirmed, and says where it came from', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = importStub();
+  const fields = {collection: 'blog', file: '', sha: '', title: 'Old post', summary: 'A post from my old blog.', body: 'Body.\n', date: '2026-11-03', keywords: 'streaming\nVRChat\nfurry', source: 'https://blog.example/old'};
+  try {
+    const refused = await postForm('/admin/content/save', fields, {env, cookie: session});
+    assert.equal(refused.status, 400);
+    assert.match(await refused.text(), /Confirm you wrote this post, or have permission to republish it in full/);
+    assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0);
+
+    const published = await postForm('/admin/content/save', {...fields, permission: '1'}, {env, cookie: session});
+    assert.equal(published.status, 303);
+    const put = github.calls.find((call) => call.method === 'PUT');
+    assert.equal(put.body.message, 'Import blog post “Old post” from blog.example via the admin panel');
+    assert.equal(put.url, 'https://api.github.com/repositories/1269481614/contents/astro/src/content/blog/2026-11-03-old-post.md');
+  } finally { github.restore(); }
+});
+
+test('a feed that can’t be read is reported, and saved feeds can be forgotten', async () => {
+  const db = settingsStore();
+  db.store.set('feeds', JSON.stringify({list: [{url: 'https://blog.example/feed.xml', title: 'Sammy elsewhere'}]}));
+  const env = stubEnv({SITE_DB: db});
+  const {session} = await signIn(env);
+  const insecure = await postForm('/admin/content/import', {url: 'http://blog.example/feed.xml'}, {env, cookie: session});
+  assert.equal(insecure.status, 400);
+  assert.match(await insecure.text(), /Only https feeds can be imported/);
+  await postForm('/admin/content/import/forget', {url: 'https://blog.example/feed.xml'}, {env, cookie: session});
+  assert.deepEqual(JSON.parse(db.store.get('feeds')).list, []);
+});

@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {
-  DEFAULTS, announcementHtml, readAnnouncement, readSettings, safeLink, saveSetting, settingsPagePlan
+  DEFAULTS, announcementHtml, readAnnouncement, readSettings, readVerification, safeLink, saveSetting, settingsPagePlan, verificationHtml
 } from '../worker/src/site-settings.js';
 import { mergePlans } from '../worker/src/feed-pages.js';
 import { guestbookRequest } from '../worker/src/guestbook.js';
@@ -171,4 +171,20 @@ test('IndexNow sends only sitemap pages changed within the chosen days', async (
   } finally {
     globalThis.fetch = previous;
   }
+});
+
+test('verification codes can be pasted bare or as the whole meta tag, and nothing else gets through', () => {
+  assert.deepEqual(readVerification(form({google: '<meta name="google-site-verification" content="abc_DEF-123" />', bing: ' 0123456789ABCDEF ', yandex: ''})).value, {google: 'abc_DEF-123', bing: '0123456789ABCDEF'});
+  assert.match(readVerification(form({yandex: 'x" onload="alert(1)'})).error, /Yandex Webmaster: a verification code is letters/);
+  assert.match(readVerification(form({bing: '<meta name="google-site-verification" content="x">'})).error, /that tag is for google-site-verification, not msvalidate\.01/);
+  assert.match(readVerification(form({pinterest: '<meta name="p:domain_verify">'})).error, /no content=/);
+  assert.equal(verificationHtml({google: 'abc', bing: 'x" onload="y'}), '<meta name="google-site-verification" content="abc">', 'a bad code stored by any route is dropped when shown');
+});
+
+test('verification tags go on the home page only', async () => {
+  const settings = {...DEFAULTS, verification: {google: 'abc', pinterest: 'def'}};
+  const home = await settingsPagePlan(settings, '/');
+  assert.deepEqual(home.rewrites, [['head', {append: '<meta name="google-site-verification" content="abc"><meta name="p:domain_verify" content="def">'}]]);
+  assert.equal(await settingsPagePlan(settings, '/about/'), null);
+  assert.notEqual((await settingsPagePlan({...settings, verification: {google: 'abd'}}, '/')).tag, home.tag, 'a new code, a new ETag');
 });

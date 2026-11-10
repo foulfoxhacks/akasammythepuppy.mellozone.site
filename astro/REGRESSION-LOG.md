@@ -1,5 +1,29 @@
 # Screaming Frog follow-up regression log
 
+## Verification codes and blog import — 2026-11-10
+
+- Verification codes are a setting rendered into the home page's `<head>` (`renderFeedPage`
+  gained `append`), tagged in the ETag like the other settings. Codes are held to
+  `[A-Za-z0-9_\-=.:+/]`, so a pasted value can't close the attribute, and `verificationHtml` checks
+  again when it renders.
+- Verification files can't be managed the same way: `run_worker_first` skips `*.txt` and `*.xml`, so
+  a Worker route never sees a request for one. Naver's and Seznam's existing files stay in
+  `public/`.
+- Workers have no XML parser, so `feed-import.js` reads RSS, Atom and JSON Feed with patterns,
+  handling CDATA and entities, and converts a post's HTML to Markdown the same way. Headings move
+  down a level, so an imported post can't bring a second H1, which the audit refuses.
+- Sammy chose full copies over excerpts on 2026-11-10. Copies stay self-canonical (rule 7), and
+  the editor requires a confirmation of authorship or permission before an import can be committed.
+- Failed on the way, then fixed:
+  - **The import page scrolled sideways by 16 pixels at 320 wide**, from the saved feed's long
+    address in a row that couldn't wrap. Rows wrap now.
+  - **The permission checkbox shrank** when its long label wrapped, because it was a flex item that
+    could shrink, and the imported post's source link was under 24 pixels tall.
+  - **Two editor tests failed** when commit messages briefly said "via" for every save. Only imports
+    say "via the admin panel" now, and edits keep "from the admin panel".
+  - **The browser suite ran against a preview that reloaded mid-run**, because Worker files changed
+    while it ran. The release was re-tested from start to finish afterwards.
+
 ## Post editor: publishing from the admin panel — 2026-11-10
 
 - Before building the editor, a trial edit was built and audited: one post retitled and one new

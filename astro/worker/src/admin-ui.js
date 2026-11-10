@@ -89,7 +89,9 @@ a.tile:hover{border-color:var(--gold)}
 .panel .more{margin-top:auto;padding-top:.75rem}
 .panel .more a{display:inline-block;padding:.2rem 0}
 .rows{list-style:none;margin:0;padding:0}
-.rows li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.rows li>span{min-width:0;overflow-wrap:anywhere}
+.panel p a{display:inline-block;padding:.15rem 0;overflow-wrap:anywhere}
 .rows li:last-child{border-bottom:0}
 .rows .value{color:var(--muted);text-align:right}
 .panel form{margin:.75rem 0 0}
@@ -117,7 +119,7 @@ form.editor{display:block;margin:0}
 .editor-side .panel{gap:.85rem}
 textarea.body{min-height:26rem;font:.92rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
 .choice{display:flex;align-items:center;gap:.6rem;min-height:2.5rem}
-.choice input{width:1.5rem;height:1.5rem;margin:0;accent-color:var(--gold)}
+.choice input{flex:none;width:1.5rem;height:1.5rem;margin:0;accent-color:var(--gold)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}.actions form{margin:0}
 .preview{padding:.75rem 1rem;border-radius:12px;background:#efba65;color:#1d1309;font-weight:600;text-align:center}
 .filters{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.25rem 0 .75rem}

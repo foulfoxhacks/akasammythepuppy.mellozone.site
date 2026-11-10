@@ -4,7 +4,7 @@
 // each build. Settings reads and writes site-settings.js.
 
 import { REPOSITORY, SITE, escapeHtml, page, when } from './admin-ui.js';
-import { CACHE_SECONDS, LIMITS } from './site-settings.js';
+import { CACHE_SECONDS, LIMITS, VERIFICATION } from './site-settings.js';
 
 const notices = ({message, error}) => `${error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : ''}${message ? `<p class="note" role="status">${escapeHtml(message)}</p>` : ''}`;
 const plural = (count, one, many = `${one}s`) => `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
@@ -39,6 +39,14 @@ ${preview}
 <label class="field"><span>Link address, if any</span><input type="text" name="link" maxlength="${LIMITS.link}" value="${value(announcement.link)}" placeholder="/live/ or https://…"/><small>A path on this site, like /live/, or an https address.</small></label>
 <label class="field"><span>Link text</span><input type="text" name="linkText" maxlength="${LIMITS.linkText}" value="${value(announcement.linkText)}" placeholder="Watch live"/></label>
 <div class="actions"><button>Save announcement</button></div>
+</form>
+</section>
+<section class="panel" aria-labelledby="verification-title">
+<h2 id="verification-title">Search engine verification</h2>
+<p>Paste the code each service gives you, or its whole meta tag. They go on the home page, which is where each service checks. Naver and Seznam are also verified by files the site already serves.</p>
+<form method="post" action="/admin/settings/verification">
+${VERIFICATION.map(({key, meta, label}) => `<label class="field"><span>${label}</span><input type="text" name="${key}" maxlength="400" value="${value(settings.verification?.[key])}" placeholder="${escapeHtml(meta)}"/></label>`).join('')}
+<div class="actions"><button>Save verification codes</button></div>
 </form>
 </section>
 <section class="panel" aria-labelledby="guestbook-title">
@@ -158,7 +166,7 @@ export function contentPage(report, {counts, message} = {}) {
   return page('Content', `
 <div class="page-head"><h1>Content</h1>
 <p class="sub">Every blog post and changelog entry, with what search results show for it. Publishing commits the post to GitHub as you, and the site rebuilds in about two minutes.</p>
-<div class="actions"><a class="button" href="/admin/content/new?collection=blog">New blog post</a><a class="button ghost" href="/admin/content/new?collection=changelog">New changelog entry</a></div></div>
+<div class="actions"><a class="button" href="/admin/content/new?collection=blog">New blog post</a><a class="button ghost" href="/admin/content/new?collection=changelog">New changelog entry</a><a class="button ghost" href="/admin/content/import">Import from a feed</a></div></div>
 ${notices({message})}
 <div class="tiles">
 ${tile('Blog posts', blog.length.toLocaleString('en-US'), `${plural(blog.filter((entry) => entry.live).length, 'published post')}`)}

@@ -122,6 +122,7 @@ export function renderFeedPage(response, rewrites) {
           }
         } else if ('html' in content) element.setInnerContent(content.html, { html: true });
         else if ('prepend' in content) element.prepend(content.prepend, { html: true });
+        else if ('append' in content) element.append(content.append, { html: true });
         else if ('replace' in content) element.replace(content.replace, { html: true });
         else element.setInnerContent(content.text);
       }

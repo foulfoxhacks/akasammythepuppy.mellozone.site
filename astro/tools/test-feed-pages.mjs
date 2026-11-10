@@ -280,3 +280,12 @@ test('a feed snapshot and the announcement render together, with both in the ETa
   assert.ok(bannerOf(body));
   assert.match(response.headers.get('etag'), /-[0-9a-f]{32}\.s[0-9a-f]{12}"$/);
 });
+
+test('verification codes are added to the home page’s head, and nowhere else', async () => {
+  const get = await worker({}, { verification: { google: 'abc_DEF-123', bing: '0123456789ABCDEF' } });
+  const home = await (await get('/')).text();
+  const tags = '<meta name="google-site-verification" content="abc_DEF-123"><meta name="msvalidate.01" content="0123456789ABCDEF">';
+  assert.ok(home.includes(`${tags}</head>`), 'the tags end the head');
+  assert.equal(home.replace(tags, ''), await builtPage('/'), 'nothing else on the page changes');
+  assert.equal(await (await get('/about/')).text(), await builtPage('/about/'));
+});

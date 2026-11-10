@@ -50,6 +50,13 @@ ${field('body', 'Post', {errors, hint: 'Markdown. Use ## for headings, because t
 <div class="actions"><button${canPublish ? '' : ' disabled'}>${entry.draft ? 'Save draft' : isNew ? 'Publish' : 'Publish changes'}</button></div>
 ${live ? `<p class="more"><a href="${escapeHtml(SITE + live)}">View the live page</a></p>` : ''}
 </section>
+${entry.source ? `<section class="panel" aria-labelledby="source-title">
+<h2 id="source-title">Imported from</h2>
+<p><a href="${value(entry.source)}">${escapeHtml(entry.source)}</a></p>
+<input type="hidden" name="source" value="${value(entry.source)}"/>
+<label class="choice${errors?.permission ? ' has-error' : ''}"><input type="checkbox" name="permission" value="1"${entry.permission ? ' checked' : ''}${errors?.permission ? ' aria-invalid="true"' : ''}/> I wrote this, or have permission to republish it in full</label>
+${errors?.permission ? `<small class="field-error">${escapeHtml(errors.permission)}</small>` : ''}
+</section>` : ''}
 <section class="panel" aria-labelledby="search-title">
 <h2 id="search-title">In search results</h2>
 ${field('searchTitle', 'Search title', {errors, hint: `Optional. Up to ${LIMITS.searchTitle} characters, used instead of the title in search results.`, input: `<input type="text" maxlength="${LIMITS.searchTitle}" value="${value(entry.searchTitle)}"/>`})}

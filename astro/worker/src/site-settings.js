@@ -10,8 +10,25 @@
 
 export const DEFAULTS = {
   announcement: {on: false, message: '', link: '', linkText: ''},
-  guestbook: {open: true}
+  guestbook: {open: true},
+  verification: {},
+  // Feeds saved on the Content section's Import page.
+  feeds: {list: []}
 };
+
+// Search engines and platforms that prove ownership with a meta tag on the home page. The codes are
+// public by design: anyone can read them in the page source.
+export const VERIFICATION = [
+  {key: 'google', meta: 'google-site-verification', label: 'Google Search Console'},
+  {key: 'bing', meta: 'msvalidate.01', label: 'Bing Webmaster Tools'},
+  {key: 'yandex', meta: 'yandex-verification', label: 'Yandex Webmaster'},
+  {key: 'naver', meta: 'naver-site-verification', label: 'Naver Search Advisor'},
+  {key: 'seznam', meta: 'seznam-wmt', label: 'Seznam Webmaster'},
+  {key: 'baidu', meta: 'baidu-site-verification', label: 'Baidu Webmaster'},
+  {key: 'pinterest', meta: 'p:domain_verify', label: 'Pinterest'},
+  {key: 'facebook', meta: 'facebook-domain-verification', label: 'Facebook (Meta)'}
+];
+const CODE = /^[A-Za-z0-9_\-=.:+/]{1,120}$/;
 
 export const LIMITS = {message: 200, link: 300, linkText: 40};
 
@@ -74,6 +91,35 @@ export function readAnnouncement(form) {
   return {value: {on, message, link, linkText}};
 }
 
+/**
+ * Checks submitted verification codes. Each can be the code itself or the whole meta tag the
+ * service hands out, which is easier to paste. Returns {value} or {error}.
+ */
+export function readVerification(form) {
+  const value = {};
+  for (const {key, meta, label} of VERIFICATION) {
+    let code = String(form.get(key) ?? '').trim();
+    const pasted = code.match(/content\s*=\s*["']([^"']*)["']/i);
+    if (/^<meta/i.test(code)) {
+      if (!pasted) return {error: `${label}: that meta tag has no content="…" to take the code from.`};
+      const name = code.match(/(?:name|property)\s*=\s*["']([^"']*)["']/i)?.[1];
+      if (name && name.toLowerCase() !== meta.toLowerCase()) return {error: `${label}: that tag is for ${name}, not ${meta}.`};
+      code = pasted[1].trim();
+    }
+    if (!code) continue;
+    if (!CODE.test(code)) return {error: `${label}: a verification code is letters, numbers and - _ = . : + / only.`};
+    value[key] = code;
+  }
+  return {value};
+}
+
+/** The meta tags for the codes that are set, or '' when none are. */
+export function verificationHtml(verification = {}) {
+  return VERIFICATION.filter(({key}) => CODE.test(verification[key] ?? ''))
+    .map(({key, meta}) => `<meta name="${escape(meta)}" content="${escape(verification[key])}">`)
+    .join('');
+}
+
 export async function saveSetting(env, key, value) {
   await env.SITE_DB.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')
     .bind(key, JSON.stringify(value), new Date().toISOString())
@@ -110,6 +156,12 @@ export async function settingsPagePlan(settings, pathname) {
   if (banner) {
     rewrites.push(['#main-content', {prepend: banner}]);
     shown.announcement = settings.announcement;
+  }
+  // Verification is checked on the home page only, so that's the only page that carries the tags.
+  const verification = verificationHtml(settings.verification);
+  if (verification && pathname === '/') {
+    rewrites.push(['head', {append: verification}]);
+    shown.verification = settings.verification;
   }
   if (settings.guestbook?.open === false && pathname === '/guestbook/') {
     rewrites.push(['[data-guestbook-form]', {replace: GUESTBOOK_CLOSED}]);

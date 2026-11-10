@@ -112,7 +112,9 @@ export function readEntryForm(form, {collection, isNew}) {
     slug: isNew ? (oneLine(get('slug')) || slugify(get('title'))) : oneLine(get('slug')),
     draft: get('draft') === '1',
     keywords: [...new Set(get('keywords').split(/[\n,]/).map(oneLine).filter(Boolean))],
-    body: get('body').replace(/\r\n/g, '\n').replace(/\s+$/, '') + '\n'
+    body: get('body').replace(/\r\n/g, '\n').replace(/\s+$/, '') + '\n',
+    source: /^https?:\/\/[^\s"'<>]+$/.test(get('source').trim()) ? get('source').trim() : '',
+    permission: get('permission') === '1'
   };
   const errors = {};
   if (!value.title) errors.title = 'Give it a title.';
@@ -131,6 +133,7 @@ export function readEntryForm(form, {collection, isNew}) {
   if (value.keywords.length < 3 || value.keywords.length > 12) errors.keywords = `Give 3 to 12 keywords, one per line. There ${value.keywords.length === 1 ? 'is 1' : `are ${value.keywords.length}`}.`;
   else if (value.keywords.some((keyword) => keyword.length > LIMITS.keyword)) errors.keywords = `Keep each keyword to ${LIMITS.keyword} characters.`;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.slug) || value.slug.length > LIMITS.slug) errors.slug = 'Use lowercase letters, numbers and hyphens, like back-to-streaming.';
+  if (value.source && !value.permission) errors.permission = 'Confirm you wrote this post, or have permission to republish it in full.';
   if (!value.body.trim()) errors.body = 'The post is empty.';
   else if (value.body.length > LIMITS.body) errors.body = 'The post is too long to publish from here.';
   else {

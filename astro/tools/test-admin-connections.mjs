@@ -273,6 +273,25 @@ test('Instagram uses Meta Unified Login and stores a verified system-user grant'
   assert.ok(!('refreshToken' in body));
 });
 
+test('Instagram rejects a different account and a token missing instagram_basic', async () => {
+  for (const [label, options, expected] of [
+    ['wrong Instagram identity', {instagramIdentity: 'not-sammy'}, /expected account @akasammythepuppy/],
+    ['missing Instagram permission', {instagramScopes: []}, /missing instagram_basic/]
+  ]) {
+    const env = stubEnv();
+    const {session} = await signIn(env);
+    const state = await beginConnect(env, session, 'instagram');
+    const upstream = stubFetch(options);
+    try {
+      const response = await get(`/admin/oauth/instagram/callback?code=c&state=${state}`, {
+        env, cookie: `admin_oauth_state=${state}; ${session}`
+      });
+      assert.match(decodeURIComponent(response.headers.get('location')), expected, label);
+    } finally { upstream.restore(); }
+    assert.equal(await env.ADMIN_GRANTS.get('grant:instagram'), null, `${label}: nothing may be stored`);
+  }
+});
+
 test('a grant is stored only when its scopes and its account both check out', async () => {
   for (const [label, options, expected] of [
     ['a consent screen completed on the wrong account', {identity: 'someone-else'}, /completed as "someone-else"/],

@@ -1,5 +1,14 @@
 # Screaming Frog follow-up regression log
 
+## Validate failed on the admin panel's GitHub link — 2026-11-10
+
+- Validate failed on `f4788af` at "Validate canonical domain migration". That step greps `astro/`
+  for the old hostname `akasammythepuppy.mellozone.site`, and the overview's "Builds on GitHub"
+  link names the repository, which has the same name. The local sequence doesn't run that step,
+  so it passed before the push.
+- The scan in `.github/workflows/deploy-cloudflare.yml` now ignores matches that are the
+  repository's own GitHub address, and still fails on the bare hostname anywhere else.
+
 ## Admin sign-in said only "no_answer" — 2026-11-10
 
 - Sammy's sign-in stopped at "GitHub did not return a token (no_answer)". The code turned every

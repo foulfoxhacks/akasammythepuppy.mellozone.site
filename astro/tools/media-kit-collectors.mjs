@@ -100,7 +100,7 @@ export function collectors(env, tokens, fetcher = fetch, report = () => {}) {
     instagram: tokens.instagram ? async () => {
       const host = env.INSTAGRAM_AUTH_MODE === 'instagram' ? 'graph.instagram.com' : 'graph.facebook.com';
       const version = /^v\d+\.\d+$/.test(env.INSTAGRAM_API_VERSION || '') ? env.INSTAGRAM_API_VERSION : 'v26.0';
-      const root = `https://${host}/${version}/${encodeURIComponent(env.INSTAGRAM_USER_ID || 'me')}`;
+      const root = `https://${host}/${version}/${encodeURIComponent(tokens.instagramUserId || env.INSTAGRAM_USER_ID || 'me')}`;
       const options = {headers:bearer(tokens.instagram)};
       const p = await get(root+'?fields=username,followers_count,follows_count,media_count',options);
       requireIdentity(p.username,'akasammythepuppy');

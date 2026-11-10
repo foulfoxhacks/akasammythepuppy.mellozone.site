@@ -110,12 +110,13 @@ async function loadEncryptedState(key) {
 export async function loadMediaKitTokens() {
   const state = await loadEncryptedState(parseStateKey(process.env.SOCIAL_FEED_STATE_KEY));
   const fromAdmin = Object.fromEntries(await Promise.all(['tiktok', 'instagram', 'twitch', 'kick']
-    .map(async (platform) => [platform, await adminAccessToken(platform, process.env, fetch, warn)])));
+    .map(async (platform) => [platform, await adminGrant(platform, process.env, fetch, warn)])));
   return {
-    tiktok: fromAdmin.tiktok || state.tiktok?.accessToken || process.env.TIKTOK_ACCESS_TOKEN || null,
-    instagram: fromAdmin.instagram || state.instagram?.accessToken || process.env.INSTAGRAM_ACCESS_TOKEN || null,
-    twitch: fromAdmin.twitch || process.env.TWITCH_ACCESS_TOKEN || null,
-    kick: fromAdmin.kick || process.env.KICK_ACCESS_TOKEN || null
+    tiktok: fromAdmin.tiktok?.accessToken || state.tiktok?.accessToken || process.env.TIKTOK_ACCESS_TOKEN || null,
+    instagram: fromAdmin.instagram?.accessToken || state.instagram?.accessToken || process.env.INSTAGRAM_ACCESS_TOKEN || null,
+    instagramUserId: fromAdmin.instagram?.accountId || process.env.INSTAGRAM_USER_ID || null,
+    twitch: fromAdmin.twitch?.accessToken || process.env.TWITCH_ACCESS_TOKEN || null,
+    kick: fromAdmin.kick?.accessToken || process.env.KICK_ACCESS_TOKEN || null
   };
 }
 

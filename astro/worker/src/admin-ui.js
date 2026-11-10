@@ -20,6 +20,7 @@ export const SECTIONS = [
   {path: '/admin/settings', label: 'Settings', group: 'Site'},
   {path: '/admin/guestbook', label: 'Guestbook', count: 'guestbook', counted: 'waiting', group: 'Community'},
   {path: '/admin/reports', label: 'Reports', count: 'reports', counted: 'stored', group: 'Community'},
+  {path: '/admin/alerts', label: 'Alerts', group: 'Community'},
   {path: '/admin/connections', label: 'Connections', group: 'Platforms'}
 ];
 
@@ -101,7 +102,7 @@ a.tile:hover{border-color:var(--gold)}
 .settings form{display:grid;gap:.85rem;margin:0}
 .field{display:grid;gap:.3rem}
 .field span{font-weight:600}.field small{margin:0}
-input[type=text],input[type=url],input[type=date],select,textarea{width:100%;min-height:2.6rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=text],input[type=url],input[type=date],input[type=password],select,textarea{width:100%;min-height:2.6rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
 input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--gold)}
 textarea{resize:vertical;line-height:1.5}
 .field>label{font-weight:600}

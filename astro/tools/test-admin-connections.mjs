@@ -1019,3 +1019,56 @@ test('a feed that can’t be read is reported, and saved feeds can be forgotten'
   await postForm('/admin/content/import/forget', {url: 'https://blog.example/feed.xml'}, {env, cookie: session});
   assert.deepEqual(JSON.parse(db.store.get('feeds')).list, []);
 });
+
+// ---------------------------------------------------------------------------- live alerts
+
+// The push table, for the Alerts section's count.
+const pushStore = () => {
+  const rows = new Map();
+  return {rows, prepare: () => {
+    const statement = {bind: () => statement, first: async () => ({total: rows.size}), all: async () => ({results: []}), run: async () => ({success: true})};
+    return statement;
+  }};
+};
+
+test('the Alerts section shows what’s set up, and asks for the Twitch secret before it can be', async () => {
+  const env = stubEnv({SITE_DB: pushStore(), TWITCH_CLIENT_ID: 'tw-id'});
+  delete env.TWITCH_CLIENT_SECRET;
+  const {session} = await signIn(env);
+  const page = await (await get('/admin/alerts', {env, cookie: session})).text();
+  assert.match(page, /<a href="\/admin\/alerts" aria-current="page">Alerts<\/a>/);
+  assert.match(page, /<span class="tile-label">Push keys<\/span><strong>Not made<\/strong>/);
+  assert.match(page, /<span class="tile-label">Go-live events<\/span><strong>Unknown<\/strong>/);
+  assert.match(page, /<p>Not saved yet\.<\/p>/);
+  assert.match(page, /<button disabled>Set up go-live alerts<\/button>/, 'setup waits for the secret');
+  assert.match(page, /<input type="password" name="secret"/);
+  assert.doesNotMatch(page, /<script/i);
+});
+
+test('the Twitch secret is saved sealed and never shown again', async () => {
+  const env = stubEnv({TWITCH_CLIENT_ID: 'tw-id'});
+  delete env.TWITCH_CLIENT_SECRET;
+  const {session} = await signIn(env);
+  const refused = await postForm('/admin/alerts/secret', {secret: 'nope'}, {env, cookie: session});
+  assert.match(decodeURIComponent(refused.headers.get('location')), /error=A Twitch client secret is 20 to 64/);
+  const saved = await postForm('/admin/alerts/secret', {secret: 'q'.repeat(30)}, {env, cookie: session});
+  assert.match(decodeURIComponent(saved.headers.get('location')), /message=Twitch app secret saved/);
+  assert.doesNotMatch(env.ADMIN_GRANTS.store.get('platform:twitch:client-secret'), /qqqqqqqqqq/);
+  const previous = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({data: []});
+  try {
+    const page = await (await get('/admin/alerts', {env, cookie: session})).text();
+    assert.match(page, /Saved here, sealed\. It’s never shown again\./);
+    assert.doesNotMatch(page, /qqqqqqqqqq/);
+  } finally { globalThis.fetch = previous; }
+});
+
+test('a manual alert needs the confirmation tick and push keys', async () => {
+  const env = stubEnv({SITE_DB: pushStore()});
+  const {session} = await signIn(env);
+  const unticked = await postForm('/admin/alerts/send', {body: 'Hi'}, {env, cookie: session});
+  assert.match(decodeURIComponent(unticked.headers.get('location')), /Tick “Send to every device now”/);
+  const noKeys = await postForm('/admin/alerts/send', {body: 'Hi', confirm: '1'}, {env, cookie: session});
+  assert.match(decodeURIComponent(noKeys.headers.get('location')), /push keys haven’t been made yet/);
+  assert.equal((await get('/admin/alerts/send', {env, cookie: session})).headers.get('location'), '/admin/alerts', 'a GET sends nothing');
+});

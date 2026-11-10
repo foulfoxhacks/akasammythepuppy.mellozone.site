@@ -116,7 +116,7 @@ try {
       if (!entry.csp) fail(route,'HTML CSP absent',null);
       for (const src of entry.dom.scripts.filter(src=>new URL(src).origin===new URL(base).origin)) {
         const scriptPath = new URL(src).pathname;
-        const legacyHash = /^\/assets\/js\/versioned\/(?:site-(?:v18|motion|analytics)|report-form|guestbook)\.min\.[a-f0-9]{20}\.js$/.test(scriptPath);
+        const legacyHash = /^\/assets\/js\/versioned\/(?:site-(?:v18|motion|analytics)|report-form|guestbook|live-alerts)\.min\.[a-f0-9]{20}\.js$/.test(scriptPath);
         const astroHash = /^\/_astro\/[\w.-]+\.[\w-]{8}\.js$/.test(scriptPath);
         // A third-party library kept in the site is versioned by its release folder, which is
         // never reused for different code (public/assets/vendor/cookieconsent/3.1.0/).

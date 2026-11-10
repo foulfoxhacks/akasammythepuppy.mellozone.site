@@ -1,5 +1,33 @@
 # Screaming Frog follow-up regression log
 
+## Live alerts — 2026-11-10
+
+- **Why EventSub and not polling:** all five cron triggers on the account are in use, and GitHub's
+  schedule fires hours late. Twitch calls `/api/twitch/eventsub` instead. The webhook secret is
+  made by the Worker and sealed in `ADMIN_GRANTS`, and messages are checked for signature, age
+  (ten minutes) and repeats.
+- **Why empty pushes:** a push without a payload needs no RFC 8291 encryption, so only the
+  endpoint is stored: no `p256dh` or `auth` keys. The service worker fetches
+  `/api/alerts/latest` for the words. Endpoints must be at Google, Mozilla, Apple or Microsoft's
+  push hosts, so the Worker can't be pointed at any other URL.
+- **Subrequests:** Workers Free allows 50 per invocation, so a send handles 40 devices itself and
+  passes later slices to fresh invocations through the `SELF` service binding, behind an HMAC token.
+- The D1 `push_subscriptions` table was created on the remote database before the push.
+- Settings now only look themselves up for page addresses (ending in `/` or `.html`). Before, an
+  active announcement made every other Worker-served file, such as `/alerts-sw.js`, skip its
+  conditional response.
+- Failed on the way, then fixed:
+  - **A script edit swapped two characters in `site-v18.css`** instead of adding the button styles,
+    turning `.14` into `s14` and `/*` into `**`. The edit was passed as one pair rather than a
+    list of pairs, so it destructured the first two characters of each string. The build's CSS
+    parser caught it. The file was restored from Git and the styles added properly.
+  - **Twitch's 204 replies were built with an empty-string body**, which a 204 can't carry. Node's
+    Response refused it in the tests, and the Worker would have too.
+  - **The Alerts admin page overflowed by 143 pixels.** The last-alert time was escaped twice,
+    showing its `<time>` markup as one long word. A test pins it now.
+  - **The Twitch secret field was unstyled,** because the admin styles didn't cover
+    `type="password"`.
+
 ## Verification codes and blog import — 2026-11-10
 
 - Verification codes are a setting rendered into the home page's `<head>` (`renderFeedPage`

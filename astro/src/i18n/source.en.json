@@ -3215,6 +3215,49 @@
   "All official profiles": [
     "/live/"
   ],
+  "Live alerts": [
+    "/live/",
+    "/privacy/"
+  ],
+  "Get a notification when Sammy goes live.": [
+    "/live/"
+  ],
+  "Turn on live alerts and this device gets a notification as soon as a Twitch stream starts, and nothing else. You can turn them off here at any time.": [
+    "/live/"
+  ],
+  "Turn on live alerts": [
+    "/live/"
+  ],
+  "Live alerts need JavaScript.": [
+    "/live/"
+  ],
+  "Turn off live alerts": [
+    "/live/"
+  ],
+  "Live alerts are on for this device.": [
+    "/live/"
+  ],
+  "Live alerts are off for this device.": [
+    "/live/"
+  ],
+  "Live alerts are off. This device won’t get any more.": [
+    "/live/"
+  ],
+  "One moment…": [
+    "/live/"
+  ],
+  "Notifications are blocked for this site. Allow them in your browser’s site settings, then reload this page.": [
+    "/live/"
+  ],
+  "This browser can’t show notifications from websites. On an iPhone or iPad, add this site to your Home Screen first, then open it from there.": [
+    "/live/"
+  ],
+  "Live alerts couldn’t be changed just now. Please try again later.": [
+    "/live/"
+  ],
+  "Only your browser’s push address is stored, and only to send these alerts. <a href=\"/privacy/#alerts\">How live alerts use your data</a>": [
+    "/live/"
+  ],
   "How this page works": [
     "/live/"
   ],
@@ -3994,7 +4037,7 @@
   "How akasammythepuppy.me handles information about visitors, and the information it receives from the social platforms connected to Sammy’s own accounts.": [
     "/privacy/"
   ],
-  "Effective <time datetime=\"2026-11-04\">November 4, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
+  "Effective <time datetime=\"2026-11-10\">November 10, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
   "Summary": [
@@ -4069,6 +4112,9 @@
   "The home page also reads the Mello Zone Discord server’s public widget from discord.com to show how many members are online.": [
     "/privacy/"
   ],
+  "The buttons page runs the furry webring’s widget, which your browser loads from furryring.neocities.org.": [
+    "/privacy/"
+  ],
   "Those services receive the standard details of each request, such as your IP address and browser user agent, and nothing else from this site.": [
     "/privacy/"
   ],
@@ -4085,6 +4131,12 @@
     "/privacy/"
   ],
   "The <a href=\"/guestbook/\">guestbook</a> collects the display name and message you enter. Messages are reviewed before they appear and are public once approved, so please don’t post private information. They stay until you ask for removal or Sammy takes them down.": [
+    "/privacy/"
+  ],
+  "If you turn on live alerts on the <a href=\"/live/\">live page</a>, your browser’s push service gives the site an address for your browser. That service is run by Google, Mozilla, Apple or Microsoft, depending on your browser. The site stores only that address and the date you turned alerts on, and uses it only to send a notification when Sammy goes live. Your browser then asks the site what the notification should say.": [
+    "/privacy/"
+  ],
+  "The address is deleted when you turn alerts off, or when the push service says it no longer works. Turning off notifications for this site in your browser stops them too.": [
     "/privacy/"
   ],
   "Cloudflare Turnstile protects both forms from bots. It loads when you start using a form, checks signals from your browser and device, and Cloudflare handles those under its own privacy policy. The site doesn’t store your IP address with a report or guestbook message.": [
@@ -4192,9 +4244,8 @@
   "Privacy questions and requests: <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
-  "Last Updated: <time datetime=\"2026-11-04\">November 4, 2026</time>": [
-    "/privacy/",
-    "/terms/"
+  "Last Updated: <time datetime=\"2026-11-10\">November 10, 2026</time>": [
+    "/privacy/"
   ],
   "Privacy Policy | Sammy The Femboy Puppy": [
     "/privacy/"
@@ -4380,6 +4431,9 @@
     "/terms/"
   ],
   "Questions about these terms: <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
+    "/terms/"
+  ],
+  "Last Updated: <time datetime=\"2026-11-04\">November 4, 2026</time>": [
     "/terms/"
   ],
   "Terms of Service | Sammy The Femboy Puppy": [

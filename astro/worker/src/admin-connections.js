@@ -35,6 +35,9 @@ import { contentPage, seoPage, settingsPage } from './admin-sections.js';
 import { readAnnouncement, readSettings, readVerification, saveSetting } from './site-settings.js';
 import { submitChanged } from './indexnow.js';
 import { editorPage } from './admin-editor.js';
+import { alertsPage } from './admin-alerts.js';
+import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
+import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
 import { importPage, importedEntry } from './admin-import.js';
 import { fetchFeed, htmlToMarkdown } from './feed-import.js';
 import { COLLECTIONS, entryFields, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
@@ -699,6 +702,47 @@ async function importRequest(request, env, path, counts, session) {
   return html(importPage({feeds: (await readSettings(env)).feeds?.list ?? feeds, feed, address: feed.url, message, counts: await tabCounts(env)}));
 }
 
+// ---------------------------------------------------------------------------- live alerts
+
+// Twitch must call the public site, so setup always names the canonical origin, wherever the panel runs.
+const SITE_ORIGIN = 'https://akasammythepuppy.me';
+
+async function alertsStatus(env) {
+  const [keys, secretSource, subscribers, latest] = await Promise.all([
+    vapidKeys(env).catch(() => null),
+    appSecretSource(env).catch(() => null),
+    env.SITE_DB ? countSubscriptions(env).catch(() => null) : null,
+    latestAlert(env)
+  ]);
+  const events = secretSource ? await subscriptionStatus(env, SITE_ORIGIN).catch(() => null) : null;
+  return {keys: Boolean(keys), secretSource, subscribers, latest, events};
+}
+
+async function alertsAdmin(request, env, path, url, counts) {
+  if (path === '/admin/alerts') {
+    return html(alertsPage(await alertsStatus(env), {message: url.searchParams.get('message'), error: url.searchParams.get('error'), counts}));
+  }
+  if (request.method !== 'POST') return redirect('/admin/alerts');
+  const form = await request.formData().catch(() => new FormData());
+  const back = (result, success) => redirect(`/admin/alerts?${result.error ? 'error' : 'message'}=${encodeURIComponent(result.error ?? success)}`);
+
+  if (path === '/admin/alerts/secret') return back(await saveAppSecret(env, form.get('secret')), 'Twitch app secret saved.');
+  if (path === '/admin/alerts/setup') {
+    await vapidKeys(env, {create: true});
+    const result = await subscribe(env, SITE_ORIGIN);
+    return back(result, result.already ? 'Alerts were already set up. Everything checks out.' : 'Set up. Twitch is checking the site now, which takes a few seconds.');
+  }
+  if (path === '/admin/alerts/stop') return back(await unsubscribe(env, SITE_ORIGIN), 'Go-live events are off. Nobody will get an alert until you set them up again.');
+  if (path === '/admin/alerts/send') {
+    if (form.get('confirm') !== '1') return back({error: 'Tick “Send to every device now” to send an alert.'});
+    const body = String(form.get('body') ?? '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Streaming now on Twitch. Come hang out.';
+    const result = await sendAlert(env, {title: 'Sammy is live!', body, url: `${SITE_ORIGIN}/live/`});
+    if (result.error) return back({error: 'The push keys haven’t been made yet. Set up go-live alerts first.'});
+    return back({}, `Alert sent to ${result.sent} ${result.sent === 1 ? 'device' : 'devices'}${result.removed ? `. ${result.removed} turned alerts off and were removed` : ''}${result.failed ? `. ${result.failed} couldn’t be reached` : ''}.`);
+  }
+  return redirect('/admin/alerts');
+}
+
 /** The numbers on the Guestbook and Reports tabs: what waits, and what is stored. */
 async function tabCounts(env) {
   const [guestbook, reports] = await Promise.all([settle(() => countEntries(env)), settle(() => countReports(env))]);
@@ -780,6 +824,7 @@ export async function adminRequest(request, env) {
   if (path === '/admin/seo' || path.startsWith('/admin/seo/')) return seoRequest(request, env, path, url, counts);
   if (['/admin/content/new', '/admin/content/edit', '/admin/content/save'].includes(path)) return editorRequest(request, env, path, url, counts, session);
   if (path === '/admin/content/import' || path.startsWith('/admin/content/import/')) return importRequest(request, env, path, counts, session);
+  if (path === '/admin/alerts' || path.startsWith('/admin/alerts/')) return alertsAdmin(request, env, path, url, counts);
   if (path === '/admin/content') return html(contentPage(await readReport(env), {counts, message: url.searchParams.get('message')}));
 
   const connect = path.match(/^\/admin\/connect\/([a-z]+)$/);

@@ -15,7 +15,8 @@
     }
   ],
   "keep_vars": true,
-  "services": [{"binding": "SOCIAL_POLLER", "service": "social-poller"}],
+  // SELF lets a large go-live alert hand slices of its send to fresh invocations of this Worker.
+  "services": [{"binding": "SOCIAL_POLLER", "service": "social-poller"}, {"binding": "SELF", "service": "akasammythepuppy-creator-astro"}],
   // The deployed version's id and time, shown on the admin overview.
   "version_metadata": {"binding": "CF_VERSION_METADATA"},
   "kv_namespaces": [
@@ -36,7 +37,8 @@
   "ratelimits": [
     {"name": "REPORT_LIMIT", "namespace_id": "4101", "simple": {"limit": 5, "period": 60}},
     {"name": "GUESTBOOK_LIMIT", "namespace_id": "4102", "simple": {"limit": 3, "period": 60}},
-    {"name": "BOOP_LIMIT", "namespace_id": "4103", "simple": {"limit": 30, "period": 60}}
+    {"name": "BOOP_LIMIT", "namespace_id": "4103", "simple": {"limit": 30, "period": 60}},
+    {"name": "ALERTS_LIMIT", "namespace_id": "4104", "simple": {"limit": 10, "period": 60}}
   ],
   // The boop total and guestbook messages. The schema is in tools/site-db.sql.
   "d1_databases": [{"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b"}],

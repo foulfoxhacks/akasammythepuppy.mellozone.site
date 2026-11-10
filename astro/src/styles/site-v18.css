@@ -1120,6 +1120,26 @@ main {
     color .18s ease,
     transform .18s ease;
 }
+/* Go-live alerts on /live/ (live-alerts.js). A <button> needs the font and cursor a link gets for
+   free. It only works with JavaScript, so it only shows with it. */
+button.scene-button {
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.scene-button:disabled {
+  cursor: progress;
+  opacity: .7;
+  transform: none;
+}
+:root:not(.js) .live-alerts-toggle {
+  display: none;
+}
+.live-alerts-status {
+  min-height: 1.6em;
+  margin-top: .9rem;
+  font-weight: 650;
+}
 .scene-button:hover,
 .scene-button:focus-visible {
   background: #fff;

@@ -9,6 +9,8 @@ import { readSettings, settingsPagePlan } from './site-settings.js';
 import { reportRequest } from './report.js';
 import { boopRequest } from './boop.js';
 import { guestbookRequest } from './guestbook.js';
+import { alertsRequest } from './live-alerts.js';
+import { eventsubRequest } from './twitch-eventsub.js';
 import { hasMarketingConsent } from './consent.js';
 import { localeOfPath } from '../../src/i18n/locales.mjs';
 
@@ -327,7 +329,7 @@ function applyPageHeaders(response, pathname) {
 
 // Unhandled errors reach Sentry, and still fail the request exactly as before (sentry.js).
 export default withSentry(sentryOptions, {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const isLocalHost = url.hostname === 'localhost' ||
       url.hostname === '127.0.0.1' ||
@@ -358,6 +360,12 @@ export default withSentry(sentryOptions, {
     if (url.pathname === '/api/boop') {
       return boopRequest(request, env);
     }
+    if (url.pathname === '/api/alerts' || url.pathname.startsWith('/api/alerts/')) {
+      return alertsRequest(request, env);
+    }
+    if (url.pathname === '/api/twitch/eventsub') {
+      return eventsubRequest(request, env, ctx);
+    }
     if (url.pathname === '/api/guestbook') {
       return guestbookRequest(request, env);
     }
@@ -385,7 +393,9 @@ export default withSentry(sentryOptions, {
     }
 
     if (request.method === 'GET' || request.method === 'HEAD') {
-      const settingsPlan = await settingsPagePlan(await readSettings(env), url.pathname);
+      // Settings only ever change pages, so other files skip the settings lookup.
+      const isPage = url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+      const settingsPlan = isPage ? await settingsPagePlan(await readSettings(env), url.pathname) : null;
       const feedPage = await serveFeedPage(request, env, url.pathname, settingsPlan);
       if (feedPage) return applyPageHeaders(feedPage, url.pathname);
     }

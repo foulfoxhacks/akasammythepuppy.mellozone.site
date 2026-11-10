@@ -134,6 +134,13 @@ run no scripts; `worker/src/admin-ui.js` holds their shell and styles, and
 - **Blog import** (`worker/src/feed-import.js`, `admin-import.js`) reads RSS, Atom and JSON
   feeds over https and opens a post in the editor as Markdown, with its source. It publishes only
   after Sammy confirms permission to republish. Saved feeds are the `feeds` setting.
+- **Live alerts** (`worker/src/live-alerts.js`, `twitch-eventsub.js`, `admin-alerts.js`,
+  `public/alerts-sw.js`, `public/assets/js/live-alerts.js`): visitors opt in on `/live/`, and
+  only their push address goes into the D1 `push_subscriptions` table. Twitch EventSub calls
+  `/api/twitch/eventsub` when the stream starts, and the Worker sends empty pushes signed with
+  VAPID keys it made itself and keeps sealed in `ADMIN_GRANTS`. Sends over 40 devices are split
+  through the `SELF` service binding. Setup needs `TWITCH_CLIENT_ID` and the Twitch app's client
+  secret, either as the `TWITCH_CLIENT_SECRET` Worker secret or saved in the panel.
 - **Content and SEO** read `dist/admin/report.json`, which `tools/admin-report.mjs` writes at the
   end of every build. Every `/admin/` address runs the Worker first, so it is never served as a
   public file.

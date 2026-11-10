@@ -75,6 +75,7 @@
   ]
 }</script><!-- LIVE_STATUS_JSONLD_END -->
 <script defer="" src="/assets/js/site-analytics.min.js?v=20260905-2"></script>
+<script defer="" src="/assets/js/live-alerts.min.js?v=20261110-1"></script>
 </head>
 <body class="inner-page live-page" data-meta-category="live">
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -93,6 +94,25 @@
     <div class="inline-routes"><a href="/schedule/">Public schedule</a><a href="/community/">Community nights</a><a href="/connect/">All official profiles</a></div>
   </div>
   <figure class="live-status-visual"><img src="/assets/images/scene-live.webp" width="720" height="1280" alt="Sammy's VRChat furry avatar sitting at sunset" loading="eager" decoding="async"></figure>
+</section>
+<section class="live-explainer live-alerts" id="alerts" aria-labelledby="alerts-heading" data-live-alerts>
+<p class="eyebrow">Live alerts</p>
+<h2 id="alerts-heading">Get a notification when Sammy goes live.</h2>
+<p>Turn on live alerts and this device gets a notification as soon as a Twitch stream starts, and nothing else. You can turn them off here at any time.</p>
+<button class="scene-button live-alerts-toggle" type="button" aria-pressed="false" disabled data-alerts-toggle><span data-alerts-label>Turn on live alerts</span><span aria-hidden="true">🔔</span></button>
+<p class="live-alerts-status" role="status" data-alerts-status>Live alerts need JavaScript.</p>
+<div hidden data-alerts-texts>
+<span data-alerts-text="turn-on">Turn on live alerts</span>
+<span data-alerts-text="turn-off">Turn off live alerts</span>
+<span data-alerts-text="on">Live alerts are on for this device.</span>
+<span data-alerts-text="off">Live alerts are off for this device.</span>
+<span data-alerts-text="turned-off">Live alerts are off. This device won’t get any more.</span>
+<span data-alerts-text="working">One moment…</span>
+<span data-alerts-text="denied">Notifications are blocked for this site. Allow them in your browser’s site settings, then reload this page.</span>
+<span data-alerts-text="unsupported">This browser can’t show notifications from websites. On an iPhone or iPad, add this site to your Home Screen first, then open it from there.</span>
+<span data-alerts-text="failed">Live alerts couldn’t be changed just now. Please try again later.</span>
+</div>
+<p class="live-alerts-privacy">Only your browser’s push address is stored, and only to send these alerts. <a href="/privacy/#alerts">How live alerts use your data</a></p>
 </section>
 <section class="live-explainer"><p class="eyebrow">How this page works</p><h2>One stable URL for current live status.</h2><p>One address that always says whether Sammy is live. When a Twitch broadcast starts, the page updates itself, publishes livestream structured data and a video sitemap entry, and tells supported search systems the state changed.</p><p>When no stream is active, the page remains a durable reference for the official Twitch and Kick destinations, the public schedule, creator profiles, and Mello Zone community activity rather than becoming an empty status screen.</p></section>
 <section class="live-explainer" aria-labelledby="stream-content-heading"><p class="eyebrow">What I stream</p><h2 id="stream-content-heading">VRChat, furry creator work, games and community nights.</h2><p>Streams regularly connect the same subjects documented across this creator site: VRChat social sessions, furry creator content, gaming, avatar and Unity work, development projects, and occasional Mello Zone community activities. The <a href="/work/">work portfolio</a> documents the broader creative and development work, while the <a href="/community/">community portfolio</a> explains how Mello Zone events and VRChat activity fit into the project.</p><p>For planned broadcasts, check the <a href="/schedule/">public stream schedule</a>. For the complete set of verified creator accounts, use <a href="/connect/">Official Sammy Links</a>. These internal routes make this page useful before, during and after an individual stream.</p></section>

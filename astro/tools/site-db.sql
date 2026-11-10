@@ -17,3 +17,11 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+
+-- Go-live alerts: one browser push address per row, keyed by a hash of the address, with the date it
+-- was added. Nothing else about the visitor. worker/src/live-alerts.js reads and writes it.
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id TEXT PRIMARY KEY,
+  endpoint TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);

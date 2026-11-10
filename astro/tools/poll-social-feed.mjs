@@ -344,8 +344,10 @@ async function fetchTikTok(state) {
 }
 
 async function maybeRefreshInstagramToken(state, keyConfigured) {
-  const administered = await adminAccessToken('instagram', process.env, fetch, warn);
-  if (administered) return administered;
+  const administered = await adminGrant('instagram', process.env, fetch, warn);
+  if (administered) {
+    return {accessToken: administered.accessToken, accountId: administered.accountId, mode: 'facebook'};
+  }
   const environmentToken = process.env.INSTAGRAM_ACCESS_TOKEN || null;
   let accessToken = environmentToken || state.instagram?.accessToken || null;
   if (!accessToken) return null;
@@ -375,7 +377,7 @@ async function maybeRefreshInstagramToken(state, keyConfigured) {
     if (!state.instagram?.accessToken && keyConfigured) {
       state.instagram = { accessToken, refreshedAt: new Date().toISOString() };
     }
-    return accessToken;
+    return {accessToken, accountId: process.env.INSTAGRAM_USER_ID || null, mode: INSTAGRAM_AUTH_MODE};
   }
 
   const url = new URL('https://graph.instagram.com/refresh_access_token');
@@ -396,19 +398,21 @@ async function maybeRefreshInstagramToken(state, keyConfigured) {
     // rather than losing the platform, and let the media request decide.
     warn(`instagram: token extension failed (${error.message}); continuing with the current token`);
   }
-  return accessToken;
+  return {accessToken, accountId: process.env.INSTAGRAM_USER_ID || null, mode: INSTAGRAM_AUTH_MODE};
 }
 
 async function fetchInstagram(state, keyConfigured) {
-  const accessToken = await maybeRefreshInstagramToken(state, keyConfigured);
-  if (!accessToken) return { configured: false, items: [] };
+  const credential = await maybeRefreshInstagramToken(state, keyConfigured);
+  if (!credential?.accessToken) return { configured: false, items: [] };
 
-  const userId = process.env.INSTAGRAM_USER_ID || 'me';
+  const {accessToken} = credential;
+  const mode = credential.mode || INSTAGRAM_AUTH_MODE;
+  const userId = credential.accountId || process.env.INSTAGRAM_USER_ID || 'me';
   const endpointCandidates = [];
-  if (INSTAGRAM_AUTH_MODE !== 'facebook') {
+  if (mode !== 'facebook') {
     endpointCandidates.push({ mode: 'instagram', url: new URL(`https://graph.instagram.com/${INSTAGRAM_API_VERSION}/${encodeURIComponent(userId)}/media`) });
   }
-  if (INSTAGRAM_AUTH_MODE !== 'instagram' && userId !== 'me') {
+  if (mode !== 'instagram' && userId !== 'me') {
     endpointCandidates.push({ mode: 'facebook', url: new URL(`https://graph.facebook.com/${INSTAGRAM_API_VERSION}/${encodeURIComponent(userId)}/media`) });
   }
   if (!endpointCandidates.length) {

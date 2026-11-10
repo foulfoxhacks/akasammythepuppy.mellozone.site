@@ -17,7 +17,7 @@ export function contentCollectors(env,tokens,fetcher=fetch){
    return p.data.videos.map(v=>{const u=new URL(v.share_url);if(!['www.tiktok.com','tiktok.com'].includes(u.hostname)||!new RegExp(`^/@akasammythepuppy/video/${String(v.id)}/*$`).test(u.pathname)||!/^\d+$/.test(String(v.id)))throw Error('Identity mismatch');return post(v.id,`https://www.tiktok.com/@akasammythepuppy/video/${v.id}`,v.title||v.video_description,new Date(v.create_time*1000).toISOString(),{views:n(v.view_count),likes:n(v.like_count),comments:n(v.comment_count),shares:n(v.share_count)});});
   }:null,
   instagram:tokens.instagram?async()=>{
-   const host=env.INSTAGRAM_AUTH_MODE==='facebook'?'graph.facebook.com':'graph.instagram.com',version=/^v\d+\.\d+$/.test(env.INSTAGRAM_API_VERSION||'')?env.INSTAGRAM_API_VERSION:'v25.0';
+   const host=env.INSTAGRAM_AUTH_MODE==='instagram'?'graph.instagram.com':'graph.facebook.com',version=/^v\d+\.\d+$/.test(env.INSTAGRAM_API_VERSION||'')?env.INSTAGRAM_API_VERSION:'v26.0';
    const p=await get(`https://${host}/${version}/${encodeURIComponent(env.INSTAGRAM_USER_ID||'me')}/media?fields=id,username,caption,permalink,timestamp,like_count,comments_count&limit=20`,{headers:bearer(tokens.instagram)});
    if(!Array.isArray(p.data))throw Error('Invalid sample');
    return p.data.map(v=>{requireIdentity(v.username,'akasammythepuppy');const u=new URL(v.permalink);return post(v.id,u.origin+u.pathname,v.caption,v.timestamp,{likes:n(v.like_count),comments:n(v.comments_count)});});

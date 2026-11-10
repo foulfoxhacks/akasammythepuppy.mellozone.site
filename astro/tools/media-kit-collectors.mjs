@@ -98,7 +98,8 @@ export function collectors(env, tokens, fetcher = fetch, report = () => {}) {
       return result;
     },
     instagram: tokens.instagram ? async () => {
-      const host = env.INSTAGRAM_AUTH_MODE === 'instagram' ? 'graph.instagram.com' : 'graph.facebook.com';
+      const mode = String(tokens.instagramAuthMode || env.INSTAGRAM_AUTH_MODE || 'auto').toLowerCase();
+      const host = mode === 'facebook' ? 'graph.facebook.com' : 'graph.instagram.com';
       const version = /^v\d+\.\d+$/.test(env.INSTAGRAM_API_VERSION || '') ? env.INSTAGRAM_API_VERSION : 'v26.0';
       const root = `https://${host}/${version}/${encodeURIComponent(tokens.instagramUserId || env.INSTAGRAM_USER_ID || 'me')}`;
       const options = {headers:bearer(tokens.instagram)};

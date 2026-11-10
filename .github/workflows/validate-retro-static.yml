@@ -51,5 +51,8 @@ jobs:
       - name: Check the site is self-contained
         run: npm run check
 
+      - name: Run Worker tests
+        run: npm run test:worker
+
       - name: Validate Wrangler configuration
         run: npx wrangler deploy --dry-run

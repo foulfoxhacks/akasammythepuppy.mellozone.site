@@ -4,7 +4,8 @@ Sammy's retro site, live at **https://retro.akasammythepuppy.me/**. It is plain 
 
 | | |
 | --- | --- |
-| Worker | `akasammythepuppy-retro-static` (static assets only, no Worker script) |
+| Worker | `akasammythepuppy-retro-static`: static assets, plus `worker/` for `/api/*` only |
+| Database | D1 `retro-den`, schema in `migrations/` |
 | Served folder | `site/` |
 | Art generator | `tools/` (not deployed) |
 
@@ -53,6 +54,14 @@ To add a page: copy any page, add a link to the `#nav` block in `index.html`, an
 Each page is a real page at its own clean URL (`/about`, `/gallery`, and so on) with its own title, description, canonical, social tags and structured data. Opened directly, a page shows a small nav and an "Enter the full Den" button; inside the shell that nav is hidden.
 
 When you add a page, give it the same head tags and add it to `site/sitemap.xml`. `npm run check` fails if a page is missing any of these. `/secret` and the 404 stay out of search, and `/home` points its canonical at `/`.
+
+## Backend: hit counter and Foxxo Fetch boards
+
+`worker/worker.js` answers `/api/hit`, `/api/runs` and `/api/scores`. Every other path is served straight from `site/` by the assets layer, so the site still works if the API is down; `site/js/community.js` shows a calm fallback instead.
+
+- The game's scoring rules are mirrored in `worker/rules.js`, which rejects scores impossible for the time played. `npm run test:worker` fails if they drift from `site/js/fetch.js`.
+- Nothing stored identifies a visitor: only three chosen initials, scores, dates and one running total. The rate limit uses a hash of the connecting address and keeps nothing.
+- **Schema changes:** add a new numbered file to `migrations/`, then run `npx wrangler d1 migrations apply retro-den --remote` **before** pushing. Workers Builds deploys the code but never runs migrations.
 
 ## Live side boxes
 

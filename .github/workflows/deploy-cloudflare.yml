@@ -32,7 +32,9 @@ jobs:
   verify:
     name: Validate Astro + Worker
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # Runs took 27 to 36 minutes by 2026-11-10, most of it the browser and accessibility suites, and
+    # one was cancelled mid-suite at the old 35. This leaves room to grow without hiding a hang.
+    timeout-minutes: 50
 
     defaults:
       run:

@@ -154,13 +154,17 @@ jobs:
         run: |
           set -euo pipefail
 
-          if grep -RIn \
+          # The GitHub repository shares the old hostname's name, so a link to the repository
+          # itself (the admin panel's builds and edit links) is not a stale hostname. This matches
+          # the same scan in deploy-cloudflare.yml.
+          stale="$(grep -RIn \
             --exclude-dir=node_modules \
             --exclude-dir=.git \
             --exclude-dir=dist \
             'akasammythepuppy\.mellozone\.site' \
-            .
-          then
+            . | grep -v 'github\.com/foulfoxhacks/akasammythepuppy\.mellozone\.site' || true)"
+          if [ -n "$stale" ]; then
+            echo "$stale"
             echo "::error::Old production hostname remains in the Astro source."
             exit 1
           fi

@@ -1,5 +1,19 @@
 # Screaming Frog follow-up regression log
 
+## Two workflow failures from the admin panel's releases — 2026-11-11
+
+- **Google Search Discovery had failed on every push since `f4788af`.** Its "Reject old production
+  hostname" step is a second copy of the old-subdomain scan in Validate, and the admin panel's
+  GitHub links name the repository, which shares that name. The Validate copy was fixed on
+  2026-11-10 and this one wasn't. Both now ignore the repository's own GitHub address and still
+  fail on the bare hostname. Any new copy of that scan needs the same exception.
+- **Validate's 35-minute limit cancelled `d62abda`'s run mid-way through the accessibility
+  suite.** Every earlier step had passed. Runs had grown to 27 to 36 minutes as the browser and
+  accessibility suites took on the admin, webring, guestbook and live alert checks. The limit is
+  50 minutes now.
+- Found in a review of Sammy's Instagram Unified Login change (`f2fc74e`, pull request #2), which
+  itself passed every step that ran.
+
 ## Live alerts — 2026-11-10
 
 - **Why EventSub and not polling:** all five cron triggers on the account are in use, and GitHub's

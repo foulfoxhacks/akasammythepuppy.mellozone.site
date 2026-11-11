@@ -801,5 +801,40 @@
     show(index);
   });
 
+  // Ko-fi and Discord buttons (site-chrome.ts). They show once the cookie choice is made, so they
+  // never sit on the consent bar. There is no bar for a browser sending GPC or Do Not Track, or on
+  // pages that run no analytics (blog posts and changelog entries), so there they show at once.
+  // Ko-fi's panel creates its frame on first open, so ko-fi.com is only contacted then.
+  const floaters = document.querySelector('[data-site-floaters]');
+  if (floaters) {
+    const asks = !!document.querySelector('script[src*="site-analytics"]');
+    const choiceMade = () => !asks || /(?:^|;\s*)cc_cookie=/.test(document.cookie) || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+    const reveal = () => floaters.setAttribute('data-ready', '');
+    if (choiceMade()) reveal();
+    else {
+      for (const name of ['cc:onFirstConsent', 'cc:onConsent', 'cc:onChange']) window.addEventListener(name, reveal, { once: true });
+      const poll = setInterval(() => { if (choiceMade()) { reveal(); clearInterval(poll); } }, 1000);
+      setTimeout(() => clearInterval(poll), 120000);
+    }
+    const panel = document.getElementById('kofi-panel');
+    const open = floaters.querySelector('[data-kofi-open]');
+    if (panel && open && typeof panel.showModal === 'function') {
+      open.addEventListener('click', (event) => {
+        event.preventDefault();
+        const holder = panel.querySelector('[data-kofi-frame]');
+        if (!holder.firstElementChild) {
+          const frame = document.createElement('iframe');
+          frame.src = panel.dataset.kofiSrc;
+          frame.title = panel.querySelector('.kofi-panel-title')?.textContent.trim() || 'Ko-fi';
+          holder.append(frame);
+        }
+        panel.showModal();
+      });
+      panel.querySelector('[data-kofi-close]')?.addEventListener('click', () => panel.close());
+      panel.addEventListener('click', (event) => { if (event.target === panel) panel.close(); });
+      panel.addEventListener('close', () => open.focus());
+    }
+  }
+
   applySemanticTitles();
 })();

@@ -1,5 +1,22 @@
 # Screaming Frog follow-up regression log
 
+## Ko-fi and Discord buttons would never have appeared on blog and changelog pages — 2026-11-11
+
+- The corner buttons wait for the cookie choice so they never cover the consent bar. The first
+  version only looked for the `cc_cookie` cookie, Global Privacy Control or Do Not Track, but blog
+  posts and changelog entries (65 of 158 pages) load no analytics and so never show the bar: there
+  the buttons would have stayed hidden. `tools/test-site-floaters.mjs` caught it on `/blog/`.
+  `site-v18.js` now shows them at once on any page without `site-analytics`, and the test checks
+  `/blog/` and a changelog entry.
+- `tools/audit.py` compares each page's authored text with its source and failed on twelve pages
+  once the shared Ko-fi panel text was added after the footer. The buttons and the panel are now
+  excluded there, like the header and footer they are rendered with, and checked by the new test.
+- The browser suite's axe scan then failed `region` on every route at both widths (118 results):
+  the buttons sat after the footer, outside any landmark. They are now a `<nav>` labelled
+  "Support and community", translated, and the new test checks the landmark.
+- In headless Chrome the real ko-fi.com embed answers with an error page, so the test answers
+  ko-fi.com itself. The embed was checked in a real browser, where it loads with no console errors.
+
 ## Connection failures were shown once and lost — 2026-11-11
 
 - Sammy's Instagram connection reached the callback at 00:17 UTC on 2026-11-11 and was turned

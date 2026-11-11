@@ -1098,7 +1098,8 @@ main [id] {
 .back-to-top {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right, 0px));
-  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  /* Above the Discord button (site-floater-discord), which takes the corner on every page. */
+  bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px)) + 4rem);
   z-index: 70;
   width: 2.7rem;
   height: 2.7rem;

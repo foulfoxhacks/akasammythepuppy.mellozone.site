@@ -153,6 +153,10 @@ assert.match(csp, /script-src 'self' 'sha256-/);
 const scriptPolicy = csp.split(';').find(value => value.trim().startsWith('script-src'));
 assert.doesNotMatch(scriptPolicy, /unsafe-inline|unsafe-eval|\*/);
 assert.doesNotMatch(csp, /furryring|unsafe-hashes/, 'only the buttons page may run the webring widget');
+// The Ko-fi panel in the corner of every page is a frame from ko-fi.com, and only a frame.
+const framePolicy = csp.split(';').find(value => value.trim().startsWith('frame-src'));
+assert.match(framePolicy, / https:\/\/ko-fi\.com(?: |$)/, 'every page may frame the Ko-fi panel');
+assert.doesNotMatch(scriptPolicy, /ko-fi/, 'Ko-fi runs no script on the site itself');
 
 const buttonsPage = await worker.fetch(new Request(`${SITE}/buttons/`), env);
 assert.equal(buttonsPage.status, 200);

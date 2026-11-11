@@ -23,6 +23,9 @@ export const AUTHOR = 'Sammy The Femboy Puppy';
 export const BRAND_TAGLINE = 'Creator Page';
 export const DISCORD_INVITE = 'https://discord.mellozone.site/';
 export const COMMUNITY_SITE = 'https://mellozone.site/';
+export const KOFI = 'https://ko-fi.com/akasammythepuppy';
+// Ko-fi's own embed address for the panel, as Sammy supplied it.
+export const KOFI_EMBED = 'https://ko-fi.com/akasammythepuppy/?hidefeed=true&widget=true&embed=true&preview=true';
 export const LOGO = { src: '/assets/images/site-logo-96.webp', width: 96, height: 96, alt: 'Sammy The Femboy Puppy fox logo' };
 
 /** The primary navigation, in order. Also the spine of the footer navigation. */
@@ -168,6 +171,18 @@ function renderSocialLinks() {
   return `<nav aria-label="Social profiles" class="footer-social"><ul>${items.join('')}</ul></nav>`;
 }
 
+/**
+ * A Ko-fi button bottom-left and a Discord button bottom-right, on every page. Both are ordinary
+ * links, so they work without JavaScript. With it, site-v18.js shows them only once the cookie
+ * choice is made, so they never sit on the consent bar, and Ko-fi opens in a panel that loads
+ * ko-fi.com only when it's opened.
+ */
+function renderFloaters() {
+  const discord = SOCIAL_LINKS.find((link) => link.href === DISCORD_INVITE);
+  return `<nav aria-label="Support and community" class="site-floaters" data-site-floaters><a aria-haspopup="dialog" aria-label="Support Sammy on Ko-fi" class="site-floater site-floater-kofi" data-kofi-open href="${KOFI}"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h12v5.25A4.75 4.75 0 0 1 11.25 18.5h-2.5A4.75 4.75 0 0 1 4 13.75z"/><path d="M16 10h1.25a2.25 2.25 0 0 1 0 4.5H16"/><path d="M10 15s-2.25-1.35-2.25-2.75a1.15 1.15 0 0 1 2.25-.45 1.15 1.15 0 0 1 2.25.45C12.25 13.65 10 15 10 15z" fill="currentColor"/><path d="M7.5 5.75c0-.8.6-1 .6-1.8M10.5 5.75c0-.8.6-1 .6-1.8M13.5 5.75c0-.8.6-1 .6-1.8"/></svg></a><a aria-label="Join the Mello Zone Discord" class="site-floater site-floater-discord" href="${DISCORD_INVITE}"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" ${discord?.svg ?? 'fill="currentColor"'}>${discord?.icon ?? ''}</svg></a></nav>` +
+    `<dialog aria-labelledby="kofi-panel-title" class="kofi-panel" data-kofi-src="${KOFI_EMBED}" id="kofi-panel"><div class="kofi-panel-head"><p class="kofi-panel-title" id="kofi-panel-title">Support Sammy on Ko-fi</p><button aria-label="Close" class="kofi-panel-close" data-kofi-close type="button"><span aria-hidden="true">×</span></button></div><div class="kofi-panel-frame" data-kofi-frame></div><p class="kofi-panel-note">This panel loads from ko-fi.com. <a href="${KOFI}">Open Ko-fi instead</a></p></dialog>`;
+}
+
 function renderMachineLinks() {
   const links = MACHINE_LINKS.map(([href, label]) => `<a href="${href}" translate="no">${label}</a>`);
   return `<nav aria-label="For machines" class="footer-machines"><span>For machines</span>${links.join('')}</nav>`;
@@ -202,7 +217,8 @@ export function renderSiteFooter({ activePath, sectionPath }: FooterOptions = {}
     renderPrivacySignal(),
     // Cookie choices, beside Privacy and Terms, reopens the consent panel (site-analytics.js), so
     // taking consent back is as easy as giving it, from every page.
-    `<p class="footer-legal"><span class="footer-legal-main"><span translate="no">© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span class="footer-policy">${LEGAL_NAV.map(link).join('')}<button class="footer-cookie-choices" data-cookie-choices type="button">Cookie choices</button></span></span><span class="footer-build">Site build <span data-build translate="no">dev</span></span></p></div></footer>`
+    `<p class="footer-legal"><span class="footer-legal-main"><span translate="no">© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span class="footer-policy">${LEGAL_NAV.map(link).join('')}<button class="footer-cookie-choices" data-cookie-choices type="button">Cookie choices</button></span></span><span class="footer-build">Site build <span data-build translate="no">dev</span></span></p></div></footer>`,
+    renderFloaters()
   ].join('\n');
 }
 

@@ -32,7 +32,7 @@ import { transform } from 'esbuild';
 
 export const CHROME_BUNDLE = 'public/assets/css/site-chrome.min.css';
 
-export const CHROME_SELECTOR = /\.(site-header|header-inner|brand|brand-mark|brand-copy|brand-word|site-nav|nav-toggle|nav-cta|site-footer|site-footer-inner|footer-brand|footer-links|footer-legal)\b/;
+export const CHROME_SELECTOR = /\.(site-header|header-inner|brand|brand-mark|brand-copy|brand-word|site-nav|nav-toggle|nav-cta|site-footer|site-footer-inner|footer-brand|footer-links|footer-legal|site-floaters|site-floater|site-floater-kofi|site-floater-discord|kofi-panel|kofi-panel-head|kofi-panel-title|kofi-panel-close|kofi-panel-frame|kofi-panel-note)\b/;
 
 function chromeSelector(selector) {
   if (!CHROME_SELECTOR.test(selector) || /\.creator-home\b|\.creator-header\b/.test(selector)) return null;

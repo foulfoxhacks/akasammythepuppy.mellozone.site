@@ -1,3 +1,38 @@
+// The live page's script. It loads the Twitch player and chat when asked (first), and turns go-live
+// alerts on or off for this device (second).
+
+// The Twitch player and chat. The link opens Twitch without JavaScript; with it, the frames are
+// created on the click, so twitch.tv is contacted only then. Twitch's embeds must be told the
+// address of the page they sit in, and the chat follows the page's light or dark theme.
+(() => {
+  const root = document.querySelector('[data-live-watch]');
+  const load = root?.querySelector('[data-live-watch-load]');
+  if (!load) return;
+  const channel = root.dataset.channel;
+  const text = (name) => root.querySelector(`[data-live-watch-text="${name}"]`)?.textContent.trim() ?? '';
+  const frame = (src, title) => {
+    const element = document.createElement('iframe');
+    element.src = src;
+    element.title = title;
+    element.allow = 'autoplay; fullscreen; picture-in-picture';
+    element.allowFullscreen = true;
+    return element;
+  };
+  load.addEventListener('click', (event) => {
+    event.preventDefault();
+    const parent = encodeURIComponent(location.hostname);
+    const dark = document.documentElement.dataset.theme !== 'light';
+    const player = frame(`https://player.twitch.tv/?channel=${channel}&parent=${parent}&autoplay=true`, text('player'));
+    const chat = frame(`https://www.twitch.tv/embed/${channel}/chat?parent=${parent}${dark ? '&darkpopout' : ''}`, text('chat'));
+    root.querySelector('[data-live-watch-player]').replaceChildren(player);
+    const holder = root.querySelector('[data-live-watch-chat]');
+    holder.replaceChildren(chat);
+    holder.hidden = false;
+    root.querySelector('[data-live-watch-stage]').setAttribute('data-loaded', '');
+    player.focus();
+  });
+})();
+
 // Go-live alerts on /live/: turn browser notifications on or off for this device.
 //
 // Nothing happens until the button is pressed: the service worker is only registered, and

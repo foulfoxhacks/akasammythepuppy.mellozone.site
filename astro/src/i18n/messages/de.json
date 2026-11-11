@@ -1319,6 +1319,12 @@
   "Join the Mello Zone Discord": "Dem Mello Zone Discord beitreten",
   "Close": "Schließen",
   "This panel loads from ko-fi.com. <a href=\"https://ko-fi.com/akasammythepuppy\">Open Ko-fi instead</a>": "Dieses Fenster wird von ko-fi.com geladen. <a href=\"https://ko-fi.com/akasammythepuppy\">Stattdessen Ko-fi öffnen</a>",
-  "The Google Calendar on the schedule page, the Discord widget on the community page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord or Ko-fi receive your request under their own privacy policies.": "Der Google Kalender auf der Zeitplanseite, das Discord-Widget auf der Community-Seite und das Ko-fi-Fenster auf jeder Seite werden erst geladen, wenn du sie öffnest. Nach dem Öffnen erhalten Google, Discord bzw. Ko-fi deine Anfrage gemäß ihren eigenen Datenschutzbestimmungen.",
-  "Support and community": "Unterstützung und Community"
+  "Support and community": "Unterstützung und Community",
+  "Watch here": "Hier zuschauen",
+  "The stream and chat, on this page.": "Stream und Chat, direkt auf dieser Seite.",
+  "Press the button to load Sammy’s Twitch player and chat here. Nothing loads from Twitch until you do, and Twitch may then set its own cookies. <a href=\"/privacy/#embedded\">How embedded content works</a>": "Drück den Button, um Sammys Twitch-Player und -Chat hier zu laden. Bis dahin wird nichts von Twitch geladen; danach kann Twitch eigene Cookies setzen. <a href=\"/privacy/#embedded\">So funktionieren eingebettete Inhalte</a>",
+  "Load the stream and chat": "Stream und Chat laden",
+  "Sammy’s Twitch stream": "Sammys Twitch-Stream",
+  "Twitch chat": "Twitch-Chat",
+  "The Google Calendar on the schedule page, the Discord widget on the community page, the Twitch player and chat on the live page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord, Twitch or Ko-fi receive your request under their own privacy policies, and Twitch may set its own cookies.": "Der Google Kalender auf der Zeitplanseite, das Discord-Widget auf der Community-Seite, der Twitch-Player und -Chat auf der Live-Seite und das Ko-fi-Fenster auf jeder Seite werden erst geladen, wenn du sie öffnest. Nach dem Öffnen erhalten Google, Discord, Twitch bzw. Ko-fi deine Anfrage gemäß ihren eigenen Datenschutzbestimmungen, und Twitch kann eigene Cookies setzen."
 }

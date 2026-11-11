@@ -1319,6 +1319,12 @@
   "Join the Mello Zone Discord": "Entre no Discord do Mello Zone",
   "Close": "Fechar",
   "This panel loads from ko-fi.com. <a href=\"https://ko-fi.com/akasammythepuppy\">Open Ko-fi instead</a>": "Este painel carrega do ko-fi.com. <a href=\"https://ko-fi.com/akasammythepuppy\">Abrir o Ko-fi em vez disso</a>",
-  "The Google Calendar on the schedule page, the Discord widget on the community page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord or Ko-fi receive your request under their own privacy policies.": "O Google Agenda da página de agenda, o widget do Discord da página de comunidade e o painel do Ko-fi em todas as páginas só carregam quando você escolhe abri-los. Depois de abertos, o Google, o Discord ou o Ko-fi recebem sua solicitação de acordo com suas próprias políticas de privacidade.",
-  "Support and community": "Apoio e comunidade"
+  "Support and community": "Apoio e comunidade",
+  "Watch here": "Assista aqui",
+  "The stream and chat, on this page.": "A live e o chat, nesta página.",
+  "Press the button to load Sammy’s Twitch player and chat here. Nothing loads from Twitch until you do, and Twitch may then set its own cookies. <a href=\"/privacy/#embedded\">How embedded content works</a>": "Aperte o botão para carregar aqui o player e o chat da Twitch do Sammy. Nada é carregado da Twitch até você fazer isso, e a Twitch pode então definir os próprios cookies. <a href=\"/privacy/#embedded\">Como o conteúdo incorporado funciona</a>",
+  "Load the stream and chat": "Carregar a live e o chat",
+  "Sammy’s Twitch stream": "A live do Sammy na Twitch",
+  "Twitch chat": "Chat da Twitch",
+  "The Google Calendar on the schedule page, the Discord widget on the community page, the Twitch player and chat on the live page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord, Twitch or Ko-fi receive your request under their own privacy policies, and Twitch may set its own cookies.": "O Google Agenda da página de agenda, o widget do Discord da página de comunidade, o player e o chat da Twitch da página ao vivo e o painel do Ko-fi em todas as páginas só carregam quando você escolhe abri-los. Depois de abertos, o Google, o Discord, a Twitch ou o Ko-fi recebem sua solicitação de acordo com suas próprias políticas de privacidade, e a Twitch pode definir os próprios cookies."
 }

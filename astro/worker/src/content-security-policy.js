@@ -1,13 +1,16 @@
 import hashes from '../../.astro/csp-scripts.json' with { type: 'json' };
 
 // The Ko-fi panel in the corner of every page (site-chrome.ts) is a frame from ko-fi.com.
+// The Twitch player and chat on /live/ are frames from Twitch, loaded when asked for, so only the
+// live page in each language may show them.
+const TWITCH_FRAMES = ' https://player.twitch.tv https://www.twitch.tv';
 // The furry webring's widget is a third-party script, so only the page that shows it may run it.
 // The hash is the widget's one inline handler, the onclick on its random-site link.
 const WEBRING_SCRIPTS = " https://furryring.neocities.org 'unsafe-hashes' 'sha256-9V7QB0m4DoxefjKgnTqHzUZ2iUor3GYb06WDws4MdkY='";
 
 // Executable inline code is build-hashed. CSS uses inline styles for existing
 // responsive layouts and Web Animations; no wildcard script or connect origins.
-const buildPolicy = (pageScripts = '') => [
+const buildPolicy = (pageScripts = '', pageFrames = '') => [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
@@ -19,11 +22,17 @@ const buildPolicy = (pageScripts = '') => [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   `connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://discord.com https://www.facebook.com https://connect.facebook.net https://*.clarity.ms https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com https://*.cloudflareinsights.com https://o4510801594679296.ingest.us.sentry.io`,
-  "frame-src https://challenges.cloudflare.com https://calendar.google.com https://discord.com https://ko-fi.com https://social-poller.kc3wca.workers.dev https://stratus-social.kc3wca.workers.dev https://stratussocial.mellozone.site",
+  `frame-src https://challenges.cloudflare.com https://calendar.google.com https://discord.com https://ko-fi.com https://social-poller.kc3wca.workers.dev https://stratus-social.kc3wca.workers.dev https://stratussocial.mellozone.site${pageFrames}`,
   "manifest-src 'self'"
 ].join('; ');
 
 export const CONTENT_SECURITY_POLICY = buildPolicy();
 const BUTTONS_PAGE_POLICY = buildPolicy(WEBRING_SCRIPTS);
+const LIVE_PAGE_POLICY = buildPolicy('', TWITCH_FRAMES);
+const LIVE_PAGE = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?live\/$/;
 
-export const contentSecurityPolicyFor = (pathname) => (pathname === '/buttons/' ? BUTTONS_PAGE_POLICY : CONTENT_SECURITY_POLICY);
+export const contentSecurityPolicyFor = (pathname) => {
+  if (pathname === '/buttons/') return BUTTONS_PAGE_POLICY;
+  if (LIVE_PAGE.test(pathname)) return LIVE_PAGE_POLICY;
+  return CONTENT_SECURITY_POLICY;
+};

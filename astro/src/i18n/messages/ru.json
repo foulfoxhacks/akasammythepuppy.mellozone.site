@@ -1319,6 +1319,12 @@
   "Join the Mello Zone Discord": "Вступить в Discord Mello Zone",
   "Close": "Закрыть",
   "This panel loads from ko-fi.com. <a href=\"https://ko-fi.com/akasammythepuppy\">Open Ko-fi instead</a>": "Эта панель загружается с ko-fi.com. <a href=\"https://ko-fi.com/akasammythepuppy\">Открыть Ko-fi отдельно</a>",
-  "The Google Calendar on the schedule page, the Discord widget on the community page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord or Ko-fi receive your request under their own privacy policies.": "Google Календарь на странице расписания, виджет Discord на странице сообщества и панель Ko-fi на каждой странице загружаются, только когда вы решаете их открыть. После открытия Google, Discord или Ko-fi получают ваш запрос в соответствии со своими политиками конфиденциальности.",
-  "Support and community": "Поддержка и сообщество"
+  "Support and community": "Поддержка и сообщество",
+  "Watch here": "Смотреть здесь",
+  "The stream and chat, on this page.": "Трансляция и чат на этой странице.",
+  "Press the button to load Sammy’s Twitch player and chat here. Nothing loads from Twitch until you do, and Twitch may then set its own cookies. <a href=\"/privacy/#embedded\">How embedded content works</a>": "Нажмите кнопку, чтобы загрузить сюда плеер и чат Twitch Sammy. До этого с Twitch ничего не загружается, а после Twitch может установить свои cookie. <a href=\"/privacy/#embedded\">Как работает встроенный контент</a>",
+  "Load the stream and chat": "Загрузить трансляцию и чат",
+  "Sammy’s Twitch stream": "Трансляция Sammy на Twitch",
+  "Twitch chat": "Чат Twitch",
+  "The Google Calendar on the schedule page, the Discord widget on the community page, the Twitch player and chat on the live page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord, Twitch or Ko-fi receive your request under their own privacy policies, and Twitch may set its own cookies.": "Google Календарь на странице расписания, виджет Discord на странице сообщества, плеер и чат Twitch на странице трансляции и панель Ko-fi на каждой странице загружаются, только когда вы решаете их открыть. После открытия Google, Discord, Twitch или Ko-fi получают ваш запрос в соответствии со своими политиками конфиденциальности, а Twitch может установить свои cookie."
 }

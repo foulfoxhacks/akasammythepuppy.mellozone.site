@@ -1318,6 +1318,12 @@
   "Join the Mello Zone Discord": "Mello ZoneのDiscordに参加",
   "Close": "閉じる",
   "This panel loads from ko-fi.com. <a href=\"https://ko-fi.com/akasammythepuppy\">Open Ko-fi instead</a>": "このパネルはko-fi.comから読み込まれます。<a href=\"https://ko-fi.com/akasammythepuppy\">代わりにKo-fiを開く</a>",
-  "The Google Calendar on the schedule page, the Discord widget on the community page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord or Ko-fi receive your request under their own privacy policies.": "スケジュールページのGoogleカレンダー、コミュニティページのDiscordウィジェット、各ページのKo-fiパネルは、開くことを選んだときにだけ読み込まれます。開いた後は、Google、DiscordまたはKo-fiがそれぞれのプライバシーポリシーに従ってリクエストを受け取ります。",
-  "Support and community": "応援とコミュニティ"
+  "Support and community": "応援とコミュニティ",
+  "Watch here": "ここで視聴",
+  "The stream and chat, on this page.": "配信とチャットをこのページで。",
+  "Press the button to load Sammy’s Twitch player and chat here. Nothing loads from Twitch until you do, and Twitch may then set its own cookies. <a href=\"/privacy/#embedded\">How embedded content works</a>": "ボタンを押すと、SammyのTwitchプレーヤーとチャットがここに読み込まれます。押すまではTwitchから何も読み込まれず、読み込んだ後はTwitchが独自のCookieを設定することがあります。<a href=\"/privacy/#embedded\">埋め込みコンテンツの仕組み</a>",
+  "Load the stream and chat": "配信とチャットを読み込む",
+  "Sammy’s Twitch stream": "SammyのTwitch配信",
+  "Twitch chat": "Twitchチャット",
+  "The Google Calendar on the schedule page, the Discord widget on the community page, the Twitch player and chat on the live page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord, Twitch or Ko-fi receive your request under their own privacy policies, and Twitch may set its own cookies.": "スケジュールページのGoogleカレンダー、コミュニティページのDiscordウィジェット、ライブページのTwitchプレーヤーとチャット、各ページのKo-fiパネルは、開くことを選んだときにだけ読み込まれます。開いた後は、Google、Discord、TwitchまたはKo-fiがそれぞれのプライバシーポリシーに従ってリクエストを受け取り、Twitchは独自のCookieを設定することがあります。"
 }

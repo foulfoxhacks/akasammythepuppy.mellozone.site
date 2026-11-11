@@ -157,6 +157,14 @@ assert.doesNotMatch(csp, /furryring|unsafe-hashes/, 'only the buttons page may r
 const framePolicy = csp.split(';').find(value => value.trim().startsWith('frame-src'));
 assert.match(framePolicy, / https:\/\/ko-fi\.com(?: |$)/, 'every page may frame the Ko-fi panel');
 assert.doesNotMatch(scriptPolicy, /ko-fi/, 'Ko-fi runs no script on the site itself');
+assert.doesNotMatch(framePolicy, /twitch/, 'only the live page may frame Twitch');
+// The Twitch player and chat on /live/, in every language, are frames from Twitch and nothing more.
+for (const route of ['/live/', '/es/live/', '/zh-cn/live/']) {
+  const livePolicy = (await worker.fetch(new Request(`${SITE}${route}`), env)).headers.get('content-security-policy');
+  const liveFrames = livePolicy.split(';').find(value => value.trim().startsWith('frame-src'));
+  assert.match(liveFrames, / https:\/\/player\.twitch\.tv https:\/\/www\.twitch\.tv/, `${route} may frame the Twitch player and chat`);
+  assert.equal(livePolicy.split(';').find(value => value.trim().startsWith('script-src')), scriptPolicy, `${route} runs no extra scripts`);
+}
 
 const buttonsPage = await worker.fetch(new Request(`${SITE}/buttons/`), env);
 assert.equal(buttonsPage.status, 200);

@@ -1318,6 +1318,12 @@
   "Join the Mello Zone Discord": "加入 Mello Zone Discord",
   "Close": "关闭",
   "This panel loads from ko-fi.com. <a href=\"https://ko-fi.com/akasammythepuppy\">Open Ko-fi instead</a>": "此面板从 ko-fi.com 加载。<a href=\"https://ko-fi.com/akasammythepuppy\">改为打开 Ko-fi</a>",
-  "The Google Calendar on the schedule page, the Discord widget on the community page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord or Ko-fi receive your request under their own privacy policies.": "日程页面上的 Google 日历、社区页面上的 Discord 小部件和每个页面上的 Ko-fi 面板只有在你选择打开时才会加载。打开后，Google、Discord 或 Ko-fi 会按照各自的隐私政策接收你的请求。",
-  "Support and community": "支持与社区"
+  "Support and community": "支持与社区",
+  "Watch here": "在这里观看",
+  "The stream and chat, on this page.": "直播和聊天，就在这个页面。",
+  "Press the button to load Sammy’s Twitch player and chat here. Nothing loads from Twitch until you do, and Twitch may then set its own cookies. <a href=\"/privacy/#embedded\">How embedded content works</a>": "按下按钮，即可在这里加载 Sammy 的 Twitch 播放器和聊天。在你按下之前不会从 Twitch 加载任何内容，加载后 Twitch 可能会设置自己的 Cookie。<a href=\"/privacy/#embedded\">嵌入内容如何运作</a>",
+  "Load the stream and chat": "加载直播和聊天",
+  "Sammy’s Twitch stream": "Sammy 的 Twitch 直播",
+  "Twitch chat": "Twitch 聊天",
+  "The Google Calendar on the schedule page, the Discord widget on the community page, the Twitch player and chat on the live page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord, Twitch or Ko-fi receive your request under their own privacy policies, and Twitch may set its own cookies.": "日程页面上的 Google 日历、社区页面上的 Discord 小部件、直播页面上的 Twitch 播放器和聊天，以及每个页面上的 Ko-fi 面板只有在你选择打开时才会加载。打开后，Google、Discord、Twitch 或 Ko-fi 会按照各自的隐私政策接收你的请求，Twitch 还可能设置自己的 Cookie。"
 }

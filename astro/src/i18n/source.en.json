@@ -833,6 +833,32 @@
     "/privacy/",
     "/terms/"
   ],
+  "Support Sammy on Ko-fi": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "This panel loads from ko-fi.com. <a href=\"https://ko-fi.com/akasammythepuppy\">Open Ko-fi instead</a>": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
   "Site header": [
     "/",
     "/about/",
@@ -1016,6 +1042,45 @@
     "/terms/"
   ],
   "Your browser sends no privacy signal. Turn on Global Privacy Control to switch analytics off.": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Support and community": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Join the Mello Zone Discord": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Close": [
     "/",
     "/about/",
     "/work/",
@@ -3215,6 +3280,24 @@
   "All official profiles": [
     "/live/"
   ],
+  "Watch here": [
+    "/live/"
+  ],
+  "The stream and chat, on this page.": [
+    "/live/"
+  ],
+  "Press the button to load Sammy’s Twitch player and chat here. Nothing loads from Twitch until you do, and Twitch may then set its own cookies. <a href=\"/privacy/#embedded\">How embedded content works</a>": [
+    "/live/"
+  ],
+  "Load the stream and chat": [
+    "/live/"
+  ],
+  "Sammy’s Twitch stream": [
+    "/live/"
+  ],
+  "Twitch chat": [
+    "/live/"
+  ],
   "Live alerts": [
     "/live/",
     "/privacy/"
@@ -4037,7 +4120,7 @@
   "How akasammythepuppy.me handles information about visitors, and the information it receives from the social platforms connected to Sammy’s own accounts.": [
     "/privacy/"
   ],
-  "Effective <time datetime=\"2026-11-10\">November 10, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
+  "Effective <time datetime=\"2026-11-11\">November 11, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
   "Summary": [
@@ -4103,7 +4186,7 @@
   "Embedded and live content": [
     "/privacy/"
   ],
-  "The Google Calendar on the schedule page and the Discord widget on the community page load only when you choose to open them. Once opened, Google or Discord receive your request under their own privacy policies.": [
+  "The Google Calendar on the schedule page, the Discord widget on the community page, the Twitch player and chat on the live page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord, Twitch or Ko-fi receive your request under their own privacy policies, and Twitch may set its own cookies.": [
     "/privacy/"
   ],
   "The home page shows Sammy’s live Discord status through the Lanyard service. Your browser connects to api.lanyard.rest and loads Sammy’s avatar from Discord’s image servers.": [
@@ -4244,7 +4327,7 @@
   "Privacy questions and requests: <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
-  "Last Updated: <time datetime=\"2026-11-10\">November 10, 2026</time>": [
+  "Last Updated: <time datetime=\"2026-11-11\">November 11, 2026</time>": [
     "/privacy/"
   ],
   "Privacy Policy | Sammy The Femboy Puppy": [

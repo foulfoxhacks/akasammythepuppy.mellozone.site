@@ -30,6 +30,11 @@ embeds. Without JavaScript the button is a link to the Twitch channel.
 Only the live page, in each language, may show frames from Twitch. Every other page's security
 policy still refuses them, and no page runs a script from Twitch.
 
+## Also: ads.txt
+
+The site now publishes [ads.txt](/ads.txt) with Sammy's Google AdSense publisher line, so AdSense
+can confirm the site belongs to Sammy's account. No ads are shown yet.
+
 ## Verification
 
 - New browser checks in `tools/test-live-watch.mjs`, part of `npm run test:browser`: nothing is
@@ -41,4 +46,5 @@ policy still refuses them, and no page runs a script from Twitch.
 - `tools/test-worker.mjs` checks that the live page in English, Spanish and Chinese may frame
   Twitch, runs no extra scripts, and that other pages can't frame Twitch.
 - The new wording is translated into all seven languages.
+- `dist/ads.txt` is built from `public/ads.txt` and holds exactly the line from AdSense.
 - The Validate sequence passed before release, including the browser and accessibility suites.

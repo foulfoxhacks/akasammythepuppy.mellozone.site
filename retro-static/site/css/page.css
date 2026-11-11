@@ -121,6 +121,9 @@ textarea { width: 100%; height: 72px; padding: 5px; color: #7fff9a; background: 
 #game { display: block; width: 100%; aspect-ratio: 272 / 184; image-rendering: pixelated; border: 6px inset #000; background: #000; touch-action: none; }
 .cab .hint { margin: 6px 0 0; text-align: center; font: 13px "Silkscreen", monospace; color: var(--gold); }
 
+/* tip jar button (arcade and links) */
+.tip { margin: 14px 0 6px; }
+
 @media (max-width: 480px) {
   .intro, .sheet { grid-template-columns: minmax(0, 1fr); }
   .intro .who img, .sheet .pose img { margin: 0 auto; }

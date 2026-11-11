@@ -1,9 +1,10 @@
 # Read by Workers static assets, never served.
 # frame-src and frame-ancestors must stay 'self': the shell shows every page in an iframe.
 # data: in img-src is what lets the WIGGLE switch freeze GIFs into still frames.
-# connect-src and the image CDNs exist only for the live side boxes in js/live.js.
+# connect-src and the image CDNs exist only for the live side boxes in js/live.js, plus the
+# Cloudflare Web Analytics beacon every page loads (cookieless page counts, AGENTS.md rule 21).
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://i.scdn.co; font-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://foulfoxhacks.dev; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://i.scdn.co; font-src 'self'; connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://foulfoxhacks.dev https://cloudflareinsights.com; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin

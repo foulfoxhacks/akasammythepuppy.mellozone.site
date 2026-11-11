@@ -1149,3 +1149,53 @@ test('a manual alert needs the confirmation tick and push keys', async () => {
   assert.match(decodeURIComponent(noKeys.headers.get('location')), /push keys haven’t been made yet/);
   assert.equal((await get('/admin/alerts/send', {env, cookie: session})).headers.get('location'), '/admin/alerts', 'a GET sends nothing');
 });
+
+// ---------------------------------------------------------------------------- remembered failures
+
+test('a failed connection is remembered with its step and reason, and shown on Connections', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const state = await beginConnect(env, session, 'instagram');
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    if (String(input).startsWith('https://graph.facebook.com/v26.0/oauth/access_token')) {
+      return new Response(JSON.stringify({error: {message: 'Error validating client secret.', type: 'OAuthException', code: 1}}), {status: 400, headers: {'content-type': 'application/json'}});
+    }
+    throw new Error(`unexpected upstream call: ${input}`);
+  };
+  try {
+    const done = await get(`/admin/oauth/instagram/callback?code=c&state=${state}`, {env, cookie: `admin_oauth_state=${state}; ${session}`});
+    assert.match(decodeURIComponent(done.headers.get('location')), /error=Instagram code exchange: Error validating client secret\./);
+  } finally { globalThis.fetch = previous; }
+
+  const stored = JSON.parse(env.ADMIN_GRANTS.store.get('diag:instagram:last-failure'));
+  assert.equal(stored.step, 'verify');
+  assert.equal(stored.message, 'Instagram code exchange: Error validating client secret.');
+  assert.match(stored.at, /^\d{4}-\d\d-\d\dT/);
+  const page = await (await get('/admin/connections', {env, cookie: session})).text();
+  assert.match(page, /<p class="error">Last attempt failed <time datetime="[^"]+">[^<]+<\/time>, at the checking step: Instagram code exchange: Error validating client secret\.<\/p>/);
+});
+
+test('a cancelled consent and a lost state are remembered too, and anything token-like is blanked', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const state = await beginConnect(env, session, 'tiktok');
+  await get(`/admin/oauth/tiktok/callback?error=access_denied&error_description=User+cancelled+EAAB${'x'.repeat(60)}&state=${state}`, {env, cookie: `admin_oauth_state=${state}; ${session}`});
+  const denied = JSON.parse(env.ADMIN_GRANTS.store.get('diag:tiktok:last-failure'));
+  assert.equal(denied.step, 'consent');
+  assert.equal(denied.message, 'TikTok: User cancelled [hidden]', 'a long token-like value never gets stored');
+
+  await get('/admin/oauth/kick/callback?code=c&state=forged', {env, cookie: `admin_oauth_state=other; ${session}`});
+  assert.equal(JSON.parse(env.ADMIN_GRANTS.store.get('diag:kick:last-failure')).step, 'state');
+});
+
+test('a successful connection clears the remembered failure', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  env.ADMIN_GRANTS.store.set('diag:tiktok:last-failure', JSON.stringify({at: new Date().toISOString(), step: 'verify', message: 'Old problem'}));
+  assert.match(await (await get('/admin/connections', {env, cookie: session})).text(), /Old problem/);
+  const done = await connect(env, session);
+  assert.equal(done.headers.get('location'), '/admin/connections?connected=tiktok');
+  assert.equal(env.ADMIN_GRANTS.store.has('diag:tiktok:last-failure'), false);
+  assert.doesNotMatch(await (await get('/admin/connections', {env, cookie: session})).text(), /Old problem/);
+});

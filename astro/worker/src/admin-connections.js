@@ -199,6 +199,28 @@ function redirect(location, extra = {}) {
   return response;
 }
 
+// ---------------------------------------------------------------------------- connection failures
+
+// The last failed attempt to connect each platform, kept for two weeks, so the reason is still
+// there after the page that showed it has gone: on the Connections page, and in ADMIN_GRANTS for
+// whoever is helping. Only the message is kept. Anything long enough to be a code or a token is
+// blanked first, though the messages here come from this file and the platforms' error text.
+const FAILURE_TTL_SECONDS = 14 * 86400;
+const failureKey = (platform) => `diag:${platform}:last-failure`;
+const blankSecrets = (message) => String(message).replace(/[A-Za-z0-9_\-|.~+/=]{40,}/g, '[hidden]').slice(0, 300);
+
+async function readFailure(env, platform) {
+  try { return JSON.parse(await env.ADMIN_GRANTS.get(failureKey(platform))) ?? null; } catch { return null; }
+}
+
+/** Remembers why connecting `platform` failed at `step`, then sends the browser to Connections. */
+async function connectFailed(env, platform, step, message) {
+  const failure = {at: new Date().toISOString(), step, message: blankSecrets(message)};
+  console.log(JSON.stringify({type: 'admin_connect_failed', platform, ...failure}));
+  await env.ADMIN_GRANTS.put(failureKey(platform), JSON.stringify(failure), {expirationTtl: FAILURE_TTL_SECONDS}).catch(() => {});
+  return errorRedirect(failure.message);
+}
+
 // One way to build an error redirect, so every message decodes the same way wherever it is read.
 const errorRedirect = (message) => redirect(`/admin/connections?error=${encodeURIComponent(String(message).slice(0, 300))}`);
 
@@ -464,12 +486,15 @@ export async function usableGrant(env, platform) {
 
 // ---------------------------------------------------------------------------- pages
 
+const FAILURE_STEPS = {start: 'start', consent: 'consent', state: 'return', verify: 'checking'};
+
 function connectionsPage(states, {message, error, counts} = {}) {
   const cards = Object.entries(PLATFORMS).map(([id, definition]) => {
-    const {state, detail} = states[id];
+    const {state, detail, failure} = states[id];
     return `<article>
 <h2>${escapeHtml(definition.label)} <span class="tag ${state}">${state}</span></h2>
 <p>${escapeHtml(detail)}</p>
+${failure ? `<p class="error">Last attempt failed ${when(failure.at)}, at the ${escapeHtml(FAILURE_STEPS[failure.step] ?? failure.step)} step: ${escapeHtml(failure.message)}</p>` : ''}
 <p class="note">${escapeHtml(definition.why)}</p>
 ${definition.proven ? '' : `<p class="note">Endpoints not yet confirmed: ${escapeHtml(definition.confirm)}</p>`}
 <form method="post" action="/admin/connect/${id}"><button>${state === 'missing' ? 'Connect' : 'Reconnect'} ${escapeHtml(definition.label)}</button></form>
@@ -588,7 +613,9 @@ const settle = (work) => Promise.resolve().then(work).then((value) => ({ok: true
 
 async function connectionStates(env) {
   const states = {};
-  for (const id of Object.keys(PLATFORMS)) states[id] = grantState(await readGrant(env, id));
+  for (const id of Object.keys(PLATFORMS)) {
+    states[id] = {...grantState(await readGrant(env, id)), failure: await readFailure(env, id)};
+  }
   return states;
 }
 
@@ -1023,7 +1050,7 @@ async function startConnect(request, env, platform) {
   if (!definition) return errorRedirect('Unknown platform');
   if (request.method !== 'POST') return redirect('/admin/connections');
   for (const name of [definition.clientIdVar, definition.clientSecretVar, ...(platform === 'instagram' ? [definition.configIdVar] : [])]) {
-    if (!env[name]) return errorRedirect(`${name} is not set on the Worker, so ${definition.label} cannot be connected.`);
+    if (!env[name]) return connectFailed(env, platform, 'start', `${name} is not set on the Worker, so ${definition.label} cannot be connected.`);
   }
 
   const state = randomToken();
@@ -1060,11 +1087,11 @@ async function finishConnect(request, env, platform) {
   const state = url.searchParams.get('state');
   const code = url.searchParams.get('code');
   const denied = url.searchParams.get('error_description') || url.searchParams.get('error');
-  if (denied) return errorRedirect(`${definition.label}: ${String(denied).slice(0, 180)}`);
+  if (denied) return connectFailed(env, platform, 'consent', `${definition.label}: ${String(denied).slice(0, 180)}`);
 
   const record = state ? await env.ADMIN_GRANTS.get(`state:${platform}:${state}`) : null;
   if (!code || !state || !record || !await equals(env.ADMIN_SESSION_KEY, state, cookies(request)[STATE_COOKIE] || '')) {
-    return errorRedirect('The authorization state did not match. Start again.');
+    return connectFailed(env, platform, 'state', 'The authorization state did not match. Start again.');
   }
   await env.ADMIN_GRANTS.delete(`state:${platform}:${state}`);
   const {verifier} = JSON.parse(record);
@@ -1084,6 +1111,7 @@ async function finishConnect(request, env, platform) {
       grant.tokenType = inspected.tokenType;
       grant.expiresAt = inspected.expiresAt;
       await writeGrant(env, platform, grant);
+      await env.ADMIN_GRANTS.delete(failureKey(platform));
       return redirect(`/admin/connections?connected=${platform}`);
     }
 
@@ -1110,9 +1138,10 @@ async function finishConnect(request, env, platform) {
     requireScopes(definition, grant.scopes);
     grant.identity = await verifyIdentity(definition, env, grant.accessToken);
     await writeGrant(env, platform, grant);
+    await env.ADMIN_GRANTS.delete(failureKey(platform));
     return redirect(`/admin/connections?connected=${platform}`);
   } catch (error) {
-    return errorRedirect(error.message);
+    return connectFailed(env, platform, 'verify', error.message);
   }
 }
 

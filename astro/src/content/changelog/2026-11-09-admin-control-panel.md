@@ -4,7 +4,7 @@ summary: "The admin area now opens on an overview of what needs Sammy: guestbook
 description: "The admin area now opens on an overview: guestbook messages waiting, stored reports, boops, live status and platform connections."
 searchTitle: "An admin control panel"
 date: 2026-11-09
-updated: "2026-11-10"
+updated: "2026-11-11"
 slug: admin-control-panel
 keywords:
   - admin dashboard
@@ -52,6 +52,15 @@ admin's GitHub requests already did. A failed sign-in now shows GitHub's own err
 HTTP status of an answer that wasn't a token, or that GitHub couldn't be reached. New checks in
 `tools/test-admin-connections.mjs` cover each of those answers and confirm the page never shows
 the app's secret.
+
+## Connections remember why they failed, November 11
+
+When connecting a platform failed, the reason showed once at the top of the page and was then gone.
+The site's logs only keep some requests, so it often couldn't be found again. Each platform's card
+on the Connections page now keeps its last failure for two weeks: when it happened, at which step
+(starting, consent, the return from the platform, or checking what came back) and the message. A
+successful connection clears it. Anything long enough to be a code or a key is blanked before it's
+kept, and new checks in `tools/test-admin-connections.mjs` cover all of this.
 
 ## Also fixed
 

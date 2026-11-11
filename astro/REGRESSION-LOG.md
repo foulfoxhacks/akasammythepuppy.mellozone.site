@@ -1,5 +1,17 @@
 # Screaming Frog follow-up regression log
 
+## Connection failures were shown once and lost — 2026-11-11
+
+- Sammy's Instagram connection reached the callback at 00:17 UTC on 2026-11-11 and was turned
+  down, but the reason was only in the redirect's `?error=` and on screen. The follow-up page view
+  wasn't in the sampled logs, so the cause couldn't be found afterwards.
+- `connectFailed()` now records `{at, step, message}` under `diag:<platform>:last-failure` in
+  `ADMIN_GRANTS` for 14 days, logs it as `admin_connect_failed`, and the Connections card shows it.
+  A success deletes it. The steps are `start` (Worker settings missing), `consent` (the platform
+  returned an error), `state` and `verify` (anything thrown after the code came back).
+- Messages pass through `blankSecrets()`, which hides any run of 40 or more token-like characters,
+  in case a platform ever echoes one back.
+
 ## Two workflow failures from the admin panel's releases — 2026-11-11
 
 - **Google Search Discovery had failed on every push since `f4788af`.** Its "Reject old production

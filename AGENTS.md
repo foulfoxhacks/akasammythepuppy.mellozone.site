@@ -19,7 +19,7 @@ For every repository change, including follow-up work:
 
 ## Developer site: `dev/` (foulfoxhacks.dev)
 
-`dev/` is Sammy's developer site, a separate Astro project and Worker (`akasammythepuppy-mellozone-site`, deployed by Workers Builds from `dev/` on every push to `main`). Rules 1, 3, 7, 8, 10 and 14 apply to it as written, with its own `dev/src/content/changelog/`. In addition:
+`dev/` is Sammy's developer site, a separate Astro project and Worker (`foulfoxhacks-dev`, deployed by Workers Builds from `dev/` on every push to `main`). Rules 1, 3, 7, 8, 10 and 14 apply to it as written, with its own `dev/src/content/changelog/`. In addition:
 
 15. Keep the canonical origin `https://foulfoxhacks.dev`. `dev.akasammythepuppy.me` and `www.foulfoxhacks.dev` only ever answer a 301 to it, from the Worker.
 16. Copy nothing the creator site owns. Projects, profile links, the shared Person identity, changelog notes, shared images, fonts and the crawler policy are read from `astro/` at build time through `dev/src/lib/shared.ts`, `dev/tools/copy-shared-assets.mjs` and `dev/src/pages/robots.txt.ts`. Text quoted from creator pages lives in `dev/src/lib/profile.ts` and `dev/src/lib/about.ts`, marked with its source; change the creator page first.

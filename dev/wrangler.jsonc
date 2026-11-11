@@ -1,8 +1,10 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // The Worker created by connecting this repository in the Cloudflare dashboard (Workers Builds,
-  // root directory dev/): every push to main builds dev/ and deploys it under this name.
-  "name": "akasammythepuppy-mellozone-site",
+  // foulfoxhacks.dev's own Worker, connected to this repository with Workers Builds (root directory
+  // /dev): every push to main builds dev/ and deploys it under this name. Renamed in place on
+  // 2026-11-11 from akasammythepuppy-mellozone-site, the name the dashboard took from the repository.
+  // Workers Builds requires this to match the dashboard Worker's name.
+  "name": "foulfoxhacks-dev",
   "main": "worker/src/worker.js",
   "compatibility_date": "2026-08-31",
   // Off, so the site has no second public copy at a workers.dev address.

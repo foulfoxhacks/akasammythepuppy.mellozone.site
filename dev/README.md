@@ -9,7 +9,7 @@ is the developer work, sharing its identity, data and look with the creator site
 | Canonical origin | `https://foulfoxhacks.dev` |
 | Alternate addresses | `https://dev.akasammythepuppy.me` and `https://www.foulfoxhacks.dev`, answered with a 301 to the same path on the canonical origin |
 | Stack | Astro 7, Svelte 5 islands, Tailwind CSS v4, a Cloudflare Worker serving `dist/` |
-| Worker | `akasammythepuppy-mellozone-site`, connected to this repository with Workers Builds (root directory `dev/`) |
+| Worker | `foulfoxhacks-dev`, connected to this repository with Workers Builds (root directory `dev/`) |
 | Routes | `/`, `/tools/` and one page per tool, `/case-studies/` and entries, `/about/`, `/blog/` and entries, `/changelog/` and entries, `/rss.xml`, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/.well-known/security.txt` |
 
 ## Development

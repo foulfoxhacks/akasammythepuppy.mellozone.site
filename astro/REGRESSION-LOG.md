@@ -1,5 +1,18 @@
 # Screaming Frog follow-up regression log
 
+## The new navigation bar's first draft — 2026-11-11
+
+- Moving the display button into a new `header-tools` wrapper put a second `header` variable in
+  `site-v18.js`'s scope, and the build stopped with a syntax error. The fit check now runs in its
+  own block.
+- At 1024 pixels the eight pills were wider than the row and shrank into each other. Between 58rem
+  and 72rem the pills now tighten and the name is hidden beside the avatar for sighted visitors.
+- At 1152 pixels the fit check centred the avatar alone, because the hidden name took no room. It
+  now centres only above 72rem, where the name shows.
+- On phones the brand would not shrink, so the menu button was squeezed to 2 pixels and the menu
+  could not be opened. The brand now gives way and the menu button and tools keep their size.
+  All four were found in screenshots before any test ran.
+
 ## Ko-fi and Discord buttons would never have appeared on blog and changelog pages — 2026-11-11
 
 - The corner buttons wait for the cookie choice so they never cover the consent bar. The first

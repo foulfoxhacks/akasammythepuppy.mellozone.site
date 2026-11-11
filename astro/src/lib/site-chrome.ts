@@ -28,7 +28,8 @@ export const KOFI = 'https://ko-fi.com/akasammythepuppy';
 export const KOFI_EMBED = 'https://ko-fi.com/akasammythepuppy/?hidefeed=true&widget=true&embed=true&preview=true';
 export const LOGO = { src: '/assets/images/site-logo-96.webp', width: 96, height: 96, alt: 'Sammy The Femboy Puppy fox logo' };
 
-/** The primary navigation, in order. Also the spine of the footer navigation. */
+/** The primary navigation, in order. Also the spine of the footer navigation. The header shows the
+ * first NAV_SPLIT entries left of Sammy's name and the rest, with Join Discord, to the right. */
 export const PRIMARY_NAV: ReadonlyArray<readonly [string, string]> = [
   ['/about/', 'About'],
   ['/work/', 'Work'],
@@ -38,6 +39,8 @@ export const PRIMARY_NAV: ReadonlyArray<readonly [string, string]> = [
   ['/live/', 'Live'],
   ['/connect/', 'Connect']
 ];
+
+export const NAV_SPLIT = 4;
 
 /** Footer-only destinations, appended after the primary navigation. */
 export const FOOTER_EXTRA_NAV: ReadonlyArray<readonly [string, string]> = [
@@ -126,14 +129,17 @@ export function renderSiteHeader({ activePath, brandHref = '/', variant = 'defau
   const headerClass = variant === 'creator' ? 'site-header creator-header' : 'site-header';
   const brandMark = `<span aria-hidden="true" class="brand-mark"><img alt="${LOGO.alt}" height="${LOGO.height}" src="${LOGO.src}" width="${LOGO.width}"/></span>`;
   const brandCopy = `<span class="brand-copy"><strong>${AUTHOR}</strong><small>${BRAND_TAGLINE}</small></span>`;
-  const items = PRIMARY_NAV.map((entry) => navItem(entry, activePath, currentKind)).join('');
+  const item = (entry: readonly [string, string]) => navItem(entry, activePath, currentKind);
+  const start = PRIMARY_NAV.slice(0, NAV_SPLIT).map(item).join('');
+  const end = PRIMARY_NAV.slice(NAV_SPLIT).map(item).join('');
   return [
     `<header aria-label="Site header" class="${headerClass}"><div class="header-inner">`,
     `<a class="brand" href="${brandHref}">${brandMark}${brandCopy}</a>`,
     LIVE_BADGE,
     `<button aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" class="nav-toggle" type="button">${NAV_ICON}</button>`,
-    `<nav aria-label="Primary navigation" class="site-nav" id="site-nav"><ul>${items}<li><a class="nav-cta" href="${DISCORD_INVITE}">Join Discord</a></li></ul></nav>`,
-    renderDisplayToggle(),
+    `<nav aria-label="Primary navigation" class="site-nav" id="site-nav"><ul class="nav-group nav-group-start">${start}</ul><ul class="nav-group nav-group-end">${end}<li><a class="nav-cta" href="${DISCORD_INVITE}">Join Discord</a></li></ul></nav>`,
+    // tools/i18n.mjs puts the language menu in front of the display button, so both sit in here.
+    `<div class="header-tools">${renderDisplayToggle()}</div>`,
     '</div>',
     renderAndroidTicker(),
     '</header>',

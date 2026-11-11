@@ -801,6 +801,39 @@
     show(index);
   });
 
+  // The header puts Sammy's name in the middle, between the two groups of links, only when they fit
+  // there in this language and at this text size (site-v18.css). The links keep their size in
+  // both layouts, so they are measured as they are, and checked again whenever the header resizes.
+  {
+    const navHeader = document.querySelector('.site-header');
+    const inner = navHeader?.querySelector('.header-inner');
+    const groupStart = navHeader?.querySelector('.nav-group-start');
+    const groupEnd = navHeader?.querySelector('.nav-group-end');
+    const tools = navHeader?.querySelector('.header-tools');
+    const brand = navHeader?.querySelector('.brand');
+    const toggle = navHeader?.querySelector('.nav-toggle');
+    if (inner && groupStart && groupEnd && tools && brand && toggle && 'ResizeObserver' in window) {
+      // Narrower than this the name is hidden beside the avatar (site-v18.css), so it isn't centred.
+      const wide = matchMedia('(min-width: 72.01rem)');
+      let queued = false;
+      const place = () => {
+        queued = false;
+        const width = (element) => element.getBoundingClientRect().width;
+        const badge = navHeader.querySelector('.live-badge:not([hidden])');
+        const gap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5;
+        const side = Math.max(width(groupStart), width(groupEnd) + width(tools) + (badge ? width(badge) : 0) + gap);
+        const fits = wide.matches && width(brand) + 2 * (side + gap) <= inner.clientWidth;
+        navHeader.style.setProperty('--header-tools-width', `${Math.ceil(width(tools))}px`);
+        navHeader.toggleAttribute('data-nav-centered', fits);
+      };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(place); } };
+      const observer = new ResizeObserver(queue);
+      for (const element of [inner, groupStart, groupEnd, tools, brand]) observer.observe(element);
+      wide.addEventListener('change', queue);
+      queue();
+    }
+  }
+
   // Ko-fi and Discord buttons (site-chrome.ts). They show once the cookie choice is made, so they
   // never sit on the consent bar. There is no bar for a browser sending GPC or Do Not Track, or on
   // pages that run no analytics (blog posts and changelog entries), so there they show at once.

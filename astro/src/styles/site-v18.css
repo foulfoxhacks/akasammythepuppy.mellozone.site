@@ -5910,3 +5910,212 @@ html:not(.js) .footer-cookie-choices {
     max-width: 100% !important;
   }
 }
+
+/* The header, November 2026 (site-chrome.ts, site-v18.js). Rounded pill links in two groups with
+   Sammy's avatar and the two-line name between them, the layout Sammy asked for, modelled on
+   anthropic.com's header with Sammy's own brand in place of the wordmark. These rules come last
+   and are written with :root so they replace the older home and inner-page header variants.
+
+   - Wider than 58rem: the pills sit in one row, name on the left, display tools on the right.
+   - When everything fits around a centred name, site-v18.js sets data-nav-centered on the header
+     and the name moves to the middle. It measures in the page's own language and text size, so a
+     longer translation or larger text keeps the row instead of overlapping. Without JavaScript
+     the row is used.
+   - 58rem and narrower: the menu button and drawer stay as they were. */
+:root .site-header .header-inner {
+  width: min(100% - 2rem, 112rem);
+}
+:root .site-header .brand {
+  gap: .7rem;
+  min-width: 0;
+}
+:root .site-header .brand-mark {
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid rgba(255, 200, 87, .5);
+  border-radius: 50%;
+  box-shadow: none;
+}
+:root .site-header .brand-copy {
+  display: grid;
+  gap: .18rem;
+  align-items: center;
+  line-height: 1.05;
+}
+:root .site-header .brand-copy strong {
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+:root .site-header .brand-copy small {
+  display: block;
+  color: #e3cfa9;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.site-nav .nav-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.header-tools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: .45rem;
+}
+@media (max-width: 58rem) {
+  .site-nav .nav-group + .nav-group {
+    margin-top: .2rem;
+  }
+  /* The name gives way, never the menu button or the display tools. */
+  :root .site-header .brand {
+    flex: 0 1 auto;
+  }
+  :root .site-header .nav-toggle,
+  :root .site-header .header-tools {
+    flex: 0 0 auto;
+  }
+}
+@media (max-width: 38rem) {
+  :root .site-header .brand-copy strong {
+    max-width: none;
+    font-size: .88rem;
+    white-space: normal;
+  }
+}
+@media (min-width: 58.01rem) {
+  :root .site-header .header-inner {
+    display: flex;
+    gap: 1rem;
+  }
+  :root .site-header .nav-toggle {
+    display: none;
+  }
+  :root .site-header .site-nav {
+    position: static;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  :root .site-header .site-nav .nav-group {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  :root .site-header .site-nav li + li {
+    border: 0;
+  }
+  :root .site-header .site-nav a {
+    width: auto;
+    min-height: 2.5rem;
+    justify-content: center;
+    padding: .45rem .95rem;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .04);
+    box-shadow: none;
+    color: #ece6f2;
+    font-size: .86rem;
+    font-weight: 650;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  :root .site-header .site-nav a:hover,
+  :root .site-header .site-nav a:focus-visible {
+    border-color: rgba(255, 200, 87, .55);
+    background: rgba(255, 255, 255, .09);
+    color: #fff;
+  }
+  :root .site-header .site-nav a[aria-current] {
+    border-color: rgba(255, 200, 87, .75);
+    background: rgba(255, 200, 87, .15);
+    color: #fff;
+    box-shadow: none;
+  }
+  :root .site-header .site-nav .nav-cta {
+    margin: 0;
+    border-color: rgba(255, 153, 74, .75);
+    background: rgba(255, 153, 74, .18);
+    color: #fff;
+  }
+
+  /* Centred: a three-column grid. The navigation spans it as a subgrid, so it stays one landmark
+     while its groups take the outer columns; the name, the live badge and the tools sit on top. */
+  :root .site-header[data-nav-centered] .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+  :root .site-header[data-nav-centered] .site-nav {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: subgrid;
+    margin: 0;
+  }
+  :root .site-header[data-nav-centered] .nav-group-start {
+    grid-column: 1;
+    justify-self: start;
+  }
+  :root .site-header[data-nav-centered] .nav-group-end {
+    grid-column: 3;
+    justify-self: end;
+    margin-right: calc(var(--header-tools-width, 6rem) + .5rem);
+  }
+  :root .site-header[data-nav-centered] .brand {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  :root .site-header[data-nav-centered] .header-tools {
+    position: relative;
+    z-index: 1;
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  :root .site-header[data-nav-centered] .live-badge {
+    position: relative;
+    z-index: 1;
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: start;
+  }
+}
+/* Between a tablet and a laptop the row has no room for the name and eight full pills, so the
+   pills tighten and the name is kept for screen readers only (the avatar alone stays visible). */
+@media (min-width: 58.01rem) and (max-width: 72rem) {
+  :root .site-header .site-nav,
+  :root .site-header .site-nav .nav-group {
+    gap: .25rem;
+  }
+  :root .site-header .site-nav a {
+    padding: .4rem .62rem;
+    font-size: .8rem;
+  }
+  :root .site-header .brand-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

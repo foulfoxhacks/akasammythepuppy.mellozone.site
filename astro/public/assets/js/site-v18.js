@@ -32,7 +32,7 @@
   const installScrollStateObservers = () => {
     if (!('IntersectionObserver' in window)) return;
 
-    const makeSentinel = (name, top) => {
+    const makeSentinel = (name, top, height = 1) => {
       const sentinel = document.createElement('i');
       sentinel.dataset.scrollSentinel = name;
       sentinel.setAttribute('aria-hidden', 'true');
@@ -41,7 +41,7 @@
         insetInlineStart: '0',
         top: `${top}px`,
         width: '1px',
-        height: '1px',
+        height: `${height}px`,
         pointerEvents: 'none',
         visibility: 'hidden'
       });
@@ -50,7 +50,12 @@
     };
 
     const headerSentinel = makeSentinel('header', 24);
-    const topSentinel = makeSentinel('top', 650);
+    // The back-to-top marker covers the first 650px rather than sitting at 650px. A 1px marker
+    // there starts below the fold on a screen shorter than that, and a scroll that jumps straight
+    // past it (always, with reduced motion; often, with a fast flick) never sees it in view, so the
+    // observer never fires and back-to-top never appears. A marker that starts on screen can't be
+    // skipped: it reports the moment its last pixel leaves the top.
+    const topSentinel = makeSentinel('top', 0, 650);
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const passed = !entry.isIntersecting && entry.boundingClientRect.top < 0;

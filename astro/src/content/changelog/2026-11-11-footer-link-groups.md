@@ -29,9 +29,18 @@ kit, Blog, Changelog, Now, Avatars, Buttons, Guestbook and Mello Zone are all st
 footer still carries the same legal links, machine-readable files, social icons, privacy signal and
 copyright line.
 
+## Also fixed: back to top on short screens
+
+The home page's back-to-top button appears once you've scrolled past the first 650 pixels. On a
+screen shorter than that, it never appeared if the page jumped past that point in one go, which is
+how every scroll works with reduced motion turned on, and how a fast flick can work on a phone. The
+point it watches now starts at the top of the page, so it can't be skipped.
+
 ## Verification
 
 - `tools/test-site-chrome.mjs` still finds the same destinations, in the same order, on every route.
 - The footer was checked at phone, tablet and desktop widths in dark and light themes and in the
   longer translations.
 - The browser, accessibility and text-fit suites cover every built route after the change.
+- `tools/test-site-floaters.mjs` waits for back-to-top to finish appearing on a 320 by 640 phone
+  with reduced motion, which it never did before this fix.

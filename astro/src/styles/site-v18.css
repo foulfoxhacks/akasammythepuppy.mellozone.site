@@ -4924,10 +4924,11 @@ li {
 .site-footer .footer-machines a {
   color: #aaa1ae;
 }
-/* Three unlabelled columns between two rules: the site's own pages, the places Sammy publishes
-   and appears, and the archive and community links. A heading for each would be a new visible
-   string on every page in every language, so the grouping does the work instead. On a phone each
-   group becomes a wrapping row, which keeps the links close together without a tall list. */
+/* Three unlabelled columns of six, six and five links between two rules, in the header's order
+   and then the footer-only pages (FOOTER_NAV_GROUPS in site-chrome.ts). A heading for each would be
+   a new visible string on every page in every language, so the grouping does the work instead. On
+   a phone each group becomes a wrapping row, which keeps the links close together without a tall
+   list. */
 .footer-links {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5020,12 +5021,10 @@ html:not(.js) .footer-cookie-choices {
   .site-footer-inner {
     width: min(100% - 1.2rem, var(--content));
   }
-  .footer-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .7rem 1rem;
-  }
-  /* The language list and the machine-readable files follow the same two columns as the page
-     links, each under its own label, instead of wrapping raggedly. */
+  /* The page links keep one group per row here (the 44rem rule above): two columns would leave
+     the third group alone under the first. */
+  /* The language list and the machine-readable files sit in two columns, each under its own
+     label, instead of wrapping raggedly. */
   .site-footer .footer-meta {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

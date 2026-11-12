@@ -32,6 +32,13 @@ A review of that work, before release, found:
   button hovered and focused (lifted 2px), and it measured back-to-top while it was still sliding in.
   The test now compares resting positions, which are 12px apart.
 - The footer's three groups held 5, 5 and 7 links; they now hold 6, 6 and 5.
+- Fixing that test exposed an older bug, also on production: with reduced motion, back-to-top
+  never appeared on a screen under 650 pixels tall. Its 1px scroll marker at 650px started below the
+  fold, and an instant scroll jumped from below it to above it without it ever being in view, so the
+  IntersectionObserver never fired. The marker now spans the first 650px. The old test passed only
+  because Playwright counts an element at opacity 0 as visible; it now waits for opacity 1.
+- On phones an older 40rem rule put the footer groups in two columns, stranding the third under the
+  first. That rule no longer touches the page links.
 - The `app-ads.txt` work had been made on an older copy of `main`, before `ads.txt` shipped. Its test
   and `_headers` now cover both files.
 

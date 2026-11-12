@@ -42,7 +42,37 @@ function stubEnv(overrides = {}) {
     INSTAGRAM_LOGIN_CONFIG_ID: '1839787597223215',
     INSTAGRAM_API_VERSION: 'v26.0',
     ASSETS: {fetch: async () => new Response('<!doctype html>', {headers: {'content-type': 'text/html'}})},
-    ...overrides
+    ...overrides,
+    ...(overrides.SITE_DB ? {SITE_DB: withConsoleTables(overrides.SITE_DB)} : {})
+  };
+}
+
+// The session and audit tables (worker/src/admin-console.js) on top of whatever D1 stand-in a test
+// supplies, so a test about settings or backups still has working sessions.
+function withConsoleTables(db) {
+  const sessions = db.sessions ?? new Map();
+  const auditRows = db.auditRows ?? [];
+  return {
+    ...db,
+    sessions,
+    auditRows,
+    prepare(sql) {
+      if (!/admin_sessions|audit_log/.test(sql)) return db.prepare(sql);
+      let args = [];
+      const statement = {
+        bind: (...values) => { args = values; return statement; },
+        first: async () => (/FROM admin_sessions/.test(sql) ? sessions.get(args[0]) ?? null : null),
+        all: async () => ({results: []}),
+        run: async () => {
+          if (/INSERT INTO admin_sessions/.test(sql)) sessions.set(args[0], {sid: args[0], login: args[1], via: args[2], last_seen_at: args[4], revoked_at: null});
+          else if (/SET revoked_at/.test(sql)) { const row = sessions.get(args[2]); if (row && !row.revoked_at) row.revoked_at = args[0]; }
+          else if (/SET last_seen_at/.test(sql)) { const row = sessions.get(args[1]); if (row) row.last_seen_at = args[0]; }
+          else if (/INSERT INTO audit_log/.test(sql)) auditRows.push({actor: args[1], via: args[2], action: args[3], target: args[4], detail: args[5]});
+          return {meta: {changes: 1}};
+        }
+      };
+      return statement;
+    }
   };
 }
 
@@ -1434,4 +1464,133 @@ test('a backup holds every message and every report, past the admin page limits'
   const all = await (await get('/admin/backup/all.json', {env, cookie: session})).json();
   assert.equal(all.guestbook.length, 201);
   assert.equal(all.reports.length, 2);
+});
+
+// ---------------------------------------------------------------------------- the admin console (../admin)
+
+// The console's Worker, as a binding that records what it was sent.
+function consoleBinding() {
+  const received = [];
+  return {
+    received,
+    fetch: async (request) => {
+      received.push({url: request.url, method: request.method, headers: Object.fromEntries(request.headers)});
+      return new Response('console page', {headers: {'content-type': 'text/html'}});
+    }
+  };
+}
+const identityOf = (header) => JSON.parse(Buffer.from(header, 'base64url').toString('utf8'));
+
+test('a session is recorded at sign-in, and one signed out from the console stops working', async () => {
+  const db = settingsStore();
+  const env = stubEnv({SITE_DB: db});
+  const {session} = await signIn(env);
+  const [record] = [...env.SITE_DB.sessions.values()];
+  assert.ok(record, 'sign-in writes a session row');
+  assert.equal(record.login, 'foulfoxhacks');
+  assert.ok(env.SITE_DB.auditRows.some((row) => row.action === 'sign-in' && row.via === 'github'));
+  assert.equal((await get('/admin/settings', {env, cookie: session})).status, 200);
+  record.revoked_at = new Date().toISOString();
+  const after = await get('/admin/settings', {env, cookie: session});
+  assert.equal(after.status, 303, 'a revoked session is sent back to sign in');
+});
+
+test('a session from before sessions were recorded is refused once they are', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  assert.equal((await get('/admin/settings', {env: {...env, SITE_DB: withConsoleTables(settingsStore())}, cookie: session})).status, 303);
+});
+
+test('signing out ends the session record and is logged', async () => {
+  const env = stubEnv({SITE_DB: settingsStore()});
+  const {session} = await signIn(env);
+  const out = await post('/admin/logout', {env, cookie: session});
+  assert.equal(out.status, 303);
+  const [record] = [...env.SITE_DB.sessions.values()];
+  assert.ok(record.revoked_at);
+  assert.ok(env.SITE_DB.auditRows.some((row) => row.action === 'sign-out'));
+  assert.equal((await get('/admin/settings', {env, cookie: session})).status, 303, 'the old cookie no longer works');
+});
+
+test('every write in the pages served here is logged by path and result', async () => {
+  const env = stubEnv({SITE_DB: settingsStore()});
+  const {session} = await signIn(env);
+  await postForm('/admin/settings/guestbook', {open: '0'}, {env, cookie: session});
+  const row = env.SITE_DB.auditRows.find((entry) => entry.action === 'admin.write');
+  assert.equal(row.target, '/admin/settings/guestbook');
+  assert.equal(row.actor, 'foulfoxhacks');
+  assert.deepEqual(JSON.parse(row.detail), {status: 303});
+});
+
+test('console pages go to the console Worker with the verified identity, and a forged one is dropped', async () => {
+  const admin = consoleBinding();
+  const env = stubEnv({SITE_DB: settingsStore(), ADMIN: admin});
+  const {session} = await signIn(env);
+  const response = await get('/admin/activity', {env, cookie: session, headers: {'x-admin-identity': 'forged', 'x-admin-client-ip': '1.2.3.4', 'cf-connecting-ip': '203.0.113.9'}});
+  assert.equal(await response.text(), 'console page');
+  const [sent] = admin.received;
+  const identity = identityOf(sent.headers['x-admin-identity']);
+  assert.equal(identity.login, 'foulfoxhacks');
+  assert.equal(identity.via, 'github');
+  assert.ok(identity.sid && identity.csrf && identity.authAt && identity.exp);
+  assert.equal(sent.headers['x-admin-client-ip'], '203.0.113.9', 'the browser x-admin-* headers are replaced');
+  assert.equal(identity.sid, [...env.SITE_DB.sessions.keys()][0], 'the identity is the recorded session');
+  for (const path of ['/admin/sessions', '/admin/system', '/admin/api/console/preferences']) {
+    await get(path, {env, cookie: session});
+  }
+  assert.deepEqual(admin.received.map((entry) => new URL(entry.url).pathname), ['/admin/activity', '/admin/sessions', '/admin/system', '/admin/api/console/preferences']);
+  const signedOut = await get('/admin/activity', {env});
+  assert.equal(signedOut.status, 303, 'without a session the console is never reached');
+  assert.equal(admin.received.length, 4);
+});
+
+test('the scheduler tick reaches the console without a session, and only it does', async () => {
+  const admin = consoleBinding();
+  const env = stubEnv({ADMIN: admin});
+  const tick = await worker.fetch(new Request(`${SITE}/admin/api/cron/tick`, {method: 'POST', headers: {authorization: 'Bearer token', 'x-admin-identity': 'forged'}}), env);
+  assert.equal(tick.status, 200);
+  assert.equal(admin.received[0].headers.authorization, 'Bearer token');
+  assert.equal(admin.received[0].headers['x-admin-identity'], undefined, 'no identity, and no forged one');
+  const noConsole = await worker.fetch(new Request(`${SITE}/admin/api/cron/tick`, {method: 'POST'}), stubEnv());
+  assert.equal(noConsole.status, 503);
+});
+
+test('the console scripts and styles are served from /_admin/ through its Worker', async () => {
+  const admin = consoleBinding();
+  const response = await worker.fetch(new Request(`${SITE}/_admin/Palette.abc.js`, {headers: {cookie: 'admin_session=x'}}), stubEnv({ADMIN: admin}));
+  assert.equal(response.status, 200);
+  assert.equal(admin.received[0].headers.cookie, undefined, 'no cookie is passed along for a static file');
+  assert.equal((await worker.fetch(new Request(`${SITE}/_admin/x.js`), stubEnv())).status, 404);
+});
+
+test('changing a key needs a sign-in from the last 15 minutes, and sign-in returns to it', async () => {
+  const env = stubEnv({SITE_DB: settingsStore()});
+  const {session} = await signIn(env);
+  const realNow = Date.now;
+  Date.now = () => realNow() + 16 * 60 * 1000;
+  try {
+    const stale = await postForm('/admin/keys/discord', {DISCORD_CLIENT_ID: '123456789012345678'}, {env, cookie: session});
+    assert.equal(stale.status, 303);
+    assert.equal(stale.headers.get('location'), '/admin/reauth?next=%2Fadmin%2Fkeys');
+    assert.equal(env.ADMIN_GRANTS.store.has('config:DISCORD_CLIENT_ID'), false, 'nothing was saved');
+  } finally {
+    Date.now = realNow;
+  }
+  const fresh = await postForm('/admin/keys/discord', {DISCORD_CLIENT_ID: '123456789012345678'}, {env, cookie: session});
+  assert.match(decodeURIComponent(fresh.headers.get('location')), /Discord sign-in: saved/);
+
+  const reauth = await (await get('/admin/reauth?next=/admin/keys', {env})).text();
+  assert.match(reauth, /This change needs a sign-in from the last 15 minutes/);
+  assert.match(reauth, /<input type="hidden" name="next" value="\/admin\/keys"\/>/);
+  const upstream = stubFetch();
+  try {
+    const start = await get('/admin/login?next=/admin/keys', {env});
+    const state = cookieValue(start, 'admin_oauth_state');
+    const done = await get(`/admin/callback?code=abc&state=${state}`, {env, cookie: `admin_oauth_state=${state}`});
+    assert.equal(done.headers.get('location'), '/admin/keys', 'back where the change was made');
+    const evil = await get('/admin/login?next=https://evil.example/', {env});
+    const evilState = cookieValue(evil, 'admin_oauth_state');
+    const evilDone = await get(`/admin/callback?code=abc&state=${evilState}`, {env, cookie: `admin_oauth_state=${evilState}`});
+    assert.equal(evilDone.headers.get('location'), '/admin/', 'a return path outside /admin is ignored');
+  } finally { upstream.restore(); }
 });

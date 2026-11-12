@@ -1,0 +1,70 @@
+---
+// Activity: the audit log (spec §18), newest first, filterable by action, paged by id.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { auditActions, listAudit } from '../../lib/audit.js';
+import { describeDevice } from '../../lib/sessions.js';
+
+const action = Astro.url.searchParams.get('action') || null;
+const before = Number.parseInt(Astro.url.searchParams.get('before') ?? '', 10) || null;
+let page = null;
+let actions = [];
+let failed = false;
+try {
+  [page, actions] = await Promise.all([listAudit(env.SITE_DB, { before, action }), auditActions(env.SITE_DB)]);
+} catch {
+  failed = true;
+}
+const when = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' });
+const via = { github: 'GitHub', discord: 'Discord', google: 'Google' };
+const query = (extra) => `?${new URLSearchParams(Object.entries({ action, ...extra }).filter(([, value]) => value))}`;
+---
+<Admin title="Activity" crumbs={[{ label: 'Activity' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Activity</h1>
+      <p class="sub">Every change made in the console: who, what, when and from where. Entries are kept for 400 days and can’t be edited.</p>
+    </div>
+  </div>
+  <form class="filters" method="get">
+    <label>Action
+      <select name="action">
+        <option value="">Any action</option>
+        {actions.map((name) => <option value={name} selected={name === action}>{name}</option>)}
+      </select>
+    </label>
+    <button class="ghost" type="submit">Filter</button>
+    {action && <a class="button ghost" href="/admin/activity">Clear filter</a>}
+  </form>
+  {failed ? (
+    <State kind="error" title="The activity log couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : page.rows.length === 0 ? (
+    action
+      ? <State kind="filtered" title={`No “${action}” entries`}><p><a href="/admin/activity">Show every action</a></p></State>
+      : <State kind="empty" title="Nothing recorded yet"><p>Sign-ins, settings changes and anything else done here will be listed as it happens.</p></State>
+  ) : (
+    <>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Who</th><th scope="col">From</th></tr></thead>
+          <tbody>
+            {page.rows.map((row) => (
+              <tr>
+                <td data-label="When"><time datetime={row.at}>{when(row.at)}</time></td>
+                <td data-label="Action"><code>{row.action}</code></td>
+                <td data-label="Target">{row.target ?? '—'}{row.detail && <><br /><small><code>{row.detail}</code></small></>}</td>
+                <td data-label="Who">{row.actor}{row.via && ` via ${via[row.via] ?? row.via}`}</td>
+                <td data-label="From">{describeDevice(row.user_agent)}{row.ip_prefix && <><br /><small>{row.ip_prefix}</small></>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <nav class="pager" aria-label="Pages">
+        {before ? <a class="button ghost" href={`/admin/activity${query({})}`}>Newest</a> : <span />}
+        {page.next && <a class="button ghost" href={`/admin/activity${query({ before: page.next })}`}>Older</a>}
+      </nav>
+    </>
+  )}
+</Admin>

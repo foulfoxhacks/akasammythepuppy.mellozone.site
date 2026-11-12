@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The admin console's Worker. It has no public address: the creator site's Worker
+  // (akasammythepuppy-creator-astro) forwards the console's paths here over its ADMIN service
+  // binding, after checking the session. Workers Builds deploys it from /admin on every push to
+  // main; it must be deployed before the creator site's Worker, which binds to it.
+  "name": "akasammythepuppy-admin",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-08-31",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {"enabled": true, "head_sampling_rate": 1},
+  "kv_namespaces": [
+    {"binding": "ADMIN_GRANTS", "id": "fbd6932d25c14a5f85acc26522118d66"}
+  ],
+  "d1_databases": [
+    {"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b"}
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://akasammythepuppy.me",
+    "ADMIN_ENVIRONMENT": "production"
+  }
+}

@@ -40,3 +40,14 @@ For every repository change, including follow-up work:
 22. Keep the origin `https://retro.akasammythepuppy.me` and `workers_dev` off, so the site has no second public copy.
 23. Every page must work on its own URL with one H1, its own metadata and a self-canonical, and appear in `site/sitemap.xml`; `/home` canonicals to `/`, and `/secret` and the 404 stay `noindex`. Never send a page into the shell with a JavaScript redirect: search engines would drop it from their index.
 24. The `/api/*` script backs the shared hit counter and the Foxxo Fetch boards with the D1 database `retro-den`. It stores no IP addresses and stays same-origin, with no CORS. Schema changes go in `retro-static/migrations/` and must be applied with `npx wrangler d1 migrations apply retro-den --remote` before the push that needs them, because Workers Builds does not run migrations. Run `npm run test:worker` from `retro-static/` before deploying.
+
+## Admin console: `admin/` (akasammythepuppy.me/admin/)
+
+`admin/` is the admin console, a separate Astro project rendered on request, in its own Worker (`akasammythepuppy-admin`). See `admin/README.md` for the architecture and phases. Rules 1, 3, 10 and 14 apply to it as written; its changes go in the creator site's `/changelog` and regression log, because the console is part of that site. In addition:
+
+25. The console has no public address. Keep `workers_dev` and `preview_urls` off and never give it a route: it is reached only through the creator site's `ADMIN` service binding.
+26. The creator site's Worker (`astro/worker/src/admin-console.js`) verifies the session and checks its row in D1 before forwarding a console path, and drops every `x-admin-*` header the browser sent. The console trusts `x-admin-identity` only because of that; never let anything else set it.
+27. Every console route is listed in `admin/src/lib/permissions.js`, with the permission each method needs. An unlisted route or method is refused. Every successful write is audited by the middleware; a page that writes describes its change in `Astro.locals.audit`, never with a secret in it.
+28. Console scripts and styles come only from Astro, so `security.csp` can hash them: no inline `style` or `script` attributes, no third-party scripts.
+29. Database changes go in `astro/tools/site-db.sql` and are applied to the remote `creator-site` database before the push that needs them. When the binding between the two Workers changes, deploy the console first.
+30. Before deployment, from `admin/`: `npm run test:unit`, `npm run build`, `npm run test:built`, `npx wrangler deploy --dry-run`. The `Validate admin console` workflow runs these.

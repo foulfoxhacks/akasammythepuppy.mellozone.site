@@ -1,0 +1,81 @@
+---
+// Sessions (spec §4.7): every device signed in to the console, with a remote sign-out for each and
+// one for everything but this device.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { describeDevice, listSessions, revokeOthers, revokeSession } from '../../lib/sessions.js';
+
+const identity = Astro.locals.identity;
+let message = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const sid = String(form.get('sid') ?? '');
+  if (form.get('scope') === 'others') {
+    const count = await revokeOthers(env.SITE_DB, identity.sid, identity.login);
+    Astro.locals.audit = { action: 'session.revoke-others', target: 'admin_sessions', detail: { count } };
+    message = count ? `Signed out ${count} other ${count === 1 ? 'session' : 'sessions'}.` : 'There were no other sessions to sign out.';
+  } else if (/^[A-Za-z0-9_-]{16,64}$/.test(sid)) {
+    const done = await revokeSession(env.SITE_DB, sid, identity.login);
+    Astro.locals.audit = { action: 'session.revoke', target: `session ${sid.slice(0, 8)}` };
+    message = done ? (sid === identity.sid ? 'This session is signed out. The next page will ask you to sign in.' : 'That session is signed out.') : 'That session had already ended.';
+  } else {
+    Astro.locals.audit = false;
+    message = 'That session wasn’t recognised.';
+  }
+}
+
+let sessions = [];
+let failed = false;
+try { sessions = await listSessions(env.SITE_DB); } catch { failed = true; }
+const when = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) : '—');
+const via = { github: 'GitHub', discord: 'Discord', google: 'Google' };
+const others = sessions.filter((session) => session.active && session.sid !== identity.sid).length;
+---
+<Admin title="Sessions" crumbs={[{ label: 'People' }, { label: 'Sessions' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Sessions</h1>
+      <p class="sub">Each device signed in to the console. Signing one out takes effect on its next request.</p>
+    </div>
+    {others > 0 && (
+      <form method="post">
+        <input type="hidden" name="_csrf" value={identity.csrf} />
+        <input type="hidden" name="scope" value="others" />
+        <button class="danger" type="submit">Sign out {others} other {others === 1 ? 'session' : 'sessions'}</button>
+      </form>
+    )}
+  </div>
+  {message && <p class="notice" role="status">{message}</p>}
+  {failed ? (
+    <State kind="error" title="Sessions couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : sessions.length === 0 ? (
+    <State kind="empty" title="No sessions recorded yet"><p>Sessions are recorded from the next sign-in on.</p></State>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Device</th><th scope="col">Signed in</th><th scope="col">Last seen</th><th scope="col">Where</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+        <tbody>
+          {sessions.map((session) => (
+            <tr>
+              <td data-label="Device">{describeDevice(session.user_agent)}{session.sid === identity.sid && <> <span class="tag ok">This device</span></>}</td>
+              <td data-label="Signed in">{when(session.created_at)} with {via[session.via] ?? session.via}</td>
+              <td data-label="Last seen">{when(session.last_seen_at)}</td>
+              <td data-label="Where">{[session.country, session.ip_prefix].filter(Boolean).join(' · ') || '—'}</td>
+              <td data-label="Status">{session.active ? <span class="tag ok">Active</span> : session.revoked_at ? <span class="tag bad">Signed out</span> : <span class="tag">Expired</span>}</td>
+              <td data-label="Action">
+                {session.active && (
+                  <form class="inline" method="post">
+                    <input type="hidden" name="_csrf" value={identity.csrf} />
+                    <input type="hidden" name="sid" value={session.sid} />
+                    <button class="ghost" type="submit">Sign out</button>
+                  </form>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>

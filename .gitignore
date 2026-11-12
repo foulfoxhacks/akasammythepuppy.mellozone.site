@@ -50,3 +50,10 @@ dev/public/assets/
 # The Foxxo Den: dependencies and Wrangler state
 retro-static/node_modules/
 retro-static/.wrangler/
+
+# The admin console project (admin/): dependencies, build output and Worker state
+admin/node_modules/
+admin/dist/
+admin/.astro/
+admin/.wrangler/
+admin/.dev.vars

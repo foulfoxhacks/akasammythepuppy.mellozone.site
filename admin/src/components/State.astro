@@ -1,0 +1,15 @@
+---
+// The states every view has (spec §6.6): empty on first run, empty after filtering, and error. An
+// error always shows the request id, so a problem can be found in the Worker's logs.
+interface Props {
+  kind: 'empty' | 'filtered' | 'error';
+  title: string;
+  requestId?: string;
+}
+const { kind, title, requestId } = Astro.props;
+---
+<div class="state" role={kind === 'error' ? 'alert' : 'status'}>
+  <h2>{title}</h2>
+  <slot />
+  {kind === 'error' && requestId && <p>Request <code>{requestId}</code></p>}
+</div>

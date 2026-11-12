@@ -1,5 +1,31 @@
 # Screaming Frog follow-up regression log
 
+## The admin console's foundation — 2026-11-12
+
+- **Putting the console's server routes inside `astro/` would have broken the public build.** The
+  Cloudflare adapter splits output into `dist/client` and `dist/server`, which every post-build step
+  and test assumes is flat. The console became its own project, `admin/`, with its own Worker.
+- **RPC between the two Workers wasn't possible as planned.** The public Worker's tests import
+  `worker/src/worker.js` in plain Node, where `cloudflare:workers` (needed for a `WorkerEntrypoint`)
+  can't load. The public Worker forwards a verified identity header instead, and strips any
+  browser-sent `x-admin-*` header first.
+- **The console's own scripts would have collided with the site's.** Both builds use `/_astro/`;
+  the console's are built under `/_admin/` instead.
+- **The session cookie never reaches `/api/...`.** It is scoped to `/admin`, so the console's
+  endpoints live under `/admin/api/`.
+- **The middleware replaced Astro's script policy with its own.** On rendered pages Astro sends the
+  hashed `script-src` as a header, and `headers.set` overwrote it, leaving pages with no script
+  restriction. `test-built.mjs` caught it; the middleware now appends its policy beside Astro's.
+- **A tick could run a job twice on its very first run.** Two ticks arriving together would both
+  insert the job; the claim now skips whenever it changed nothing. Found in review before any test.
+- Miniflare needed every built module listed (it loaded `entry.mjs` alone and failed), and its asset
+  router answered every request itself until the static files were served through a plain binding.
+- The first full build failed: the changelog entry's description ran past the 160-character limit
+  of the collection schema. The built-page checks still passed because they read the previous build,
+  so a failed `npm run build` must stop the sequence; it did here only because the exit code was read.
+- Wrangler ignores `--route` overrides when given two configs, so the main Worker redirected every
+  local request to https; local runs of both Workers use `--local-protocol https`.
+
 ## Review of the backup, chat panel, TikTok badge and footer work — 2026-11-12
 
 A review of that work, before release, found:

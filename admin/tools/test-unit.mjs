@@ -1,0 +1,195 @@
+// The console's libraries, without a build: identity, permissions, the audit log, sessions, the
+// scheduler, preferences and environment inspection. D1 is played by Node's built-in SQLite with the
+// site's real schema (../astro/tools/site-db.sql), so the SQL itself is tested, not a mock of it.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import { encodeIdentity, freshlySignedIn, readIdentity } from '../src/lib/identity.js';
+import { ROUTES, allows, can, requirementFor } from '../src/lib/permissions.js';
+import { ipPrefix, listAudit, purgeOldAudit, writeAudit } from '../src/lib/audit.js';
+import { describeDevice, listSessions, purgeOldSessions, revokeOthers, revokeSession } from '../src/lib/sessions.js';
+import { JOBS, createSchedulerToken, lastTick, tick, validSchedulerToken } from '../src/lib/jobs.js';
+import { readPreferences, savePreferences } from '../src/lib/preferences.js';
+import { inspectEnvironment } from '../src/lib/environment.js';
+import { GROUPS, paletteEntries, visibleGroups } from '../src/lib/navigation.js';
+
+const schema = await fs.readFile(new URL('../../astro/tools/site-db.sql', import.meta.url), 'utf8');
+
+/** D1's prepare/bind/all/first/run over node:sqlite. */
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(schema);
+  return {
+    raw: db,
+    prepare(sql) {
+      const statement = db.prepare(sql);
+      let args = [];
+      const api = {
+        bind: (...values) => { args = values; return api; },
+        all: async () => ({ results: statement.all(...args) }),
+        first: async () => statement.get(...args) ?? null,
+        run: async () => ({ meta: { changes: Number(statement.run(...args).changes) } })
+      };
+      return api;
+    }
+  };
+}
+
+function kv() {
+  const store = new Map();
+  return { store, get: async (key) => store.get(key) ?? null, put: async (key, value) => { store.set(key, value); } };
+}
+
+const NOW = Date.parse('2026-11-12T12:00:00Z');
+const identityRequest = (identity) => new Request('https://akasammythepuppy.me/admin/activity', { headers: { 'x-admin-identity': encodeIdentity(identity) } });
+const ME = { login: 'foulfoxhacks', via: 'discord', sid: 's'.repeat(24), csrf: 'c'.repeat(24), authAt: NOW / 1000 - 60, exp: NOW / 1000 + 3600 };
+
+test('the forwarded identity is read, and anything short of a valid one is refused', () => {
+  const identity = readIdentity(identityRequest(ME), NOW);
+  assert.deepEqual(identity, { ...ME, role: 'owner' });
+  assert.equal(readIdentity(new Request('https://x/admin/'), NOW), null, 'no header');
+  assert.equal(readIdentity(identityRequest({ ...ME, exp: NOW / 1000 - 1 }), NOW), null, 'expired');
+  assert.equal(readIdentity(identityRequest({ ...ME, csrf: '' }), NOW), null, 'no CSRF token');
+  assert.equal(readIdentity(new Request('https://x/', { headers: { 'x-admin-identity': 'not-json' } }), NOW), null, 'garbage');
+  assert.equal(readIdentity(identityRequest({ ...ME, login: { evil: true } }), NOW), null, 'wrong type');
+});
+
+test('a sensitive action needs a sign-in from the last 15 minutes', () => {
+  assert.equal(freshlySignedIn({ authAt: NOW / 1000 - 14 * 60 }, NOW), true);
+  assert.equal(freshlySignedIn({ authAt: NOW / 1000 - 16 * 60 }, NOW), false);
+  assert.equal(freshlySignedIn({ authAt: 0 }, NOW), false, 'a session from before authAt existed');
+});
+
+test('permissions follow resource:action:scope, with absence as denial', () => {
+  assert.equal(allows(['*:*:*'], 'settings:manage:all'), true);
+  assert.equal(allows(['content:*:blog'], 'content:publish:blog'), true);
+  assert.equal(allows(['content:*:blog'], 'content:publish:changelog'), false);
+  assert.equal(allows(['content:update:all'], 'content:update:blog'), true, 'all covers a collection');
+  assert.equal(allows(['content:read:all'], 'content:update:all'), false);
+  assert.equal(allows([], 'audit:read:all'), false);
+  assert.equal(can(null, 'audit:read:all'), false, 'no identity, no access');
+  assert.equal(can({ role: 'owner' }, 'users:manage:all'), true);
+  assert.equal(can({ role: 'stranger' }, 'audit:read:all'), false, 'an unknown role holds nothing');
+});
+
+test('every console route is mapped, and anything else is refused', () => {
+  assert.equal(requirementFor('/admin/activity', 'GET'), 'audit:read:all');
+  assert.equal(requirementFor('/admin/activity', 'HEAD'), 'audit:read:all');
+  assert.equal(requirementFor('/admin/activity', 'POST'), null, 'no write on a read-only page');
+  assert.equal(requirementFor('/admin/sessions', 'POST'), 'users:manage:all');
+  assert.equal(requirementFor('/admin/api/cron/tick', 'POST'), 'token');
+  assert.equal(requirementFor('/admin/api/cron/tick', 'GET'), null);
+  assert.equal(requirementFor('/admin/nope', 'GET'), null);
+  assert.equal(requirementFor('/admin/activity/../keys', 'GET'), null);
+  for (const route of ROUTES) assert.ok(route.GET || route.POST, `${route.pattern} needs at least one method`);
+});
+
+test('the sidebar has the spec\'s groups, and each page is a mapped console route or a page the site Worker still serves', () => {
+  assert.deepEqual(GROUPS.map((group) => group.label), ['Overview', 'Content', 'Engagement', 'Site', 'People', 'System']);
+  const owner = { role: 'owner' };
+  assert.equal(visibleGroups(owner).length, GROUPS.length);
+  assert.equal(visibleGroups({ role: 'nobody' }).length, 0, 'a group with nothing visible is left out');
+  const entries = paletteEntries(owner);
+  assert.ok(entries.some((entry) => entry.href === '/admin/system'));
+  assert.ok(entries.some((entry) => entry.theme === 'dark'));
+  assert.ok(entries.some((entry) => entry.signOut));
+});
+
+test('the audit log records who, what and where, and pages by id', async () => {
+  const db = d1();
+  const request = new Request('https://x/', { headers: { 'cf-connecting-ip': '203.0.113.77', 'user-agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/130.0' } });
+  for (let index = 0; index < 55; index += 1) {
+    await writeAudit(db, { actor: 'foulfoxhacks', via: 'github', action: index % 2 ? 'settings.update' : 'session.revoke', target: `t${index}`, detail: { index }, requestId: `r${index}`, request });
+  }
+  const first = await listAudit(db);
+  assert.equal(first.rows.length, 50);
+  assert.equal(first.rows[0].target, 't54', 'newest first');
+  assert.equal(first.rows[0].ip_prefix, '203.0.113.0/24', 'only the /24 is kept');
+  assert.equal(first.rows[0].detail, '{"index":54}');
+  const second = await listAudit(db, { before: first.next });
+  assert.equal(second.rows.length, 5);
+  assert.equal(second.next, null);
+  const filtered = await listAudit(db, { action: 'settings' });
+  assert.ok(filtered.rows.every((row) => row.action === 'settings.update'));
+  assert.equal((await listAudit(db, { action: '%' })).rows.length, 50, 'a wildcard in the filter matches nothing special');
+  assert.equal(ipPrefix('2001:db8:85a3:1:2::1'), '2001:db8:85a3::/48');
+  db.raw.prepare("UPDATE audit_log SET at = '2025-01-01T00:00:00.000Z' WHERE id <= 5").run();
+  assert.equal(await purgeOldAudit(db, NOW), 5, 'entries older than 400 days are removed');
+});
+
+test('sessions list, revoke one, revoke the rest, and are tidied after 30 days', async () => {
+  const db = d1();
+  const add = (sid, created, extra = {}) => db.raw.prepare(`INSERT INTO admin_sessions (sid, login, via, created_at, last_seen_at, expires_at, user_agent, revoked_at)
+    VALUES (?, 'foulfoxhacks', 'github', ?, ?, ?, ?, ?)`).run(sid, created, created, extra.expires ?? '2026-11-12T20:00:00Z', 'Mozilla/5.0 (Macintosh; Mac OS X 14) Safari/605', extra.revoked ?? null);
+  add('a'.repeat(24), '2026-11-12T10:00:00Z');
+  add('b'.repeat(24), '2026-11-12T11:00:00Z');
+  add('c'.repeat(24), '2026-11-12T09:00:00Z');
+  add('d'.repeat(24), '2026-09-01T00:00:00Z', { expires: '2026-09-01T08:00:00Z' });
+  let sessions = await listSessions(db, NOW);
+  assert.equal(sessions.filter((session) => session.active).length, 3);
+  assert.equal(await revokeSession(db, 'a'.repeat(24), 'foulfoxhacks'), true);
+  assert.equal(await revokeSession(db, 'a'.repeat(24), 'foulfoxhacks'), false, 'revoking twice changes nothing');
+  assert.equal(await revokeOthers(db, 'b'.repeat(24), 'foulfoxhacks'), 2, 'every other unrevoked session, expired or not');
+  sessions = await listSessions(db, NOW);
+  assert.deepEqual(sessions.filter((session) => session.active).map((session) => session.sid), ['b'.repeat(24)]);
+  assert.equal(await purgeOldSessions(db, NOW), 1, 'the session that ended in September goes');
+  assert.equal(describeDevice('Mozilla/5.0 (Macintosh; Mac OS X 14) Safari/605'), 'Safari on macOS');
+  assert.equal(describeDevice('Mozilla/5.0 (Windows NT 10.0) Chrome/130.0 Edg/130.0'), 'Edge on Windows');
+});
+
+test('the scheduler token is shown once, kept only as a hash, and checked', async () => {
+  const store = kv();
+  const token = await createSchedulerToken(store);
+  assert.match(token, /^mzt_[A-Za-z0-9_-]{40,}$/);
+  assert.ok(![...store.store.values()].some((value) => value.includes(token)), 'the token itself is never stored');
+  assert.equal(await validSchedulerToken(store, `Bearer ${token}`), true);
+  assert.equal(await validSchedulerToken(store, `Bearer ${token}x`), false);
+  assert.equal(await validSchedulerToken(store, null), false);
+  assert.equal(await validSchedulerToken(kv(), `Bearer ${token}`), false, 'no token set, nothing passes');
+  const next = await createSchedulerToken(store);
+  assert.equal(await validSchedulerToken(store, `Bearer ${token}`), false, 'a new token replaces the old one');
+  assert.equal(await validSchedulerToken(store, `Bearer ${next}`), true);
+});
+
+test('a tick runs what is due once, records itself, and a second tick runs nothing', async () => {
+  const db = d1();
+  const env = { SITE_DB: db };
+  const now = new Date(NOW);
+  const first = await tick(env, { now });
+  assert.deepEqual(first.ran.map((job) => job.name).sort(), JOBS.map((job) => job.name).sort());
+  assert.ok(first.ran.every((job) => job.status === 'ok'));
+  assert.equal((await lastTick(db)).polled_at, now.toISOString());
+  const again = await tick(env, { now: new Date(NOW + 60000) });
+  assert.deepEqual(again.ran, [], 'nothing is due a minute later');
+  assert.equal((await lastTick(db)).polled_at, new Date(NOW + 60000).toISOString(), 'the tick is still recorded');
+  const tomorrow = await tick(env, { now: new Date(NOW + 24 * 3600000 + 1000) });
+  assert.equal(tomorrow.ran.length, JOBS.length, 'daily jobs run again a day later');
+});
+
+test('a failing job is recorded as failed and the others still run', async () => {
+  const db = d1();
+  const broken = { SITE_DB: { ...db, prepare: (sql) => (sql.startsWith('DELETE FROM audit_log') ? { bind: () => ({ run: async () => { throw new Error('disk full'); } }) } : db.prepare(sql)) } };
+  const result = await tick(broken, { now: new Date(NOW) });
+  assert.equal(result.ran.find((job) => job.name === 'audit-retention').status, 'failed');
+  assert.equal(result.ran.find((job) => job.name === 'session-retention').status, 'ok');
+});
+
+test('preferences keep only known values', async () => {
+  const db = d1();
+  assert.deepEqual(await readPreferences(db, 'foulfoxhacks'), { theme: 'system' });
+  assert.deepEqual(await savePreferences(db, 'foulfoxhacks', { theme: 'light', evil: '<script>' }), { theme: 'light' });
+  assert.deepEqual(await savePreferences(db, 'foulfoxhacks', { theme: 'neon' }), { theme: 'light' }, 'an unknown theme is ignored');
+  assert.deepEqual(await readPreferences(db, 'foulfoxhacks'), { theme: 'light' });
+});
+
+test('environment inspection says what is present, never a value', () => {
+  const report = inspectEnvironment({ SITE_DB: d1(), SITE_ORIGIN: 'https://akasammythepuppy.me', ADMIN_GRANTS: undefined });
+  const byName = Object.fromEntries(report.map((item) => [item.name, item]));
+  assert.equal(byName.SITE_DB.present, true);
+  assert.equal(byName.SITE_DB.matches, true);
+  assert.equal(byName.ADMIN_GRANTS.present, false);
+  assert.equal(byName.ADMIN_GRANTS.required, true);
+  assert.ok(!JSON.stringify(report).includes('akasammythepuppy.me'), 'a variable\'s value is never in the report');
+});

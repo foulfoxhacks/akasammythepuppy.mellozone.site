@@ -25,3 +25,55 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   endpoint TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+-- The admin console (../admin, admin/README.md). Sessions are written by the site's Worker when it
+-- signs someone in and checked on every admin request, so revoking a row signs that device out.
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  sid TEXT PRIMARY KEY,
+  login TEXT NOT NULL,
+  via TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  ip_prefix TEXT,
+  user_agent TEXT,
+  country TEXT,
+  revoked_at TEXT,
+  revoked_by TEXT
+);
+
+-- Every admin write, sign-in and sign-out. Inserted only; removed after 400 days by a scheduled job.
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  via TEXT,
+  action TEXT NOT NULL,
+  target TEXT,
+  detail TEXT,
+  request_id TEXT,
+  ip_prefix TEXT,
+  user_agent TEXT
+);
+CREATE INDEX IF NOT EXISTS audit_log_action ON audit_log (action, id);
+
+CREATE TABLE IF NOT EXISTS user_preferences (
+  login TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+-- Scheduled jobs, run by POST /admin/api/cron/tick from an outside scheduler.
+CREATE TABLE IF NOT EXISTS jobs (
+  name TEXT PRIMARY KEY,
+  every_minutes INTEGER NOT NULL,
+  next_run_at TEXT NOT NULL,
+  last_run_at TEXT,
+  last_status TEXT,
+  last_detail TEXT
+);
+CREATE TABLE IF NOT EXISTS cron_ticks (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  polled_at TEXT,
+  source TEXT
+);

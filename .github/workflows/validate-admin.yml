@@ -1,0 +1,68 @@
+name: Validate admin console
+
+# The admin console in admin/ is its own Astro project and Worker (admin/README.md). It shares the
+# site's D1 schema (astro/tools/site-db.sql), so a schema change re-validates it too.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "admin/**"
+      - "astro/tools/site-db.sql"
+      - ".github/workflows/validate-admin.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "admin/**"
+      - "astro/tools/site-db.sql"
+      - ".github/workflows/validate-admin.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate admin console + Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: admin
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Audit production dependency graph
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Library tests (identity, permissions, audit, sessions, scheduler, preferences)
+        run: npm run test:unit
+
+      - name: Build
+        run: npm run build
+
+      - name: Built Worker tests (middleware, CSRF, permissions, pages, tick)
+        run: npm run test:built
+
+      - name: Validate Wrangler configuration
+        run: npx wrangler deploy --dry-run

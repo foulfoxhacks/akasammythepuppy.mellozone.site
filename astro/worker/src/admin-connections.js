@@ -44,6 +44,7 @@ import { backupPage, downloadHeaders, fullBackup, guestbookCsv, reportsCsv, sett
 import { fetchFeed, htmlToMarkdown } from './feed-import.js';
 import { COLLECTIONS, entryFields, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
 import { ENTRY_FILE, readEntry, writeEntry } from './github-content.js';
+import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -247,22 +248,33 @@ async function readSession(request, env) {
   try { session = JSON.parse(new TextDecoder().decode(fromBase64url(payload))); } catch { return null; }
   if (session.login !== ADMIN_LOGIN) return null;
   if (!Number.isFinite(session.exp) || session.exp * 1000 <= Date.now()) return null;
+  // Signed out from the console's Sessions page, or a session from before sessions were recorded.
+  if (!await sessionStillValid(env, session)) return null;
   return session;
 }
 
 // The session also carries the GitHub token from sign-in, sealed with ADMIN_GRANT_KEY, so the
 // Content editor can commit as Sammy through the mello-zone-cms app. It never reaches the browser
 // in readable form, and it lapses with the session.
-async function issueSession(env, login, githubToken = null, via = 'github') {
+// Each session has an id (sid), recorded in D1 so the console can list and revoke it, and the time
+// of the sign-in that made it (authAt), which step-up checks compare against (spec §4.3).
+async function issueSession(env, login, githubToken = null, via = 'github', request = null) {
+  const now = Math.floor(Date.now() / 1000);
+  const session = {login, via, sid: randomToken(), authAt: now, exp: now + SESSION_TTL_SECONDS, csrf: randomToken()};
   const payload = base64url(encoder.encode(JSON.stringify({
-    login,
-    via,
-    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
-    csrf: randomToken(),
+    ...session,
     ...(githubToken ? {gh: await seal(env, {token: githubToken})} : {})
   })));
+  if (request) {
+    await recordSession(env, request, session);
+    await audit(env, request, {actor: login, via, action: 'sign-in', target: via});
+  }
   return `${payload}.${await sign(env.ADMIN_SESSION_KEY, payload)}`;
 }
+
+// A sensitive change needs a sign-in from the last 15 minutes (spec §4.3).
+const STEP_UP_SECONDS = 15 * 60;
+const freshSignIn = (session) => Date.now() / 1000 - (session?.authAt ?? 0) <= STEP_UP_SECONDS;
 
 /** The GitHub token sealed into this session at sign-in, or null for a session from before that. */
 async function sessionGithubToken(env, session) {
@@ -560,7 +572,7 @@ const GATE_CSP = ADMIN_CSP
 
 // The way in. It is real Cloudflare Turnstile in this site's own look, and it says so. The Ray ID is
 // Cloudflare's own for this request, which is what anyone would quote if the check went wrong.
-function gatePage(request, {error, providers = []} = {}) {
+function gatePage(request, {error, providers = [], next = '/admin/', reauth = false} = {}) {
   const ray = String(request.headers.get('cf-ray') ?? '').slice(0, 40);
   return page('Security check', `
 <div class="gate">
@@ -568,7 +580,9 @@ function gatePage(request, {error, providers = []} = {}) {
 <h1>Security check</h1>
 <p class="sub">This is the way into the site’s admin area. A quick check makes sure you’re a person and not a bot, and then ${providers.length ? 'you choose how to sign in' : 'GitHub takes it from there'}.</p>
 ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
+${reauth ? '<p class="note">This change needs a sign-in from the last 15 minutes. You’ll come straight back.</p>' : ''}
 <form method="post" action="/admin/login">
+<input type="hidden" name="next" value="${escapeHtml(next)}"/>
 <div class="cf-turnstile" data-action="admin" data-sitekey="${TURNSTILE_SITE_KEY}" data-theme="dark"></div>
 <div class="sign-in-choices"><button name="provider" value="github">Sign in with GitHub</button>${providers.map(([id, label]) => `<button class="ghost" name="provider" value="${id}">Sign in with ${label}</button>`).join('')}</div>
 </form>
@@ -925,6 +939,8 @@ export async function adminRequest(request, env) {
   const grantRoute = path.match(/^\/admin\/api\/grant\/([a-z]+)$/);
   if (grantRoute) return machineGrant(request, env, grantRoute[1]);
 
+  if (path === CRON_TICK_PATH) return forwardToConsole(request, env, null);
+
   const ready = configured(env);
   if (!ready.ok) {
     return html(page('Not configured', `<h1>Admin is not configured</h1>
@@ -936,9 +952,12 @@ export async function adminRequest(request, env) {
   if (path === '/admin/login') {
     // Without a Turnstile secret there is nothing to check against, and GitHub is still the gate.
     let provider = url.searchParams.get('provider') ?? 'github';
+    let next = url.searchParams.get('next') ?? '/admin/';
     if (env.TURNSTILE_SECRET_KEY) {
       if (request.method !== 'POST') return redirect('/admin/');
-      provider = String((await request.clone().formData().catch(() => null))?.get('provider') ?? 'github');
+      const submitted = await request.clone().formData().catch(() => null);
+      provider = String(submitted?.get('provider') ?? 'github');
+      next = String(submitted?.get('next') ?? '/admin/');
       const failed = async (message, status) => html(gatePage(request, {error: message, providers: await readyProviders(env)}), status, {'content-security-policy': GATE_CSP});
       try {
         if (!await passesGate(request, env)) return failed('The security check didn’t finish. Please try again.', 403);
@@ -946,8 +965,15 @@ export async function adminRequest(request, env) {
         return failed('The security check could not be reached. Please try again.', 503);
       }
     }
-    if (Object.hasOwn(SIGN_IN, provider)) return startProviderLogin(request, env, provider);
-    return startGithubLogin(request, env);
+    if (Object.hasOwn(SIGN_IN, provider)) return startProviderLogin(request, env, provider, next);
+    return startGithubLogin(request, env, next);
+  }
+  // Signing in again for a sensitive change (spec §4.3): the same check and providers, then back.
+  if (path === '/admin/reauth') {
+    const next = safeNext(url.searchParams.get('next'));
+    if (env.TURNSTILE_SECRET_KEY) return html(gatePage(request, {providers: await readyProviders(env), next, reauth: true}), 200, {'content-security-policy': GATE_CSP});
+    return html(page('Sign in again', `<h1>Sign in again</h1><p class="sub">This change needs a sign-in from the last 15 minutes.</p>
+<form method="get" action="/admin/login"><input type="hidden" name="next" value="${escapeHtml(next)}"/><button name="provider" value="github">Sign in with GitHub</button>${(await readyProviders(env)).map(([id, label]) => ` <button class="ghost" name="provider" value="${id}">Sign in with ${label}</button>`).join('')}</form>`));
   }
   if (path === '/admin/callback') return finishGithubLogin(request, env);
   const providerCallback = path.match(/^\/admin\/callback\/([a-z]+)$/);
@@ -966,10 +992,30 @@ export async function adminRequest(request, env) {
     return redirect('/admin/');
   }
 
+  if (isConsolePath(path)) return forwardToConsole(request, env, session);
+
   if (path === '/admin/logout') {
     if (request.method !== 'POST') return redirect('/admin/');
+    await revokeSessionRecord(env, session.sid, session.login);
+    await audit(env, request, {actor: session.login, via: session.via, action: 'sign-out', target: session.via});
     return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, '', 0)]});
   }
+
+  // Changing a key is a sensitive change: it needs a recent sign-in.
+  if (path.startsWith('/admin/keys/') && request.method === 'POST' && !freshSignIn(session)) {
+    return redirect(`/admin/reauth?next=${encodeURIComponent('/admin/keys')}`);
+  }
+
+  const response = await signedInRequest(request, env, path, url, session);
+  // Every write in the pages still served here is recorded, by path and result (spec §18).
+  if (request.method === 'POST' && response.status < 400) {
+    await audit(env, request, {actor: session.login, via: session.via, action: 'admin.write', target: path, detail: {status: response.status}});
+  }
+  return response;
+}
+
+/** The admin pages this Worker still serves itself, for a verified session. */
+async function signedInRequest(request, env, path, url, session) {
 
   if (path === '/admin') {
     const data = await overviewData(env);
@@ -1012,11 +1058,11 @@ export async function adminRequest(request, env) {
 }
 
 // Discord and Google sign-in (admin-keys.js). The state check is the same as GitHub's.
-async function startProviderLogin(request, env, id) {
+async function startProviderLogin(request, env, id, next = '/admin/') {
   const state = randomToken();
   const target = await signInUrl(env, id, new URL(request.url).origin, state);
   if (!target) return html(page('Sign-in unavailable', `<h1>${escapeHtml(SIGN_IN[id].label)} sign-in isn’t set up</h1><p>Sign in with GitHub, then add its keys on the Keys page.</p><p><a href="/admin/">Back</a></p>`), 400);
-  await env.ADMIN_GRANTS.put(`state:${id}:${state}`, '1', {expirationTtl: STATE_TTL_SECONDS});
+  await env.ADMIN_GRANTS.put(`state:${id}:${state}`, JSON.stringify({next: safeNext(next)}), {expirationTtl: STATE_TTL_SECONDS});
   return redirect(target, {cookies: [setCookie(STATE_COOKIE, state, STATE_TTL_SECONDS)]});
 }
 
@@ -1031,17 +1077,25 @@ async function finishProviderLogin(request, env, id) {
   if (!code || !state || !stored || !await equals(env.ADMIN_SESSION_KEY, state, cookies(request)[STATE_COOKIE] || '')) return fail('The sign-in state did not match.');
   await env.ADMIN_GRANTS.delete(`state:${id}:${state}`);
   const result = await finishSignIn(env, id, url.origin, code);
-  if (result.forbidden) return html(page('Not permitted', '<h1>Not permitted</h1><p>This admin surface is limited to one account.</p>'), 403);
+  if (result.forbidden) {
+    await audit(env, request, {actor: 'unknown', via: id, action: 'sign-in.refused', target: id});
+    return html(page('Not permitted', '<h1>Not permitted</h1><p>This admin surface is limited to one account.</p>'), 403);
+  }
   if (!result.ok) {
     console.log(JSON.stringify({type: 'admin_sign_in_failed', provider: id}));
     return fail(result.error);
   }
-  return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, ADMIN_LOGIN, null, id), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
+  return redirect(nextFrom(stored), {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, ADMIN_LOGIN, null, id, request), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
 }
 
-async function startGithubLogin(request, env) {
+// The state value in KV carries the page to return to after signing in (always inside /admin).
+const nextFrom = (stored) => {
+  try { return safeNext(JSON.parse(stored)?.next); } catch { return '/admin/'; }
+};
+
+async function startGithubLogin(request, env, next = '/admin/') {
   const state = randomToken();
-  await env.ADMIN_GRANTS.put(`state:github:${state}`, '1', {expirationTtl: STATE_TTL_SECONDS});
+  await env.ADMIN_GRANTS.put(`state:github:${state}`, JSON.stringify({next: safeNext(next)}), {expirationTtl: STATE_TTL_SECONDS});
   const url = new URL(GITHUB_AUTHORIZE);
   url.searchParams.set('client_id', env.ADMIN_GITHUB_CLIENT_ID);
   url.searchParams.set('redirect_uri', new URL('/admin/callback', request.url).toString());
@@ -1125,10 +1179,11 @@ async function finishGithubLogin(request, env) {
 
   if (who.login !== ADMIN_LOGIN) {
     // Any other GitHub account is refused outright rather than shown a reduced page.
+    await audit(env, request, {actor: 'unknown', via: 'github', action: 'sign-in.refused', target: 'github'});
     return html(page('Not permitted', `<h1>Not permitted</h1><p>This admin surface is limited to one account.</p>`), 403);
   }
 
-  return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, who.login, token.access_token), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
+  return redirect(nextFrom(stored), {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, who.login, token.access_token, 'github', request), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
 }
 
 async function startConnect(request, env, platform) {

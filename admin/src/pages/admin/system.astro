@@ -1,0 +1,117 @@
+---
+// System: environment inspection (spec §11.5), store health (§7.1), and the scheduled jobs with the
+// outside scheduler that drives them (admin/README.md).
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import { freshlySignedIn } from '../../lib/identity.js';
+import { inspectEnvironment, measureHealth } from '../../lib/environment.js';
+import { TICK_FRESH_MS, createSchedulerToken, jobStates, lastTick, schedulerTokenInfo } from '../../lib/jobs.js';
+
+const identity = Astro.locals.identity;
+let newToken = null;
+let message = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('do') === 'scheduler-token') {
+    // A token is a credential: it needs a sign-in from the last 15 minutes (spec §4.3).
+    if (freshlySignedIn(identity)) {
+      newToken = await createSchedulerToken(env.ADMIN_GRANTS);
+      Astro.locals.audit = { action: 'cron.token-create', target: 'scheduler token', detail: { suffix: newToken.slice(-4) } };
+    } else {
+      Astro.locals.audit = false;
+      message = 'Creating a token needs a fresh sign-in.';
+    }
+  } else {
+    Astro.locals.audit = false;
+  }
+}
+
+const bindings = inspectEnvironment(env);
+let health = { d1: null, kv: null };
+let jobs = [];
+let tick = null;
+let token = null;
+try {
+  [health, jobs, tick, token] = await Promise.all([measureHealth(env), jobStates(env.SITE_DB), lastTick(env.SITE_DB), schedulerTokenInfo(env.ADMIN_GRANTS)]);
+} catch {
+  message ??= 'Some system details couldn’t be read. Reload to try again.';
+}
+const when = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) : 'Never');
+const tickFresh = tick && Date.now() - Date.parse(tick.polled_at) < TICK_FRESH_MS;
+const tickUrl = new URL('/admin/api/cron/tick', env.SITE_ORIGIN ?? Astro.url.origin).href;
+const fresh = freshlySignedIn(identity);
+const ms = (value) => (value === null ? 'Not reachable' : `${value} ms`);
+---
+<Admin title="System" crumbs={[{ label: 'System' }]}>
+  <div class="page-head">
+    <div>
+      <h1>System</h1>
+      <p class="sub">What this console runs on, whether it’s healthy, and its scheduled jobs.</p>
+    </div>
+  </div>
+  {message && <p class="notice bad" role="alert">{message}{!fresh && <> <a href="/admin/reauth?next=/admin/system">Sign in again</a></>}</p>}
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="health-d1"><h2 id="health-d1">Database</h2><p class="stat">{ms(health.d1)}</p><p class="sub">A trivial read from D1, just now.</p></section>
+    <section class="panel" aria-labelledby="health-kv"><h2 id="health-kv">Key-value store</h2><p class="stat">{ms(health.kv)}</p><p class="sub">A trivial read from KV, just now.</p></section>
+    <section class="panel" aria-labelledby="health-tick"><h2 id="health-tick">Scheduler</h2>
+      <p class="stat">{tick ? (tickFresh ? 'Running' : 'Quiet') : 'Not set up'}</p>
+      <p class="sub">{tick ? `Last tick ${when(tick.polled_at)}.` : 'Nothing has called the tick yet.'}</p>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="scheduler-title">
+    <h2 id="scheduler-title">Scheduled jobs</h2>
+    <p>The Cloudflare account’s five cron triggers are all in use, so an outside scheduler (cron-job.org or similar) sends <code>POST</code> to <code>{tickUrl}</code> every minute with the header <code>Authorization: Bearer</code> and the token below. Each call runs whatever is due, and calling twice is harmless.</p>
+    {newToken ? (
+      <>
+        <p class="notice" role="status">Copy this token into the scheduler now. It’s shown once and can’t be shown again; creating another replaces it.</p>
+        <code class="secret">{newToken}</code>
+      </>
+    ) : (
+      <p>{token ? <>A token was created {when(token.createdAt)}, ending in <code>{token.suffix}</code>.</> : 'No token yet.'}</p>
+    )}
+    <form method="post">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="do" value="scheduler-token" />
+      <button class={token ? 'ghost' : ''} type="submit">{token ? 'Replace the token' : 'Create a token'}</button>
+      {!fresh && <p class="sub">This needs a sign-in from the last 15 minutes. <a href="/admin/reauth?next=/admin/system">Sign in again</a></p>}
+    </form>
+    <div class="table-wrap spaced">
+      <table>
+        <thead><tr><th scope="col">Job</th><th scope="col">Every</th><th scope="col">Last run</th><th scope="col">Result</th><th scope="col">Next</th></tr></thead>
+        <tbody>
+          {jobs.map((job) => (
+            <tr>
+              <td data-label="Job">{job.label}</td>
+              <td data-label="Every">{job.everyMinutes >= 1440 ? `${job.everyMinutes / 1440} day` : `${job.everyMinutes} min`}</td>
+              <td data-label="Last run">{when(job.state?.last_run_at)}</td>
+              <td data-label="Result">{job.state?.last_status ? <span class:list={['tag', job.state.last_status === 'ok' ? 'ok' : 'bad']}>{job.state.last_status}</span> : '—'}{job.state?.last_detail && <small> {job.state.last_detail}</small>}</td>
+              <td data-label="Next">{job.state ? when(job.state.next_run_at) : 'On the first tick'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="env-title">
+    <h2 id="env-title">Environment</h2>
+    <p class="sub">The bindings and settings this Worker expects. Values are never shown.</p>
+    <div class="table-wrap spaced">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Used for</th></tr></thead>
+        <tbody>
+          {bindings.map((item) => (
+            <tr>
+              <td data-label="Name"><code>{item.name}</code></td>
+              <td data-label="Kind">{item.kind}</td>
+              <td data-label="Status">{item.present ? (item.matches ? <span class="tag ok">Present</span> : <span class="tag warn">Present, but a {item.found}</span>) : <span class:list={['tag', item.required ? 'bad' : 'warn']}>{item.required ? 'Missing' : 'Not set'}</span>}</td>
+              <td data-label="Used for">{item.use}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Admin>

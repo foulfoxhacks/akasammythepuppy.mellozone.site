@@ -1,0 +1,84 @@
+// Scheduled work without a cron trigger of its own (admin/README.md). The account's five Cloudflare
+// cron triggers are all in use, so an outside scheduler calls POST /admin/api/cron/tick every
+// minute with a bearer token, and the tick runs whatever is due.
+//
+// A tick is safe to repeat: a job runs only once its next_run_at has passed, and next_run_at moves
+// forward before the job's own work, so two overlapping ticks can't both run it. Every tick is
+// recorded (polledAt, AGENTS.md rule 13), so the System page shows whether the scheduler is calling.
+
+import { purgeOldAudit } from './audit.js';
+import { purgeOldSessions } from './sessions.js';
+
+export const JOBS = [
+  {name: 'audit-retention', label: 'Remove audit entries older than 400 days', everyMinutes: 24 * 60, run: (env) => purgeOldAudit(env.SITE_DB)},
+  {name: 'session-retention', label: 'Remove session records 30 days after they end', everyMinutes: 24 * 60, run: (env) => purgeOldSessions(env.SITE_DB)}
+];
+
+// The scheduler is "quiet" when the last tick is older than this, and the System page says so.
+export const TICK_FRESH_MS = 10 * 60 * 1000;
+const TOKEN_KEY = 'cron:token-sha256';
+
+const sha256 = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
+  .map((byte) => byte.toString(16).padStart(2, '0')).join('');
+
+/** A new scheduler token. Only its hash is kept; the token itself is shown once, then gone. */
+export async function createSchedulerToken(kv) {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const token = `mzt_${btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}`;
+  await kv.put(TOKEN_KEY, JSON.stringify({hash: await sha256(token), createdAt: new Date().toISOString(), suffix: token.slice(-4)}));
+  return token;
+}
+
+export async function schedulerTokenInfo(kv) {
+  try { return JSON.parse(await kv.get(TOKEN_KEY)) ?? null; } catch { return null; }
+}
+
+/** Whether an Authorization header carries the current scheduler token. Compared by hash. */
+export async function validSchedulerToken(kv, authorization) {
+  const token = /^Bearer\s+(\S{16,200})$/i.exec(authorization ?? '')?.[1];
+  const info = await schedulerTokenInfo(kv);
+  if (!token || !info?.hash) return false;
+  return (await sha256(token)) === info.hash;
+}
+
+/** Runs every job that is due, and records the tick. Returns what happened, for the response. */
+export async function tick(env, {source = 'scheduler', now = new Date()} = {}) {
+  const db = env.SITE_DB;
+  const at = now.toISOString();
+  await db.prepare(`INSERT INTO cron_ticks (id, polled_at, source) VALUES (1, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET polled_at = excluded.polled_at, source = excluded.source`).bind(at, source).run();
+  const ran = [];
+  for (const job of JOBS) {
+    const state = await db.prepare('SELECT next_run_at FROM jobs WHERE name = ?').bind(job.name).first();
+    if (state && Date.parse(state.next_run_at) > now.getTime()) continue;
+    const next = new Date(now.getTime() + job.everyMinutes * 60000).toISOString();
+    // Claim the run first. A second tick that arrives meanwhile sees the new next_run_at and skips.
+    const claim = await db.prepare(`INSERT INTO jobs (name, every_minutes, next_run_at) VALUES (?, ?, ?)
+      ON CONFLICT(name) DO UPDATE SET next_run_at = excluded.next_run_at, every_minutes = excluded.every_minutes
+      WHERE jobs.next_run_at <= ?`).bind(job.name, job.everyMinutes, next, at).run();
+    // No change means another tick claimed it first, including on a job's very first run.
+    if ((claim.meta?.changes ?? 0) === 0) continue;
+    let status = 'ok';
+    let detail = null;
+    try {
+      const result = await job.run(env, now);
+      detail = result === undefined ? null : String(result).slice(0, 200);
+    } catch (error) {
+      status = 'failed';
+      detail = String(error?.message ?? error).slice(0, 200);
+    }
+    await db.prepare('UPDATE jobs SET last_run_at = ?, last_status = ?, last_detail = ? WHERE name = ?').bind(at, status, detail, job.name).run();
+    ran.push({name: job.name, status, detail});
+  }
+  return {polledAt: at, ran};
+}
+
+export async function jobStates(db) {
+  const {results} = await db.prepare('SELECT name, every_minutes, next_run_at, last_run_at, last_status, last_detail FROM jobs').all();
+  const byName = new Map((results ?? []).map((row) => [row.name, row]));
+  return JOBS.map((job) => ({...job, state: byName.get(job.name) ?? null}));
+}
+
+export async function lastTick(db) {
+  return db.prepare('SELECT polled_at, source FROM cron_ticks WHERE id = 1').first();
+}

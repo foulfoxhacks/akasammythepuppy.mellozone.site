@@ -1,0 +1,89 @@
+---
+// The console shell (spec §6.1): sidebar with the permission-filtered groups, top bar with the
+// breadcrumb, environment badge, command palette and account, and the page in the middle. The
+// theme comes from the user's saved preference and is applied here, on the server.
+import '../styles/admin.css';
+import Palette from '../components/Palette.svelte';
+import { isCurrent, paletteEntries, visibleGroups } from '../lib/navigation.js';
+
+interface Props {
+  title: string;
+  crumbs?: Array<{ label: string; href?: string }>;
+  wide?: boolean;
+}
+const { title, crumbs = [], wide = false } = Astro.props;
+const { identity, preferences, environment } = Astro.locals;
+const theme = preferences?.theme && preferences.theme !== 'system' ? preferences.theme : undefined;
+const groups = visibleGroups(identity);
+const path = Astro.url.pathname;
+const signedInWith = { github: 'GitHub', discord: 'Discord', google: 'Google' }[identity?.via] ?? identity?.via;
+---
+<!doctype html>
+<html lang="en" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · Sammy admin</title>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Console">
+        <a class="brand" href="/admin/">
+          <img src="/assets/images/site-logo-96.webp" alt="" width="32" height="32" />
+          <span>Sammy’s console<small>akasammythepuppy.me</small></span>
+        </a>
+        <nav aria-label="Console sections" class="nav-groups">
+          {groups.map((group) => (
+            <div>
+              <p class="nav-group-label" id={`group-${group.label}`}>{group.label}</p>
+              <ul class="nav-group" aria-labelledby={`group-${group.label}`}>
+                {group.items.map((item) => (
+                  <li><a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>{item.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <p class="sidebar-foot">Request <code>{Astro.locals.requestId?.slice(0, 8)}</code></p>
+      </aside>
+      <div class="main">
+        <header class="topbar">
+          <nav aria-label="Breadcrumb">
+            <ol class="crumbs">
+              <li><a href="/admin/">Console</a></li>
+              {crumbs.map((crumb) => <li>{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}</li>)}
+            </ol>
+          </nav>
+          <span class="env" data-env={environment}>{environment}</span>
+          <details class="nav-menu">
+            <summary>Menu</summary>
+            <nav aria-label="Console sections, menu">
+              {groups.map((group) => (
+                <div>
+                  <p class="nav-group-label">{group.label}</p>
+                  <ul class="nav-group">
+                    {group.items.map((item) => (
+                      <li><a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>{item.label}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </details>
+          <div class="topbar-end">
+            <Palette client:idle entries={paletteEntries(identity)} csrf={identity.csrf} />
+            <span class="who">Signed in with {signedInWith}</span>
+            <form id="sign-out-form" class="inline" method="post" action="/admin/logout">
+              <button class="ghost" type="submit">Sign out</button>
+            </form>
+          </div>
+        </header>
+        <main id="content" class:list={['content', { 'content-wide': wide }]}>
+          <slot />
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

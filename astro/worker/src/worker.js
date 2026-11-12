@@ -350,6 +350,11 @@ export default withSentry(sentryOptions, {
 
     // Before anything that reads assets or logs crawler traffic: /admin/* is never a page of the
     // site, is never cached and is never indexed, and its own module owns every response.
+    // The admin console's own scripts and styles (../admin builds them under /_admin/). They are
+    // public code with nothing secret in them, and the session cookie doesn't reach this path.
+    if (url.pathname.startsWith('/_admin/')) {
+      return env.ADMIN ? env.ADMIN.fetch(new Request(request.url, {method: request.method === 'HEAD' ? 'HEAD' : 'GET'})) : new Response('Not found', {status: 404});
+    }
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
       return adminRequest(request, env);
     }

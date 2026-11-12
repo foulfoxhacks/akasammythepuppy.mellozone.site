@@ -1,0 +1,60 @@
+// The console's navigation (spec §6.2) and the command palette's entries (spec §6.3).
+//
+// During the move to this console (admin/README.md, phase 2) some pages are still served by the
+// creator site's Worker. They are listed here all the same, so the sidebar is the whole console.
+
+import { can } from './permissions.js';
+
+export const GROUPS = [
+  {label: 'Overview', items: [
+    {href: '/admin/', label: 'Dashboard', permission: 'content:read:all', keys: 'g d'},
+    {href: '/admin/activity', label: 'Activity', permission: 'audit:read:all'}
+  ]},
+  {label: 'Content', items: [
+    {href: '/admin/content', label: 'Posts and changelog', permission: 'content:read:all', keys: 'g c'}
+  ]},
+  {label: 'Engagement', items: [
+    {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:moderate:all'},
+    {href: '/admin/reports', label: 'Reports', permission: 'forms:read:all'},
+    {href: '/admin/alerts', label: 'Live alerts', permission: 'settings:read:all'}
+  ]},
+  {label: 'Site', items: [
+    {href: '/admin/settings', label: 'Settings', permission: 'settings:read:all'},
+    {href: '/admin/seo', label: 'SEO', permission: 'seo:read:all'},
+    {href: '/admin/backup', label: 'Backup and export', permission: 'settings:read:all'}
+  ]},
+  {label: 'People', items: [
+    {href: '/admin/sessions', label: 'Sessions', permission: 'users:read:all'}
+  ]},
+  {label: 'System', items: [
+    {href: '/admin/system', label: 'System', permission: 'settings:read:all'},
+    {href: '/admin/connections', label: 'Connections', permission: 'settings:read:all'},
+    {href: '/admin/keys', label: 'Keys', permission: 'settings:manage:all'}
+  ]}
+];
+
+/** The groups this identity may see. A group with nothing visible is left out (spec §6.2). */
+export function visibleGroups(identity) {
+  return GROUPS
+    .map((group) => ({...group, items: group.items.filter((item) => can(identity, item.permission))}))
+    .filter((group) => group.items.length > 0);
+}
+
+const normalise = (path) => path.replace(/\/+$/, '') || '/';
+export const isCurrent = (href, pathname) => normalise(href) === normalise(pathname);
+
+/** The palette's entries: every page, then actions. Records come in later phases. */
+export function paletteEntries(identity) {
+  const pages = visibleGroups(identity).flatMap((group) => group.items.map((item) => ({
+    kind: 'page', label: item.label, hint: group.label, href: item.href
+  })));
+  const actions = [
+    {kind: 'action', label: 'New blog post', hint: 'Content', href: '/admin/content/new?collection=blog'},
+    {kind: 'action', label: 'New changelog entry', hint: 'Content', href: '/admin/content/new?collection=changelog'},
+    {kind: 'action', label: 'Switch to light theme', hint: 'Appearance', theme: 'light'},
+    {kind: 'action', label: 'Switch to dark theme', hint: 'Appearance', theme: 'dark'},
+    {kind: 'action', label: 'Follow the system theme', hint: 'Appearance', theme: 'system'},
+    {kind: 'action', label: 'Sign out', hint: 'Account', signOut: true}
+  ];
+  return [...pages, ...actions];
+}

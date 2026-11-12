@@ -1,0 +1,49 @@
+// Permissions as resource:action:scope strings (spec §5.1). A role is a set of them; absence is
+// denial, so there are no deny rules and evaluation order never matters.
+//
+// One person runs this site, so the only role is Owner. The grammar and the route map are here from
+// the start so that adding people later means adding roles, not reworking every check.
+
+export const RESOURCES = ['content', 'media', 'users', 'settings', 'forms', 'seo', 'deploys', 'audit', 'api'];
+export const ACTIONS = ['read', 'create', 'update', 'delete', 'publish', 'moderate', 'manage'];
+
+export const ROLES = {
+  owner: ['*:*:*']
+};
+
+const matches = (granted, needed) => granted === '*' || granted === needed;
+
+/** Whether a set of permissions covers one needed permission. A granted scope of `all` covers any. */
+export function allows(permissions, needed) {
+  const [resource, action, scope = 'all'] = needed.split(':');
+  return permissions.some((permission) => {
+    const [r, a, s = 'all'] = permission.split(':');
+    return matches(r, resource) && matches(a, action) && (s === '*' || s === 'all' || s === scope);
+  });
+}
+
+export const can = (identity, needed) => Boolean(identity) && allows(ROLES[identity.role] ?? [], needed);
+
+/**
+ * Every console route and the permission each method needs (spec §5.4, layer 1). A route that is
+ * not listed is refused. `token` routes check their own bearer token instead of a session.
+ */
+export const ROUTES = [
+  {pattern: /^\/admin\/activity\/?$/, GET: 'audit:read:all'},
+  {pattern: /^\/admin\/sessions\/?$/, GET: 'users:read:all', POST: 'users:manage:all', action: 'session.revoke'},
+  {pattern: /^\/admin\/system\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'system.update'},
+  {pattern: /^\/admin\/api\/console\/preferences\/?$/, POST: 'api:update:own', action: 'preferences.update'},
+  {pattern: /^\/admin\/api\/cron\/tick\/?$/, POST: 'token', action: 'cron.tick'}
+];
+
+export function routeFor(pathname) {
+  return ROUTES.find((route) => route.pattern.test(pathname)) ?? null;
+}
+
+/** What a request needs: a permission, `token`, or null when the route or method isn't allowed. */
+export function requirementFor(pathname, method) {
+  const route = routeFor(pathname);
+  if (!route) return null;
+  const verb = method === 'HEAD' ? 'GET' : method;
+  return route[verb] ?? null;
+}

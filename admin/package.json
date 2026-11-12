@@ -1,0 +1,22 @@
+{
+  "name": "akasammythepuppy-admin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev --local --port 8796",
+    "test:unit": "node --test tools/test-unit.mjs",
+    "test:built": "node --test tools/test-built.mjs"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.7",
+    "@astrojs/svelte": "9.1.1",
+    "astro": "7.4.2",
+    "svelte": "5.57.2"
+  },
+  "devDependencies": {
+    "wrangler": "4.153.0"
+  }
+}

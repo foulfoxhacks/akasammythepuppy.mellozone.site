@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-12T01:31:30.199Z",
+  "generatedAt": "2026-11-12T09:47:39.125Z",
   "polledAt": "2026-11-12",
   "itemCount": 16,
   "sources": {
@@ -17,7 +17,7 @@
     "bluesky": {
       "ok": true,
       "configured": true,
-      "count": 10
+      "count": 11
     },
     "youtube": {
       "ok": true,
@@ -26,6 +26,34 @@
     }
   },
   "items": [
+    {
+      "id": "7707147439676951838",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "#tiktoklive #livehighlights",
+      "text": "#tiktoklive #livehighlights",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7707147439676951838?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-12T05:08:40.000Z",
+      "duration": 60,
+      "image": "/assets/social-cache/tiktok-6742d22384f853cee4.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: #tiktoklive #livehighlights"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n23ilumbf22g",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "VRChat Furry livestream' Mello Zone Online Furry Community come join us.",
+      "text": "VRChat Furry livestream' Mello Zone Online Furry Community come join us. www.tiktok.com/t/ZT9fmgH9L7...",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n23ilumbf22g",
+      "published": "2026-11-12T03:09:26.938Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "7707079404697980191",
       "platform": "tiktok",
@@ -196,34 +224,6 @@
       "imageWidth": 540,
       "imageHeight": 960,
       "imageAlt": "Bluesky preview: Looking for a furry community that actually accepts differences?"
-    },
-    {
-      "id": "7706465549089246495",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Looking for a Furry Community that is inclusive --> wanna learn more.",
-      "text": "Looking for a Furry Community that is inclusive --> wanna learn more. #18community #furryfandom #inclusive #discordserver #vrchat",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7706465549089246495?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-10T09:03:22.000Z",
-      "duration": 23,
-      "image": "/assets/social-cache/tiktok-1e15172210c03df413.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Looking for a Furry Community that is inclusive --> wanna learn more."
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mzrrgbibss26",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "akasammythepuppy.me/blog/new-cha...",
-      "text": "akasammythepuppy.me/blog/new-cha...",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mzrrgbibss26",
-      "published": "2026-11-08T06:20:45.407Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-206acdaa84139f2cd7.webp",
-      "imageWidth": 960,
-      "imageHeight": 504,
-      "imageAlt": "Bluesky preview: akasammythepuppy.me/blog/new-cha..."
     },
     {
       "id": "18374821963245636",

@@ -5951,7 +5951,7 @@ html:not(.js) .footer-cookie-choices {
 :root .site-header .brand-copy small {
   display: block;
   color: #e3cfa9;
-  font-size: .68rem;
+  font-size: max(12px, .75rem);
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -5985,6 +5985,11 @@ html:not(.js) .footer-cookie-choices {
     max-width: none;
     font-size: .88rem;
     white-space: normal;
+  }
+  /* Never below the site's 12px floor (tools/test-text-fit.mjs), whatever older rules say. */
+  :root .site-header .brand-copy small {
+    font-size: max(12px, .75rem);
+    letter-spacing: .04em;
   }
 }
 @media (min-width: 58.01rem) {

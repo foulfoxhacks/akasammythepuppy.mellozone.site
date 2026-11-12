@@ -32,7 +32,7 @@ import { transform } from 'esbuild';
 
 export const CHROME_BUNDLE = 'public/assets/css/site-chrome.min.css';
 
-export const CHROME_SELECTOR = /\.(site-header|header-inner|brand|brand-mark|brand-copy|brand-word|site-nav|nav-toggle|nav-cta|site-footer|site-footer-inner|footer-brand|footer-links|footer-legal|nav-group|nav-group-start|nav-group-end|header-tools|site-floaters|site-floater|site-floater-kofi|site-floater-discord|kofi-panel|kofi-panel-head|kofi-panel-title|kofi-panel-close|kofi-panel-frame|kofi-panel-note)\b/;
+export const CHROME_SELECTOR = /\.(site-header|header-inner|brand|brand-mark|brand-copy|brand-word|site-nav|nav-toggle|nav-cta|site-footer|site-footer-inner|footer-brand|footer-links|footer-link-group|footer-legal|nav-group|nav-group-start|nav-group-end|header-tools|site-floaters|site-floater|site-floater-kofi|site-floater-discord|site-panel|site-panel-head|site-panel-title|site-panel-close|site-panel-frame|site-panel-note|kofi-panel|kofi-panel-note|discord-panel)\b/;
 
 function chromeSelector(selector) {
   if (!CHROME_SELECTOR.test(selector) || /\.creator-home\b|\.creator-header\b/.test(selector)) return null;
@@ -68,17 +68,29 @@ export function deriveChromeCss(source) {
   const tokens = rootTokens(root);
   const out = postcss.root();
   const used = new Set();
+  const animations = new Set();
 
   root.walkRules((rule) => {
     const selectors = [...new Set(rule.selectors.map(chromeSelector).filter(Boolean))];
     if (!selectors.length) return;
     const copy = rule.clone({ selectors });
-    copy.walkDecls((decl) => { for (const match of decl.value.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)) used.add(match[1]); });
+    copy.walkDecls((decl) => {
+      for (const match of decl.value.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)) used.add(match[1]);
+      if (decl.prop === 'animation' || decl.prop === 'animation-name') {
+        for (const name of decl.value.split(/[\s,]+/)) if (/^[a-z][\w-]*$/i.test(name)) animations.add(name);
+      }
+    });
     let node = copy;
     for (let parent = rule.parent; parent && parent.type === 'atrule'; parent = parent.parent) {
       node = parent.clone({ nodes: [node] });
     }
     out.append(node);
+  });
+
+  // A copied rule that names an animation needs the keyframes too, or the home page's header
+  // would show the live dot and its ring standing still.
+  root.walkAtRules('keyframes', (atRule) => {
+    if (animations.has(atRule.params.trim())) out.append(atRule.clone());
   });
 
   // Pin every token the rules read, and any token those tokens read in turn.

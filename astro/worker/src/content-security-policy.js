@@ -1,8 +1,8 @@
 import hashes from '../../.astro/csp-scripts.json' with { type: 'json' };
 
-// The Ko-fi panel in the corner of every page (site-chrome.ts) is a frame from ko-fi.com.
-// The Twitch player and chat on /live/ are frames from Twitch, loaded when asked for, so only the
-// live page in each language may show them.
+// The Ko-fi panel and the Discord chat panel in the corners of every page (site-chrome.ts) are
+// frames from ko-fi.com and WidgetBot, loaded only when asked for. The Twitch player and chat on
+// /live/ are frames from Twitch, so only the live page in each language may show them.
 const TWITCH_FRAMES = ' https://player.twitch.tv https://www.twitch.tv';
 // Google AdSense on blog and changelog pages (site-settings.js). Google supports a nonce-based policy
 // for AdSense, but a nonce changes with every response, and these pages are revalidated with 304s
@@ -28,7 +28,7 @@ const buildPolicy = (pageScripts = '', pageFrames = '', pageConnect = '') => [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   `connect-src 'self'${pageConnect} https://api.lanyard.rest wss://api.lanyard.rest https://discord.com https://www.facebook.com https://connect.facebook.net https://*.clarity.ms https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com https://*.cloudflareinsights.com https://o4510801594679296.ingest.us.sentry.io`,
-  `frame-src https://challenges.cloudflare.com https://calendar.google.com https://discord.com https://ko-fi.com https://social-poller.kc3wca.workers.dev https://stratus-social.kc3wca.workers.dev https://stratussocial.mellozone.site${pageFrames}`,
+  `frame-src https://challenges.cloudflare.com https://calendar.google.com https://discord.com https://ko-fi.com https://e.widgetbot.io https://social-poller.kc3wca.workers.dev https://stratus-social.kc3wca.workers.dev https://stratussocial.mellozone.site${pageFrames}`,
   "manifest-src 'self'"
 ].join('; ');
 

@@ -25,8 +25,8 @@
 // a wrong value fails visibly on the page rather than silently.
 
 import { base64url, encoder, fromBase64url, seal, unseal } from './sealed.js';
-import { PLACES, TOPICS, countReports, deleteReport, listReports, sendTestReport } from './report.js';
-import { approveEntry, countEntries, deleteEntry, listEntries } from './guestbook.js';
+import { PLACES, TOPICS, countReports, deleteReport, listAllReports, listReports, sendTestReport } from './report.js';
+import { approveEntry, countEntries, deleteEntry, listAllEntries, listEntries } from './guestbook.js';
 import { boopTotal } from './boop.js';
 import { latestLive } from './live-status.js';
 import { passesTurnstile } from './turnstile.js';
@@ -40,6 +40,7 @@ import { alertsPage } from './admin-alerts.js';
 import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
 import { importPage, importedEntry } from './admin-import.js';
+import { backupPage, downloadHeaders, fullBackup, guestbookCsv, reportsCsv, settingsBackup } from './admin-backup.js';
 import { fetchFeed, htmlToMarkdown } from './feed-import.js';
 import { COLLECTIONS, entryFields, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
 import { ENTRY_FILE, readEntry, writeEntry } from './github-content.js';
@@ -191,6 +192,9 @@ const headers = (extra = {}) => ({
 
 const html = (body, status = 200, extra = {}) => new Response(body, {status, headers: headers({'content-type': 'text/html; charset=utf-8', ...extra})});
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {status, headers: headers({'content-type': 'application/json; charset=utf-8', ...extra})});
+// A backup download is a file, never a page: the filename is fixed by the route, and the admin
+// headers keep it out of caches and indexes like every other admin response.
+const download = (body, filename, type) => new Response(body, {status: 200, headers: headers(downloadHeaders(filename, type))});
 function redirect(location, extra = {}) {
   // Set-Cookie cannot be folded into one comma-joined value, so cookies are appended
   // individually: `cookies` takes a list and each one becomes its own header.
@@ -609,6 +613,40 @@ async function guestbookAdmin(request, env, path, url, counts) {
   return redirect('/admin/guestbook');
 }
 
+// ---------------------------------------------------------------------------- backup
+
+async function backupRequest(request, env, path, counts) {
+  if (request.method !== 'GET') return redirect('/admin/backup');
+  // The page counts without reading every row; each download reads only the data it writes, and the
+  // exports use the uncapped readers so the file really is every message and every report.
+  if (path === '/admin/backup') {
+    const [guestbook, reports] = await Promise.all([
+      env.SITE_DB ? countEntries(env).then(({pending, approved}) => pending + approved) : 0,
+      env.REPORTS ? countReports(env) : 0
+    ]);
+    return html(backupPage({guestbook, reports}, {counts}));
+  }
+  const wantsAll = path === '/admin/backup/all.json';
+  if (path === '/admin/backup/settings.json' || wantsAll) {
+    const settings = await readSettings(env);
+    if (path === '/admin/backup/settings.json') return download(settingsBackup(settings), 'settings.json', 'application/json');
+    const [guestbook, reports] = await Promise.all([
+      env.SITE_DB ? listAllEntries(env) : [],
+      env.REPORTS ? listAllReports(env) : []
+    ]);
+    return download(fullBackup({settings, guestbook, reports}), 'backup.json', 'application/json');
+  }
+  if (path === '/admin/backup/guestbook.csv') {
+    const guestbook = env.SITE_DB ? await listAllEntries(env) : [];
+    return download(guestbookCsv(guestbook), 'guestbook.csv', 'text/csv');
+  }
+  if (path === '/admin/backup/reports.csv') {
+    const reports = env.REPORTS ? await listAllReports(env) : [];
+    return download(reportsCsv(reports), 'reports.csv', 'text/csv');
+  }
+  return redirect('/admin/backup');
+}
+
 // ---------------------------------------------------------------------------- overview
 
 const settle = (work) => Promise.resolve().then(work).then((value) => ({ok: true, value}), () => ({ok: false}));
@@ -952,6 +990,7 @@ export async function adminRequest(request, env) {
   const counts = request.method === 'GET' ? await tabCounts(env) : {};
   if (path === '/admin/reports' || path.startsWith('/admin/reports/')) return reportsRequest(request, env, path, url, counts);
   if (path === '/admin/guestbook' || path.startsWith('/admin/guestbook/')) return guestbookAdmin(request, env, path, url, counts);
+  if (path === '/admin/backup' || path.startsWith('/admin/backup/')) return backupRequest(request, env, path, counts);
   if (path === '/admin/settings' || path.startsWith('/admin/settings/')) return settingsRequest(request, env, path, url, counts);
   if (path === '/admin/seo' || path.startsWith('/admin/seo/')) return seoRequest(request, env, path, url, counts);
   if (['/admin/content/new', '/admin/content/edit', '/admin/content/save'].includes(path)) return editorRequest(request, env, path, url, counts, session);

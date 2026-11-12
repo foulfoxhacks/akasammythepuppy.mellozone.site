@@ -24,6 +24,16 @@ const SETTLE_MS = 1900;
 
 const snapshot = (polledAt, live = true) => ({ live, platform: 'twitch', channel: 'akasammythepuppy', updatedAt: polledAt, polledAt });
 const fresh = () => snapshot(new Date().toISOString());
+const combined = (platforms, polledAt = new Date().toISOString()) => ({
+  live: platforms.length > 0,
+  platform: platforms[0] ?? 'twitch',
+  platforms,
+  channel: 'akasammythepuppy',
+  updatedAt: polledAt,
+  polledAt,
+  twitch: { live: platforms.includes('twitch'), polledAt },
+  tiktok: { live: platforms.includes('tiktok'), polledAt }
+});
 
 async function open(browser, route, { width = 1024, theme = 'dark', answer }) {
   const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
@@ -94,6 +104,59 @@ try {
   for (const [name, answer] of Object.entries(untrusted)) {
     const { context, page } = await open(browser, '/about/', { answer });
     assert.equal((await measure(page)).shown, false, `badge shown for ${name}`);
+    await context.close();
+    checks += 1;
+  }
+
+  // TikTok and both platforms: the badge names what it can see, in the page's language.
+  for (const [route, platforms, label] of [
+    ['/about/', ['tiktok'], 'LIVE now on TikTok'],
+    ['/about/', ['twitch', 'tiktok'], 'LIVE now on Twitch and TikTok'],
+    ['/es/about/', ['tiktok'], 'EN VIVO ahora en TikTok'],
+    ['/ja/about/', ['twitch', 'tiktok'], 'TwitchとTikTokでライブ配信中'],
+    // Twitch alone was the label that stayed in English on translated pages (2026-11-12).
+    ['/es/about/', ['twitch'], 'EN VIVO ahora en Twitch'],
+    ['/ru/about/', ['twitch'], 'Сейчас в эфире на Twitch'],
+    ['/pt-br/about/', ['tiktok'], 'AO VIVO agora no TikTok']
+  ]) {
+    const { context, page } = await open(browser, route, { answer: answerWith(combined(platforms)) });
+    assert.equal((await measure(page)).shown, true, `${route} with ${platforms.join('+')}: badge missing`);
+    assert.equal(await page.getAttribute('[data-live-badge]', 'aria-label'), label, `${route} with ${platforms.join('+')}: label`);
+    assert.equal(await page.getAttribute('[data-live-badge]', 'data-platforms'), platforms.join(' '));
+    await context.close();
+    checks += 1;
+  }
+
+  // Each platform ages on its own: a stale TikTok check does not hide a fresh Twitch one.
+  {
+    const stale = new Date(Date.now() - 11 * 60000).toISOString();
+    const now = new Date().toISOString();
+    const { context, page } = await open(browser, '/about/', {
+      answer: answerWith({
+        live: true,
+        platform: 'twitch',
+        platforms: ['twitch', 'tiktok'],
+        updatedAt: now,
+        polledAt: now,
+        twitch: { live: true, polledAt: now },
+        tiktok: { live: true, polledAt: stale }
+      })
+    });
+    assert.equal(await page.getAttribute('[data-live-badge]', 'aria-label'), 'LIVE now on Twitch', 'a stale TikTok hid a fresh Twitch');
+    await context.close();
+    checks += 1;
+  }
+
+  // The ring alternates green and red, so the badge reads as live at a glance.
+  {
+    const { context, page } = await open(browser, '/about/', { answer: answerWith(fresh()) });
+    const ring = await page.evaluate(() => {
+      const style = getComputedStyle(document.querySelector('[data-live-badge]'));
+      return { name: style.animationName, line: style.outlineStyle, color: style.outlineColor };
+    });
+    assert.match(ring.name, /live-ring/, 'the badge has no alternating ring');
+    assert.equal(ring.line, 'solid');
+    assert.ok(['rgb(61, 220, 151)', 'rgb(255, 59, 92)'].includes(ring.color), `unexpected ring colour ${ring.color}`);
     await context.close();
     checks += 1;
   }

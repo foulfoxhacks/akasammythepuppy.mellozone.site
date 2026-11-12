@@ -1,5 +1,130 @@
 # Screaming Frog follow-up regression log
 
+## Review of the backup, chat panel, TikTok badge and footer work — 2026-11-12
+
+A review of that work, before release, found:
+
+- **The live badge said "LIVE now on Twitch" in English on translated pages.** site-v18.js now sets
+  the label with `say()`, but only the two new TikTok labels were added to `CLIENT_STRINGS`, so the
+  Twitch label fell back to English and overwrote the translated one in the HTML.
+  `test-live-badge.mjs` checked TikTok and both-platform labels in Spanish and Japanese, never Twitch
+  alone. The Twitch label is now a client string with the existing translations, and the test checks
+  it in Spanish and Russian. Portuguese said "na TikTok"; it is now "no TikTok".
+- **The Discord panel's note was untranslated on all 77 translated pages.** The build printed
+  "1 untranslated" for each, but `test-i18n.mjs` only counts sentences in `src/i18n/source.en.json`,
+  which hadn't been regenerated. The note is translated and the source list is regenerated, so the
+  test sees it.
+- **The CSV exports could carry spreadsheet formulas.** A guestbook name of `=HYPERLINK(...)` was
+  exported as a live formula. Cells starting with `=`, `+`, `-`, `@`, a tab or a carriage return now
+  start with an apostrophe, and `test-admin-connections.mjs` checks it.
+- **The privacy policy dropped the Community page's Discord member widget**, which is still there,
+  and named Discord rather than WidgetBot for the chat panel. Both are listed again, WidgetBot by
+  name, on the privacy policy and the GDPR page, whose page and structured-data copies of the
+  recipients sentence had also drifted apart (one lacked Twitch and Ko-fi, the other Neocities and
+  live alerts). The chat panel's changelog entry described an unshipped first draft as removed.
+- **The TikTok check presented itself as Chrome.** It now names this site; if TikTok refuses that,
+  TikTok is left out. And with Twitch unchecked, a TikTok "offline" became a fresh site-wide
+  "offline". Now only a live TikTok room is served without a Twitch reading; otherwise the packaged
+  snapshot answers as before.
+- **The child safety page never named the app** or said how to report from inside it, which Google
+  Play's child safety standards expect. It now names the Mello Zone app and gives the in-app route.
+- **`test-site-floaters.mjs` failed at 320 pixels**: its new Discord-panel steps left the Discord
+  button hovered and focused (lifted 2px), and it measured back-to-top while it was still sliding in.
+  The test now compares resting positions, which are 12px apart.
+- The footer's three groups held 5, 5 and 7 links; they now hold 6, 6 and 5.
+- The `app-ads.txt` work had been made on an older copy of `main`, before `ads.txt` shipped. Its test
+  and `_headers` now cover both files.
+
+## The Discord chat moved into the corner, and a stale preview hid it — 2026-11-11
+
+- The first version put WidgetBot in a consent-gated section on `/community/`, with a
+  community-only frame policy. Sammy asked for it in the Discord button at the bottom right instead.
+  The section, its CSS and its policy were removed; the button now opens a `<dialog>` on every page
+  and creates the WidgetBot frame on first open, like the Ko-fi panel.
+- The frame policy had to become site-wide, because the button is on every page. `frame-src` now
+  names `https://e.widgetbot.io` everywhere, and the Worker test checks that no script source is
+  added and that `/community/` gets the same policy as any other route.
+- The preview then failed to start with `WIDGETBOT_FRAMES is not defined`: `wrangler dev` was still
+  running the bundle built before the policy was renamed. The source was correct; restarting the
+  preview after a build fixed it. A stale Worker bundle can fail on any renamed constant, so the
+  preview is rebuilt, not reused, after a Worker change.
+- `tools/test-site-floaters.mjs` now opens the Discord panel at tablet and phone widths, checks the
+  channel address, the bottom-right position, the one-time frame load, Escape and the close button,
+  and focus returning to the Discord button. Its first run found the dialog at `y=0`: the stylesheet
+  set only `margin`, while the browser's own dialog rule keeps `inset: 0` and `margin: auto`. The
+  panel now sets `position: fixed`, `inset: auto <right> <bottom> auto` and `margin: 0`.
+- `tools/audit.py` then failed on all thirteen English pages with "visible authored text changed
+  during Astro build": the new `<dialog class="site-panel discord-panel">` sits after the footer,
+  and the audit only excluded the old `kofi-panel` class. Chrome rendered from
+  `site-chrome.ts` is now excluded by `site-panel`, like the floaters it belongs to.
+- The privacy policy still said the Discord widget was on the community page. It now names the
+  Discord chat and Ko-fi panels in the corners of every page, and the sentence was retranslated in
+  all seven locales rather than left in English.
+- `tools/test-text-fit.mjs` then failed at 320 pixels on
+  `/changelog/mellozone-child-safety-standards/`: the inline code
+  `https://akasammythepuppy.me/mellozone/safety/` ran 46 pixels past the viewport and was cut off by
+  the article. Inline code had no wrapping rule outside the enlarged-text modes. `content-v1.css`
+  now sets `overflow-wrap: anywhere` on `.content-body code`, so a long URL breaks inside the column
+  instead of running off a phone.
+
+## TikTok joined the live badge without an official API — 2026-11-11
+
+- TikTok publishes no live-status API. The Worker reads the public live-room endpoint TikTok's own
+  web player uses (`/api-live/user/room/`, room status `2` live and `4` offline). The endpoint is
+  undocumented and can answer a Worker with a challenge, so a failed or unreadable check returns
+  `null` and leaves TikTok out of the snapshot rather than claiming Sammy is offline there.
+- The first combined snapshot kept one `polledAt` at the top level, which would have let a fresh
+  TikTok check keep a stale Twitch count alive. Each platform now carries its own `polledAt`, the
+  browser ages them separately, and `isLiveOnTwitch` reads the Twitch entry rather than the top
+  level. Older and packaged snapshots still work as they did.
+- The badge's label had to become a client string, because a translated page must name the platform
+  in its own language. `LIVE now on TikTok` and `LIVE now on Twitch and TikTok` were added to
+  `tools/i18n.mjs` and all seven locales.
+- `tools/test-live-status.mjs` covers Twitch only, TikTok only, both, an unavailable TikTok, an
+  unknown room status, both sources failing, and the per-platform freshness. The room endpoint was
+  also checked from the host: `@akasammythepuppy` returned status `4` (offline) with room
+  `7703038058291055374`. Whether a deployed Worker gets the same answer is unverified; the fallback
+  is Twitch-only, not a false claim.
+- `tools/test-live-badge.mjs` then failed on "a snapshot with no polledAt": the legacy path returned
+  a live platform without asking whether the snapshot was fresh. `fresh()` now requires a finite
+  `polledAt`, and the legacy path uses `fresh(snapshot)`, so a snapshot with no timestamp cannot
+  keep the badge on.
+- `tools/test-browser.mjs` counted the live badge's ring and dot as entrance animations on the
+  changelog routes once the feed was live. They are a status signal, not content arriving, and
+  `tools/test-live-badge.mjs` checks them directly, so the startup check excludes
+  `[data-live-badge]`.
+
+## Footer links grouped without adding a string — 2026-11-11
+
+- The footer was one long wrapping row. It is now three unlabelled groups, 5 + 5 + 7, built from the
+  same ordered list so `tools/test-site-chrome.mjs` sees the same destinations in the same order.
+  Group headings were rejected because each would be a new visible string on every page in every
+  language.
+- On phones each group is a wrapping row rather than a column, which keeps the footer short. The
+  three-column layout and the mobile row are covered by the browser and text-fit suites.
+
+## Admin backup exports the data that had no way out — 2026-11-11
+
+- Settings and guestbook live in D1 and reports in sealed KV, and the panel could only show them one
+  item at a time. The new Backup page adds read-only downloads: `settings.json`, `guestbook.csv`,
+  `reports.csv` and a combined `backup.json`.
+- CSV cells are quoted when they contain a comma, quote or line break, so a guestbook message cannot
+  break the file. A report that cannot be unsealed is kept and marked `unreadable` instead of being
+  dropped. Every download is an attachment with `no-store` and `noindex`, because reports can carry
+  a visitor's email address and what happened to them.
+- `tools/test-admin-connections.mjs` checks all four files, the quoting, the unreadable report, the
+  headers and that a POST is refused. Its first report-row expectation had seven commas for nine
+  columns; the export was right and the test was corrected to eight.
+- The first version reused the admin pages' readers, so `guestbook.csv` stopped at 200 messages and
+  `reports.csv` at 100 reports while the page promised every one. The backup now reads through
+  `listAllEntries` (no `LIMIT`) and `listAllReports` (KV cursor, unsealed 25 at a time), and
+  `countReports` follows the cursor too. The test now exports 201 messages and a report list split
+  across two KV pages, and checks the guestbook query carries no `LIMIT`.
+- The overview's Twitch tile was still reading the combined live snapshot, so a TikTok answer alone
+  would have shown "Twitch Offline" when the Twitch poller had failed. The tile now reads the
+  `twitch` entry and shows its dash when that check is missing. The admin tests also set
+  `TIKTOK_LIVE=false`, so a unit test can no longer reach tiktok.com.
+
 ## The new navigation bar's first draft — 2026-11-11
 
 - Moving the display button into a new `header-tools` wrapper put a second `header` variable in
@@ -2302,3 +2427,19 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 - Failed checks on the way. The first build stopped on this release's own changelog entry, whose 200-character summary needs a `description`; the tests that ran after that read a stale `dist/` and reported the old pages as still built, which looked like a redirect failure until the build output was read directly. `test:a11y` then found two real text-fit problems: "foulfoxhacks.dev" could not fit an H1 at 320 px, so the title no longer names it, and a bulk link rewrite had lengthened a code span in the historical SDRNova entry, which also changed what that entry said. That line was restored; a changelog entry records the address as it was.
 - Harness note: a 280-second `timeout` around `test:browser` cut it off while it was still printing clean routes, and `test:a11y` then produced nothing. A clean tail is not a finished run. Both were rerun to completion with full logs.
 - Verified: 208 delivery, 90 Worker, 1,655 built, the release audit (52 canonical pages), `test:browser` with 0 failures across 52 routes and 19 privacy-signal checks, and `test:a11y` with 0 failures across 268 responsive checks, text fit on 130 routes and both themes on 130 routes.
+
+## The child safety page had to be registered in five places - 2026-11-11
+
+- The build stopped with `No evidence-backed page keywords configured for
+  https://akasammythepuppy.me/mellozone/safety/`. `src/lib/page-topics.ts` is the only source of a
+  page's keywords, so the new route needed an entry there before it could render.
+- `npm run test:worker` then failed: the Worker's `isIndexablePath` policy lists canonical routes by
+  hand, so the page was served `noindex, follow` while its HTML said `index, follow`. The route is
+  now in `INDEXABLE_PATHS` beside the other legal and trust pages.
+- `tools/audit.py` keeps its own route inventory and failed with a sitemap canonical mismatch,
+  naming the new URL as extra. It is in the audit's route and source maps now.
+- `npm run test:built` failed on purpose: `tools/indexing-surface.json` is the committed crawler
+  snapshot, and a new route plus its sitemap entry are intended changes. The snapshot was updated
+  with `node tools/indexing-surface.mjs --write`, and the changelog records it.
+- The page is linked from Trust and safety so it is not orphaned, and it is in the sitemap, the
+  route-lastmod map and the page keyword map.

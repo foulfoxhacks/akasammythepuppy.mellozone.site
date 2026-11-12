@@ -29,6 +29,8 @@ function stubEnv(overrides = {}) {
     ADMIN_GITHUB_CLIENT_ID: 'gh-client',
     ADMIN_GITHUB_CLIENT_SECRET: 'gh-secret',
     ADMIN_POLLER_TOKEN: POLLER_TOKEN,
+    // The overview asks the live feed, which would otherwise reach tiktok.com from a unit test.
+    TIKTOK_LIVE: false,
     TIKTOK_CLIENT_KEY: 'tt-key',
     TIKTOK_CLIENT_SECRET: 'tt-secret',
     TWITCH_CLIENT_ID: 'tw-id',
@@ -1316,3 +1318,120 @@ test('Google sign-in needs Sammy’s verified address, and a reused state is ref
   assert.match(await cancelled.text(), /Google sign-in was cancelled/);
 });
 
+
+test('a CSV cell a spreadsheet would run as a formula is exported as text', async () => {
+  const {guestbookCsv, reportsCsv} = await import('../worker/src/admin-backup.js');
+  const rows = guestbookCsv([
+    {id: 'a', date: '2026-11-11', name: '=HYPERLINK("https://evil.example","click")', message: '+1 great stream', status: 'approved'},
+    {id: 'b', date: '2026-11-11', name: '@SUM(A1)', message: '-2+3', status: 'pending'},
+    {id: 'c', date: '2026-11-11', name: 'Sammy', message: 'a = b, fine', status: 'approved'}
+  ]).split('\r\n');
+  assert.equal(rows[1], `a,2026-11-11,"'=HYPERLINK(""https://evil.example"",""click"")",'+1 great stream,approved`);
+  assert.equal(rows[2], "b,2026-11-11,'@SUM(A1),'-2+3,pending");
+  assert.equal(rows[3], 'c,2026-11-11,Sammy,"a = b, fine",approved', 'a formula sign later in the cell is left alone');
+  assert.match(reportsCsv([{handle: 'h', details: '\tcmd'}]), /,'\tcmd/);
+});
+
+test('the backup page exports settings, guestbook and reports as files', async () => {
+  const env = stubEnv({
+    SITE_DB: {
+      prepare(sql) {
+        return {
+          all: async () => sql.includes('COUNT(*)')
+            ? {results: [{status: 'approved', total: 1}]}
+            : sql.includes('FROM settings')
+              ? {results: [{key: 'announcement', value: JSON.stringify({on: true, message: 'Hello'})}]}
+              : {results: [{id: 'entry-1', name: 'Ada, "A"', message: 'Line one\nLine two', date: '2026-11-01T00:00:00Z', status: 'approved'}]}
+        };
+      }
+    },
+    REPORTS: {
+      list: async () => ({keys: [{name: 'report:0000000000001:abc'}]}),
+      get: async () => 'not a sealed report'
+    }
+  });
+  const {session} = await signIn(env);
+  const page = await get('/admin/backup', {env, cookie: session});
+  assert.equal(page.status, 200);
+  const markup = await page.text();
+  assert.match(markup, /Backup and export/);
+  assert.match(markup, /Download guestbook\.csv/);
+  assert.match(markup, /keep this file private/);
+
+  const settings = await get('/admin/backup/settings.json', {env, cookie: session});
+  assert.equal(settings.status, 200);
+  assert.equal(settings.headers.get('content-disposition'), 'attachment; filename="settings.json"');
+  assert.equal((await settings.json()).announcement.message, 'Hello');
+
+  const guestbook = await get('/admin/backup/guestbook.csv', {env, cookie: session});
+  const csv = await guestbook.text();
+  assert.match(csv, /^id,date,name,message,status\r\n/);
+  assert.match(csv, /"Ada, ""A"""/);
+  assert.match(csv, /"Line one\nLine two"/);
+
+  const reports = await get('/admin/backup/reports.csv', {env, cookie: session});
+  assert.match(await reports.text(), /^handle,receivedAt,topic,place,when,link,email,details,unreadable\r\n0000000000001:abc,,,,,,,,yes\r\n$/);
+
+  const all = await get('/admin/backup/all.json', {env, cookie: session});
+  const body = await all.json();
+  assert.equal(body.site, SITE);
+  assert.equal(body.guestbook.length, 1);
+  assert.equal(body.reports[0].unreadable, true);
+  assert.equal(all.headers.get('cache-control'), 'no-store');
+  assert.match(all.headers.get('x-robots-tag'), /noindex/);
+
+  const refused = await post('/admin/backup', {env, cookie: session});
+  assert.equal(refused.status, 303);
+  assert.equal(refused.headers.get('location'), '/admin/backup');
+});
+
+test('a backup holds every message and every report, past the admin page limits', async () => {
+  const statements = [];
+  const listed = [];
+  const env = stubEnv({
+    SITE_DB: {
+      prepare(statement) {
+        statements.push(statement);
+        return {
+          all: async () => {
+            if (statement.includes('COUNT(*)')) {
+              return {results: [{status: 'approved', total: 240}, {status: 'pending', total: 3}]};
+            }
+            if (statement.includes('FROM settings')) return {results: []};
+            return {results: Array.from({length: 201}, (_, index) => ({
+              id: `entry-${index}`, name: 'Sammy', message: 'Hi', date: '2026-11-01T00:00:00Z', status: 'approved'
+            }))};
+          }
+        };
+      }
+    },
+    REPORTS: {
+      list: async (options) => {
+        listed.push(options);
+        return options.cursor
+          ? {keys: [{name: 'report:0000000000002:def'}], list_complete: true}
+          : {keys: [{name: 'report:0000000000001:abc'}], list_complete: false, cursor: 'next-page'};
+      },
+      get: async () => 'not a sealed report'
+    }
+  });
+  const {session} = await signIn(env);
+
+  const markup = await (await get('/admin/backup', {env, cookie: session})).text();
+  assert.match(markup, /243 messages/);
+  assert.match(markup, /2 reports/);
+
+  const guestbook = await (await get('/admin/backup/guestbook.csv', {env, cookie: session})).text();
+  assert.equal(guestbook.trimEnd().split('\r\n').length, 202);
+  const exportQuery = statements.find((statement) => statement.includes('FROM guestbook') && !statement.includes('COUNT(*)'));
+  assert.doesNotMatch(exportQuery, /LIMIT/, 'the guestbook export is not capped');
+
+  const reports = await (await get('/admin/backup/reports.csv', {env, cookie: session})).text();
+  assert.match(reports, /0000000000001:abc/);
+  assert.match(reports, /0000000000002:def/);
+  assert.deepEqual(listed.at(-1), {prefix: 'report:', cursor: 'next-page'});
+
+  const all = await (await get('/admin/backup/all.json', {env, cookie: session})).json();
+  assert.equal(all.guestbook.length, 201);
+  assert.equal(all.reports.length, 2);
+});

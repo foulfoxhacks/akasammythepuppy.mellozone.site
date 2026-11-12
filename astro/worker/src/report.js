@@ -154,23 +154,46 @@ export async function reportRequest(request, env) {
   return answer({ ok: true });
 }
 
+const readReport = async (env, name) => {
+  const handle = name.slice(KEY_PREFIX.length);
+  try {
+    return { handle, ...await unseal(env, await env.REPORTS.get(name)) };
+  } catch {
+    return { handle, unreadable: true };
+  }
+};
+
 /** The newest reports, for the admin inbox. One that cannot be opened is shown as unreadable. */
 export async function listReports(env, limit = 100) {
   const { keys } = await env.REPORTS.list({ prefix: KEY_PREFIX, limit });
-  return Promise.all(keys.map(async ({ name }) => {
-    const handle = name.slice(KEY_PREFIX.length);
-    try {
-      return { handle, ...await unseal(env, await env.REPORTS.get(name)) };
-    } catch {
-      return { handle, unreadable: true };
-    }
-  }));
+  return Promise.all(keys.map(({ name }) => readReport(env, name)));
 }
 
-/** How many reports are stored, for the admin overview. */
+/** Every stored key, following KV's cursor: a list call returns at most 1000 keys. */
+const allKeys = async (env) => {
+  const names = [];
+  let cursor;
+  do {
+    const page = await env.REPORTS.list({ prefix: KEY_PREFIX, ...(cursor ? { cursor } : {}) });
+    names.push(...page.keys.map(({ name }) => name));
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return names;
+};
+
+/** Every report, for a backup export. Unsealing runs in small batches, not a thousand at once. */
+export async function listAllReports(env) {
+  const names = await allKeys(env);
+  const reports = [];
+  for (let index = 0; index < names.length; index += 25) {
+    reports.push(...await Promise.all(names.slice(index, index + 25).map((name) => readReport(env, name))));
+  }
+  return reports;
+}
+
+/** How many reports are stored, for the admin overview and the backup page. */
 export async function countReports(env) {
-  const { keys } = await env.REPORTS.list({ prefix: KEY_PREFIX, limit: 1000 });
-  return keys.length;
+  return (await allKeys(env)).length;
 }
 
 export async function deleteReport(env, handle) {

@@ -153,10 +153,12 @@ assert.match(csp, /script-src 'self' 'sha256-/);
 const scriptPolicy = csp.split(';').find(value => value.trim().startsWith('script-src'));
 assert.doesNotMatch(scriptPolicy, /unsafe-inline|unsafe-eval|\*/);
 assert.doesNotMatch(csp, /furryring|unsafe-hashes/, 'only the buttons page may run the webring widget');
-// The Ko-fi panel in the corner of every page is a frame from ko-fi.com, and only a frame.
+// The Ko-fi and Discord panels in the corners of every page are frames from ko-fi.com and
+// WidgetBot, and only frames: neither runs a script on the site itself.
 const framePolicy = csp.split(';').find(value => value.trim().startsWith('frame-src'));
 assert.match(framePolicy, / https:\/\/ko-fi\.com(?: |$)/, 'every page may frame the Ko-fi panel');
-assert.doesNotMatch(scriptPolicy, /ko-fi/, 'Ko-fi runs no script on the site itself');
+assert.match(framePolicy, / https:\/\/e\.widgetbot\.io(?: |$)/, 'every page may frame the Discord chat panel');
+assert.doesNotMatch(scriptPolicy, /ko-fi|widgetbot/, 'the corner panels run no script on the site itself');
 assert.doesNotMatch(framePolicy, /twitch/, 'only the live page may frame Twitch');
 assert.doesNotMatch(csp, /googlesyndication|doubleclick/, 'only blog and changelog pages may load ads');
 for (const route of ['/blog/', '/changelog/admin-suite/']) {
@@ -172,6 +174,13 @@ for (const route of ['/live/', '/es/live/', '/zh-cn/live/']) {
   const liveFrames = livePolicy.split(';').find(value => value.trim().startsWith('frame-src'));
   assert.match(liveFrames, / https:\/\/player\.twitch\.tv https:\/\/www\.twitch\.tv/, `${route} may frame the Twitch player and chat`);
   assert.equal(livePolicy.split(';').find(value => value.trim().startsWith('script-src')), scriptPolicy, `${route} runs no extra scripts`);
+}
+// The Discord panel is on every page, so /community/ gets the same policy as any other page.
+for (const route of ['/community/', '/de/community/']) {
+  const communityPolicy = (await worker.fetch(new Request(`${SITE}${route}`), env)).headers.get('content-security-policy');
+  const communityFrames = communityPolicy.split(';').find(value => value.trim().startsWith('frame-src'));
+  assert.match(communityFrames, / https:\/\/e\.widgetbot\.io/, `${route} may frame the Discord chat panel`);
+  assert.equal(communityPolicy.split(';').find(value => value.trim().startsWith('script-src')), scriptPolicy, `${route} runs no extra scripts`);
 }
 
 const buttonsPage = await worker.fetch(new Request(`${SITE}/buttons/`), env);

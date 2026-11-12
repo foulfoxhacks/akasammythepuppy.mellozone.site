@@ -45,6 +45,10 @@ export const messagesFile = (code) => path.join(root, 'src/i18n/messages', `${co
 // loads, exactly as they appear there; {name} placeholders are filled in the browser.
 // test-i18n.mjs checks each one is still in one of those scripts.
 export const CLIENT_STRINGS = [
+  // The header live badge, which names the platform it can see
+  'LIVE now on Twitch',
+  'LIVE now on TikTok',
+  'LIVE now on Twitch and TikTok',
   // The live Discord presence card
   'Checking...',
   'Live status loads when this section comes into view.',

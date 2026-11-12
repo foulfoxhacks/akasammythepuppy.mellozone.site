@@ -319,17 +319,44 @@
     });
   }
 
-  // The live badge in the header. It needs a snapshot polled within ten minutes, the limit in
-  // src/lib/feed-render.js, so a poller that stops cannot leave every page saying Sammy is live.
+  // The live badge in the header. Each platform in the snapshot carries its own polledAt, so a
+  // poller that stops cannot leave every page saying Sammy is live; a platform whose check failed
+  // is simply absent, and the other still counts. The labels are client strings because a
+  // translated page must name TikTok and Twitch in its own language.
   const liveBadge = document.querySelector('[data-live-badge]');
   const LIVE_FRESH_MS = 10 * 60 * 1000;
+  const LIVE_LABELS = {
+    twitch: 'LIVE now on Twitch',
+    tiktok: 'LIVE now on TikTok',
+    both: 'LIVE now on Twitch and TikTok'
+  };
   // The live page is built saying offline, and only the slow GitHub schedule rebuilds it, so it
-  // follows the badge here. The badge's label is already in the page's language.
+  // follows the badge here.
   const liveState = document.querySelector('[data-live-state="offline"]');
   const offlineLabel = liveState?.textContent;
   const liveDeck = document.querySelector('.live-state-deck');
-  const showLive = (live) => {
+  const fresh = (entry) => entry?.live === true
+    && Number.isFinite(Date.parse(entry.polledAt))
+    && Date.now() - Date.parse(entry.polledAt) < LIVE_FRESH_MS;
+  const livePlatforms = (snapshot) => {
+    if (!snapshot) return [];
+    // Snapshots written before TikTok carry one platform at the top level. They keep the same
+    // freshness rule as before, so a snapshot with no polledAt is still not trusted.
+    if (!snapshot.twitch && !snapshot.tiktok) {
+      return fresh(snapshot) && (snapshot.platform ?? 'twitch') === 'twitch' ? ['twitch'] : [];
+    }
+    return [fresh(snapshot.twitch) && 'twitch', fresh(snapshot.tiktok) && 'tiktok'].filter(Boolean);
+  };
+  const showLive = (platforms) => {
+    const live = platforms.length > 0;
+    if (!liveBadge) return;
     liveBadge.hidden = !live;
+    if (live) {
+      liveBadge.setAttribute('aria-label', say(platforms.length > 1 ? LIVE_LABELS.both : platforms[0] === 'tiktok' ? LIVE_LABELS.tiktok : LIVE_LABELS.twitch));
+      liveBadge.dataset.platforms = platforms.join(' ');
+    } else {
+      liveBadge.removeAttribute('data-platforms');
+    }
     if (!liveState) return;
     liveState.dataset.liveState = live ? 'live' : 'offline';
     liveState.textContent = live ? liveBadge.getAttribute('aria-label') : offlineLabel;
@@ -339,9 +366,9 @@
     try {
       const response = await fetch('/api/feeds/live');
       const snapshot = response.ok ? await response.json() : null;
-      showLive(snapshot?.live === true && Date.now() - Date.parse(snapshot.polledAt) < LIVE_FRESH_MS);
+      showLive(livePlatforms(snapshot));
     } catch {
-      showLive(false);
+      showLive([]);
     }
   };
   if (liveBadge) {
@@ -837,7 +864,7 @@
   // Ko-fi and Discord buttons (site-chrome.ts). They show once the cookie choice is made, so they
   // never sit on the consent bar. There is no bar for a browser sending GPC or Do Not Track, or on
   // pages that run no analytics (blog posts and changelog entries), so there they show at once.
-  // Ko-fi's panel creates its frame on first open, so ko-fi.com is only contacted then.
+  // Each panel creates its frame on first open, so ko-fi.com and WidgetBot are only contacted then.
   const floaters = document.querySelector('[data-site-floaters]');
   if (floaters) {
     const asks = !!document.querySelector('script[src*="site-analytics"]');
@@ -849,24 +876,32 @@
       const poll = setInterval(() => { if (choiceMade()) { reveal(); clearInterval(poll); } }, 1000);
       setTimeout(() => clearInterval(poll), 120000);
     }
-    const panel = document.getElementById('kofi-panel');
-    const open = floaters.querySelector('[data-kofi-open]');
-    if (panel && open && typeof panel.showModal === 'function') {
+    const wirePanel = (panelId, openSelector) => {
+      const panel = document.getElementById(panelId);
+      const open = floaters.querySelector(openSelector);
+      if (!panel || !open || typeof panel.showModal !== 'function') return;
       open.addEventListener('click', (event) => {
         event.preventDefault();
-        const holder = panel.querySelector('[data-kofi-frame]');
+        const holder = panel.querySelector('[data-panel-frame]');
         if (!holder.firstElementChild) {
           const frame = document.createElement('iframe');
-          frame.src = panel.dataset.kofiSrc;
-          frame.title = panel.querySelector('.kofi-panel-title')?.textContent.trim() || 'Ko-fi';
+          frame.src = panel.dataset.panelSrc;
+          frame.title = panel.querySelector('.site-panel-title')?.textContent.trim() || 'Panel';
+          frame.setAttribute('loading', 'lazy');
+          frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          // WidgetBot needs scripts, forms, storage and popups for the Discord sign-in; the
+          // attribute is on the dialog so the policy is visible where the panel is defined.
+          if (panel.dataset.panelSandbox) frame.setAttribute('sandbox', panel.dataset.panelSandbox);
           holder.append(frame);
         }
         panel.showModal();
       });
-      panel.querySelector('[data-kofi-close]')?.addEventListener('click', () => panel.close());
+      panel.querySelector('[data-panel-close]')?.addEventListener('click', () => panel.close());
       panel.addEventListener('click', (event) => { if (event.target === panel) panel.close(); });
       panel.addEventListener('close', () => open.focus());
-    }
+    };
+    wirePanel('kofi-panel', '[data-kofi-open]');
+    wirePanel('discord-panel', '[data-discord-open]');
   }
 
   applySemanticTitles();

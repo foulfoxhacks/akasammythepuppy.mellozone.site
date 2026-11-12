@@ -859,6 +859,32 @@
     "/privacy/",
     "/terms/"
   ],
+  "Discord": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "This chat loads from WidgetBot, which shows the Mello Zone Discord. <a href=\"https://discord.mellozone.site/\">Join the Mello Zone Discord</a>": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
   "Site header": [
     "/",
     "/about/",
@@ -1706,13 +1732,6 @@
   ],
   "Web": [
     "/work/"
-  ],
-  "Discord": [
-    "/work/",
-    "/community/",
-    "/schedule/",
-    "/connect/",
-    "/privacy/"
   ],
   "Telegram": [
     "/work/",
@@ -4120,7 +4139,7 @@
   "How akasammythepuppy.me handles information about visitors, and the information it receives from the social platforms connected to Sammy’s own accounts.": [
     "/privacy/"
   ],
-  "Effective <time datetime=\"2026-11-11\">November 11, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
+  "Effective <time datetime=\"2026-11-12\">November 12, 2026</time>. Questions go to <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
   "Summary": [
@@ -4183,10 +4202,16 @@
   "None of them load until you agree in the cookie banner, and you can change your choice at any time with Cookie choices at the bottom of every page. Google Analytics, Microsoft Clarity and Sentry are analytics; Meta Pixel and Meta Conversions API are marketing, and the site’s server forwards events to Meta only when you have allowed marketing. If your browser sends a Global Privacy Control or Do Not Track signal, none of them load, the banner is not shown, and the server forwards nothing to Meta.": [
     "/privacy/"
   ],
+  "Advertising": [
+    "/privacy/"
+  ],
+  "Blog posts, changelog entries and their lists can show Google AdSense ads, in a marked box after the article or the list, never inside the text or the navigation, and on no other page. Ads load only if you allow marketing in the cookie banner. Google then receives your IP address, browser user agent and the page address, and Google and its partners may set cookies to choose and measure ads, as described in <a href=\"https://policies.google.com/technologies/ads\">Google’s advertising policies</a>. If you don’t allow marketing, or your browser sends Global Privacy Control or Do Not Track, no ad loads.": [
+    "/privacy/"
+  ],
   "Embedded and live content": [
     "/privacy/"
   ],
-  "The Google Calendar on the schedule page, the Discord widget on the community page, the Twitch player and chat on the live page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord, Twitch or Ko-fi receive your request under their own privacy policies, and Twitch may set its own cookies.": [
+  "The Google Calendar on the schedule page, the Discord member widget on the community page, the Discord chat and Ko-fi panels in the corners of every page, and the Twitch player and chat on the live page load only when you choose to open them. Once opened, Google, Discord, WidgetBot (which shows the Discord chat), Twitch or Ko-fi receive your request under their own privacy policies, and Twitch and WidgetBot may set their own cookies.": [
     "/privacy/"
   ],
   "The home page shows Sammy’s live Discord status through the Lanyard service. Your browser connects to api.lanyard.rest and loads Sammy’s avatar from Discord’s image servers.": [
@@ -4327,7 +4352,7 @@
   "Privacy questions and requests: <a href=\"mailto:contact@akasammythepuppy.me\">contact@akasammythepuppy.me</a>.": [
     "/privacy/"
   ],
-  "Last Updated: <time datetime=\"2026-11-11\">November 11, 2026</time>": [
+  "Last Updated: <time datetime=\"2026-11-12\">November 12, 2026</time>": [
     "/privacy/"
   ],
   "Privacy Policy | Sammy The Femboy Puppy": [

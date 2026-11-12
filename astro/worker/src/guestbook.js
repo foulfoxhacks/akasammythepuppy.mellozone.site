@@ -116,6 +116,14 @@ export async function listEntries(env) {
   return results ?? [];
 }
 
+/** Every message, for a backup export. The admin page reads only the newest 200. */
+export async function listAllEntries(env) {
+  const { results } = await env.SITE_DB
+    .prepare("SELECT id, name, message, created_at AS date, status FROM guestbook ORDER BY status = 'pending' DESC, created_at DESC")
+    .all();
+  return results ?? [];
+}
+
 const validId = (id) => /^[0-9a-f-]{36}$/.test(id);
 
 /** How many messages wait for review and how many are public, for the admin overview. */

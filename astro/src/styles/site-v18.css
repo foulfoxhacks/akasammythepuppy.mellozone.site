@@ -270,6 +270,8 @@ a {
   color: #fff;
   text-decoration: none;
 }
+/* The badge says Sammy is live on Twitch, TikTok or both. Its ring alternates green and red so it
+   reads as a live signal at a glance, beside the red dot that pulses inside it. */
 .site-header .live-badge {
   display: inline-flex;
   align-items: center;
@@ -285,6 +287,19 @@ a {
   line-height: 1;
   text-decoration: none;
   text-transform: uppercase;
+  outline: 2px solid #3ddc97;
+  outline-offset: 2px;
+  animation: live-ring 2.4s linear infinite;
+}
+@keyframes live-ring {
+  0%,
+  49.99% {
+    outline-color: #3ddc97;
+  }
+  50%,
+  100% {
+    outline-color: #ff3b5c;
+  }
 }
 .site-header .live-badge[hidden] {
   display: none;
@@ -1331,7 +1346,7 @@ button.scene-button:disabled {
 :root.js .site-floaters:not([data-ready]) {
   display: none;
 }
-.kofi-panel {
+.site-panel {
   width: min(26rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 0;
@@ -1341,21 +1356,29 @@ button.scene-button:disabled {
   background: #120a06;
   color: #fff7ea;
 }
-.kofi-panel::backdrop {
+.site-panel::backdrop {
   background: rgba(5, 3, 2, .62);
 }
-.kofi-panel-head {
+/* The Discord panel opens from the bottom-right button, so it belongs in that corner rather than
+   in the middle of the page; the Ko-fi panel stays centred over the page it came from. The
+   dialog's own `inset: 0` and `margin: auto` have to be overridden, not just its margin. */
+.discord-panel {
+  position: fixed;
+  inset: auto max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) auto;
+  margin: 0;
+}
+.site-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: .7rem .7rem .7rem 1rem;
 }
-.kofi-panel-title {
+.site-panel-title {
   margin: 0;
   font-weight: 800;
 }
-.kofi-panel-close {
+.site-panel-close {
   width: 2.75rem;
   height: 2.75rem;
   border: 1px solid rgba(255, 255, 255, .28);
@@ -1366,7 +1389,7 @@ button.scene-button:disabled {
   font-size: 1.4rem;
   cursor: pointer;
 }
-.kofi-panel-frame iframe {
+.site-panel-frame iframe {
   display: block;
   width: 100%;
   height: 712px;
@@ -1375,13 +1398,17 @@ button.scene-button:disabled {
   border: 0;
   background: #f9f9f9;
 }
-.kofi-panel-note {
+.discord-panel .site-panel-frame iframe {
+  height: 640px;
+  background: #36393f;
+}
+.site-panel-note {
   margin: 0;
   padding: .75rem 1rem;
   font-size: .85rem;
   color: #dccbb8;
 }
-.kofi-panel-note a {
+.site-panel-note a {
   color: #ffd083;
   white-space: nowrap;
 }
@@ -4897,26 +4924,35 @@ li {
 .site-footer .footer-machines a {
   color: #aaa1ae;
 }
-/* The thirteen page links run the full width between two rules. Thirteen only divides evenly as
-   one row, as seven columns (seven and six) or as two (seven and six), so those are the layouts:
-   no line is left with one or two stranded links, and no block of empty space opens beside them.
-   Long translations wrap inside their column. */
+/* Three unlabelled columns between two rules: the site's own pages, the places Sammy publishes
+   and appears, and the archive and community links. A heading for each would be a new visible
+   string on every page in every language, so the grouping does the work instead. On a phone each
+   group becomes a wrapping row, which keeps the links close together without a tall list. */
 .footer-links {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: .75rem 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 2rem;
   padding-block: 1.1rem;
   border-block: 1px solid rgba(255, 255, 255, .07);
 }
-/* One row where all thirteen fit. Larger text keeps the columns, which wrap instead. */
-@media (min-width: 80rem) {
-  :root:not([data-text=large], [data-text=larger]) .footer-links {
-    display: flex;
-    justify-content: space-between;
+.footer-link-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .55rem;
+  min-width: 0;
+}
+@media (max-width: 44rem) {
+  .footer-links {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+  }
+  .footer-link-group {
+    flex-flow: row wrap;
+    gap: .45rem 1.15rem;
   }
 }
 .footer-links a {
-  justify-self: start;
   hyphens: auto;
   overflow-wrap: break-word;
   color: #c8c0cc;

@@ -45,6 +45,15 @@ Sammy asked for the page on his own site, at `/mellozone/safety/`, rather than o
 `mellozone.site`. The community's own standards and safety pages remain on `mellozone.site`; this
 page is the public standard the app listing can point to.
 
+## Updated November 12
+
+A review against Google Play's child safety requirements found the page never named the app or said
+how to report from inside it. It now says it is the published standard for the Mello Zone app on
+Google Play, lists the app (`com.foulfoxhacks.mellozone`) and mellozone.site among the places it
+covers, and gives the in-app route: the app's menu, **Report a concern** under Safety and help, which
+opens Mello Zone's report form. Mello Zone's own report form and its Safety Center on mellozone.site
+are linked beside this site's report form.
+
 ## Play Console
 
 The listing's child safety standards field should point at

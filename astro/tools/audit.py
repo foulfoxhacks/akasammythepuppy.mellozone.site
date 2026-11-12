@@ -172,7 +172,7 @@ class AuthoredTextParser(HTMLParser):
         # authored per page, so they are excluded here and verified by
         # tools/test-site-chrome.mjs, which checks every route's navigation against one spec. The
         # Display settings dialog is rendered with the header, from src/lib/display-preferences.ts,
-        # and is checked there too. The Ko-fi and Discord corner buttons and the Ko-fi panel come
+        # and is checked there too. The Ko-fi and Discord corner buttons and their panels come
         # after the footer from the same file, and are checked by tools/test-site-floaters.mjs.
         # Live islands render their markup from src/components rather than the page source; their
         # server-rendered text is checked by tools/test-live-islands.mjs.
@@ -186,6 +186,7 @@ class AuthoredTextParser(HTMLParser):
             or "site-footer" in classes
             or "display-settings" in classes
             or "site-floaters" in classes
+            or "site-panel" in classes
             or "kofi-panel" in classes
         ):
             if tag not in self.VOID_TAGS:

@@ -26,6 +26,8 @@ export const COMMUNITY_SITE = 'https://mellozone.site/';
 export const KOFI = 'https://ko-fi.com/akasammythepuppy';
 // Ko-fi's own embed address for the panel, as Sammy supplied it.
 export const KOFI_EMBED = 'https://ko-fi.com/akasammythepuppy/?hidefeed=true&widget=true&embed=true&preview=true';
+// The Mello Zone Discord chat, as WidgetBot addresses a channel: the server and the channel in it.
+export const WIDGETBOT_EMBED = 'https://e.widgetbot.io/channels/1483048984745345099/1483050374616317963';
 export const LOGO = { src: '/assets/images/site-logo-96.webp', width: 96, height: 96, alt: 'Sammy The Femboy Puppy fox logo' };
 
 /** The primary navigation, in order. Also the spine of the footer navigation. The header shows the
@@ -54,12 +56,20 @@ export const FOOTER_EXTRA_NAV: ReadonlyArray<readonly [string, string]> = [
   ['/guestbook/', 'Guestbook']
 ];
 
-export const FOOTER_NAV: ReadonlyArray<readonly [string, string]> = [
-  ['/', 'Home'],
-  ...PRIMARY_NAV,
-  ...FOOTER_EXTRA_NAV,
-  [COMMUNITY_SITE, 'Mello Zone']
+/**
+ * The same destinations as FOOTER_NAV, in three columns so the footer reads as grouped paths
+ * rather than one long line, in the order of the header and then the footer-only pages. Seventeen
+ * links split six, six and five, so no column runs two links longer than another. The groups
+ * carry no headings — the order and the wrapping say enough, and a heading would be a new visible
+ * string on every page in every language.
+ */
+export const FOOTER_NAV_GROUPS: ReadonlyArray<ReadonlyArray<readonly [string, string]>> = [
+  [['/', 'Home'], ...PRIMARY_NAV.slice(0, 5)],
+  [...PRIMARY_NAV.slice(5), ...FOOTER_EXTRA_NAV.slice(0, 4)],
+  [...FOOTER_EXTRA_NAV.slice(4), [COMMUNITY_SITE, 'Mello Zone'] as const]
 ];
+
+export const FOOTER_NAV: ReadonlyArray<readonly [string, string]> = FOOTER_NAV_GROUPS.flat();
 
 /** Policy pages, linked beside the copyright line rather than in the footer navigation. */
 export const LEGAL_NAV: ReadonlyArray<readonly [string, string]> = [
@@ -180,13 +190,14 @@ function renderSocialLinks() {
 /**
  * A Ko-fi button bottom-left and a Discord button bottom-right, on every page. Both are ordinary
  * links, so they work without JavaScript. With it, site-v18.js shows them only once the cookie
- * choice is made, so they never sit on the consent bar, and Ko-fi opens in a panel that loads
- * ko-fi.com only when it's opened.
+ * choice is made, so they never sit on the consent bar, and each opens a panel that contacts
+ * ko-fi.com or WidgetBot only when it's opened.
  */
 function renderFloaters() {
   const discord = SOCIAL_LINKS.find((link) => link.href === DISCORD_INVITE);
-  return `<nav aria-label="Support and community" class="site-floaters" data-site-floaters><a aria-haspopup="dialog" aria-label="Support Sammy on Ko-fi" class="site-floater site-floater-kofi" data-kofi-open href="${KOFI}"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h12v5.25A4.75 4.75 0 0 1 11.25 18.5h-2.5A4.75 4.75 0 0 1 4 13.75z"/><path d="M16 10h1.25a2.25 2.25 0 0 1 0 4.5H16"/><path d="M10 15s-2.25-1.35-2.25-2.75a1.15 1.15 0 0 1 2.25-.45 1.15 1.15 0 0 1 2.25.45C12.25 13.65 10 15 10 15z" fill="currentColor"/><path d="M7.5 5.75c0-.8.6-1 .6-1.8M10.5 5.75c0-.8.6-1 .6-1.8M13.5 5.75c0-.8.6-1 .6-1.8"/></svg></a><a aria-label="Join the Mello Zone Discord" class="site-floater site-floater-discord" href="${DISCORD_INVITE}"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" ${discord?.svg ?? 'fill="currentColor"'}>${discord?.icon ?? ''}</svg></a></nav>` +
-    `<dialog aria-labelledby="kofi-panel-title" class="kofi-panel" data-kofi-src="${KOFI_EMBED}" id="kofi-panel"><div class="kofi-panel-head"><p class="kofi-panel-title" id="kofi-panel-title">Support Sammy on Ko-fi</p><button aria-label="Close" class="kofi-panel-close" data-kofi-close type="button"><span aria-hidden="true">×</span></button></div><div class="kofi-panel-frame" data-kofi-frame></div><p class="kofi-panel-note">This panel loads from ko-fi.com. <a href="${KOFI}">Open Ko-fi instead</a></p></dialog>`;
+  return `<nav aria-label="Support and community" class="site-floaters" data-site-floaters><a aria-haspopup="dialog" aria-label="Support Sammy on Ko-fi" class="site-floater site-floater-kofi" data-kofi-open href="${KOFI}"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h12v5.25A4.75 4.75 0 0 1 11.25 18.5h-2.5A4.75 4.75 0 0 1 4 13.75z"/><path d="M16 10h1.25a2.25 2.25 0 0 1 0 4.5H16"/><path d="M10 15s-2.25-1.35-2.25-2.75a1.15 1.15 0 0 1 2.25-.45 1.15 1.15 0 0 1 2.25.45C12.25 13.65 10 15 10 15z" fill="currentColor"/><path d="M7.5 5.75c0-.8.6-1 .6-1.8M10.5 5.75c0-.8.6-1 .6-1.8M13.5 5.75c0-.8.6-1 .6-1.8"/></svg></a><a aria-controls="discord-panel" aria-haspopup="dialog" aria-label="Join the Mello Zone Discord" class="site-floater site-floater-discord" data-discord-open href="${DISCORD_INVITE}"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" ${discord?.svg ?? 'fill="currentColor"'}>${discord?.icon ?? ''}</svg></a></nav>` +
+    `<dialog aria-labelledby="kofi-panel-title" class="site-panel kofi-panel" data-panel-src="${KOFI_EMBED}" id="kofi-panel"><div class="site-panel-head"><p class="site-panel-title" id="kofi-panel-title">Support Sammy on Ko-fi</p><button aria-label="Close" class="site-panel-close" data-panel-close type="button"><span aria-hidden="true">×</span></button></div><div class="site-panel-frame" data-panel-frame></div><p class="site-panel-note kofi-panel-note">This panel loads from ko-fi.com. <a href="${KOFI}">Open Ko-fi instead</a></p></dialog>` +
+    `<dialog aria-labelledby="discord-panel-title" class="site-panel discord-panel" data-panel-sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" data-panel-src="${WIDGETBOT_EMBED}" id="discord-panel"><div class="site-panel-head"><p class="site-panel-title" id="discord-panel-title">Discord</p><button aria-label="Close" class="site-panel-close" data-panel-close type="button"><span aria-hidden="true">×</span></button></div><div class="site-panel-frame" data-panel-frame></div><p class="site-panel-note discord-panel-note">This chat loads from WidgetBot, which shows the Mello Zone Discord. <a href="${DISCORD_INVITE}">Join the Mello Zone Discord</a></p></dialog>`;
 }
 
 function renderMachineLinks() {
@@ -217,7 +228,7 @@ export function renderSiteFooter({ activePath, sectionPath }: FooterOptions = {}
     // Rows, each full width: the name with the profile icons, the page links, the languages with
     // the machine-readable files, then the privacy signal and the legal line.
     `<footer class="site-footer"><div class="site-footer-inner"><div class="footer-top"><div class="footer-brand"><strong>${AUTHOR}</strong><span>${BRAND_TAGLINE}</span></div>${renderSocialLinks()}</div>`,
-    `<nav aria-label="Footer navigation" class="footer-links">${FOOTER_NAV.map(link).join('')}</nav>`,
+    `<nav aria-label="Footer navigation" class="footer-links">${FOOTER_NAV_GROUPS.map((group) => `<div class="footer-link-group">${group.map(link).join('')}</div>`).join('')}</nav>`,
     // tools/i18n.mjs puts the language list at the start of this row on translated routes.
     `<div class="footer-meta">${renderMachineLinks()}</div>`,
     renderPrivacySignal(),

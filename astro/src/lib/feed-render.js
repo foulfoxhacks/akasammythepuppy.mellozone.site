@@ -185,9 +185,16 @@ const checkDates = (name, snapshot) => {
 // and that comparison is false. site-v18.js holds the same limit for the header badge.
 export const LIVE_FRESH_MS = 10 * 60 * 1000;
 
-export const isLiveOnTwitch = (snapshot, now = Date.now()) => snapshot?.live === true
-  && (snapshot.platform ?? 'twitch') === 'twitch'
-  && !(now - Date.parse(snapshot.polledAt) >= LIVE_FRESH_MS);
+// A combined snapshot keeps the Twitch check under `twitch`, with its own polledAt, so a TikTok
+// answer can never make a stale Twitch count look fresh. Older and packaged snapshots name the
+// platform at the top level instead, and have no polledAt at all.
+export const isLiveOnTwitch = (snapshot, now = Date.now()) => {
+  const entry = snapshot?.twitch ?? snapshot;
+  const platform = snapshot?.platform ?? 'twitch';
+  return entry?.live === true
+    && platform === 'twitch'
+    && !(now - Date.parse(entry.polledAt) >= LIVE_FRESH_MS);
+};
 
 export function liveHeroAttributes(snapshot) {
   const live = isLiveOnTwitch(snapshot);
@@ -213,6 +220,18 @@ export const FEED_VALIDATORS = {
   live(snapshot) {
     if (!snapshot || typeof snapshot.live !== 'boolean') throw Error('live: requires a boolean');
     if (!Number.isFinite(Date.parse(snapshot.updatedAt))) throw Error('live: updatedAt is not a date');
+    if (snapshot.platforms !== undefined) {
+      if (!Array.isArray(snapshot.platforms) || snapshot.platforms.some((name) => name !== 'twitch' && name !== 'tiktok')) {
+        throw Error('live: platforms must name known platforms');
+      }
+    }
+    for (const name of ['twitch', 'tiktok']) {
+      const entry = snapshot[name];
+      if (entry === undefined) continue;
+      if (!entry || typeof entry.live !== 'boolean' || !Number.isFinite(Date.parse(entry.polledAt))) {
+        throw Error(`live: ${name} is malformed`);
+      }
+    }
     return snapshot;
   }
 };

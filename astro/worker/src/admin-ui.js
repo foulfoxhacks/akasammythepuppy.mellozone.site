@@ -18,6 +18,7 @@ export const SECTIONS = [
   {path: '/admin/content', label: 'Content', group: 'Site'},
   {path: '/admin/seo', label: 'SEO', group: 'Site'},
   {path: '/admin/settings', label: 'Settings', group: 'Site'},
+  {path: '/admin/backup', label: 'Backup', group: 'Site'},
   {path: '/admin/guestbook', label: 'Guestbook', count: 'guestbook', counted: 'waiting', group: 'Community'},
   {path: '/admin/reports', label: 'Reports', count: 'reports', counted: 'stored', group: 'Community'},
   {path: '/admin/alerts', label: 'Alerts', group: 'Community'},
@@ -42,6 +43,7 @@ h2{font-size:1.1rem;margin:0 0 .35rem;display:flex;align-items:baseline;gap:.6re
 small{color:var(--muted);display:block;margin-top:.4rem}
 button{font:inherit;cursor:pointer;background:var(--gold);color:#241c10;border:0;border-radius:8px;padding:.5rem 1rem;font-weight:600;min-height:2.5rem}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:400}
+a.button-link{display:inline-block;margin:.6rem .4rem 0 0;background:var(--gold);color:#241c10;border-radius:8px;padding:.5rem 1rem;font-weight:600;text-decoration:none;min-height:2.5rem;line-height:1.5}
 .sign-in-choices{display:grid;gap:.6rem}.sign-in-choices button{width:100%}
 .note code,.field small code{overflow-wrap:anywhere}
 form{display:inline-block;margin:.6rem .4rem 0 0}
@@ -247,13 +249,16 @@ export function overviewPage(data, {counts, now = new Date()} = {}) {
   const boops = known(data.boops)
     ? tile({label: 'Boops', value: escapeHtml(data.boops.value.toLocaleString('en-US')), note: 'on the now page, all time'})
     : tile(unavailable('Boops'));
-  const live = known(data.live)
+  // This tile is about Twitch, so a TikTok answer alone cannot fill it in. The combined snapshot
+  // keeps the Twitch check under `twitch`; when that check failed, the tile says so.
+  const twitch = known(data.live) ? data.live.value.twitch : null;
+  const live = twitch
     ? tile({
       href: 'https://www.twitch.tv/akasammythepuppy',
       label: 'Twitch',
-      value: data.live.value.live ? 'Live' : 'Offline',
-      note: `checked ${escapeHtml(clock(new Date(data.live.value.updatedAt)))}`,
-      tone: data.live.value.live ? 'live' : ''
+      value: twitch.live ? 'Live' : 'Offline',
+      note: `checked ${escapeHtml(clock(new Date(twitch.polledAt)))}`,
+      tone: twitch.live ? 'live' : ''
     })
     : tile({href: 'https://www.twitch.tv/akasammythepuppy', ...unavailable('Twitch', 'No fresh reading from the poller')});
 

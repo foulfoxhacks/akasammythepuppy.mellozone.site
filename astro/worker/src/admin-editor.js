@@ -18,7 +18,7 @@ function field(name, label, {errors, hint, input}) {
  * The editor. `entry` holds the form's values; `file` and `sha` identify what's being edited (none
  * for a new entry). Without a GitHub token in the session, it explains how to get one instead.
  */
-export function editorPage({collection, file = '', sha = '', entry, errors = null, error = null, canPublish = true, live = null, counts} = {}) {
+export function editorPage({collection, file = '', sha = '', entry, errors = null, error = null, canPublish = true, live = null, counts, signedInWith = null} = {}) {
   const kind = COLLECTIONS[collection];
   const isNew = !file;
   const heading = isNew ? `New ${kind.toLowerCase()}` : `Edit “${entry.title || 'Untitled'}”`;
@@ -28,7 +28,9 @@ export function editorPage({collection, file = '', sha = '', entry, errors = nul
     : '';
   const blocked = canPublish
     ? ''
-    : `<p class="error" role="alert">This session can’t publish yet. Sign out and sign in again, so the panel gets a fresh key from GitHub. If it still can’t, <a href="${INSTALL_URL}">install the mello-zone-cms app</a> on the site’s repository.</p>`;
+    : signedInWith
+      ? `<p class="error" role="alert">You signed in with ${escapeHtml(signedInWith)}. Posts are read and published through GitHub, so sign out and sign in with GitHub to publish.</p>`
+      : `<p class="error" role="alert">This session can’t publish yet. Sign out and sign in again, so the panel gets a fresh key from GitHub. If it still can’t, <a href="${INSTALL_URL}">install the mello-zone-cms app</a> on the site’s repository.</p>`;
   return page(heading, `
 <div class="page-head"><p class="eyebrow">${kind}</p><h1>${escapeHtml(heading)}</h1>
 <p class="sub">Publishing commits this file to GitHub as you, and the site rebuilds in about two minutes. <a href="/admin/content">Back to Content</a></p></div>

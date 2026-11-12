@@ -21,7 +21,8 @@ export const SECTIONS = [
   {path: '/admin/guestbook', label: 'Guestbook', count: 'guestbook', counted: 'waiting', group: 'Community'},
   {path: '/admin/reports', label: 'Reports', count: 'reports', counted: 'stored', group: 'Community'},
   {path: '/admin/alerts', label: 'Alerts', group: 'Community'},
-  {path: '/admin/connections', label: 'Connections', group: 'Platforms'}
+  {path: '/admin/connections', label: 'Connections', group: 'Platforms'},
+  {path: '/admin/keys', label: 'Keys', group: 'Platforms'}
 ];
 
 const STYLES = `
@@ -41,6 +42,8 @@ h2{font-size:1.1rem;margin:0 0 .35rem;display:flex;align-items:baseline;gap:.6re
 small{color:var(--muted);display:block;margin-top:.4rem}
 button{font:inherit;cursor:pointer;background:var(--gold);color:#241c10;border:0;border-radius:8px;padding:.5rem 1rem;font-weight:600;min-height:2.5rem}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.sign-in-choices{display:grid;gap:.6rem}.sign-in-choices button{width:100%}
+.note code,.field small code{overflow-wrap:anywhere}
 form{display:inline-block;margin:.6rem .4rem 0 0}
 .note{border-left:3px solid var(--gold);padding-left:.75rem;color:var(--muted);font-size:.92rem}
 .error{border-left:3px solid var(--bad);padding-left:.75rem;color:var(--ink)}

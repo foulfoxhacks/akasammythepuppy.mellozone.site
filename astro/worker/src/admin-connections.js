@@ -33,6 +33,7 @@ import { passesTurnstile } from './turnstile.js';
 import { escapeHtml, overviewPage, page, when } from './admin-ui.js';
 import { contentPage, seoPage, settingsPage } from './admin-sections.js';
 import { readAds, readAnnouncement, readSettings, readVerification, saveSetting } from './site-settings.js';
+import { SIGN_IN, finishSignIn, keysRequest, readyProviders, signInUrl } from './admin-keys.js';
 import { submitChanged } from './indexnow.js';
 import { editorPage } from './admin-editor.js';
 import { alertsPage } from './admin-alerts.js';
@@ -165,7 +166,7 @@ function setCookie(name, value, maxAge) {
 // leads to, because a browser applies it to the redirect that follows a form submission: each
 // Connect button redirects to a platform, and Sign in with GitHub redirects to GitHub. Leaving
 // GitHub out made the sign-in button silently do nothing in Chrome.
-const FORM_TARGETS = [GITHUB_AUTHORIZE, ...Object.values(PLATFORMS).map((definition) => definition.authorize)];
+const FORM_TARGETS = [GITHUB_AUTHORIZE, ...Object.values(PLATFORMS).map((definition) => definition.authorize), ...Object.values(SIGN_IN).map((provider) => provider.authorize)];
 const ADMIN_CSP = [
   "default-src 'none'",
   "style-src 'unsafe-inline'",
@@ -248,9 +249,10 @@ async function readSession(request, env) {
 // The session also carries the GitHub token from sign-in, sealed with ADMIN_GRANT_KEY, so the
 // Content editor can commit as Sammy through the mello-zone-cms app. It never reaches the browser
 // in readable form, and it lapses with the session.
-async function issueSession(env, login, githubToken = null) {
+async function issueSession(env, login, githubToken = null, via = 'github') {
   const payload = base64url(encoder.encode(JSON.stringify({
     login,
+    via,
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
     csrf: randomToken(),
     ...(githubToken ? {gh: await seal(env, {token: githubToken})} : {})
@@ -554,17 +556,17 @@ const GATE_CSP = ADMIN_CSP
 
 // The way in. It is real Cloudflare Turnstile in this site's own look, and it says so. The Ray ID is
 // Cloudflare's own for this request, which is what anyone would quote if the check went wrong.
-function gatePage(request, {error} = {}) {
+function gatePage(request, {error, providers = []} = {}) {
   const ray = String(request.headers.get('cf-ray') ?? '').slice(0, 40);
   return page('Security check', `
 <div class="gate">
 <p class="gate-site"><img alt="" height="44" src="/assets/images/site-logo-96.webp" width="44"/><span>akasammythepuppy.me</span></p>
 <h1>Security check</h1>
-<p class="sub">This is the way into the site’s admin area. A quick check makes sure you’re a person and not a bot, and then GitHub takes it from there.</p>
+<p class="sub">This is the way into the site’s admin area. A quick check makes sure you’re a person and not a bot, and then ${providers.length ? 'you choose how to sign in' : 'GitHub takes it from there'}.</p>
 ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
 <form method="post" action="/admin/login">
 <div class="cf-turnstile" data-action="admin" data-sitekey="${TURNSTILE_SITE_KEY}" data-theme="dark"></div>
-<button>Sign in with GitHub</button>
+<div class="sign-in-choices"><button name="provider" value="github">Sign in with GitHub</button>${providers.map(([id, label]) => `<button class="ghost" name="provider" value="${id}">Sign in with ${label}</button>`).join('')}</div>
 </form>
 <details><summary>Why is this taking longer?</summary><p>This can happen on an older computer or a slow connection. Give it a moment, and if it still doesn’t finish, refresh this page.</p></details>
 <p class="gate-foot">${ray ? `Ray ID: <code>${escapeHtml(ray)}</code> · ` : ''}Protected by Cloudflare Turnstile</p>
@@ -719,13 +721,15 @@ async function editorRequest(request, env, path, url, counts, session) {
   if (path === '/admin/content/new') {
     const requested = url.searchParams.get('collection');
     const collection = COLLECTIONS[requested] ? requested : 'blog';
-    return html(editorPage({collection, entry: blankEntry(), canPublish: Boolean(token), counts}));
+    const signedInWith = session.via && session.via !== 'github' ? SIGN_IN[session.via]?.label ?? session.via : null;
+    return html(editorPage({collection, entry: blankEntry(), canPublish: Boolean(token), counts, signedInWith}));
   }
 
   if (path === '/admin/content/edit') {
     const file = url.searchParams.get('file') ?? '';
     const match = file.match(ENTRY_FILE);
     if (!match) return editorProblem(counts, 'Not found', 'That isn’t a post or changelog file.', 404);
+    if (!token && session.via && session.via !== 'github') return editorProblem(counts, 'Sign in with GitHub to edit', `You signed in with ${escapeHtml(SIGN_IN[session.via]?.label ?? session.via)}. Posts are read and published through GitHub, so sign out and sign in with GitHub to edit them.`);
     if (!token) return editorProblem(counts, 'Sign in again to edit', 'This session can’t read or publish posts yet. Sign out and sign in again, so the panel gets a fresh key from GitHub.', 403);
     const loaded = await readEntry(token, file);
     if (loaded.missing) return editorProblem(counts, 'Not found', 'That file isn’t on GitHub.', 404);
@@ -893,28 +897,33 @@ export async function adminRequest(request, env) {
 
   if (path === '/admin/login') {
     // Without a Turnstile secret there is nothing to check against, and GitHub is still the gate.
+    let provider = url.searchParams.get('provider') ?? 'github';
     if (env.TURNSTILE_SECRET_KEY) {
       if (request.method !== 'POST') return redirect('/admin/');
-      const failed = (message, status) => html(gatePage(request, {error: message}), status, {'content-security-policy': GATE_CSP});
+      provider = String((await request.clone().formData().catch(() => null))?.get('provider') ?? 'github');
+      const failed = async (message, status) => html(gatePage(request, {error: message, providers: await readyProviders(env)}), status, {'content-security-policy': GATE_CSP});
       try {
         if (!await passesGate(request, env)) return failed('The security check didn’t finish. Please try again.', 403);
       } catch {
         return failed('The security check could not be reached. Please try again.', 503);
       }
     }
+    if (Object.hasOwn(SIGN_IN, provider)) return startProviderLogin(request, env, provider);
     return startGithubLogin(request, env);
   }
   if (path === '/admin/callback') return finishGithubLogin(request, env);
+  const providerCallback = path.match(/^\/admin\/callback\/([a-z]+)$/);
+  if (providerCallback && Object.hasOwn(SIGN_IN, providerCallback[1])) return finishProviderLogin(request, env, providerCallback[1]);
 
   const session = await readSession(request, env);
   if (!session) {
     if (path === '/admin' && env.TURNSTILE_SECRET_KEY) {
-      return html(gatePage(request), 200, {'content-security-policy': GATE_CSP});
+      return html(gatePage(request, {providers: await readyProviders(env)}), 200, {'content-security-policy': GATE_CSP});
     }
     if (path === '/admin') {
       return html(page('Sign in', `<h1>Platform connections</h1>
 <p class="sub">This page holds the credentials the content pipeline uses. Sign in with the ${ADMIN_LOGIN} GitHub account.</p>
-<form method="get" action="/admin/login"><button>Sign in with GitHub</button></form>`));
+<form method="get" action="/admin/login"><button name="provider" value="github">Sign in with GitHub</button>${(await readyProviders(env)).map(([id, label]) => ` <button class="ghost" name="provider" value="${id}">Sign in with ${label}</button>`).join('')}</form>`));
     }
     return redirect('/admin/');
   }
@@ -948,6 +957,7 @@ export async function adminRequest(request, env) {
   if (['/admin/content/new', '/admin/content/edit', '/admin/content/save'].includes(path)) return editorRequest(request, env, path, url, counts, session);
   if (path === '/admin/content/import' || path.startsWith('/admin/content/import/')) return importRequest(request, env, path, counts, session);
   if (path === '/admin/alerts' || path.startsWith('/admin/alerts/')) return alertsAdmin(request, env, path, url, counts);
+  if (path === '/admin/keys' || path.startsWith('/admin/keys/')) return keysRequest(request, env, path, url, counts, {html, redirect});
   if (path === '/admin/content') return html(contentPage(await readReport(env), {counts, message: url.searchParams.get('message')}));
 
   const connect = path.match(/^\/admin\/connect\/([a-z]+)$/);
@@ -960,6 +970,34 @@ export async function adminRequest(request, env) {
   if (callback) return finishConnect(request, env, callback[1]);
 
   return html(page('Not found', '<h1>Not found</h1><p><a href="/admin/">Back to the overview</a></p>'), 404);
+}
+
+// Discord and Google sign-in (admin-keys.js). The state check is the same as GitHub's.
+async function startProviderLogin(request, env, id) {
+  const state = randomToken();
+  const target = await signInUrl(env, id, new URL(request.url).origin, state);
+  if (!target) return html(page('Sign-in unavailable', `<h1>${escapeHtml(SIGN_IN[id].label)} sign-in isn’t set up</h1><p>Sign in with GitHub, then add its keys on the Keys page.</p><p><a href="/admin/">Back</a></p>`), 400);
+  await env.ADMIN_GRANTS.put(`state:${id}:${state}`, '1', {expirationTtl: STATE_TTL_SECONDS});
+  return redirect(target, {cookies: [setCookie(STATE_COOKIE, state, STATE_TTL_SECONDS)]});
+}
+
+async function finishProviderLogin(request, env, id) {
+  const url = new URL(request.url);
+  const label = SIGN_IN[id].label;
+  const fail = (message, status = 400) => html(page('Sign-in failed', `<h1>Sign-in failed</h1><p>${escapeHtml(message)}</p><p>Start again from <a href="/admin/">the admin page</a>.</p>`), status);
+  if (url.searchParams.get('error')) return fail(`${label} sign-in was cancelled.`);
+  const code = url.searchParams.get('code');
+  const state = url.searchParams.get('state');
+  const stored = state ? await env.ADMIN_GRANTS.get(`state:${id}:${state}`) : null;
+  if (!code || !state || !stored || !await equals(env.ADMIN_SESSION_KEY, state, cookies(request)[STATE_COOKIE] || '')) return fail('The sign-in state did not match.');
+  await env.ADMIN_GRANTS.delete(`state:${id}:${state}`);
+  const result = await finishSignIn(env, id, url.origin, code);
+  if (result.forbidden) return html(page('Not permitted', '<h1>Not permitted</h1><p>This admin surface is limited to one account.</p>'), 403);
+  if (!result.ok) {
+    console.log(JSON.stringify({type: 'admin_sign_in_failed', provider: id}));
+    return fail(result.error);
+  }
+  return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, ADMIN_LOGIN, null, id), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
 }
 
 async function startGithubLogin(request, env) {

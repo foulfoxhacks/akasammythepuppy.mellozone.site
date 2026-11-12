@@ -1219,3 +1219,100 @@ test('a successful connection clears the remembered failure', async () => {
   assert.equal(env.ADMIN_GRANTS.store.has('diag:tiktok:last-failure'), false);
   assert.doesNotMatch(await (await get('/admin/connections', {env, cookie: session})).text(), /Old problem/);
 });
+
+// ---------------------------------------------------------------------------- keys and other sign-ins
+
+const DISCORD_KEYS = {DISCORD_CLIENT_ID: '123456789012345678', DISCORD_CLIENT_SECRET: 'discord-secret-abcdefghijkl', DISCORD_ADMIN_ID: '223456789012345678'};
+
+// Discord and Google's token and identity endpoints, answered from a table.
+function signInStub({discordId = '223456789012345678', googleEmail = 'sammy@example.com', verified = true} = {}) {
+  const calls = [];
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    calls.push({url, body: init.body ? String(init.body) : null});
+    const reply = (body) => new Response(JSON.stringify(body), {headers: {'content-type': 'application/json'}});
+    if (url === 'https://discord.com/api/oauth2/token' || url === 'https://oauth2.googleapis.com/token') return reply({access_token: 'provider-token', token_type: 'Bearer'});
+    if (url === 'https://discord.com/api/users/@me') return reply({id: discordId, username: 'someone'});
+    if (url === 'https://openidconnect.googleapis.com/v1/userinfo') return reply({sub: '1', email: googleEmail, email_verified: verified});
+    throw new Error(`unexpected upstream call: ${url}`);
+  };
+  return {calls, restore: () => { globalThis.fetch = previous; }};
+}
+
+async function providerSignIn(env, provider, stubOptions) {
+  const start = await get(`/admin/login?provider=${provider}`, {env});
+  const state = cookieValue(start, 'admin_oauth_state');
+  const upstream = signInStub(stubOptions);
+  try {
+    const done = await get(`/admin/callback/${provider}?code=abc&state=${state}`, {env, cookie: `admin_oauth_state=${state}`});
+    return {start, done, calls: upstream.calls, session: cookieValue(done, 'admin_session')};
+  } finally { upstream.restore(); }
+}
+
+test('Keys saves sign-in keys sealed, never shows a saved secret, and refuses what doesn’t fit', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const page = await (await get('/admin/keys', {env, cookie: session})).text();
+  assert.match(page, /<h2 id="keys-discord">Discord sign-in <span class="tag missing">off<\/span><\/h2>/);
+  assert.match(page, /https:\/\/akasammythepuppy\.me\/admin\/callback\/discord/, 'the redirect to register is shown');
+  assert.match(page, /<a href="\/admin\/keys" aria-current="page">Keys<\/a>/);
+  const saved = await postForm('/admin/keys/discord', DISCORD_KEYS, {env, cookie: session});
+  assert.match(decodeURIComponent(saved.headers.get('location')), /Discord sign-in: saved/);
+  const stored = env.ADMIN_GRANTS.store.get('config:DISCORD_CLIENT_SECRET');
+  assert.ok(stored && !stored.includes('discord-secret'), 'the secret is sealed');
+  const after = await (await get('/admin/keys', {env, cookie: session})).text();
+  assert.doesNotMatch(after, /discord-secret-abcdefghijkl/, 'a saved secret is never shown');
+  assert.match(after, /ending in <code>ijkl<\/code>/);
+  assert.match(after, /<span class="tag ok">on<\/span>/);
+  // An empty secret keeps the saved one; a bad ID is refused.
+  await postForm('/admin/keys/discord', {...DISCORD_KEYS, DISCORD_CLIENT_SECRET: ''}, {env, cookie: session});
+  assert.ok(env.ADMIN_GRANTS.store.has('config:DISCORD_CLIENT_SECRET'));
+  const refused = await postForm('/admin/keys/discord', {...DISCORD_KEYS, DISCORD_ADMIN_ID: 'me"<b>'}, {env, cookie: session});
+  assert.match(decodeURIComponent(refused.headers.get('location')), /error=Discord sign-in: that doesn’t look like a your discord user id/i);
+  const cleared = await postForm('/admin/keys/discord/clear', {}, {env, cookie: session});
+  assert.match(decodeURIComponent(cleared.headers.get('location')), /cleared/);
+  assert.ok(!env.ADMIN_GRANTS.store.has('config:DISCORD_CLIENT_ID'));
+  // Without a session, Keys is out of reach.
+  assert.equal((await get('/admin/keys', {env})).status, 303);
+});
+
+test('Discord sign-in is offered once set up, and lets in only Sammy’s account', async () => {
+  const env = stubEnv(DISCORD_KEYS);
+  const gate = await (await get('/admin/', {env})).text();
+  assert.match(gate, /<button class="ghost" name="provider" value="discord">Sign in with Discord<\/button>/);
+  assert.doesNotMatch(gate, /value="google"/, 'Google is not offered until it is set up');
+  const {start, done, calls, session} = await providerSignIn(env, 'discord');
+  const target = new URL(start.headers.get('location'));
+  assert.equal(target.origin + target.pathname, 'https://discord.com/oauth2/authorize');
+  assert.equal(target.searchParams.get('client_id'), DISCORD_KEYS.DISCORD_CLIENT_ID);
+  assert.equal(target.searchParams.get('scope'), 'identify');
+  assert.equal(target.searchParams.get('redirect_uri'), `${SITE}/admin/callback/discord`);
+  assert.equal(done.status, 303);
+  assert.ok(session, 'Sammy’s Discord account gets a session');
+  assert.match(calls[0].body, /client_secret=discord-secret-abcdefghijkl/);
+  const overview = await get('/admin/', {env, cookie: `admin_session=${session}`});
+  assert.equal(overview.status, 200);
+  const editor = await (await get('/admin/content/new', {env, cookie: `admin_session=${session}`})).text();
+  assert.match(editor, /You signed in with Discord\. Posts are read and published through GitHub/);
+  const stranger = await providerSignIn(env, 'discord', {discordId: '999999999999999999'});
+  assert.equal(stranger.done.status, 403);
+  assert.equal(stranger.session, undefined);
+  const keysPolicy = (await get('/admin/keys', {env, cookie: `admin_session=${session}`})).headers.get('content-security-policy');
+  assert.match(keysPolicy, /form-action[^;]*https:\/\/discord\.com[^;]*https:\/\/accounts\.google\.com|form-action[^;]*https:\/\/accounts\.google\.com[^;]*https:\/\/discord\.com/, 'the sign-in buttons may lead to Discord and Google');
+});
+
+test('Google sign-in needs Sammy’s verified address, and a reused state is refused', async () => {
+  const env = stubEnv({GOOGLE_CLIENT_ID: '1234-abc.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'GOCSPX-abcdefghijklmnop', GOOGLE_ADMIN_EMAIL: 'Sammy@Example.com'});
+  const ok = await providerSignIn(env, 'google');
+  assert.ok(ok.session, 'the address matches, whatever its case');
+  assert.equal(new URL(ok.start.headers.get('location')).searchParams.get('scope'), 'openid email');
+  const unverified = await providerSignIn(env, 'google', {verified: false});
+  assert.equal(unverified.done.status, 403);
+  const state = cookieValue(ok.start, 'admin_oauth_state');
+  const replay = await get(`/admin/callback/google?code=abc&state=${state}`, {env, cookie: `admin_oauth_state=${state}`});
+  assert.equal(replay.status, 400, 'a state works once');
+  const cancelled = await get('/admin/callback/google?error=access_denied', {env});
+  assert.match(await cancelled.text(), /Google sign-in was cancelled/);
+});
+

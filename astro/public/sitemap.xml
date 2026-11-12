@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://akasammythepuppy.me/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-11-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image><image:loc>https://akasammythepuppy.me/assets/images/sammy-hero-1920.webp</image:loc></image:image>
@@ -183,6 +183,7 @@
   <url><loc>https://akasammythepuppy.me/changelog/rendering-resilience-and-build-rendered-social-feeds/</loc><lastmod>2026-11-12</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/active-media-kit/</loc><lastmod>2026-11-12</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/admin-control-panel/</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/admin-keys-and-sign-in/</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/adsense-ad-spaces/</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/kofi-and-discord-buttons/</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/navigation-redesign/</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>

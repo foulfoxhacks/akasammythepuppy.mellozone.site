@@ -32,6 +32,7 @@ ROUTES = {
     "trust/index.html": "/trust/",
     "stream-rules/index.html": "/stream-rules/",
     "conduct/index.html": "/conduct/",
+    "mellozone/safety/index.html": "/mellozone/safety/",
     "do-not-share/index.html": "/do-not-share/",
     "report/index.html": "/report/",
     "trust/gdpr/index.html": "/trust/gdpr/",
@@ -65,6 +66,7 @@ SOURCES = {
     "terms/index.html": "terms.html",
     "blog/index.html": "blog.html",
     "changelog/index.html": "changelog.html",
+    "mellozone/safety/index.html": "mellozone-safety.html",
 }
 
 

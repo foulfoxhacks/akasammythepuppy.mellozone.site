@@ -123,6 +123,13 @@ const PAGE_KEYWORDS: Record<string, readonly string[]> = {
     "scam warning",
     "VRChat safety"
   ],
+  [`${SITE}/mellozone/safety/`]: [
+    "Mello Zone child safety standards",
+    "child safety policy",
+    "CSAM reporting",
+    "NCMEC CyberTipline",
+    "online community safety"
+  ],
   [`${SITE}/do-not-share/`]: [
     "Sammy The Femboy Puppy privacy request",
     "doxxing",
@@ -226,6 +233,7 @@ const PAGE_LABELS: Record<string, string> = {
   [`${SITE}/trust/`]: "Trust",
   [`${SITE}/stream-rules/`]: "Stream rules",
   [`${SITE}/conduct/`]: "Conduct policy",
+  [`${SITE}/mellozone/safety/`]: "Child safety standards",
   [`${SITE}/do-not-share/`]: "Do not share",
   [`${SITE}/report/`]: "Report",
   [`${SITE}/trust/gdpr/`]: "GDPR",

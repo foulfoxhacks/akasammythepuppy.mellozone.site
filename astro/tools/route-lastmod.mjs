@@ -46,6 +46,7 @@ export const AUTHORED_ROUTES = {
   '/trust/': 'trust.html',
   '/stream-rules/': 'stream-rules.html',
   '/conduct/': 'conduct.html',
+  '/mellozone/safety/': 'mellozone-safety.html',
   '/do-not-share/': 'do-not-share.html',
   '/report/': 'report.html',
   '/trust/gdpr/': 'gdpr.html',

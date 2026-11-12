@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-11T10:53:42.316Z",
-  "polledAt": "2026-11-11",
+  "generatedAt": "2026-11-12T01:31:30.199Z",
+  "polledAt": "2026-11-12",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -26,6 +26,20 @@
     }
   },
   "items": [
+    {
+      "id": "7707079404697980191",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Eyes here streaming soon Furry VRchat #furry #vrchat #livefest2026 #fyp",
+      "text": "Eyes here streaming soon Furry VRchat #furry #vrchat #livefest2026 #fyp",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7707079404697980191?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-12T00:44:31.000Z",
+      "duration": 19,
+      "image": "/assets/social-cache/tiktok-884ada2c6aab719cc3.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Eyes here streaming soon Furry VRchat #furry #vrchat #livefest2026 #fyp"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mzzqwg5fbc2f",
       "platform": "bluesky",
@@ -239,20 +253,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: The world's wants you to know your a good boy #furry #goodboy #arf #puppyminded #puppy"
-    },
-    {
-      "id": "7705627730351574303",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "The world's wants you to know your a good boy~~~ now whose gonna admit it.",
-      "text": "The world's wants you to know your a good boy~~~ now whose gonna admit it. #furry #goodboy #arf #puppyminded #puppy",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7705627730351574303?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-08T02:51:12.000Z",
-      "duration": 15,
-      "image": "/assets/social-cache/tiktok-a64f60cb92b741438a.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: The world's wants you to know your a good boy~~~ now whose gonna admit it."
     }
   ]
 }

@@ -14,7 +14,9 @@
   All four were found in screenshots before any test ran.
 - `tools/test-text-fit.mjs` then failed with 1,127 problems: the new "Creator Page" line was set at
   .68rem, 10.9px on most screens and 8.5px at 320 pixels, where the root text size is smaller. It is
-  now never below 12px, the site's floor.
+  now never below 12px, the site's floor. The next run still found 324 problems at 320 pixels: a
+  rule in `src/lib/layout-safety.ts` forced the line to `.53rem !important` below 24rem. It had never
+  mattered because the line used to be hidden on phones. It is now 12px there too.
 
 ## Ko-fi and Discord buttons would never have appeared on blog and changelog pages — 2026-11-11
 

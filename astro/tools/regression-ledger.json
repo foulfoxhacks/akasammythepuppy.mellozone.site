@@ -341,6 +341,16 @@
       "suite": "test:delivery"
     },
     {
+      "id": "ads-txt-names-a-real-publisher",
+      "invariant": "app-ads.txt and ads.txt at the root domain name Google as a direct seller with a real 16-digit publisher ID, and is served as plain text with noindex.",
+      "regression": "The files were first written with placeholder publisher IDs while the real ones were pending. Shipped like that, Google would treat the ads in the Y2K9 app as unauthorized and stop paying for them, with no error anywhere on this site.",
+      "firstSeen": "2026-11-10",
+      "enforcedBy": [
+        "tools/test-ads-txt.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
       "id": "islands-ship-and-keep-runtime-styles",
       "invariant": "Every <!--island:NAME--> marker is filled in the built page, the island chunks it loads exist in dist/_astro, and the per-page CSS purge keeps classes an island sets only at runtime.",
       "regression": "The per-page purge kept runtime classes by scanning public/assets/js only. Once the presence card moved into an island bundle, .status-pill.online and .offline appeared in no scanned script and no HTML, so the purge would have deleted them from every page and the live status pill would lose its colours. optimize-delivery now scans dist/_astro too.",

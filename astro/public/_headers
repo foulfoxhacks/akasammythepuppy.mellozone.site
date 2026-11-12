@@ -149,6 +149,16 @@
   X-Robots-Tag: noindex, follow
   Cache-Control: public, max-age=3600, must-revalidate
 
+/ads.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex, follow
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/app-ads.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex, follow
+  Cache-Control: public, max-age=3600, must-revalidate
+
 /.well-known/security.txt
   Content-Type: text/plain; charset=utf-8
   X-Robots-Tag: noindex, nofollow

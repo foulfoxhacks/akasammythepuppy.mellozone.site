@@ -20,6 +20,7 @@ feed, form and API exactly as before. The console is a second Astro project here
 browser ──https──▶ akasammythepuppy-creator-astro (public Worker, static site)
                       │  /admin/* ──service binding ADMIN──▶ akasammythepuppy-admin (this project)
                       │                                         Astro SSR, middleware, Svelte islands
+                      │  admin-backend.internal ◀──service binding SITE── data behind the site's secrets
                       └─ everything else, unchanged             D1 SITE_DB · KV ADMIN_GRANTS · R2 (later)
 ```
 
@@ -35,15 +36,28 @@ browser ──https──▶ akasammythepuppy-creator-astro (public Worker, stat
   here with the verified identity in `x-admin-identity`, after dropping any `x-admin-*` header the
   browser sent. This Worker trusts that header only because nothing else can reach it. So
   `ADMIN_SESSION_KEY`, `ADMIN_GRANT_KEY` and the OAuth secrets never need copying to a second Worker,
-  which matters because Cloudflare secrets can't be read back. When a later phase needs a sealed
-  value, the public Worker will answer for it over the same binding rather than share the key.
-  (RPC through a `WorkerEntrypoint` was the first idea; the public Worker's tests load it in plain
+  which matters because Cloudflare secrets can't be read back. (RPC through a `WorkerEntrypoint` was the first idea; the public Worker's tests load it in plain
   Node, where `cloudflare:workers` can't be imported.)
+- **The backend, for data behind the public Worker's secrets.** Sealed reports and grants, the
+  build's SEO report, guestbook moderation, IndexNow and the backup files stay with the public
+  Worker. This Worker asks for them over its `SITE` service binding at
+  `https://admin-backend.internal/<op>` (`src/lib/backend.js`), forwarding the browser's own
+  `cookie` header. The public Worker answers that hostname before anything else
+  (`backendRequest` in `astro/worker/src/admin-connections.js`) and checks the session exactly as it
+  checks an admin page, so a signed-out or revoked session gets a 401. The hostname is not one of
+  its routes, so the internet can't reach it. Answers are JSON, or the file for a backup download.
+  The operations: `GET /overview`, `/counts`, `/report`, `/guestbook`, `/backup/counts`,
+  `/backup/<file>`; `POST /indexnow`, `/guestbook/approve`, `/guestbook/delete`. Settings need no
+  backend: they live in D1, and the console reads and checks them with the public Worker's own
+  `site-settings.js`, imported at build time.
 - **Strangler migration.** The public Worker forwards a path to this Worker once its page is ported
   (`CONSOLE_PATHS`), and keeps answering the rest from `worker/src/admin-*.js` until then. Sessions
   are checked by the same code either way, so signing in once works on both.
-- **Deploy order.** The two Workers bind to each other, so this one is deployed first, then the
-  public one that forwards to it.
+- **Deploy order.** The two Workers bind to each other (`ADMIN` one way, `SITE` the other), and
+  Workers Builds deploys both on a push in no fixed order. When the bindings or the set of forwarded
+  paths change, deploy this one by hand first (`npx wrangler deploy` from `admin/`), then push: the
+  public Worker then forwards only to pages that already exist. Until the public Worker answers a new
+  backend operation, the page that needs it shows its error state, never a broken page.
 - **Proven 2026-11-12:** a spike page here, rendered on request and reading D1 through
   `cloudflare:workers`, was served at `/admin/next` through the public Worker's service binding, with
   the public pages unchanged. Local runs of both Workers need `--local-protocol https`, because
@@ -75,7 +89,7 @@ with two configs: `npx wrangler dev -c wrangler.jsonc -c ../admin/dist/server/wr
 | # | Phase | Delivers |
 |---|---|---|
 | 1 | Foundation | This Worker live behind `/admin/*`; middleware chain (request id, nonce CSP, session, CSRF, rate limit, route permission map, audit hook); D1 `audit_log`, `admin_sessions`, `user_preferences`, `jobs`; shell with the spec's sidebar groups, top bar, ⌘K palette, themes and every empty/error/denied state; sign-in (GitHub, Discord, Google) ported; session list with remote sign-out; step-up re-auth for secrets; cron tick |
-| 2 | Port the current panel | Dashboard widgets from Overview; Content, SEO, Settings, Backup, Guestbook, Reports, Alerts, Connections and Keys moved here; the old `admin-*.js` retired |
+| 2 | Port the current panel | **2a (done):** the backend; Dashboard, Guestbook, Settings, SEO and Backup moved here. **2b:** Reports, Keys, Connections, Alerts. **2c:** Content, the editor and import; the old `admin-*.js` retired |
 | 3 | Content | Draft / review / scheduled / published states, scheduled publish through the tick, version history and diffs, list filters, saved views and bulk actions, signed draft previews, database-backed collections in D1 for things edited often |
 | 4 | Media | R2 bucket, direct uploads, type sniffing, metadata stripping, variants made in the browser (no Queues), required alt text, usage tracking, orphan report, quota |
 | 5 | Site structure | Taxonomy, menu builder, redirect manager served by the Worker from D1, maintenance mode, feature flags, environment inspection |

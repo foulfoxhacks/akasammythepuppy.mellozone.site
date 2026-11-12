@@ -183,21 +183,8 @@ export function page(title, body, {current, counts} = {}) {
     : `<body><main>${body}</main></body></html>`}`;
 }
 
-// ---------------------------------------------------------------------------- overview
+// ---------------------------------------------------------------------------- dates
 
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
-const known = (part) => part && part.ok;
-
-function greeting(now) {
-  const hour = Number(new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, hour: 'numeric', hourCycle: 'h23'}).format(now));
-  if (hour < 5) return 'Still up';
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-}
-
-const dayLine = (now) => new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, weekday: 'long', month: 'long', day: 'numeric'}).format(now);
-const clock = (date) => new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, hour: 'numeric', minute: '2-digit'}).format(date);
 const stamp = (date) => new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}).format(date);
 
 /** A stored timestamp as Sammy reads it, keeping the exact value in the markup. Anything else is shown as given. */
@@ -205,100 +192,4 @@ export function when(value) {
   const date = new Date(value);
   if (!value || Number.isNaN(date.getTime())) return escapeHtml(value ?? '');
   return `<time datetime="${escapeHtml(date.toISOString())}">${escapeHtml(stamp(date))}</time>`;
-}
-
-/** One sentence on what needs Sammy, built only from what could actually be read. */
-function todo(data) {
-  const jobs = [];
-  if (known(data.guestbook) && data.guestbook.value.pending) jobs.push(`${plural(data.guestbook.value.pending, 'guestbook message is', 'guestbook messages are')} waiting for you`);
-  if (known(data.reports) && data.reports.value) jobs.push(`${plural(data.reports.value, 'report is', 'reports are')} stored`);
-  const attention = Object.values(data.connections).filter((connection) => connection.state !== 'connected').map((connection) => connection.label);
-  if (attention.length === 1) jobs.push(`${attention[0]} needs a look under Connections`);
-  if (attention.length === 2) jobs.push(`${attention.join(' and ')} need a look under Connections`);
-  if (attention.length > 2) jobs.push(`${attention.length} platforms need a look under Connections`);
-  if (!jobs.length) return 'Nothing is waiting on you. Go boop something.';
-  const sentence = jobs.length === 1 ? jobs[0] : `${jobs.slice(0, -1).join(', ')} and ${jobs.at(-1)}`;
-  return `${sentence[0].toUpperCase()}${sentence.slice(1)}.`;
-}
-
-function tile({href, label, value, note, tone = ''}) {
-  const inner = `<span class="tile-label">${label}</span><strong>${value}</strong><span class="tile-note">${note}</span>`;
-  const className = `tile${tone ? ` ${tone}` : ''}`;
-  return href ? `<a class="${className}" href="${href}">${inner}</a>` : `<div class="${className}">${inner}</div>`;
-}
-
-const unavailable = (label, note = 'Couldn’t be read just now') => ({label, value: '–', note});
-
-/**
- * The overview at /admin/. `data` holds settled lookups, `{ok, value}` each, so one missing
- * binding or failed read shows as a dash on its own tile instead of taking the page down.
- */
-export function overviewPage(data, {counts, now = new Date()} = {}) {
-  const guestbook = known(data.guestbook)
-    ? tile({
-      href: '/admin/guestbook',
-      label: 'Guestbook',
-      value: escapeHtml(data.guestbook.value.pending),
-      note: `${data.guestbook.value.pending === 1 ? 'message' : 'messages'} waiting · ${escapeHtml(data.guestbook.value.approved)} public`,
-      tone: data.guestbook.value.pending ? 'attention' : ''
-    })
-    : tile({href: '/admin/guestbook', ...unavailable('Guestbook')});
-  const reports = known(data.reports)
-    ? tile({href: '/admin/reports', label: 'Reports', value: escapeHtml(data.reports.value), note: 'stored, each kept 12 months', tone: data.reports.value ? 'attention' : ''})
-    : tile({href: '/admin/reports', ...unavailable('Reports')});
-  const boops = known(data.boops)
-    ? tile({label: 'Boops', value: escapeHtml(data.boops.value.toLocaleString('en-US')), note: 'on the now page, all time'})
-    : tile(unavailable('Boops'));
-  // This tile is about Twitch, so a TikTok answer alone cannot fill it in. The combined snapshot
-  // keeps the Twitch check under `twitch`; when that check failed, the tile says so.
-  const twitch = known(data.live) ? data.live.value.twitch : null;
-  const live = twitch
-    ? tile({
-      href: 'https://www.twitch.tv/akasammythepuppy',
-      label: 'Twitch',
-      value: twitch.live ? 'Live' : 'Offline',
-      note: `checked ${escapeHtml(clock(new Date(twitch.polledAt)))}`,
-      tone: twitch.live ? 'live' : ''
-    })
-    : tile({href: 'https://www.twitch.tv/akasammythepuppy', ...unavailable('Twitch', 'No fresh reading from the poller')});
-
-  const connections = Object.entries(data.connections).map(([id, connection]) =>
-    `<li><span>${escapeHtml(connection.label)}</span><span class="tag ${escapeHtml(connection.state)}">${escapeHtml(connection.state)}</span></li>`).join('');
-
-  const version = data.version;
-  const deployed = version?.timestamp ? stamp(new Date(version.timestamp)) : 'Not reported';
-  const versionId = version?.id ? `<code>${escapeHtml(String(version.id).slice(0, 8))}</code>` : 'Not reported';
-
-  return page('Overview', `
-<section class="hero" aria-labelledby="overview-title">
-<div><p class="eyebrow">${escapeHtml(dayLine(now))}</p>
-<h1 id="overview-title">${greeting(now)}, Sammy</h1>
-<p class="sub">${escapeHtml(todo(data))}</p></div>
-<img alt="" height="160" src="/assets/images/sammy-art-480.webp" width="160"/>
-</section>
-<h2 class="section-title" id="glance">At a glance</h2>
-<div class="tiles">${guestbook}${reports}${boops}${live}</div>
-<div class="panels">
-<section class="panel" aria-labelledby="connections-title">
-<h2 id="connections-title">Platform connections</h2>
-<ul class="rows">${connections}</ul>
-<p class="more"><a href="/admin/connections">Manage connections</a></p>
-</section>
-<section class="panel" aria-labelledby="site-title">
-<h2 id="site-title">The site</h2>
-<ul class="rows">
-<li><span>Deployed</span><span class="value">${escapeHtml(deployed)}</span></li>
-<li><span>Version</span><span class="value">${versionId}</span></li>
-</ul>
-<p class="more"><a href="${REPOSITORY}/actions">Builds on GitHub</a> · <a href="https://dash.cloudflare.com/">Cloudflare</a></p>
-</section>
-<section class="panel" aria-labelledby="shortcuts-title">
-<h2 id="shortcuts-title">Shortcuts</h2>
-<ul class="rows">
-<li><a href="/now/">Now page</a><a href="/guestbook/">Public guestbook</a></li>
-<li><a href="/report/">Report form</a><a href="/changelog/">Changelog</a></li>
-</ul>
-<form method="post" action="/admin/reports/test"><button class="ghost">Send a test report</button></form>
-</section>
-</div>`, {current: '/admin', counts});
 }

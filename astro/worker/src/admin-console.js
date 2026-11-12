@@ -12,7 +12,12 @@
 const SESSION_TOUCH_SECONDS = 60;
 
 /** Pages served by the console's Worker. Everything else under /admin is still served here. */
-export const CONSOLE_PATHS = [/^\/admin\/activity\/?$/, /^\/admin\/sessions\/?$/, /^\/admin\/system\/?$/, /^\/admin\/api\/console\//];
+export const CONSOLE_PATHS = [
+  /^\/admin\/?$/,
+  /^\/admin\/(activity|sessions|system)\/?$/,
+  /^\/admin\/(guestbook|settings|seo|backup)(\/.*)?$/,
+  /^\/admin\/api\/console\//
+];
 export const CRON_TICK_PATH = '/admin/api/cron/tick';
 export const isConsolePath = (path) => CONSOLE_PATHS.some((pattern) => pattern.test(path));
 
@@ -90,7 +95,9 @@ export function consoleRequest(request, session) {
   headers.set('x-admin-client-ip', clientIp(request));
   const ray = request.headers.get('cf-ray');
   if (ray) headers.set('x-request-id', ray);
-  return new Request(request.url, {method: request.method, headers, body: ['GET', 'HEAD'].includes(request.method) ? null : request.body, redirect: 'manual'});
+  const hasBody = !['GET', 'HEAD'].includes(request.method) && request.body;
+  // duplex: Node's fetch needs it to send a streamed body (the tests run there); workerd ignores it.
+  return new Request(request.url, {method: request.method, headers, body: hasBody ? request.body : null, redirect: 'manual', ...(hasBody ? {duplex: 'half'} : {})});
 }
 
 /** Hands a request to the console, or says plainly that it isn't deployed. */

@@ -1,0 +1,126 @@
+---
+// Every built page as search engines see it, from the build's own report (astro/tools/admin-report.mjs,
+// served by the site Worker), and a button that tells IndexNow about recent changes.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+
+const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
+const SEARCH_TOOLS = [
+  ['Google Search Console', 'https://search.google.com/search-console?resource_id=sc-domain%3Aakasammythepuppy.me'],
+  ['Bing Webmaster Tools', 'https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fakasammythepuppy.me%2F'],
+  ['PageSpeed Insights', 'https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fakasammythepuppy.me%2F'],
+  ['Rich Results Test', 'https://search.google.com/test/rich-results?url=https%3A%2F%2Fakasammythepuppy.me%2F'],
+  ['robots.txt', `${SITE}/robots.txt`],
+  ['sitemap.xml', `${SITE}/sitemap.xml`],
+  ['llms.txt', `${SITE}/llms.txt`]
+];
+const VIEWS = {
+  all: ['All pages', () => true],
+  issues: ['Need a look', (item) => item.issues.length > 0],
+  sitemap: ['In the sitemap', (item) => item.listed],
+  translations: ['Translations', (item) => !item.listed]
+};
+
+const identity = Astro.locals.identity;
+let message = null;
+let error = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const days = [1, 7, 30].includes(Number(form.get('days'))) ? Number(form.get('days')) : 7;
+  const result = await backendJson(env, Astro.request, '/indexnow', { method: 'POST', body: { days } })
+    .catch(() => ({ ok: false, text: 'The site Worker couldn’t be reached. Try again in a minute.' }));
+  if (result.ok) message = result.text;
+  else { error = result.text; Astro.response.status = 502; }
+  Astro.locals.audit = result.ok ? { action: 'seo.indexnow', target: `pages changed in ${days} ${days === 1 ? 'day' : 'days'}`, detail: result.text } : false;
+}
+
+let report = null;
+let failed = false;
+try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; }
+const show = Astro.url.searchParams.get('show');
+const view = VIEWS[show] ? show : 'all';
+const pages = report?.pages ?? [];
+const flagged = pages.filter(VIEWS.issues[1]).length;
+const listed = pages.filter(VIEWS.sitemap[1]).length;
+const rows = pages.filter(VIEWS[view][1]);
+const tiles = [
+  ['Pages checked', pages.length, 'every built page'],
+  ['In the sitemap', listed, 'English pages search engines are given'],
+  ['Translations', pages.length - listed, 'linked from their English pages'],
+  ['Need a look', flagged, flagged ? 'see the flags below' : 'nothing flagged', flagged ? 'warn' : '']
+];
+---
+<Admin title="SEO" crumbs={[{ label: 'Site' }, { label: 'SEO' }]}>
+  <div class="page-head">
+    <div>
+      <h1>SEO</h1>
+      {report && <p class="sub">Every page as search engines see it, measured from build <code>{report.build}</code> on {when(report.generatedAt)}. Titles over {report.limits.title} characters and descriptions outside {report.limits.descriptionMin} to {report.limits.descriptionMax} are flagged.</p>}
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {failed ? (
+    <State kind="error" title="The SEO report couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : !report ? (
+    <State kind="empty" title="No report yet"><p>The build writes it at the end of every deploy, so it will be here after the next one.</p></State>
+  ) : (
+    <>
+      <div class="tiles">
+        {tiles.map(([label, value, note, tone]) => (
+          <div class="tile"><span class="tile-label">{label}</span><strong class:list={['stat', tone && `tone-${tone}`]}>{value.toLocaleString('en-US')}</strong><span class="sub">{note}</span></div>
+        ))}
+      </div>
+      <div class="grid">
+        <section class="panel" aria-labelledby="indexnow-title">
+          <h2 id="indexnow-title">Tell search engines</h2>
+          <p>Sends recently changed pages to IndexNow, which Bing, Yandex, Seznam and Naver read. Google doesn’t use it, so check Google in Search Console.</p>
+          <form method="post" class="stack">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <label class="field"><span>Pages changed in the last</span>
+              <select name="days"><option value="1">day</option><option value="7" selected>7 days</option><option value="30">30 days</option></select>
+            </label>
+            <div class="actions"><button type="submit">Send to IndexNow</button></div>
+          </form>
+        </section>
+        <section class="panel" aria-labelledby="tools-title">
+          <h2 id="tools-title">Search tools</h2>
+          <ul class="links">{SEARCH_TOOLS.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+        </section>
+        <section class="panel" aria-labelledby="rules-title">
+          <h2 id="rules-title">Site-wide rules</h2>
+          <ul class="rows">
+            <li><span>Every page</span><span>One H1, self-canonical, index and follow</span></li>
+            <li><span>Search title</span><span>{report.limits.title} characters or less</span></li>
+            <li><span>Description</span><span>{report.limits.descriptionMin} to {report.limits.descriptionMax} characters</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <nav class="filters" aria-label="Show">
+        {Object.entries(VIEWS).map(([key, [label, keep]]) => (
+          <a class="filter" href={key === 'all' ? '/admin/seo' : `/admin/seo?show=${key}`} aria-current={key === view ? 'page' : undefined}>{label} ({pages.filter(keep).length})</a>
+        ))}
+      </nav>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Pages and what search engines see</caption>
+          <thead><tr><th scope="col">Page</th><th scope="col">Title</th><th scope="col">Description</th><th scope="col">Checks</th></tr></thead>
+          <tbody>
+            {rows.length ? rows.map((item) => (
+              <tr>
+                <td data-label="Page"><a href={SITE + item.path}>{item.path}</a></td>
+                <td data-label="Title"><span class="clip" title={item.title ?? ''}>{item.title ?? '—'}</span>{item.title && <span class="measure">{item.title.length} characters</span>}</td>
+                <td data-label="Description"><span class="clip" title={item.description ?? ''}>{item.description ?? '—'}</span>{item.description && <span class="measure">{item.description.length} characters</span>}</td>
+                <td data-label="Checks">{item.issues.length ? item.issues.map((issue) => <span class="tag warn">{issue}</span>) : <span class="tag ok">Looks good</span>}</td>
+              </tr>
+            )) : <tr><td colspan="4">Nothing here.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+</Admin>

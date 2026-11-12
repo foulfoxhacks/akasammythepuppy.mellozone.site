@@ -1,0 +1,116 @@
+---
+// Site settings, kept in D1 and applied by the site Worker as pages are served (site-settings.js,
+// shared with it, so both read and check settings with the same code). A change reaches every page
+// within the site Worker's cache time, with no rebuild.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import { AD_PLACES, CACHE_SECONDS, LIMITS, VERIFICATION, readAds, readAnnouncement, readSettings, readVerification, saveSetting } from '../../../../astro/worker/src/site-settings.js';
+
+const identity = Astro.locals.identity;
+let message = null;
+let error = null;
+let typed = {};
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const section = form.get('section');
+  const keep = () => Object.fromEntries([...form.entries()].map(([key, value]) => [key, String(value)]));
+  if (section === 'announcement') {
+    const result = readAnnouncement(form);
+    if (result.error) { error = result.error; typed.announcement = { ...keep(), on: form.get('on') === '1' }; }
+    else { await saveSetting(env, 'announcement', result.value); message = result.value.on ? 'Saved. The announcement is showing.' : 'Saved. The announcement is hidden.'; }
+  } else if (section === 'verification') {
+    const result = readVerification(form);
+    if (result.error) { error = result.error; typed.verification = keep(); }
+    else {
+      await saveSetting(env, 'verification', result.value);
+      const count = Object.keys(result.value).length;
+      message = count ? `Saved ${count} verification ${count === 1 ? 'code' : 'codes'}. They’re on the home page now.` : 'Saved. No verification codes are set.';
+    }
+  } else if (section === 'ads') {
+    const result = readAds(form);
+    if (result.error) { error = result.error; typed.ads = { ...keep(), on: form.get('on') === '1' }; }
+    else { await saveSetting(env, 'ads', result.value); message = result.value.on ? 'Saved. Ads show to visitors who allow marketing.' : 'Saved. Ads are off.'; }
+  } else if (section === 'guestbook') {
+    const open = form.get('open') === '1';
+    await saveSetting(env, 'guestbook', { open });
+    message = open ? 'The guestbook is open again.' : 'The guestbook is closed to new messages.';
+  } else {
+    error = 'That setting wasn’t recognised.';
+  }
+  // What changed, never a value someone typed into a code field.
+  Astro.locals.audit = error ? false : { action: `settings.${section}`, target: String(section) };
+  if (error) Astro.response.status = 400;
+}
+
+const saved = await readSettings(env);
+const settings = { ...saved, ...typed };
+const announcement = settings.announcement;
+const ads = settings.ads ?? {};
+const open = saved.guestbook?.open !== false;
+---
+<Admin title="Settings" crumbs={[{ label: 'Site' }, { label: 'Settings' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Settings</h1>
+      <p class="sub">Site controls. A change reaches every page within about {CACHE_SECONDS} seconds, with no rebuild.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  <section class="panel" aria-labelledby="announcement-title">
+    <h2 id="announcement-title">Announcement bar</h2>
+    <p>A short message at the top of every page. It shows in English on every language’s pages. It’s {saved.announcement.on ? 'showing now' : 'hidden'}.</p>
+    {saved.announcement.on && saved.announcement.message && (
+      <p class="preview" aria-label="How it looks">{saved.announcement.message}{saved.announcement.link && saved.announcement.linkText && <> <u>{saved.announcement.linkText}</u></>}</p>
+    )}
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="section" value="announcement" />
+      <label class="check"><input type="checkbox" name="on" value="1" checked={announcement.on} /> Show the announcement</label>
+      <label class="field"><span>Message</span><input type="text" name="message" maxlength={LIMITS.message} value={announcement.message ?? ''} /><small>Up to {LIMITS.message} characters.</small></label>
+      <label class="field"><span>Link address, if any</span><input type="text" name="link" maxlength={LIMITS.link} value={announcement.link ?? ''} placeholder="/live/ or https://…" /><small>A path on this site, like /live/, or an https address.</small></label>
+      <label class="field"><span>Link text</span><input type="text" name="linkText" maxlength={LIMITS.linkText} value={announcement.linkText ?? ''} placeholder="Watch live" /></label>
+      <div class="actions"><button type="submit">Save announcement</button></div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="verification-title">
+    <h2 id="verification-title">Search engine verification</h2>
+    <p>Paste the code each service gives you, or its whole meta tag. They go on the home page, which is where each service checks. Naver and Seznam are also verified by files the site already serves.</p>
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="section" value="verification" />
+      {VERIFICATION.map(({ key, meta, label }) => (
+        <label class="field"><span>{label}</span><input type="text" name={key} maxlength="400" value={settings.verification?.[key] ?? ''} placeholder={meta} /></label>
+      ))}
+      <div class="actions"><button type="submit">Save verification codes</button></div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="ads-title">
+    <h2 id="ads-title">Ads</h2>
+    <p>Google AdSense ads, in a marked box after each blog post and changelog entry and after their lists, and nowhere else. They load only for visitors who allow marketing in the cookie banner. Ads are <strong>{saved.ads?.on ? 'on' : 'off'}</strong>.</p>
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="section" value="ads" />
+      <label class="check"><input type="checkbox" name="on" value="1" checked={ads.on} /> Show ads</label>
+      <label class="field"><span>Publisher ID</span><input type="text" name="client" maxlength="40" value={ads.client ?? ''} placeholder="ca-pub-…" /><small>The same ID as in ads.txt.</small></label>
+      {AD_PLACES.map(({ key, label }) => (
+        <label class="field"><span>{label}</span><input type="text" name={key} maxlength="2000" value={ads[key] ?? ''} placeholder="Ad unit number" /><small>In AdSense, create a display ad unit and paste its number (data-ad-slot) or its whole code. Leave empty for no ad here.</small></label>
+      ))}
+      <div class="actions"><button type="submit">Save ads</button></div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="guestbook-title">
+    <h2 id="guestbook-title">Guestbook</h2>
+    <p>The guestbook is <strong>{open ? 'open' : 'closed'}</strong> to new messages. Closing it replaces the form with a short note and turns new messages away. Approved messages stay up either way.</p>
+    <form method="post">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="section" value="guestbook" />
+      <input type="hidden" name="open" value={open ? '0' : '1'} />
+      <button class:list={[{ ghost: open }]} type="submit">{open ? 'Close the guestbook' : 'Open the guestbook'}</button>
+    </form>
+  </section>
+</Admin>

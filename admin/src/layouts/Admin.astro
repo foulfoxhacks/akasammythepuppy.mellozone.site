@@ -17,6 +17,8 @@ const theme = preferences?.theme && preferences.theme !== 'system' ? preferences
 const groups = visibleGroups(identity);
 const path = Astro.url.pathname;
 const signedInWith = { github: 'GitHub', discord: 'Discord', google: 'Google' }[identity?.via] ?? identity?.via;
+const counts = Astro.locals.counts ?? {};
+const badge = (item) => (item.count ? Number(counts[item.count]) || 0 : 0);
 ---
 <!doctype html>
 <html lang="en" data-theme={theme}>
@@ -40,7 +42,7 @@ const signedInWith = { github: 'GitHub', discord: 'Discord', google: 'Google' }[
               <p class="nav-group-label" id={`group-${group.label}`}>{group.label}</p>
               <ul class="nav-group" aria-labelledby={`group-${group.label}`}>
                 {group.items.map((item) => (
-                  <li><a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>{item.label}</a></li>
+                  <li><a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>{item.label}{badge(item) > 0 && <span class="count">{badge(item)}<span class="sr-only"> {item.counted}</span></span>}</a></li>
                 ))}
               </ul>
             </div>
@@ -65,7 +67,7 @@ const signedInWith = { github: 'GitHub', discord: 'Discord', google: 'Google' }[
                   <p class="nav-group-label">{group.label}</p>
                   <ul class="nav-group">
                     {group.items.map((item) => (
-                      <li><a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>{item.label}</a></li>
+                      <li><a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>{item.label}{badge(item) > 0 && <span class="count">{badge(item)}<span class="sr-only"> {item.counted}</span></span>}</a></li>
                     ))}
                   </ul>
                 </div>

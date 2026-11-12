@@ -29,6 +29,12 @@ export const can = (identity, needed) => Boolean(identity) && allows(ROLES[ident
  * not listed is refused. `token` routes check their own bearer token instead of a session.
  */
 export const ROUTES = [
+  {pattern: /^\/admin\/?$/, GET: 'content:read:all'},
+  {pattern: /^\/admin\/guestbook\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'guestbook.moderate'},
+  {pattern: /^\/admin\/settings\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'settings.update'},
+  {pattern: /^\/admin\/seo\/?$/, GET: 'seo:read:all', POST: 'seo:manage:all', action: 'seo.indexnow'},
+  {pattern: /^\/admin\/backup\/?$/, GET: 'settings:read:all'},
+  {pattern: /^\/admin\/backup\/(settings\.json|guestbook\.csv|reports\.csv|all\.json)$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/activity\/?$/, GET: 'audit:read:all'},
   {pattern: /^\/admin\/sessions\/?$/, GET: 'users:read:all', POST: 'users:manage:all', action: 'session.revoke'},
   {pattern: /^\/admin\/system\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'system.update'},

@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import worker from '../worker/src/worker.js';
 import { PLATFORMS } from '../worker/src/admin-connections.js';
-import { overviewPage } from '../worker/src/admin-ui.js';
 
 const SITE = 'https://akasammythepuppy.me';
 const POLLER_TOKEN = 'p'.repeat(48);
@@ -123,6 +122,14 @@ const get = (path, {env, cookie, headers = {}} = {}) =>
   worker.fetch(new Request(`${SITE}${path}`, {headers: {...(cookie ? {cookie} : {}), ...headers}}), env);
 const post = (path, {env, cookie} = {}) =>
   worker.fetch(new Request(`${SITE}${path}`, {method: 'POST', headers: cookie ? {cookie} : {}}), env);
+
+// The console's calls into this Worker (backendRequest), as its SITE binding makes them: at a
+// hostname only a service binding reaches, carrying the browser's own session cookie.
+const BACKEND = 'https://admin-backend.internal';
+const backendGet = (path, {env, cookie} = {}) =>
+  worker.fetch(new Request(`${BACKEND}${path}`, {headers: {accept: 'application/json', ...(cookie ? {cookie} : {})}}), env);
+const backendPost = (path, body, {env, cookie} = {}) =>
+  worker.fetch(new Request(`${BACKEND}${path}`, {method: 'POST', headers: {'content-type': 'application/json', ...(cookie ? {cookie} : {})}, body: JSON.stringify(body)}), env);
 
 const cookieValue = (response, name) => (response.headers.getSetCookie?.() ?? [response.headers.get('set-cookie') ?? ''])
   .map((line) => line.split(';')[0])
@@ -578,36 +585,32 @@ const poller = (viewers) => ({
   fetch: async () => new Response(JSON.stringify({metrics: {viewers: {current: true, value: viewers, observedAt: new Date().toISOString()}}}), {headers: {'content-type': 'application/json'}})
 });
 
-test('the overview is the landing page once signed in, and marks itself in the tabs', async () => {
-  const env = stubEnv();
+test('the dashboard is the console’s, and the sections still served here mark their own tabs', async () => {
+  const admin = consoleBinding();
+  const env = stubEnv({ADMIN: admin});
   const {session} = await signIn(env);
-  const response = await get('/admin/', {env, cookie: session});
-  assert.equal(response.status, 200);
-  const body = await response.text();
-  assert.match(body, /Sammy’s control panel/);
-  assert.match(body, /<h1 id="overview-title">(Still up|Good morning|Good afternoon|Good evening), Sammy<\/h1>/);
-  assert.match(body, /<a href="\/admin\/" aria-current="page">Overview<\/a>/);
-  assert.match(body, /<form method="post" action="\/admin\/logout">/, 'signing out is on every signed-in page');
-  assert.doesNotMatch(body, /<script/i, 'the overview runs no scripts');
+  assert.equal(await (await get('/admin/', {env, cookie: session})).text(), 'console page');
+  assert.equal(new URL(admin.received[0].url).pathname, '/admin/');
   for (const [path, label] of [['/admin/connections', 'Connections'], ['/admin/reports', 'Reports']]) {
     const section = await (await get(path, {env: {...env, REPORTS: {list: async () => ({keys: []})}}, cookie: session})).text();
     assert.match(section, new RegExp(`<a href="${path}" aria-current="page">${label}</a>`), `${path} marks its own tab`);
+    assert.match(section, /<form method="post" action="\/admin\/logout">/, 'signing out is on every signed-in page');
   }
 });
 
-test('a missing binding or a failed read is a dash on its own tile, not an error page', async () => {
+test('the backend’s overview reports each part on its own, so one failed read is only that part', async () => {
   const env = stubEnv({SOCIAL_POLLER: {fetch: async () => { throw new Error('down'); }}});
   const {session} = await signIn(env);
-  const response = await get('/admin/', {env, cookie: session});
+  const response = await backendGet('/overview', {env, cookie: session});
   assert.equal(response.status, 200);
-  const body = await response.text();
-  assert.equal((body.match(/<strong>–<\/strong>/g) ?? []).length, 4, 'guestbook, reports, boops and Twitch each show a dash');
-  assert.match(body, /Couldn’t be read just now/);
-  assert.match(body, /No fresh reading from the poller/);
-  assert.doesNotMatch(body, /class="count"/, 'no badge is invented when nothing could be counted');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const body = await response.json();
+  for (const part of ['guestbook', 'reports', 'boops', 'live']) assert.equal(body[part].ok, false, `${part} couldn’t be read`);
+  assert.equal(Object.keys(body.connections).length, Object.keys(PLATFORMS).length, 'the connections are still listed');
+  assert.deepEqual(await (await backendGet('/counts', {env, cookie: session})).json(), {guestbook: 0, reports: 0}, 'no count is invented');
 });
 
-test('the overview counts what waits and says so in one sentence', async () => {
+test('the backend’s overview and counts carry what waits, the live reading and the deployed version', async () => {
   const env = stubEnv({
     SITE_DB: siteDb({pending: 2, approved: 5, boops: 1041}),
     REPORTS: {list: async () => ({keys: [{name: 'report:1'}]})},
@@ -615,38 +618,15 @@ test('the overview counts what waits and says so in one sentence', async () => {
     CF_VERSION_METADATA: {id: 'abcdef1234567890', tag: '', timestamp: '2026-11-09T15:00:00.000Z'}
   });
   const {session} = await signIn(env);
-  const body = await (await get('/admin/', {env, cookie: session})).text();
-  assert.match(body, /2 guestbook messages are waiting for you, 1 report is stored and 4 platforms need a look under Connections\./);
-  assert.match(body, /<span class="tile-label">Guestbook<\/span><strong>2<\/strong><span class="tile-note">messages waiting · 5 public<\/span>/);
-  assert.match(body, /<strong>1,041<\/strong>/);
-  assert.match(body, /class="tile live"[^>]*><span class="tile-label">Twitch<\/span><strong>Live<\/strong>/);
-  assert.match(body, /Guestbook <span class="count">2<span class="sr"> waiting<\/span><\/span>/);
-  assert.match(body, /Reports <span class="count">1<span class="sr"> stored<\/span><\/span>/);
-  assert.match(body, /<code>abcdef12<\/code>/, 'the deployed version is shown short');
-});
-
-test('everything the overview prints from outside is escaped', () => {
-  const data = {
-    guestbook: {ok: true, value: {pending: 0, approved: 0}},
-    reports: {ok: true, value: 0},
-    boops: {ok: true, value: 0},
-    live: {ok: false},
-    connections: {tiktok: {label: '<img src=x onerror=alert(1)>', state: 'missing"><script>'}},
-    version: {id: '<script>alert(1)</script>', timestamp: null}
-  };
-  const body = overviewPage(data);
-  assert.doesNotMatch(body, /<script>|<img src=x/);
-  assert.match(body, /&lt;img src=x onerror=alert\(1\)&gt;/);
-});
-
-test('the greeting follows the time in Sammy’s time zone', () => {
-  const data = {guestbook: {ok: false}, reports: {ok: false}, boops: {ok: false}, live: {ok: false}, connections: {}, version: null};
-  const at = (iso) => overviewPage(data, {now: new Date(iso)}).match(/<h1 id="overview-title">([^<]+)</)[1];
-  assert.equal(at('2026-11-09T08:00:00Z'), 'Still up, Sammy', '3 a.m. in New York');
-  assert.equal(at('2026-11-09T14:00:00Z'), 'Good morning, Sammy');
-  assert.equal(at('2026-11-09T19:00:00Z'), 'Good afternoon, Sammy');
-  assert.equal(at('2026-11-10T02:00:00Z'), 'Good evening, Sammy');
-  assert.match(overviewPage(data, {now: new Date('2026-11-09T14:00:00Z')}), /Nothing is waiting on you\. Go boop something\./);
+  const body = await (await backendGet('/overview', {env, cookie: session})).json();
+  assert.deepEqual(body.guestbook, {ok: true, value: {pending: 2, approved: 5}});
+  assert.deepEqual(body.reports, {ok: true, value: 1});
+  assert.deepEqual(body.boops, {ok: true, value: 1041});
+  assert.equal(body.live.ok, true);
+  assert.equal(body.live.value.twitch.live, true);
+  assert.equal(Object.values(body.connections).filter((connection) => connection.state !== 'connected').length, 4);
+  assert.equal(body.version.id, 'abcdef1234567890');
+  assert.deepEqual(await (await backendGet('/counts', {env, cookie: session})).json(), {guestbook: 2, reports: 1});
 });
 
 // ---------------------------------------------------------------------------- sign-in failures
@@ -759,44 +739,40 @@ test('the build report is only ever served inside a signed-in page, never as a f
 test('the sidebar groups every section, and each section marks itself', async () => {
   const env = stubEnv({ASSETS: reportAssets(), SITE_DB: settingsStore()});
   const {session} = await signIn(env);
-  const overview = await (await get('/admin/', {env, cookie: session})).text();
-  for (const group of ['Site', 'Community', 'Platforms']) assert.match(overview, new RegExp(`<p class="group" aria-hidden="true">${group}</p>`));
-  for (const [path, label] of [['/admin/content', 'Content'], ['/admin/seo', 'SEO'], ['/admin/settings', 'Settings']]) {
+  for (const [path, label] of [['/admin/content', 'Content'], ['/admin/connections', 'Connections']]) {
     const response = await get(path, {env, cookie: session});
     assert.equal(response.status, 200, path);
     const body = await response.text();
+    for (const group of ['Site', 'Community', 'Platforms']) assert.match(body, new RegExp(`<p class="group" aria-hidden="true">${group}</p>`));
     assert.match(body, new RegExp(`<a href="${path}" aria-current="page">${label}</a>`), `${path} marks its own tab`);
     assert.doesNotMatch(body, /<script/i, `${path} runs no scripts`);
   }
 });
 
-test('the SEO section lists every page, flags what needs a look, and escapes what it shows', async () => {
+test('the backend serves the build’s report to the console, and only with a session', async () => {
   const env = stubEnv({ASSETS: reportAssets()});
   const {session} = await signIn(env);
-  const all = await (await get('/admin/seo', {env, cookie: session})).text();
-  assert.match(all, /build <code>2026\.11\.10-abc1234<\/code>/);
-  assert.match(all, /<a href="\/admin\/seo\?show=issues">Need a look \(1\)<\/a>/);
-  assert.match(all, /<span class="flag">2 main headings<\/span>/);
-  assert.doesNotMatch(all, /<script>alert/);
-  assert.match(all, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  const issues = await (await get('/admin/seo?show=issues', {env, cookie: session})).text();
-  assert.match(issues, /href="https:\/\/akasammythepuppy\.me\/about\/"/);
-  assert.doesNotMatch(issues, /href="https:\/\/akasammythepuppy\.me\/es\/about\/"/, 'pages without issues are filtered out');
-  const missing = await (await get('/admin/seo', {env: stubEnv({ASSETS: reportAssets(null)}), cookie: session})).text();
-  assert.match(missing, /This build has no report yet/);
+  const {report} = await (await backendGet('/report', {env, cookie: session})).json();
+  assert.equal(report.build, '2026.11.10-abc1234');
+  assert.ok(report.pages.some((item) => item.path === '/about/' && item.issues.includes('2 main headings')));
+  assert.equal((await backendGet('/report', {env})).status, 401, 'without the session cookie it answers nothing');
+  assert.deepEqual(await (await backendGet('/report', {env: stubEnv({ASSETS: reportAssets(null)}), cookie: session})).json(), {report: null});
 });
 
-test('IndexNow is sent from the SEO section with a POST, and the answer is reported back', async () => {
+test('IndexNow is sent through the backend with a POST, and the answer is reported back', async () => {
   const env = stubEnv({ASSETS: reportAssets()});
   const {session} = await signIn(env);
-  assert.equal((await get('/admin/seo/indexnow', {env, cookie: session})).headers.get('location'), '/admin/seo', 'a GET sends nothing');
+  assert.equal((await backendGet('/indexnow', {env, cookie: session})).status, 404, 'a GET sends nothing');
   const previous = globalThis.fetch;
   const sent = [];
   globalThis.fetch = async (url, init) => { sent.push({url: String(url), body: JSON.parse(init.body)}); return new Response(null, {status: 200}); };
   try {
-    const response = await postForm('/admin/seo/indexnow', {days: '7'}, {env, cookie: session});
-    assert.match(decodeURIComponent(response.headers.get('location')), /^\/admin\/seo\?message=Sent 1 page changed in the last 7 days/);
+    const result = await (await backendPost('/indexnow', {days: 7}, {env, cookie: session})).json();
+    assert.equal(result.ok, true);
+    assert.match(result.text, /^Sent 1 page changed in the last 7 days/);
     assert.deepEqual(sent[0].body.urlList, ['https://akasammythepuppy.me/']);
+    await backendPost('/indexnow', {days: 9999}, {env, cookie: session});
+    assert.equal(sent.length, 2, 'an odd span still sends, over the default week');
   } finally {
     globalThis.fetch = previous;
   }
@@ -814,27 +790,15 @@ test('the content library lists posts and changelog entries with their edit link
   assert.match(body, /<span class="flag">Search title is 61 characters<\/span>/);
 });
 
-test('settings save through the panel, and a mistake keeps what was typed', async () => {
+test('settings are the console’s now: every settings address goes there and nothing is saved here', async () => {
   const db = settingsStore();
-  const env = stubEnv({SITE_DB: db});
+  const admin = consoleBinding();
+  const env = stubEnv({SITE_DB: db, ADMIN: admin});
   const {session} = await signIn(env);
-  assert.equal((await get('/admin/settings/announcement', {env, cookie: session})).headers.get('location'), '/admin/settings', 'a GET saves nothing');
-
-  const saved = await postForm('/admin/settings/announcement', {on: '1', message: 'Live tonight!', link: '/live/', linkText: 'Watch'}, {env, cookie: session});
-  assert.match(decodeURIComponent(saved.headers.get('location')), /message=Saved\. The announcement is showing\./);
-  assert.deepEqual(JSON.parse(db.store.get('announcement')), {on: true, message: 'Live tonight!', link: '/live/', linkText: 'Watch'});
-  assert.match(await (await get('/admin/settings', {env, cookie: session})).text(), /<p class="preview" aria-label="How it looks">Live tonight! <u>Watch<\/u><\/p>/);
-
-  const refused = await postForm('/admin/settings/announcement', {on: '1', message: 'Keep this text', link: 'javascript:alert(1)', linkText: 'Go'}, {env, cookie: session});
-  assert.equal(refused.status, 400);
-  const page = await refused.text();
-  assert.match(page, /The link must be a path on this site/);
-  assert.match(page, /name="message" maxlength="200" value="Keep this text"/, 'what was typed is still there');
-  assert.equal(JSON.parse(db.store.get('announcement')).message, 'Live tonight!', 'nothing was saved');
-
-  await postForm('/admin/settings/guestbook', {open: '0'}, {env, cookie: session});
-  assert.deepEqual(JSON.parse(db.store.get('guestbook')), {open: false});
-  assert.match(await (await get('/admin/settings', {env, cookie: session})).text(), /<button>Open the guestbook<\/button>/);
+  assert.equal(await (await get('/admin/settings', {env, cookie: session})).text(), 'console page');
+  await postForm('/admin/settings/announcement', {on: '1', message: 'Live tonight!'}, {env, cookie: session});
+  assert.deepEqual(admin.received.map((sent) => `${sent.method} ${new URL(sent.url).pathname}`), ['GET /admin/settings', 'POST /admin/settings/announcement']);
+  assert.equal(db.store.size, 0);
 });
 
 test('settings need a session like everything else', async () => {
@@ -1041,43 +1005,6 @@ test('a session from before publishing existed is asked to sign in again', async
 });
 
 // ---------------------------------------------------------------------------- verification and import
-
-test('verification codes save from Settings, and a bad one keeps what was typed', async () => {
-  const db = settingsStore();
-  const env = stubEnv({SITE_DB: db});
-  const {session} = await signIn(env);
-  const page = await (await get('/admin/settings', {env, cookie: session})).text();
-  assert.match(page, /<h2 id="verification-title">Search engine verification<\/h2>/);
-  const saved = await postForm('/admin/settings/verification', {google: '<meta name="google-site-verification" content="abc123">', bing: ''}, {env, cookie: session});
-  assert.match(decodeURIComponent(saved.headers.get('location')), /Saved 1 verification code/);
-  assert.deepEqual(JSON.parse(db.store.get('verification')), {google: 'abc123'});
-  const refused = await postForm('/admin/settings/verification', {google: 'abc123', yandex: 'bad"code'}, {env, cookie: session});
-  assert.equal(refused.status, 400);
-  const again = await refused.text();
-  assert.match(again, /Yandex Webmaster: a verification code is letters/);
-  assert.match(again, /name="yandex" maxlength="400" value="bad&quot;code"/);
-  assert.deepEqual(JSON.parse(db.store.get('verification')), {google: 'abc123'}, 'nothing was saved');
-});
-
-test('ads save from Settings with a pasted ad code, and a bad unit keeps what was typed', async () => {
-  const db = settingsStore();
-  const env = stubEnv({SITE_DB: db});
-  const {session} = await signIn(env);
-  const page = await (await get('/admin/settings', {env, cookie: session})).text();
-  assert.match(page, /<h2 id="ads-title">Ads<\/h2>/);
-  assert.match(page, /Ads are <strong>off<\/strong>/);
-  assert.match(page, /name="client" maxlength="40" value="ca-pub-4474538763713855"/, 'the publisher ID from ads.txt is filled in');
-  const code = '<ins class="adsbygoogle" data-ad-client="ca-pub-4474538763713855" data-ad-slot="1234567890"></ins>';
-  const saved = await postForm('/admin/settings/ads', {on: '1', client: 'ca-pub-4474538763713855', article: code, list: ''}, {env, cookie: session});
-  assert.match(decodeURIComponent(saved.headers.get('location')), /Ads show to visitors who allow marketing/);
-  assert.deepEqual(JSON.parse(db.store.get('ads')), {on: true, client: 'ca-pub-4474538763713855', article: '1234567890', list: ''});
-  const refused = await postForm('/admin/settings/ads', {on: '1', client: 'ca-pub-4474538763713855', article: '12"x', list: ''}, {env, cookie: session});
-  assert.equal(refused.status, 400);
-  const again = await refused.text();
-  assert.match(again, /After a blog post or changelog entry: an ad unit is its number/);
-  assert.match(again, /name="article" maxlength="2000" value="12&quot;x"/);
-  assert.equal(JSON.parse(db.store.get('ads')).article, '1234567890', 'nothing was saved');
-});
 
 const FEED = `<rss version="2.0"><channel><title>Sammy elsewhere</title>
 <item><title>Old post</title><link>https://blog.example/old</link><pubDate>Mon, 03 Nov 2026 18:30:00 GMT</pubDate>
@@ -1323,8 +1250,8 @@ test('Discord sign-in is offered once set up, and lets in only Sammy’s account
   assert.equal(done.status, 303);
   assert.ok(session, 'Sammy’s Discord account gets a session');
   assert.match(calls[0].body, /client_secret=discord-secret-abcdefghijkl/);
-  const overview = await get('/admin/', {env, cookie: `admin_session=${session}`});
-  assert.equal(overview.status, 200);
+  const signedIn = await get('/admin/connections', {env, cookie: `admin_session=${session}`});
+  assert.equal(signedIn.status, 200);
   const editor = await (await get('/admin/content/new', {env, cookie: `admin_session=${session}`})).text();
   assert.match(editor, /You signed in with Discord\. Posts are read and published through GitHub/);
   const stranger = await providerSignIn(env, 'discord', {discordId: '999999999999999999'});
@@ -1362,7 +1289,7 @@ test('a CSV cell a spreadsheet would run as a formula is exported as text', asyn
   assert.match(reportsCsv([{handle: 'h', details: '\tcmd'}]), /,'\tcmd/);
 });
 
-test('the backup page exports settings, guestbook and reports as files', async () => {
+test('the backend makes the backup files: settings, guestbook and reports', async () => {
   const env = stubEnv({
     SITE_DB: {
       prepare(sql) {
@@ -1381,28 +1308,23 @@ test('the backup page exports settings, guestbook and reports as files', async (
     }
   });
   const {session} = await signIn(env);
-  const page = await get('/admin/backup', {env, cookie: session});
-  assert.equal(page.status, 200);
-  const markup = await page.text();
-  assert.match(markup, /Backup and export/);
-  assert.match(markup, /Download guestbook\.csv/);
-  assert.match(markup, /keep this file private/);
+  assert.deepEqual(await (await backendGet('/backup/counts', {env, cookie: session})).json(), {guestbook: 1, reports: 1});
 
-  const settings = await get('/admin/backup/settings.json', {env, cookie: session});
+  const settings = await backendGet('/backup/settings.json', {env, cookie: session});
   assert.equal(settings.status, 200);
   assert.equal(settings.headers.get('content-disposition'), 'attachment; filename="settings.json"');
   assert.equal((await settings.json()).announcement.message, 'Hello');
 
-  const guestbook = await get('/admin/backup/guestbook.csv', {env, cookie: session});
+  const guestbook = await backendGet('/backup/guestbook.csv', {env, cookie: session});
   const csv = await guestbook.text();
   assert.match(csv, /^id,date,name,message,status\r\n/);
   assert.match(csv, /"Ada, ""A"""/);
   assert.match(csv, /"Line one\nLine two"/);
 
-  const reports = await get('/admin/backup/reports.csv', {env, cookie: session});
+  const reports = await backendGet('/backup/reports.csv', {env, cookie: session});
   assert.match(await reports.text(), /^handle,receivedAt,topic,place,when,link,email,details,unreadable\r\n0000000000001:abc,,,,,,,,yes\r\n$/);
 
-  const all = await get('/admin/backup/all.json', {env, cookie: session});
+  const all = await backendGet('/backup/all.json', {env, cookie: session});
   const body = await all.json();
   assert.equal(body.site, SITE);
   assert.equal(body.guestbook.length, 1);
@@ -1410,9 +1332,9 @@ test('the backup page exports settings, guestbook and reports as files', async (
   assert.equal(all.headers.get('cache-control'), 'no-store');
   assert.match(all.headers.get('x-robots-tag'), /noindex/);
 
-  const refused = await post('/admin/backup', {env, cookie: session});
-  assert.equal(refused.status, 303);
-  assert.equal(refused.headers.get('location'), '/admin/backup');
+  assert.equal((await backendPost('/backup/all.json', {}, {env, cookie: session})).status, 404, 'a backup is only ever read');
+  assert.equal((await backendGet('/backup/../keys', {env, cookie: session})).status, 404);
+  assert.equal((await backendGet('/backup/all.json', {env})).status, 401, 'and only with a session');
 });
 
 test('a backup holds every message and every report, past the admin page limits', async () => {
@@ -1447,21 +1369,20 @@ test('a backup holds every message and every report, past the admin page limits'
   });
   const {session} = await signIn(env);
 
-  const markup = await (await get('/admin/backup', {env, cookie: session})).text();
-  assert.match(markup, /243 messages/);
-  assert.match(markup, /2 reports/);
+  const counts = await (await backendGet('/backup/counts', {env, cookie: session})).json();
+  assert.deepEqual(counts, {guestbook: 243, reports: 2});
 
-  const guestbook = await (await get('/admin/backup/guestbook.csv', {env, cookie: session})).text();
+  const guestbook = await (await backendGet('/backup/guestbook.csv', {env, cookie: session})).text();
   assert.equal(guestbook.trimEnd().split('\r\n').length, 202);
   const exportQuery = statements.find((statement) => statement.includes('FROM guestbook') && !statement.includes('COUNT(*)'));
   assert.doesNotMatch(exportQuery, /LIMIT/, 'the guestbook export is not capped');
 
-  const reports = await (await get('/admin/backup/reports.csv', {env, cookie: session})).text();
+  const reports = await (await backendGet('/backup/reports.csv', {env, cookie: session})).text();
   assert.match(reports, /0000000000001:abc/);
   assert.match(reports, /0000000000002:def/);
   assert.deepEqual(listed.at(-1), {prefix: 'report:', cursor: 'next-page'});
 
-  const all = await (await get('/admin/backup/all.json', {env, cookie: session})).json();
+  const all = await (await backendGet('/backup/all.json', {env, cookie: session})).json();
   assert.equal(all.guestbook.length, 201);
   assert.equal(all.reports.length, 2);
 });
@@ -1489,9 +1410,11 @@ test('a session is recorded at sign-in, and one signed out from the console stop
   assert.ok(record, 'sign-in writes a session row');
   assert.equal(record.login, 'foulfoxhacks');
   assert.ok(env.SITE_DB.auditRows.some((row) => row.action === 'sign-in' && row.via === 'github'));
-  assert.equal((await get('/admin/settings', {env, cookie: session})).status, 200);
+  assert.equal((await get('/admin/connections', {env, cookie: session})).status, 200);
+  assert.equal((await backendGet('/counts', {env, cookie: session})).status, 200);
   record.revoked_at = new Date().toISOString();
-  const after = await get('/admin/settings', {env, cookie: session});
+  assert.equal((await backendGet('/counts', {env, cookie: session})).status, 401, 'the backend refuses a revoked session too');
+  const after = await get('/admin/connections', {env, cookie: session});
   assert.equal(after.status, 303, 'a revoked session is sent back to sign in');
 });
 
@@ -1515,11 +1438,21 @@ test('signing out ends the session record and is logged', async () => {
 test('every write in the pages served here is logged by path and result', async () => {
   const env = stubEnv({SITE_DB: settingsStore()});
   const {session} = await signIn(env);
-  await postForm('/admin/settings/guestbook', {open: '0'}, {env, cookie: session});
+  await postForm('/admin/disconnect/tiktok', {}, {env, cookie: session});
   const row = env.SITE_DB.auditRows.find((entry) => entry.action === 'admin.write');
-  assert.equal(row.target, '/admin/settings/guestbook');
+  assert.equal(row.target, '/admin/disconnect/tiktok');
   assert.equal(row.actor, 'foulfoxhacks');
   assert.deepEqual(JSON.parse(row.detail), {status: 303});
+});
+
+test('the backend answers only at its own hostname, and the public site never reaches it', async () => {
+  const env = stubEnv({ASSETS: reportAssets()});
+  const {session} = await signIn(env);
+  assert.equal((await backendGet('/overview', {env})).status, 401);
+  assert.deepEqual(await (await backendGet('/nothing-here', {env, cookie: session})).json(), {error: 'not_found'});
+  // The same paths on the site's own origin are ordinary pages, never the backend.
+  const site = await get('/report', {env, cookie: session});
+  assert.doesNotMatch(await site.text(), /"generatedAt"/);
 });
 
 test('console pages go to the console Worker with the verified identity, and a forged one is dropped', async () => {

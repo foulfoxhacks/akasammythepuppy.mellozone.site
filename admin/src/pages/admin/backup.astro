@@ -1,0 +1,35 @@
+---
+// A copy of what the site stores, as files to keep. Nothing here changes the site; every download is
+// made by the site Worker (it holds the key to the sealed reports) and recorded in Activity.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import { backendJson } from '../../lib/backend.js';
+import { plural } from '../../lib/format.js';
+
+let counts = null;
+try { counts = await backendJson(env, Astro.request, '/backup/counts'); } catch { counts = null; }
+const files = [
+  ['settings', 'Settings', 'The announcement bar, search verification, ads and guestbook moderation, with the site’s defaults filled in.', 'settings.json', 'settings.json'],
+  ['guestbook', 'Guestbook', counts ? `${plural(counts.guestbook, 'message')}, including the ones waiting for review.` : 'Every message, including the ones waiting for review.', 'guestbook.csv', 'guestbook.csv'],
+  ['reports', 'Reports', `${counts ? `${plural(counts.reports, 'report')}. ` : ''}Reports can contain a visitor’s email address and what happened to them, so keep this file private.`, 'reports.csv', 'reports.csv'],
+  ['all', 'Everything', 'Settings, guestbook and reports in one JSON file, for a complete copy.', 'all.json', 'backup.json']
+];
+---
+<Admin title="Backup and export" crumbs={[{ label: 'System' }, { label: 'Backup and export' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Backup and export</h1>
+      <p class="sub">A copy of what this site stores, as files you can keep. Nothing here changes the site. Each download is recorded in Activity.</p>
+    </div>
+  </div>
+  {!counts && <p class="notice bad" role="status">The counts couldn’t be read just now. The downloads may still work.</p>}
+  <div class="grid grid-2">
+    {files.map(([key, title, text, path, name]) => (
+      <section class="panel" aria-labelledby={`backup-${key}`}>
+        <h2 id={`backup-${key}`}>{title}</h2>
+        <p>{text}</p>
+        <p><a class="button" download={name} href={`/admin/backup/${path}`}>Download {name}</a></p>
+      </section>
+    ))}
+  </div>
+</Admin>

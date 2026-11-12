@@ -2,6 +2,7 @@
 //
 // During the move to this console (admin/README.md, phase 2) some pages are still served by the
 // creator site's Worker. They are listed here all the same, so the sidebar is the whole console.
+// `count` names a figure from the site Worker's /counts, shown as a badge beside the item.
 
 import { can } from './permissions.js';
 
@@ -14,8 +15,8 @@ export const GROUPS = [
     {href: '/admin/content', label: 'Posts and changelog', permission: 'content:read:all', keys: 'g c'}
   ]},
   {label: 'Engagement', items: [
-    {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:moderate:all'},
-    {href: '/admin/reports', label: 'Reports', permission: 'forms:read:all'},
+    {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:read:all', count: 'guestbook', counted: 'waiting'},
+    {href: '/admin/reports', label: 'Reports', permission: 'forms:read:all', count: 'reports', counted: 'stored'},
     {href: '/admin/alerts', label: 'Live alerts', permission: 'settings:read:all'}
   ]},
   {label: 'Site', items: [

@@ -1,0 +1,76 @@
+---
+// Guestbook moderation: messages waiting for approval first, then the public ones. Approving and
+// deleting go through the site Worker, which owns the guestbook.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+
+const identity = Astro.locals.identity;
+let message = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = form.get('do');
+  const id = String(form.get('id') ?? '');
+  if ((action === 'approve' || action === 'delete') && /^[0-9a-f-]{36}$/.test(id)) {
+    const result = await backendJson(env, Astro.request, `/guestbook/${action}`, { method: 'POST', body: { id } }).catch(() => ({ ok: false }));
+    Astro.locals.audit = result.ok ? { action: `guestbook.${action}`, target: `message ${id.slice(0, 8)}` } : false;
+    message = result.ok ? (action === 'approve' ? 'Approved. It’s on the public guestbook now.' : 'Deleted.') : 'That message had already been dealt with.';
+  } else {
+    Astro.locals.audit = false;
+    message = 'That message wasn’t recognised.';
+  }
+}
+
+let entries = [];
+let failed = false;
+try { ({ entries } = await backendJson(env, Astro.request, '/guestbook')); } catch { failed = true; }
+const pending = entries.filter((entry) => entry.status === 'pending');
+const approved = entries.filter((entry) => entry.status !== 'pending');
+---
+<Admin title="Guestbook" crumbs={[{ label: 'Engagement' }, { label: 'Guestbook' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Guestbook</h1>
+      <p class="sub">New messages wait here until you approve them. The newest 200 are shown; Backup has every one.</p>
+    </div>
+    <a class="button ghost" href="/guestbook/">Public guestbook</a>
+  </div>
+  {message && <p class="notice" role="status">{message}</p>}
+  {failed ? (
+    <State kind="error" title="The guestbook couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : entries.length === 0 ? (
+    <State kind="empty" title="No messages yet"><p>When someone signs the guestbook, their message waits here for you.</p></State>
+  ) : (
+    [['waiting', 'Waiting for approval', pending], ['public', 'Public', approved]].map(([key, title, list]) => list.length > 0 && (
+      <section class="panel" aria-labelledby={`gb-${key}`}>
+        <h2 id={`gb-${key}`}>{title} <span class="tag">{list.length}</span></h2>
+        <ul class="entries">
+          {list.map((entry) => (
+            <li>
+              <p class="entry-head"><strong>{entry.name}</strong> <span class="sub">{when(entry.date)}</span></p>
+              <p class="entry-body">{entry.message}</p>
+              <div class="actions">
+                {entry.status === 'pending' && (
+                  <form class="inline" method="post">
+                    <input type="hidden" name="_csrf" value={identity.csrf} />
+                    <input type="hidden" name="do" value="approve" />
+                    <input type="hidden" name="id" value={entry.id} />
+                    <button type="submit">Approve</button>
+                  </form>
+                )}
+                <form class="inline" method="post">
+                  <input type="hidden" name="_csrf" value={identity.csrf} />
+                  <input type="hidden" name="do" value="delete" />
+                  <input type="hidden" name="id" value={entry.id} />
+                  <button class="danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  )}
+</Admin>

@@ -1,5 +1,21 @@
 # Screaming Frog follow-up regression log
 
+## Admin console, part two: dashboard, guestbook, settings, SEO, backup — 2026-11-12
+
+- **The Content page broke when its neighbours moved.** Removing the Settings and SEO renderers from
+  `worker/src/admin-sections.js` also removed the `flags` helper, which the Content page (still served
+  by the site Worker) uses for its notes. `test-admin-connections.mjs` failed with
+  `ReferenceError: flags is not defined`; the helper is back.
+- **Astro frontmatter isn't JSX.** The sidebar badge was first written as a function returning markup
+  in the layout's frontmatter, which the build refused (`Expected '>' but found 'class'`). The count
+  is computed there and the markup is in the template.
+- **Forwarding a form post failed in Node.** `consoleRequest` passed the browser's body stream on
+  without `duplex: 'half'`, which Node's `Request` requires and workerd ignores. Production was
+  unaffected, but the tests couldn't forward a POST until it was added.
+- Seventeen site Worker tests exercised the pages that moved. Each was converted to the backend the
+  console now calls, or moved to the console's own tests (greeting, verification codes, pasted ad
+  codes, escaping), so no check was dropped.
+
 ## The admin console's foundation — 2026-11-12
 
 - **Putting the console's server routes inside `astro/` would have broken the public build.** The

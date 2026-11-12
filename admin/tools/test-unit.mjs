@@ -14,6 +14,8 @@ import { JOBS, createSchedulerToken, lastTick, tick, validSchedulerToken } from 
 import { readPreferences, savePreferences } from '../src/lib/preferences.js';
 import { inspectEnvironment } from '../src/lib/environment.js';
 import { GROUPS, paletteEntries, visibleGroups } from '../src/lib/navigation.js';
+import { greeting, todo } from '../src/lib/format.js';
+import { CONSOLE_PATHS } from '../../astro/worker/src/admin-console.js';
 
 const schema = await fs.readFile(new URL('../../astro/tools/site-db.sql', import.meta.url), 'utf8');
 
@@ -84,6 +86,36 @@ test('every console route is mapped, and anything else is refused', () => {
   assert.equal(requirementFor('/admin/nope', 'GET'), null);
   assert.equal(requirementFor('/admin/activity/../keys', 'GET'), null);
   for (const route of ROUTES) assert.ok(route.GET || route.POST, `${route.pattern} needs at least one method`);
+});
+
+test('every console page is one the site Worker forwards, and the other way round', () => {
+  // The site Worker sends a signed-in request here only when CONSOLE_PATHS matches it; a console page
+  // it doesn't forward would be unreachable, and a forwarded path the console doesn't map is a 404.
+  const pages = ['/admin', '/admin/', '/admin/guestbook', '/admin/settings', '/admin/seo', '/admin/backup', '/admin/backup/all.json',
+    '/admin/backup/reports.csv', '/admin/activity', '/admin/sessions', '/admin/system', '/admin/api/console/preferences'];
+  for (const path of pages) {
+    assert.ok(CONSOLE_PATHS.some((pattern) => pattern.test(path)), `the site Worker forwards ${path}`);
+    assert.ok(ROUTES.some((route) => route.pattern.test(path)), `the console maps ${path}`);
+  }
+  for (const path of ['/admin/keys', '/admin/connections', '/admin/reports', '/admin/content', '/admin/alerts', '/admin/login', '/admin/logout']) {
+    assert.ok(!CONSOLE_PATHS.some((pattern) => pattern.test(path)), `${path} is still the site Worker's`);
+  }
+});
+
+test('the dashboard greets by the time in Sammy’s time zone and sums up what is waiting', () => {
+  assert.equal(greeting(new Date('2026-11-09T08:00:00Z')), 'Still up', '3 a.m. in New York');
+  assert.equal(greeting(new Date('2026-11-09T14:00:00Z')), 'Good morning');
+  assert.equal(greeting(new Date('2026-11-09T19:00:00Z')), 'Good afternoon');
+  assert.equal(greeting(new Date('2026-11-10T02:00:00Z')), 'Good evening');
+  const nothing = { guestbook: { ok: true, value: { pending: 0, approved: 4 } }, reports: { ok: true, value: 0 }, connections: { github: { label: 'GitHub', state: 'connected' } } };
+  assert.equal(todo(nothing), 'Nothing is waiting on you. Go boop something.');
+  assert.equal(todo({ ...nothing, guestbook: { ok: true, value: { pending: 1, approved: 0 } } }), '1 guestbook message is waiting for you.');
+  const busy = {
+    guestbook: { ok: true, value: { pending: 2, approved: 5 } }, reports: { ok: true, value: 1 },
+    connections: { a: { label: 'TikTok', state: 'expired' }, b: { label: 'Twitch', state: 'missing' }, c: { label: 'Kick', state: 'missing' } }
+  };
+  assert.equal(todo(busy), '2 guestbook messages are waiting for you, 1 report is stored and 3 platforms need a look under Connections.');
+  assert.equal(todo({ guestbook: { ok: false }, reports: { ok: false }, connections: {} }), 'Nothing is waiting on you. Go boop something.', 'a part that failed adds nothing it doesn’t know');
 });
 
 test('the sidebar has the spec\'s groups, and each page is a mapped console route or a page the site Worker still serves', () => {

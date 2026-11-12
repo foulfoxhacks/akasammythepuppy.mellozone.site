@@ -30,9 +30,9 @@ import { approveEntry, countEntries, deleteEntry, listAllEntries, listEntries } 
 import { boopTotal } from './boop.js';
 import { latestLive } from './live-status.js';
 import { passesTurnstile } from './turnstile.js';
-import { escapeHtml, overviewPage, page, when } from './admin-ui.js';
-import { contentPage, seoPage, settingsPage } from './admin-sections.js';
-import { readAds, readAnnouncement, readSettings, readVerification, saveSetting } from './site-settings.js';
+import { escapeHtml, page, when } from './admin-ui.js';
+import { contentPage } from './admin-sections.js';
+import { readSettings, saveSetting } from './site-settings.js';
 import { SIGN_IN, finishSignIn, keysRequest, readyProviders, signInUrl } from './admin-keys.js';
 import { submitChanged } from './indexnow.js';
 import { editorPage } from './admin-editor.js';
@@ -40,7 +40,7 @@ import { alertsPage } from './admin-alerts.js';
 import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
 import { importPage, importedEntry } from './admin-import.js';
-import { backupPage, downloadHeaders, fullBackup, guestbookCsv, reportsCsv, settingsBackup } from './admin-backup.js';
+import { downloadHeaders, fullBackup, guestbookCsv, reportsCsv, settingsBackup } from './admin-backup.js';
 import { fetchFeed, htmlToMarkdown } from './feed-import.js';
 import { COLLECTIONS, entryFields, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
 import { ENTRY_FILE, readEntry, writeEntry } from './github-content.js';
@@ -599,47 +599,11 @@ async function passesGate(request, env) {
   return passesTurnstile(env, token, request.headers.get('cf-connecting-ip') ?? '', 'admin');
 }
 
-export function guestbookAdminPage(entries, {message, counts} = {}) {
-  const cards = entries.map((entry) => `<article>
-<h2>${escapeHtml(entry.name)} <span class="tag ${entry.status === 'approved' ? 'approved' : 'pending'}">${escapeHtml(entry.status)}</span></h2>
-<small>${when(entry.date)}</small>
-<p style="white-space:pre-wrap">${escapeHtml(entry.message)}</p>
-${entry.status === 'approved' ? '' : `<form method="post" action="/admin/guestbook/approve/${escapeHtml(entry.id)}"><button>Approve</button></form>`}
-<form method="post" action="/admin/guestbook/delete/${escapeHtml(entry.id)}"><button class="ghost">Delete</button></form>
-</article>`).join('');
-  return page('Guestbook', `
-<h1>Guestbook</h1>
-<p class="sub">Messages wait here until you approve them. Approved ones show on the public guestbook.</p>
-${message ? `<p class="note">${escapeHtml(message)}</p>` : ''}
-${cards || '<p>No messages.</p>'}`, {current: '/admin/guestbook', counts});
-}
-
-async function guestbookAdmin(request, env, path, url, counts) {
-  if (!env.SITE_DB) return html(page('Guestbook', '<h1>Guestbook</h1><p>The SITE_DB binding is missing.</p>'), 503);
-  if (path === '/admin/guestbook') {
-    return html(guestbookAdminPage(await listEntries(env), {message: url.searchParams.get('message'), counts}));
-  }
-  if (request.method !== 'POST') return redirect('/admin/guestbook');
-  const approve = path.match(/^\/admin\/guestbook\/approve\/(.+)$/);
-  if (approve && await approveEntry(env, decodeURIComponent(approve[1]))) return redirect('/admin/guestbook?message=Approved.');
-  const remove = path.match(/^\/admin\/guestbook\/delete\/(.+)$/);
-  if (remove && await deleteEntry(env, decodeURIComponent(remove[1]))) return redirect('/admin/guestbook?message=Deleted.');
-  return redirect('/admin/guestbook');
-}
-
 // ---------------------------------------------------------------------------- backup
 
-async function backupRequest(request, env, path, counts) {
-  if (request.method !== 'GET') return redirect('/admin/backup');
-  // The page counts without reading every row; each download reads only the data it writes, and the
-  // exports use the uncapped readers so the file really is every message and every report.
-  if (path === '/admin/backup') {
-    const [guestbook, reports] = await Promise.all([
-      env.SITE_DB ? countEntries(env).then(({pending, approved}) => pending + approved) : 0,
-      env.REPORTS ? countReports(env) : 0
-    ]);
-    return html(backupPage({guestbook, reports}, {counts}));
-  }
+// Each download reads only the data it writes, and uses the uncapped readers, so the file really is
+// every message and every report. The console's Backup page asks for these through the backend.
+async function backupDownload(env, path) {
   const wantsAll = path === '/admin/backup/all.json';
   if (path === '/admin/backup/settings.json' || wantsAll) {
     const settings = await readSettings(env);
@@ -658,7 +622,7 @@ async function backupRequest(request, env, path, counts) {
     const reports = env.REPORTS ? await listAllReports(env) : [];
     return download(reportsCsv(reports), 'reports.csv', 'text/csv');
   }
-  return redirect('/admin/backup');
+  return json({error: 'not_found'}, 404);
 }
 
 // ---------------------------------------------------------------------------- overview
@@ -697,65 +661,6 @@ async function readReport(env) {
   } catch {
     return null;
   }
-}
-
-async function settingsRequest(request, env, path, url, counts) {
-  if (!env.SITE_DB) return html(page('Settings', '<h1>Settings</h1><p>The SITE_DB binding is missing, so there’s nowhere to keep settings.</p>', {current: '/admin/settings', counts}), 503);
-  if (path === '/admin/settings') {
-    return html(settingsPage(await readSettings(env), {message: url.searchParams.get('message'), error: url.searchParams.get('error'), counts}));
-  }
-  if (request.method !== 'POST') return redirect('/admin/settings');
-  const form = await request.formData().catch(() => new FormData());
-  const saved = (message) => redirect(`/admin/settings?message=${encodeURIComponent(message)}`);
-
-  if (path === '/admin/settings/announcement') {
-    const {value, error} = readAnnouncement(form);
-    if (error) {
-      // Shown again with what was typed, so nothing has to be written twice.
-      const typed = {on: form.get('on') === '1', message: String(form.get('message') ?? ''), link: String(form.get('link') ?? ''), linkText: String(form.get('linkText') ?? '')};
-      return html(settingsPage({...await readSettings(env), announcement: typed}, {error, counts: await tabCounts(env)}), 400);
-    }
-    await saveSetting(env, 'announcement', value);
-    return saved(value.on ? 'Saved. The announcement is showing.' : 'Saved. The announcement is hidden.');
-  }
-  if (path === '/admin/settings/verification') {
-    const {value, error} = readVerification(form);
-    if (error) {
-      const typed = Object.fromEntries([...form.entries()].map(([key, entry]) => [key, String(entry)]));
-      return html(settingsPage({...await readSettings(env), verification: typed}, {error, counts: await tabCounts(env)}), 400);
-    }
-    await saveSetting(env, 'verification', value);
-    const count = Object.keys(value).length;
-    return saved(count ? `Saved ${count} verification ${count === 1 ? 'code' : 'codes'}. They’re on the home page now.` : 'Saved. No verification codes are set.');
-  }
-  if (path === '/admin/settings/ads') {
-    const {value, error} = readAds(form);
-    if (error) {
-      const typed = Object.fromEntries([...form.entries()].map(([key, entry]) => [key, String(entry)]));
-      return html(settingsPage({...await readSettings(env), ads: {...typed, on: form.get('on') === '1'}}, {error, counts: await tabCounts(env)}), 400);
-    }
-    await saveSetting(env, 'ads', value);
-    return saved(value.on ? 'Saved. Ads show to visitors who allow marketing.' : 'Saved. Ads are off.');
-  }
-  if (path === '/admin/settings/guestbook') {
-    const open = form.get('open') === '1';
-    await saveSetting(env, 'guestbook', {open});
-    return saved(open ? 'The guestbook is open again.' : 'The guestbook is closed to new messages.');
-  }
-  return redirect('/admin/settings');
-}
-
-async function seoRequest(request, env, path, url, counts) {
-  if (path === '/admin/seo') {
-    return html(seoPage(await readReport(env), {show: url.searchParams.get('show'), message: url.searchParams.get('message'), error: url.searchParams.get('error'), counts}));
-  }
-  if (path === '/admin/seo/indexnow' && request.method === 'POST') {
-    const form = await request.formData().catch(() => new FormData());
-    const days = [1, 7, 30].includes(Number(form.get('days'))) ? Number(form.get('days')) : 7;
-    const result = await submitChanged(env, days);
-    return redirect(`/admin/seo?${result.ok ? 'message' : 'error'}=${encodeURIComponent(result.text)}`);
-  }
-  return redirect('/admin/seo');
 }
 
 // ---------------------------------------------------------------------------- post editor
@@ -928,6 +833,53 @@ async function tabCounts(env) {
   return {guestbook: guestbook.ok ? guestbook.value.pending : 0, reports: reports.ok ? reports.value : 0};
 }
 
+// ---------------------------------------------------------------------------- console backend
+
+// The admin console (../admin) renders its pages in its own Worker, which has none of this Worker's
+// secrets. For data behind them it calls here over its SITE service binding, at BACKEND_HOST: a
+// hostname the internet can't route to this Worker, because Cloudflare routes by hostname and this
+// Worker's only routes are its custom domains. Every call carries the browser's own admin_session
+// cookie, forwarded by the console, and is checked exactly like an admin page: signature, expiry
+// and the session's row in D1. Answers are JSON, or the file itself for a backup download.
+export const BACKEND_HOST = 'admin-backend.internal';
+
+export async function backendRequest(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const session = await readSession(request, env);
+  if (!session) return json({error: 'signed_out'}, 401);
+  const isPost = request.method === 'POST';
+  const body = isPost ? await request.json().catch(() => ({})) : {};
+
+  if (path === '/overview' && !isPost) return json(await overviewData(env));
+  if (path === '/counts' && !isPost) return json(await tabCounts(env));
+  if (path === '/report' && !isPost) return json({report: await readReport(env)});
+  if (path === '/indexnow' && isPost) {
+    const days = [1, 7, 30].includes(Number(body.days)) ? Number(body.days) : 7;
+    return json(await submitChanged(env, days));
+  }
+  if (path === '/guestbook' && !isPost) {
+    if (!env.SITE_DB) return json({error: 'no_database'}, 503);
+    return json({entries: await listEntries(env)});
+  }
+  const guestbookAction = path.match(/^\/guestbook\/(approve|delete)$/);
+  if (guestbookAction && isPost) {
+    const id = String(body.id ?? '');
+    const done = guestbookAction[1] === 'approve' ? await approveEntry(env, id) : await deleteEntry(env, id);
+    return json({ok: Boolean(done)});
+  }
+  if (path === '/backup/counts' && !isPost) {
+    const [guestbook, reports] = await Promise.all([
+      env.SITE_DB ? countEntries(env).then(({pending, approved}) => pending + approved) : 0,
+      env.REPORTS ? countReports(env) : 0
+    ]);
+    return json({guestbook, reports});
+  }
+  const file = path.match(/^\/backup\/(settings\.json|guestbook\.csv|reports\.csv|all\.json)$/);
+  if (file && !isPost) return backupDownload(env, `/admin/backup/${file[1]}`);
+  return json({error: 'not_found'}, 404);
+}
+
 // ---------------------------------------------------------------------------- routes
 
 export async function adminRequest(request, env) {
@@ -1017,12 +969,6 @@ export async function adminRequest(request, env) {
 /** The admin pages this Worker still serves itself, for a verified session. */
 async function signedInRequest(request, env, path, url, session) {
 
-  if (path === '/admin') {
-    const data = await overviewData(env);
-    const counts = {guestbook: data.guestbook.ok ? data.guestbook.value.pending : 0, reports: data.reports.ok ? data.reports.value : 0};
-    return html(overviewPage(data, {counts}));
-  }
-
   if (path === '/admin/connections') {
     const [states, counts] = await Promise.all([connectionStates(env), tabCounts(env)]);
     return html(connectionsPage(states, {
@@ -1035,10 +981,6 @@ async function signedInRequest(request, env, path, url, session) {
   // Only a page view needs the tab badges; a form post redirects straight away.
   const counts = request.method === 'GET' ? await tabCounts(env) : {};
   if (path === '/admin/reports' || path.startsWith('/admin/reports/')) return reportsRequest(request, env, path, url, counts);
-  if (path === '/admin/guestbook' || path.startsWith('/admin/guestbook/')) return guestbookAdmin(request, env, path, url, counts);
-  if (path === '/admin/backup' || path.startsWith('/admin/backup/')) return backupRequest(request, env, path, counts);
-  if (path === '/admin/settings' || path.startsWith('/admin/settings/')) return settingsRequest(request, env, path, url, counts);
-  if (path === '/admin/seo' || path.startsWith('/admin/seo/')) return seoRequest(request, env, path, url, counts);
   if (['/admin/content/new', '/admin/content/edit', '/admin/content/save'].includes(path)) return editorRequest(request, env, path, url, counts, session);
   if (path === '/admin/content/import' || path.startsWith('/admin/content/import/')) return importRequest(request, env, path, counts, session);
   if (path === '/admin/alerts' || path.startsWith('/admin/alerts/')) return alertsAdmin(request, env, path, url, counts);

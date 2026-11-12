@@ -1,7 +1,9 @@
 // The built console Worker (dist/server), run in Miniflare with real D1 and KV and the site's schema,
 // requested the way the creator site's Worker forwards to it: with the verified identity in
 // x-admin-identity. Checks the middleware chain end to end: refusals, CSRF, permissions, audit,
-// headers and the script policy, and each Phase 1 page and endpoint. Run `npm run build` first.
+// headers and the script policy, and each page and endpoint. The site Worker behind the SITE binding
+// is a stand-in (site, below) that answers the backend's paths from fixed data and records each call,
+// so the tests can check what the console asked for. Run `npm run build` first.
 
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,12 +37,70 @@ async function assets(request) {
   }
 }
 
+// The site Worker's backend (astro/worker/src/admin-connections.js, backendRequest), as the console
+// sees it through the SITE binding.
+const GB = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333'];
+const fixtures = () => ({
+  entries: [
+    { id: GB[0], date: '2026-11-11T15:00:00Z', name: 'Fennec', message: 'Hi Sammy, love the streams!', status: 'pending' },
+    { id: GB[1], date: '2026-11-10T15:00:00Z', name: 'Pup <b>bold</b>', message: `<script>alert(1)</script><img src=x onerror=alert(2)>"'`, status: 'pending' },
+    { id: GB[2], date: '2026-11-01T15:00:00Z', name: 'Wolf', message: 'Already up', status: 'approved' }
+  ],
+  report: {
+    generatedAt: '2026-11-12T09:00:00Z', build: 'abc1234', limits: { title: 60, descriptionMin: 70, descriptionMax: 160 }, sitemap: [],
+    pages: [
+      { path: '/', listed: true, title: 'Sammy The Femboy Puppy', description: 'd'.repeat(120), robots: 'index, follow', issues: [] },
+      { path: '/about/', listed: true, title: 'About', description: 'Too short', robots: 'index, follow', issues: ['Description is 9 characters'] },
+      { path: '/es/', listed: false, title: 'Inicio', description: 'e'.repeat(100), robots: 'index, follow', issues: [] }
+    ],
+    content: { blog: [{ title: 'A post', draft: false }], changelog: [{ title: 'An entry', draft: false }, { title: 'Unfinished', draft: true }] }
+  }
+});
+let data = fixtures();
+let siteDown = false;
+const calls = [];
+const answer = (body, status = 200) => new WorkerResponse(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+async function site(request) {
+  const url = new URL(request.url);
+  const body = request.method === 'POST' ? await request.json() : null;
+  calls.push({ method: request.method, host: url.hostname, path: url.pathname, cookie: request.headers.get('cookie'), body });
+  if (siteDown) return new WorkerResponse('down', { status: 500 });
+  if (!/admin_session=/.test(request.headers.get('cookie') ?? '')) return answer({ error: 'signed_out' }, 401);
+  const pending = data.entries.filter((entry) => entry.status === 'pending').length;
+  const route = `${request.method} ${url.pathname}`;
+  if (route === 'GET /counts') return answer({ guestbook: pending, reports: 3 });
+  if (route === 'GET /overview') {
+    return answer({
+      guestbook: { ok: true, value: { pending, approved: data.entries.length - pending } }, reports: { ok: true, value: 3 }, boops: { ok: false },
+      live: { ok: true, value: { twitch: { live: true, polledAt: '2026-11-12T16:00:00Z' } } },
+      connections: { github: { label: 'GitHub', state: 'connected' }, twitch: { label: 'Twitch', state: 'expired' }, odd: { label: '<img src=x onerror=alert(1)>', state: 'connected' } },
+      version: { id: '0123456789abcdef', timestamp: '2026-11-12T08:00:00Z' }
+    });
+  }
+  if (route === 'GET /report') return answer({ report: data.report });
+  if (route === 'GET /guestbook') return answer({ entries: data.entries });
+  if (route === 'POST /guestbook/approve' || route === 'POST /guestbook/delete') {
+    const index = data.entries.findIndex((entry) => entry.id === body.id);
+    if (index === -1) return answer({ ok: false });
+    if (url.pathname.endsWith('approve')) data.entries[index].status = 'approved';
+    else data.entries.splice(index, 1);
+    return answer({ ok: true });
+  }
+  if (route === 'POST /indexnow') return answer({ ok: true, text: `Sent 2 pages changed in the last ${body.days} days to IndexNow, which answered HTTP 200.` });
+  if (route === 'GET /backup/counts') return answer({ guestbook: data.entries.length, reports: 3 });
+  if (route === 'GET /backup/reports.csv') {
+    return new WorkerResponse('handle,receivedAt\r\nr1,2026-11-12\r\n', { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="reports.csv"', 'x-internal': 'leak' } });
+  }
+  return answer({ error: 'not_found' }, 404);
+}
+
 let mf;
 let db;
 let grants;
 const now = () => Math.floor(Date.now() / 1000);
 const ME = () => ({ login: 'foulfoxhacks', via: 'github', sid: 'sid-current-0123456789ab', csrf: 'csrf-token-0123456789ab', authAt: now() - 60, exp: now() + 3600 });
-const as = (identity, init = {}) => ({ ...init, headers: { ...(init.headers ?? {}), ...(identity ? { 'x-admin-identity': encodeIdentity(identity) } : {}) } });
+// The browser's own session cookie travels with every forwarded request, as it does in production.
+const as = (identity, init = {}) => ({ ...init, headers: { cookie: 'admin_session=browser-cookie', ...(init.headers ?? {}), ...(identity ? { 'x-admin-identity': encodeIdentity(identity) } : {}) } });
 const get = (pathname, identity = ME(), init = {}) => mf.dispatchFetch(`${SITE}${pathname}`, { redirect: 'manual', ...as(identity, init) });
 const post = (pathname, fields, identity = ME(), headers = {}) => mf.dispatchFetch(`${SITE}${pathname}`, {
   method: 'POST',
@@ -59,7 +119,7 @@ before(async () => {
     d1Databases: ['SITE_DB'],
     kvNamespaces: ['ADMIN_GRANTS'],
     // The console's static files, as the ASSETS binding would serve them in production.
-    serviceBindings: { ASSETS: assets },
+    serviceBindings: { ASSETS: assets, SITE: site },
     bindings: { SITE_ORIGIN: SITE, ADMIN_ENVIRONMENT: 'test' }
   });
   mf = new Miniflare({ ...options, logRequests: false });
@@ -194,4 +254,147 @@ test('System inspects the environment and needs a fresh sign-in to create a sche
   assert.ok(result.polledAt);
   assert.equal(result.ran.length, 2);
   assert.match(await (await get('/admin/system')).text(), /Running/);
+});
+
+test('the dashboard reads the site Worker\'s overview and report, with the cookie, and shows what needs Sammy', async () => {
+  data = fixtures();
+  calls.length = 0;
+  const response = await get('/admin');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<h1 id="dash-title">(Good (morning|afternoon|evening)|Still up), Sammy<\/h1>/);
+  assert.match(html, /2 guestbook messages are waiting for you, 3 reports are stored and Twitch needs a look under Connections\./);
+  assert.match(html, /<span class="tile-label">Boops<\/span><strong class="stat">–<\/strong>/, 'a part that failed shows a dash');
+  assert.match(html, /<strong class="stat tone-ok">Live<\/strong>/);
+  assert.match(html, /<span>Drafts<\/span><span>1 draft<\/span>/);
+  assert.match(html, /<code>01234567<\/code>/);
+  assert.match(html, /Guestbook<span class="count">2<span class="sr-only"> waiting<\/span><\/span>/, 'the sidebar counts what is waiting');
+  assert.doesNotMatch(html, /<img src=x/, 'what the site Worker sends is escaped');
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  const backend = calls.filter((call) => call.host === 'admin-backend.internal');
+  assert.deepEqual(backend.map((call) => call.path).sort(), ['/counts', '/overview', '/report']);
+  assert.ok(backend.every((call) => call.cookie === 'admin_session=browser-cookie'), 'the browser\'s session goes with every backend call');
+});
+
+test('when the site Worker can\'t answer, the dashboard still loads and says so', async () => {
+  siteDown = true;
+  try {
+    const response = await get('/admin/');
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /Some of the site couldn’t be read just now/);
+    assert.doesNotMatch(html, /class="count"/);
+    assert.match(await (await get('/admin/guestbook')).text(), /The guestbook couldn’t be read/);
+  } finally {
+    siteDown = false;
+  }
+});
+
+test('Guestbook lists waiting messages first, escapes them, and approves and deletes with an audit entry', async () => {
+  data = fixtures();
+  const html = await (await get('/admin/guestbook')).text();
+  assert.ok(html.indexOf('Waiting for approval') < html.indexOf('>Public <'), 'waiting first');
+  assert.match(html, /Pup &lt;b&gt;bold&lt;\/b&gt;/);
+  assert.doesNotMatch(html, /<b>bold<\/b>|<script>alert|<img src=x/, 'a message can\'t run as HTML');
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  const approved = await post('/admin/guestbook', { do: 'approve', id: GB[0], _csrf: ME().csrf });
+  assert.equal(approved.status, 200);
+  assert.match(await approved.text(), /Approved\. It’s on the public guestbook now\./);
+  assert.equal(data.entries[0].status, 'approved');
+  const deleted = await post('/admin/guestbook', { do: 'delete', id: GB[1], _csrf: ME().csrf });
+  assert.match(await deleted.text(), /Deleted\./);
+  assert.equal(data.entries.length, 2);
+  const again = await post('/admin/guestbook', { do: 'delete', id: GB[1], _csrf: ME().csrf });
+  assert.match(await again.text(), /already been dealt with/);
+  const odd = await post('/admin/guestbook', { do: 'delete', id: '../../settings', _csrf: ME().csrf });
+  assert.match(await odd.text(), /wasn’t recognised/);
+  const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'guestbook.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit, [{ action: 'guestbook.approve', target: 'message 11111111' }, { action: 'guestbook.delete', target: 'message 22222222' }], 'only the writes that happened');
+});
+
+test('Settings saves through the site\'s own checks, keeps what was typed on an error, and audits only saves', async () => {
+  const page = await (await get('/admin/settings')).text();
+  assert.match(page, /The guestbook is <strong>open<\/strong>/);
+  const bad = await post('/admin/settings', { section: 'announcement', on: '1', message: 'Live now', link: 'javascript:alert(1)', linkText: 'Watch', _csrf: ME().csrf });
+  assert.equal(bad.status, 400);
+  const badHtml = await bad.text();
+  assert.match(badHtml, /The link must be a path on this site/);
+  assert.match(badHtml, /name="message" maxlength="200" value="Live now"/, 'what was typed stays in the form');
+  assert.equal(await db.prepare(`SELECT value FROM settings WHERE key = 'announcement'`).first(), null);
+  const good = await post('/admin/settings', { section: 'announcement', on: '1', message: 'Live now', link: '/live/', linkText: 'Watch', _csrf: ME().csrf });
+  assert.equal(good.status, 200);
+  const goodHtml = await good.text();
+  assert.match(goodHtml, /Saved\. The announcement is showing\./);
+  assert.match(goodHtml, /<p class="preview" aria-label="How it looks">Live now <u>Watch<\/u><\/p>/);
+  assert.deepEqual(JSON.parse((await db.prepare(`SELECT value FROM settings WHERE key = 'announcement'`).first()).value), { on: true, message: 'Live now', link: '/live/', linkText: 'Watch' });
+  const closed = await post('/admin/settings', { section: 'guestbook', open: '0', _csrf: ME().csrf });
+  assert.match(await closed.text(), /The guestbook is <strong>closed<\/strong>/);
+  const ads = await post('/admin/settings', { section: 'ads', on: '1', client: 'ca-pub-4474538763713855', _csrf: ME().csrf });
+  assert.match(await ads.text(), /Add at least one ad unit/);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action IN ('settings.announcement', 'settings.verification', 'settings.ads', 'settings.guestbook') ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((row) => row.action), ['settings.announcement', 'settings.guestbook']);
+});
+
+test('SEO shows the build\'s report with filters and sends IndexNow through the site Worker', async () => {
+  const html = await (await get('/admin/seo')).text();
+  assert.match(html, /measured from build <code>abc1234<\/code>/);
+  assert.match(html, /Need a look \(1\)/);
+  assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/about\/">\/about\/<\/a>/);
+  const issues = await (await get('/admin/seo?show=issues')).text();
+  assert.match(issues, /class="filter" href="\/admin\/seo\?show=issues" aria-current="page"/);
+  assert.doesNotMatch(issues, />\/es\/</);
+  calls.length = 0;
+  const sent = await post('/admin/seo', { days: '30', _csrf: ME().csrf });
+  assert.match(await sent.text(), /Sent 2 pages changed in the last 30 days/);
+  assert.deepEqual(calls.find((call) => call.path === '/indexnow').body, { days: 30 });
+  await post('/admin/seo', { days: '9999', _csrf: ME().csrf });
+  assert.deepEqual(calls.filter((call) => call.path === '/indexnow').at(-1).body, { days: 7 }, 'an odd span falls back to a week');
+  const audit = await db.prepare(`SELECT target FROM audit_log WHERE action = 'seo.indexnow' ORDER BY id LIMIT 1`).first();
+  assert.equal(audit.target, 'pages changed in 30 days');
+});
+
+test('Backup counts what is stored, and each download passes through as an attachment and is audited', async () => {
+  const html = await (await get('/admin/backup')).text();
+  assert.match(html, /2 messages, including the ones waiting/);
+  assert.match(html, /3 reports\. Reports can contain/);
+  const file = await get('/admin/backup/reports.csv');
+  assert.equal(file.status, 200);
+  assert.equal(file.headers.get('content-disposition'), 'attachment; filename="reports.csv"');
+  assert.equal(file.headers.get('cache-control'), 'private, no-store');
+  assert.equal(file.headers.get('x-internal'), null, 'only the file\'s own headers come through');
+  assert.match(await file.text(), /^handle,receivedAt/);
+  assert.equal((await db.prepare(`SELECT target FROM audit_log WHERE action = 'backup.export'`).first()).target, 'reports.csv');
+  assert.equal((await get('/admin/backup/secrets.txt')).status, 404);
+  const missing = await get('/admin/backup/guestbook.csv');
+  assert.equal(missing.status, 502, 'a file the site Worker couldn\'t make is an error, not an empty download');
+});
+
+test('verification codes save from a pasted meta tag, and a bad one keeps what was typed', async () => {
+  const page = await (await get('/admin/settings')).text();
+  assert.match(page, /<h2 id="verification-title">Search engine verification<\/h2>/);
+  const saved = await post('/admin/settings', { section: 'verification', google: '<meta name="google-site-verification" content="abc123">', bing: '', _csrf: ME().csrf });
+  assert.match(await saved.text(), /Saved 1 verification code\./);
+  assert.deepEqual(JSON.parse((await db.prepare(`SELECT value FROM settings WHERE key = 'verification'`).first()).value), { google: 'abc123' });
+  const refused = await post('/admin/settings', { section: 'verification', google: 'abc123', yandex: 'bad"code', _csrf: ME().csrf });
+  assert.equal(refused.status, 400);
+  const again = await refused.text();
+  assert.match(again, /Yandex Webmaster: a verification code is letters/);
+  assert.match(again, /name="yandex" maxlength="400" value="bad&quot;code"/);
+  assert.deepEqual(JSON.parse((await db.prepare(`SELECT value FROM settings WHERE key = 'verification'`).first()).value), { google: 'abc123' }, 'nothing was saved');
+});
+
+test('ads save from a pasted ad code, and a bad unit keeps what was typed', async () => {
+  const page = await (await get('/admin/settings')).text();
+  assert.match(page, /Ads are <strong>off<\/strong>/);
+  assert.match(page, /name="client" maxlength="40" value="ca-pub-4474538763713855"/, 'the publisher ID from ads.txt is filled in');
+  const code = '<ins class="adsbygoogle" data-ad-client="ca-pub-4474538763713855" data-ad-slot="1234567890"></ins>';
+  const saved = await post('/admin/settings', { section: 'ads', on: '1', client: 'ca-pub-4474538763713855', article: code, list: '', _csrf: ME().csrf });
+  assert.match(await saved.text(), /Ads show to visitors who allow marketing/);
+  assert.deepEqual(JSON.parse((await db.prepare(`SELECT value FROM settings WHERE key = 'ads'`).first()).value), { on: true, client: 'ca-pub-4474538763713855', article: '1234567890', list: '' });
+  const refused = await post('/admin/settings', { section: 'ads', on: '1', client: 'ca-pub-4474538763713855', article: '12"x', list: '', _csrf: ME().csrf });
+  assert.equal(refused.status, 400);
+  const again = await refused.text();
+  assert.match(again, /After a blog post or changelog entry: an ad unit is its number/);
+  assert.match(again, /name="article" maxlength="2000" value="12&quot;x"/);
+  assert.equal(JSON.parse((await db.prepare(`SELECT value FROM settings WHERE key = 'ads'`).first()).value).article, '1234567890', 'nothing was saved');
 });

@@ -14,6 +14,11 @@
   "kv_namespaces": [
     {"binding": "ADMIN_GRANTS", "id": "fbd6932d25c14a5f85acc26522118d66"}
   ],
+  // The creator site's Worker, for data behind its secrets (sealed reports, grants, the build's SEO
+  // report). It answers at admin-backend.internal, which only a service binding can reach.
+  "services": [
+    {"binding": "SITE", "service": "akasammythepuppy-creator-astro"}
+  ],
   "d1_databases": [
     {"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b"}
   ],

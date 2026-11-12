@@ -8,7 +8,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/src/worker.js';
 import { readEntry } from '../worker/src/guestbook.js';
-import { guestbookAdminPage } from '../worker/src/admin-connections.js';
 
 const SITE = 'https://akasammythepuppy.me';
 const context = { waitUntil() {}, passThroughOnException() {} };
@@ -174,13 +173,6 @@ test('a database failure is a clean 503, never a crash', async () => {
   assert.equal(broken.sent.length, 0, 'nothing is emailed for a message that was not saved');
 });
 
-test('a message cannot run as HTML in the admin page', () => {
-  const attack = `<script>alert(1)</script><img src=x onerror=alert(2)>"'`;
-  const html = guestbookAdminPage([{ id: '00000000-0000-0000-0000-000000000000', name: attack, message: attack, date: attack, status: 'pending' }], { message: attack });
-  assert.doesNotMatch(html, /<script>alert|<img src=x/);
-  assert.match(html, /&lt;script&gt;alert/);
-});
-
 const adminEnv = (extra = {}) => ({
   ...setup(),
   ADMIN_GRANTS: { get: async () => '1', put: async () => {}, delete: async () => {} },
@@ -250,5 +242,12 @@ test('the guestbook admin pages need a session', async () => {
     const response = await admin(env, path, { method });
     assert.equal(response.status, 303, path);
     assert.equal(response.headers.get('location'), '/admin/');
+  }
+  // The console moderates through the site Worker's backend (admin-connections.js, backendRequest),
+  // which answers nothing without a session either. How a message is shown, escaped, is the
+  // console's, and is tested in admin/tools/test-built.mjs.
+  for (const [path, method] of [['/guestbook', 'GET'], ['/guestbook/approve', 'POST'], ['/guestbook/delete', 'POST']]) {
+    const response = await worker.fetch(new Request(`https://admin-backend.internal${path}`, { method, headers: { 'content-type': 'application/json' }, body: method === 'POST' ? '{"id":"x"}' : undefined }), env, context);
+    assert.equal(response.status, 401, path);
   }
 });

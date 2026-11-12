@@ -2,7 +2,7 @@ import { withSentry } from '@sentry/cloudflare';
 import { sentryOptions } from './sentry.js';
 import { contentSecurityPolicyFor } from './content-security-policy.js';
 import { socialPoller, platformContent } from './social-poller.js';
-import { adminRequest } from './admin-connections.js';
+import { BACKEND_HOST, adminRequest, backendRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
 import { serveFeedPage } from './feed-pages.js';
 import { readSettings, settingsPagePlan } from './site-settings.js';
@@ -331,6 +331,8 @@ function applyPageHeaders(response, pathname) {
 export default withSentry(sentryOptions, {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // The admin console's calls for data behind this Worker's secrets (admin-connections.js).
+    if (url.hostname === BACKEND_HOST) return backendRequest(request, env);
     const isLocalHost = url.hostname === 'localhost' ||
       url.hostname === '127.0.0.1' ||
       url.hostname === '[::1]';

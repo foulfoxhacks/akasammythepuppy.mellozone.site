@@ -13,6 +13,7 @@ import { REQUEST_ID_HEADER, readIdentity } from './lib/identity.js';
 import { can, requirementFor, routeFor } from './lib/permissions.js';
 import { writeAudit } from './lib/audit.js';
 import { readPreferences } from './lib/preferences.js';
+import { backendJson } from './lib/backend.js';
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -111,7 +112,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return finish(api ? json(403, {error: 'forbidden', needed, requestId}) : refusal(403, 'Not permitted', `This needs the ${needed} permission.`, requestId));
   }
 
-  locals.preferences = await readPreferences(env.SITE_DB, identity.login);
+  // The sidebar's badges, for pages only. A failed lookup just leaves them off.
+  const page = request.method === 'GET' && !api;
+  const [preferences, counts] = await Promise.all([
+    readPreferences(env.SITE_DB, identity.login),
+    page ? backendJson(env, request, '/counts').catch(() => ({})) : Promise.resolve({})
+  ]);
+  locals.preferences = preferences;
+  locals.counts = counts;
   locals.environment = env.ADMIN_ENVIRONMENT ?? 'production';
 
   // 6. The page or endpoint.

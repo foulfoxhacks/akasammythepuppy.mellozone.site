@@ -13,8 +13,22 @@ export const DEFAULTS = {
   guestbook: {open: true},
   verification: {},
   // Feeds saved on the Content section's Import page.
-  feeds: {list: []}
+  feeds: {list: []},
+  // Google AdSense. Off until Sammy turns it on with at least one ad unit; the publisher ID is the
+  // one in public/ads.txt.
+  ads: {on: false, client: 'ca-pub-4474538763713855', article: '', list: ''}
 };
+
+// The places an ad may go. Only blog and changelog pages have them: after a post or entry, before
+// the links to the older and newer one, and after the lists. Never inside the text, the
+// navigation, or any other page.
+export const AD_PLACES = [
+  {key: 'article', label: 'After a blog post or changelog entry'},
+  {key: 'list', label: 'After the blog and changelog lists'}
+];
+export const AD_PAGE = /^\/(?:blog|changelog)\//;
+const AD_CLIENT = /^ca-pub-\d{16}$/;
+const AD_SLOT = /^\d{6,12}$/;
 
 // Search engines and platforms that prove ownership with a meta tag on the home page. The codes are
 // public by design: anyone can read them in the page source.
@@ -113,6 +127,36 @@ export function readVerification(form) {
   return {value};
 }
 
+/**
+ * Checks the submitted ad settings. Each place takes an ad unit's number (data-ad-slot in the code
+ * AdSense gives you), or the whole ad code, which is easier to paste. Returns {value} or {error}.
+ */
+export function readAds(form) {
+  const on = form.get('on') === '1';
+  let client = String(form.get('client') ?? '').trim();
+  client = client.match(/ca-pub-\d{16}/)?.[0] ?? client;
+  if (!AD_CLIENT.test(client)) return {error: 'The publisher ID looks like ca-pub- followed by 16 digits.'};
+  const value = {on, client};
+  for (const {key, label} of AD_PLACES) {
+    let slot = String(form.get(key) ?? '').trim();
+    slot = slot.match(/data-ad-slot\s*=\s*["']?(\d+)/i)?.[1] ?? slot;
+    if (slot && !AD_SLOT.test(slot)) return {error: `${label}: an ad unit is its number, 6 to 12 digits, or the whole ad code.`};
+    value[key] = slot;
+  }
+  if (on && !AD_PLACES.some(({key}) => value[key])) return {error: 'Add at least one ad unit before turning ads on.'};
+  return {value};
+}
+
+/**
+ * An ad space, or '' when ads are off or that place has no unit. It stays hidden until the visitor
+ * allows marketing (site-analytics.js), and it is marked as an ad. Inline styles, because each page's
+ * stylesheet is trimmed to its built classes.
+ */
+export function adHtml(ads, place) {
+  if (!ads?.on || !AD_CLIENT.test(ads.client ?? '') || !AD_SLOT.test(ads[place] ?? '')) return '';
+  return `<aside class="ad-slot" aria-label="Advertisement" data-ad-box hidden style="box-sizing:border-box;width:min(100% - 2rem,46rem);margin:2.5rem auto;padding:.75rem;border:1px solid rgba(255,200,87,.3);border-radius:12px"><p style="margin:0 0 .5rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Advertisement</p><ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="${escape(ads.client)}" data-ad-slot="${escape(ads[place])}" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>`;
+}
+
 /** The meta tags for the codes that are set, or '' when none are. */
 export function verificationHtml(verification = {}) {
   return VERIFICATION.filter(({key}) => CODE.test(verification[key] ?? ''))
@@ -162,6 +206,11 @@ export async function settingsPagePlan(settings, pathname) {
   if (verification && pathname === '/') {
     rewrites.push(['head', {append: verification}]);
     shown.verification = settings.verification;
+  }
+  if (AD_PAGE.test(pathname)) {
+    const placed = AD_PLACES.filter(({key}) => adHtml(settings.ads, key));
+    for (const {key} of placed) rewrites.push([`[data-ad-place="${key}"]`, {replace: adHtml(settings.ads, key)}]);
+    if (placed.length) shown.ads = settings.ads;
   }
   if (settings.guestbook?.open === false && pathname === '/guestbook/') {
     rewrites.push(['[data-guestbook-form]', {replace: GUESTBOOK_CLOSED}]);

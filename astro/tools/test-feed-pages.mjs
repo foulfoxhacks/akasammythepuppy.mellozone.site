@@ -289,3 +289,30 @@ test('verification codes are added to the home page’s head, and nowhere else',
   assert.equal(home.replace(tags, ''), await builtPage('/'), 'nothing else on the page changes');
   assert.equal(await (await get('/about/')).text(), await builtPage('/about/'));
 });
+
+const ADS = { on: true, client: 'ca-pub-4474538763713855', article: '1234567890', list: '2345678901' };
+const adOf = (html) => html.match(/<aside class="ad-slot"[\s\S]*?<\/aside>/g) ?? [];
+
+test('ads fill the blog and changelog ad spaces, hidden and marked, and no other page', async () => {
+  const get = await worker({}, { ads: ADS });
+  for (const [pathname, slot] of [['/blog/back-to-streaming/', '1234567890'], ['/changelog/admin-suite/', '1234567890'], ['/blog/', '2345678901'], ['/changelog/', '2345678901']]) {
+    const body = await (await get(pathname)).text();
+    const [ad, ...more] = adOf(body);
+    assert.ok(ad && !more.length, `${pathname}: one ad space`);
+    assert.match(ad, /^<aside class="ad-slot" aria-label="Advertisement" data-ad-box hidden /, `${pathname}: hidden until marketing is allowed, and labelled`);
+    assert.match(ad, />Advertisement<\/p>/);
+    assert.match(ad, new RegExp(`<ins class="adsbygoogle"[^>]*data-ad-client="ca-pub-4474538763713855" data-ad-slot="${slot}"`));
+    assert.doesNotMatch(body, /data-ad-place=/, `${pathname}: the empty space is replaced`);
+    assert.match((await get(pathname)).headers.get('content-security-policy'), /script-src[^;]*https:\/\/\*\.googlesyndication\.com/);
+  }
+  for (const pathname of ['/', '/about/', '/live/', '/privacy/']) {
+    assert.equal(await (await get(pathname)).text(), await builtPage(pathname), `${pathname}: no ads`);
+  }
+});
+
+test('ads that are off, or a place with no unit, leave the page as built', async () => {
+  for (const ads of [{ ...ADS, on: false }, { ...ADS, article: '' }]) {
+    const get = await worker({}, { ads });
+    assert.equal(await (await get('/blog/back-to-streaming/')).text(), await builtPage('/blog/back-to-streaming/'));
+  }
+});

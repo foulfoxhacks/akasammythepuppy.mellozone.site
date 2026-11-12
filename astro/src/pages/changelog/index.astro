@@ -17,6 +17,6 @@ const cards = entries.map((entry) => {
   const date = entry.data.date.toISOString().slice(0, 10);
   return `<article class="content-card"><time datetime="${date}">${date}</time><div><h2><a href="/changelog/${encodeURIComponent(slug)}/">${escapeHtml(entry.data.title)}</a></h2><p>${escapeHtml(entry.data.summary)}</p></div></article>`;
 }).join('');
-const document = source.replace('<div class="content-list"></div>', `<div class="content-list">${cards}</div>`);
+const document = source.replace('<div class="content-list"></div>', `<div class="content-list">${cards}</div><div data-ad-place="list" hidden></div>`);
 ---
 <PageDocument source={document} />

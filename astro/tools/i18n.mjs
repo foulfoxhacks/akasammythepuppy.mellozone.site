@@ -76,7 +76,7 @@ export const CLIENT_STRINGS = [
   'Showing the last packaged Mello Zone articles while the feed cache refreshes.',
   // The cookie bar and Cookie choices panel (public/assets/js/site-analytics.js)
   'Cookies on this site',
-  'This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, and Meta Pixel measures visits that come from Facebook and Instagram. None of them load until you choose.',
+  'This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, Meta Pixel measures visits that come from Facebook and Instagram, and Google AdSense shows ads on blog and changelog pages. None of them load until you choose.',
   'Privacy policy',
   'Accept all',
   'Reject all',
@@ -90,7 +90,7 @@ export const CLIENT_STRINGS = [
   'Analytics',
   'Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Both set their own cookies. Sentry reports errors in the site’s scripts and sets none.',
   'Marketing',
-  "Meta Pixel and the Meta Conversions API record page views so Sammy can measure visits from Meta's apps. They use Meta's cookies (_fbp and _fbc).",
+  "Meta Pixel and the Meta Conversions API record page views so Sammy can measure visits from Meta's apps, using Meta's cookies (_fbp and _fbc). Google AdSense shows ads on blog and changelog pages and may set Google's advertising cookies.",
   "If your browser sends Global Privacy Control or Do Not Track, everything optional stays off and this banner isn't shown."
 ];
 

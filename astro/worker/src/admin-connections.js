@@ -32,7 +32,7 @@ import { latestLive } from './live-status.js';
 import { passesTurnstile } from './turnstile.js';
 import { escapeHtml, overviewPage, page, when } from './admin-ui.js';
 import { contentPage, seoPage, settingsPage } from './admin-sections.js';
-import { readAnnouncement, readSettings, readVerification, saveSetting } from './site-settings.js';
+import { readAds, readAnnouncement, readSettings, readVerification, saveSetting } from './site-settings.js';
 import { submitChanged } from './indexnow.js';
 import { editorPage } from './admin-editor.js';
 import { alertsPage } from './admin-alerts.js';
@@ -673,6 +673,15 @@ async function settingsRequest(request, env, path, url, counts) {
     await saveSetting(env, 'verification', value);
     const count = Object.keys(value).length;
     return saved(count ? `Saved ${count} verification ${count === 1 ? 'code' : 'codes'}. They’re on the home page now.` : 'Saved. No verification codes are set.');
+  }
+  if (path === '/admin/settings/ads') {
+    const {value, error} = readAds(form);
+    if (error) {
+      const typed = Object.fromEntries([...form.entries()].map(([key, entry]) => [key, String(entry)]));
+      return html(settingsPage({...await readSettings(env), ads: {...typed, on: form.get('on') === '1'}}, {error, counts: await tabCounts(env)}), 400);
+    }
+    await saveSetting(env, 'ads', value);
+    return saved(value.on ? 'Saved. Ads show to visitors who allow marketing.' : 'Saved. Ads are off.');
   }
   if (path === '/admin/settings/guestbook') {
     const open = form.get('open') === '1';

@@ -15,7 +15,8 @@
     // in the first-party cc_cookie, which the Worker also reads before forwarding events to Meta.
     // Raising CONSENT_REVISION asks everyone again, for when what the site loads changes.
     const CONSENT_COOKIE = 'cc_cookie';
-    const CONSENT_REVISION = 2;
+    // 3: Google AdSense joined marketing, November 2026, so earlier answers are asked again.
+    const CONSENT_REVISION = 3;
     const CONSENT_LIBRARY = '/assets/vendor/cookieconsent/3.1.0/cookieconsent.umd.js';
     const CONSENT_STYLES = '/assets/vendor/cookieconsent/3.1.0/cookieconsent.css';
 
@@ -187,6 +188,27 @@
       }
     };
 
+    // Google AdSense fills the ad spaces the admin panel has set up (worker/src/site-settings.js),
+    // which only blog and changelog pages have. Like Meta it is marketing: until marketing is
+    // allowed nothing loads from Google and the spaces stay hidden, so they never leave a gap.
+    const loadAds = () => {
+      if (!allowed('marketing') || loaded.has('ads')) return;
+      const slots = [...document.querySelectorAll('[data-ad-box] ins.adsbygoogle')];
+      const client = slots[0]?.dataset.adClient ?? '';
+      if (!slots.length || !/^ca-pub-\d{16}$/.test(client)) return;
+      loaded.add('ads');
+      const loader = document.createElement('script');
+      loader.async = true;
+      loader.crossOrigin = 'anonymous';
+      loader.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
+      document.head.appendChild(loader);
+      window.adsbygoogle = window.adsbygoogle || [];
+      for (const slot of slots) {
+        slot.closest('[data-ad-box]').hidden = false;
+        window.adsbygoogle.push({});
+      }
+    };
+
     const loadBrowserAnalytics = () => {
       loadAnalytics();
       loadMeta();
@@ -212,6 +234,7 @@
       else window.addEventListener('load', resolve, { once: true });
     });
     pageLoaded.then(() => runWhenIdle(sendPageEvents));
+    pageLoaded.then(() => runWhenIdle(loadAds));
 
     ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
       window.addEventListener(eventName, loadBrowserAnalytics, { once: true, passive: true });
@@ -229,6 +252,7 @@
       }
       loadBrowserAnalytics();
       sendPageEvents();
+      loadAds();
     };
 
     const consentConfig = () => {
@@ -260,7 +284,7 @@
             page: {
               consentModal: {
                 title: say('Cookies on this site'),
-                description: `${say('This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, and Meta Pixel measures visits that come from Facebook and Instagram. None of them load until you choose.')} <a href="${privacy}">${say('Privacy policy')}</a>`,
+                description: `${say('This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, Meta Pixel measures visits that come from Facebook and Instagram, and Google AdSense shows ads on blog and changelog pages. None of them load until you choose.')} <a href="${privacy}">${say('Privacy policy')}</a>`,
                 acceptAllBtn: say('Accept all'),
                 acceptNecessaryBtn: say('Reject all'),
                 showPreferencesBtn: say('Choose')
@@ -285,7 +309,7 @@
                   },
                   {
                     title: say('Marketing'),
-                    description: say("Meta Pixel and the Meta Conversions API record page views so Sammy can measure visits from Meta's apps. They use Meta's cookies (_fbp and _fbc)."),
+                    description: say("Meta Pixel and the Meta Conversions API record page views so Sammy can measure visits from Meta's apps, using Meta's cookies (_fbp and _fbc). Google AdSense shows ads on blog and changelog pages and may set Google's advertising cookies."),
                     linkedCategory: 'marketing'
                   },
                   { description: say("If your browser sends Global Privacy Control or Do Not Track, everything optional stays off and this banner isn't shown.") }

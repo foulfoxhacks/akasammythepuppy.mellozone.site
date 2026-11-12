@@ -12,6 +12,9 @@
 - On phones the brand would not shrink, so the menu button was squeezed to 2 pixels and the menu
   could not be opened. The brand now gives way and the menu button and tools keep their size.
   All four were found in screenshots before any test ran.
+- `tools/test-text-fit.mjs` then failed with 1,127 problems: the new "Creator Page" line was set at
+  .68rem, 10.9px on most screens and 8.5px at 320 pixels, where the root text size is smaller. It is
+  now never below 12px, the site's floor.
 
 ## Ko-fi and Discord buttons would never have appeared on blog and changelog pages — 2026-11-11
 

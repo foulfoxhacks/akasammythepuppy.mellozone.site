@@ -4,7 +4,7 @@
 // each build. Settings reads and writes site-settings.js.
 
 import { REPOSITORY, SITE, escapeHtml, page, when } from './admin-ui.js';
-import { CACHE_SECONDS, LIMITS, VERIFICATION } from './site-settings.js';
+import { AD_PLACES, CACHE_SECONDS, LIMITS, VERIFICATION } from './site-settings.js';
 
 const notices = ({message, error}) => `${error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : ''}${message ? `<p class="note" role="status">${escapeHtml(message)}</p>` : ''}`;
 const plural = (count, one, many = `${one}s`) => `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
@@ -47,6 +47,16 @@ ${preview}
 <form method="post" action="/admin/settings/verification">
 ${VERIFICATION.map(({key, meta, label}) => `<label class="field"><span>${label}</span><input type="text" name="${key}" maxlength="400" value="${value(settings.verification?.[key])}" placeholder="${escapeHtml(meta)}"/></label>`).join('')}
 <div class="actions"><button>Save verification codes</button></div>
+</form>
+</section>
+<section class="panel" aria-labelledby="ads-title">
+<h2 id="ads-title">Ads</h2>
+<p>Google AdSense ads, in a marked box after each blog post and changelog entry and after their lists, and nowhere else. They load only for visitors who allow marketing in the cookie banner. Ads are <strong>${settings.ads?.on ? 'on' : 'off'}</strong>.</p>
+<form method="post" action="/admin/settings/ads">
+<label class="choice"><input type="checkbox" name="on" value="1"${settings.ads?.on ? ' checked' : ''}/> Show ads</label>
+<label class="field"><span>Publisher ID</span><input type="text" name="client" maxlength="40" value="${value(settings.ads?.client)}" placeholder="ca-pub-…"/><small>The same ID as in ads.txt.</small></label>
+${AD_PLACES.map(({key, label}) => `<label class="field"><span>${label}</span><input type="text" name="${key}" maxlength="2000" value="${value(settings.ads?.[key])}" placeholder="Ad unit number"/><small>In AdSense, create a display ad unit and paste its number (data-ad-slot) or its whole code. Leave empty for no ad here.</small></label>`).join('')}
+<div class="actions"><button>Save ads</button></div>
 </form>
 </section>
 <section class="panel" aria-labelledby="guestbook-title">

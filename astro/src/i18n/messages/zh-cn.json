@@ -1219,7 +1219,6 @@
   "client:Blog cache refreshed {time}": "博客缓存更新于：{time}",
   "client:Showing the last packaged Mello Zone articles while the feed cache refreshes.": "正在显示最近保存的 Mello Zone 文章，同时刷新订阅源缓存。",
   "client:Cookies on this site": "本网站的 Cookie",
-  "client:This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, and Meta Pixel measures visits that come from Facebook and Instagram. None of them load until you choose.": "本网站不使用 Cookie 也能正常运行。如果你同意，Microsoft Clarity 和 Google Analytics 会统计页面的使用情况，Meta Pixel 会统计来自 Facebook 和 Instagram 的访问。在你做出选择之前，它们都不会加载。",
   "client:Privacy policy": "隐私政策",
   "client:Accept all": "全部接受",
   "client:Reject all": "全部拒绝",
@@ -1232,7 +1231,6 @@
   "client:Remembers this choice in a cookie on this site for six months, and keeps your display and language settings in your browser if you change them. Cloudflare handles each request to deliver and protect the site.": "在本网站的 Cookie 中记住这一选择六个月；如果你更改了显示和语言设置，也会将其保存在你的浏览器中。Cloudflare 会处理每个请求，以提供和保护本网站。",
   "client:Analytics": "分析",
   "client:Marketing": "营销",
-  "client:Meta Pixel and the Meta Conversions API record page views so Sammy can measure visits from Meta's apps. They use Meta's cookies (_fbp and _fbc).": "Meta Pixel 和 Meta Conversions API 会记录页面浏览，以便 Sammy 统计来自 Meta 应用的访问。它们使用 Meta 的 Cookie（_fbp 和 _fbc）。",
   "client:If your browser sends Global Privacy Control or Do Not Track, everything optional stays off and this banner isn't shown.": "如果你的浏览器发送 Global Privacy Control 或 Do Not Track，所有可选内容都会保持关闭，也不会显示此横幅。",
   "client:Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Both set their own cookies. Sentry reports errors in the site’s scripts and sets none.": "Microsoft Clarity 记录页面的使用方式，例如点击和滚动。Google Analytics 统计访问次数和浏览的页面。两者都会设置自己的 Cookie。Sentry 报告网站脚本中的错误，不设置任何 Cookie。",
   "Live hub for Sammy The Femboy Puppy: current Twitch status, VRChat and gaming stream context, creator schedule, community nights and official watch links.": "Sammy The Femboy Puppy 的直播中心：当前 Twitch 状态、VRChat 和游戏直播内容、创作者日程、社区之夜和官方观看链接。",
@@ -1325,5 +1323,9 @@
   "Load the stream and chat": "加载直播和聊天",
   "Sammy’s Twitch stream": "Sammy 的 Twitch 直播",
   "Twitch chat": "Twitch 聊天",
-  "The Google Calendar on the schedule page, the Discord widget on the community page, the Twitch player and chat on the live page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord, Twitch or Ko-fi receive your request under their own privacy policies, and Twitch may set its own cookies.": "日程页面上的 Google 日历、社区页面上的 Discord 小部件、直播页面上的 Twitch 播放器和聊天，以及每个页面上的 Ko-fi 面板只有在你选择打开时才会加载。打开后，Google、Discord、Twitch 或 Ko-fi 会按照各自的隐私政策接收你的请求，Twitch 还可能设置自己的 Cookie。"
+  "The Google Calendar on the schedule page, the Discord widget on the community page, the Twitch player and chat on the live page and the Ko-fi panel on every page load only when you choose to open them. Once opened, Google, Discord, Twitch or Ko-fi receive your request under their own privacy policies, and Twitch may set its own cookies.": "日程页面上的 Google 日历、社区页面上的 Discord 小部件、直播页面上的 Twitch 播放器和聊天，以及每个页面上的 Ko-fi 面板只有在你选择打开时才会加载。打开后，Google、Discord、Twitch 或 Ko-fi 会按照各自的隐私政策接收你的请求，Twitch 还可能设置自己的 Cookie。",
+  "client:This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, Meta Pixel measures visits that come from Facebook and Instagram, and Google AdSense shows ads on blog and changelog pages. None of them load until you choose.": "本网站无需 Cookie 即可使用。如果你同意，Microsoft Clarity 和 Google Analytics 会衡量页面的使用情况，Meta Pixel 会衡量来自 Facebook 和 Instagram 的访问，Google AdSense 会在博客和更新日志页面上展示广告。在你做出选择之前，它们都不会加载。",
+  "client:Meta Pixel and the Meta Conversions API record page views so Sammy can measure visits from Meta's apps, using Meta's cookies (_fbp and _fbc). Google AdSense shows ads on blog and changelog pages and may set Google's advertising cookies.": "Meta Pixel 和 Meta Conversions API 会记录页面浏览，以便 Sammy 衡量来自 Meta 应用的访问，并使用 Meta 的 Cookie（_fbp 和 _fbc）。Google AdSense 会在博客和更新日志页面上展示广告，并可能设置 Google 的广告 Cookie。",
+  "Advertising": "广告",
+  "Blog posts, changelog entries and their lists can show Google AdSense ads, in a marked box after the article or the list, never inside the text or the navigation, and on no other page. Ads load only if you allow marketing in the cookie banner. Google then receives your IP address, browser user agent and the page address, and Google and its partners may set cookies to choose and measure ads, as described in <a href=\"https://policies.google.com/technologies/ads\">Google’s advertising policies</a>. If you don’t allow marketing, or your browser sends Global Privacy Control or Do Not Track, no ad loads.": "博客文章、更新日志条目及其列表可能会展示 Google AdSense 广告，广告位于文章或列表之后的标明区域内，绝不会出现在正文或导航中，也不会出现在其他页面上。只有当你在 Cookie 提示中允许营销时，广告才会加载。届时 Google 会收到你的 IP 地址、浏览器用户代理和页面地址，Google 及其合作伙伴可能会设置 Cookie 来选择和衡量广告，详见 <a href=\"https://policies.google.com/technologies/ads\">Google 的广告政策</a>。如果你不允许营销，或你的浏览器发送 Global Privacy Control 或 Do Not Track，则不会加载任何广告。"
 }

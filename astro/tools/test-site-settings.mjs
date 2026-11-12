@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {
-  DEFAULTS, announcementHtml, readAnnouncement, readSettings, readVerification, safeLink, saveSetting, settingsPagePlan, verificationHtml
+  AD_PLACES, DEFAULTS, adHtml, announcementHtml, readAds, readAnnouncement, readSettings, readVerification, safeLink, saveSetting, settingsPagePlan, verificationHtml
 } from '../worker/src/site-settings.js';
 import { mergePlans } from '../worker/src/feed-pages.js';
 import { guestbookRequest } from '../worker/src/guestbook.js';
@@ -187,4 +187,33 @@ test('verification tags go on the home page only', async () => {
   assert.deepEqual(home.rewrites, [['head', {append: '<meta name="google-site-verification" content="abc"><meta name="p:domain_verify" content="def">'}]]);
   assert.equal(await settingsPagePlan(settings, '/about/'), null);
   assert.notEqual((await settingsPagePlan({...settings, verification: {google: 'abd'}}, '/')).tag, home.tag, 'a new code, a new ETag');
+});
+
+test('ad settings take a unit number or the whole ad code, and refuse anything else', () => {
+  const form = (entries) => { const data = new FormData(); for (const [key, value] of Object.entries(entries)) data.set(key, value); return data; };
+  const code = '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4474538763713855" data-ad-slot="9876543210" data-ad-format="auto"></ins>';
+  assert.deepEqual(readAds(form({ on: '1', client: 'ca-pub-4474538763713855', article: code, list: '' })).value,
+    { on: true, client: 'ca-pub-4474538763713855', article: '9876543210', list: '' });
+  assert.equal(readAds(form({ client: '<script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4474538763713855">' })).value.client, 'ca-pub-4474538763713855');
+  assert.match(readAds(form({ client: 'pub-123' })).error, /ca-pub-/);
+  assert.match(readAds(form({ client: 'ca-pub-4474538763713855', article: '12ab"><script>' })).error, /ad unit/);
+  assert.match(readAds(form({ on: '1', client: 'ca-pub-4474538763713855' })).error, /at least one ad unit/);
+  assert.equal(DEFAULTS.ads.on, false, 'ads start off');
+  assert.deepEqual(AD_PLACES.map(({ key }) => key), ['article', 'list']);
+});
+
+test('an ad space is hidden, labelled, and empty when ads are off or the place has no unit', () => {
+  const ads = { on: true, client: 'ca-pub-4474538763713855', article: '1234567890', list: '' };
+  assert.match(adHtml(ads, 'article'), /^<aside class="ad-slot" aria-label="Advertisement" data-ad-box hidden/);
+  assert.equal(adHtml(ads, 'list'), '');
+  assert.equal(adHtml({ ...ads, on: false }, 'article'), '');
+  assert.equal(adHtml({ ...ads, client: 'ca-pub-1"><b>' }, 'article'), '');
+});
+
+test('ads are planned for blog and changelog pages only', async () => {
+  const settings = { ...DEFAULTS, ads: { on: true, client: 'ca-pub-4474538763713855', article: '1234567890', list: '2345678901' } };
+  for (const pathname of ['/blog/', '/blog/back-to-streaming/', '/changelog/', '/changelog/admin-suite/']) {
+    assert.ok((await settingsPagePlan(settings, pathname))?.rewrites.some(([selector]) => selector.startsWith('[data-ad-place=')), pathname);
+  }
+  for (const pathname of ['/', '/about/', '/live/', '/es/about/']) assert.equal(await settingsPagePlan(settings, pathname), null, pathname);
 });

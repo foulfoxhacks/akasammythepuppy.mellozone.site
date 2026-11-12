@@ -4,7 +4,7 @@
 //
 // This lives outside worker.js because a Worker's main module may export only handlers.
 
-export const CONSENT_REVISION = 2;
+export const CONSENT_REVISION = 3;
 
 export function hasMarketingConsent(request) {
   const entry = (request.headers.get('cookie') || '').split(/;\s*/).find((part) => part.startsWith('cc_cookie='));

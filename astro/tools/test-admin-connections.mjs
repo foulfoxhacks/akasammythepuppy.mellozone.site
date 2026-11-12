@@ -1027,6 +1027,26 @@ test('verification codes save from Settings, and a bad one keeps what was typed'
   assert.deepEqual(JSON.parse(db.store.get('verification')), {google: 'abc123'}, 'nothing was saved');
 });
 
+test('ads save from Settings with a pasted ad code, and a bad unit keeps what was typed', async () => {
+  const db = settingsStore();
+  const env = stubEnv({SITE_DB: db});
+  const {session} = await signIn(env);
+  const page = await (await get('/admin/settings', {env, cookie: session})).text();
+  assert.match(page, /<h2 id="ads-title">Ads<\/h2>/);
+  assert.match(page, /Ads are <strong>off<\/strong>/);
+  assert.match(page, /name="client" maxlength="40" value="ca-pub-4474538763713855"/, 'the publisher ID from ads.txt is filled in');
+  const code = '<ins class="adsbygoogle" data-ad-client="ca-pub-4474538763713855" data-ad-slot="1234567890"></ins>';
+  const saved = await postForm('/admin/settings/ads', {on: '1', client: 'ca-pub-4474538763713855', article: code, list: ''}, {env, cookie: session});
+  assert.match(decodeURIComponent(saved.headers.get('location')), /Ads show to visitors who allow marketing/);
+  assert.deepEqual(JSON.parse(db.store.get('ads')), {on: true, client: 'ca-pub-4474538763713855', article: '1234567890', list: ''});
+  const refused = await postForm('/admin/settings/ads', {on: '1', client: 'ca-pub-4474538763713855', article: '12"x', list: ''}, {env, cookie: session});
+  assert.equal(refused.status, 400);
+  const again = await refused.text();
+  assert.match(again, /After a blog post or changelog entry: an ad unit is its number/);
+  assert.match(again, /name="article" maxlength="2000" value="12&quot;x"/);
+  assert.equal(JSON.parse(db.store.get('ads')).article, '1234567890', 'nothing was saved');
+});
+
 const FEED = `<rss version="2.0"><channel><title>Sammy elsewhere</title>
 <item><title>Old post</title><link>https://blog.example/old</link><pubDate>Mon, 03 Nov 2026 18:30:00 GMT</pubDate>
 <category>streaming</category><category>VRChat</category><category>furry</category>

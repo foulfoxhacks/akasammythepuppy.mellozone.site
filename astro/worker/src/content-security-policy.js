@@ -4,13 +4,19 @@ import hashes from '../../.astro/csp-scripts.json' with { type: 'json' };
 // The Twitch player and chat on /live/ are frames from Twitch, loaded when asked for, so only the
 // live page in each language may show them.
 const TWITCH_FRAMES = ' https://player.twitch.tv https://www.twitch.tv';
+// Google AdSense on blog and changelog pages (site-settings.js). Google supports a nonce-based policy
+// for AdSense, but a nonce changes with every response, and these pages are revalidated with 304s
+// that keep the old page and its old nonce. So the ad hosts are allowed by name instead, on these
+// pages only. Google says these hosts can change; a blocked one shows in the console.
+const AD_PAGE = /^\/(?:blog|changelog)\//;
+const GOOGLE_ADS = ' https://*.googlesyndication.com https://*.googletagservices.com https://*.googleadservices.com https://*.doubleclick.net https://*.google.com https://*.google https://*.gstatic.com';
 // The furry webring's widget is a third-party script, so only the page that shows it may run it.
 // The hash is the widget's one inline handler, the onclick on its random-site link.
 const WEBRING_SCRIPTS = " https://furryring.neocities.org 'unsafe-hashes' 'sha256-9V7QB0m4DoxefjKgnTqHzUZ2iUor3GYb06WDws4MdkY='";
 
 // Executable inline code is build-hashed. CSS uses inline styles for existing
 // responsive layouts and Web Animations; no wildcard script or connect origins.
-const buildPolicy = (pageScripts = '', pageFrames = '') => [
+const buildPolicy = (pageScripts = '', pageFrames = '', pageConnect = '') => [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
@@ -21,7 +27,7 @@ const buildPolicy = (pageScripts = '', pageFrames = '') => [
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
-  `connect-src 'self' https://api.lanyard.rest wss://api.lanyard.rest https://discord.com https://www.facebook.com https://connect.facebook.net https://*.clarity.ms https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com https://*.cloudflareinsights.com https://o4510801594679296.ingest.us.sentry.io`,
+  `connect-src 'self'${pageConnect} https://api.lanyard.rest wss://api.lanyard.rest https://discord.com https://www.facebook.com https://connect.facebook.net https://*.clarity.ms https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com https://*.cloudflareinsights.com https://o4510801594679296.ingest.us.sentry.io`,
   `frame-src https://challenges.cloudflare.com https://calendar.google.com https://discord.com https://ko-fi.com https://social-poller.kc3wca.workers.dev https://stratus-social.kc3wca.workers.dev https://stratussocial.mellozone.site${pageFrames}`,
   "manifest-src 'self'"
 ].join('; ');
@@ -29,10 +35,12 @@ const buildPolicy = (pageScripts = '', pageFrames = '') => [
 export const CONTENT_SECURITY_POLICY = buildPolicy();
 const BUTTONS_PAGE_POLICY = buildPolicy(WEBRING_SCRIPTS);
 const LIVE_PAGE_POLICY = buildPolicy('', TWITCH_FRAMES);
+const AD_PAGE_POLICY = buildPolicy(GOOGLE_ADS, GOOGLE_ADS, GOOGLE_ADS);
 const LIVE_PAGE = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?live\/$/;
 
 export const contentSecurityPolicyFor = (pathname) => {
   if (pathname === '/buttons/') return BUTTONS_PAGE_POLICY;
   if (LIVE_PAGE.test(pathname)) return LIVE_PAGE_POLICY;
+  if (AD_PAGE.test(pathname)) return AD_PAGE_POLICY;
   return CONTENT_SECURITY_POLICY;
 };

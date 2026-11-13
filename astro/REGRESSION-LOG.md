@@ -1,6 +1,8 @@
 # Screaming Frog follow-up regression log
 
 ## Metricool website pixel respects Analytics consent — 2026-11-13
+- The generated `public/assets/js/site-analytics.min.js` was rebuilt from its source, and `tools/route-lastmod.json` plus `public/sitemap.xml` were regenerated so the privacy-page last-modified date and generated-asset tests stay in sync.
+
 
 - Added the exact Metricool pixel Sammy supplied to the creator site's existing Analytics loader. The image request sits behind the loader's Analytics-consent check, is suppressed by Global Privacy Control and Do Not Track, and does not run in local previews.
 - Raised the consent revision from 3 to 4 so visitors who previously accepted Analytics are asked again before this additional provider loads.

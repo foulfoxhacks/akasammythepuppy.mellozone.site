@@ -163,3 +163,29 @@ function stripBlocks(html) {
 function listItems(html) {
   return [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((match) => decodeEntities(match[1].replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
+
+// ---------------------------------------------------------------------------- into the editor
+
+const hostOf = (link) => { try { return new URL(link).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
+/** The editor's starting values for an imported post. */
+export function importedEntry(item, {today, markdown}) {
+  const day = item.date ? new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York'}).format(new Date(item.date)) : today;
+  const long = item.date ? new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric'}).format(new Date(item.date)) : '';
+  const host = hostOf(item.link);
+  const credit = item.link ? `\n\n---\n\n*Originally published${host ? ` at [${host}](${item.link})` : ''}${long ? ` on ${long}` : ''}.*\n` : '';
+  const summary = item.summary.length > 300 ? `${item.summary.slice(0, 297).replace(/\s+\S*$/, '')}…` : item.summary;
+  return {
+    title: item.title,
+    searchTitle: '',
+    summary,
+    description: '',
+    date: day,
+    updated: '',
+    slug: '',
+    draft: false,
+    keywords: item.categories.join('\n'),
+    body: `${markdown.trim()}${credit}`,
+    source: item.link
+  };
+}

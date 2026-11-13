@@ -2,8 +2,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeEntities, fetchFeed, htmlToMarkdown, parseFeed } from '../worker/src/feed-import.js';
-import { importedEntry } from '../worker/src/admin-import.js';
+import { decodeEntities, fetchFeed, htmlToMarkdown, parseFeed, importedEntry } from '../worker/src/feed-import.js';
 
 const RSS = `<?xml version="1.0"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">

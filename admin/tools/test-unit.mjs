@@ -93,13 +93,14 @@ test('every console page is one the site Worker forwards, and the other way roun
   // it doesn't forward would be unreachable, and a forwarded path the console doesn't map is a 404.
   const pages = ['/admin', '/admin/', '/admin/guestbook', '/admin/settings', '/admin/seo', '/admin/backup', '/admin/backup/all.json',
     '/admin/backup/reports.csv', '/admin/activity', '/admin/sessions', '/admin/system', '/admin/api/console/preferences',
-    '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts'];
+    '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts',
+    '/admin/content', '/admin/content/new', '/admin/content/edit', '/admin/content/save', '/admin/content/import'];
   for (const path of pages) {
     assert.ok(CONSOLE_PATHS.some((pattern) => pattern.test(path)), `the site Worker forwards ${path}`);
     assert.ok(ROUTES.some((route) => route.pattern.test(path)), `the console maps ${path}`);
   }
   // Connecting is a browser round trip through the platform, so it starts and finishes there.
-  for (const path of ['/admin/content', '/admin/content/edit', '/admin/connect/tiktok', '/admin/oauth/twitch/callback', '/admin/login', '/admin/logout', '/admin/reauth']) {
+  for (const path of ['/admin/connect/tiktok', '/admin/oauth/twitch/callback', '/admin/login', '/admin/logout', '/admin/reauth', '/admin/callback/discord', '/admin/api/grant/twitch']) {
     assert.ok(!CONSOLE_PATHS.some((pattern) => pattern.test(path)), `${path} is still the site Worker's`);
   }
 });

@@ -1,5 +1,26 @@
 # Screaming Frog follow-up regression log
 
+## Admin console, part four: content, editor, import; old admin retired — 2026-11-12
+
+- **A test fixture string broke the console's built tests before they ran.** A stand-in answer for an
+  imported post was written into `admin/tools/test-built.mjs` with real line breaks inside a quoted
+  string, so the whole file failed to parse (`SyntaxError: Invalid or unexpected token`) and the
+  runner reported one failure instead of forty. The breaks are escaped now.
+- **A page could have shown any words a link put in it.** The library shows the editor's result from
+  `?message=`. It now shows only the editor's own two sentences (published, or saved as a draft), so
+  a crafted link can't put other text on an admin page.
+- **An unknown collection would have crashed the editor's refusal page** when the site Worker
+  couldn't be reached, because the editor names the collection in its heading. The save page now
+  sends an unknown collection straight back to the library, without asking the site Worker.
+- Fifteen site Worker tests drove the old content pages. Each now checks the backend operation the
+  console calls, and the library's rendering, escaping and links moved into the console's tests.
+- The old admin stylesheet kept about 90 rules for pages that no longer exist. It now holds only
+  what the security check and sign-in pages use.
+- Screenshots caught two layout faults before release: the library's Edit column broke "on GitHub"
+  over two lines, and the saved feeds' Check and Forget buttons stacked. Keeping the buttons on one
+  line then made the phone layout 6px too wide, so a row with buttons now wraps them below its text.
+  Every console page was re-shot afterwards at 1920, 1440, 1024, 768 and 375px with no overflow.
+
 ## Admin console, part three: reports, connections, keys, live alerts — 2026-11-12
 
 - **A path a backup check relied on became a real operation.** The backup test asked the backend for

@@ -1,0 +1,27 @@
+---
+// An existing post, opened from GitHub through the site Worker with the GitHub key in this session.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import Editor from '../../../components/Editor.astro';
+import { backendAnswer } from '../../../lib/backend.js';
+
+const file = Astro.url.searchParams.get('file') ?? '';
+const { status, data } = await backendAnswer(env, Astro.request, `/content/entry?file=${encodeURIComponent(file)}`);
+const opened = status === 200 && data?.entry;
+if (!opened) Astro.response.status = status === 503 || !data ? 502 : status;
+const problem = opened ? null : {
+  title: data?.title ?? 'Can’t open that file',
+  text: data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'
+};
+---
+<Admin title={opened ? `Edit “${data.entry.title || 'Untitled'}”` : problem.title} section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: 'Edit' }]}>
+  {opened ? (
+    <Editor collection={data.collection} file={data.file} sha={data.sha} entry={data.entry} live={data.live} access={{ canPublish: true }} csrf={Astro.locals.identity.csrf} site={env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'} />
+  ) : (
+    <>
+      <div class="page-head"><div><h1>{problem.title}</h1></div></div>
+      <p class="notice bad" role="alert">{problem.text}</p>
+      <p><a href="/admin/content">Back to Content</a></p>
+    </>
+  )}
+</Admin>

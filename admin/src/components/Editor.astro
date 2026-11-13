@@ -1,0 +1,140 @@
+---
+// The post editor, for a new post, an existing one, or one imported from a feed. Publishing posts it
+// to /admin/content/save, which hands it to the site Worker: the same checks the build and release
+// audit apply (astro/worker/src/entries.js), then a commit to GitHub made as Sammy.
+import { COLLECTIONS, LIMITS } from '../../../astro/worker/src/entries.js';
+
+interface Props {
+  collection: string;
+  file?: string;
+  sha?: string;
+  entry: Record<string, any>;
+  errors?: Record<string, string> | null;
+  error?: string | null;
+  access: { canPublish: boolean; signedInWith?: string | null; installUrl?: string };
+  live?: string | null;
+  csrf: string;
+  site: string;
+}
+const { collection, file = '', sha = '', entry, errors = null, error = null, access, live = null, csrf, site } = Astro.props;
+const kind = COLLECTIONS[collection];
+const isNew = !file;
+const problems = errors ? Object.values(errors) : [];
+const install = typeof access.installUrl === 'string' && /^https:\/\//.test(access.installUrl) ? access.installUrl : null;
+const address = entry.slug || file.replace(/^[a-z]+\/\d{4}-\d{2}-\d{2}-|\.md$/g, '');
+// aria-describedby for a field: its hint and its error, when it has them.
+const described = (name, hint) => [hint ? `${name}-hint` : '', errors?.[name] ? `${name}-error` : ''].filter(Boolean).join(' ') || undefined;
+---
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{kind}</p>
+    <h1>{isNew ? `New ${kind.toLowerCase()}` : `Edit “${entry.title || 'Untitled'}”`}</h1>
+    <p class="sub">Publishing commits this file to GitHub as you, and the site rebuilds in about two minutes. <a href="/admin/content">Back to Content</a></p>
+  </div>
+</div>
+{error && <p class="notice bad" role="alert">{error}</p>}
+{!access.canPublish && (access.signedInWith
+  ? <p class="notice bad" role="alert">You signed in with {access.signedInWith}. Posts are read and published through GitHub, so sign out and sign in with GitHub to publish.</p>
+  : <p class="notice bad" role="alert">This session can’t publish yet. Sign out and sign in again, so the panel gets a fresh key from GitHub.{install && <> If it still can’t, <a href={install}>install the mello-zone-cms app</a> on the site’s repository.</>}</p>)}
+{problems.length > 0 && (
+  <div class="notice bad" role="alert">
+    <p><strong>Nothing was published.</strong> {problems.length === 1 ? 'One thing needs fixing' : `${problems.length} things need fixing`}:</p>
+    <ul>{problems.map((item) => <li>{item}</li>)}</ul>
+  </div>
+)}
+<form class="editor" method="post" action="/admin/content/save">
+  <input type="hidden" name="_csrf" value={csrf} />
+  <input type="hidden" name="collection" value={collection} />
+  <input type="hidden" name="file" value={file} />
+  <input type="hidden" name="sha" value={sha} />
+  <div class="editor-grid">
+    <div class="panel editor-main">
+      <div class:list={['field', { 'has-error': errors?.title }]}>
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" maxlength={LIMITS.title} value={entry.title ?? ''} required aria-describedby={described('title')} aria-invalid={errors?.title ? 'true' : undefined} />
+        {errors?.title && <small class="field-error" id="title-error">{errors.title}</small>}
+      </div>
+      <div class:list={['field', { 'has-error': errors?.summary }]}>
+        <label for="summary">Summary</label>
+        <textarea id="summary" name="summary" rows="3" maxlength={LIMITS.summary} required aria-describedby={described('summary', true)} aria-invalid={errors?.summary ? 'true' : undefined}>{entry.summary ?? ''}</textarea>
+        <small id="summary-hint">One or two sentences, shown under the title and in lists.</small>
+        {errors?.summary && <small class="field-error" id="summary-error">{errors.summary}</small>}
+      </div>
+      <div class:list={['field', { 'has-error': errors?.body }]}>
+        <label for="body">Post</label>
+        <textarea id="body" name="body" class="body" rows="24" required aria-describedby={described('body', true)} aria-invalid={errors?.body ? 'true' : undefined}>{entry.body ?? ''}</textarea>
+        <small id="body-hint">Markdown. Use ## for headings, because the title is the page’s only main heading.</small>
+        {errors?.body && <small class="field-error" id="body-error">{errors.body}</small>}
+      </div>
+    </div>
+    <div class="editor-side">
+      <section class="panel" aria-labelledby="publish-title">
+        <h2 id="publish-title">Publish</h2>
+        <label class="check"><input type="checkbox" name="draft" value="1" checked={Boolean(entry.draft)} /> Keep as a draft, off the site</label>
+        <div class="actions"><button type="submit" disabled={!access.canPublish}>{entry.draft ? 'Save draft' : isNew ? 'Publish' : 'Publish changes'}</button></div>
+        {live && <p><a href={site + live}>View the live page</a></p>}
+      </section>
+      {entry.source && (
+        <section class="panel" aria-labelledby="source-title">
+          <h2 id="source-title">Imported from</h2>
+          <p class="report-link">{/^https?:\/\//.test(entry.source) ? <a href={entry.source}>{entry.source}</a> : entry.source}</p>
+          <input type="hidden" name="source" value={entry.source} />
+          <label class:list={['check', { 'has-error': errors?.permission }]}><input type="checkbox" name="permission" value="1" checked={Boolean(entry.permission)} aria-invalid={errors?.permission ? 'true' : undefined} /> I wrote this, or have permission to republish it in full</label>
+          {errors?.permission && <small class="field-error">{errors.permission}</small>}
+        </section>
+      )}
+      <section class="panel" aria-labelledby="search-title">
+        <h2 id="search-title">In search results</h2>
+        <div class="stack">
+          <div class:list={['field', { 'has-error': errors?.searchTitle }]}>
+            <label for="searchTitle">Search title</label>
+            <input id="searchTitle" name="searchTitle" type="text" maxlength={LIMITS.searchTitle} value={entry.searchTitle ?? ''} aria-describedby={described('searchTitle', true)} aria-invalid={errors?.searchTitle ? 'true' : undefined} />
+            <small id="searchTitle-hint">Optional. Up to {LIMITS.searchTitle} characters, used instead of the title in search results.</small>
+            {errors?.searchTitle && <small class="field-error" id="searchTitle-error">{errors.searchTitle}</small>}
+          </div>
+          <div class:list={['field', { 'has-error': errors?.description }]}>
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3" maxlength={LIMITS.description} aria-describedby={described('description', true)} aria-invalid={errors?.description ? 'true' : undefined}>{entry.description ?? ''}</textarea>
+            <small id="description-hint">Optional. Up to {LIMITS.description} characters, used instead of the summary.</small>
+            {errors?.description && <small class="field-error" id="description-error">{errors.description}</small>}
+          </div>
+          <div class:list={['field', { 'has-error': errors?.keywords }]}>
+            <label for="keywords">Keywords</label>
+            <textarea id="keywords" name="keywords" rows="5" aria-describedby={described('keywords', true)} aria-invalid={errors?.keywords ? 'true' : undefined}>{entry.keywords ?? ''}</textarea>
+            <small id="keywords-hint">3 to 12, one per line.</small>
+            {errors?.keywords && <small class="field-error" id="keywords-error">{errors.keywords}</small>}
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="details-title">
+        <h2 id="details-title">Details</h2>
+        <div class="stack">
+          <div class:list={['field', { 'has-error': errors?.date }]}>
+            <label for="date">Published</label>
+            <input id="date" name="date" type="date" value={entry.date ?? ''} required aria-describedby={described('date')} aria-invalid={errors?.date ? 'true' : undefined} />
+            {errors?.date && <small class="field-error" id="date-error">{errors.date}</small>}
+          </div>
+          <div class:list={['field', { 'has-error': errors?.updated }]}>
+            <label for="updated">Updated</label>
+            <input id="updated" name="updated" type="date" value={entry.updated ?? ''} aria-describedby={described('updated', true)} aria-invalid={errors?.updated ? 'true' : undefined} />
+            <small id="updated-hint">Optional. Set it when you change a published post.</small>
+            {errors?.updated && <small class="field-error" id="updated-error">{errors.updated}</small>}
+          </div>
+          {isNew ? (
+            <div class:list={['field', { 'has-error': errors?.slug }]}>
+              <label for="slug">Address</label>
+              <input id="slug" name="slug" type="text" maxlength={LIMITS.slug} value={entry.slug ?? ''} placeholder="back-to-streaming" aria-describedby={described('slug', true)} aria-invalid={errors?.slug ? 'true' : undefined} />
+              <small id="slug-hint">Optional. Made from the title if empty: /{collection}/your-title/.</small>
+              {errors?.slug && <small class="field-error" id="slug-error">{errors.slug}</small>}
+            </div>
+          ) : (
+            <>
+              <input type="hidden" name="slug" value={entry.slug ?? ''} />
+              <p class="sub">Address: /{collection}/{address}/</p>
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,156 @@
+---
+// Importing a post from someone's feed: read an RSS, Atom or JSON feed through the site Worker, pick
+// a post, and open it in the editor as a new blog post with a line saying where it came from.
+// Nothing is published here.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import Editor from '../../../components/Editor.astro';
+import { backendAnswer, backendJson } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+
+const hostOf = (link) => { try { return new URL(link).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const identity = Astro.locals.identity;
+let feeds = [];
+let feed = null;
+let address = '';
+let error = null;
+let message = null;
+let imported = null;
+let access = null;
+Astro.locals.audit = false;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = form.get('do');
+  address = String(form.get('url') ?? '').trim();
+  if (action === 'read') {
+    const { status, data } = await backendAnswer(env, Astro.request, '/import/read', { method: 'POST', body: { url: address, remember: form.get('remember') === '1' } });
+    if (status === 200 && data?.feed) {
+      ({ feed, feeds } = data);
+      address = feed.url;
+      message = data.message ?? null;
+      if (data.saved) Astro.locals.audit = { action: 'content.feed-save', target: hostOf(feed.url) || feed.url };
+    } else {
+      error = data?.error ?? 'The site Worker couldn’t be reached. Try again in a minute.';
+      feeds = data?.feeds ?? [];
+      Astro.response.status = status === 503 || !data ? 502 : 400;
+    }
+  } else if (action === 'forget') {
+    const result = await backendJson(env, Astro.request, '/import/forget', { method: 'POST', body: { url: address } }).catch(() => null);
+    if (result) {
+      feeds = result.feeds;
+      Astro.locals.audit = { action: 'content.feed-forget', target: hostOf(address) || address };
+      address = '';
+    } else {
+      error = 'The site Worker couldn’t be reached. Try again in a minute.';
+      Astro.response.status = 502;
+    }
+  } else if (action === 'item') {
+    const { status, data } = await backendAnswer(env, Astro.request, '/import/item', { method: 'POST', body: { url: address, link: String(form.get('link') ?? ''), index: Number(form.get('index')) } });
+    if (status === 200 && data?.entry) {
+      imported = data.entry;
+      access = await backendJson(env, Astro.request, '/content/access').catch(() => ({ canPublish: false }));
+    } else {
+      error = data?.error ?? 'The site Worker couldn’t be reached. Try again in a minute.';
+      Astro.response.status = status === 503 || !data ? 502 : status;
+    }
+  } else {
+    error = 'That action wasn’t recognised.';
+    Astro.response.status = 400;
+  }
+}
+if (!imported && !feed && feeds.length === 0) {
+  feeds = (await backendJson(env, Astro.request, '/import/feeds').catch(() => ({ feeds: [] }))).feeds;
+}
+---
+{imported ? (
+  <Admin title="New blog post" section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Import', href: '/admin/content/import' }, { label: 'New' }]}>
+    <Editor collection="blog" entry={imported} access={access} csrf={identity.csrf} site={env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'} />
+  </Admin>
+) : (
+  <Admin title="Import posts" section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: 'Import' }]}>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Content</p>
+        <h1>Import posts</h1>
+        <p class="sub">Read an RSS, Atom or JSON feed and copy a post into the editor as a new blog post. You check it and publish it from there, and it keeps a line saying where it was first published. <a href="/admin/content">Back to Content</a></p>
+      </div>
+    </div>
+    {error && <p class="notice bad" role="alert">{error}</p>}
+    {message && <p class="notice" role="status">{message}</p>}
+    <div class="grid">
+      <section class="panel" aria-labelledby="feed-title">
+        <h2 id="feed-title">Read a feed</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="read" />
+          <label class="field"><span>Feed address</span><input type="url" name="url" required value={address} placeholder="https://example.com/feed.xml" /></label>
+          <label class="check"><input type="checkbox" name="remember" value="1" /> Remember this feed</label>
+          <div class="actions"><button type="submit">Read feed</button></div>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="saved-title">
+        <h2 id="saved-title">Saved feeds</h2>
+        {feeds.length ? (
+          <ul class="rows">
+            {feeds.map((item) => (
+              <li>
+                <span>{item.title || hostOf(item.url)}<span class="measure">{item.url}</span></span>
+                <span class="actions">
+                  <form method="post" class="inline">
+                    <input type="hidden" name="_csrf" value={identity.csrf} />
+                    <input type="hidden" name="do" value="read" />
+                    <input type="hidden" name="url" value={item.url} />
+                    <button class="ghost" type="submit">Check</button>
+                  </form>
+                  <form method="post" class="inline">
+                    <input type="hidden" name="_csrf" value={identity.csrf} />
+                    <input type="hidden" name="do" value="forget" />
+                    <input type="hidden" name="url" value={item.url} />
+                    <button class="ghost" type="submit">Forget</button>
+                  </form>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : <p class="sub">No saved feeds yet. Tick “Remember this feed” to keep one here.</p>}
+      </section>
+      <section class="panel" aria-labelledby="rules-title">
+        <h2 id="rules-title">Before you import</h2>
+        <ul class="rules">
+          <li>Only republish posts you wrote, or have permission to copy in full.</li>
+          <li>A full copy is a second page with the same words, so search engines usually pick one. Add something new, or take the original down, if you want this one to be the one they show.</li>
+        </ul>
+      </section>
+    </div>
+    {feed && (
+      <section class="spaced" aria-labelledby="items-title">
+        <h2 class="section-title" id="items-title">{feed.title || hostOf(feed.url)}: {feed.items.length} {feed.items.length === 1 ? 'post' : 'posts'} ({feed.format})</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Post</th><th scope="col">Published</th><th scope="col">Topics</th><th scope="col">Import</th></tr></thead>
+            <tbody>
+              {feed.items.length ? feed.items.map((item, index) => (
+                <tr>
+                  <td data-label="Post">{/^https?:\/\//.test(item.link ?? '') ? <a href={item.link}>{item.title || 'Untitled'}</a> : (item.title || 'Untitled')}<span class="measure">{item.summary.slice(0, 160)}{item.summary.length > 160 && '…'}</span></td>
+                  <td data-label="Published"><span class="measure">{item.date ? when(item.date) : 'No date'}</span></td>
+                  <td data-label="Topics"><span class="measure">{item.categories.join(', ') || 'None'}</span></td>
+                  <td data-label="Import">
+                    <form method="post" class="inline">
+                      <input type="hidden" name="_csrf" value={identity.csrf} />
+                      <input type="hidden" name="do" value="item" />
+                      <input type="hidden" name="url" value={feed.url} />
+                      <input type="hidden" name="index" value={index} />
+                      <input type="hidden" name="link" value={item.link ?? ''} />
+                      <button class="ghost" type="submit">Open in editor</button>
+                    </form>
+                  </td>
+                </tr>
+              )) : <tr><td colspan="4">This feed has no posts.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+  </Admin>
+)}

@@ -1,0 +1,17 @@
+---
+// A new blog post or changelog entry, starting from today's date in Sammy's time zone.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import Editor from '../../../components/Editor.astro';
+import { backendJson } from '../../../lib/backend.js';
+import { COLLECTIONS } from '../../../../../astro/worker/src/entries.js';
+
+const requested = Astro.url.searchParams.get('collection') ?? '';
+const collection = Object.hasOwn(COLLECTIONS, requested) ? requested : 'blog';
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+const entry = { title: '', searchTitle: '', summary: '', description: '', date: today, updated: '', slug: '', draft: false, keywords: '', body: '' };
+const access = await backendJson(env, Astro.request, '/content/access').catch(() => ({ canPublish: false, signedInWith: null }));
+---
+<Admin title={`New ${COLLECTIONS[collection].toLowerCase()}`} section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: 'New' }]}>
+  <Editor collection={collection} entry={entry} access={access} csrf={Astro.locals.identity.csrf} site={env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'} />
+</Admin>

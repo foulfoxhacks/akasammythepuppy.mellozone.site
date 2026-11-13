@@ -53,7 +53,13 @@ const fixtures = () => ({
       { path: '/about/', listed: true, title: 'About', description: 'Too short', robots: 'index, follow', issues: ['Description is 9 characters'] },
       { path: '/es/', listed: false, title: 'Inicio', description: 'e'.repeat(100), robots: 'index, follow', issues: [] }
     ],
-    content: { blog: [{ title: 'A post', draft: false }], changelog: [{ title: 'An entry', draft: false }, { title: 'Unfinished', draft: true }] }
+    content: {
+      blog: [{ file: 'astro/src/content/blog/2026-11-04-back-to-streaming.md', route: '/blog/back-to-streaming/', live: true, title: 'A post <b>bold</b>', searchTitle: '', summary: 'A summary.', description: '', date: '2026-11-04', updated: '2026-11-10', draft: false, keywords: ['streaming', 'furry', 'VRChat'], words: 400, notes: [] }],
+      changelog: [
+        { file: 'astro/src/content/changelog/2026-11-09-an-entry.md', route: '/changelog/an-entry/', live: true, title: 'An entry', searchTitle: 'x'.repeat(61), summary: 'S.', description: 'D.', date: '2026-11-09', updated: null, draft: false, keywords: ['admin'], words: 120, notes: ['Search title is 61 characters'] },
+        { file: 'astro/src/content/changelog/2026-11-12-unfinished.md', route: '/changelog/unfinished/', live: false, title: 'Unfinished', searchTitle: '', summary: 'S.', description: '', date: '2026-11-12', updated: null, draft: true, keywords: ['a', 'b', 'c'], words: 10, notes: [] }
+      ]
+    }
   }
 });
 const REPORT = ['9999998233000:aaaaaaaa-1111-4111-8111-111111111111', '9999998234000:bbbbbbbb-2222-4222-8222-222222222222', '9999998235000:cccccccc-3333-4333-8333-333333333333'];
@@ -67,6 +73,9 @@ const platformFixtures = () => [
   { id: 'twitch', label: 'Twitch', scopes: ['moderator:read:followers'], why: 'Short-lived.', proven: true, confirm: null, authorizeOrigin: 'https://id.twitch.tv', state: 'connected', detail: 'Account akasammythepuppy.', failure: null },
   { id: 'kick', label: 'Kick', scopes: ['user:read'], why: 'Viewers only.', proven: false, confirm: 'Check the authorize URL.', authorizeOrigin: 'javascript:alert(1)', state: 'missing', detail: 'Never connected here.', failure: null }
 ];
+const OPENED = { title: 'I’m Back!', searchTitle: '', summary: 'A short summary.', description: '', date: '2026-11-04', updated: '', slug: 'back-to-streaming', draft: false, keywords: 'streaming\nfurry\nVRChat', body: '## Hi\n\n<script>alert(1)</script>\n' };
+let access = { canPublish: true, signedInWith: null, installUrl: 'https://github.com/apps/mello-zone-cms/installations/new' };
+let savedFeeds = [];
 let reports = reportFixtures();
 let platforms = platformFixtures();
 let data = fixtures();
@@ -109,6 +118,35 @@ async function site(request) {
   }
   if (route === 'POST /reports/test') return answer({ ok: true, emailed: false });
   if (route === 'GET /connections') return answer({ platforms });
+  if (route === 'GET /content/access') return answer(access);
+  if (route === 'GET /content/entry') {
+    const file = url.searchParams.get('file');
+    if (file === 'blog/2026-11-04-back-to-streaming.md') return answer({ collection: 'blog', file, sha: 'sha-1', entry: OPENED, live: '/blog/back-to-streaming/' });
+    if (file === 'blog/2026-11-05-github-down.md') return answer({ error: 'github', title: 'Can’t open that file', text: 'GitHub answered HTTP 500. <b>Try</b> again in a minute.' }, 502);
+    return answer({ error: 'bad_file', title: 'Not found', text: 'That isn’t a post or changelog file.' }, 404);
+  }
+  if (route === 'POST /content/save') {
+    const fields = body.fields;
+    const entry = { ...fields, draft: fields.draft === '1', permission: fields.permission === '1' };
+    if (fields.title === 'Broken') return answer({ errors: { keywords: 'Give 3 to 12 keywords, one per line. There are 2.', body: 'Line 3 starts with “# ”, a second main heading.' }, entry }, 400);
+    if (fields.title === 'Conflict') return answer({ error: 'conflict', text: 'The file changed on GitHub since you opened it, so nothing was published.', entry }, 409);
+    const draft = fields.draft === '1';
+    return answer({ ok: true, file: body.file || `${body.collection}/2026-11-12-new-post.md`, draft, title: fields.title, isNew: !body.file, message: draft ? `Saved “${fields.title}” as a draft. It isn’t on the site.` : `Published “${fields.title}”. The site rebuilds in about two minutes.` });
+  }
+  if (route === 'GET /import/feeds') return answer({ feeds: savedFeeds });
+  if (route === 'POST /import/read') {
+    if (!String(body.url).startsWith('https://')) return answer({ error: 'Only https feeds can be imported.', feeds: savedFeeds }, 400);
+    if (body.remember) savedFeeds = [{ url: body.url, title: 'Elsewhere', addedAt: '2026-11-12T00:00:00Z' }];
+    return answer({ feed: { url: body.url, title: 'Elsewhere <i>', format: 'RSS', items: [
+      { title: 'Old post', link: 'https://blog.example/old', summary: 'From the old blog.', date: '2026-11-03T18:30:00Z', categories: ['streaming'] },
+      { title: 'Bad link', link: 'javascript:alert(1)', summary: '', date: null, categories: [] }
+    ] }, feeds: savedFeeds, message: body.remember ? 'Feed saved.' : null, saved: Boolean(body.remember) });
+  }
+  if (route === 'POST /import/item') return answer({ entry: { title: 'Old post', searchTitle: '', summary: 'From the old blog.', description: '', date: '2026-11-03', updated: '', slug: '', draft: false, keywords: 'streaming', body: 'Body.\n\n---\n\n*Originally published at [blog.example](https://blog.example/old).*\n', source: 'https://blog.example/old' } });
+  if (route === 'POST /import/forget') {
+    savedFeeds = savedFeeds.filter((item) => item.url !== body.url);
+    return answer({ feeds: savedFeeds });
+  }
   if (route === 'POST /connections/forget') {
     const platform = platforms.find((item) => item.id === body.platform);
     if (!platform) return answer({ error: 'unknown_platform' }, 404);
@@ -494,4 +532,114 @@ test('Connections reports the connect flow\'s result and forgets a grant with an
   assert.match(await unknown.text(), /That platform wasn’t recognised\./);
   const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'connections.%' ORDER BY id`).all()).results;
   assert.deepEqual(audit, [{ action: 'connections.forget', target: 'twitch' }]);
+});
+
+test('Content lists the build\'s posts and entries, escaped, with editor and GitHub links, and shows only the editor\'s own messages', async () => {
+  data = fixtures();
+  const html = await (await get('/admin/content')).text();
+  assert.match(html, /Blog posts \(1\)/);
+  assert.match(html, /Changelog \(2\)/);
+  assert.match(html, /A post &lt;b&gt;bold&lt;\/b&gt;/);
+  assert.match(html, /<a href="\/admin\/content\/edit\?file=blog%2F2026-11-04-back-to-streaming\.md">Edit<\/a>/);
+  assert.match(html, /href="https:\/\/github\.com\/foulfoxhacks\/akasammythepuppy\.mellozone\.site\/edit\/main\/astro\/src\/content\/blog\/2026-11-04-back-to-streaming\.md">on GitHub<\/a>/);
+  assert.match(html, /<span class="tag warn">Draft<\/span>/);
+  assert.match(html, /<span class="tag warn">Search title is 61 characters<\/span>/);
+  assert.match(html, /<a class="button" href="\/admin\/content\/new\?collection=blog">New blog post<\/a>/);
+  const done = await (await get(`/admin/content?message=${encodeURIComponent('Published “Hi”. The site rebuilds in about two minutes.')}`)).text();
+  assert.match(done, /<p class="notice" role="status">Published “Hi”\. The site rebuilds in about two minutes\.<\/p>/);
+  const other = await (await get(`/admin/content?message=${encodeURIComponent('Your session expired. Re-enter your token at evil.example')}`)).text();
+  assert.doesNotMatch(other, /evil\.example/, 'a link can\'t put its own words on the page');
+});
+
+test('a new post starts from today in New York, and a session that can\'t publish says why', async () => {
+  access = { canPublish: true, signedInWith: null, installUrl: 'https://github.com/apps/mello-zone-cms/installations/new' };
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const html = await (await get('/admin/content/new?collection=changelog')).text();
+  assert.match(html, /<h1>New changelog entry<\/h1>/);
+  assert.match(html, new RegExp(`name="date" type="date" value="${today}"`));
+  assert.match(html, /<form class="editor" method="post" action="\/admin\/content\/save">/);
+  assert.match(html, /name="_csrf" value="csrf-token-0123456789ab"/);
+  assert.match(html, /<a href="\/admin\/content" aria-current="page">Posts and changelog<\/a>/, 'the sidebar marks Content');
+  assert.match(await (await get('/admin/content/new?collection=pages')).text(), /<h1>New blog post<\/h1>/, 'an unknown kind is a blog post');
+  access = { canPublish: false, signedInWith: 'Discord' };
+  const discord = await (await get('/admin/content/new')).text();
+  assert.match(discord, /You signed in with Discord\. Posts are read and published through GitHub/);
+  assert.match(discord, /<button type="submit" disabled>Publish<\/button>/);
+  access = { canPublish: true, signedInWith: null };
+});
+
+test('editing opens a post from GitHub with its text escaped, and says plainly when it can\'t', async () => {
+  const response = await get('/admin/content/edit?file=blog/2026-11-04-back-to-streaming.md');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<h1>Edit “I’m Back!”<\/h1>/);
+  assert.match(html, /name="sha" value="sha-1"/);
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;\s*<\/textarea>/);
+  assert.doesNotMatch(html, /<script>alert/);
+  assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/blog\/back-to-streaming\/">View the live page<\/a>/);
+  assert.match(html, /Address: \/blog\/back-to-streaming\//);
+  const down = await get('/admin/content/edit?file=blog/2026-11-05-github-down.md');
+  assert.equal(down.status, 502);
+  const downHtml = await down.text();
+  assert.match(downHtml, /<h1>Can’t open that file<\/h1>/);
+  assert.match(downHtml, /GitHub answered HTTP 500\. &lt;b&gt;Try&lt;\/b&gt; again/);
+  assert.equal((await get('/admin/content/edit?file=../../wrangler.jsonc')).status, 404);
+});
+
+test('publishing goes back to Content with what happened, and a refusal keeps everything typed', async () => {
+  calls.length = 0;
+  const form = { collection: 'blog', file: 'blog/2026-11-04-back-to-streaming.md', sha: 'sha-1', title: 'I’m Back!', summary: 'S.', body: 'Body.', date: '2026-11-04', keywords: 'a\nb\nc', _csrf: ME().csrf };
+  const published = await post('/admin/content/save', form);
+  assert.equal(published.status, 303);
+  assert.equal(published.headers.get('location'), `/admin/content?message=${encodeURIComponent('Published “I’m Back!”. The site rebuilds in about two minutes.')}`);
+  const sent = calls.find((call) => call.path === '/content/save').body;
+  assert.equal(sent.file, 'blog/2026-11-04-back-to-streaming.md');
+  assert.equal(sent.fields.keywords, 'a\nb\nc');
+  assert.ok(!('_csrf' in sent.fields), 'the CSRF token stays in the console');
+  await post('/admin/content/save', { ...form, file: '', sha: '', title: 'Later', draft: '1' });
+  const audit = (await db.prepare(`SELECT action, target, detail FROM audit_log WHERE action LIKE 'content.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((row) => [row.action, row.target]), [['content.publish', 'blog/2026-11-04-back-to-streaming.md'], ['content.draft', 'blog/2026-11-12-new-post.md']]);
+  assert.deepEqual(JSON.parse(audit[1].detail), { title: 'Later', new: true });
+  assert.ok(audit.every((row) => !String(row.detail).includes('Body.')), 'the post itself isn\'t logged');
+
+  const refused = await post('/admin/content/save', { ...form, title: 'Broken', summary: 'Keep <this>' });
+  assert.equal(refused.status, 400);
+  const html = await refused.text();
+  assert.match(html, /Nothing was published\.<\/strong> 2 things need fixing/);
+  assert.match(html, /Give 3 to 12 keywords/);
+  assert.match(html, />Keep &lt;this&gt;<\/textarea>/);
+  const conflict = await post('/admin/content/save', { ...form, title: 'Conflict' });
+  assert.equal(conflict.status, 409);
+  assert.match(await conflict.text(), /The file changed on GitHub since you opened it/);
+  assert.equal((await db.prepare(`SELECT COUNT(*) AS total FROM audit_log WHERE action LIKE 'content.%'`).first()).total, 2, 'a refusal isn\'t logged as a change');
+
+  calls.length = 0;
+  const odd = await post('/admin/content/save', { ...form, collection: 'pages' });
+  assert.equal(odd.status, 303);
+  assert.equal(odd.headers.get('location'), '/admin/content');
+  assert.equal(calls.filter((call) => call.path === '/content/save').length, 0, 'an unknown kind is never sent');
+  assert.equal((await post('/admin/content/save', { ...form, _csrf: 'stolen' })).status, 403);
+});
+
+test('importing reads a feed, escaped, saves and forgets it with an audit entry, and opens a post in the editor', async () => {
+  savedFeeds = [];
+  assert.match(await (await get('/admin/content/import')).text(), /No saved feeds yet/);
+  const read = await post('/admin/content/import', { do: 'read', url: 'https://blog.example/feed.xml', remember: '1', _csrf: ME().csrf });
+  const html = await read.text();
+  assert.match(html, /Elsewhere &lt;i&gt;: 2 posts \(RSS\)/);
+  assert.match(html, /Feed saved\./);
+  assert.match(html, /<a href="https:\/\/blog\.example\/old">Old post<\/a>/);
+  assert.doesNotMatch(html, /href="javascript:/, 'a feed\'s link that isn\'t http(s) isn\'t a link');
+  const opened = await (await post('/admin/content/import', { do: 'item', url: 'https://blog.example/feed.xml', index: '0', link: 'https://blog.example/old', _csrf: ME().csrf })).text();
+  assert.match(opened, /<h1>New blog post<\/h1>/);
+  assert.match(opened, /name="title" type="text" maxlength="200" value="Old post"/);
+  assert.match(opened, /<input type="hidden" name="source" value="https:\/\/blog\.example\/old">/);
+  assert.match(opened, /I wrote this, or have permission to republish it in full/);
+  const forgot = await (await post('/admin/content/import', { do: 'forget', url: 'https://blog.example/feed.xml', _csrf: ME().csrf })).text();
+  assert.match(forgot, /No saved feeds yet/);
+  const insecure = await post('/admin/content/import', { do: 'read', url: 'http://blog.example/feed.xml', _csrf: ME().csrf });
+  assert.equal(insecure.status, 400);
+  assert.match(await insecure.text(), /Only https feeds can be imported\./);
+  const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'content.feed-%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit, [{ action: 'content.feed-save', target: 'blog.example' }, { action: 'content.feed-forget', target: 'blog.example' }]);
 });

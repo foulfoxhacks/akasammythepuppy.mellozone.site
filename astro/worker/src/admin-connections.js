@@ -30,19 +30,16 @@ import { approveEntry, countEntries, deleteEntry, listAllEntries, listEntries } 
 import { boopTotal } from './boop.js';
 import { latestLive } from './live-status.js';
 import { passesTurnstile } from './turnstile.js';
-import { escapeHtml, page, when } from './admin-ui.js';
-import { contentPage } from './admin-sections.js';
+import { escapeHtml, page } from './admin-ui.js';
 import { readSettings, saveSetting } from './site-settings.js';
 import { SIGN_IN, changeKeys, finishSignIn, keyGroups, readyProviders, signInUrl } from './admin-keys.js';
 import { submitChanged } from './indexnow.js';
-import { editorPage } from './admin-editor.js';
 import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
-import { importPage, importedEntry } from './admin-import.js';
 import { downloadHeaders, fullBackup, guestbookCsv, reportsCsv, settingsBackup } from './admin-backup.js';
-import { fetchFeed, htmlToMarkdown } from './feed-import.js';
+import { fetchFeed, htmlToMarkdown, importedEntry } from './feed-import.js';
 import { COLLECTIONS, entryFields, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
-import { ENTRY_FILE, readEntry, writeEntry } from './github-content.js';
+import { ENTRY_FILE, INSTALL_URL, readEntry, writeEntry } from './github-content.js';
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
 
 const SESSION_COOKIE = 'admin_session';
@@ -605,68 +602,62 @@ async function readReport(env) {
 // ---------------------------------------------------------------------------- post editor
 
 const today = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York'}).format(new Date());
-const blankEntry = () => ({title: '', searchTitle: '', summary: '', description: '', date: today(), updated: '', slug: '', draft: false, keywords: '', body: ''});
 
-const editorProblem = (counts, title, text, status) => html(page(title, `<div class="page-head"><h1>${escapeHtml(title)}</h1></div>
-<p class="error" role="alert">${escapeHtml(text)}</p>
-<p><a href="/admin/content">Back to Content</a></p>`, {current: '/admin/content', counts}), status);
-
-async function editorRequest(request, env, path, url, counts, session) {
+// The editor's answers for the console (backendRequest). Reading and committing use the GitHub key
+// sealed in this session, so a Discord or Google session can see the library but not open or publish.
+async function contentAccess(env, session) {
   const token = await sessionGithubToken(env, session);
+  const other = session.via && session.via !== 'github' ? SIGN_IN[session.via]?.label ?? session.via : null;
+  return {canPublish: Boolean(token), signedInWith: other, installUrl: INSTALL_URL};
+}
 
-  if (path === '/admin/content/new') {
-    const requested = url.searchParams.get('collection');
-    const collection = COLLECTIONS[requested] ? requested : 'blog';
-    const signedInWith = session.via && session.via !== 'github' ? SIGN_IN[session.via]?.label ?? session.via : null;
-    return html(editorPage({collection, entry: blankEntry(), canPublish: Boolean(token), counts, signedInWith}));
+async function openEntry(env, session, file) {
+  const match = file.match(ENTRY_FILE);
+  if (!match) return [{error: 'bad_file', title: 'Not found', text: 'That isn’t a post or changelog file.'}, 404];
+  const token = await sessionGithubToken(env, session);
+  if (!token && session.via && session.via !== 'github') {
+    return [{error: 'not_github', title: 'Sign in with GitHub to edit', text: `You signed in with ${SIGN_IN[session.via]?.label ?? session.via}. Posts are read and published through GitHub, so sign out and sign in with GitHub to edit them.`}, 403];
   }
+  if (!token) return [{error: 'no_token', title: 'Sign in again to edit', text: 'This session can’t read or publish posts yet. Sign out and sign in again, so the panel gets a fresh key from GitHub.'}, 403];
+  const loaded = await readEntry(token, file);
+  if (loaded.missing) return [{error: 'missing', title: 'Not found', text: 'That file isn’t on GitHub.'}, 404];
+  if (loaded.error) return [{error: loaded.error, title: 'Can’t open that file', text: loaded.text}, 502];
+  const entry = entryFields(loaded.text);
+  return [{collection: match[1], file, sha: loaded.sha, entry, live: entry.draft ? null : `/${match[1]}/${entry.slug || match[3]}/`}, 200];
+}
 
-  if (path === '/admin/content/edit') {
-    const file = url.searchParams.get('file') ?? '';
-    const match = file.match(ENTRY_FILE);
-    if (!match) return editorProblem(counts, 'Not found', 'That isn’t a post or changelog file.', 404);
-    if (!token && session.via && session.via !== 'github') return editorProblem(counts, 'Sign in with GitHub to edit', `You signed in with ${escapeHtml(SIGN_IN[session.via]?.label ?? session.via)}. Posts are read and published through GitHub, so sign out and sign in with GitHub to edit them.`);
-    if (!token) return editorProblem(counts, 'Sign in again to edit', 'This session can’t read or publish posts yet. Sign out and sign in again, so the panel gets a fresh key from GitHub.', 403);
-    const loaded = await readEntry(token, file);
-    if (loaded.missing) return editorProblem(counts, 'Not found', 'That file isn’t on GitHub.', 404);
-    if (loaded.error) return editorProblem(counts, 'Can’t open that file', loaded.text, 502);
-    const entry = entryFields(loaded.text);
-    return html(editorPage({collection: match[1], file, sha: loaded.sha, entry, live: entry.draft ? null : `/${match[1]}/${entry.slug || match[3]}/`, counts}));
-  }
-
-  if (request.method !== 'POST') return redirect('/admin/content');
-  const form = await request.formData().catch(() => new FormData());
-  const collection = String(form.get('collection') ?? '');
-  const file = String(form.get('file') ?? '');
-  const sha = String(form.get('sha') ?? '');
+/**
+ * Checks and commits an edit from the console. `fields` are the editor's form fields by name. A
+ * refusal comes back with the entry as typed, so the editor can show it again.
+ */
+async function saveEntry(env, session, body) {
+  const fields = body.fields && typeof body.fields === 'object' ? body.fields : {};
+  const form = {get: (name) => (typeof fields[name] === 'string' ? fields[name] : null)};
+  const collection = String(body.collection ?? '');
+  const file = String(body.file ?? '');
+  const sha = String(body.sha ?? '');
   const isNew = !file;
-  if (!COLLECTIONS[collection]) return redirect('/admin/content');
-  if (!isNew && (!ENTRY_FILE.test(file) || file.match(ENTRY_FILE)[1] !== collection)) return redirect('/admin/content');
+  if (!Object.hasOwn(COLLECTIONS, collection)) return [{error: 'bad_collection', text: 'That isn’t a blog post or changelog entry.'}, 400];
+  if (!isNew && (!ENTRY_FILE.test(file) || file.match(ENTRY_FILE)[1] !== collection)) return [{error: 'bad_file', text: 'That isn’t a post or changelog file.'}, 400];
 
   const {value, errors} = readEntryForm(form, {collection, isNew});
-  // A refusal shows the editor again with everything as typed.
-  const again = async (extra, status) => html(editorPage({
-    collection, file, sha,
-    entry: {...value, keywords: value.keywords.join('\n')},
-    canPublish: Boolean(token),
-    counts: await tabCounts(env),
-    ...extra
-  }), status);
-  if (errors) return again({errors}, 400);
-  if (!token) return again({}, 403);
+  const entry = {...value, keywords: value.keywords.join('\n')};
+  if (errors) return [{errors, entry}, 400];
+  const token = await sessionGithubToken(env, session);
+  if (!token) return [{error: 'no_token', text: 'This session can’t publish yet. Sign out and sign in again with GitHub.', entry}, 403];
 
   let target = file;
   let previous = '';
   if (isNew) {
     target = newEntryFile(collection, value);
     const existing = await readEntry(token, target);
-    if (existing.error) return again({error: existing.text}, 502);
-    if (!existing.missing) return again({errors: {slug: 'There’s already a post at that date and address. Change the address or the date.'}}, 409);
+    if (existing.error) return [{error: existing.error, text: existing.text, entry}, 502];
+    if (!existing.missing) return [{errors: {slug: 'There’s already a post at that date and address. Change the address or the date.'}, entry}, 409];
   } else {
     const current = await readEntry(token, file);
-    if (current.missing) return again({error: 'That file is gone from GitHub, so nothing was published.'}, 409);
-    if (current.error) return again({error: current.text}, 502);
-    if (current.sha !== sha) return again({error: 'The file changed on GitHub since you opened it, so nothing was published. Copy your changes, reload the editor and make them again.'}, 409);
+    if (current.missing) return [{error: 'missing', text: 'That file is gone from GitHub, so nothing was published.', entry}, 409];
+    if (current.error) return [{error: current.error, text: current.text, entry}, 502];
+    if (current.sha !== sha) return [{error: 'conflict', text: 'The file changed on GitHub since you opened it, so nothing was published. Copy your changes, reload the editor and make them again.', entry}, 409];
     previous = current.text;
   }
 
@@ -676,53 +667,43 @@ async function editorRequest(request, env, path, url, counts, session) {
     ? `Import ${kind} “${value.title}”${from}${value.draft ? ' (draft)' : ''} via the admin panel`
     : `${isNew ? 'Add' : 'Edit'} ${kind} “${value.title}”${value.draft ? ' (draft)' : ''} from the admin panel`;
   const result = await writeEntry(token, target, serializeEntry(value, previous), {sha: isNew ? undefined : sha, message});
-  if (result.error) return again({error: result.text}, result.error === 'conflict' ? 409 : 502);
+  if (result.error) return [{error: result.error, text: result.text, entry}, result.error === 'conflict' ? 409 : 502];
   const done = value.draft
     ? `Saved “${value.title}” as a draft. It isn’t on the site.`
     : `Published “${value.title}”. The site rebuilds in about two minutes.`;
-  return redirect(`/admin/content?message=${encodeURIComponent(done)}`);
+  return [{ok: true, file: target, draft: value.draft, title: value.title, isNew, message: done}, 200];
 }
 
 // ---------------------------------------------------------------------------- blog import
 
 const MAX_SAVED_FEEDS = 20;
+const savedFeeds = async (env) => (await readSettings(env)).feeds?.list ?? [];
 
-async function importRequest(request, env, path, counts, session) {
-  const settings = await readSettings(env);
-  const feeds = settings.feeds?.list ?? [];
-  const show = async (extra, status = 200) => html(importPage({feeds, counts: request.method === 'GET' ? counts : await tabCounts(env), ...extra}), status);
-  if (path === '/admin/content/import' && request.method === 'GET') return show({});
-  if (request.method !== 'POST') return redirect('/admin/content/import');
-  const form = await request.formData().catch(() => new FormData());
-  const address = String(form.get('url') ?? '').trim();
-
-  if (path === '/admin/content/import/forget') {
-    if (env.SITE_DB) await saveSetting(env, 'feeds', {list: feeds.filter((item) => item.url !== address)});
-    return redirect('/admin/content/import');
-  }
-
-  const feed = await fetchFeed(address);
-  if (feed.error) return show({address, error: feed.error}, 400);
-
-  if (path === '/admin/content/import/item') {
-    const index = Number(form.get('index'));
-    const link = String(form.get('link') ?? '');
-    // The post is found again by its link, so a feed that changed order since still gives the right one.
-    const item = feed.items.find((candidate) => link && candidate.link === link) ?? feed.items[index];
-    if (!item) return show({address, feed, error: 'That post isn’t in the feed any more.'}, 404);
-    const entry = importedEntry(item, {today: today(), markdown: htmlToMarkdown(item.html, item.link || feed.url)});
-    return html(editorPage({collection: 'blog', entry, canPublish: Boolean(await sessionGithubToken(env, session)), counts: await tabCounts(env)}));
-  }
-
+/** Reads a feed for the console, and saves it to the list when asked. */
+async function readFeedForConsole(env, body) {
+  const feeds = await savedFeeds(env);
+  const feed = await fetchFeed(String(body.url ?? '').trim());
+  if (feed.error) return [{error: feed.error, feeds}, 400];
   let message = null;
-  if (form.get('remember') === '1' && env.SITE_DB && !feeds.some((item) => item.url === feed.url)) {
+  if (body.remember === true && env.SITE_DB && !feeds.some((item) => item.url === feed.url)) {
     if (feeds.length >= MAX_SAVED_FEEDS) message = `Up to ${MAX_SAVED_FEEDS} feeds can be saved. Forget one to add another.`;
     else {
       await saveSetting(env, 'feeds', {list: [...feeds, {url: feed.url, title: feed.title, addedAt: new Date().toISOString()}]});
       message = 'Feed saved.';
     }
   }
-  return html(importPage({feeds: (await readSettings(env)).feeds?.list ?? feeds, feed, address: feed.url, message, counts: await tabCounts(env)}));
+  return [{feed, feeds: await savedFeeds(env), message, saved: message === 'Feed saved.'}, 200];
+}
+
+/** One post from a feed, as the editor's starting values. */
+async function feedItemForConsole(env, body) {
+  const feed = await fetchFeed(String(body.url ?? '').trim());
+  if (feed.error) return [{error: feed.error}, 400];
+  const link = String(body.link ?? '');
+  // The post is found again by its link, so a feed that changed order since still gives the right one.
+  const item = feed.items.find((candidate) => link && candidate.link === link) ?? feed.items[Number(body.index)];
+  if (!item) return [{error: 'That post isn’t in the feed any more.'}, 404];
+  return [{entry: importedEntry(item, {today: today(), markdown: htmlToMarkdown(item.html, item.link || feed.url)})}, 200];
 }
 
 // ---------------------------------------------------------------------------- live alerts
@@ -850,6 +831,19 @@ export async function backendRequest(request, env) {
     const text = String(body.body ?? '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Streaming now on Twitch. Come hang out.';
     return json(await sendAlert(env, {title: 'Sammy is live!', body: text, url: `${SITE_ORIGIN}/live/`}));
   }
+
+  // Posts and changelog entries, and importing them from a feed.
+  if (path === '/content/access' && !isPost) return json(await contentAccess(env, session));
+  if (path === '/content/entry' && !isPost) return json(...await openEntry(env, session, url.searchParams.get('file') ?? ''));
+  if (path === '/content/save' && isPost) return json(...await saveEntry(env, session, body));
+  if (path === '/import/feeds' && !isPost) return json({feeds: await savedFeeds(env)});
+  if (path === '/import/read' && isPost) return json(...await readFeedForConsole(env, body));
+  if (path === '/import/item' && isPost) return json(...await feedItemForConsole(env, body));
+  if (path === '/import/forget' && isPost) {
+    const address = String(body.url ?? '').trim();
+    if (env.SITE_DB) await saveSetting(env, 'feeds', {list: (await savedFeeds(env)).filter((item) => item.url !== address)});
+    return json({feeds: await savedFeeds(env)});
+  }
   return json({error: 'not_found'}, 404);
 }
 
@@ -926,7 +920,7 @@ export async function adminRequest(request, env) {
     return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, '', 0)]});
   }
 
-  const response = await signedInRequest(request, env, path, url, session);
+  const response = await signedInRequest(request, env, path);
   // Every write in the pages still served here is recorded, by path and result (spec §18).
   if (request.method === 'POST' && response.status < 400) {
     await audit(env, request, {actor: session.login, via: session.via, action: 'admin.write', target: path, detail: {status: response.status}});
@@ -935,13 +929,7 @@ export async function adminRequest(request, env) {
 }
 
 /** The admin pages this Worker still serves itself, for a verified session. */
-async function signedInRequest(request, env, path, url, session) {
-  // Only a page view needs the tab badges; a form post redirects straight away.
-  const counts = request.method === 'GET' ? await tabCounts(env) : {};
-  if (['/admin/content/new', '/admin/content/edit', '/admin/content/save'].includes(path)) return editorRequest(request, env, path, url, counts, session);
-  if (path === '/admin/content/import' || path.startsWith('/admin/content/import/')) return importRequest(request, env, path, counts, session);
-  if (path === '/admin/content') return html(contentPage(await readReport(env), {counts, message: url.searchParams.get('message')}));
-
+async function signedInRequest(request, env, path) {
   // Connecting is a browser round trip through the platform's consent screen, so it starts and
   // finishes here; the console's Connections page posts to it.
   const connect = path.match(/^\/admin\/connect\/([a-z]+)$/);

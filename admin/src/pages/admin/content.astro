@@ -1,0 +1,90 @@
+---
+// The content library: every blog post and changelog entry in the last build, from the build's own
+// report (astro/tools/admin-report.mjs, served by the site Worker), with what search results show
+// for each and a link into the editor.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { plural } from '../../lib/format.js';
+
+const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
+const REPOSITORY = 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site';
+// The editor comes back here with what it did. Only its own two sentences are shown, so a link
+// can't put other words on this page.
+const DONE = /^(Published “.{1,200}”\. The site rebuilds in about two minutes\.|Saved “.{1,200}” as a draft\. It isn’t on the site\.)$/;
+const returned = Astro.url.searchParams.get('message') ?? '';
+const message = DONE.test(returned) ? returned : null;
+
+let report = null;
+let failed = false;
+try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; }
+const blog = report?.content?.blog ?? [];
+const changelog = report?.content?.changelog ?? [];
+const all = [...blog, ...changelog];
+const drafts = all.filter((entry) => entry.draft).length;
+const notes = all.filter((entry) => entry.notes?.length).length;
+const tiles = [
+  ['Blog posts', blog.length, plural(blog.filter((entry) => entry.live).length, 'published post')],
+  ['Changelog', changelog.length, 'entries, newest first'],
+  ['Drafts', drafts, drafts ? 'not on the site yet' : 'nothing waiting'],
+  ['Need a look', notes, notes ? 'long search titles or descriptions' : 'nothing flagged', notes ? 'warn' : '']
+];
+const editPath = (entry) => entry.file.replace(/^astro\/src\/content\//, '');
+const tables = [['blog', 'Blog posts', blog], ['changelog', 'Changelog', changelog]];
+---
+<Admin title="Posts and changelog" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Content</h1>
+      <p class="sub">Every blog post and changelog entry, with what search results show for it. Publishing commits the post to GitHub as you, and the site rebuilds in about two minutes.</p>
+    </div>
+    <div class="actions">
+      <a class="button" href="/admin/content/new?collection=blog">New blog post</a>
+      <a class="button ghost" href="/admin/content/new?collection=changelog">New changelog entry</a>
+      <a class="button ghost" href="/admin/content/import">Import from a feed</a>
+    </div>
+  </div>
+  {message && <p class="notice" role="status">{message}</p>}
+  {failed ? (
+    <State kind="error" title="The content report couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : !report ? (
+    <State kind="empty" title="No report yet"><p>The build writes it at the end of every deploy, so it will be here after the next one.</p></State>
+  ) : (
+    <>
+      <div class="tiles">
+        {tiles.map(([label, value, note, tone]) => (
+          <div class="tile"><span class="tile-label">{label}</span><strong class:list={['stat', tone && `tone-${tone}`]}>{value.toLocaleString('en-US')}</strong><span class="sub">{note}</span></div>
+        ))}
+      </div>
+      {tables.map(([id, title, list]) => (
+        <section class="spaced" aria-labelledby={`${id}-title`}>
+          <h2 class="section-title" id={`${id}-title`}>{title} ({list.length})</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Title</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">In search</th><th scope="col">Edit</th></tr></thead>
+              <tbody>
+                {list.length ? list.map((entry) => {
+                  const searchTitle = entry.searchTitle || entry.title;
+                  const description = entry.description || entry.summary || '';
+                  return (
+                    <tr>
+                      <td data-label="Title">{entry.live ? <a href={SITE + entry.route}>{entry.title}</a> : entry.title}<span class="measure">{entry.route}</span></td>
+                      <td data-label="Date"><span class="measure">{entry.date ?? ''}{entry.updated && entry.updated !== entry.date && `, updated ${entry.updated}`}</span></td>
+                      <td data-label="Status"><span class:list={['tag', entry.draft ? 'warn' : entry.live ? 'ok' : 'bad']}>{entry.draft ? 'Draft' : entry.live ? 'Published' : 'Not built'}</span></td>
+                      <td data-label="In search">
+                        <span class="measure">Title {searchTitle.length} · description {description.length} characters · {plural(entry.keywords?.length ?? 0, 'keyword')} · {plural(entry.words ?? 0, 'word')}</span>
+                        {entry.notes?.map((note) => <span class="tag warn">{note}</span>)}
+                      </td>
+                      <td data-label="Edit"><a href={`/admin/content/edit?file=${encodeURIComponent(editPath(entry))}`}>Edit</a> <span class="measure"><a href={`${REPOSITORY}/edit/main/${entry.file}`}>on GitHub</a></span></td>
+                    </tr>
+                  );
+                }) : <tr><td colspan="5">Nothing yet.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </>
+  )}
+</Admin>

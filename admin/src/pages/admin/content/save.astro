@@ -1,0 +1,39 @@
+---
+// Publishing from the editor. The site Worker checks the post with the build's own rules and commits
+// it; on success the browser goes back to Content, and on a refusal the editor comes back with
+// everything as typed and what to fix.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import Editor from '../../../components/Editor.astro';
+import { backendAnswer, backendJson } from '../../../lib/backend.js';
+import { COLLECTIONS } from '../../../../../astro/worker/src/entries.js';
+
+const FIELDS = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'keywords', 'body', 'source', 'permission'];
+const form = await Astro.request.formData();
+const text = (name) => String(form.get(name) ?? '');
+const collection = text('collection');
+const file = text('file');
+const sha = text('sha');
+const fields = Object.fromEntries(FIELDS.map((name) => [name, text(name)]));
+if (!Object.hasOwn(COLLECTIONS, collection)) {
+  Astro.locals.audit = false;
+  return Astro.redirect('/admin/content', 303);
+}
+
+const { status, data } = await backendAnswer(env, Astro.request, '/content/save', { method: 'POST', body: { collection, file, sha, fields } });
+if (status === 200 && data?.ok) {
+  // What was published, by file and title; never the post itself.
+  Astro.locals.audit = { action: data.draft ? 'content.draft' : 'content.publish', target: data.file, detail: { title: data.title, new: Boolean(data.isNew) } };
+  return Astro.redirect(`/admin/content?message=${encodeURIComponent(data.message)}`, 303);
+}
+Astro.locals.audit = false;
+if (status === 400 && (data?.error === 'bad_collection' || data?.error === 'bad_file')) return Astro.redirect('/admin/content', 303);
+Astro.response.status = status === 503 || !data ? 502 : status;
+// Everything as typed: the site Worker's tidied copy when it answered, the form itself when it didn't.
+const entry = data?.entry ?? { ...fields, draft: fields.draft === '1', permission: fields.permission === '1' };
+const error = data?.errors ? null : data?.text ?? 'The site Worker couldn’t be reached, so nothing was published. Try again in a minute.';
+const access = await backendJson(env, Astro.request, '/content/access').catch(() => ({ canPublish: status !== 403 }));
+---
+<Admin title="Not published" section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: file ? 'Edit' : 'New' }]}>
+  <Editor collection={collection} file={file} sha={sha} entry={entry} errors={data?.errors ?? null} error={error} access={access} csrf={Astro.locals.identity.csrf} site={env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'} />
+</Admin>

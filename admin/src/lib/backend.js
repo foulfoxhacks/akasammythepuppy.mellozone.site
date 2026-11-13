@@ -21,6 +21,19 @@ export async function backend(env, request, path, {method = 'GET', body} = {}) {
   return env.SITE.fetch(new Request(`${BACKEND}${path}`, {method, headers, body: body === undefined ? undefined : JSON.stringify(body)}));
 }
 
+/**
+ * The status and JSON answer whatever the status, for pages that show the site Worker's own reason
+ * (the editor's checks). {status: 503, data: null} when it couldn't be asked at all.
+ */
+export async function backendAnswer(env, request, path, options) {
+  try {
+    const response = await backend(env, request, path, options);
+    return {status: response.status, data: await response.json().catch(() => null)};
+  } catch {
+    return {status: 503, data: null};
+  }
+}
+
 /** The JSON answer, or a BackendError saying what went wrong. */
 export async function backendJson(env, request, path, options) {
   const response = await backend(env, request, path, options);

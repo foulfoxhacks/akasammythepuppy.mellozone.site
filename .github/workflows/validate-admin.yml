@@ -1,8 +1,8 @@
 name: Validate admin console
 
 # The admin console in admin/ is its own Astro project and Worker (admin/README.md). It shares the
-# site's D1 schema (astro/tools/site-db.sql), builds in the site's settings checks
-# (astro/worker/src/site-settings.js) and is tested against the paths the site Worker forwards to it
+# site's D1 schema (astro/tools/site-db.sql), builds in the site's settings and post rules
+# (astro/worker/src/site-settings.js, entries.js) and is tested against the paths the site Worker forwards to it
 # (astro/worker/src/admin-console.js), so a change to any of them re-validates it too.
 on:
   push:
@@ -13,6 +13,7 @@ on:
       - "astro/tools/site-db.sql"
       - "astro/worker/src/site-settings.js"
       - "astro/worker/src/admin-console.js"
+      - "astro/worker/src/entries.js"
       - ".github/workflows/validate-admin.yml"
 
   pull_request:
@@ -23,6 +24,7 @@ on:
       - "astro/tools/site-db.sql"
       - "astro/worker/src/site-settings.js"
       - "astro/worker/src/admin-console.js"
+      - "astro/worker/src/entries.js"
       - ".github/workflows/validate-admin.yml"
 
   workflow_dispatch:

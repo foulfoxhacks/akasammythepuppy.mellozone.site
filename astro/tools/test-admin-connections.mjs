@@ -592,16 +592,16 @@ const poller = (viewers) => ({
   fetch: async () => new Response(JSON.stringify({metrics: {viewers: {current: true, value: viewers, observedAt: new Date().toISOString()}}}), {headers: {'content-type': 'application/json'}})
 });
 
-test('the dashboard is the console’s, and the sections still served here mark their own tabs', async () => {
+test('every signed-in page is the console’s now, the content pages included', async () => {
   const admin = consoleBinding();
   const env = stubEnv({ADMIN: admin});
   const {session} = await signIn(env);
   assert.equal(await (await get('/admin/', {env, cookie: session})).text(), 'console page');
-  assert.equal(new URL(admin.received[0].url).pathname, '/admin/');
-  // Content is the last section this Worker still serves (until Phase 2c).
-  const section = await (await get('/admin/content', {env, cookie: session})).text();
-  assert.match(section, /<a href="\/admin\/content" aria-current="page">Content<\/a>/, 'it marks its own tab');
-  assert.match(section, /<form method="post" action="\/admin\/logout">/, 'signing out is on every signed-in page');
+  for (const path of ['/admin/content', '/admin/content/new?collection=blog', '/admin/content/edit?file=blog/2026-11-04-back-to-streaming.md', '/admin/content/import']) {
+    assert.equal(await (await get(path, {env, cookie: session})).text(), 'console page', path);
+  }
+  await postForm('/admin/content/save', {collection: 'blog', title: 'x'}, {env, cookie: session});
+  assert.deepEqual(admin.received.map((sent) => new URL(sent.url).pathname), ['/admin/', '/admin/content', '/admin/content/new', '/admin/content/edit', '/admin/content/import', '/admin/content/save']);
 });
 
 test('the backend’s overview reports each part on its own, so one failed read is only that part', async () => {
@@ -742,17 +742,11 @@ test('the build report is only ever served inside a signed-in page, never as a f
   assert.doesNotMatch(await response.text(), /generatedAt/);
 });
 
-test('the sidebar groups every section, and each section marks itself', async () => {
-  const env = stubEnv({ASSETS: reportAssets(), SITE_DB: settingsStore()});
-  const {session} = await signIn(env);
-  for (const [path, label] of [['/admin/content', 'Content']]) {
-    const response = await get(path, {env, cookie: session});
-    assert.equal(response.status, 200, path);
-    const body = await response.text();
-    for (const group of ['Site', 'Community', 'Platforms']) assert.match(body, new RegExp(`<p class="group" aria-hidden="true">${group}</p>`));
-    assert.match(body, new RegExp(`<a href="${path}" aria-current="page">${label}</a>`), `${path} marks its own tab`);
-    assert.doesNotMatch(body, /<script/i, `${path} runs no scripts`);
-  }
+test('the pages this Worker still draws stand alone, with no admin navigation', async () => {
+  const env = stubEnv();
+  const gate = await (await get('/admin/', {env})).text();
+  assert.doesNotMatch(gate, /Admin sections|aria-current/, 'the sign-in page has no sidebar');
+  assert.doesNotMatch(gate, /action="\/admin\/logout"/, 'nor a sign-out button before anyone is signed in');
 });
 
 test('the backend serves the build’s report to the console, and only with a session', async () => {
@@ -784,16 +778,14 @@ test('IndexNow is sent through the backend with a POST, and the answer is report
   }
 });
 
-test('the content library lists posts and changelog entries with their edit links', async () => {
+test('the build’s report carries each post’s file, which the console’s library links to the editor', async () => {
   const env = stubEnv({ASSETS: reportAssets()});
   const {session} = await signIn(env);
-  const body = await (await get('/admin/content', {env, cookie: session})).text();
-  assert.match(body, /Blog posts \(1\)/);
-  assert.match(body, /Changelog \(1\)/);
-  assert.match(body, /<a href="\/admin\/content\/edit\?file=blog\/2026-11-04-back-to-streaming\.md">Edit<\/a>/);
-  assert.match(body, /href="https:\/\/github\.com\/foulfoxhacks\/akasammythepuppy\.mellozone\.site\/edit\/main\/astro\/src\/content\/blog\/2026-11-04-back-to-streaming\.md">on GitHub<\/a>/);
-  assert.match(body, /<a class="button" href="\/admin\/content\/new\?collection=blog">New blog post<\/a>/);
-  assert.match(body, /<span class="flag">Search title is 61 characters<\/span>/);
+  const {report} = await (await backendGet('/report', {env, cookie: session})).json();
+  assert.equal(report.content.blog.length, 1);
+  assert.equal(report.content.changelog.length, 1);
+  assert.equal(report.content.blog[0].file, 'astro/src/content/blog/2026-11-04-back-to-streaming.md');
+  assert.ok(report.content.changelog[0].notes.includes('Search title is 61 characters'));
 });
 
 test('settings are the console’s now: every settings address goes there and nothing is saved here', async () => {
@@ -881,6 +873,11 @@ function githubStub(files = {}) {
   return {store, calls, restore: () => { globalThis.fetch = previous; }};
 }
 
+// The editor's form as the console sends it to /content/save: the file it edits and its fields.
+const saveEntry = (form, options) => {
+  const {collection, file, sha, ...fields} = form;
+  return backendPost('/content/save', {collection, file, sha, fields}, options);
+};
 const editorForm = (fields) => ({
   collection: 'blog', file: 'blog/2026-11-04-back-to-streaming.md', sha: 'sha-1',
   title: 'I’m Back!', summary: 'A short summary of the post.', body: '## A lot has changed\n\nThe post, edited.',
@@ -894,21 +891,21 @@ test('sign-in seals the GitHub token into the session, never in readable form', 
   assert.doesNotMatch(session + payload.gh, /gh-token/, 'the token itself never appears');
 });
 
-test('a post opens from GitHub in the editor with every field filled in', async () => {
+test('a post opens from GitHub for the editor with every field filled in', async () => {
   const env = stubEnv();
   const {session} = await signIn(env);
   const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
   try {
-    const response = await get('/admin/content/edit?file=blog/2026-11-04-back-to-streaming.md', {env, cookie: session});
+    const response = await backendGet('/content/entry?file=blog/2026-11-04-back-to-streaming.md', {env, cookie: session});
     assert.equal(response.status, 200);
-    const page = await response.text();
-    assert.match(page, /<h1>Edit “I’m Back!”<\/h1>/);
-    assert.match(page, /<input id="title" name="title" type="text" maxlength="200" value="I’m Back!" required\/>/);
-    assert.match(page, /name="keywords"[^>]*>streaming\nfurry\nVRChat<\/textarea>/);
-    assert.match(page, /name="sha" value="sha-1"/);
-    assert.match(page, /<a href="https:\/\/akasammythepuppy\.me\/blog\/back-to-streaming\/">View the live page<\/a>/);
-    assert.doesNotMatch(page, /<script/i);
+    const opened = await response.json();
+    assert.equal(opened.collection, 'blog');
+    assert.equal(opened.sha, 'sha-1');
+    assert.equal(opened.entry.title, 'I’m Back!');
+    assert.equal(opened.entry.keywords, 'streaming\nfurry\nVRChat');
+    assert.equal(opened.live, '/blog/back-to-streaming/');
     assert.equal(github.calls[0].auth, 'Bearer gh-token', 'GitHub is called with the token from sign-in');
+    assert.equal((await backendGet('/content/entry?file=blog/2026-11-04-back-to-streaming.md', {env})).status, 401, 'and only for a session');
   } finally { github.restore(); }
 });
 
@@ -917,9 +914,11 @@ test('publishing commits the edit as Sammy, and keeps the frontmatter the editor
   const {session} = await signIn(env);
   const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
   try {
-    const response = await postForm('/admin/content/save', editorForm(), {env, cookie: session});
-    assert.equal(response.status, 303);
-    assert.match(decodeURIComponent(response.headers.get('location')), /message=Published “I’m Back!”\. The site rebuilds in about two minutes\./);
+    const response = await saveEntry(editorForm(), {env, cookie: session});
+    assert.equal(response.status, 200);
+    const saved = await response.json();
+    assert.equal(saved.message, 'Published “I’m Back!”. The site rebuilds in about two minutes.');
+    assert.equal(saved.file, 'blog/2026-11-04-back-to-streaming.md');
     const put = github.calls.find((call) => call.method === 'PUT');
     assert.equal(put.body.message, 'Edit blog post “I’m Back!” from the admin panel');
     assert.equal(put.body.branch, 'main');
@@ -935,17 +934,17 @@ test('a new post gets a dated file, made from its title, and can’t replace one
   const github = githubStub({'blog/2026-11-10-taken.md': POST});
   try {
     const fields = {file: '', sha: '', slug: '', title: 'Streaming schedule: Fall 2026!', date: '2026-11-10', updated: '', draft: '1'};
-    const response = await postForm('/admin/content/save', editorForm(fields), {env, cookie: session});
-    assert.match(decodeURIComponent(response.headers.get('location')), /Saved “Streaming schedule: Fall 2026!” as a draft/);
+    const response = await saveEntry(editorForm(fields), {env, cookie: session});
+    assert.match((await response.json()).message, /^Saved “Streaming schedule: Fall 2026!” as a draft/);
     const put = github.calls.find((call) => call.method === 'PUT');
     assert.equal(put.url, `${CONTENTS}blog/2026-11-10-streaming-schedule-fall-2026.md`);
     assert.equal(put.body.sha, undefined, 'a new file has no previous version');
     assert.equal(put.body.message, 'Add blog post “Streaming schedule: Fall 2026!” (draft) from the admin panel');
     assert.match(github.store.get('blog/2026-11-10-streaming-schedule-fall-2026.md').text, /\ndraft: true\n/);
 
-    const clash = await postForm('/admin/content/save', editorForm({...fields, slug: 'taken'}), {env, cookie: session});
+    const clash = await saveEntry(editorForm({...fields, slug: 'taken'}), {env, cookie: session});
     assert.equal(clash.status, 409);
-    assert.match(await clash.text(), /already a post at that date and address/);
+    assert.match((await clash.json()).errors.slug, /already a post at that date and address/);
   } finally { github.restore(); }
 });
 
@@ -962,15 +961,14 @@ test('a post that would break the build or the audit is refused, with what was t
       [{title: ''}, /Give it a title/]
     ];
     for (const [fields, message] of cases) {
-      const response = await postForm('/admin/content/save', editorForm({...fields, summary: 'Keep this summary'}), {env, cookie: session});
+      const response = await saveEntry(editorForm({...fields, summary: 'Keep this summary'}), {env, cookie: session});
       assert.equal(response.status, 400, JSON.stringify(fields));
-      const page = await response.text();
-      assert.match(page, message);
-      assert.match(page, /Nothing was published/);
-      assert.match(page, />Keep this summary<\/textarea>/, 'what was typed is still there');
+      const refused = await response.json();
+      assert.match(Object.values(refused.errors).join(' '), message);
+      assert.equal(refused.entry.summary, 'Keep this summary', 'what was typed comes back for the editor');
     }
-    const changelog = await postForm('/admin/content/save', editorForm({collection: 'changelog', file: '', sha: '', title: 'x'.repeat(61)}), {env, cookie: session});
-    assert.match(await changelog.text(), /give a search title of 60 or less/, 'changelog entries need a search title when the title is long');
+    const changelog = await saveEntry(editorForm({collection: 'changelog', file: '', sha: '', title: 'x'.repeat(61)}), {env, cookie: session});
+    assert.match((await changelog.json()).errors.searchTitle, /give a search title of 60 or less/, 'changelog entries need a search title when the title is long');
     assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0, 'nothing was committed');
   } finally { github.restore(); }
 });
@@ -980,9 +978,9 @@ test('an edit made against an older version is refused instead of overwriting', 
   const {session} = await signIn(env);
   const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
   try {
-    const response = await postForm('/admin/content/save', editorForm({sha: 'sha-0'}), {env, cookie: session});
+    const response = await saveEntry(editorForm({sha: 'sha-0'}), {env, cookie: session});
     assert.equal(response.status, 409);
-    assert.match(await response.text(), /changed on GitHub since you opened it/);
+    assert.match((await response.json()).text, /changed on GitHub since you opened it/);
     assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0);
   } finally { github.restore(); }
 });
@@ -993,11 +991,13 @@ test('the editor reaches only post and changelog files', async () => {
   const github = githubStub();
   try {
     for (const file of ['../../wrangler.jsonc', 'blog/../../../.github/workflows/x.md', 'blog/notes.md', 'pages/2026-11-04-x.md', 'blog/2026-11-04-x.md.js']) {
-      const view = await get(`/admin/content/edit?file=${encodeURIComponent(file)}`, {env, cookie: session});
+      const view = await backendGet(`/content/entry?file=${encodeURIComponent(file)}`, {env, cookie: session});
       assert.equal(view.status, 404, file);
-      const save = await postForm('/admin/content/save', editorForm({file}), {env, cookie: session});
-      assert.equal(save.status, 303, file);
+      const save = await saveEntry(editorForm({file}), {env, cookie: session});
+      assert.equal(save.status, 400, file);
+      assert.equal((await save.json()).error, 'bad_file');
     }
+    assert.equal((await saveEntry(editorForm({collection: 'pages'}), {env, cookie: session})).status, 400, 'only blog posts and changelog entries');
     assert.equal(github.calls.length, 0, 'GitHub was never asked for anything');
   } finally { github.restore(); }
 });
@@ -1015,10 +1015,11 @@ test('a session from before publishing existed is asked to sign in again', async
   const old = `${name}=${encoded}.${signature}`;
   const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
   try {
-    const view = await get('/admin/content/edit?file=blog/2026-11-04-back-to-streaming.md', {env, cookie: old});
+    const view = await backendGet('/content/entry?file=blog/2026-11-04-back-to-streaming.md', {env, cookie: old});
     assert.equal(view.status, 403);
-    assert.match(await view.text(), /Sign out and sign in again/);
-    const save = await postForm('/admin/content/save', editorForm(), {env, cookie: old});
+    assert.match((await view.json()).text, /Sign out and sign in again/);
+    assert.equal((await (await backendGet('/content/access', {env, cookie: old})).json()).canPublish, false);
+    const save = await saveEntry(editorForm(), {env, cookie: old});
     assert.equal(save.status, 403);
     assert.equal(github.calls.length, 0);
   } finally { github.restore(); }
@@ -1047,21 +1048,20 @@ test('a feed is read, remembered, and a post opens in the editor with where it c
   const {session} = await signIn(env);
   const github = importStub();
   try {
-    assert.match(await (await get('/admin/content/import', {env, cookie: session})).text(), /No saved feeds yet/);
-    const read = await postForm('/admin/content/import', {url: 'https://blog.example/feed.xml', remember: '1'}, {env, cookie: session});
-    const list = await read.text();
-    assert.match(list, /Sammy elsewhere: 1 post \(RSS\)/);
-    assert.match(list, /Feed saved\./);
+    assert.deepEqual(await (await backendGet('/import/feeds', {env, cookie: session})).json(), {feeds: []});
+    const read = await (await backendPost('/import/read', {url: 'https://blog.example/feed.xml', remember: true}, {env, cookie: session})).json();
+    assert.equal(read.feed.title, 'Sammy elsewhere');
+    assert.equal(read.feed.format, 'RSS');
+    assert.equal(read.feed.items.length, 1);
+    assert.equal(read.message, 'Feed saved.');
+    assert.equal(read.saved, true);
     assert.equal(JSON.parse(db.store.get('feeds')).list[0].url, 'https://blog.example/feed.xml');
 
-    const opened = await postForm('/admin/content/import/item', {url: 'https://blog.example/feed.xml', index: '0', link: 'https://blog.example/old'}, {env, cookie: session});
-    const editor = await opened.text();
-    assert.match(editor, /<h1>New blog post<\/h1>/);
-    assert.match(editor, /name="title" type="text" maxlength="200" value="Old post"/);
-    assert.match(editor, /name="date" type="date" value="2026-11-03"/);
-    assert.match(editor, /<input type="hidden" name="source" value="https:\/\/blog\.example\/old"\/>/);
-    assert.match(editor, /I wrote this, or have permission to republish it in full/);
-    assert.match(editor, /\*Originally published at \[blog\.example\]\(https:\/\/blog\.example\/old\) on November 3, 2026\.\*/);
+    const {entry} = await (await backendPost('/import/item', {url: 'https://blog.example/feed.xml', index: 0, link: 'https://blog.example/old'}, {env, cookie: session})).json();
+    assert.equal(entry.title, 'Old post');
+    assert.equal(entry.date, '2026-11-03');
+    assert.equal(entry.source, 'https://blog.example/old');
+    assert.match(entry.body, /\*Originally published at \[blog\.example\]\(https:\/\/blog\.example\/old\) on November 3, 2026\.\*/);
   } finally { github.restore(); }
 });
 
@@ -1071,13 +1071,13 @@ test('an imported post publishes only once permission is confirmed, and says whe
   const github = importStub();
   const fields = {collection: 'blog', file: '', sha: '', title: 'Old post', summary: 'A post from my old blog.', body: 'Body.\n', date: '2026-11-03', keywords: 'streaming\nVRChat\nfurry', source: 'https://blog.example/old'};
   try {
-    const refused = await postForm('/admin/content/save', fields, {env, cookie: session});
+    const refused = await saveEntry(fields, {env, cookie: session});
     assert.equal(refused.status, 400);
-    assert.match(await refused.text(), /Confirm you wrote this post, or have permission to republish it in full/);
+    assert.match((await refused.json()).errors.permission, /Confirm you wrote this post, or have permission to republish it in full/);
     assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0);
 
-    const published = await postForm('/admin/content/save', {...fields, permission: '1'}, {env, cookie: session});
-    assert.equal(published.status, 303);
+    const published = await saveEntry({...fields, permission: '1'}, {env, cookie: session});
+    assert.equal(published.status, 200);
     const put = github.calls.find((call) => call.method === 'PUT');
     assert.equal(put.body.message, 'Import blog post “Old post” from blog.example via the admin panel');
     assert.equal(put.url, 'https://api.github.com/repositories/1269481614/contents/astro/src/content/blog/2026-11-03-old-post.md');
@@ -1089,11 +1089,12 @@ test('a feed that can’t be read is reported, and saved feeds can be forgotten'
   db.store.set('feeds', JSON.stringify({list: [{url: 'https://blog.example/feed.xml', title: 'Sammy elsewhere'}]}));
   const env = stubEnv({SITE_DB: db});
   const {session} = await signIn(env);
-  const insecure = await postForm('/admin/content/import', {url: 'http://blog.example/feed.xml'}, {env, cookie: session});
+  const insecure = await backendPost('/import/read', {url: 'http://blog.example/feed.xml'}, {env, cookie: session});
   assert.equal(insecure.status, 400);
-  assert.match(await insecure.text(), /Only https feeds can be imported/);
-  await postForm('/admin/content/import/forget', {url: 'https://blog.example/feed.xml'}, {env, cookie: session});
+  assert.match((await insecure.json()).error, /Only https feeds can be imported/);
+  assert.deepEqual(await (await backendPost('/import/forget', {url: 'https://blog.example/feed.xml'}, {env, cookie: session})).json(), {feeds: []});
   assert.deepEqual(JSON.parse(db.store.get('feeds')).list, []);
+  assert.equal((await backendPost('/import/forget', {url: 'x'}, {env})).status, 401, 'and only with a session');
 });
 
 // ---------------------------------------------------------------------------- live alerts
@@ -1282,10 +1283,14 @@ test('Discord sign-in is offered once set up, and lets in only Sammy’s account
   assert.equal(done.status, 303);
   assert.ok(session, 'Sammy’s Discord account gets a session');
   assert.match(calls[0].body, /client_secret=discord-secret-abcdefghijkl/);
-  const signedIn = await get('/admin/content', {env, cookie: `admin_session=${session}`});
-  assert.equal(signedIn.status, 200);
-  const editor = await (await get('/admin/content/new', {env, cookie: `admin_session=${session}`})).text();
-  assert.match(editor, /You signed in with Discord\. Posts are read and published through GitHub/);
+  const discordCookie = `admin_session=${session}`;
+  assert.equal((await backendGet('/counts', {env, cookie: discordCookie})).status, 200, 'the Discord session is a session');
+  const access = await (await backendGet('/content/access', {env, cookie: discordCookie})).json();
+  assert.equal(access.canPublish, false);
+  assert.equal(access.signedInWith, 'Discord');
+  const opened = await backendGet('/content/entry?file=blog/2026-11-04-back-to-streaming.md', {env, cookie: discordCookie});
+  assert.equal(opened.status, 403);
+  assert.match((await opened.json()).text, /You signed in with Discord\. Posts are read and published through GitHub/);
   const stranger = await providerSignIn(env, 'discord', {discordId: '999999999999999999'});
   assert.equal(stranger.done.status, 403);
   assert.equal(stranger.session, undefined);
@@ -1436,7 +1441,7 @@ const identityOf = (header) => JSON.parse(Buffer.from(header, 'base64url').toStr
 
 test('a session is recorded at sign-in, and one signed out from the console stops working', async () => {
   const db = settingsStore();
-  const env = stubEnv({SITE_DB: db});
+  const env = stubEnv({SITE_DB: db, ADMIN: consoleBinding()});
   const {session} = await signIn(env);
   const [record] = [...env.SITE_DB.sessions.values()];
   assert.ok(record, 'sign-in writes a session row');

@@ -10,12 +10,14 @@ interface Props {
   title: string;
   crumbs?: Array<{ label: string; href?: string }>;
   wide?: boolean;
+  /** The sidebar item to mark, for a page inside a section (the editor is under Content). */
+  section?: string;
 }
-const { title, crumbs = [], wide = false } = Astro.props;
+const { title, crumbs = [], wide = false, section } = Astro.props;
 const { identity, preferences, environment } = Astro.locals;
 const theme = preferences?.theme && preferences.theme !== 'system' ? preferences.theme : undefined;
 const groups = visibleGroups(identity);
-const path = Astro.url.pathname;
+const path = section ?? Astro.url.pathname;
 const signedInWith = { github: 'GitHub', discord: 'Discord', google: 'Google' }[identity?.via] ?? identity?.via;
 const counts = Astro.locals.counts ?? {};
 const badge = (item) => (item.count ? Number(counts[item.count]) || 0 : 0);

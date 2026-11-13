@@ -6,6 +6,11 @@ export const when = (value) => {
   const date = new Date(value);
   return !value || Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, dateStyle: 'medium', timeStyle: 'short'}).format(date);
 };
+/** A date and time without the year, for a tile's figure: "Nov 10, 6:02 PM". */
+export const shortWhen = (value) => {
+  const date = new Date(value);
+  return !value || Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}).format(date);
+};
 export const clock = (value) => new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, hour: 'numeric', minute: '2-digit'}).format(new Date(value));
 export const dayLine = (now = new Date()) => new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, weekday: 'long', month: 'long', day: 'numeric'}).format(now);
 

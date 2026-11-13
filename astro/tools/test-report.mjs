@@ -9,7 +9,6 @@ import assert from 'node:assert/strict';
 import worker from '../worker/src/worker.js';
 import { deleteReport, listReports, notify, readForm, sendTestReport } from '../worker/src/report.js';
 import { unseal } from '../worker/src/sealed.js';
-import { reportsPage } from '../worker/src/admin-connections.js';
 
 const SITE = 'https://akasammythepuppy.me';
 const context = { waitUntil() {}, passThroughOnException() {} };
@@ -278,26 +277,6 @@ test('the notification carries every field', async () => {
   }
 });
 
-test('report text cannot run as HTML in the inbox', () => {
-  const attack = `<script>alert(1)</script><img src=x onerror=alert(2)>"'`;
-  const html = reportsPage([{
-    handle: '0000000000001:00000000-0000-0000-0000-000000000000',
-    topic: attack,
-    place: attack,
-    link: attack,
-    when: attack,
-    details: attack,
-    email: attack,
-    receivedAt: attack
-  }], { message: attack });
-  assert.doesNotMatch(html, /<script>alert|<img src=x/);
-  assert.match(html, /&lt;script&gt;alert/);
-});
-
-test('the inbox says so when it is empty', () => {
-  assert.match(reportsPage([]), /No reports\./);
-});
-
 test('the inbox is behind the admin sign-in', async () => {
   const env = {
     ...setup(),
@@ -312,6 +291,12 @@ test('the inbox is behind the admin sign-in', async () => {
     const response = await worker.fetch(new Request(`${SITE}${path}`, { method }), env, context);
     assert.ok([302, 303].includes(response.status), `${path} answered ${response.status}`);
     assert.doesNotMatch(await response.text(), /test report/i);
+  }
+  // The console reads and deletes through the site Worker's backend, which needs a session too. How
+  // a report is shown, escaped, is the console's (admin/tools/test-built.mjs).
+  for (const [path, method] of [['/reports', 'GET'], ['/reports/test', 'POST'], ['/reports/delete', 'POST']]) {
+    const response = await worker.fetch(new Request(`https://admin-backend.internal${path}`, { method, headers: { 'content-type': 'application/json' }, body: method === 'POST' ? '{}' : undefined }), env, context);
+    assert.equal(response.status, 401, path);
   }
   assert.equal(env.REPORTS.values.size, 1, 'nothing was deleted or added without a session');
 });

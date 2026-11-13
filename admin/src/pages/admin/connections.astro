@@ -1,0 +1,86 @@
+---
+// Platform connections: the grants the content pipeline uses, held sealed by the site Worker. This
+// page shows each one's state and why it matters. Connecting is a round trip through the platform's
+// consent screen, so its button posts to the site Worker (/admin/connect/<platform>), which sends the
+// browser on and comes back here with ?connected= or ?error=. Forgetting goes through the backend.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+
+const FAILURE_STEPS = { start: 'start', consent: 'consent', state: 'return', verify: 'checking' };
+const TONES = { connected: 'ok', expiring: 'warn', expired: 'bad', unreadable: 'bad', missing: '' };
+const identity = Astro.locals.identity;
+let message = null;
+let error = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const platform = String(form.get('platform') ?? '');
+  if (form.get('do') === 'forget' && /^[a-z]{2,20}$/.test(platform)) {
+    const result = await backendJson(env, Astro.request, '/connections/forget', { method: 'POST', body: { platform } }).catch(() => null);
+    Astro.locals.audit = result?.ok ? { action: 'connections.forget', target: platform } : false;
+    if (result?.ok) message = `${result.label} grant forgotten. The pipeline falls back to its Actions secret until you reconnect.`;
+    else error = 'That platform wasn’t recognised.';
+  } else {
+    Astro.locals.audit = false;
+    error = 'That platform wasn’t recognised.';
+  }
+}
+
+let platforms = null;
+try { ({ platforms } = await backendJson(env, Astro.request, '/connections')); } catch { platforms = null; }
+
+// Coming back from the site Worker's connect flow.
+if (Astro.request.method === 'GET' && platforms) {
+  const connected = platforms.find((item) => item.id === Astro.url.searchParams.get('connected'));
+  if (connected) message = `${connected.label} connected.`;
+  const returned = Astro.url.searchParams.get('error');
+  if (returned) error = returned.slice(0, 300);
+}
+// Each Connect button redirects to that platform, and the browser checks the redirect against
+// form-action (middleware.js), so the page names exactly these.
+Astro.locals.formActions = (platforms ?? []).map((item) => item.authorizeOrigin);
+---
+<Admin title="Connections" crumbs={[{ label: 'System' }, { label: 'Connections' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Platform connections</h1>
+      <p class="sub">Signed in as {identity.login}. Reconnecting replaces a grant only after its scopes and account are verified.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {!platforms ? (
+    <State kind="error" title="The connections couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : (
+    <div class="grid grid-2">
+      {platforms.map((platform) => (
+        <section class="panel" aria-labelledby={`platform-${platform.id}`}>
+          <h2 id={`platform-${platform.id}`}>{platform.label} <span class:list={['tag', TONES[platform.state]]}>{platform.state}</span></h2>
+          <p>{platform.detail}</p>
+          {platform.failure && (
+            <p class="notice bad">Last attempt failed {when(platform.failure.at)}, at the {FAILURE_STEPS[platform.failure.step] ?? platform.failure.step} step: {platform.failure.message}</p>
+          )}
+          <p class="sub">{platform.why}</p>
+          {!platform.proven && platform.confirm && <p class="sub">Endpoints not yet confirmed: {platform.confirm}</p>}
+          <div class="actions spaced">
+            <form method="post" action={`/admin/connect/${platform.id}`}>
+              <button type="submit">{platform.state === 'missing' ? 'Connect' : 'Reconnect'} {platform.label}</button>
+            </form>
+            {platform.state !== 'missing' && (
+              <form method="post">
+                <input type="hidden" name="_csrf" value={identity.csrf} />
+                <input type="hidden" name="do" value="forget" />
+                <input type="hidden" name="platform" value={platform.id} />
+                <button class="ghost" type="submit">Forget</button>
+              </form>
+            )}
+          </div>
+          <p class="sub spaced"><small>Requests {platform.scopes.join(', ')}</small></p>
+        </section>
+      ))}
+    </div>
+  )}
+</Admin>

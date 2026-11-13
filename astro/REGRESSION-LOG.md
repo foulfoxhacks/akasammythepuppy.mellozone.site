@@ -1,5 +1,19 @@
 # Screaming Frog follow-up regression log
 
+## Admin console, part three: reports, connections, keys, live alerts — 2026-11-12
+
+- **A path a backup check relied on became a real operation.** The backup test asked the backend for
+  `/backup/../keys` to prove backups can't reach other files. URLs are normalised before routing, so
+  that is `/keys`, which now answers with the key list (to a signed-in session). The check now asks
+  for `/backup/keys.json`, which is not one of the four files.
+- **The Connect buttons needed the console's form-action widened.** The console allowed forms to post
+  only to itself, but a Connect button posts to the site Worker, which redirects to the platform, and
+  browsers apply form-action to that redirect. The Connections page names the four consent screens'
+  origins (from the backend, https origins only); every other page keeps `form-action 'self'`.
+- Nineteen site Worker tests covered the moved pages. Each was converted to the backend operation the
+  console now calls, or moved into the console's tests (escaping, the empty inbox, the confirm tick
+  for a manual alert, the last alert's date), so no check was dropped.
+
 ## Admin console, part two: dashboard, guestbook, settings, SEO, backup — 2026-11-12
 
 - **The Content page broke when its neighbours moved.** Removing the Settings and SEO renderers from

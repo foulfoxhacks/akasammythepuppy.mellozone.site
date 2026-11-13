@@ -1,4 +1,4 @@
-// The admin panel's Keys page, and signing in with Discord or Google.
+// The keys behind the console's Keys page (../admin), and signing in with Discord or Google.
 //
 // Keys holds the IDs and secrets other admin features need, entered by Sammy in the panel instead of
 // on the Worker. Each value is sealed with ADMIN_GRANT_KEY (sealed.js) before it goes into
@@ -9,7 +9,6 @@
 // Each is off until its client ID, client secret and Sammy's own account are saved here, and then
 // only that one account gets in. Their sessions can't publish posts, which goes through GitHub.
 
-import { escapeHtml, page, when } from './admin-ui.js';
 import { seal, unseal } from './sealed.js';
 
 const SNOWFLAKE = /^\d{15,22}$/;
@@ -88,51 +87,39 @@ async function clearGroup(env, group) {
   return {message: `${group.title}: cleared. It’s off until it’s set up again.`};
 }
 
-export function keysPage(states, origin, {message, error, counts} = {}) {
-  const groups = KEY_GROUPS.map((group) => {
-    const ready = group.fields.every((field) => states[field.name].worker || states[field.name].value);
-    const fields = group.fields.map((field) => {
+/** Each group as the console shows it: what is set and where from, a secret only by its last four. */
+export async function keyGroups(env, origin) {
+  const states = await keyStates(env);
+  return KEY_GROUPS.map((group) => ({
+    id: group.id,
+    title: group.title,
+    intro: group.intro,
+    redirect: new URL(group.redirect, origin).href,
+    console: group.console,
+    ready: group.fields.every((field) => states[field.name].worker || states[field.name].value),
+    fields: group.fields.map((field) => {
       const state = states[field.name];
-      const id = `key-${field.name.toLowerCase()}`;
-      if (state.worker) {
-        return `<div class="field"><span>${field.label}</span><p class="note">Set on the Worker, which takes priority over this page.</p></div>`;
-      }
-      if (field.secret) {
-        const saved = state.value ? `Saved${state.at ? ` ${when(state.at)}` : ''}, ending in <code>${escapeHtml(state.value.slice(-4))}</code>. Leave empty to keep it.` : 'Not saved yet.';
-        return `<label class="field" for="${id}"><span>${field.label}</span><input id="${id}" type="password" name="${field.name}" autocomplete="off" spellcheck="false" maxlength="200"/><small>${saved} ${escapeHtml(field.hint)}</small></label>`;
-      }
-      return `<label class="field" for="${id}"><span>${field.label}</span><input id="${id}" type="text" name="${field.name}" autocomplete="off" spellcheck="false" maxlength="200" value="${escapeHtml(state.value)}"/><small>${escapeHtml(field.hint)}</small></label>`;
-    }).join('');
-    return `<section class="panel" aria-labelledby="keys-${group.id}">
-<h2 id="keys-${group.id}">${group.title} <span class="tag ${ready ? 'ok' : 'missing'}">${ready ? 'on' : 'off'}</span></h2>
-<p>${escapeHtml(group.intro)}</p>
-<p class="note">Redirect to add: <code>${escapeHtml(new URL(group.redirect, origin).href)}</code> · <a href="${group.console}">Open the console</a></p>
-<form method="post" action="/admin/keys/${group.id}">
-${fields}
-<div class="actions"><button>Save ${group.title}</button></div>
-</form>
-<form method="post" action="/admin/keys/${group.id}/clear"><div class="actions"><button class="ghost">Clear ${group.title}</button></div></form>
-</section>`;
-  }).join('');
-  return page('Keys', `
-<div class="page-head"><h1>Keys</h1>
-<p class="sub">IDs and secrets for the panel’s own features. Secrets are encrypted before they’re stored and are never shown again, only their last four characters.</p></div>
-${error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : ''}${message ? `<p class="note" role="status">${escapeHtml(message)}</p>` : ''}
-<div class="settings">${groups}</div>`, {current: '/admin/keys', counts});
+      return {
+        name: field.name,
+        label: field.label,
+        hint: field.hint,
+        secret: Boolean(field.secret),
+        worker: state.worker,
+        // A value set on the Worker is never sent, and a secret only ever by its ending.
+        value: field.secret || state.worker ? '' : state.value,
+        ending: field.secret && state.value ? state.value.slice(-4) : null,
+        savedAt: field.secret && state.value ? state.at : null
+      };
+    })
+  }));
 }
 
-/** GET /admin/keys, POST /admin/keys/<group> and /admin/keys/<group>/clear. */
-export async function keysRequest(request, env, path, url, counts, {html, redirect}) {
-  const origin = url.origin;
-  if (path === '/admin/keys') {
-    return html(keysPage(await keyStates(env), origin, {message: url.searchParams.get('message'), error: url.searchParams.get('error'), counts}));
-  }
-  const match = path.match(/^\/admin\/keys\/([a-z]+)(\/clear)?$/);
-  const group = KEY_GROUPS.find((item) => item.id === match?.[1]);
-  if (!group || request.method !== 'POST') return redirect('/admin/keys');
-  const form = await request.formData().catch(() => new FormData());
-  const result = match[2] ? await clearGroup(env, group) : await saveGroup(env, group, form);
-  return redirect(`/admin/keys?${result.error ? 'error' : 'message'}=${encodeURIComponent(result.error ?? result.message)}`);
+/** Saves (`values` by key name) or clears one group, for the console. Returns {message} or {error}. */
+export async function changeKeys(env, groupId, action, values = {}) {
+  const group = KEY_GROUPS.find((item) => item.id === groupId);
+  if (!group) return {error: 'unknown_group'};
+  if (action === 'clear') return clearGroup(env, group);
+  return saveGroup(env, group, {get: (name) => (typeof values[name] === 'string' ? values[name] : '')});
 }
 
 // ---------------------------------------------------------------------------- signing in

@@ -1,0 +1,126 @@
+---
+// Keys: the IDs and secrets the console's own features need (Discord and Google sign-in), held
+// sealed by the site Worker (astro/worker/src/admin-keys.js). A secret never comes here, only its
+// last four characters, and a value set on the Worker itself still wins. Changing a key needs a
+// sign-in from the last 15 minutes (spec §4.3), checked here and again by the site Worker.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { freshlySignedIn } from '../../lib/identity.js';
+import { when } from '../../lib/format.js';
+
+const REAUTH = '/admin/reauth?next=%2Fadmin%2Fkeys';
+const FIELD_NAME = /^[A-Z][A-Z0-9_]{1,63}$/;
+const identity = Astro.locals.identity;
+const fresh = freshlySignedIn(identity);
+let message = null;
+let error = null;
+// After a refused save, what was typed into that group's plain fields. Secrets are never kept.
+let typed = null;
+
+if (Astro.request.method === 'POST') {
+  Astro.locals.audit = false;
+  if (!fresh) return Astro.redirect(REAUTH, 303);
+  const form = await Astro.request.formData();
+  const action = form.get('do');
+  const group = String(form.get('group') ?? '');
+  if ((action === 'save' || action === 'clear') && /^[a-z]{1,20}$/.test(group)) {
+    const values = {};
+    if (action === 'save') {
+      for (const [name, value] of form.entries()) {
+        if (FIELD_NAME.test(name) && typeof value === 'string') values[name] = value;
+      }
+    }
+    let result;
+    try {
+      result = await backendJson(env, Astro.request, `/keys/${action}`, { method: 'POST', body: action === 'save' ? { group, values } : { group } });
+    } catch (failure) {
+      if (failure.status === 403 && failure.message === 'stale_sign_in') return Astro.redirect(REAUTH, 303);
+      result = failure.status === 404
+        ? { error: 'That group of keys wasn’t recognised.' }
+        : failure.status === 400
+          ? { error: failure.message }
+          : { error: 'The keys couldn’t be changed just now. Reload the page and try again.', status: 502 };
+    }
+    if (result.error) {
+      error = result.error;
+      Astro.response.status = result.status ?? 400;
+      if (action === 'save') typed = { group, values };
+    } else {
+      message = result.message;
+      // Which fields were sent, never what was in them.
+      const fields = Object.keys(values).filter((name) => values[name].trim());
+      Astro.locals.audit = action === 'save'
+        ? { action: 'keys.save', target: group, detail: { fields } }
+        : { action: 'keys.clear', target: group };
+    }
+  } else {
+    error = 'That change wasn’t recognised.';
+    Astro.response.status = 400;
+  }
+}
+
+let groups = null;
+try { ({ groups } = await backendJson(env, Astro.request, '/keys')); } catch { groups = null; }
+const typedValue = (group, field) => (typed?.group === group.id && typeof typed.values[field.name] === 'string' ? typed.values[field.name] : field.value);
+const safeLink = (href) => (typeof href === 'string' && /^https:\/\//.test(href) ? href : null);
+---
+<Admin title="Keys" crumbs={[{ label: 'System' }, { label: 'Keys' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Keys</h1>
+      <p class="sub">IDs and secrets for the panel’s own features. Secrets are encrypted before they’re stored and are never shown again, only their last four characters.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {!fresh && groups && (
+    <p class="notice">Changing keys needs a sign-in from the last 15 minutes, so saving will ask you to sign in again first. <a href={REAUTH}>Sign in again</a></p>
+  )}
+  {!groups ? (
+    <State kind="error" title="The keys couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : (
+    groups.map((group) => (
+      <section class="panel" aria-labelledby={`keys-${group.id}`}>
+        <h2 id={`keys-${group.id}`}>{group.title} <span class:list={['tag', { ok: group.ready }]}>{group.ready ? 'on' : 'off'}</span></h2>
+        <p>{group.intro}</p>
+        <p class="sub">Redirect to add: <code>{group.redirect}</code>{safeLink(group.console) && <> · <a href={safeLink(group.console)}>Open the console</a></>}</p>
+        <form method="post" class="stack spaced">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="save" />
+          <input type="hidden" name="group" value={group.id} />
+          {group.fields.map((field) => {
+            const id = `key-${field.name.toLowerCase()}`;
+            if (field.worker) {
+              return <div class="field"><span>{field.label}</span><p class="sub">Set on the Worker, which takes priority over this page.</p></div>;
+            }
+            if (field.secret) {
+              return (
+                <label class="field" for={id}>
+                  <span>{field.label}</span>
+                  <input id={id} type="password" name={field.name} autocomplete="off" spellcheck="false" maxlength="200" />
+                  <small>{field.ending ? <>Saved{field.savedAt ? ` ${when(field.savedAt)}` : ''}, ending in <code>{field.ending}</code>. Leave empty to keep it.</> : 'Not saved yet.'} {field.hint}</small>
+                </label>
+              );
+            }
+            return (
+              <label class="field" for={id}>
+                <span>{field.label}</span>
+                <input id={id} type="text" name={field.name} autocomplete="off" spellcheck="false" maxlength="200" value={typedValue(group, field)} />
+                <small>{field.hint}</small>
+              </label>
+            );
+          })}
+          <div class="actions"><button type="submit">Save {group.title}</button></div>
+        </form>
+        <form method="post" class="spaced">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="clear" />
+          <input type="hidden" name="group" value={group.id} />
+          <div class="actions"><button class="ghost" type="submit">Clear {group.title}</button></div>
+        </form>
+      </section>
+    ))
+  )}
+</Admin>

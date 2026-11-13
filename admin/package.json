@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "wrangler dev --local --port 8796",
     "test:unit": "node --test tools/test-unit.mjs",
-    "test:built": "node --test tools/test-built.mjs"
+    "test:built": "node --test tools/test-built.mjs tools/test-built-secrets.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.7",

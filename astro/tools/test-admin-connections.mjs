@@ -130,6 +130,8 @@ const backendGet = (path, {env, cookie} = {}) =>
   worker.fetch(new Request(`${BACKEND}${path}`, {headers: {accept: 'application/json', ...(cookie ? {cookie} : {})}}), env);
 const backendPost = (path, body, {env, cookie} = {}) =>
   worker.fetch(new Request(`${BACKEND}${path}`, {method: 'POST', headers: {'content-type': 'application/json', ...(cookie ? {cookie} : {})}, body: JSON.stringify(body)}), env);
+// One platform as the console's Connections page receives it.
+const platformOf = async (env, cookie, id) => (await (await backendGet('/connections', {env, cookie})).json()).platforms.find((item) => item.id === id);
 
 const cookieValue = (response, name) => (response.headers.getSetCookie?.() ?? [response.headers.get('set-cookie') ?? ''])
   .map((line) => line.split(';')[0])
@@ -387,11 +389,12 @@ test('a verified grant is stored encrypted and shows as connected', async () => 
   assert.doesNotMatch(stored, /tt-access|tt-refresh|akasammythepuppy/, 'a grant must not be readable from the namespace');
   assert.match(stored, /"iv"/, 'and must be sealed rather than merely encoded');
 
-  const dashboard = await get('/admin/connections', {env, cookie: session});
-  const body = await dashboard.text();
-  assert.match(body, /TikTok <span class="tag connected">/);
-  assert.match(body, /user\.info\.stats/);
-  assert.doesNotMatch(body, /tt-access|tt-refresh/, 'the page must never print a token');
+  const listed = await (await backendGet('/connections', {env, cookie: session})).text();
+  assert.doesNotMatch(listed, /tt-access|tt-refresh/, 'the console is never sent a token');
+  const tiktok = JSON.parse(listed).platforms.find((item) => item.id === 'tiktok');
+  assert.equal(tiktok.state, 'connected');
+  assert.ok(tiktok.scopes.includes('user.info.stats'));
+  assert.equal(tiktok.authorizeOrigin, 'https://www.tiktok.com', 'the console names it in form-action');
 });
 
 test('the poller route requires its own token and never hands back the refresh token', async () => {
@@ -488,21 +491,23 @@ test('a grant whose refresh credential has lapsed is reported as expired rather 
   } finally { upstream.restore(); }
 
   const {session} = await signIn(env);
-  assert.match(await (await get('/admin/connections', {env, cookie: session})).text(), /tag expired|tag expiring/);
+  assert.match((await platformOf(env, session, 'tiktok')).state, /^(expired|expiring)$/);
 });
 
-test('forgetting a grant removes it', async () => {
+test('forgetting a grant removes it, through the backend and only with a POST', async () => {
   const env = stubEnv();
   const {session} = await signIn(env);
   await connect(env, session);
   assert.ok(await env.ADMIN_GRANTS.get('grant:tiktok'));
 
-  assert.equal((await get('/admin/disconnect/tiktok', {env, cookie: session})).headers.get('location'), '/admin/connections');
+  assert.equal((await backendGet('/connections/forget', {env, cookie: session})).status, 404);
   assert.ok(await env.ADMIN_GRANTS.get('grant:tiktok'), 'a GET must not delete anything');
+  assert.equal((await backendPost('/connections/forget', {platform: 'tiktok'}, {env})).status, 401, 'nor anything without a session');
 
-  const response = await post('/admin/disconnect/tiktok', {env, cookie: session});
-  assert.match(decodeURIComponent(response.headers.get('location')), /falls back to its Actions secret/);
+  assert.deepEqual(await (await backendPost('/connections/forget', {platform: 'tiktok'}, {env, cookie: session})).json(), {ok: true, label: 'TikTok'});
   assert.equal(await env.ADMIN_GRANTS.get('grant:tiktok'), null);
+  assert.equal((await backendPost('/connections/forget', {platform: 'myspace'}, {env, cookie: session})).status, 404);
+  assert.equal((await post('/admin/disconnect/tiktok', {env, cookie: session})).status, 404, 'the old address is gone');
 });
 
 test('a grant sealed with a different key is reported, not treated as connected', async () => {
@@ -510,7 +515,9 @@ test('a grant sealed with a different key is reported, not treated as connected'
   const {session} = await signIn(env);
   await connect(env, session);
   const rotated = {...env, ADMIN_GRANT_KEY: 'b2'.repeat(32)};
-  assert.match(await (await get('/admin/connections', {env: rotated, cookie: session})).text(), /could not be decrypted/);
+  const tiktok = await platformOf(rotated, session, 'tiktok');
+  assert.equal(tiktok.state, 'unreadable');
+  assert.match(tiktok.detail, /could not be decrypted/);
   assert.equal((await get('/admin/api/grant/tiktok', {env: rotated, headers: {authorization: `Bearer ${POLLER_TOKEN}`}})).status, 409);
 });
 
@@ -591,11 +598,10 @@ test('the dashboard is the console’s, and the sections still served here mark 
   const {session} = await signIn(env);
   assert.equal(await (await get('/admin/', {env, cookie: session})).text(), 'console page');
   assert.equal(new URL(admin.received[0].url).pathname, '/admin/');
-  for (const [path, label] of [['/admin/connections', 'Connections'], ['/admin/reports', 'Reports']]) {
-    const section = await (await get(path, {env: {...env, REPORTS: {list: async () => ({keys: []})}}, cookie: session})).text();
-    assert.match(section, new RegExp(`<a href="${path}" aria-current="page">${label}</a>`), `${path} marks its own tab`);
-    assert.match(section, /<form method="post" action="\/admin\/logout">/, 'signing out is on every signed-in page');
-  }
+  // Content is the last section this Worker still serves (until Phase 2c).
+  const section = await (await get('/admin/content', {env, cookie: session})).text();
+  assert.match(section, /<a href="\/admin\/content" aria-current="page">Content<\/a>/, 'it marks its own tab');
+  assert.match(section, /<form method="post" action="\/admin\/logout">/, 'signing out is on every signed-in page');
 });
 
 test('the backend’s overview reports each part on its own, so one failed read is only that part', async () => {
@@ -739,7 +745,7 @@ test('the build report is only ever served inside a signed-in page, never as a f
 test('the sidebar groups every section, and each section marks itself', async () => {
   const env = stubEnv({ASSETS: reportAssets(), SITE_DB: settingsStore()});
   const {session} = await signIn(env);
-  for (const [path, label] of [['/admin/content', 'Content'], ['/admin/connections', 'Connections']]) {
+  for (const [path, label] of [['/admin/content', 'Content']]) {
     const response = await get(path, {env, cookie: session});
     assert.equal(response.status, 200, path);
     const body = await response.text();
@@ -799,6 +805,20 @@ test('settings are the console’s now: every settings address goes there and no
   await postForm('/admin/settings/announcement', {on: '1', message: 'Live tonight!'}, {env, cookie: session});
   assert.deepEqual(admin.received.map((sent) => `${sent.method} ${new URL(sent.url).pathname}`), ['GET /admin/settings', 'POST /admin/settings/announcement']);
   assert.equal(db.store.size, 0);
+});
+
+test('Reports, Keys, Connections and Alerts are the console’s now, old addresses included, and change nothing here', async () => {
+  const admin = consoleBinding();
+  const env = stubEnv({ADMIN: admin, REPORTS: {list: async () => ({keys: []}), delete: async () => { throw new Error('nothing may be deleted here'); }}});
+  const {session} = await signIn(env);
+  for (const path of ['/admin/reports', '/admin/keys', '/admin/connections', '/admin/alerts']) {
+    assert.equal(await (await get(path, {env, cookie: session})).text(), 'console page', path);
+  }
+  await postForm('/admin/keys/discord', DISCORD_KEYS, {env, cookie: session});
+  await postForm('/admin/reports/delete/x', {}, {env, cookie: session});
+  await postForm('/admin/alerts/send', {body: 'Hi', confirm: '1'}, {env, cookie: session});
+  assert.deepEqual(admin.received.slice(-3).map((sent) => new URL(sent.url).pathname), ['/admin/keys/discord', '/admin/reports/delete/x', '/admin/alerts/send']);
+  assert.equal(env.ADMIN_GRANTS.store.has('config:DISCORD_CLIENT_ID'), false, 'the old Keys form saves nothing here');
 });
 
 test('settings need a session like everything else', async () => {
@@ -1087,46 +1107,51 @@ const pushStore = () => {
   }};
 };
 
-test('the Alerts section shows what’s set up, and asks for the Twitch secret before it can be', async () => {
+test('the backend’s alert status says what’s set up, and Twitch isn’t asked without its secret', async () => {
   const env = stubEnv({SITE_DB: pushStore(), TWITCH_CLIENT_ID: 'tw-id'});
   delete env.TWITCH_CLIENT_SECRET;
   const {session} = await signIn(env);
-  const page = await (await get('/admin/alerts', {env, cookie: session})).text();
-  assert.match(page, /<a href="\/admin\/alerts" aria-current="page">Alerts<\/a>/);
-  assert.match(page, /<span class="tile-label">Push keys<\/span><strong>Not made<\/strong>/);
-  assert.match(page, /<span class="tile-label">Go-live events<\/span><strong>Unknown<\/strong>/);
-  assert.match(page, /<p>Not saved yet\.<\/p>/);
-  assert.match(page, /<button disabled>Set up go-live alerts<\/button>/, 'setup waits for the secret');
-  assert.match(page, /<input type="password" name="secret"/);
-  assert.doesNotMatch(page, /<script/i);
+  const status = await (await backendGet('/alerts', {env, cookie: session})).json();
+  assert.equal(status.keys, false, 'no push keys yet');
+  assert.equal(status.secretSource, null);
+  assert.equal(status.events, null, 'without the secret there is nothing to ask Twitch with');
+  assert.equal(status.subscribers, 0);
+  assert.equal((await backendGet('/alerts', {env})).status, 401);
 });
 
-test('the Twitch secret is saved sealed and never shown again', async () => {
+test('the Twitch secret is saved sealed, never sent back, and needs a recent sign-in', async () => {
   const env = stubEnv({TWITCH_CLIENT_ID: 'tw-id'});
   delete env.TWITCH_CLIENT_SECRET;
   const {session} = await signIn(env);
-  const refused = await postForm('/admin/alerts/secret', {secret: 'nope'}, {env, cookie: session});
-  assert.match(decodeURIComponent(refused.headers.get('location')), /error=A Twitch client secret is 20 to 64/);
-  const saved = await postForm('/admin/alerts/secret', {secret: 'q'.repeat(30)}, {env, cookie: session});
-  assert.match(decodeURIComponent(saved.headers.get('location')), /message=Twitch app secret saved/);
+  const refused = await (await backendPost('/alerts/secret', {secret: 'nope'}, {env, cookie: session})).json();
+  assert.match(refused.error, /A Twitch client secret is 20 to 64/);
+  const realNow = Date.now;
+  Date.now = () => realNow() + 16 * 60 * 1000;
+  try {
+    const stale = await backendPost('/alerts/secret', {secret: 'q'.repeat(30)}, {env, cookie: session});
+    assert.equal(stale.status, 403);
+    assert.deepEqual(await stale.json(), {error: 'stale_sign_in'});
+    assert.equal(env.ADMIN_GRANTS.store.has('platform:twitch:client-secret'), false);
+  } finally {
+    Date.now = realNow;
+  }
+  assert.deepEqual(await (await backendPost('/alerts/secret', {secret: 'q'.repeat(30)}, {env, cookie: session})).json(), {ok: true});
   assert.doesNotMatch(env.ADMIN_GRANTS.store.get('platform:twitch:client-secret'), /qqqqqqqqqq/);
   const previous = globalThis.fetch;
   globalThis.fetch = async () => Response.json({data: []});
   try {
-    const page = await (await get('/admin/alerts', {env, cookie: session})).text();
-    assert.match(page, /Saved here, sealed\. It’s never shown again\./);
-    assert.doesNotMatch(page, /qqqqqqqqqq/);
+    const status = await (await backendGet('/alerts', {env, cookie: session})).text();
+    assert.equal(JSON.parse(status).secretSource, 'panel');
+    assert.doesNotMatch(status, /qqqqqqqqqq/);
   } finally { globalThis.fetch = previous; }
 });
 
-test('a manual alert needs the confirmation tick and push keys', async () => {
+test('a manual alert needs push keys, and only a POST sends one', async () => {
   const env = stubEnv({SITE_DB: pushStore()});
   const {session} = await signIn(env);
-  const unticked = await postForm('/admin/alerts/send', {body: 'Hi'}, {env, cookie: session});
-  assert.match(decodeURIComponent(unticked.headers.get('location')), /Tick “Send to every device now”/);
-  const noKeys = await postForm('/admin/alerts/send', {body: 'Hi', confirm: '1'}, {env, cookie: session});
-  assert.match(decodeURIComponent(noKeys.headers.get('location')), /push keys haven’t been made yet/);
-  assert.equal((await get('/admin/alerts/send', {env, cookie: session})).headers.get('location'), '/admin/alerts', 'a GET sends nothing');
+  assert.deepEqual(await (await backendPost('/alerts/send', {body: 'Hi'}, {env, cookie: session})).json(), {error: 'no_keys'});
+  assert.equal((await backendGet('/alerts/send', {env, cookie: session})).status, 404, 'a GET sends nothing');
+  // The confirmation tick is the console's (admin/src/pages/admin/alerts.astro).
 });
 
 // ---------------------------------------------------------------------------- remembered failures
@@ -1151,8 +1176,9 @@ test('a failed connection is remembered with its step and reason, and shown on C
   assert.equal(stored.step, 'verify');
   assert.equal(stored.message, 'Instagram code exchange: Error validating client secret.');
   assert.match(stored.at, /^\d{4}-\d\d-\d\dT/);
-  const page = await (await get('/admin/connections', {env, cookie: session})).text();
-  assert.match(page, /<p class="error">Last attempt failed <time datetime="[^"]+">[^<]+<\/time>, at the checking step: Instagram code exchange: Error validating client secret\.<\/p>/);
+  const {failure} = await platformOf(env, session, 'instagram');
+  assert.equal(failure.step, 'verify');
+  assert.equal(failure.message, 'Instagram code exchange: Error validating client secret.');
 });
 
 test('a cancelled consent and a lost state are remembered too, and anything token-like is blanked', async () => {
@@ -1172,11 +1198,11 @@ test('a successful connection clears the remembered failure', async () => {
   const env = stubEnv();
   const {session} = await signIn(env);
   env.ADMIN_GRANTS.store.set('diag:tiktok:last-failure', JSON.stringify({at: new Date().toISOString(), step: 'verify', message: 'Old problem'}));
-  assert.match(await (await get('/admin/connections', {env, cookie: session})).text(), /Old problem/);
+  assert.equal((await platformOf(env, session, 'tiktok')).failure.message, 'Old problem');
   const done = await connect(env, session);
   assert.equal(done.headers.get('location'), '/admin/connections?connected=tiktok');
   assert.equal(env.ADMIN_GRANTS.store.has('diag:tiktok:last-failure'), false);
-  assert.doesNotMatch(await (await get('/admin/connections', {env, cookie: session})).text(), /Old problem/);
+  assert.equal((await platformOf(env, session, 'tiktok')).failure, null);
 });
 
 // ---------------------------------------------------------------------------- keys and other sign-ins
@@ -1209,30 +1235,36 @@ async function providerSignIn(env, provider, stubOptions) {
   } finally { upstream.restore(); }
 }
 
-test('Keys saves sign-in keys sealed, never shows a saved secret, and refuses what doesn’t fit', async () => {
+test('Keys saves sign-in keys sealed, never sends a saved secret back, and refuses what doesn’t fit', async () => {
   const env = stubEnv();
   const {session} = await signIn(env);
-  const page = await (await get('/admin/keys', {env, cookie: session})).text();
-  assert.match(page, /<h2 id="keys-discord">Discord sign-in <span class="tag missing">off<\/span><\/h2>/);
-  assert.match(page, /https:\/\/akasammythepuppy\.me\/admin\/callback\/discord/, 'the redirect to register is shown');
-  assert.match(page, /<a href="\/admin\/keys" aria-current="page">Keys<\/a>/);
-  const saved = await postForm('/admin/keys/discord', DISCORD_KEYS, {env, cookie: session});
-  assert.match(decodeURIComponent(saved.headers.get('location')), /Discord sign-in: saved/);
+  const discord = async () => (await (await backendGet('/keys', {env, cookie: session})).json()).groups.find((group) => group.id === 'discord');
+  const before = await discord();
+  assert.equal(before.ready, false);
+  assert.equal(before.redirect, 'https://akasammythepuppy.me/admin/callback/discord', 'the redirect to register');
+  const saved = await backendPost('/keys/save', {group: 'discord', values: DISCORD_KEYS}, {env, cookie: session});
+  assert.deepEqual(await saved.json(), {message: 'Discord sign-in: saved.'});
   const stored = env.ADMIN_GRANTS.store.get('config:DISCORD_CLIENT_SECRET');
   assert.ok(stored && !stored.includes('discord-secret'), 'the secret is sealed');
-  const after = await (await get('/admin/keys', {env, cookie: session})).text();
-  assert.doesNotMatch(after, /discord-secret-abcdefghijkl/, 'a saved secret is never shown');
-  assert.match(after, /ending in <code>ijkl<\/code>/);
-  assert.match(after, /<span class="tag ok">on<\/span>/);
+  const listed = await (await backendGet('/keys', {env, cookie: session})).text();
+  assert.doesNotMatch(listed, /discord-secret-abcdefghijkl/, 'a saved secret is never sent');
+  const after = JSON.parse(listed).groups.find((group) => group.id === 'discord');
+  const field = (name) => after.fields.find((item) => item.name === name);
+  assert.equal(after.ready, true);
+  assert.equal(field('DISCORD_CLIENT_SECRET').ending, 'ijkl');
+  assert.equal(field('DISCORD_CLIENT_SECRET').value, '');
+  assert.equal(field('DISCORD_CLIENT_ID').value, DISCORD_KEYS.DISCORD_CLIENT_ID);
   // An empty secret keeps the saved one; a bad ID is refused.
-  await postForm('/admin/keys/discord', {...DISCORD_KEYS, DISCORD_CLIENT_SECRET: ''}, {env, cookie: session});
+  await backendPost('/keys/save', {group: 'discord', values: {...DISCORD_KEYS, DISCORD_CLIENT_SECRET: ''}}, {env, cookie: session});
   assert.ok(env.ADMIN_GRANTS.store.has('config:DISCORD_CLIENT_SECRET'));
-  const refused = await postForm('/admin/keys/discord', {...DISCORD_KEYS, DISCORD_ADMIN_ID: 'me"<b>'}, {env, cookie: session});
-  assert.match(decodeURIComponent(refused.headers.get('location')), /error=Discord sign-in: that doesn’t look like a your discord user id/i);
-  const cleared = await postForm('/admin/keys/discord/clear', {}, {env, cookie: session});
-  assert.match(decodeURIComponent(cleared.headers.get('location')), /cleared/);
+  const refused = await backendPost('/keys/save', {group: 'discord', values: {...DISCORD_KEYS, DISCORD_ADMIN_ID: 'me"<b>'}}, {env, cookie: session});
+  assert.equal(refused.status, 400);
+  assert.match((await refused.json()).error, /Discord sign-in: that doesn’t look like a your discord user id/i);
+  assert.equal((await backendPost('/keys/save', {group: 'myspace', values: {}}, {env, cookie: session})).status, 404);
+  assert.match((await (await backendPost('/keys/clear', {group: 'discord'}, {env, cookie: session})).json()).message, /cleared/);
   assert.ok(!env.ADMIN_GRANTS.store.has('config:DISCORD_CLIENT_ID'));
   // Without a session, Keys is out of reach.
+  assert.equal((await backendGet('/keys', {env})).status, 401);
   assert.equal((await get('/admin/keys', {env})).status, 303);
 });
 
@@ -1250,15 +1282,15 @@ test('Discord sign-in is offered once set up, and lets in only Sammy’s account
   assert.equal(done.status, 303);
   assert.ok(session, 'Sammy’s Discord account gets a session');
   assert.match(calls[0].body, /client_secret=discord-secret-abcdefghijkl/);
-  const signedIn = await get('/admin/connections', {env, cookie: `admin_session=${session}`});
+  const signedIn = await get('/admin/content', {env, cookie: `admin_session=${session}`});
   assert.equal(signedIn.status, 200);
   const editor = await (await get('/admin/content/new', {env, cookie: `admin_session=${session}`})).text();
   assert.match(editor, /You signed in with Discord\. Posts are read and published through GitHub/);
   const stranger = await providerSignIn(env, 'discord', {discordId: '999999999999999999'});
   assert.equal(stranger.done.status, 403);
   assert.equal(stranger.session, undefined);
-  const keysPolicy = (await get('/admin/keys', {env, cookie: `admin_session=${session}`})).headers.get('content-security-policy');
-  assert.match(keysPolicy, /form-action[^;]*https:\/\/discord\.com[^;]*https:\/\/accounts\.google\.com|form-action[^;]*https:\/\/accounts\.google\.com[^;]*https:\/\/discord\.com/, 'the sign-in buttons may lead to Discord and Google');
+  const gatePolicy = (await get('/admin/', {env})).headers.get('content-security-policy');
+  assert.match(gatePolicy, /form-action[^;]*https:\/\/discord\.com[^;]*https:\/\/accounts\.google\.com|form-action[^;]*https:\/\/accounts\.google\.com[^;]*https:\/\/discord\.com/, 'the sign-in buttons may lead to Discord and Google');
 });
 
 test('Google sign-in needs Sammy’s verified address, and a reused state is refused', async () => {
@@ -1333,7 +1365,7 @@ test('the backend makes the backup files: settings, guestbook and reports', asyn
   assert.match(all.headers.get('x-robots-tag'), /noindex/);
 
   assert.equal((await backendPost('/backup/all.json', {}, {env, cookie: session})).status, 404, 'a backup is only ever read');
-  assert.equal((await backendGet('/backup/../keys', {env, cookie: session})).status, 404);
+  assert.equal((await backendGet('/backup/keys.json', {env, cookie: session})).status, 404, 'only the four backup files');
   assert.equal((await backendGet('/backup/all.json', {env})).status, 401, 'and only with a session');
 });
 
@@ -1410,11 +1442,11 @@ test('a session is recorded at sign-in, and one signed out from the console stop
   assert.ok(record, 'sign-in writes a session row');
   assert.equal(record.login, 'foulfoxhacks');
   assert.ok(env.SITE_DB.auditRows.some((row) => row.action === 'sign-in' && row.via === 'github'));
-  assert.equal((await get('/admin/connections', {env, cookie: session})).status, 200);
+  assert.equal((await get('/admin/content', {env, cookie: session})).status, 200);
   assert.equal((await backendGet('/counts', {env, cookie: session})).status, 200);
   record.revoked_at = new Date().toISOString();
   assert.equal((await backendGet('/counts', {env, cookie: session})).status, 401, 'the backend refuses a revoked session too');
-  const after = await get('/admin/connections', {env, cookie: session});
+  const after = await get('/admin/content', {env, cookie: session});
   assert.equal(after.status, 303, 'a revoked session is sent back to sign in');
 });
 
@@ -1438,9 +1470,9 @@ test('signing out ends the session record and is logged', async () => {
 test('every write in the pages served here is logged by path and result', async () => {
   const env = stubEnv({SITE_DB: settingsStore()});
   const {session} = await signIn(env);
-  await postForm('/admin/disconnect/tiktok', {}, {env, cookie: session});
+  await postForm('/admin/connect/tiktok', {}, {env, cookie: session});
   const row = env.SITE_DB.auditRows.find((entry) => entry.action === 'admin.write');
-  assert.equal(row.target, '/admin/disconnect/tiktok');
+  assert.equal(row.target, '/admin/connect/tiktok');
   assert.equal(row.actor, 'foulfoxhacks');
   assert.deepEqual(JSON.parse(row.detail), {status: 303});
 });
@@ -1502,15 +1534,17 @@ test('changing a key needs a sign-in from the last 15 minutes, and sign-in retur
   const realNow = Date.now;
   Date.now = () => realNow() + 16 * 60 * 1000;
   try {
-    const stale = await postForm('/admin/keys/discord', {DISCORD_CLIENT_ID: '123456789012345678'}, {env, cookie: session});
-    assert.equal(stale.status, 303);
-    assert.equal(stale.headers.get('location'), '/admin/reauth?next=%2Fadmin%2Fkeys');
+    // The console sends a stale session to /admin/reauth itself; the backend refuses it too.
+    const stale = await backendPost('/keys/save', {group: 'discord', values: {DISCORD_CLIENT_ID: '123456789012345678'}}, {env, cookie: session});
+    assert.equal(stale.status, 403);
+    assert.deepEqual(await stale.json(), {error: 'stale_sign_in'});
+    assert.equal((await backendPost('/keys/clear', {group: 'discord'}, {env, cookie: session})).status, 403);
     assert.equal(env.ADMIN_GRANTS.store.has('config:DISCORD_CLIENT_ID'), false, 'nothing was saved');
   } finally {
     Date.now = realNow;
   }
-  const fresh = await postForm('/admin/keys/discord', {DISCORD_CLIENT_ID: '123456789012345678'}, {env, cookie: session});
-  assert.match(decodeURIComponent(fresh.headers.get('location')), /Discord sign-in: saved/);
+  const fresh = await backendPost('/keys/save', {group: 'discord', values: {DISCORD_CLIENT_ID: '123456789012345678'}}, {env, cookie: session});
+  assert.equal((await fresh.json()).message, 'Discord sign-in: saved.');
 
   const reauth = await (await get('/admin/reauth?next=/admin/keys', {env})).text();
   assert.match(reauth, /This change needs a sign-in from the last 15 minutes/);

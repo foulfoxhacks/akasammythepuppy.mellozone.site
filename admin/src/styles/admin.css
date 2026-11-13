@@ -193,6 +193,14 @@ a.tile:hover { border-color: var(--accent); }
 .entry-head { margin: 0 0 .25rem; display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; }
 .entry-body { margin: 0 0 .65rem; white-space: pre-line; overflow-wrap: anywhere; }
 
+/* Reports */
+.report-list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.report-list > li { margin: 0; }
+.report-list .sub + .entry-body, .report-link + .entry-body { margin-top: .6rem; }
+.report-link { margin: .6rem 0 0; }
+.report-list h2 { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.report-link { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9rem; }
+
 /* SEO table */
 .filter { padding: .35rem .75rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: .9rem; }
 .filter[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }

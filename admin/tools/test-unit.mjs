@@ -14,7 +14,7 @@ import { JOBS, createSchedulerToken, lastTick, tick, validSchedulerToken } from 
 import { readPreferences, savePreferences } from '../src/lib/preferences.js';
 import { inspectEnvironment } from '../src/lib/environment.js';
 import { GROUPS, paletteEntries, visibleGroups } from '../src/lib/navigation.js';
-import { greeting, todo } from '../src/lib/format.js';
+import { greeting, shortWhen, todo } from '../src/lib/format.js';
 import { CONSOLE_PATHS } from '../../astro/worker/src/admin-console.js';
 
 const schema = await fs.readFile(new URL('../../astro/tools/site-db.sql', import.meta.url), 'utf8');
@@ -92,12 +92,14 @@ test('every console page is one the site Worker forwards, and the other way roun
   // The site Worker sends a signed-in request here only when CONSOLE_PATHS matches it; a console page
   // it doesn't forward would be unreachable, and a forwarded path the console doesn't map is a 404.
   const pages = ['/admin', '/admin/', '/admin/guestbook', '/admin/settings', '/admin/seo', '/admin/backup', '/admin/backup/all.json',
-    '/admin/backup/reports.csv', '/admin/activity', '/admin/sessions', '/admin/system', '/admin/api/console/preferences'];
+    '/admin/backup/reports.csv', '/admin/activity', '/admin/sessions', '/admin/system', '/admin/api/console/preferences',
+    '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts'];
   for (const path of pages) {
     assert.ok(CONSOLE_PATHS.some((pattern) => pattern.test(path)), `the site Worker forwards ${path}`);
     assert.ok(ROUTES.some((route) => route.pattern.test(path)), `the console maps ${path}`);
   }
-  for (const path of ['/admin/keys', '/admin/connections', '/admin/reports', '/admin/content', '/admin/alerts', '/admin/login', '/admin/logout']) {
+  // Connecting is a browser round trip through the platform, so it starts and finishes there.
+  for (const path of ['/admin/content', '/admin/content/edit', '/admin/connect/tiktok', '/admin/oauth/twitch/callback', '/admin/login', '/admin/logout', '/admin/reauth']) {
     assert.ok(!CONSOLE_PATHS.some((pattern) => pattern.test(path)), `${path} is still the site Worker's`);
   }
 });
@@ -107,6 +109,8 @@ test('the dashboard greets by the time in Sammy’s time zone and sums up what i
   assert.equal(greeting(new Date('2026-11-09T14:00:00Z')), 'Good morning');
   assert.equal(greeting(new Date('2026-11-09T19:00:00Z')), 'Good afternoon');
   assert.equal(greeting(new Date('2026-11-10T02:00:00Z')), 'Good evening');
+  assert.equal(shortWhen('2026-11-10T23:02:00.000Z'), 'Nov 10, 6:02 PM', 'the last alert’s time, in New York, without the year');
+  assert.equal(shortWhen(null), '—');
   const nothing = { guestbook: { ok: true, value: { pending: 0, approved: 4 } }, reports: { ok: true, value: 0 }, connections: { github: { label: 'GitHub', state: 'connected' } } };
   assert.equal(todo(nothing), 'Nothing is waiting on you. Go boop something.');
   assert.equal(todo({ ...nothing, guestbook: { ok: true, value: { pending: 1, approved: 0 } } }), '1 guestbook message is waiting for you.');

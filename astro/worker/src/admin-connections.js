@@ -33,10 +33,9 @@ import { passesTurnstile } from './turnstile.js';
 import { escapeHtml, page, when } from './admin-ui.js';
 import { contentPage } from './admin-sections.js';
 import { readSettings, saveSetting } from './site-settings.js';
-import { SIGN_IN, finishSignIn, keysRequest, readyProviders, signInUrl } from './admin-keys.js';
+import { SIGN_IN, changeKeys, finishSignIn, keyGroups, readyProviders, signInUrl } from './admin-keys.js';
 import { submitChanged } from './indexnow.js';
 import { editorPage } from './admin-editor.js';
-import { alertsPage } from './admin-alerts.js';
 import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
 import { importPage, importedEntry } from './admin-import.js';
@@ -504,66 +503,6 @@ export async function usableGrant(env, platform) {
 
 // ---------------------------------------------------------------------------- pages
 
-const FAILURE_STEPS = {start: 'start', consent: 'consent', state: 'return', verify: 'checking'};
-
-function connectionsPage(states, {message, error, counts} = {}) {
-  const cards = Object.entries(PLATFORMS).map(([id, definition]) => {
-    const {state, detail, failure} = states[id];
-    return `<article>
-<h2>${escapeHtml(definition.label)} <span class="tag ${state}">${state}</span></h2>
-<p>${escapeHtml(detail)}</p>
-${failure ? `<p class="error">Last attempt failed ${when(failure.at)}, at the ${escapeHtml(FAILURE_STEPS[failure.step] ?? failure.step)} step: ${escapeHtml(failure.message)}</p>` : ''}
-<p class="note">${escapeHtml(definition.why)}</p>
-${definition.proven ? '' : `<p class="note">Endpoints not yet confirmed: ${escapeHtml(definition.confirm)}</p>`}
-<form method="post" action="/admin/connect/${id}"><button>${state === 'missing' ? 'Connect' : 'Reconnect'} ${escapeHtml(definition.label)}</button></form>
-${state === 'missing' ? '' : `<form method="post" action="/admin/disconnect/${id}"><button class="ghost">Forget</button></form>`}
-<small>Requests ${escapeHtml(definition.scopes.join(', '))}</small>
-</article>`;
-  }).join('');
-  return page('Platform connections', `
-<h1>Platform connections</h1>
-<p class="sub">Signed in as ${ADMIN_LOGIN}. Reconnecting replaces a grant only after its scopes and account are verified.</p>
-${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
-${message ? `<p class="note">${escapeHtml(message)}</p>` : ''}
-${cards}`, {current: '/admin/connections', counts});
-}
-
-export function reportsPage(reports, {message, counts} = {}) {
-  const cards = reports.map((report) => {
-    const remove = `<form method="post" action="/admin/reports/delete/${escapeHtml(report.handle)}"><button class="ghost">Delete</button></form>`;
-    if (report.unreadable) return `<article><h2>Unreadable report</h2><p>This one could not be opened.</p>${remove}</article>`;
-    return `<article>
-<h2>${escapeHtml(TOPICS[report.topic] ?? report.topic)} <span class="tag">${escapeHtml(PLACES[report.place] ?? report.place)}</span></h2>
-<small>${when(report.receivedAt)}${report.when ? ` · happened: ${escapeHtml(report.when)}` : ''}</small>
-${report.link ? `<p>${escapeHtml(report.link)}</p>` : ''}
-<p style="white-space:pre-wrap">${escapeHtml(report.details)}</p>
-<small>Reply to: ${report.email ? escapeHtml(report.email) : 'none given'}</small>
-${remove}
-</article>`;
-  }).join('');
-  return page('Reports', `
-<h1>Reports</h1>
-<p class="sub">Reports sent through the site’s report form, newest first. Each is kept for 12 months.</p>
-${message ? `<p class="note">${escapeHtml(message)}</p>` : ''}
-${cards || '<p>No reports.</p>'}
-<form method="post" action="/admin/reports/test"><button class="ghost">Send a test report</button></form>`, {current: '/admin/reports', counts});
-}
-
-async function reportsRequest(request, env, path, url, counts) {
-  if (!env.REPORTS) return html(page('Reports', '<h1>Reports</h1><p>The REPORTS binding is missing.</p>'), 503);
-  if (path === '/admin/reports') {
-    return html(reportsPage(await listReports(env), {message: url.searchParams.get('message'), counts}));
-  }
-  if (request.method !== 'POST') return redirect('/admin/reports');
-  if (path === '/admin/reports/test') {
-    const emailed = await sendTestReport(env);
-    return redirect(`/admin/reports?message=${encodeURIComponent(emailed ? 'Test report saved and emailed.' : 'Test report saved, but the email failed.')}`);
-  }
-  const remove = path.match(/^\/admin\/reports\/delete\/(.+)$/);
-  if (remove && await deleteReport(env, decodeURIComponent(remove[1]))) return redirect('/admin/reports?message=Deleted.');
-  return redirect('/admin/reports');
-}
-
 const TURNSTILE_SITE_KEY = '0x4AAAAAAFzwQzs8EIYK1Uoq';
 // The sign-in page is the one admin page with a script, so it gets its own policy: Turnstile only.
 const GATE_CSP = ADMIN_CSP
@@ -802,31 +741,6 @@ async function alertsStatus(env) {
   return {keys: Boolean(keys), secretSource, subscribers, latest, events};
 }
 
-async function alertsAdmin(request, env, path, url, counts) {
-  if (path === '/admin/alerts') {
-    return html(alertsPage(await alertsStatus(env), {message: url.searchParams.get('message'), error: url.searchParams.get('error'), counts}));
-  }
-  if (request.method !== 'POST') return redirect('/admin/alerts');
-  const form = await request.formData().catch(() => new FormData());
-  const back = (result, success) => redirect(`/admin/alerts?${result.error ? 'error' : 'message'}=${encodeURIComponent(result.error ?? success)}`);
-
-  if (path === '/admin/alerts/secret') return back(await saveAppSecret(env, form.get('secret')), 'Twitch app secret saved.');
-  if (path === '/admin/alerts/setup') {
-    await vapidKeys(env, {create: true});
-    const result = await subscribe(env, SITE_ORIGIN);
-    return back(result, result.already ? 'Alerts were already set up. Everything checks out.' : 'Set up. Twitch is checking the site now, which takes a few seconds.');
-  }
-  if (path === '/admin/alerts/stop') return back(await unsubscribe(env, SITE_ORIGIN), 'Go-live events are off. Nobody will get an alert until you set them up again.');
-  if (path === '/admin/alerts/send') {
-    if (form.get('confirm') !== '1') return back({error: 'Tick “Send to every device now” to send an alert.'});
-    const body = String(form.get('body') ?? '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Streaming now on Twitch. Come hang out.';
-    const result = await sendAlert(env, {title: 'Sammy is live!', body, url: `${SITE_ORIGIN}/live/`});
-    if (result.error) return back({error: 'The push keys haven’t been made yet. Set up go-live alerts first.'});
-    return back({}, `Alert sent to ${result.sent} ${result.sent === 1 ? 'device' : 'devices'}${result.removed ? `. ${result.removed} turned alerts off and were removed` : ''}${result.failed ? `. ${result.failed} couldn’t be reached` : ''}.`);
-  }
-  return redirect('/admin/alerts');
-}
-
 /** The numbers on the Guestbook and Reports tabs: what waits, and what is stored. */
 async function tabCounts(env) {
   const [guestbook, reports] = await Promise.all([settle(() => countEntries(env)), settle(() => countReports(env))]);
@@ -877,6 +791,65 @@ export async function backendRequest(request, env) {
   }
   const file = path.match(/^\/backup\/(settings\.json|guestbook\.csv|reports\.csv|all\.json)$/);
   if (file && !isPost) return backupDownload(env, `/admin/backup/${file[1]}`);
+
+  // Reports (report.js), opened with the sealing key only this Worker has. The labels come along so
+  // the console shows them exactly as the report form offered them.
+  if (path === '/reports' && !isPost) {
+    if (!env.REPORTS) return json({error: 'no_reports_binding'}, 503);
+    return json({reports: await listReports(env), topics: TOPICS, places: PLACES});
+  }
+  if (path === '/reports/delete' && isPost) return json({ok: Boolean(env.REPORTS) && await deleteReport(env, String(body.handle ?? ''))});
+  if (path === '/reports/test' && isPost) {
+    if (!env.REPORTS) return json({error: 'no_reports_binding'}, 503);
+    return json({ok: true, emailed: Boolean(await sendTestReport(env))});
+  }
+
+  // Platform connections: each grant's state, never the grant. Connecting is /admin/connect/<id>.
+  if (path === '/connections' && !isPost) {
+    const states = await connectionStates(env);
+    return json({platforms: Object.entries(PLATFORMS).map(([id, definition]) => ({
+      id,
+      label: definition.label,
+      scopes: definition.scopes,
+      why: definition.why,
+      proven: definition.proven,
+      confirm: definition.confirm ?? null,
+      authorizeOrigin: new URL(definition.authorize).origin,
+      ...states[id]
+    }))});
+  }
+  if (path === '/connections/forget' && isPost) {
+    const platform = String(body.platform ?? '');
+    if (!Object.hasOwn(PLATFORMS, platform)) return json({error: 'unknown_platform'}, 404);
+    await env.ADMIN_GRANTS.delete(grantKey(platform));
+    return json({ok: true, label: PLATFORMS[platform].label});
+  }
+
+  // Keys (admin-keys.js): what is set and where from, a secret only by its last four characters.
+  // A change needs a sign-in from the last 15 minutes, checked here as well as in the console.
+  if (path === '/keys' && !isPost) return json({groups: await keyGroups(env, SITE_ORIGIN)});
+  const keysAction = path.match(/^\/keys\/(save|clear)$/);
+  if (keysAction && isPost) {
+    if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
+    const result = await changeKeys(env, String(body.group ?? ''), keysAction[1], body.values ?? {});
+    return json(result, result.error === 'unknown_group' ? 404 : result.error ? 400 : 200);
+  }
+
+  // Live alerts (live-alerts.js, twitch-eventsub.js). Saving the Twitch secret is a key change too.
+  if (path === '/alerts' && !isPost) return json(await alertsStatus(env));
+  if (path === '/alerts/secret' && isPost) {
+    if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
+    return json(await saveAppSecret(env, String(body.secret ?? '')));
+  }
+  if (path === '/alerts/setup' && isPost) {
+    await vapidKeys(env, {create: true});
+    return json(await subscribe(env, SITE_ORIGIN));
+  }
+  if (path === '/alerts/stop' && isPost) return json(await unsubscribe(env, SITE_ORIGIN));
+  if (path === '/alerts/send' && isPost) {
+    const text = String(body.body ?? '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Streaming now on Twitch. Come hang out.';
+    return json(await sendAlert(env, {title: 'Sammy is live!', body: text, url: `${SITE_ORIGIN}/live/`}));
+  }
   return json({error: 'not_found'}, 404);
 }
 
@@ -953,11 +926,6 @@ export async function adminRequest(request, env) {
     return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, '', 0)]});
   }
 
-  // Changing a key is a sensitive change: it needs a recent sign-in.
-  if (path.startsWith('/admin/keys/') && request.method === 'POST' && !freshSignIn(session)) {
-    return redirect(`/admin/reauth?next=${encodeURIComponent('/admin/keys')}`);
-  }
-
   const response = await signedInRequest(request, env, path, url, session);
   // Every write in the pages still served here is recorded, by path and result (spec §18).
   if (request.method === 'POST' && response.status < 400) {
@@ -968,30 +936,16 @@ export async function adminRequest(request, env) {
 
 /** The admin pages this Worker still serves itself, for a verified session. */
 async function signedInRequest(request, env, path, url, session) {
-
-  if (path === '/admin/connections') {
-    const [states, counts] = await Promise.all([connectionStates(env), tabCounts(env)]);
-    return html(connectionsPage(states, {
-      message: url.searchParams.get('connected') ? `${PLATFORMS[url.searchParams.get('connected')]?.label ?? 'Platform'} connected.` : null,
-      error: url.searchParams.get('error'),
-      counts
-    }));
-  }
-
   // Only a page view needs the tab badges; a form post redirects straight away.
   const counts = request.method === 'GET' ? await tabCounts(env) : {};
-  if (path === '/admin/reports' || path.startsWith('/admin/reports/')) return reportsRequest(request, env, path, url, counts);
   if (['/admin/content/new', '/admin/content/edit', '/admin/content/save'].includes(path)) return editorRequest(request, env, path, url, counts, session);
   if (path === '/admin/content/import' || path.startsWith('/admin/content/import/')) return importRequest(request, env, path, counts, session);
-  if (path === '/admin/alerts' || path.startsWith('/admin/alerts/')) return alertsAdmin(request, env, path, url, counts);
-  if (path === '/admin/keys' || path.startsWith('/admin/keys/')) return keysRequest(request, env, path, url, counts, {html, redirect});
   if (path === '/admin/content') return html(contentPage(await readReport(env), {counts, message: url.searchParams.get('message')}));
 
+  // Connecting is a browser round trip through the platform's consent screen, so it starts and
+  // finishes here; the console's Connections page posts to it.
   const connect = path.match(/^\/admin\/connect\/([a-z]+)$/);
   if (connect) return startConnect(request, env, connect[1]);
-
-  const disconnect = path.match(/^\/admin\/disconnect\/([a-z]+)$/);
-  if (disconnect) return forgetGrant(request, env, disconnect[1]);
 
   const callback = path.match(/^\/admin\/oauth\/([a-z]+)\/callback$/);
   if (callback) return finishConnect(request, env, callback[1]);
@@ -1226,13 +1180,6 @@ async function finishConnect(request, env, platform) {
   } catch (error) {
     return connectFailed(env, platform, 'verify', error.message);
   }
-}
-
-async function forgetGrant(request, env, platform) {
-  if (request.method !== 'POST') return redirect('/admin/connections');
-  if (!PLATFORMS[platform]) return errorRedirect('Unknown platform');
-  await env.ADMIN_GRANTS.delete(grantKey(platform));
-  return errorRedirect(`${PLATFORMS[platform].label} grant forgotten. The pipeline falls back to its Actions secret until you reconnect.`);
 }
 
 // The poller's route. It returns a usable access token and never the refresh token, so the

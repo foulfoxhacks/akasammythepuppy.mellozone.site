@@ -16,6 +16,7 @@ export const CONSOLE_PATHS = [
   /^\/admin\/?$/,
   /^\/admin\/(activity|sessions|system)\/?$/,
   /^\/admin\/(guestbook|settings|seo|backup)(\/.*)?$/,
+  /^\/admin\/(reports|keys|connections|alerts)(\/.*)?$/,
   /^\/admin\/api\/console\//
 ];
 export const CRON_TICK_PATH = '/admin/api/cron/tick';

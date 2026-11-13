@@ -19,19 +19,23 @@ const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 // What Astro's policy (security.csp in astro.config.mjs: the script and style hashes) leaves out.
 // Both policies apply, so this one only adds restrictions.
-const HEADER_POLICY = [
+// form-action is 'self' unless a page names more: a browser applies it to the redirect after a form
+// is sent, so the Connections page lists the platforms its Connect buttons lead to
+// (Astro.locals.formActions, https origins only).
+const headerPolicy = (formActions = []) => [
   "frame-ancestors 'none'",
   "base-uri 'none'",
   "object-src 'none'",
   // The sign-out form posts to the site Worker, which then redirects to /admin/.
-  "form-action 'self'"
+  `form-action 'self'${[...new Set(formActions.filter((origin) => /^https:\/\/[a-z0-9.-]+$/.test(origin)))].sort().map((origin) => ` ${origin}`).join('')}`
 ].join('; ');
 
-export function securityHeaders(headers, requestId) {
+export function securityHeaders(headers, requestId, formActions = []) {
   // Astro sends its own policy (the script and style hashes) as a header on rendered pages. Ours is
   // added beside it, never over it: two policies are both enforced.
-  if (headers.has('content-security-policy')) headers.append('content-security-policy', HEADER_POLICY);
-  else headers.set('content-security-policy', HEADER_POLICY);
+  const policy = headerPolicy(formActions);
+  if (headers.has('content-security-policy')) headers.append('content-security-policy', policy);
+  else headers.set('content-security-policy', policy);
   headers.set('cache-control', 'private, no-store');
   headers.set('x-robots-tag', 'noindex, nofollow');
   headers.set('vary', 'Cookie');
@@ -75,7 +79,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   locals.requestId = requestId;
   const finish = (response) => {
     const out = new Response(response.body, response);
-    securityHeaders(out.headers, requestId);
+    securityHeaders(out.headers, requestId, locals.formActions);
     out.headers.set('server-timing', `admin;dur=${Date.now() - started}`);
     return out;
   };

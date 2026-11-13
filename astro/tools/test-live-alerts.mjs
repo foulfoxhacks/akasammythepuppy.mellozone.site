@@ -241,9 +241,3 @@ test('setup asks Twitch for stream.online events at the public site, with a fres
   assert.match(created[0].transport.secret, /^[0-9a-f]{64}$/);
 });
 
-test('the Alerts admin page shows the last alert’s time as a date, not as markup', async () => {
-  const {alertsPage} = await import('../worker/src/admin-alerts.js');
-  const page = alertsPage({keys: true, secretSource: 'worker', subscribers: 3, latest: {sentAt: '2026-11-10T23:02:00.000Z', sent: 3}, events: {list: [{status: 'enabled'}]}});
-  assert.match(page, /<strong><time datetime="2026-11-10T23:02:00\.000Z">Nov 10, 6:02 PM<\/time><\/strong>/);
-  assert.doesNotMatch(page, /&lt;time/);
-});

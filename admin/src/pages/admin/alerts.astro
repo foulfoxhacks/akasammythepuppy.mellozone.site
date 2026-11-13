@@ -1,0 +1,194 @@
+---
+// Live alerts: browser notifications sent the moment the Twitch stream starts. The push keys, the
+// Twitch app secret, the subscribers and Twitch's go-live events all live with the site Worker
+// (live-alerts.js, twitch-eventsub.js), so every read and write here goes through its backend.
+// Saving the Twitch secret is a key change, so it needs a sign-in from the last 15 minutes.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { freshlySignedIn } from '../../lib/identity.js';
+import { shortWhen } from '../../lib/format.js';
+
+const REAUTH = '/admin/reauth?next=%2Fadmin%2Falerts';
+const MAX_BODY = 120;
+
+// Twitch's subscription states, as label and note.
+const EVENT_STATES = {
+  enabled: ['On', 'Twitch tells the site the moment you go live'],
+  webhook_callback_verification_pending: ['Waiting', 'Twitch is checking the site; reload in a minute'],
+  webhook_callback_verification_failed: ['Failed', 'Twitch couldn’t reach the site; set it up again'],
+  notification_failures_exceeded: ['Failed', 'The site stopped answering Twitch; set it up again'],
+  authorization_revoked: ['Revoked', 'The Twitch app lost permission; set it up again'],
+  user_removed: ['Revoked', 'The Twitch account is gone']
+};
+
+function eventState(events) {
+  if (!events) return ['Unknown', 'Save the Twitch app secret to check'];
+  if (events.error) return ['Unknown', String(events.error)];
+  const list = Array.isArray(events.list) ? events.list : [];
+  const current = list.find((item) => item.status === 'enabled') ?? list[0];
+  return current ? (EVENT_STATES[current.status] ?? [String(current.status), 'See Twitch']) : ['Off', 'Not set up yet'];
+}
+
+const identity = Astro.locals.identity;
+const fresh = freshlySignedIn(identity);
+let message = null;
+let error = null;
+let typedBody = '';
+
+const UNAVAILABLE = 'The site Worker couldn’t be reached. Reload the page and try again.';
+const fail = (text, status = 400) => { error = text; Astro.response.status = status; };
+
+if (Astro.request.method === 'POST') {
+  Astro.locals.audit = false;
+  const form = await Astro.request.formData();
+  const action = form.get('do');
+  // Each action's answer from the site Worker, or null when it couldn't be asked. A refusal for a
+  // stale sign-in comes back as 'stale'.
+  const call = (path, body) => backendJson(env, Astro.request, path, { method: 'POST', body }).catch((failure) => (
+    failure.status === 403 && failure.message === 'stale_sign_in' ? 'stale' : null
+  ));
+
+  if (action === 'secret') {
+    if (!fresh) return Astro.redirect(REAUTH, 303);
+    const result = await call('/alerts/secret', { secret: String(form.get('secret') ?? '') });
+    if (result === 'stale') return Astro.redirect(REAUTH, 303);
+    if (!result) fail(UNAVAILABLE, 502);
+    else if (result.error) fail(result.error);
+    else {
+      message = 'Twitch app secret saved.';
+      Astro.locals.audit = { action: 'alerts.secret', target: 'twitch app secret' };
+    }
+  } else if (action === 'setup') {
+    const result = await call('/alerts/setup');
+    if (!result || result === 'stale') fail(UNAVAILABLE, 502);
+    else if (result.error) fail(result.error, 502);
+    else {
+      message = result.already ? 'Alerts were already set up. Everything checks out.' : 'Set up. Twitch is checking the site now, which takes a few seconds.';
+      Astro.locals.audit = { action: 'alerts.setup', target: 'go-live events', detail: { already: Boolean(result.already) } };
+    }
+  } else if (action === 'stop') {
+    const result = await call('/alerts/stop');
+    if (!result || result === 'stale') fail(UNAVAILABLE, 502);
+    else if (result.error) fail(result.error, 502);
+    else {
+      message = 'Go-live events are off. Nobody will get an alert until you set them up again.';
+      Astro.locals.audit = { action: 'alerts.stop', target: 'go-live events', detail: { removed: Number(result.removed) || 0 } };
+    }
+  } else if (action === 'send') {
+    const body = String(form.get('body') ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_BODY);
+    typedBody = body;
+    if (form.get('confirm') !== '1') fail('Tick “Send to every device now” to send an alert.');
+    else {
+      const result = await call('/alerts/send', { body });
+      if (!result || result === 'stale') fail(UNAVAILABLE, 502);
+      else if (result.error) fail('The push keys haven’t been made yet. Set up go-live alerts first.');
+      else {
+        const sent = Number(result.sent) || 0;
+        const removed = Number(result.removed) || 0;
+        const failed = Number(result.failed) || 0;
+        typedBody = '';
+        message = `Alert sent to ${sent} ${sent === 1 ? 'device' : 'devices'}${removed ? `. ${removed} turned alerts off and were removed` : ''}${failed ? `. ${failed} couldn’t be reached` : ''}.`;
+        Astro.locals.audit = { action: 'alerts.send', target: 'every device', detail: { sent, removed, failed } };
+      }
+    }
+  } else {
+    fail('That action wasn’t recognised.');
+  }
+}
+
+let status = null;
+try { status = await backendJson(env, Astro.request, '/alerts'); } catch { status = null; }
+
+const [eventLabel, eventNote] = status ? eventState(status.events) : ['', ''];
+const ready = Boolean(status?.keys) && eventLabel === 'On';
+const latest = status?.latest ?? null;
+const secretNote = { worker: 'From the TWITCH_CLIENT_SECRET Worker secret.', panel: 'Saved here, sealed. It’s never shown again.' }[status?.secretSource] ?? 'Not saved yet.';
+const subscribers = typeof status?.subscribers === 'number' ? status.subscribers : null;
+const tiles = status ? [
+  { label: 'Devices', value: subscribers === null ? '–' : subscribers.toLocaleString('en-US'), note: subscribers === null ? 'Couldn’t be counted' : 'with alerts turned on' },
+  { label: 'Go-live events', value: eventLabel, note: eventNote, tone: eventLabel === 'On' ? 'ok' : eventLabel === 'Off' ? '' : 'warn' },
+  { label: 'Push keys', value: status.keys ? 'Ready' : 'Not made', note: status.keys ? 'made and kept by the Worker' : 'made when you set up alerts', tone: status.keys ? '' : 'warn' },
+  {
+    label: 'Last alert',
+    value: latest?.sentAt ? shortWhen(latest.sentAt) : 'Never',
+    note: latest?.sentAt ? `${latest.sent ?? 0} sent${latest.removed ? `, ${latest.removed} gone` : ''}${latest.failed ? `, ${latest.failed} failed` : ''}` : 'nothing sent yet'
+  }
+] : [];
+---
+<Admin title="Live alerts" crumbs={[{ label: 'Engagement' }, { label: 'Live alerts' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Live alerts</h1>
+      <p class="sub">Browser notifications for everyone who turned them on at <a href="/live/#alerts">/live/</a>, sent the moment your Twitch stream starts.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {!status ? (
+    <State kind="error" title="The live alerts couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : (
+    <>
+      <div class="tiles">
+        {tiles.map((tile) => (
+          <div class="tile"><span class="tile-label">{tile.label}</span><strong class:list={['stat', tile.tone && `tone-${tile.tone}`]}>{tile.value}</strong><span class="sub">{tile.note}</span></div>
+        ))}
+      </div>
+
+      <div class="grid grid-2">
+        <section class="panel" aria-labelledby="setup-title">
+          <h2 id="setup-title">{ready ? 'Alerts are on' : 'Set up go-live alerts'}</h2>
+          <p>{ready
+            ? 'Twitch calls the site when your stream starts, and every device above gets a notification with your stream’s title.'
+            : 'This makes the site’s push keys and asks Twitch to tell the site when your stream starts. It needs the Twitch app’s client secret first.'}</p>
+          <div class="actions">
+            <form method="post" class="inline">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="do" value="setup" />
+              <button type="submit" disabled={!status.secretSource}>{ready ? 'Check setup again' : 'Set up go-live alerts'}</button>
+            </form>
+            {(eventLabel === 'On' || eventLabel === 'Waiting') && (
+              <form method="post" class="inline">
+                <input type="hidden" name="_csrf" value={identity.csrf} />
+                <input type="hidden" name="do" value="stop" />
+                <button class="ghost" type="submit">Turn off go-live events</button>
+              </form>
+            )}
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="secret-title">
+          <h2 id="secret-title">Twitch app secret</h2>
+          <p>{secretNote}</p>
+          <form method="post" class="stack">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="secret" />
+            <label class="field" for="twitch-secret">
+              <span>Client secret</span>
+              <input id="twitch-secret" type="password" name="secret" autocomplete="off" spellcheck="false" maxlength="64" required />
+              <small>From your app at dev.twitch.tv. Use the same one as the TWITCH_CLIENT_SECRET Actions secret: making a new one there stops the old one working.</small>
+            </label>
+            <div class="actions"><button class="ghost" type="submit">Save secret</button></div>
+            {!fresh && <p class="sub">Saving the secret needs a sign-in from the last 15 minutes, so it will ask you to sign in again first. <a href={REAUTH}>Sign in again</a></p>}
+          </form>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="send-title">
+        <h2 id="send-title">Send an alert now</h2>
+        <p>For when Twitch didn’t, or to tell everyone something live is happening somewhere else.</p>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="send" />
+          <label class="field" for="alert-body">
+            <span>Message</span>
+            <input id="alert-body" type="text" name="body" maxlength={MAX_BODY} placeholder="Streaming now on Twitch. Come hang out." value={typedBody} />
+          </label>
+          <label class="check"><input type="checkbox" name="confirm" value="1" required /> Send to every device now</label>
+          <div class="actions"><button type="submit" disabled={!status.keys}>Send alert</button></div>
+        </form>
+      </section>
+    </>
+  )}
+</Admin>

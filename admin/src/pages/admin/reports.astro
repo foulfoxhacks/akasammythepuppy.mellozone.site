@@ -1,0 +1,90 @@
+---
+// Reports sent through the site's report form, newest first. They are sealed in the site Worker's
+// storage and only it can open them, so the list, deleting and the test report all go through it.
+// A report can hold a visitor's email address and what happened to them: nothing here is cached
+// (the middleware sends no-store) and the activity log records only which report, never its text.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+
+const HANDLE = /^\d{13}:[0-9a-f-]{36}$/;
+const identity = Astro.locals.identity;
+let message = null;
+let error = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = form.get('do');
+  const handle = String(form.get('handle') ?? '');
+  if (action === 'delete' && HANDLE.test(handle)) {
+    const result = await backendJson(env, Astro.request, '/reports/delete', { method: 'POST', body: { handle } }).catch(() => ({ ok: false }));
+    Astro.locals.audit = result.ok ? { action: 'reports.delete', target: `report ${handle.slice(14, 22)}` } : false;
+    if (result.ok) message = 'Deleted.';
+    else error = 'That report couldn’t be deleted. Reload and try again.';
+  } else if (action === 'test') {
+    const result = await backendJson(env, Astro.request, '/reports/test', { method: 'POST', body: {} }).catch(() => null);
+    Astro.locals.audit = result?.ok ? { action: 'reports.test', target: 'test report', detail: { emailed: result.emailed } } : false;
+    if (!result?.ok) error = 'The test report couldn’t be saved.';
+    else message = result.emailed ? 'Test report saved and emailed.' : 'Test report saved, but the email failed.';
+  } else {
+    Astro.locals.audit = false;
+    error = 'That report wasn’t recognised.';
+  }
+}
+
+let data = null;
+try { data = await backendJson(env, Astro.request, '/reports'); } catch { data = null; }
+const reports = data?.reports ?? [];
+const topic = (key) => data?.topics?.[key] ?? key;
+const place = (key) => data?.places?.[key] ?? key;
+---
+<Admin title="Reports" crumbs={[{ label: 'Engagement' }, { label: 'Reports' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Reports</h1>
+      <p class="sub">Reports sent through the site’s report form, newest first. Each is kept for 12 months.</p>
+    </div>
+    <form method="post">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="do" value="test" />
+      <button class="ghost" type="submit">Send a test report</button>
+    </form>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {!data ? (
+    <State kind="error" title="The reports couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : reports.length === 0 ? (
+    <State kind="empty" title="No reports"><p>When someone sends the report form, it shows up here and is emailed to you.</p></State>
+  ) : (
+    <ul class="report-list">
+      {reports.map((report) => (
+        <li class="panel">
+          {report.unreadable ? (
+            <>
+              <h2>Unreadable report</h2>
+              <p>This one could not be opened.</p>
+            </>
+          ) : (
+            <>
+              <h2>{topic(report.topic)} <span class="tag">{place(report.place)}</span></h2>
+              <p class="sub">{when(report.receivedAt)}{report.when && <> · happened: {report.when}</>}</p>
+              {report.link && <p class="report-link">{report.link}</p>}
+              <p class="entry-body">{report.details}</p>
+              <p class="sub">Reply to: {report.email || 'none given'}</p>
+            </>
+          )}
+          {HANDLE.test(report.handle ?? '') && (
+            <form method="post">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="do" value="delete" />
+              <input type="hidden" name="handle" value={report.handle} />
+              <button class="danger" type="submit">Delete</button>
+            </form>
+          )}
+        </li>
+      ))}
+    </ul>
+  )}
+</Admin>

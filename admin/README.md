@@ -47,9 +47,19 @@ browser ──https──▶ akasammythepuppy-creator-astro (public Worker, stat
   checks an admin page, so a signed-out or revoked session gets a 401. The hostname is not one of
   its routes, so the internet can't reach it. Answers are JSON, or the file for a backup download.
   The operations: `GET /overview`, `/counts`, `/report`, `/guestbook`, `/backup/counts`,
-  `/backup/<file>`; `POST /indexnow`, `/guestbook/approve`, `/guestbook/delete`. Settings need no
-  backend: they live in D1, and the console reads and checks them with the public Worker's own
-  `site-settings.js`, imported at build time.
+  `/backup/<file>`, `/reports`, `/connections`, `/keys`, `/alerts`; `POST /indexnow`,
+  `/guestbook/approve`, `/guestbook/delete`, `/reports/delete`, `/reports/test`,
+  `/connections/forget`, `/keys/save`, `/keys/clear`, `/alerts/secret`, `/alerts/setup`,
+  `/alerts/stop`, `/alerts/send`. A grant, token or saved secret is never in an answer (a secret
+  only by its last four characters), and `/keys/*` and `/alerts/secret` refuse a sign-in older than
+  15 minutes even though the console checks that first. Settings need no backend: they live in D1,
+  and the console reads and checks them with the public Worker's own `site-settings.js`, imported
+  at build time.
+- **Connecting a platform stays a browser round trip.** The Connections page's buttons post to
+  `/admin/connect/<platform>` on the public Worker, which redirects to the platform's consent screen;
+  its callback (`/admin/oauth/<platform>/callback`) stores the grant and returns to the console with
+  `?connected=` or `?error=`. Browsers apply `form-action` to that redirect, so that page sets
+  `Astro.locals.formActions` to the platforms' origins and the middleware adds them to its policy.
 - **Strangler migration.** The public Worker forwards a path to this Worker once its page is ported
   (`CONSOLE_PATHS`), and keeps answering the rest from `worker/src/admin-*.js` until then. Sessions
   are checked by the same code either way, so signing in once works on both.
@@ -89,7 +99,7 @@ with two configs: `npx wrangler dev -c wrangler.jsonc -c ../admin/dist/server/wr
 | # | Phase | Delivers |
 |---|---|---|
 | 1 | Foundation | This Worker live behind `/admin/*`; middleware chain (request id, nonce CSP, session, CSRF, rate limit, route permission map, audit hook); D1 `audit_log`, `admin_sessions`, `user_preferences`, `jobs`; shell with the spec's sidebar groups, top bar, ⌘K palette, themes and every empty/error/denied state; sign-in (GitHub, Discord, Google) ported; session list with remote sign-out; step-up re-auth for secrets; cron tick |
-| 2 | Port the current panel | **2a (done):** the backend; Dashboard, Guestbook, Settings, SEO and Backup moved here. **2b:** Reports, Keys, Connections, Alerts. **2c:** Content, the editor and import; the old `admin-*.js` retired |
+| 2 | Port the current panel | **2a (done):** the backend; Dashboard, Guestbook, Settings, SEO and Backup moved here. **2b (done):** Reports, Keys, Connections, Alerts. **2c:** Content, the editor and import; the old `admin-*.js` retired |
 | 3 | Content | Draft / review / scheduled / published states, scheduled publish through the tick, version history and diffs, list filters, saved views and bulk actions, signed draft previews, database-backed collections in D1 for things edited often |
 | 4 | Media | R2 bucket, direct uploads, type sniffing, metadata stripping, variants made in the browser (no Queues), required alt text, usage tracking, orphan report, quota |
 | 5 | Site structure | Taxonomy, menu builder, redirect manager served by the Worker from D1, maintenance mode, feature flags, environment inspection |

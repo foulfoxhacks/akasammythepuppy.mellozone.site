@@ -56,6 +56,19 @@ const fixtures = () => ({
     content: { blog: [{ title: 'A post', draft: false }], changelog: [{ title: 'An entry', draft: false }, { title: 'Unfinished', draft: true }] }
   }
 });
+const REPORT = ['9999998233000:aaaaaaaa-1111-4111-8111-111111111111', '9999998234000:bbbbbbbb-2222-4222-8222-222222222222', '9999998235000:cccccccc-3333-4333-8333-333333333333'];
+const reportFixtures = () => [
+  { handle: REPORT[0], receivedAt: '2026-11-12T15:00:00Z', topic: 'harassment', place: 'twitch', when: 'last night', link: 'https://example.com/<clip>', details: 'They kept <script>alert(1)</script> posting in chat.', email: 'visitor@example.com' },
+  { handle: REPORT[1], receivedAt: '2026-11-11T15:00:00Z', topic: 'other', place: 'website', when: '', link: '', details: 'Plain one.', email: '' },
+  { handle: REPORT[2], unreadable: true }
+];
+const platformFixtures = () => [
+  { id: 'tiktok', label: 'TikTok', scopes: ['user.info.basic', 'video.list'], why: 'Needs <stats>.', proven: true, confirm: null, authorizeOrigin: 'https://www.tiktok.com', state: 'expired', detail: 'The refresh credential has lapsed. Reconnect.', failure: { at: '2026-11-12T10:00:00Z', step: 'verify', message: 'TikTok said <no>.' } },
+  { id: 'twitch', label: 'Twitch', scopes: ['moderator:read:followers'], why: 'Short-lived.', proven: true, confirm: null, authorizeOrigin: 'https://id.twitch.tv', state: 'connected', detail: 'Account akasammythepuppy.', failure: null },
+  { id: 'kick', label: 'Kick', scopes: ['user:read'], why: 'Viewers only.', proven: false, confirm: 'Check the authorize URL.', authorizeOrigin: 'javascript:alert(1)', state: 'missing', detail: 'Never connected here.', failure: null }
+];
+let reports = reportFixtures();
+let platforms = platformFixtures();
 let data = fixtures();
 let siteDown = false;
 const calls = [];
@@ -88,6 +101,20 @@ async function site(request) {
   }
   if (route === 'POST /indexnow') return answer({ ok: true, text: `Sent 2 pages changed in the last ${body.days} days to IndexNow, which answered HTTP 200.` });
   if (route === 'GET /backup/counts') return answer({ guestbook: data.entries.length, reports: 3 });
+  if (route === 'GET /reports') return answer({ reports, topics: { harassment: 'Harassment or hate', other: 'Something else' }, places: { twitch: 'Twitch', website: 'This website' } });
+  if (route === 'POST /reports/delete') {
+    const index = reports.findIndex((report) => report.handle === body.handle);
+    if (index !== -1) reports.splice(index, 1);
+    return answer({ ok: index !== -1 });
+  }
+  if (route === 'POST /reports/test') return answer({ ok: true, emailed: false });
+  if (route === 'GET /connections') return answer({ platforms });
+  if (route === 'POST /connections/forget') {
+    const platform = platforms.find((item) => item.id === body.platform);
+    if (!platform) return answer({ error: 'unknown_platform' }, 404);
+    platform.state = 'missing';
+    return answer({ ok: true, label: platform.label });
+  }
   if (route === 'GET /backup/reports.csv') {
     return new WorkerResponse('handle,receivedAt\r\nr1,2026-11-12\r\n', { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="reports.csv"', 'x-internal': 'leak' } });
   }
@@ -397,4 +424,74 @@ test('ads save from a pasted ad code, and a bad unit keeps what was typed', asyn
   assert.match(again, /After a blog post or changelog entry: an ad unit is its number/);
   assert.match(again, /name="article" maxlength="2000" value="12&quot;x"/);
   assert.equal(JSON.parse((await db.prepare(`SELECT value FROM settings WHERE key = 'ads'`).first()).value).article, '1234567890', 'nothing was saved');
+});
+
+test('Reports shows each report with the form\'s labels, escaped, and deletes one with an audit entry that holds no text', async () => {
+  reports = reportFixtures();
+  const html = await (await get('/admin/reports')).text();
+  assert.match(html, /<h2>Harassment or hate <span class="tag">Twitch<\/span><\/h2>/);
+  assert.match(html, /Unreadable report/);
+  assert.match(html, /They kept &lt;script&gt;alert\(1\)&lt;\/script&gt; posting/);
+  assert.doesNotMatch(html, /<script>alert|<clip>/, 'a visitor\'s text can\'t run as HTML');
+  assert.match(html, /Reply to: visitor@example\.com/);
+  assert.match(html, /Reply to: none given/);
+  calls.length = 0;
+  const deleted = await post('/admin/reports', { do: 'delete', handle: REPORT[0], _csrf: ME().csrf });
+  assert.match(await deleted.text(), /Deleted\./);
+  assert.deepEqual(calls.find((call) => call.path === '/reports/delete').body, { handle: REPORT[0] });
+  const odd = await post('/admin/reports', { do: 'delete', handle: '../keys', _csrf: ME().csrf });
+  assert.match(await odd.text(), /wasn’t recognised/);
+  assert.equal(calls.filter((call) => call.path === '/reports/delete').length, 1, 'a handle that isn\'t one is never sent');
+  const audit = (await db.prepare(`SELECT action, target, detail FROM audit_log WHERE action LIKE 'reports.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((row) => [row.action, row.target]), [['reports.delete', 'report aaaaaaaa']]);
+  assert.ok(audit.every((row) => !String(row.detail ?? '').includes('visitor@example.com')));
+  const sent = await post('/admin/reports', { do: 'test', _csrf: ME().csrf });
+  assert.match(await sent.text(), /Test report saved, but the email failed\./);
+});
+
+test('Reports says so when there are none, and when they can\'t be read', async () => {
+  reports = [];
+  assert.match(await (await get('/admin/reports')).text(), /No reports/);
+  siteDown = true;
+  try {
+    assert.match(await (await get('/admin/reports')).text(), /The reports couldn’t be read/);
+  } finally {
+    siteDown = false;
+    reports = reportFixtures();
+  }
+});
+
+test('Connections shows each grant\'s state and last failure, escaped, and Connect posts to the site Worker', async () => {
+  platforms = platformFixtures();
+  const response = await get('/admin/connections');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /TikTok <span class="tag bad">expired<\/span>/);
+  assert.match(html, /Twitch <span class="tag ok">connected<\/span>/);
+  assert.match(html, /Last attempt failed [^<]+, at the checking step: TikTok said &lt;no&gt;\./);
+  assert.match(html, /Endpoints not yet confirmed: Check the authorize URL\./);
+  assert.match(html, /<form method="post" action="\/admin\/connect\/tiktok">\s*<button type="submit">Reconnect TikTok<\/button>/);
+  assert.match(html, /<button type="submit">Connect Kick<\/button>/);
+  assert.equal((html.match(/value="forget"/g) ?? []).length, 2, 'nothing to forget for a platform never connected');
+  const policy = response.headers.get('content-security-policy').split(', ').find((part) => part.includes('form-action'));
+  assert.match(policy, /form-action 'self' https:\/\/id\.twitch\.tv https:\/\/www\.tiktok\.com(;|$)/, 'the Connect redirects may leave for those platforms');
+  assert.doesNotMatch(policy, /javascript/, 'anything but an https origin is left out');
+  const other = (await get('/admin/activity')).headers.get('content-security-policy');
+  assert.match(other, /form-action 'self'(;|$)/, 'other pages keep form-action to the console itself');
+});
+
+test('Connections reports the connect flow\'s result and forgets a grant with an audit entry', async () => {
+  platforms = platformFixtures();
+  assert.match(await (await get('/admin/connections?connected=twitch')).text(), /Twitch connected\./);
+  assert.doesNotMatch(await (await get('/admin/connections?connected=nope')).text(), /connected\.<\/p>/);
+  const returned = await (await get(`/admin/connections?error=${encodeURIComponent('<img src=x> state expired')}`)).text();
+  assert.match(returned, /&lt;img src=x&gt; state expired/);
+  assert.doesNotMatch(returned, /<img src=x>/);
+  const forgot = await post('/admin/connections', { do: 'forget', platform: 'twitch', _csrf: ME().csrf });
+  assert.match(await forgot.text(), /Twitch grant forgotten\. The pipeline falls back to its Actions secret until you reconnect\./);
+  assert.equal(platforms.find((item) => item.id === 'twitch').state, 'missing');
+  const unknown = await post('/admin/connections', { do: 'forget', platform: 'myspace', _csrf: ME().csrf });
+  assert.match(await unknown.text(), /That platform wasn’t recognised\./);
+  const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'connections.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit, [{ action: 'connections.forget', target: 'twitch' }]);
 });

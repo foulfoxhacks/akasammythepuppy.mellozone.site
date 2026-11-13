@@ -23,7 +23,7 @@ opened for the first time, and the privacy policy and the GDPR page now say so.
 
 ## Discord, bottom-right
 
-The Discord button is a link to the [Mello Zone Discord](https://discord.mellozone.site/), the same
+The Discord button is a link to the [Mello Zone Discord](https://discord.com/invite/BUvasrwDWP), the same
 invite as the Join Discord button in the header.
 
 ## When they appear

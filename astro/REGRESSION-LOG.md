@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Metricool website pixel respects Analytics consent — 2026-11-13
+
+- Added the exact Metricool pixel Sammy supplied to the creator site's existing Analytics loader. The image request sits behind the loader's Analytics-consent check, is suppressed by Global Privacy Control and Do Not Track, and does not run in local previews.
+- Raised the consent revision from 3 to 4 so visitors who previously accepted Analytics are asked again before this additional provider loads.
+- Updated the cookie banner's Analytics descriptions and the privacy page to describe Metricool's visit and geographic-data collection, its IP-based country/page detection, and the pixel's no-cookie behaviour. Updated the seven published translation catalogs.
+- Added regression assertions for the exact tracker URL, consent revision, Analytics-loader placement and the existing HTTPS image policy. The request adds no third-party script.
+
 ## Google Search Discovery failed on a broken pipe — 2026-11-13
 
 - **The workflow's sitemap listing could fail a good build.** "Require generated sitemap" printed

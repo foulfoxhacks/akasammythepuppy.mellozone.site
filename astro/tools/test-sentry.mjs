@@ -87,7 +87,10 @@ test('browsers load the pinned reporter only after Analytics consent, and may se
   assert.ok((await read(`public${library}`)).length > 0, 'run tools/build-sentry-browser.mjs after changing @sentry/browser');
   await read(`public${library.replace('sentry.min.js', 'LICENSE')}`);
   const loader = analytics.slice(analytics.indexOf('const loadAnalytics'), analytics.indexOf('const loadMeta'));
-  assert.match(loader, /if \(!allowed\('analytics'\)/, 'Sentry loads with the rest of Analytics, after consent');
+  assert.match(loader, /if \(!allowed\('analytics'\)/, 'Analytics providers load only after consent');
+  assert.ok(analytics.includes("const METRICOOL_PIXEL_URL = 'https://tracker.metricool.com/c3po.jpg?hash=d3632bf973602757368f50d6bce70b94';"), 'the supplied Metricool pixel URL is pinned');
+  assert.match(analytics, /const CONSENT_REVISION = 4;/, 'adding a tracking provider requires fresh consent');
+  assert.ok(loader.includes('const metricoolPixel = new Image(1, 1);') && loader.includes('metricoolPixel.src = METRICOOL_PIXEL_URL;'), 'Metricool is fetched only inside the Analytics-consent loader');
   assert.match(loader, /sentry\.src = SENTRY_LIBRARY/);
   for (const off of ['userInfo: false', 'cookies: false', 'httpHeaders: { request: false, response: false }', 'httpBodies: []', 'urlQueryParams: false']) {
     assert.ok(loader.includes(off), `the browser reporter keeps ${off}`);
@@ -95,6 +98,7 @@ test('browsers load the pinned reporter only after Analytics consent, and may se
   const dsn = analytics.match(/const SENTRY_DSN = '([^']+)'/)[1];
   assert.ok((await read('wrangler.jsonc')).includes(`"SENTRY_DSN": "${dsn}"`), 'the browser and the Worker report to one project');
   const policy = await read('worker/src/content-security-policy.js');
+  assert.match(policy, /"img-src 'self' data: blob: https:"/, 'the image-only Metricool pixel is covered by the existing HTTPS image policy');
   assert.match(policy.match(/connect-src[^`]*/)[0], new RegExp(` ${new URL(dsn).origin.replace(/\./g, '\\.')}( |$)`));
 });
 

@@ -2,6 +2,7 @@
     const META_PIXEL_ID = '1366628518782776';
     const META_CAPI_ENDPOINT = '/api/meta/events';
     const GA_MEASUREMENT_ID = 'G-MGJELF5Z4R';
+    const METRICOOL_PIXEL_URL = 'https://tracker.metricool.com/c3po.jpg?hash=d3632bf973602757368f50d6bce70b94';
     // Built by tools/build-sentry-browser.mjs; the DSN is the Worker's (wrangler.jsonc).
     const SENTRY_LIBRARY = '/assets/vendor/sentry/11.10.0/sentry.min.js';
     const SENTRY_DSN = 'https://8190afe61b40972b2b266656e6b9eb20@o4510801594679296.ingest.us.sentry.io/4510801596514304';
@@ -15,8 +16,8 @@
     // in the first-party cc_cookie, which the Worker also reads before forwarding events to Meta.
     // Raising CONSENT_REVISION asks everyone again, for when what the site loads changes.
     const CONSENT_COOKIE = 'cc_cookie';
-    // 3: Google AdSense joined marketing, November 2026, so earlier answers are asked again.
-    const CONSENT_REVISION = 3;
+    // 4: Metricool's website-visit pixel joined Analytics, November 2026, so earlier answers are asked again.
+    const CONSENT_REVISION = 4;
     const CONSENT_LIBRARY = '/assets/vendor/cookieconsent/3.1.0/cookieconsent.umd.js';
     const CONSENT_STYLES = '/assets/vendor/cookieconsent/3.1.0/cookieconsent.css';
 
@@ -115,6 +116,10 @@
     const loadAnalytics = () => {
       if (!allowed('analytics') || loaded.has('analytics')) return;
       loaded.add('analytics');
+
+      // Pixel-only Metricool tracking counts visits and geographic data. It runs only after Analytics consent.
+      const metricoolPixel = new Image(1, 1);
+      metricoolPixel.src = METRICOOL_PIXEL_URL;
 
       window.dataLayer = window.dataLayer || [];
       window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };

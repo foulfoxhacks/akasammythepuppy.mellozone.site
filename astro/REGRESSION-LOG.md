@@ -1,5 +1,14 @@
 # Screaming Frog follow-up regression log
 
+## Google Search Discovery failed on a broken pipe — 2026-11-13
+
+- **The workflow's sitemap listing could fail a good build.** "Require generated sitemap" printed
+  the first URLs with `grep | sed | head -50` under `set -o pipefail`. With 96 URLs in the sitemap,
+  `head` stopped reading after 50 and `sed` died writing to the closed pipe (`couldn't flush stdout:
+  Broken pipe`, exit 4), which failed the step on 1855e79 although the sitemap was fine. It was a
+  race, so it got likelier as the sitemap grew. `sed -n '1,50s#<loc>##p'` now reads the whole list
+  and prints the first 50, so nothing is cut off mid-write; checked 30 times under `pipefail`.
+
 ## Admin console, part four: content, editor, import; old admin retired — 2026-11-12
 
 - **A test fixture string broke the console's built tests before they ran.** A stand-in answer for an

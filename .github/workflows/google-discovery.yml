@@ -75,9 +75,10 @@ jobs:
           echo
           echo "First sitemap URLs:"
 
+          # sed reads the whole list and prints the first 50. `| head -50` here failed the step under
+          # pipefail once the sitemap grew: head exits early and sed dies writing to the closed pipe.
           grep -oE '<loc>[^<]+' dist/sitemap.xml \
-            | sed 's#<loc>##' \
-            | head -50
+            | sed -n '1,50s#<loc>##p'
 
       - name: Validate sitemap URLs and priority discovery routes
         shell: bash

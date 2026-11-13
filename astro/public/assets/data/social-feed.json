@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-12T09:47:39.125Z",
+  "generatedAt": "2026-11-13T16:18:22.025Z",
   "polledAt": "2026-11-13",
   "itemCount": 16,
   "sources": {
@@ -26,6 +26,20 @@
     }
   },
   "items": [
+    {
+      "id": "7707541886776380702",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "#tiktoklive #livehighlights",
+      "text": "#tiktoklive #livehighlights",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7707541886776380702?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-13T06:39:25.000Z",
+      "duration": 32,
+      "image": "/assets/social-cache/tiktok-2262daa2db74e60767.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: #tiktoklive #livehighlights"
+    },
     {
       "id": "7707147439676951838",
       "platform": "tiktok",
@@ -167,20 +181,6 @@
       "imageWidth": 540,
       "imageHeight": 960,
       "imageAlt": "Bluesky preview: Stop."
-    },
-    {
-      "id": "7706772038014225695",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Stop.",
-      "text": "Stop. Drop. Roll. Good puppies follow instructions. 🐾 #pupplay #furry #stopdropandroll #viraltiktok #furrytiktok",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7706772038014225695?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-11T04:51:52.000Z",
-      "duration": 14,
-      "image": "/assets/social-cache/tiktok-4ee7ad28096e39c5e5.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Stop."
     },
     {
       "id": "oAKM09VU6K8",

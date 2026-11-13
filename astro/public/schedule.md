@@ -13,5 +13,5 @@ Typical schedule items can include VRChat community nights, social instances, Fo
 
 - [Twitch](https://www.twitch.tv/akasammythepuppy)
 - [Kick](https://kick.com/akasammythepuppy)
-- [Mello Zone Discord](https://discord.mellozone.site/)
+- [Mello Zone Discord](https://discord.com/invite/BUvasrwDWP)
 - [Official profile directory](https://akasammythepuppy.me/connect.md)

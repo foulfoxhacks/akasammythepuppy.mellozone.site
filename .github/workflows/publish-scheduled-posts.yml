@@ -1,0 +1,94 @@
+name: Publish scheduled posts
+
+# Publishes blog posts and changelog entries scheduled from the admin console's editor. A scheduled
+# post is a draft with publishAt in its frontmatter (astro/worker/src/entries.js). Once that time has
+# passed, astro/tools/publish-scheduled.mjs removes both lines and this workflow pushes the change
+# with its own token; the push deploys the site through Workers Builds.
+#
+# GitHub's scheduler, not Cloudflare's: all five Cloudflare cron triggers on the account are in use,
+# and the console's Worker only holds a GitHub key inside a signed-in session. GitHub can start a
+# scheduled run late when it is busy, which is why the editor says "within about 15 minutes".
+#
+# Like the content pollers, every run records polledAt (the UTC day) in
+# astro/src/data/scheduled-publishing.json, so a schedule that has stopped is visible in Git within a
+# day (AGENTS.md rule 13). An idle day costs one commit.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  # Shared with the content pollers, so two bots never push to main at once.
+  group: sammy-content-feed-writes
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      # Needs nothing installed: node built-ins and the editor's own frontmatter rules.
+      - name: Publish posts whose time has come
+        id: publish
+        working-directory: astro
+        run: node tools/publish-scheduled.mjs
+
+      - name: Install locked dependencies
+        if: steps.publish.outputs.published != '0'
+        working-directory: astro
+        run: npm ci
+
+      # A post that won't build or pass the audit stays a draft: nothing is pushed and this run fails.
+      - name: Validate the release before publishing
+        if: steps.publish.outputs.published != '0'
+        working-directory: astro
+        run: |
+          npm run build
+          python3 tools/audit.py
+          git add public/sitemap.xml
+
+      - name: Commit and push
+        if: steps.publish.outputs.changed == 'true'
+        shell: bash
+        run: |
+          git add astro/src/content/blog astro/src/content/changelog astro/src/data/scheduled-publishing.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+
+          git config user.name "Sammy Scheduled Publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -F astro/.astro/scheduled-publish/commit-message.txt
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 2))
+          done
+
+      - name: Fail when scheduled publishing has stopped running
+        if: always()
+        working-directory: astro
+        run: npm run check:freshness -- scheduledPublishing

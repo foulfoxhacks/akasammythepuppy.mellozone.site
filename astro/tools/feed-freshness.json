@@ -51,6 +51,12 @@
         "x": "The same function strips third-party X counters, which must not have immutable public Git copies."
       }
     },
+    "scheduledPublishing": {
+      "path": "src/data/scheduled-publishing.json",
+      "schedule": "every 15 minutes (.github/workflows/publish-scheduled-posts.yml)",
+      "maxPollAgeDays": 2,
+      "note": "path is relative to astro/, not public/: the file is evidence for this check and the admin console's library, not public data. The workflow publishes scheduled drafts whose publishAt has passed and records polledAt, the UTC day it ran, on every run, so an idle day costs one commit. A stale polledAt means scheduled posts are not going out."
+    },
     "live": {
       "file": "assets/data/live-status.json",
       "schedule": "every ten minutes (.github/workflows/update-live-status.yml)",

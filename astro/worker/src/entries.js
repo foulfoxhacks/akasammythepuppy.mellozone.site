@@ -6,10 +6,68 @@
 // builds and passes the audit: 3 to 12 keywords, a search title of 60 characters or less, a
 // description of 160 or less, and no "# " heading in the body, because the title is the page's
 // only H1. Frontmatter the panel doesn't edit, such as an image, is kept exactly as written.
+//
+// A post can be scheduled: it stays a draft with `publishAt`, the time it goes live, written as
+// New York time with its offset (2026-11-20T09:00:00-05:00). tools/publish-scheduled.mjs, run by a
+// GitHub Actions workflow every 15 minutes, publishes it once that time has passed by removing both
+// lines. Only a draft may carry publishAt (src/content.config.ts and tools/audit_schedule.py).
 
 export const COLLECTIONS = {blog: 'Blog post', changelog: 'Changelog entry'};
 export const LIMITS = {title: 200, searchTitle: 60, summary: 500, description: 160, keyword: 60, slug: 80, body: 200_000};
-const EDITED = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'keywords'];
+const EDITED = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'publishAt', 'keywords'];
+
+// ---------------------------------------------------------------------------- scheduled publishing
+
+export const TIME_ZONE = 'America/New_York';
+/** A stored publishAt: a date and time with its offset. The schema and the audit use the same rule. */
+export const PUBLISH_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
+const LOCAL_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::00)?$/;
+const zoneParts = new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+
+/** New York's offset from UTC at an instant, in minutes: -300 in winter, -240 in summer. */
+function zoneOffset(ms) {
+  const parts = Object.fromEntries(zoneParts.formatToParts(new Date(ms)).map((part) => [part.type, part.value]));
+  const asUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour) % 24, Number(parts.minute), Number(parts.second));
+  return Math.round((asUtc - Math.floor(ms / 1000) * 1000) / 60000);
+}
+
+const pad = (number) => String(number).padStart(2, '0');
+
+/** An instant as New York time with its offset, the way publishAt is stored: 2026-11-20T09:00:00-05:00. */
+export function newYorkStamp(ms) {
+  const offset = zoneOffset(ms);
+  const local = new Date(ms + offset * 60000).toISOString().slice(0, 19);
+  return `${local}${offset < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`;
+}
+
+/**
+ * The editor's date and time field ("2026-11-20T09:00", New York time) as a stored publishAt, or
+ * null when it isn't a real date and time. On the night the clocks change, an hour that doesn't
+ * exist moves forward and an hour that happens twice is the first one.
+ */
+export function publishAtFromLocal(local) {
+  const match = LOCAL_TIME.exec(String(local ?? '').trim());
+  if (!match) return null;
+  const [year, month, day, hour, minute] = match.slice(1).map(Number);
+  const wall = Date.UTC(year, month - 1, day, hour, minute);
+  if (new Date(wall).toISOString().slice(0, 16) !== `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}`) return null;
+  const guess = wall - zoneOffset(wall) * 60000;
+  const offset = zoneOffset(guess);
+  const other = wall - offset * 60000;
+  // When the offset at the guess differs, the other reading is right if it keeps that offset; if it
+  // doesn't, the time falls in the hour the clocks skip, and the guess is the hour after it.
+  return newYorkStamp(offset === zoneOffset(wall) || zoneOffset(other) !== offset ? guess : other);
+}
+
+/** A stored publishAt as the editor's field shows it, in New York time: "2026-11-20T09:00". */
+export function publishAtToLocal(value) {
+  const ms = PUBLISH_AT.test(String(value ?? '')) ? Date.parse(value) : Number.NaN;
+  return Number.isNaN(ms) ? '' : newYorkStamp(ms).slice(0, 16);
+}
+
+/** A publishAt in words, for messages: "Nov 20, 2026, 9:00 AM". */
+export const describePublishAt = (value) => new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, dateStyle: 'medium', timeStyle: 'short'})
+  .format(new Date(value)).replace(/\s/g, ' ');
 
 function unquote(value) {
   const trimmed = value.trim();
@@ -80,6 +138,7 @@ export function entryFields(text) {
     updated: data.updated ? day(data.updated) : '',
     slug: String(data.slug ?? ''),
     draft: data.draft === true,
+    publishAt: data.draft === true ? publishAtToLocal(data.publishAt) : '',
     keywords: Array.isArray(data.keywords) ? data.keywords.join('\n') : '',
     body
   };
@@ -99,8 +158,11 @@ function mainHeadings(body) {
 /**
  * Checks a submitted form. Returns {value} ready to write, or {errors} keyed by field with what to
  * fix. `isNew` allows choosing the address; an existing post keeps its own.
+ *
+ * A "Publish at" time schedules the post: it is kept a draft until then, and its published date
+ * becomes that day in New York, so the post isn't dated the day it was written.
  */
-export function readEntryForm(form, {collection, isNew}) {
+export function readEntryForm(form, {collection, isNew, now = Date.now()}) {
   const get = (name) => String(form.get(name) ?? '');
   const value = {
     title: oneLine(get('title')),
@@ -114,9 +176,21 @@ export function readEntryForm(form, {collection, isNew}) {
     keywords: [...new Set(get('keywords').split(/[\n,]/).map(oneLine).filter(Boolean))],
     body: get('body').replace(/\r\n/g, '\n').replace(/\s+$/, '') + '\n',
     source: /^https?:\/\/[^\s"'<>]+$/.test(get('source').trim()) ? get('source').trim() : '',
-    permission: get('permission') === '1'
+    permission: get('permission') === '1',
+    publishAt: ''
   };
   const errors = {};
+  const publishAt = get('publishAt').trim();
+  if (publishAt) {
+    const stamp = publishAtFromLocal(publishAt);
+    if (!stamp) errors.publishAt = 'Pick a date and time, or leave it empty.';
+    else if (Date.parse(stamp) <= now) errors.publishAt = 'Pick a time in the future, or leave it empty to publish now.';
+    else {
+      value.publishAt = stamp;
+      value.draft = true;
+      value.date = stamp.slice(0, 10);
+    }
+  }
   if (!value.title) errors.title = 'Give it a title.';
   else if (value.title.length > LIMITS.title) errors.title = `Keep the title to ${LIMITS.title} characters.`;
   if (value.searchTitle.length > LIMITS.searchTitle) errors.searchTitle = `Search titles are cut off after about ${LIMITS.searchTitle} characters. This one is ${value.searchTitle.length}.`;
@@ -154,6 +228,7 @@ export function serializeEntry(value, previous = '') {
   if (value.updated) lines.push(`updated: ${quote(value.updated)}`);
   if (value.slug) lines.push(`slug: ${value.slug}`);
   if (value.draft) lines.push('draft: true');
+  if (value.draft && value.publishAt) lines.push(`publishAt: ${quote(value.publishAt)}`);
   lines.push('keywords:', ...value.keywords.map((keyword) => `  - ${quote(keyword)}`));
   for (const [key, original] of raw) if (!EDITED.includes(key)) lines.push(...original);
   return `---\n${lines.join('\n')}\n---\n\n${value.body}`;

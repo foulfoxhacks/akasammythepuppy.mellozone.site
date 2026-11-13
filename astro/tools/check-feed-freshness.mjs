@@ -52,15 +52,17 @@ function pollAgeDays(polledAt, at) {
 // `only` limits the report to named pipelines, so a workflow is red for a pipeline it actually
 // controls: the hourly job reports on social and the media kit, the six-hourly job on community,
 // and the weekly report on everything.
-export async function evaluateFreshness({budgets, at = now(), publicRoot = PUBLIC_ROOT, only} = {}) {
+export async function evaluateFreshness({budgets, at = now(), publicRoot = PUBLIC_ROOT, projectRoot = root, only} = {}) {
   const declared = budgets ?? (await readBudgets());
   const selected = only?.length ? new Set(only) : null;
   const wanted = (name) => !selected || selected.has(name);
   const findings = [];
   const waived = [];
   const observations = [];
-  const read = async (relative) => {
-    try { return JSON.parse(await fs.readFile(path.join(publicRoot, relative), 'utf8')); }
+  // A pipeline names its output by `file` (under public/) or, for evidence that isn't public data,
+  // by `path` (under astro/).
+  const read = async (relative, base = publicRoot) => {
+    try { return JSON.parse(await fs.readFile(path.join(base, relative), 'utf8')); }
     catch (error) { return {__error: error.message}; }
   };
 
@@ -98,6 +100,19 @@ export async function evaluateFreshness({budgets, at = now(), publicRoot = PUBLI
     if (days === null) findings.push(`community: no polledAt recorded, so there is no evidence the ${community.schedule} refresh is still running. The next successful poll clears it.`);
     else if (days > community.maxPollAgeDays) findings.push(`community: last polled ${communityData.polledAt} (${days.toFixed(1)} days ago) against a schedule of ${community.schedule}`);
     if ((communityData.items || []).length < community.minItems) findings.push(`community: ${(communityData.items || []).length} article(s) published`);
+  }
+
+  // The scheduled publisher (tools/publish-scheduled.mjs) records the UTC day of every run, whether
+  // or not anything was due, so a quiet week of no scheduled posts still shows it running.
+  const scheduled = declared.feeds.scheduledPublishing;
+  const scheduledData = scheduled && wanted('scheduledPublishing') ? await read(scheduled.path, projectRoot) : null;
+  if (!scheduledData) { /* pipeline not selected for this run */ }
+  else if (scheduledData.__error) findings.push(`scheduled publishing: ${scheduled.path} is unreadable (${scheduledData.__error})`);
+  else {
+    const days = pollAgeDays(scheduledData.polledAt, at);
+    observations.push({pipeline: 'scheduled publishing', signal: 'polledAt', value: scheduledData.polledAt ?? '(absent)', age: days === null ? 'unknown' : `${Math.max(0, days).toFixed(1)} days`, budget: `${scheduled.maxPollAgeDays} days`});
+    if (days === null) findings.push(`scheduled publishing: no polledAt recorded, so there is no evidence the ${scheduled.schedule} run has happened. Its first successful run clears it.`);
+    else if (days > scheduled.maxPollAgeDays) findings.push(`scheduled publishing: last ran ${scheduledData.polledAt} (${days.toFixed(1)} days ago) against a schedule of ${scheduled.schedule}, so scheduled posts are not going out. The workflow is failing, disabled, or cannot push.`);
   }
 
   const kit = declared.feeds.mediaKit;

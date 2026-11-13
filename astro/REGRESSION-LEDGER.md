@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-41 invariants across 8 suites.
+42 invariants across 8 suites.
 
 ## audit
 
@@ -328,6 +328,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-ads-txt.mjs`  
 **First recorded:** 2026-11-10
+
+### scheduled-posts-go-out-once-on-time
+
+**Must hold:** A post scheduled in the admin editor stays a draft until its publishAt has passed, is then published once by removing only its draft and publishAt lines, and every run of the publisher records polledAt so a stopped schedule is a freshness finding.
+
+**What went wrong:** The console's Worker holds a GitHub key only inside a signed-in session and every Cloudflare cron trigger is in use, so scheduled publishing runs as a GitHub Actions workflow. A scheduler like that can stop silently, publish early on a time-zone slip, or rewrite more of a file than it means to; none of those would show on the site until a post was late or wrong.
+
+**Enforced by:** `tools/test-scheduled-publishing.mjs`, plus `audit: tools/audit_schedule.py refuses publishAt on a published entry or without an offset`, `ci: Fail when scheduled publishing has stopped running (publish-scheduled-posts workflow), and the weekly site health report`  
+**First recorded:** 2026-11-12
 
 
 ## test:interactions

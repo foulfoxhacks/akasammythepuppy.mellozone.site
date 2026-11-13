@@ -58,13 +58,16 @@ test('check:freshness runs where a stalled pipeline can be seen', async () => {
 
 // The failure paths, proved rather than assumed: the first version of this kind of check
 // reported a pass over data it had not actually looked at.
+// A project with its public data and the scheduled publisher's evidence, which lives outside public/.
 async function fixture(files) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'freshness-'));
-  await fs.mkdir(path.join(directory, 'assets/data'), {recursive: true});
+  await fs.mkdir(path.join(directory, 'public/assets/data'), {recursive: true});
+  await fs.mkdir(path.join(directory, 'src/data'), {recursive: true});
   for (const [name, value] of Object.entries(files)) {
-    await fs.writeFile(path.join(directory, 'assets/data', name), JSON.stringify(value, null, 2));
+    const folder = name === 'scheduled-publishing.json' ? 'src/data' : 'public/assets/data';
+    await fs.writeFile(path.join(directory, folder, name), JSON.stringify(value, null, 2));
   }
-  return directory;
+  return {publicRoot: path.join(directory, 'public'), projectRoot: directory};
 }
 
 const at = Date.parse('2026-10-02T12:00:00Z');
@@ -84,11 +87,12 @@ const kitPlatforms = (current = true) => ({
 const healthy = () => structuredClone({
   'social-feed.json': {version: 1, polledAt: '2026-10-02', sources, items},
   'mellozone-blog.json': {version: 1, polledAt: '2026-10-02', items: [{url: 'https://mellozone.site/a/'}]},
-  'media-kit.json': {version: 1, generatedAt: '2026-10-02T11:00:00Z', platforms: kitPlatforms()}
+  'media-kit.json': {version: 1, generatedAt: '2026-10-02T11:00:00Z', platforms: kitPlatforms()},
+  'scheduled-publishing.json': {version: 1, polledAt: '2026-10-02'}
 });
 
 test('a current pipeline reports no findings', async () => {
-  const {findings} = await evaluateFreshness({at, publicRoot: await fixture(healthy())});
+  const {findings} = await evaluateFreshness({at, ...await fixture(healthy())});
   assert.deepEqual(findings, []);
 });
 
@@ -103,12 +107,14 @@ test('each failure the check exists for is actually caught', async () => {
     'a media kit collected two weeks ago': (data) => { data['media-kit.json'].generatedAt = '2026-09-18T14:31:02.030Z'; },
     'a collector whose core counter is an older snapshot': (data) => { data['media-kit.json'].platforms.bluesky.metrics.followers.current = false; },
     'a platform that never reported its core counter': (data) => { data['media-kit.json'].platforms.github.metrics.followers = {value: null, sampledAt: null, current: false}; },
-    'an unreadable feed': (data) => { data['social-feed.json'] = {items: 'not a feed'}; }
+    'an unreadable feed': (data) => { data['social-feed.json'] = {items: 'not a feed'}; },
+    'a scheduled publisher that stopped running': (data) => { data['scheduled-publishing.json'].polledAt = '2026-09-20'; },
+    'a scheduled publisher that never recorded a run': (data) => { data['scheduled-publishing.json'].polledAt = null; }
   };
   for (const [description, mutate] of Object.entries(cases)) {
     const data = healthy();
     mutate(data);
-    const {findings} = await evaluateFreshness({at, publicRoot: await fixture(data)});
+    const {findings} = await evaluateFreshness({at, ...await fixture(data)});
     assert.ok(findings.length > 0, `${description}: went unreported`);
   }
 });
@@ -119,7 +125,7 @@ test('a poll earlier today is never reported as stale', async () => {
   for (const hour of ['00:01', '12:00', '23:59']) {
     const {findings} = await evaluateFreshness({
       at: Date.parse(`2026-10-02T${hour}:00Z`),
-      publicRoot: await fixture(healthy())
+      ...await fixture(healthy())
     });
     assert.deepEqual(findings, [], `${hour}: a same-day poll was reported stale`);
   }
@@ -144,21 +150,21 @@ test('a waived metric is reported but does not fail the check, and an unwaived o
   const stale = {value: null, sampledAt: null, current: false};
   const data = healthy();
   data['media-kit.json'].platforms.tiktok.metrics.followers = stale;
-  const waivedRun = await evaluateFreshness({at, budgets, publicRoot: await fixture(data)});
+  const waivedRun = await evaluateFreshness({at, budgets, ...await fixture(data)});
   assert.deepEqual(waivedRun.findings, [], 'a waived metric must not fail the run');
   assert.equal(waivedRun.waived.length, 1, 'a waived metric must still be reported');
 
   const unwaived = healthy();
   unwaived['media-kit.json'].platforms.instagram.metrics.followers = stale;
-  const strictRun = await evaluateFreshness({at, budgets, publicRoot: await fixture(unwaived)});
+  const strictRun = await evaluateFreshness({at, budgets, ...await fixture(unwaived)});
   assert.equal(strictRun.findings.length, 1, 'an unwaived metric must fail the run');
   assert.equal(strictRun.waived.length, 0);
 });
 
 test('a selection limits the report to the pipelines that run owns', async () => {
   const budgets = await readBudgets();
-  const publicRoot = await fixture(healthy());
-  const {observations} = await evaluateFreshness({at, budgets, publicRoot, only: ['community']});
+  const roots = await fixture(healthy());
+  const {observations} = await evaluateFreshness({at, budgets, ...roots, only: ['community']});
   assert.ok(observations.length > 0);
   assert.deepEqual([...new Set(observations.map((row) => row.pipeline))], ['community']);
 });
@@ -170,7 +176,8 @@ test('each workflow checks only pipelines it is responsible for, by their declar
   const declared = Object.keys(budgets.feeds);
   const expected = {
     '.github/workflows/update-social-feed.yml': ['social', 'mediaKit'],
-    '.github/workflows/update-community-feed.yml': ['community']
+    '.github/workflows/update-community-feed.yml': ['community'],
+    '.github/workflows/publish-scheduled-posts.yml': ['scheduledPublishing']
   };
   for (const [workflow, names] of Object.entries(expected)) {
     const source = await fs.readFile(path.join(root, '..', workflow), 'utf8');

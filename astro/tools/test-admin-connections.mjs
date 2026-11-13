@@ -1021,7 +1021,193 @@ test('a session from before publishing existed is asked to sign in again', async
     assert.equal((await (await backendGet('/content/access', {env, cookie: old})).json()).canPublish, false);
     const save = await saveEntry(editorForm(), {env, cookie: old});
     assert.equal(save.status, 403);
+    const history = await backendGet('/content/history?file=blog/2026-11-04-back-to-streaming.md', {env, cookie: old});
+    assert.equal(history.status, 403);
+    assert.equal((await history.json()).title, 'Sign in again to see its history');
     assert.equal(github.calls.length, 0);
+  } finally { github.restore(); }
+});
+
+// ---------------------------------------------------------------------------- scheduled posts
+
+// Far enough ahead that it is always in the future when the tests run. November, so New York is on
+// standard time (-05:00).
+const LATER = '2030-11-20T09:00';
+const LATER_STAMP = '2030-11-20T09:00:00-05:00';
+
+test('scheduling keeps a post a draft with its time, dated and named for the day it goes live', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = githubStub();
+  try {
+    const fields = {file: '', sha: '', slug: '', title: 'Fall schedule', date: '2026-11-12', updated: '', publishAt: LATER};
+    const response = await saveEntry(editorForm(fields), {env, cookie: session});
+    assert.equal(response.status, 200);
+    const saved = await response.json();
+    assert.equal(saved.message, 'Scheduled “Fall schedule” for Nov 20, 2030, 9:00 AM New York time. It stays a draft until then.');
+    assert.equal(saved.scheduled, LATER_STAMP);
+    assert.equal(saved.draft, true, 'a scheduled post is a draft until then, ticked or not');
+    assert.equal(saved.file, 'blog/2030-11-20-fall-schedule.md', 'the file is named for the day it goes live');
+    const put = github.calls.find((call) => call.method === 'PUT');
+    assert.equal(put.body.message, 'Add blog post “Fall schedule” (scheduled for Nov 20, 2030, 9:00 AM New York time) from the admin panel');
+    const written = github.store.get('blog/2030-11-20-fall-schedule.md').text;
+    assert.match(written, /\ndate: 2030-11-20\n/, 'the published date is the day it goes live');
+    assert.match(written, /\ndraft: true\npublishAt: "2030-11-20T09:00:00-05:00"\nkeywords:/);
+
+    const opened = await (await backendGet('/content/entry?file=blog/2030-11-20-fall-schedule.md', {env, cookie: session})).json();
+    assert.equal(opened.entry.publishAt, LATER, 'the editor gets the time back in New York time');
+    assert.equal(opened.entry.draft, true);
+    assert.equal(opened.live, null);
+  } finally { github.restore(); }
+});
+
+test('a schedule is cleared by emptying the time, and a time that has passed or isn’t real is refused', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const file = 'blog/2030-11-20-fall-schedule.md';
+  const scheduled = POST.replace('slug: back-to-streaming\n', `slug: back-to-streaming\ndraft: true\npublishAt: "${LATER_STAMP}"\n`);
+  const github = githubStub({[file]: scheduled});
+  try {
+    for (const [publishAt, message] of [['2020-01-01T09:00', /Pick a time in the future/], ['2030-02-30T09:00', /Pick a date and time/], ['soon', /Pick a date and time/]]) {
+      const refused = await saveEntry(editorForm({file, publishAt, draft: '1'}), {env, cookie: session});
+      assert.equal(refused.status, 400, publishAt);
+      const answer = await refused.json();
+      assert.match(answer.errors.publishAt, message);
+      assert.equal(answer.entry.publishAt, publishAt, 'the time comes back as typed');
+    }
+    assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0);
+
+    const kept = await saveEntry(editorForm({file, publishAt: '', draft: '1'}), {env, cookie: session});
+    assert.equal((await kept.json()).message, 'Saved “I’m Back!” as a draft. It isn’t on the site.');
+    const draft = github.store.get(file).text;
+    assert.match(draft, /\ndraft: true\n/);
+    assert.doesNotMatch(draft, /publishAt/, 'an emptied time leaves no schedule behind');
+  } finally { github.restore(); }
+});
+
+test('a published post is taken off the site by a schedule only when the draft box is ticked too', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = githubStub({'blog/2026-11-04-back-to-streaming.md': POST});
+  try {
+    const refused = await saveEntry(editorForm({publishAt: LATER, updated: ''}), {env, cookie: session});
+    assert.equal(refused.status, 400);
+    const answer = await refused.json();
+    assert.match(answer.errors.publishAt, /This post is on the site\. Scheduling it takes it off the site until then/);
+    assert.equal(answer.entry.draft, false, 'the tick comes back as it was, so it has to be ticked on purpose');
+    assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0);
+
+    const taken = await saveEntry(editorForm({publishAt: LATER, draft: '1', updated: ''}), {env, cookie: session});
+    assert.equal(taken.status, 200);
+    assert.match(github.store.get('blog/2026-11-04-back-to-streaming.md').text, /\ndraft: true\npublishAt: "2030-11-20T09:00:00-05:00"\n/);
+  } finally { github.restore(); }
+});
+
+// GitHub's history of one file, for the console's history page: commits newest first, each with the
+// file's text at that commit (null where that commit removed it), and the file on main now.
+const REPOSITORY_API = 'https://api.github.com/repositories/1269481614/';
+const SHA = (digit) => digit.repeat(40);
+function historyStub({file, versions, current}) {
+  const calls = [];
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    calls.push({url, auth: new Headers(init.headers).get('authorization')});
+    const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json'}});
+    if (!url.startsWith(REPOSITORY_API)) throw new Error(`unexpected upstream call: ${url}`);
+    const rest = url.slice(REPOSITORY_API.length);
+    const person = (version) => ({name: version.author, email: 'x@example.com', date: version.date});
+    if (rest.startsWith('commits?')) {
+      const query = new URL(url).searchParams;
+      assert.equal(query.get('path'), `astro/src/content/${file}`);
+      assert.equal(query.get('sha'), 'main');
+      return reply(versions.map((version) => ({sha: version.sha, commit: {message: version.message, author: person(version), committer: person(version)}, author: version.login === undefined ? null : {login: version.login}})));
+    }
+    const commit = rest.match(/^git\/commits\/(.+)$/);
+    if (commit) {
+      const version = versions.find((candidate) => candidate.sha === commit[1]);
+      return version ? reply({sha: version.sha, message: version.message, author: person(version), committer: person(version)}) : reply({message: 'Not Found'}, 404);
+    }
+    const contents = rest.match(/^contents\/astro\/src\/content\/([^?]+)\?ref=(.+)$/);
+    if (contents) {
+      const [, path, ref] = contents;
+      if (path === 'blog' || path === 'changelog') return reply([]);
+      const text = ref === 'main' ? current : versions.find((version) => version.sha === ref)?.text;
+      return typeof text === 'string' ? reply({sha: `blob-${ref.slice(0, 6)}`, content: b64(text)}) : reply({message: 'Not Found'}, 404);
+    }
+    throw new Error(`unexpected upstream call: ${url}`);
+  };
+  return {calls, restore: () => { globalThis.fetch = previous; }};
+}
+const HISTORY_FILE = 'blog/2026-11-04-back-to-streaming.md';
+const EDITED_POST = POST.replace('The post itself.', 'The post, edited.');
+const VERSIONS = [
+  {sha: SHA('b'), message: 'Edit blog post “I’m Back!” from the admin panel\n\nMore detail on a second line.', author: 'Sammy', login: 'foulfoxhacks', date: '2026-11-10T15:00:00Z', text: EDITED_POST},
+  {sha: SHA('a'), message: 'Add <b>the</b> post', author: '<script>alert(1)</script>', login: '<img src=x>', date: '2026-11-04T12:00:00Z', text: POST}
+];
+
+test('a post’s history comes from GitHub, newest first, with its title now and nothing but each commit’s summary', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = historyStub({file: HISTORY_FILE, versions: VERSIONS, current: EDITED_POST});
+  try {
+    const response = await backendGet(`/content/history?file=${encodeURIComponent(HISTORY_FILE)}`, {env, cookie: session});
+    assert.equal(response.status, 200);
+    const history = await response.json();
+    assert.equal(history.title, 'I’m Back!');
+    assert.equal(history.exists, true);
+    assert.equal(history.more, false);
+    assert.deepEqual(history.commits[0], {sha: SHA('b'), date: '2026-11-10T15:00:00Z', message: 'Edit blog post “I’m Back!” from the admin panel', author: 'Sammy', login: 'foulfoxhacks'});
+    assert.equal(history.commits[1].login, null, 'a login that isn’t one is dropped');
+    assert.equal(history.commits[1].author, '<script>alert(1)</script>', 'other text is passed on for the console to escape');
+    assert.ok(github.calls.every((call) => call.auth === 'Bearer gh-token'), 'GitHub is asked with the session’s own key');
+    assert.equal((await backendGet(`/content/history?file=${encodeURIComponent(HISTORY_FILE)}`, {env})).status, 401, 'and only for a session');
+  } finally { github.restore(); }
+});
+
+test('a version comes back with the file as it is now, and only for a full commit id', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = historyStub({file: HISTORY_FILE, versions: [...VERSIONS, {sha: SHA('c'), message: 'Before the post', author: 'Sammy', date: '2026-11-01T12:00:00Z', text: null}], current: EDITED_POST});
+  try {
+    const response = await backendGet(`/content/version?file=${encodeURIComponent(HISTORY_FILE)}&sha=${SHA('a')}`, {env, cookie: session});
+    assert.equal(response.status, 200);
+    const version = await response.json();
+    assert.equal(version.collection, 'blog');
+    assert.equal(version.title, 'I’m Back!');
+    assert.equal(version.version.message, 'Add <b>the</b> post');
+    assert.equal(version.version.date, '2026-11-04T12:00:00Z');
+    assert.equal(version.then, POST);
+    assert.equal(version.now, EDITED_POST);
+    assert.ok(github.calls.some((call) => call.url.endsWith(`?ref=${SHA('a')}`)), 'the old text is read at that commit');
+
+    const before = await (await backendGet(`/content/version?file=${encodeURIComponent(HISTORY_FILE)}&sha=${SHA('c')}`, {env, cookie: session})).json();
+    assert.equal(before.then, null, 'a version without the file has no text');
+
+    const unknown = await backendGet(`/content/version?file=${encodeURIComponent(HISTORY_FILE)}&sha=${SHA('d')}`, {env, cookie: session});
+    assert.equal(unknown.status, 404);
+    assert.equal((await unknown.json()).text, 'That version isn’t on GitHub.');
+
+    github.calls.length = 0;
+    for (const sha of ['main', 'aaaaaaa', `${SHA('a')}/../keys`, SHA('A'), '']) {
+      const refused = await backendGet(`/content/version?file=${encodeURIComponent(HISTORY_FILE)}&sha=${encodeURIComponent(sha)}`, {env, cookie: session});
+      assert.equal(refused.status, 404, sha);
+      assert.equal((await refused.json()).error, 'bad_version');
+    }
+    assert.equal(github.calls.length, 0, 'GitHub is never asked for a branch, a short id or a path');
+  } finally { github.restore(); }
+});
+
+test('history and comparisons reach only post and changelog files', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = historyStub({file: HISTORY_FILE, versions: VERSIONS, current: POST});
+  try {
+    for (const file of ['../../wrangler.jsonc', 'blog/../../../.github/workflows/x.md', 'blog/notes.md', 'pages/2026-11-04-x.md', 'blog/2026-11-04-x.md.js', '']) {
+      assert.equal((await backendGet(`/content/history?file=${encodeURIComponent(file)}`, {env, cookie: session})).status, 404, file);
+      assert.equal((await backendGet(`/content/version?file=${encodeURIComponent(file)}&sha=${SHA('a')}`, {env, cookie: session})).status, 404, file);
+    }
+    assert.equal(github.calls.length, 0, 'GitHub was never asked for anything');
   } finally { github.restore(); }
 });
 

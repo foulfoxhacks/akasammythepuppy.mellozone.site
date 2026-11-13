@@ -6,7 +6,12 @@
 
 export const REPOSITORY_ID = 1269481614;
 export const BRANCH = 'main';
-const API = `https://api.github.com/repositories/${REPOSITORY_ID}/contents`;
+const REPOSITORY_API = `https://api.github.com/repositories/${REPOSITORY_ID}`;
+const API = `${REPOSITORY_API}/contents`;
+// A full commit id. Versions are named only this way, never by a branch or a shortened id.
+export const COMMIT_SHA = /^[0-9a-f]{40}$/;
+// How many of a file's commits the history lists.
+export const HISTORY_LIMIT = 50;
 export const INSTALL_URL = 'https://github.com/apps/mello-zone-cms/installations/new';
 
 // Only these files can be read or written: a dated Markdown file in the blog or changelog.
@@ -44,14 +49,18 @@ async function call(url, init) {
   }
 }
 
-/** A file's text and its blob sha, or {missing: true}, or an error. */
-export async function readEntry(token, file) {
+/**
+ * A file's text and its blob sha, or {missing: true}, or an error. `ref` reads it as it was at a
+ * commit, for the history's comparisons; by default it is read from main.
+ */
+export async function readEntry(token, file, {ref = BRANCH} = {}) {
   if (!ENTRY_FILE.test(file)) return {error: 'bad_file', text: 'That isn’t a post or changelog file.'};
-  const response = await call(`${API}/${contentPath(file)}?ref=${BRANCH}`, {headers: headers(token)});
+  if (ref !== BRANCH && !COMMIT_SHA.test(ref)) return {error: 'bad_version', text: 'That isn’t a version of this file.'};
+  const response = await call(`${API}/${contentPath(file)}?ref=${ref}`, {headers: headers(token)});
   if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached. Try again in a minute.'};
   if (response.status === 404) {
     // A 404 is either a new file or no access at all; the folder tells them apart.
-    const folder = await call(`${API}/${contentPath(file.split('/')[0])}?ref=${BRANCH}`, {headers: headers(token)});
+    const folder = await call(`${API}/${contentPath(file.split('/')[0])}?ref=${ref}`, {headers: headers(token)});
     return folder?.ok ? {missing: true} : problem(folder?.status ?? 404);
   }
   if (!response.ok) return problem(response.status);
@@ -71,4 +80,43 @@ export async function writeEntry(token, file, text, {sha, message}) {
   if (!response.ok) return problem(response.status);
   const data = await response.json();
   return {commit: data.commit?.sha ?? null, url: data.commit?.html_url ?? null};
+}
+
+// A commit as the history shows it: when it reached GitHub, the first line of its message, and who
+// made it. Only these fields leave this module.
+const firstLine = (message) => String(message ?? '').split('\n')[0].trim().slice(0, 300);
+const commitSummary = (sha, commit, login = null) => ({
+  sha,
+  date: commit?.committer?.date ?? commit?.author?.date ?? null,
+  message: firstLine(commit?.message),
+  author: String(commit?.author?.name ?? '').slice(0, 100) || null,
+  login: typeof login === 'string' && /^[A-Za-z0-9-]{1,39}(\[bot\])?$/.test(login) ? login : null
+});
+
+/**
+ * The commits on main that changed `file`, newest first: up to HISTORY_LIMIT, and whether there are
+ * more. A file that never existed has none.
+ */
+export async function entryHistory(token, file) {
+  if (!ENTRY_FILE.test(file)) return {error: 'bad_file', text: 'That isn’t a post or changelog file.'};
+  const query = new URLSearchParams({path: contentPath(file), sha: BRANCH, per_page: String(HISTORY_LIMIT)});
+  const response = await call(`${REPOSITORY_API}/commits?${query}`, {headers: headers(token)});
+  if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached. Try again in a minute.'};
+  if (!response.ok) return problem(response.status);
+  const list = await response.json().catch(() => null);
+  if (!Array.isArray(list)) return problem(502);
+  const commits = list.filter((item) => COMMIT_SHA.test(item?.sha ?? '')).map((item) => commitSummary(item.sha, item.commit, item.author?.login));
+  return {commits, more: list.length >= HISTORY_LIMIT};
+}
+
+/** One commit's date, message and author, from the git commit alone (not the files it changed). */
+export async function commitDetails(token, sha) {
+  if (!COMMIT_SHA.test(sha)) return {error: 'bad_version', text: 'That isn’t a version of this file.'};
+  const response = await call(`${REPOSITORY_API}/git/commits/${sha}`, {headers: headers(token)});
+  if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached. Try again in a minute.'};
+  if (response.status === 404 || response.status === 422) return {missing: true};
+  if (!response.ok) return problem(response.status);
+  const data = await response.json().catch(() => null);
+  if (!data || data.sha !== sha) return problem(502);
+  return commitSummary(sha, data);
 }

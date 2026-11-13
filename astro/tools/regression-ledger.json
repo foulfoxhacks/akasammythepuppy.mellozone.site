@@ -422,6 +422,20 @@
         "tools/test-build-number.mjs"
       ],
       "suite": "test:built"
+    },
+    {
+      "id": "scheduled-posts-go-out-once-on-time",
+      "invariant": "A post scheduled in the admin editor stays a draft until its publishAt has passed, is then published once by removing only its draft and publishAt lines, and every run of the publisher records polledAt so a stopped schedule is a freshness finding.",
+      "regression": "The console's Worker holds a GitHub key only inside a signed-in session and every Cloudflare cron trigger is in use, so scheduled publishing runs as a GitHub Actions workflow. A scheduler like that can stop silently, publish early on a time-zone slip, or rewrite more of a file than it means to; none of those would show on the site until a post was late or wrong.",
+      "firstSeen": "2026-11-12",
+      "enforcedBy": [
+        "tools/test-scheduled-publishing.mjs"
+      ],
+      "suite": "test:delivery",
+      "alsoEnforcedBy": [
+        "audit: tools/audit_schedule.py refuses publishAt on a published entry or without an offset",
+        "ci: Fail when scheduled publishing has stopped running (publish-scheduled-posts workflow), and the weekly site health report"
+      ]
     }
   ]
 }

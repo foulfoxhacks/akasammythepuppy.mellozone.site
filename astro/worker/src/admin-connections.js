@@ -38,8 +38,8 @@ import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-al
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
 import { downloadHeaders, fullBackup, guestbookCsv, reportsCsv, settingsBackup } from './admin-backup.js';
 import { fetchFeed, htmlToMarkdown, importedEntry } from './feed-import.js';
-import { COLLECTIONS, entryFields, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
-import { ENTRY_FILE, INSTALL_URL, readEntry, writeEntry } from './github-content.js';
+import { COLLECTIONS, describePublishAt, entryFields, frontmatter, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
+import { COMMIT_SHA, ENTRY_FILE, INSTALL_URL, commitDetails, entryHistory, readEntry, writeEntry } from './github-content.js';
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
 import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
 import { probePath } from './redirects.js';
@@ -613,19 +613,63 @@ async function contentAccess(env, session) {
   return {canPublish: Boolean(token), signedInWith: other, installUrl: INSTALL_URL};
 }
 
+/**
+ * The GitHub key in this session for reading posts, or the refusal to answer with: posts are read
+ * through GitHub, so a Discord or Google session, or one from before keys were sealed, has none.
+ * `doing` finishes "sign in with GitHub to ...".
+ */
+async function readingToken(env, session, doing = 'edit') {
+  const token = await sessionGithubToken(env, session);
+  if (token) return {token};
+  if (session.via && session.via !== 'github') {
+    return {refusal: [{error: 'not_github', title: `Sign in with GitHub to ${doing}`, text: `You signed in with ${SIGN_IN[session.via]?.label ?? session.via}. Posts are read and published through GitHub, so sign out and sign in with GitHub to ${doing === 'edit' ? 'edit them' : doing}.`}, 403]};
+  }
+  return {refusal: [{error: 'no_token', title: `Sign in again to ${doing}`, text: 'This session can’t read or publish posts yet. Sign out and sign in again, so the panel gets a fresh key from GitHub.'}, 403]};
+}
+
 async function openEntry(env, session, file) {
   const match = file.match(ENTRY_FILE);
   if (!match) return [{error: 'bad_file', title: 'Not found', text: 'That isn’t a post or changelog file.'}, 404];
-  const token = await sessionGithubToken(env, session);
-  if (!token && session.via && session.via !== 'github') {
-    return [{error: 'not_github', title: 'Sign in with GitHub to edit', text: `You signed in with ${SIGN_IN[session.via]?.label ?? session.via}. Posts are read and published through GitHub, so sign out and sign in with GitHub to edit them.`}, 403];
-  }
-  if (!token) return [{error: 'no_token', title: 'Sign in again to edit', text: 'This session can’t read or publish posts yet. Sign out and sign in again, so the panel gets a fresh key from GitHub.'}, 403];
+  const {token, refusal} = await readingToken(env, session);
+  if (refusal) return refusal;
   const loaded = await readEntry(token, file);
   if (loaded.missing) return [{error: 'missing', title: 'Not found', text: 'That file isn’t on GitHub.'}, 404];
   if (loaded.error) return [{error: loaded.error, title: 'Can’t open that file', text: loaded.text}, 502];
   const entry = entryFields(loaded.text);
   return [{collection: match[1], file, sha: loaded.sha, entry, live: entry.draft ? null : `/${match[1]}/${entry.slug || match[3]}/`}, 200];
+}
+
+/**
+ * A post's versions for the console's history page: the commits on main that changed the file,
+ * newest first, and its title now (null once the file is gone from main).
+ */
+async function historyOfEntry(env, session, file) {
+  const match = file.match(ENTRY_FILE);
+  if (!match) return [{error: 'bad_file', title: 'Not found', text: 'That isn’t a post or changelog file.'}, 404];
+  const {token, refusal} = await readingToken(env, session, 'see its history');
+  if (refusal) return refusal;
+  const [history, current] = await Promise.all([entryHistory(token, file), readEntry(token, file)]);
+  for (const part of [history, current]) if (part.error) return [{error: part.error, title: 'Can’t read the history', text: part.text}, 502];
+  const title = current.missing ? null : String(frontmatter(current.text).data.title ?? '') || null;
+  return [{collection: match[1], file, title, exists: !current.missing, commits: history.commits, more: history.more}, 200];
+}
+
+/**
+ * One version of a post and the file as it is now, for the console's comparison. Either text is
+ * null when the file didn't exist then, or doesn't now. Only post and changelog files, and only a
+ * full commit id, can be asked for.
+ */
+async function versionOfEntry(env, session, file, sha) {
+  const match = file.match(ENTRY_FILE);
+  if (!match) return [{error: 'bad_file', title: 'Not found', text: 'That isn’t a post or changelog file.'}, 404];
+  if (!COMMIT_SHA.test(sha)) return [{error: 'bad_version', title: 'Not found', text: 'That isn’t a version of this file.'}, 404];
+  const {token, refusal} = await readingToken(env, session, 'compare versions');
+  if (refusal) return refusal;
+  const [commit, then, now] = await Promise.all([commitDetails(token, sha), readEntry(token, file, {ref: sha}), readEntry(token, file)]);
+  if (commit.missing) return [{error: 'missing', title: 'Not found', text: 'That version isn’t on GitHub.'}, 404];
+  for (const part of [commit, then, now]) if (part.error) return [{error: part.error, title: 'Can’t compare versions', text: part.text}, 502];
+  const title = [now, then].map((part) => (part.missing ? '' : String(frontmatter(part.text).data.title ?? ''))).find(Boolean) || null;
+  return [{collection: match[1], file, title, version: commit, then: then.missing ? null : then.text, now: now.missing ? null : now.text}, 200];
 }
 
 /**
@@ -643,7 +687,9 @@ async function saveEntry(env, session, body) {
   if (!isNew && (!ENTRY_FILE.test(file) || file.match(ENTRY_FILE)[1] !== collection)) return [{error: 'bad_file', text: 'That isn’t a post or changelog file.'}, 400];
 
   const {value, errors} = readEntryForm(form, {collection, isNew});
-  const entry = {...value, keywords: value.keywords.join('\n')};
+  // What was typed for the schedule comes back as typed, so the editor shows the same field and tick.
+  const typedDraft = form.get('draft') === '1';
+  const entry = {...value, keywords: value.keywords.join('\n'), draft: value.publishAt ? typedDraft : value.draft, publishAt: (form.get('publishAt') ?? '').trim()};
   if (errors) return [{errors, entry}, 400];
   const token = await sessionGithubToken(env, session);
   if (!token) return [{error: 'no_token', text: 'This session can’t publish yet. Sign out and sign in again with GitHub.', entry}, 403];
@@ -661,19 +707,28 @@ async function saveEntry(env, session, body) {
     if (current.error) return [{error: current.error, text: current.text, entry}, 502];
     if (current.sha !== sha) return [{error: 'conflict', text: 'The file changed on GitHub since you opened it, so nothing was published. Copy your changes, reload the editor and make them again.', entry}, 409];
     previous = current.text;
+    // Scheduling a post that is on the site takes it off until then. That needs the draft tick too,
+    // so it never happens by setting a time alone.
+    if (value.publishAt && frontmatter(previous).data.draft !== true && !typedDraft) {
+      return [{errors: {publishAt: 'This post is on the site. Scheduling it takes it off the site until then, so tick “Keep as a draft” as well if that’s what you want.'}, entry}, 400];
+    }
   }
 
   const kind = COLLECTIONS[collection].toLowerCase();
+  const when = value.publishAt ? `${describePublishAt(value.publishAt)} New York time` : '';
+  const state = when ? ` (scheduled for ${when})` : value.draft ? ' (draft)' : '';
   const from = value.source ? (() => { try { return ` from ${new URL(value.source).hostname}`; } catch { return ''; } })() : '';
   const message = value.source
-    ? `Import ${kind} “${value.title}”${from}${value.draft ? ' (draft)' : ''} via the admin panel`
-    : `${isNew ? 'Add' : 'Edit'} ${kind} “${value.title}”${value.draft ? ' (draft)' : ''} from the admin panel`;
+    ? `Import ${kind} “${value.title}”${from}${state} via the admin panel`
+    : `${isNew ? 'Add' : 'Edit'} ${kind} “${value.title}”${state} from the admin panel`;
   const result = await writeEntry(token, target, serializeEntry(value, previous), {sha: isNew ? undefined : sha, message});
   if (result.error) return [{error: result.error, text: result.text, entry}, result.error === 'conflict' ? 409 : 502];
-  const done = value.draft
-    ? `Saved “${value.title}” as a draft. It isn’t on the site.`
-    : `Published “${value.title}”. The site rebuilds in about two minutes.`;
-  return [{ok: true, file: target, draft: value.draft, title: value.title, isNew, message: done}, 200];
+  const done = when
+    ? `Scheduled “${value.title}” for ${when}. It stays a draft until then.`
+    : value.draft
+      ? `Saved “${value.title}” as a draft. It isn’t on the site.`
+      : `Published “${value.title}”. The site rebuilds in about two minutes.`;
+  return [{ok: true, file: target, draft: value.draft, scheduled: value.publishAt || null, title: value.title, isNew, message: done}, 200];
 }
 
 // ---------------------------------------------------------------------------- blog import
@@ -837,6 +892,8 @@ export async function backendRequest(request, env) {
   // Posts and changelog entries, and importing them from a feed.
   if (path === '/content/access' && !isPost) return json(await contentAccess(env, session));
   if (path === '/content/entry' && !isPost) return json(...await openEntry(env, session, url.searchParams.get('file') ?? ''));
+  if (path === '/content/history' && !isPost) return json(...await historyOfEntry(env, session, url.searchParams.get('file') ?? ''));
+  if (path === '/content/version' && !isPost) return json(...await versionOfEntry(env, session, url.searchParams.get('file') ?? '', url.searchParams.get('sha') ?? ''));
   if (path === '/content/save' && isPost) return json(...await saveEntry(env, session, body));
   if (path === '/import/feeds' && !isPost) return json({feeds: await savedFeeds(env)});
   if (path === '/import/read' && isPost) return json(...await readFeedForConsole(env, body));

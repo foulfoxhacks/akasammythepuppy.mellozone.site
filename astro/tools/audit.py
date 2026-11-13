@@ -9,6 +9,8 @@ import json
 import re
 import xml.etree.ElementTree as ET
 
+from audit_schedule import schedule_errors
+
 SOURCE = Path(__file__).resolve().parents[1]
 DIST = SOURCE / "dist"
 BASE = "https://akasammythepuppy.me"
@@ -793,6 +795,13 @@ try:
         errors.append("sitemap contains duplicate canonical URLs")
 except Exception as exc:
     errors.append(f"invalid sitemap.xml: {exc}")
+
+# Scheduled posts: only a draft carries publishAt, as a date and time with its offset
+# (tools/audit_schedule.py). Drafts aren't built, so this reads the source files.
+for section in ("blog", "changelog"):
+    for source_entry in sorted((SOURCE / "src" / "content" / section).glob("*.md")):
+        if not source_entry.name.startswith("_"):
+            errors.extend(schedule_errors(f"src/content/{section}/{source_entry.name}", source_entry.read_text(encoding="utf-8")))
 
 if errors:
     print("Astro release audit failed:")

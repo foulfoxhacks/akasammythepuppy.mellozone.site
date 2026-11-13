@@ -74,11 +74,24 @@ async function entries(collection, listed) {
       date: data.date ?? null,
       updated: data.updated ?? null,
       draft: data.draft === true,
+      // A scheduled draft's time, as stored (worker/src/entries.js); the library shows it.
+      publishAt: data.draft === true && typeof data.publishAt === 'string' ? data.publishAt : null,
       keywords: Array.isArray(data.keywords) ? data.keywords : [],
       words: body.split(/\s+/).filter((word) => /\w/.test(word)).length,
       notes
     };
   }));
+}
+
+// The scheduled publisher's evidence (tools/publish-scheduled.mjs): the UTC day it last ran, so the
+// library can say when it last checked instead of assuming it is running.
+async function scheduler() {
+  try {
+    const {polledAt} = JSON.parse(await fs.readFile(path.join(root, 'src', 'data', 'scheduled-publishing.json'), 'utf8'));
+    return {polledAt: /^\d{4}-\d{2}-\d{2}$/.test(polledAt ?? '') ? polledAt : null};
+  } catch {
+    return {polledAt: null};
+  }
 }
 
 export async function adminReport(dir = dist) {
@@ -111,7 +124,8 @@ export async function adminReport(dir = dist) {
     limits: {title: TITLE_MAX, descriptionMin: DESCRIPTION_MIN, descriptionMax: DESCRIPTION_MAX},
     sitemap: [...listed].sort(),
     pages,
-    content: {blog: await entries('blog', listed), changelog: await entries('changelog', listed)}
+    content: {blog: await entries('blog', listed), changelog: await entries('changelog', listed)},
+    scheduler: await scheduler()
   };
 }
 

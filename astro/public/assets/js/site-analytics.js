@@ -289,7 +289,7 @@
             page: {
               consentModal: {
                 title: say('Cookies on this site'),
-                description: `${say('This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, Meta Pixel measures visits that come from Facebook and Instagram, and Google AdSense shows ads on blog and changelog pages. None of them load until you choose.')} <a href="${privacy}">${say('Privacy policy')}</a>`,
+                description: `${say('This site works without cookies. If you agree, Microsoft Clarity and Google Analytics measure how pages are used, Metricool counts website visits and country data, Meta Pixel measures visits that come from Facebook and Instagram, and Google AdSense shows ads on blog and changelog pages. None of them load until you choose.')} <a href="${privacy}">${say('Privacy policy')}</a>`,
                 acceptAllBtn: say('Accept all'),
                 acceptNecessaryBtn: say('Reject all'),
                 showPreferencesBtn: say('Choose')
@@ -309,7 +309,7 @@
                   },
                   {
                     title: say('Analytics'),
-                    description: say('Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Both set their own cookies. Sentry reports errors in the site’s scripts and sets none.'),
+                    description: say('Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Metricool counts website visits and country data through a tracking pixel that does not set cookies. Sentry reports errors in the site’s scripts and sets none.'),
                     linkedCategory: 'analytics'
                   },
                   {

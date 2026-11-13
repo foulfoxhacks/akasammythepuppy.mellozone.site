@@ -1,0 +1,47 @@
+name: Export generated Astro assets
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/export-generated-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: astro
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Generate derived assets and sitemap
+        run: npm run prebuild
+
+      - name: Upload generated files
+        uses: actions/upload-artifact@v6
+        with:
+          name: generated-astro-assets
+          path: |
+            astro/public/assets/js/site-analytics.min.js
+            astro/tools/route-lastmod.json
+            astro/public/sitemap.xml
+          if-no-files-found: error
+          retention-days: 1

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate:
@@ -35,13 +35,16 @@ jobs:
       - name: Generate derived assets and sitemap
         run: npm run prebuild
 
-      - name: Upload generated files
-        uses: actions/upload-artifact@v6
-        with:
-          name: generated-astro-assets
-          path: |
-            astro/public/assets/js/site-analytics.min.js
-            astro/tools/route-lastmod.json
-            astro/public/sitemap.xml
-          if-no-files-found: error
-          retention-days: 1
+      - name: Commit generated files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/js/site-analytics.min.js tools/route-lastmod.json public/sitemap.xml
+          if git diff --cached --quiet; then
+            echo "Generated files already match their sources."
+            exit 0
+          fi
+          git commit -m "chore: refresh generated Astro assets"
+          git push origin HEAD:main

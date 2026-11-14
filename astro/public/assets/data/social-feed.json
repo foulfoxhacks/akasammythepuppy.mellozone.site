@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-14T10:20:52.955Z",
+  "generatedAt": "2026-11-14T17:04:06.817Z",
   "polledAt": "2026-11-14",
   "itemCount": 16,
   "sources": {
@@ -27,19 +27,61 @@
   },
   "items": [
     {
-      "id": "_LKONJHxVZQ",
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n2btuuxkkk2z",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "We benefit from #trueunity not destroying others...",
+      "text": "We benefit from #trueunity not destroying others... #furrycommunity #diversity #adversity #expression",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n2btuuxkkk2z",
+      "published": "2026-11-14T15:47:18.889Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-30e73d8eb22cb6775f.webp",
+      "imageWidth": 540,
+      "imageHeight": 960,
+      "imageAlt": "Bluesky preview: We benefit from #trueunity not destroying others..."
+    },
+    {
+      "id": "oV-nkqqf75A",
       "platform": "youtube",
       "kind": "video",
       "format": "short",
-      "title": "Want to see what's new?",
-      "text": "Want to see what's new? Drop a comment below and I'll share the details. #creatormerch #furry",
-      "url": "https://www.youtube.com/shorts/_LKONJHxVZQ",
-      "published": "2026-11-14T06:34:52Z",
+      "title": "We benefit from #trueunity not destroying others...#furrycommunity #diversity #adversity #expr…",
+      "text": "We benefit from #trueunity not destroying others...#furrycommunity #diversity #adversity #expression",
+      "url": "https://www.youtube.com/shorts/oV-nkqqf75A",
+      "published": "2026-11-14T15:43:15Z",
       "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-c800d42a95800925c7.webp",
+      "image": "/assets/social-cache/youtube-737c0bcbe8e82540ef.webp",
       "imageWidth": 480,
       "imageHeight": 360,
-      "imageAlt": "YouTube preview: Want to see what's new?"
+      "imageAlt": "YouTube preview: We benefit from #trueunity not destroying others...#furrycommunity #diversity #adversity #expr…"
+    },
+    {
+      "id": "18111347258214857",
+      "platform": "instagram",
+      "kind": "video",
+      "title": "We benefit from #trueunity not destroying others...",
+      "text": "We benefit from #trueunity not destroying others... #furrycommunity #diversity #adversity #expression",
+      "url": "https://www.instagram.com/reel/DfujPbMAD_s/",
+      "published": "2026-11-14T15:40:59+0000",
+      "author": "akasammythepuppy",
+      "image": "/assets/social-cache/instagram-3241170981234ec02b.webp",
+      "imageWidth": 540,
+      "imageHeight": 960,
+      "imageAlt": "Instagram preview: We benefit from #trueunity not destroying others..."
+    },
+    {
+      "id": "7708050530525924639",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "We benefit from #trueunity not destroying others...",
+      "text": "We benefit from #trueunity not destroying others... #furrycommunity #diversity #adversity #expression",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7708050530525924639?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-14T15:33:18.000Z",
+      "duration": 46,
+      "image": "/assets/social-cache/tiktok-4b70581fad5c0edeb2.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: We benefit from #trueunity not destroying others..."
     },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n2atnildas2t",
@@ -110,34 +152,6 @@
       "imageWidth": 720,
       "imageHeight": 960,
       "imageAlt": "Bluesky preview: The wait is over!"
-    },
-    {
-      "id": "7707147439676951838",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "#tiktoklive #livehighlights",
-      "text": "#tiktoklive #livehighlights",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7707147439676951838?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-12T05:08:40.000Z",
-      "duration": 60,
-      "image": "/assets/social-cache/tiktok-6742d22384f853cee4.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: #tiktoklive #livehighlights"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n23ilumbf22g",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "VRChat Furry livestream' Mello Zone Online Furry Community come join us.",
-      "text": "VRChat Furry livestream' Mello Zone Online Furry Community come join us. www.tiktok.com/t/ZT9fmgH9L7...",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n23ilumbf22g",
-      "published": "2026-11-12T03:09:26.938Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
     },
     {
       "id": "7707079404697980191",
@@ -239,20 +253,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: A Furry Community thats accepts differences?"
-    },
-    {
-      "id": "18174504670483510",
-      "platform": "instagram",
-      "kind": "video",
-      "title": "Looking for a furry community that actually accepts differences?",
-      "text": "Looking for a furry community that actually accepts differences? #VRChat #vrchatfurry #furry #furryfandom #furrycommunity #puppyminded #goodboy #inclusive",
-      "url": "https://www.instagram.com/reel/DfjkAuWiqXQ/",
-      "published": "2026-11-10T09:16:22+0000",
-      "author": "akasammythepuppy",
-      "image": "/assets/social-cache/instagram-d02820591b6f6b281b.webp",
-      "imageWidth": 720,
-      "imageHeight": 720,
-      "imageAlt": "Instagram preview: Looking for a furry community that actually accepts differences?"
     }
   ]
 }

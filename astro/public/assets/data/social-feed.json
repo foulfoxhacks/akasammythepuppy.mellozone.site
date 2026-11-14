@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-13T16:18:22.025Z",
+  "generatedAt": "2026-11-14T10:20:52.955Z",
   "polledAt": "2026-11-14",
   "itemCount": 16,
   "sources": {
@@ -17,7 +17,7 @@
     "bluesky": {
       "ok": true,
       "configured": true,
-      "count": 11
+      "count": 12
     },
     "youtube": {
       "ok": true,
@@ -27,18 +27,89 @@
   },
   "items": [
     {
-      "id": "7707541886776380702",
+      "id": "_LKONJHxVZQ",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "Want to see what's new?",
+      "text": "Want to see what's new? Drop a comment below and I'll share the details. #creatormerch #furry",
+      "url": "https://www.youtube.com/shorts/_LKONJHxVZQ",
+      "published": "2026-11-14T06:34:52Z",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-c800d42a95800925c7.webp",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: Want to see what's new?"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n2atnildas2t",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "New Furry Merch on my store, if you wanna learn more, comment below.",
+      "text": "New Furry Merch on my store, if you wanna learn more, comment below. #creatormerch #furry #akasammythepuppy #pupcommunity #clothingmerch",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n2atnildas2t",
+      "published": "2026-11-14T06:10:31.286Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-c103d615578369bb4c.webp",
+      "imageWidth": 540,
+      "imageHeight": 960,
+      "imageAlt": "Bluesky preview: New Furry Merch on my store, if you wanna learn more, comment below."
+    },
+    {
+      "id": "18105243062033384",
+      "platform": "instagram",
+      "kind": "video",
+      "title": "New creator merch is finally here!",
+      "text": "New creator merch is finally here! Check out the details on this breathable athletic tee and let me know your favorite part. #CreatorMerch #VRChat #TrueUnity",
+      "url": "https://www.instagram.com/reel/Dfth6eRhEfl/",
+      "published": "2026-11-14T06:10:08+0000",
+      "author": "akasammythepuppy",
+      "image": "/assets/social-cache/instagram-c103d615578369bb4c.webp",
+      "imageWidth": 540,
+      "imageHeight": 960,
+      "imageAlt": "Instagram preview: New creator merch is finally here!"
+    },
+    {
+      "id": "7707902635512171790",
       "platform": "tiktok",
       "kind": "video",
-      "title": "#tiktoklive #livehighlights",
-      "text": "#tiktoklive #livehighlights",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7707541886776380702?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-13T06:39:25.000Z",
-      "duration": 32,
-      "image": "/assets/social-cache/tiktok-2262daa2db74e60767.webp",
+      "title": "New Furry Merch on my store, if you wanna learn more, comment below.",
+      "text": "New Furry Merch on my store, if you wanna learn more, comment below. #creatormerch #furry #akasammythepuppy #pupcommunity #clothingmerch",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7707902635512171790?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-14T05:59:14.000Z",
+      "duration": 20,
+      "image": "/assets/social-cache/tiktok-06b7a157f59bbe73cc.webp",
       "imageWidth": 300,
       "imageHeight": 400,
-      "imageAlt": "TikTok preview: #tiktoklive #livehighlights"
+      "imageAlt": "TikTok preview: New Furry Merch on my store, if you wanna learn more, comment below."
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n2aphznlmc23",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "Bluesky post",
+      "text": "",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n2aphznlmc23",
+      "published": "2026-11-14T04:55:52.891Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-e64859d9ca024b664d.webp",
+      "imageWidth": 720,
+      "imageHeight": 960,
+      "imageAlt": "Bluesky preview: Bluesky post"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n2apg4llc223",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "The wait is over!",
+      "text": "The wait is over! The official \"Team Sammy\" performance jersey has dropped. 🐾 Built with breathable athletic fabric, neon DTFx prints, and the iconic \"Don't Worry Be Furry\" slogan on the back. The full design is here: store.akasammythepuppy.me/products/sam... #FurryArt #VRChatMerch #FurryMerch",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n2apg4llc223",
+      "published": "2026-11-14T04:54:48.864Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-c7aaa1cbbe63d16dcb.webp",
+      "imageWidth": 720,
+      "imageHeight": 960,
+      "imageAlt": "Bluesky preview: The wait is over!"
     },
     {
       "id": "7707147439676951838",
@@ -81,20 +152,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: Eyes here streaming soon Furry VRchat #furry #vrchat #livefest2026 #fyp"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mzzqwg5fbc2f",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "THE SCIENCE OF MAKING FRIENDS?!",
-      "text": "THE SCIENCE OF MAKING FRIENDS?! #furrytiktok #FurryCommunity #MakingFriends #SocialSkills #SammyThePuppy",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mzzqwg5fbc2f",
-      "published": "2026-11-11T10:33:11.330Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-4eb9fe58f1e6e95f43.webp",
-      "imageWidth": 540,
-      "imageHeight": 960,
-      "imageAlt": "Bluesky preview: THE SCIENCE OF MAKING FRIENDS?!"
     },
     {
       "id": "dK1trwHMNPw",
@@ -169,20 +226,6 @@
       "imageAlt": "YouTube preview: Good puppies roll on command #pupplay #furry #stopdropandroll #viraltiktok #furrytiktok"
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mzz5vvy2ak2o",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "Stop.",
-      "text": "Stop. Drop. Roll. Good puppies follow instructions. 🐾 #pupplay #furry #stopdropandroll #viraltiktok #furrytiktok",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mzz5vvy2ak2o",
-      "published": "2026-11-11T04:52:53.283Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-a52b16b0d6e0d2722d.webp",
-      "imageWidth": 540,
-      "imageHeight": 960,
-      "imageAlt": "Bluesky preview: Stop."
-    },
-    {
       "id": "oAKM09VU6K8",
       "platform": "youtube",
       "kind": "video",
@@ -210,49 +253,6 @@
       "imageWidth": 720,
       "imageHeight": 720,
       "imageAlt": "Instagram preview: Looking for a furry community that actually accepts differences?"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3mzx43hryqk2j",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "Looking for a furry community that actually accepts differences?",
-      "text": "Looking for a furry community that actually accepts differences? #VRChat #vrchatfurry #furry #furryfandom #furrycommunity #puppyminded #goodboy #inclusive",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3mzx43hryqk2j",
-      "published": "2026-11-10T09:14:52.770Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-3226b003b3e7656bbc.webp",
-      "imageWidth": 540,
-      "imageHeight": 960,
-      "imageAlt": "Bluesky preview: Looking for a furry community that actually accepts differences?"
-    },
-    {
-      "id": "18374821963245636",
-      "platform": "instagram",
-      "kind": "video",
-      "title": "The world's wants you to know your a good boy~~~ now whose gonna admit it.",
-      "text": "The world's wants you to know your a good boy~~~ now whose gonna admit it. #furry #goodboy #arf #puppyminded #puppy",
-      "url": "https://www.instagram.com/reel/DfeFHURuDQ9/",
-      "published": "2026-11-08T06:10:06+0000",
-      "author": "akasammythepuppy",
-      "image": "/assets/social-cache/instagram-49749041b5fe016eea.webp",
-      "imageWidth": 541,
-      "imageHeight": 960,
-      "imageAlt": "Instagram preview: The world's wants you to know your a good boy~~~ now whose gonna admit it."
-    },
-    {
-      "id": "LZ4qOwY_CsM",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "The world's wants you to know your a good boy #furry #goodboy #arf #puppyminded #puppy",
-      "text": "The world's wants you to know your a good boy #furry #goodboy #arf #puppyminded #puppy",
-      "url": "https://www.youtube.com/shorts/LZ4qOwY_CsM",
-      "published": "2026-11-08T03:11:03Z",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-ad4038dc1219ded603.webp",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: The world's wants you to know your a good boy #furry #goodboy #arf #puppyminded #puppy"
     }
   ]
 }

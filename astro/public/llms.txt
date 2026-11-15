@@ -41,9 +41,14 @@ The canonical HTML pages below are statically rendered. Software references iden
 
 ## Mello Zone
 
-- [Mello Zone Furry Community](https://mellozone.site/): Public community website, resources, editorial work, standards, events, and official links.
-- [Mello Zone Discord](https://discord.com/invite/BUvasrwDWP): Primary community conversation and onboarding hub.
-- [Mello Zone Telegram](https://t.me/mellozonefurrycommunity): Secondary community communication route.
+Mello Zone is an 18+ SFW furry community for Discord, VRChat, gaming, creators, events, and social connection.
+
+Adults only. Verification is required before member access. Nonsexual age-regression and comfort interests are welcome; they do not change real-world age or the 18+ boundary.
+
+Telegram entry is temporarily paused while public channel instructions are aligned with the official verification guide.
+
+- [Mello Zone Furry Community](https://mellozone.site/join): Public community website, resources, editorial work, standards, events, and official links.
+- [Mello Zone Discord](https://mellozone.site/joinjoin): Primary community conversation and onboarding hub.
 - [Mello Zone VRChat group](https://vrc.group/MELLO.5355): Official VRChat group for community activity.
 
 ## Optional

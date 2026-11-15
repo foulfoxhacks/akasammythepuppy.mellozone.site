@@ -2788,7 +2788,9 @@
     "/community/"
   ],
   "Read the joining guide": [
-    "/community/"
+    "/community/",
+    "/",
+    "/connect/"
   ],
   "The community property explains what Mello Zone is.": [
     "/community/"

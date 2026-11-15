@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CREDENTIALS, GITHUB, HANDLE, METHOD, SKILLS } from '../../lib/profile';
 import { CREATOR_SITE, projects } from '../../lib/shared';
 import { EXPERIENCE_SUMMARY, LANGUAGES, OTHER_REPOSITORIES, WHY_I_BUILD } from '../../lib/about';
-import { MANUAL_TITLE } from '../../lib/manual';
+import { SITE_NAME } from '../../lib/profile';
 
 const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
 ---
@@ -15,11 +15,11 @@ const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
   description={`About Sammy (${HANDLE}): why the tools exist, how they get built, the ${LANGUAGES.length} languages across ${repositoryCount} public repositories, and the work record.`}
   keywords={['Sammy', HANDLE, 'developer', 'open source', 'technical SEO', 'Unity', 'Discord integrations']}
   pageType="AboutPage"
-  title={`About Sammy, developer and builder | ${MANUAL_TITLE}`}
+  title={`About Sammy, developer and builder | ${SITE_NAME}`}
 >
   <div class="col">
-    <p class="no">3</p>
-    <h1 class="title">About the author</h1>
+    <p class="eyebrow">About</p>
+    <h1 class="title">About Sammy</h1>
     <aside class="note">
       <figure>
         <img alt="Sammy The Femboy Puppy fox logo" class="plate-img" fetchpriority="high" height="192" sizes="(min-width: 62rem) 15rem, 100vw" src="/assets/images/site-logo-192.webp" srcset="/assets/images/site-logo-192.webp 192w, /assets/images/site-logo-512.webp 512w" title="Sammy, also known as foulfoxhacks" width="192" />
@@ -30,12 +30,12 @@ const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
     <div class="prose">
       {WHY_I_BUILD.slice(1).map((paragraph) => <p>{paragraph}</p>)}
 
-      <h2 id="method"><span class="no">3.1</span>How I build</h2>
+      <h2 id="method">How I build</h2>
       <p>{METHOD.summary}</p>
       <ol>{METHOD.steps.map((step) => <li>{step}</li>)}</ol>
 
-      <h2 id="languages"><span class="no">3.2</span>Languages</h2>
-      <p>Counted across the {repositoryCount} public repositories in <a href="/tools/">section 1</a> and on <a href={GITHUB} rel="me noopener">GitHub</a>.</p>
+      <h2 id="languages">Languages</h2>
+      <p>Counted across the {repositoryCount} public repositories in <a href="/tools/">Projects</a> and on <a href={GITHUB} rel="me noopener">GitHub</a>.</p>
     </div>
     <table>
       <thead><tr><th scope="col">Language or framework</th><th scope="col">Repositories</th></tr></thead>
@@ -43,11 +43,11 @@ const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
     </table>
 
     <div class="prose">
-      <h2 id="skills"><span class="no">3.3</span>Skills</h2>
+      <h2 id="skills">Skills</h2>
       <ul>{SKILLS.map((skill) => <li>{skill.title}</li>)}</ul>
       <p><a href={`${CREATOR_SITE}/work/#work-skills`}>The evidence for each</a> is on the Work page.</p>
 
-      <h2 id="record"><span class="no">3.4</span>Work record</h2>
+      <h2 id="record">Work record</h2>
     </div>
     <table class="stack">
       <thead><tr><th scope="col">Role</th><th scope="col">Organization</th><th scope="col">Dates</th></tr></thead>
@@ -55,7 +55,7 @@ const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
     </table>
     <div class="prose">
       <p><a href={`${CREATOR_SITE}/work/#work-professional`}>Role details</a> are on the Work page.</p>
-      <h2 id="credentials"><span class="no">3.5</span>Credentials and education</h2>
+      <h2 id="credentials">Credentials and education</h2>
       <ul>{CREDENTIALS.map(({ title, kind }) => <li>{title} ({kind})</li>)}</ul>
     </div>
   </div>

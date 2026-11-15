@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { HANDLE } from '../../lib/profile';
-import { MANUAL_TITLE } from '../../lib/manual';
+import { SITE_NAME } from '../../lib/profile';
 import { CREATOR_SITE } from '../../lib/shared';
 import { absolute } from '../../lib/seo';
 import { entryPath, formatDate, isoDay, published } from '../../lib/content';
@@ -10,7 +10,7 @@ const posts = await published('blog');
 const blogNode = {
   '@type': 'Blog',
   '@id': `${absolute('/blog/')}#blog`,
-  name: `${MANUAL_TITLE} blog`,
+  name: `${SITE_NAME} blog`,
   url: absolute('/blog/'),
   blogPost: posts.map((post) => ({ '@id': `${absolute(entryPath('blog', post))}#article` }))
 };
@@ -23,10 +23,10 @@ const blogNode = {
   keywords={['developer blog', 'engineering notes', 'technical SEO', 'Cloudflare Workers', HANDLE]}
   noindex={posts.length === 0}
   pageType="CollectionPage"
-  title={`Blog: engineering write-ups | ${MANUAL_TITLE}`}
+  title={`Blog: engineering write-ups | ${SITE_NAME}`}
 >
   <div class="col">
-    <p class="no">4</p>
+    <p class="eyebrow">Writing</p>
     <h1 class="title">Blog</h1>
     <aside class="note"><p><a href="/rss.xml">RSS feed</a> for posts and changelog entries.</p></aside>
     {

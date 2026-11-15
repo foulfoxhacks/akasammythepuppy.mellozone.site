@@ -1,0 +1,36 @@
+---
+// One tool as a portfolio card: screenshot, category and status, name, summary, languages and links.
+// Used by the home page and the Projects page (/tools/).
+import ProjectImage from './ProjectImage.astro';
+import { type Project } from '../lib/shared';
+import { shortStatus, toolPath } from '../lib/tools';
+
+interface Props {
+  tool: Project;
+  /** The tag colour class, tone-1 to tone-4. */
+  tone: string;
+  /** The filter category slug, for the home page's filter bar. */
+  category?: string;
+}
+
+const { tool, tone, category } = Astro.props;
+const website = 'website' in tool ? (tool.website as string) : '';
+const websiteLabel = 'websiteLabel' in tool ? (tool.websiteLabel as string) : '';
+---
+
+<li class="project" data-category={category}>
+  <a aria-hidden="true" class="project-shot" href={toolPath(tool.slug)} tabindex="-1">
+    <ProjectImage alt={tool.mediaAlt} sizes="(min-width: 64rem) 34rem, (min-width: 44rem) 50vw, 100vw" src={tool.image} title={tool.name} />
+  </a>
+  <div class="project-body">
+    <p class="project-meta"><span class={`tag ${tone}`}>{tool.category}</span><span class="status">{shortStatus(tool)}</span></p>
+    <h3><a href={toolPath(tool.slug)}>{tool.name}</a></h3>
+    <p>{tool.summary}</p>
+    <ul aria-label="Written in" class="chips">{tool.languages.map((language) => <li>{language}</li>)}</ul>
+    <p class="project-actions">
+      <a class="btn btn-small" href={toolPath(tool.slug)}>Details</a>
+      <a class="btn btn-small btn-ghost" href={tool.repository} rel="noopener">GitHub</a>
+      {website && <a class="btn btn-small btn-ghost" href={website} rel="noopener">{websiteLabel}</a>}
+    </p>
+  </div>
+</li>

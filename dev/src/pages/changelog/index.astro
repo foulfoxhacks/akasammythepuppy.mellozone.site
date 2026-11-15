@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { MANUAL_TITLE } from '../../lib/manual';
+import { SITE_NAME } from '../../lib/profile';
 import { CREATOR_SITE, engineeringNotes } from '../../lib/shared';
 import { absolute } from '../../lib/seo';
 import { entryPath, formatDate, isoDay, published } from '../../lib/content';
@@ -11,7 +11,7 @@ const creatorNotes = engineeringNotes.slice(0, 5);
 const listNode = {
   '@type': 'ItemList',
   '@id': `${absolute('/changelog/')}#entries`,
-  name: `${MANUAL_TITLE} changelog`,
+  name: `${SITE_NAME} changelog`,
   itemListOrder: 'https://schema.org/ItemListOrderDescending',
   numberOfItems: changes.length,
   itemListElement: changes.map((entry, index) => ({ '@type': 'ListItem', position: index + 1, url: absolute(entryPath('changelog', entry)), name: entry.data.title }))
@@ -20,17 +20,17 @@ const listNode = {
 
 <BaseLayout
   breadcrumbs={[['Changelog', '/changelog/']]}
-  description={`Every revision of ${MANUAL_TITLE}, with what changed, how it works and how it was verified, plus recent engineering notes from akasammythepuppy.me.`}
+  description={`Every revision of ${SITE_NAME}, with what changed, how it works and how it was verified, plus recent engineering notes from akasammythepuppy.me.`}
   graph={[listNode]}
   keywords={['changelog', 'release notes', 'engineering notes', 'foulfoxhacks.dev']}
   pageType="CollectionPage"
-  title={`Changelog: every revision | ${MANUAL_TITLE}`}
+  title={`Changelog: every revision | ${SITE_NAME}`}
 >
   <div class="col">
-    <p class="no">5</p>
+    <p class="eyebrow">Updates</p>
     <h1 class="title">Changelog</h1>
     <aside class="note"><p><a href="/rss.xml">RSS feed</a> for posts and changelog entries.</p></aside>
-    <p class="standfirst">Every revision of this manual: what changed, how it works, and how it was checked.</p>
+    <p class="standfirst">Every revision of this site: what changed, how it works, and how it was checked.</p>
 
     <section aria-labelledby="revisions" class="part wide">
       <h2 id="revisions">Record of revisions</h2>

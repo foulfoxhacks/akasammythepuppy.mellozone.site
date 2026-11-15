@@ -2,7 +2,7 @@
 // One blog post or changelog entry: the article, its structured data, and the entries either side.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { render } from 'astro:content';
-import { MANUAL_TITLE } from '../lib/manual';
+import { SITE_NAME } from '../lib/profile';
 import { PERSON_ID, SOCIAL_CARD, WEBSITE_ID, absolute } from '../lib/seo';
 import { type Entry, type EntryCollection, entryModified, entryPath, formatDate, isoDay } from '../lib/content';
 
@@ -46,7 +46,7 @@ const articleNode = {
   graph={[articleNode]}
   keywords={entry.data.keywords}
   noindex={entry.data.draft}
-  title={`${entry.data.title} | ${MANUAL_TITLE}`}
+  title={`${entry.data.title} | ${SITE_NAME}`}
 >
   <article class="col">
     <h1 class="title">{entry.data.title}</h1>

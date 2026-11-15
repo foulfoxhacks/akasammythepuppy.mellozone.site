@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { MANUAL_TITLE } from '../../lib/manual';
+import { SITE_NAME } from '../../lib/profile';
 import { PLATFORMS } from '../../lib/about';
 
 const studies = await getCollection('case-studies');
@@ -12,17 +12,16 @@ const studies = await getCollection('case-studies');
   description="Web work by Sammy (foulfoxhacks) beyond standalone software: site redesigns, archive discovery and the web platforms behind Mello Zone and the creator site."
   keywords={['web development case study', 'website redesign', 'archive discovery', 'Mello Zone', 'Furry Con Archives']}
   pageType="CollectionPage"
-  title={`Web case studies by Sammy | ${MANUAL_TITLE}`}
+  title={`Web case studies by Sammy | ${SITE_NAME}`}
 >
   <div class="col">
-    <p class="no">2</p>
+    <p class="eyebrow">Web work</p>
     <h1 class="title">Case studies</h1>
     <section aria-labelledby="studies" class="part">
       <h2 id="studies">Studies</h2>
       {
         studies.map((study, index) => (
           <article class="entry">
-            <p class="no">2.{index + 1}</p>
             <h3><a href={`/case-studies/${study.data.slug}/`}>{study.data.title}</a></h3>
             <p>{study.data.description}</p>
           </article>
@@ -31,7 +30,7 @@ const studies = await getCollection('case-studies');
     </section>
     <section aria-labelledby="platforms" class="part">
       <h2 id="platforms">Web platforms</h2>
-      <ul class="manual-list entry">
+      <ul class="link-list">
         {PLATFORMS.map((platform) => <li><a href={platform.href}>{platform.name}</a>: {platform.tags.join(', ').toLowerCase()}.</li>)}
       </ul>
     </section>

@@ -1,6 +1,6 @@
 ---
-import { HANDLE } from '../lib/profile';
-import { MANUAL_TITLE, SECTIONS } from '../lib/manual';
+import { EMAIL, HANDLE, SITE_NAME } from '../lib/profile';
+import { CONTACT_HREF, NAV } from '../lib/nav';
 import { COMMUNITY_SITE, CREATOR_SITE, SOCIAL_LINKS } from '../lib/shared';
 
 const year = new Date().getFullYear();
@@ -15,27 +15,39 @@ const MACHINE_LINKS: ReadonlyArray<readonly [string, string]> = [
 const profiles = SOCIAL_LINKS.filter((link) => link.rel === 'me');
 ---
 
-<footer class="colophon">
-  <div aria-hidden="true" class="colophon-horizon"></div>
-  <pre aria-hidden="true" class="tailpiece">/\_/\
-( o.o )
- &gt; ^ &lt;</pre>
-  <div class="colophon-inner">
-    <p class="colophon-brand">{MANUAL_TITLE}</p>
-    <p class="sections">
-      {SECTIONS.map((section) => <a href={section.href}>{section.title}</a>)}
-      <a href={`${CREATOR_SITE}/`}>Creator site</a>
-      <a href={COMMUNITY_SITE}>Mello Zone</a>
-    </p>
-    <p>
-      {MANUAL_TITLE} is written by Sammy ({HANDLE}), set in Instrument Serif, Inter and JetBrains Mono, and served from a Cloudflare Worker. It sets no cookies and loads no analytics.
-    </p>
-    <p class="colophon-links" translate="no">
-      {profiles.map((link) => <a href={link.href} rel="me">{link.label}</a>)}
-    </p>
-    <p class="colophon-links colophon-machine" translate="no">
-      {MACHINE_LINKS.map(([href, label]) => <a href={href}>{label}</a>)}
-    </p>
-    <p class="colophon-legal" translate="no">© {year} Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</p>
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-name">{HANDLE}<span aria-hidden="true" class="footer-fox">/\_/\</span></p>
+      <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    </div>
+    <nav aria-label="Footer" class="footer-cols">
+      <div>
+        <p class="footer-head">Site</p>
+        <ul>
+          <li><a href="/">Home</a></li>
+          {NAV.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
+          <li><a href={CONTACT_HREF}>Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-head">Elsewhere</p>
+        <ul translate="no">
+          <li><a href={`${CREATOR_SITE}/`}>Creator site</a></li>
+          <li><a href={COMMUNITY_SITE}>Mello Zone</a></li>
+          {profiles.map((link) => <li><a href={link.href} rel="me">{link.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="footer-head">Feeds</p>
+        <ul translate="no">
+          {MACHINE_LINKS.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="footer-base">
+    <p>{SITE_NAME} is written by Sammy ({HANDLE}), set in Bricolage Grotesque, Inter and JetBrains Mono, and served from a Cloudflare Worker. It sets no cookies and loads no analytics.</p>
+    <p translate="no">© {year} Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</p>
   </div>
 </footer>

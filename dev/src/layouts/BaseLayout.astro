@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import displayFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 import textFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -80,7 +80,8 @@ const structuredData = {
     {alternateMarkdown && <link href={alternateMarkdown} rel="alternate" type="text/markdown" />}
     <link href="/rss.xml" rel="alternate" title={`${SITE_NAME} blog and changelog`} type="application/rss+xml" />
     <link href={`${CREATOR_SITE}/`} rel="me" />
-    <meta content="#05060d" name="theme-color" />
+    <meta content="#fbfaf6" media="(prefers-color-scheme: light)" name="theme-color" />
+    <meta content="#111216" media="(prefers-color-scheme: dark)" name="theme-color" />
     <meta content={SITE_NAME} property="og:site_name" />
     <meta content="en_US" property="og:locale" />
     <meta content={article ? 'article' : pageType === 'ProfilePage' ? 'profile' : 'website'} property="og:type" />
@@ -110,8 +111,6 @@ const structuredData = {
     <script is:inline set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} type="application/ld+json" />
   </head>
   <body>
-    <div aria-hidden="true" class="nebula"></div>
-    <canvas aria-hidden="true" class="sky"></canvas>
     <Header />
     <main id="main">
       {
@@ -127,8 +126,5 @@ const structuredData = {
       <slot />
     </main>
     <Footer />
-    <script>
-      import '../scripts/sky';
-    </script>
   </body>
 </html>

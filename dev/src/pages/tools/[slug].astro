@@ -7,7 +7,6 @@ import { HANDLE } from '../../lib/profile';
 import { projects, sourceLink, type Project } from '../../lib/shared';
 import { PERSON_ID, absolute } from '../../lib/seo';
 import { relatedTools, releaseUrl, reviewedLabel, toolPath } from '../../lib/tools';
-import { toolNumber } from '../../lib/manual';
 
 export function getStaticPaths() {
   return projects.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
@@ -16,7 +15,6 @@ export function getStaticPaths() {
 const { tool } = Astro.props as { tool: Project };
 const path = toolPath(tool.slug);
 const canonical = absolute(path);
-const no = toolNumber(tool);
 const related = relatedTools(tool);
 const website = 'website' in tool ? (tool.website as string) : '';
 const websiteLabel = 'websiteLabel' in tool ? (tool.websiteLabel as string) : '';
@@ -44,15 +42,19 @@ const entity = {
 
 <BaseLayout
   alternateMarkdown={`/tools/${tool.slug}.md`}
-  breadcrumbs={[['Tools', '/tools/'], [tool.name, path]]}
+  breadcrumbs={[['Projects', '/tools/'], [tool.name, path]]}
   description={tool.summary}
   graph={[entity]}
   keywords={keywords}
   title={tool.searchTitle}
 >
   <article class="col">
-    <p class="no">{no}</p>
+    <p class="eyebrow">{tool.category}</p>
     <h1 class="title">{tool.name}</h1>
+    <p class="page-actions">
+      <a class="btn" href={tool.repository} rel="noopener">GitHub</a>
+      {website && <a class="btn btn-ghost" href={website} rel="noopener">{websiteLabel}</a>}
+    </p>
     <aside class="note">
       <dl class="facts">
         <dt>Type</dt><dd>{tool.category}</dd>
@@ -68,41 +70,41 @@ const entity = {
     <p class="standfirst">{tool.summary}</p>
 
     <div class="prose">
-      <h2 id="problem"><span class="no">{no}.1</span>What problem does {tool.name} solve?</h2>
+      <h2 id="problem">What problem does {tool.name} solve?</h2>
       <p>{tool.problem}</p>
       <h3>Is it ready to use?</h3>
       <p>{tool.statusDetail}</p>
       <figure class="fig">
         <ProjectImage alt={tool.mediaAlt} eager sizes="(min-width: 62rem) 39rem, 100vw" src={tool.image} title={`${tool.name}: ${tool.mediaKind}`} />
-        <figcaption><b>Fig. {no}</b> {tool.mediaCaption}</figcaption>
+        <figcaption>{tool.mediaCaption}</figcaption>
       </figure>
 
-      <h2 id="features"><span class="no">{no}.2</span>What does it do?</h2>
+      <h2 id="features">What does it do?</h2>
       <ul>{tool.features.map((feature) => <li>{feature}</li>)}</ul>
 
-      <h2 id="install"><span class="no">{no}.3</span>How do I install {tool.name}?</h2>
+      <h2 id="install">How do I install {tool.name}?</h2>
       <p>You will need:</p>
       <ul>{tool.requirements.map((item) => <li>{item}</li>)}</ul>
       <p>{tool.installIntro}</p>
       <pre><code>{tool.install}</code></pre>
       <p>{tool.installNote}</p>
 
-      <h2 id="limits"><span class="no">{no}.4</span>What are its known limits?</h2>
+      <h2 id="limits">What are its known limits?</h2>
       <div class="caution">
         <p>Caution</p>
         <ul>{tool.limitations.map((limit) => <li>{limit}</li>)}</ul>
       </div>
 
-      <h2 id="docs"><span class="no">{no}.5</span>Where is the documentation?</h2>
+      <h2 id="docs">Where is the documentation?</h2>
       <ul>{tool.docs.map((doc) => <li><a href={sourceLink(tool, doc.path)} rel="noopener">{doc.label}</a></li>)}</ul>
       <p>{tool.licenseNote}</p>
 
-      <h2 id="releases"><span class="no">{no}.6</span>What changed recently?</h2>
+      <h2 id="releases">What changed recently?</h2>
       <p>{tool.releaseNote} <a href={releaseUrl(tool)} rel="noopener">{tool.releaseLabel ?? 'Release history'}</a>.</p>
       {
         related.length > 0 && (
           <p>
-            See also {related.map((other, index) => <>{index > 0 && ' and '}<a href={toolPath(other.slug)}>{toolNumber(other)}, {other.name}</a></>)}.
+            See also {related.map((other, index) => <>{index > 0 && ' and '}<a href={toolPath(other.slug)}>{other.name}</a></>)}.
           </p>
         )
       }

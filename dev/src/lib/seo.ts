@@ -79,7 +79,7 @@ export async function indexableRoutes(): Promise<Route[]> {
   const routes: Route[] = [
     { path: '/', title: 'Home', lastmod: latest([reviewed, about, ...changeDates, ...postDates]) },
     { path: '/about/', title: 'About', lastmod: about },
-    { path: '/tools/', title: 'Tools', lastmod: reviewed },
+    { path: '/tools/', title: 'Projects', lastmod: reviewed },
     ...projects.map((tool) => ({ path: `/tools/${tool.slug}/`, title: tool.name, lastmod: new Date(`${tool.reviewed}T12:00:00Z`) })),
     { path: '/case-studies/', title: 'Case studies', lastmod: latest(studies.map((study) => study.data.updated)) },
     ...studies.map((study) => ({ path: `/case-studies/${study.data.slug}/`, title: study.data.title, lastmod: study.data.updated })),

@@ -4,8 +4,7 @@
 //
 // Choices are stored in this browser only and shown as data attributes on <html>:
 //   data-theme          dark | light | contrast, resolved from the choice; "system" follows the
-//                       device's colour-scheme and contrast settings. Deep space (dark) is the
-//                       default, unless the device asks for more contrast.
+//                       device's colour-scheme and contrast settings
 //   data-theme-choice   system | dark | light | contrast, what the visitor picked
 //   data-text           large | larger
 //   data-spacing        wide
@@ -32,7 +31,7 @@ export const TOGGLES = {
 
 /**
  * Runs in <head> before the first paint, so a saved theme or text size never flashes in after the
- * page appears. Without JavaScript nothing is set, the site shows Deep space, and the
- * settings button stays hidden because it could not work.
+ * page appears. Without JavaScript nothing is set, the site follows the device, and the settings
+ * button stays hidden because it could not work.
  */
-export const APPLY_SAVED = `(()=>{const d=document.documentElement;let p={};try{p=JSON.parse(localStorage.getItem('${DISPLAY_STORAGE_KEY}')||'{}')||{}}catch(e){}const m=q=>matchMedia(q).matches;const c=['system','light','contrast'].includes(p.theme)?p.theme:'dark';d.dataset.themeChoice=c;d.dataset.theme=c==='dark'?(m('(prefers-contrast: more)')&&!p.theme?'contrast':'dark'):c!=='system'?c:m('(prefers-contrast: more)')?'contrast':m('(prefers-color-scheme: dark)')?'dark':'light';for(const[k,v]of[['text',['large','larger']],['spacing',['wide']],['font',['readable']],['links',['underline']],['motion',['reduce']]])if(v.includes(p[k]))d.dataset[k]=p[k];try{const t=+localStorage.getItem('${TICKER_STORAGE_KEY}');if(t&&Date.now()-t<${TICKER_HIDE_MS})d.dataset.ticker='hidden'}catch(e){}d.dataset.displayReady=''})();`;
+export const APPLY_SAVED = `(()=>{const d=document.documentElement;let p={};try{p=JSON.parse(localStorage.getItem('${DISPLAY_STORAGE_KEY}')||'{}')||{}}catch(e){}const m=q=>matchMedia(q).matches;const c=['dark','light','contrast'].includes(p.theme)?p.theme:'system';d.dataset.themeChoice=c;d.dataset.theme=c!=='system'?c:m('(prefers-contrast: more)')?'contrast':m('(prefers-color-scheme: dark)')?'dark':'light';for(const[k,v]of[['text',['large','larger']],['spacing',['wide']],['font',['readable']],['links',['underline']],['motion',['reduce']]])if(v.includes(p[k]))d.dataset[k]=p[k];try{const t=+localStorage.getItem('${TICKER_STORAGE_KEY}');if(t&&Date.now()-t<${TICKER_HIDE_MS})d.dataset.ticker='hidden'}catch(e){}d.dataset.displayReady=''})();`;

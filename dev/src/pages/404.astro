@@ -1,15 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { MANUAL_TITLE, SECTIONS } from '../lib/manual';
+import { SITE_NAME } from '../lib/profile';
+import { CONTACT_HREF, NAV } from '../lib/nav';
 ---
 
-<BaseLayout description="This page does not exist on foulfoxhacks.dev. The home page, the tools and the changelog are a click away." noindex title={`Page not found | ${MANUAL_TITLE}`}>
+<BaseLayout description="This page does not exist on foulfoxhacks.dev. The home page, the tools and the changelog are a click away." noindex title={`Page not found | ${SITE_NAME}`}>
   <div class="col">
-    <h1 class="title">This page is not in the manual</h1>
+    <p class="eyebrow">404</p>
+    <h1 class="title">Page not found</h1>
     <p class="standfirst">Nothing lives at this address. Try one of the sections instead.</p>
-    <ul class="manual-list entry">
-      <li><a href="/">The title page</a></li>
-      {SECTIONS.map((section) => <li><a href={section.href}>{section.no}. {section.title}</a></li>)}
+    <ul class="link-list">
+      <li><a href="/">Home</a></li>
+      {NAV.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
+      <li><a href={CONTACT_HREF}>Contact</a></li>
     </ul>
   </div>
 </BaseLayout>

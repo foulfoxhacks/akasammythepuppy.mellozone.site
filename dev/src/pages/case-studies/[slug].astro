@@ -1,7 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { MANUAL_TITLE } from '../../lib/manual';
+import { SITE_NAME } from '../../lib/profile';
 import { PERSON_ID, WEBSITE_ID, absolute } from '../../lib/seo';
 import { formatDate, isoDay } from '../../lib/content';
 
@@ -33,10 +33,10 @@ const entity = {
   description={data.description}
   graph={[entity]}
   keywords={data.keywords}
-  title={`${data.title} | ${MANUAL_TITLE}`}
+  title={`${data.title} | ${SITE_NAME}`}
 >
   <article class="col">
-    <p class="no">2.1</p>
+    <p class="eyebrow">Case study</p>
     <h1 class="title">{data.title}</h1>
     <aside class="note">
       <dl class="facts">

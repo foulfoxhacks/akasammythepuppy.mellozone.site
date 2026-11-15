@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
 import { GITHUB, HANDLE } from '../../lib/profile';
 import { projects } from '../../lib/shared';
 import { OTHER_REPOSITORIES, REPOSITORIES_POLLED } from '../../lib/about';
 import { PERSON_ID, absolute } from '../../lib/seo';
 import { formatDate, isoDay } from '../../lib/content';
-import { shortStatus, toolPath } from '../../lib/tools';
-import { MANUAL_TITLE, toolNumber } from '../../lib/manual';
+import { toolPath } from '../../lib/tools';
+import { SITE_NAME } from '../../lib/profile';
 
 const listNode = {
   '@type': 'ItemList',
@@ -19,26 +20,23 @@ const listNode = {
 ---
 
 <BaseLayout
-  breadcrumbs={[['Tools', '/tools/']]}
+  breadcrumbs={[['Projects', '/tools/']]}
   description="Open-source tools by Sammy (foulfoxhacks): a technical SEO toolkit, Discord Rich Presence bridges, song requests for streamers, and Unity editor tooling."
   graph={[listNode]}
   keywords={['developer tools', 'open source', 'technical SEO toolkit', 'Discord Rich Presence', 'Unity tools', 'streaming tools', HANDLE]}
   pageType="CollectionPage"
-  title={`Developer tools by Sammy | ${MANUAL_TITLE}`}
+  title={`Developer tools by Sammy | ${SITE_NAME}`}
 >
   <div class="col">
-    <p class="no">1</p>
-    <h1 class="title">Tools</h1>
+    <p class="eyebrow">Projects</p>
+    <h1 class="title">Developer tools</h1>
     <p class="standfirst">Every entry says what the tool needs, how to install it, and where it falls short.</p>
 
     <section aria-labelledby="reviewed" class="part wide">
       <h2 id="reviewed">Reviewed tools</h2>
-      <table class="stack">
-        <thead><tr><th scope="col">No.</th><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Status</th></tr></thead>
-        <tbody>
-          {projects.map((tool) => <tr><td class="nowrap">{toolNumber(tool)}</td><th scope="row"><a href={toolPath(tool.slug)}>{tool.name}</a></th><td>{tool.summary}</td><td class="nowrap">{shortStatus(tool)}</td></tr>)}
-        </tbody>
-      </table>
+      <ul class="project-grid">
+        {projects.map((tool, index) => <ProjectCard tone={`tone-${(index % 4) + 1}`} tool={tool} />)}
+      </ul>
     </section>
 
     <section aria-labelledby="more" class="part wide">

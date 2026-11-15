@@ -1,60 +1,55 @@
 ---
-title: "The manual moved under a night sky"
-summary: "A full redesign of foulfoxhacks.dev: a starfield behind every page, glass panels, a planet for each tool, a signal panel for web work and a timeline of changes. The addresses and content stay the same."
-description: "foulfoxhacks.dev is redesigned under a night sky: a starfield, glass panels, a planet for each tool and a timeline of changes."
+title: "From a manual to a portfolio"
+summary: "foulfoxhacks.dev is now a developer portfolio: a hero, About me, Projects, Experience, Skills, the blog and changelog, and Contact. A space-themed redesign went live first and was replaced the same day."
+description: "foulfoxhacks.dev is now a developer portfolio, with projects, experience, skills, the blog and changelog, and contact on one home page."
 date: 2026-11-14
 slug: deep-space-redesign
 keywords:
   - foulfoxhacks.dev
-  - The Fox Manual
+  - developer portfolio
   - web design
   - redesign
   - developer tools
 ---
 
-Sammy asked for a full redesign and picked two space-themed developer portfolios as references. The
-Fox Manual keeps its name, its numbered sections and every word of its content, but it now sits
-under a night sky instead of on paper.
+Sammy asked for a full redesign of the developer site, modelled on two developer portfolios. The
+first attempt kept the site's manual structure and gave it a space theme with a starfield. It was
+live for part of November 14, and it was the wrong brief: Sammy wanted an actual portfolio, and no
+space theme. This entry covers the portfolio that replaced it the same day.
 
 ## What changed
 
-- **A sky behind every page.** Stars twinkle and drift a little as you scroll, with the occasional
-  shooting star, over a faint nebula. It's decoration only: screen readers skip it, it stops while
-  the tab is hidden, and it stands still when your device or Display settings ask for reduced motion.
-- **The home page** opens on a badge, the fox in orbit, and Sammy's question, "Why am I doing this
-  manually?", over a planet's glowing horizon. The contents list is now a row of five cards.
-- **Tools** are glass cards, each with its own planet over the corner, its category, status,
-  screenshot, and buttons for its page and its GitHub repository.
-- **Web work** is a signal panel: the Furry Con Archives case study first, then the web platforms
-  that are also running.
-- **Latest changes** run down a timeline beside the live Discord status.
-- **The header** is a floating glass bar with the sections in the middle. On a phone the sections
-  scroll sideways.
-- **Inner pages** keep their reading column. The facts (status, license, source) sit on a glass
-  sheet beside it on wide screens and above it on narrower ones, commands sit in a terminal window,
-  and known limits sit in a caution panel.
-- **Themes.** Deep space is the default. Display settings offer Daylight, High contrast and Match my
-  device. They used to be named Paper and Night edition, and the site used to follow your device by
-  default.
-- **The type** is Instrument Serif for headlines, Inter for text and JetBrains Mono for labels and
-  code, all served from this site. Vollkorn is gone.
+- **The home page is a portfolio.** It opens on "Sammy, also known as foulfoxhacks", Sammy's intro,
+  the logo with "Why am I doing this manually?" in a speech bubble, the live Discord status, and four
+  numbers: tools, public repositories, languages and changelog entries.
+- **About me** has Sammy's own words on why the tools exist, the six steps of how Sammy builds, and a
+  card of facts.
+- **Projects** shows every tool as a card with its screenshot, category, status, languages and
+  links, followed by the Furry Con Archives case study and the web platforms. Filter buttons narrow
+  the list by category.
+- **Experience** is a numbered timeline of the work record, beside credentials and education.
+- **Skills** has a card for each skill with its tools and evidence, and every language with the
+  number of repositories that use it.
+- **Blog and changelog** shows the latest posts and changes, and **Contact** closes the page.
+- **No more manual.** The section numbers, figure numbers and "The Fox Manual" name are gone from
+  the pages. The header says foulfoxhacks, the /tools/ page is called Projects, and page titles end
+  in foulfoxhacks.dev.
+- **The look** is light or dark, following your device, with the fox's orange as the accent, bold
+  Bricolage Grotesque headlines, Inter for text and JetBrains Mono for labels. Display settings
+  offer Light, Dark, High contrast and Match my device.
 
-## Under the hood
-
-- The starfield is one small script, `src/scripts/sky.ts`, drawing on a canvas. The theme tells it
-  what colour and brightness to use through two CSS custom properties, so High contrast turns it off
-  without any extra code.
-- Cards fade in as they scroll into view using CSS scroll-driven animations. Browsers without them
-  just show the cards.
-- The design adds no third-party requests, and the Content Security Policy is unchanged.
+Every address stays the same, and the sitemap lists the same pages as before. All the text comes
+from Sammy's existing pages and project records.
 
 ## Verification
 
-- `npm run test:worker` (17 checks) and `npm run test:built` (110 checks) pass, as does `wrangler deploy --dry-run`.
-- The home, tools, tool, About and 404 pages were checked through the Worker preview at 375, 1024,
-  1280 and 1440 pixels wide, with no horizontal scrolling and no console errors.
-- Two problems turned up along the way. At exactly 1024 pixels the wide tables ran past the right
-  edge, so the side-sheet layout now starts at 1088 pixels. The planet horizon under the home page
-  ended in a hard edge, so its surface now fades into the sky.
-- Display settings were checked: Daylight applies at once and survives a reload, and Escape closes
-  the panel. Deep space, Daylight and High contrast were each checked on the home page.
+- `npm run test:worker` (17 checks) and `npm run test:built` (110 checks) pass, as does
+  `wrangler deploy --dry-run`.
+- The sitemap's URLs were compared with the live sitemap before release: the same 19 pages.
+- The home, Projects, tool and About pages were checked through the Worker preview at phone, tablet
+  and desktop widths, in light and dark, with no horizontal scrolling and no console errors. The
+  project filters were checked: Streaming tools shows the two streaming tools, and Web work shows the
+  case study and the three platforms.
+- Two things were fixed along the way. On a phone the header's GitHub button wrapped onto a second
+  row, so it is hidden there; GitHub is still in the hero and the footer. A long install button on
+  tool pages wrapped onto two lines, so it was removed; the install section is still on each page.

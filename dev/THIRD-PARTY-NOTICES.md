@@ -26,21 +26,22 @@ OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## Instrument Serif, Inter and JetBrains Mono
+## Bricolage Grotesque, Inter and JetBrains Mono
 
-The deep-space design is set in three typefaces, each installed from Fontsource and served from this
-site, and each licensed under the SIL Open Font License, Version 1.1. The full license is in each
+The portfolio is set in three typefaces, each installed from Fontsource and served from this site,
+and each licensed under the SIL Open Font License, Version 1.1. The full license is in each
 package's `LICENSE` file.
 
-- **Instrument Serif** (`@fontsource/instrument-serif`), headlines. Copyright 2022 The Instrument
-  Serif Project Authors (https://github.com/Instrument/instrument-serif).
+- **Bricolage Grotesque** (`@fontsource-variable/bricolage-grotesque`), headlines. Copyright 2022
+  The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage).
 - **Inter** (`@fontsource-variable/inter`), text. Copyright 2016 The Inter Project Authors
   (https://github.com/rsms/inter).
 - **JetBrains Mono** (`@fontsource/jetbrains-mono`), labels and code. Copyright 2020 The JetBrains
   Mono Project Authors (https://github.com/JetBrains/JetBrainsMono).
 
-Releases from The Fox Manual (November 5, 2026) until the deep-space design were set in Vollkorn,
-copyright 2018 The Vollkorn Project Authors, under the same license.
+Earlier releases were set in Vollkorn (copyright 2018 The Vollkorn Project Authors) and, briefly on
+November 14, 2026, in Instrument Serif (copyright 2022 The Instrument Serif Project Authors), both
+under the same license.
 
 ## Atkinson Hyperlegible
 

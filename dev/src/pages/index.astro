@@ -1,6 +1,6 @@
 ---
-// The title page, then the manual's first section. It opens on Sammy's own question, carries a real
-// contents list, and each tool leads with the problem it was built for.
+// The home page: a launch pad under a night sky. It opens on Sammy's own question, carries the
+// contents of the site, and each tool is a planet that leads with the problem it was built for.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectImage from '../components/ProjectImage.astro';
@@ -28,6 +28,9 @@ const notes = [
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 4);
 const opening = DEVELOPMENT_INTRO.slice(0, DEVELOPMENT_INTRO.indexOf('.') + 1);
+const pad = (value: number | string) => String(value).padStart(2, '0');
+// Decorative signal strength for the web-work panel: the case studies lock fully, platforms less.
+const bars = (strength: number) => Array.from({ length: 5 }, (_, index) => index < strength);
 ---
 
 <BaseLayout
@@ -36,77 +39,142 @@ const opening = DEVELOPMENT_INTRO.slice(0, DEVELOPMENT_INTRO.indexOf('.') + 1);
   pageType="ProfilePage"
   title={`${MANUAL_TITLE}: open-source developer tools by Sammy`}
 >
-  <section aria-labelledby="hero" class="cover">
-    <p class="cover-mark"><span>{MANUAL_TITLE}, by Sammy ({HANDLE})</span><span>Revised {revised()}</span></p>
-    <h1 id="hero">Why am I doing this <em>manually?</em></h1>
-    <figure class="plate">
-      <img alt="Sammy The Femboy Puppy fox logo" fetchpriority="high" height="192" sizes="(max-width: 44rem) 9rem, 15rem" src="/assets/images/site-logo-192.webp" srcset="/assets/images/site-logo-192.webp 192w, /assets/images/site-logo-512.webp 512w" title="Sammy, also known as foulfoxhacks" width="192" />
-    </figure>
-    <div class="cover-foot">
-      <p class="cover-lead">{opening}</p>
+  <section aria-labelledby="hero" class="hero">
+    <div class="hero-inner">
+      <p class="badge"><span aria-hidden="true" class="beacon"></span><span>{MANUAL_TITLE}, by Sammy ({HANDLE})</span><span aria-hidden="true" class="badge-sep"></span><span>Revised {revised()}</span></p>
+      <figure class="orbit">
+        <span aria-hidden="true" class="orbit-ring"><span class="orbit-moon"></span></span>
+        <span aria-hidden="true" class="orbit-ring orbit-ring-outer"><span class="orbit-moon"></span></span>
+        <img alt="Sammy The Femboy Puppy fox logo" fetchpriority="high" height="192" sizes="(max-width: 44rem) 7rem, 9rem" src="/assets/images/site-logo-192.webp" srcset="/assets/images/site-logo-192.webp 192w, /assets/images/site-logo-512.webp 512w" title="Sammy, also known as foulfoxhacks" width="192" />
+      </figure>
+      <h1 id="hero">Why am I doing this <em>manually?</em></h1>
+      <p class="hero-lead">{opening}</p>
       <nav aria-label="Contents" class="contents">
         <ol>
-          {SECTIONS.map((section) => <li><a href={section.href}>{section.no}. {section.title}</a><span aria-hidden="true" class="leader"></span><span class="count">{counts[section.href]}</span></li>)}
+          {
+            SECTIONS.map((section) => (
+              <li>
+                <a href={section.href}>
+                  <span class="contents-no">{pad(section.no)}</span>
+                  <span class="contents-title">{section.title}</span>
+                  <span class="contents-count">{counts[section.href]}</span>
+                </a>
+              </li>
+            ))
+          }
         </ol>
       </nav>
     </div>
+    <div aria-hidden="true" class="horizon"></div>
+    <span aria-hidden="true" class="scroll-cue"></span>
   </section>
 
-  <div class="col">
-    <section aria-labelledby="fix" class="part">
-      <p class="no part-no">1</p>
-      <h2 id="fix">What are you trying to fix?</h2>
-      {
-        projects.map((tool) => (
-          <article class="entry">
-            <p class="no">{toolNumber(tool)}</p>
-            <h3><a href={toolPath(tool.slug)}>{tool.name}</a></h3>
-            <aside class="note">
-              <figure>
-                <ProjectImage alt={tool.mediaAlt} sizes="15rem" src={tool.image} title={tool.name} />
-                <figcaption><b>Fig. {toolNumber(tool)}</b> {tool.category}. {shortStatus(tool)}, in {tool.languages.slice(0, 2).join(' and ')}.</figcaption>
+  <div class="stage">
+    <section aria-labelledby="fix" class="band">
+      <header class="band-head">
+        <p class="kicker"><span>01</span>Tools</p>
+        <h2 id="fix">What are you trying to fix?</h2>
+      </header>
+      <div class="tools">
+        {
+          projects.map((tool, index) => (
+            <article class={`tool reveal planet-${(index % 6) + 1}`}>
+              <span aria-hidden="true" class="planet" />
+              <div class="tool-top">
+                <span class="pill">{tool.category}</span>
+                <span class="tool-status">{shortStatus(tool)}</span>
+              </div>
+              <h3><a href={toolPath(tool.slug)}>{tool.name}</a></h3>
+              <p class="tool-fig"><b>Fig. {toolNumber(tool)}</b> {tool.category}. {shortStatus(tool)}, in {tool.languages.slice(0, 2).join(' and ')}.</p>
+              <p class="tool-problem">{tool.problem}</p>
+              <figure class="tool-shot">
+                <ProjectImage alt={tool.mediaAlt} sizes="(min-width: 64rem) 30rem, 100vw" src={tool.image} title={tool.name} />
               </figure>
-            </aside>
-            <p>{tool.problem}</p>
-          </article>
-        ))
-      }
-      <p class="entry"><a href="/tools/">Every tool and repository</a>, with install steps and known limits.</p>
+              <div class="tool-actions">
+                <a class="btn" href={toolPath(tool.slug)}>Details</a>
+                <a class="btn btn-ghost" href={tool.repository} rel="noopener">GitHub</a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+      <p class="band-more"><a href="/tools/">Every tool and repository</a>, with install steps and known limits.</p>
     </section>
 
-    <section aria-labelledby="web" class="part">
-      <p class="no part-no">2</p>
-      <h2 id="web">Web work</h2>
-      {
-        studies.map((study) => (
-          <article class="entry">
-            <h3><a href={`/case-studies/${study.data.slug}/`}>{study.data.title}</a></h3>
-            <p>{study.data.summary}</p>
-          </article>
-        ))
-      }
-      <p class="entry">Also running: {PLATFORMS.map((platform, index) => <>{index > 0 && ', '}<a href={platform.href}>{platform.name}</a></>)}.</p>
+    <section aria-labelledby="web" class="band">
+      <header class="band-head">
+        <p class="kicker"><span>02</span>Case studies</p>
+        <h2 id="web">Web work</h2>
+      </header>
+      <div class="uplink reveal">
+        <div aria-hidden="true" class="uplink-head"><span>foulfoxhacks.dev / uplink</span><span>{pad(studies.length + PLATFORMS.length)} signals</span></div>
+        <ol class="uplink-list">
+          {
+            studies.map((study, index) => (
+              <li class="uplink-row uplink-feature">
+                <span aria-hidden="true" class="uplink-id">CS-{pad(index + 1)}</span>
+                <div class="uplink-body">
+                  <h3><a href={`/case-studies/${study.data.slug}/`}>{study.data.title}</a></h3>
+                  <p>{study.data.summary}</p>
+                </div>
+                <span aria-hidden="true" class="signal">{bars(5).map((on) => <i class={on ? 'on' : undefined} />)}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="uplink-label">Also running:</p>
+        <ul class="uplink-list">
+          {
+            PLATFORMS.map((platform, index) => (
+              <li class="uplink-row">
+                <span aria-hidden="true" class="uplink-id">WB-{pad(index + 1)}</span>
+                <div class="uplink-body">
+                  <a class="uplink-name" href={platform.href}>{platform.name}</a>
+                  <span class="uplink-tags">{platform.tags.join(' · ')}</span>
+                </div>
+                <span aria-hidden="true" class="signal">{bars(4 - (index % 2)).map((on) => <i class={on ? 'on' : undefined} />)}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </section>
 
-    <section aria-labelledby="notes" class="part">
-      <p class="no part-no">5</p>
-      <h2 id="notes">Latest changes</h2>
-      <aside class="note">
-        <p><b>Right now</b></p>
-        <LivePresence client:visible />
-      </aside>
-      <table class="stack">
-        <thead><tr><th scope="col">Date</th><th scope="col">Change</th><th scope="col">Where</th></tr></thead>
-        <tbody>
-          {notes.map((note) => <tr><td class="nowrap"><time datetime={isoDay(note.date)}>{formatDate(note.date, 'short')}</time></td><th scope="row"><a href={note.url}>{note.title}</a></th><td class="nowrap">{note.site}</td></tr>)}
-        </tbody>
-      </table>
-      <p class="entry"><a href="/changelog/">The full changelog</a>.</p>
+    <section aria-labelledby="notes" class="band">
+      <header class="band-head">
+        <p class="kicker"><span>05</span>Changelog</p>
+        <h2 id="notes">Latest changes</h2>
+      </header>
+      <div class="changes">
+        <aside class="status reveal">
+          <p class="status-label"><span aria-hidden="true" class="beacon"></span><b>Right now</b></p>
+          <LivePresence client:visible />
+        </aside>
+        <ol class="timeline">
+          {
+            notes.map((note, index) => (
+              <li class="reveal">
+                <span aria-hidden="true" class="timeline-no">{pad(index + 1)}</span>
+                <div class="timeline-card">
+                  <p class="timeline-meta"><time datetime={isoDay(note.date)}>{formatDate(note.date, 'short')}</time><span class="pill">{note.site}</span></p>
+                  <h3><a href={note.url}>{note.title}</a></h3>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <p class="band-more"><a href="/changelog/">The full changelog</a>.</p>
     </section>
 
-    <section aria-labelledby="contact" class="part" id="write">
+    <section aria-labelledby="contact" class="band contact reveal" id="write">
       <h2 id="contact">Correspondence</h2>
-      <p class="entry">Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>, open an issue on <a href={GITHUB} rel="me noopener">GitHub</a>, or find me on the <a href={DISCORD_INVITE}>Mello Zone Discord</a>.</p>
+      <p>Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>, open an issue on <a href={GITHUB} rel="me noopener">GitHub</a>, or find me on the <a href={DISCORD_INVITE}>Mello Zone Discord</a>.</p>
+      <p class="contact-actions">
+        <a class="btn" href={`mailto:${EMAIL}`}>Email</a>
+        <a class="btn btn-ghost" href={GITHUB} rel="me noopener">GitHub</a>
+        <a class="btn btn-ghost" href={DISCORD_INVITE}>Discord</a>
+      </p>
     </section>
   </div>
 </BaseLayout>

@@ -72,12 +72,19 @@ connected the ticker links to the Spotify profile instead. To connect it once:
 
 The client secret and refresh token stay Worker secrets; no browser ever sees them.
 
-## Themes and display settings
+## Design, themes and display settings
 
-The themes are named for a printed page: Paper, Night edition and High contrast, and the site follows
-the device until a visitor chooses. Display settings offer the same choices as the creator site — theme,
+The site sits under a night sky: a starfield canvas (`src/scripts/sky.ts`) over a faint nebula, with
+content on frosted-glass panels. Tools are cards with their own planet, web work is a signal panel,
+and the latest changes run down a timeline. The sky is decoration only: it is `aria-hidden`, holds
+no content, stops while the tab is hidden, and stands still for reduced motion.
+
+The themes are Deep space (the default, and the page without JavaScript), Daylight and High
+contrast, plus Match my device. Display settings offer the same choices as the creator site — theme,
 text size, spacing, readable font, underlined links, reduced motion — saved in the browser only and
-applied before the first paint by the head script in `src/lib/display.ts`.
+applied before the first paint by the head script in `src/lib/display.ts`. A theme only changes the
+custom properties at the top of `src/styles/global.css`, including `--star-rgb` and `--star-alpha`,
+which the sky reads.
 
 ## Search and performance
 
@@ -117,5 +124,5 @@ Astro emits a hashed Content-Security-Policy per page (`astro.config.mjs`); the 
 are Lanyard (`api.lanyard.rest`) for the live Discord presence, Discord's avatar CDN and Spotify's
 album-art CDN. The site sets no cookies and loads no analytics.
 
-The type is Vollkorn (SIL Open Font License 1.1). Earlier releases adapted their layout from
+The type is Instrument Serif, Inter and JetBrains Mono (SIL Open Font License 1.1). Earlier releases adapted their layout from
 techtim-astro-bento-portfolio (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

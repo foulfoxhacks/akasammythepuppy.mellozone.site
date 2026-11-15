@@ -10,15 +10,17 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
 ---
 
 <a class="skip" href="#main">Skip to main content</a>
-<header class="runner">
-  <a class="runner-name" href="/">{MANUAL_TITLE}</a>
-  <nav aria-label="Primary navigation">
-    <ul>
-      {SECTIONS.map((section) => <li><a aria-current={current(section.href)} href={section.href}>{section.title}</a></li>)}
-      <li><a href={GITHUB} rel="me noopener">GitHub</a></li>
-    </ul>
-  </nav>
-  <DisplaySettings client:idle />
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/"><span aria-hidden="true" class="brand-mark"></span>{MANUAL_TITLE}</a>
+    <nav aria-label="Primary navigation" class="pillnav">
+      <ul>
+        {SECTIONS.map((section) => <li><a aria-current={current(section.href)} href={section.href}>{section.title}</a></li>)}
+        <li><a href={GITHUB} rel="me noopener">GitHub</a></li>
+      </ul>
+    </nav>
+    <DisplaySettings client:idle />
+  </div>
 </header>
 <div class="ticker-row">
   <SpotifyTicker client:idle profileUrl={SPOTIFY_PROFILE} />

@@ -1,30 +1,47 @@
 @import "tailwindcss" source("../");
 
-/* The Fox Manual. This site is set like a printed technical manual: two inks on paper, one serif,
-   a reading measure of about seventy characters, section numbers hanging in the left margin and
-   notes in the right. There are no cards, shadows or rounded corners, because paper has none. A
-   rule is only drawn where a printer would draw one. */
+/* The Fox Manual, deep-space edition. Every page sits under a night sky: a starfield canvas
+   (src/scripts/sky.ts) over a faint nebula, with content on frosted-glass panels. Headlines are set
+   in Instrument Serif, text in Inter, and labels, numbers and data in JetBrains Mono. The fox's
+   orange is the one warm colour; violet and cyan are the cold light around it.
+
+   Themes: Deep space is the default and the no-JavaScript page; Daylight and High contrast are in
+   Display settings. Every theme only changes the custom properties below. */
 
 @font-face {
-  font-family: Vollkorn;
+  font-family: "Instrument Serif";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../../node_modules/@fontsource/vollkorn/files/vollkorn-latin-400-normal.woff2") format("woff2");
+  src: url("../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: Vollkorn;
+  font-family: "Instrument Serif";
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url("../../node_modules/@fontsource/vollkorn/files/vollkorn-latin-400-italic.woff2") format("woff2");
+  src: url("../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2") format("woff2");
 }
 @font-face {
-  font-family: Vollkorn;
+  font-family: "Inter Variable";
   font-style: normal;
-  font-weight: 700;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("../../node_modules/@fontsource/vollkorn/files/vollkorn-latin-700-normal.woff2") format("woff2");
+  src: url("../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Atkinson Hyperlegible";
@@ -41,577 +58,378 @@
   src: url("/assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
 }
 
-/* Paper is the default, so a visitor without JavaScript gets the printed page. */
+/* Deep space: the default, and what a visitor without JavaScript sees. */
 :root {
-  color-scheme: light;
-  --paper: #efe7d6;
-  --ink: #211a12;
-  --faded: #594c3b;
-  --spot: #a63a0e;
-  --hair: rgba(33, 26, 18, .3);
-  --plate-blend: multiply;
-  --plate-filter: grayscale(1) contrast(1.1);
-  --serif: Vollkorn, Georgia, "Times New Roman", serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-/* The night edition: the same sheet, printed in reverse. */
-:root[data-theme=dark] {
   color-scheme: dark;
-  --paper: #16110b;
-  --ink: #efe4cf;
-  --faded: #bcac92;
-  --spot: #f2a24c;
-  --hair: rgba(239, 228, 207, .3);
-  --plate-blend: normal;
-  --plate-filter: grayscale(1) contrast(1.05) brightness(.92);
+  --space: #05060d;
+  --space-2: #0a0d1c;
+  --ink: #eceef7;
+  --muted: #a3abc6;
+  --faint: #7f88a8;
+  --accent: #ff9a4d;
+  --accent-soft: #ffc79a;
+  --violet: #9d8cff;
+  --cyan: #67d0ff;
+  --glass: rgb(16 20 38 / .58);
+  --glass-strong: rgb(12 15 30 / .86);
+  --glass-hover: rgb(24 29 54 / .7);
+  --line: rgb(170 185 255 / .14);
+  --line-strong: rgb(170 185 255 / .3);
+  --glow: rgb(255 154 77 / .35);
+  --blur: blur(14px) saturate(140%);
+  --nebula-a: rgb(70 60 200 / .28);
+  --nebula-b: rgb(255 120 60 / .12);
+  --nebula-c: rgb(40 120 220 / .2);
+  --planet-shade: #05060d;
+  --star-rgb: 255, 255, 255;
+  --star-alpha: 1;
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 1.25rem;
+  --page: min(100% - 2rem, 72rem);
+}
+/* Daylight: a pale dawn sky with a few dark stars left in it. */
+:root[data-theme=light] {
+  color-scheme: light;
+  --space: #eef0f9;
+  --space-2: #e2e6f6;
+  --ink: #12162a;
+  --muted: #464d68;
+  --faint: #5a6180;
+  --accent: #b2460c;
+  --accent-soft: #8f3a0d;
+  --violet: #5944d4;
+  --cyan: #0a6a9e;
+  --glass: rgb(255 255 255 / .62);
+  --glass-strong: rgb(255 255 255 / .92);
+  --glass-hover: rgb(255 255 255 / .82);
+  --line: rgb(30 40 100 / .13);
+  --line-strong: rgb(30 40 100 / .26);
+  --glow: rgb(178 70 12 / .22);
+  --nebula-a: rgb(120 110 255 / .2);
+  --nebula-b: rgb(255 150 90 / .2);
+  --nebula-c: rgb(80 170 255 / .18);
+  --planet-shade: #c9cfe6;
+  --star-rgb: 40, 50, 110;
+  --star-alpha: .3;
 }
 :root[data-theme=contrast] {
   color-scheme: dark;
-  --paper: #000;
+  --space: #000;
+  --space-2: #000;
   --ink: #fff;
-  --faded: #fff;
-  --spot: #ffe366;
-  --hair: #fff;
-  --plate-blend: normal;
-  --plate-filter: none;
+  --muted: #fff;
+  --faint: #fff;
+  --accent: #ffe366;
+  --accent-soft: #ffe366;
+  --violet: #ffe366;
+  --cyan: #ffe366;
+  --glass: #000;
+  --glass-strong: #000;
+  --glass-hover: #000;
+  --line: #fff;
+  --line-strong: #fff;
+  --glow: transparent;
+  --blur: none;
+  --nebula-a: transparent;
+  --nebula-b: transparent;
+  --nebula-c: transparent;
+  --planet-shade: #000;
+  --star-alpha: 0;
 }
 
 @theme inline {
   --color-ink: var(--ink);
-  --color-muted: var(--faded);
-  --font-sans: var(--serif);
+  --color-muted: var(--muted);
+  --font-sans: var(--sans);
   --font-mono: var(--mono);
 }
 
 @layer base {
   html {
-    background: var(--paper);
+    background: var(--space);
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
   }
   body {
+    position: relative;
     min-height: 100vh;
-    background: var(--paper);
     color: var(--ink);
-    font-family: var(--serif);
-    font-size: clamp(1.06rem, 1rem + .28vw, 1.19rem);
-    line-height: 1.52;
-    font-kerning: normal;
-    font-variant-ligatures: common-ligatures;
-    hanging-punctuation: first;
+    font-family: var(--sans);
+    font-size: clamp(1rem, .96rem + .2vw, 1.0625rem);
+    line-height: 1.65;
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
   a {
     color: inherit;
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-decoration-color: var(--hair);
-    text-underline-offset: .16em;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: .2em;
+    transition: color .2s, text-decoration-color .2s;
   }
   a:hover {
-    color: var(--spot);
+    color: var(--accent);
     text-decoration-color: currentColor;
   }
   h1,
   h2,
   h3 {
-    font-weight: 700;
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -.01em;
     text-wrap: balance;
   }
   p,
   li {
     text-wrap: pretty;
   }
+  code,
+  pre,
+  kbd {
+    font-family: var(--mono);
+  }
   ::selection {
-    background: var(--spot);
-    color: var(--paper);
+    background: var(--accent);
+    color: var(--space);
   }
   :focus-visible {
-    outline: 2px solid var(--spot);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
+    border-radius: .25rem;
   }
 }
 
-/* The running head: the title of the book on the left, the sections on the right, and a printer's
-   double rule under them. */
-.runner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .25rem 1.6rem;
-  width: min(100% - 2.5rem, 64rem);
-  margin-inline: auto;
-  padding: .85rem 0 .55rem;
-  border-bottom: 3px double var(--ink);
-  font-size: .94em;
+/* The sky: a nebula of soft colour, and the starfield canvas over it. Both sit behind the page. */
+.nebula,
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
-.runner-name {
-  margin-right: auto;
-  font-weight: 700;
-  text-decoration: none;
+.nebula {
+  z-index: -2;
+  background:
+    radial-gradient(60rem 40rem at 12% 8%, var(--nebula-a), transparent 70%),
+    radial-gradient(50rem 36rem at 92% 30%, var(--nebula-c), transparent 70%),
+    radial-gradient(70rem 40rem at 50% 115%, var(--nebula-b), transparent 70%),
+    linear-gradient(180deg, var(--space) 0%, var(--space-2) 100%);
 }
-.runner ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .1rem 1.15rem;
-}
-.runner nav a {
-  text-decoration: none;
-}
-.runner nav a[aria-current] {
-  color: var(--spot);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: currentColor;
-}
-.skip {
-  position: absolute;
-  left: -100vw;
-}
-.skip:focus {
-  left: 1rem;
-  top: .5rem;
-  z-index: 10;
-  padding: .3rem .6rem;
-  background: var(--ink);
-  color: var(--paper);
-}
-
-/* The sheet: a text column with room for a number on its left and notes on its right. */
-main {
-  width: min(100% - 2.5rem, 64rem);
-  margin-inline: auto;
-  padding-bottom: 2rem;
-}
-.col {
-  position: relative;
-  max-width: 39rem;
-}
-.part {
-  margin-top: 3.2rem;
-}
-.part > h2,
-.lead-h {
-  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
-  line-height: 1.05;
-  letter-spacing: -.012em;
-}
-.entry {
-  margin-top: 2.1rem;
-}
-.entry::after {
-  content: "";
-  display: block;
-  clear: both;
-}
-.entry h3,
-.col h3 {
-  font-size: 1.32em;
-  line-height: 1.16;
-}
-.col p + p,
-.col p + ul,
-.col ul + p {
-  margin-top: .72em;
-}
-.entry p,
-.col > p {
-  margin-top: .4em;
-}
-.no {
-  color: var(--spot);
-  font-weight: 700;
-  font-variant-numeric: lining-nums;
-}
-.part-no {
-  font-size: .94em;
-}
-.crumbs {
-  margin-top: 1.2rem;
-  color: var(--faded);
-  font-size: .9em;
-}
-.crumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .1rem .4rem;
-}
-.crumbs li + li::before {
-  content: "› ";
-}
-.title {
-  margin-top: 1.4rem;
-  font-size: clamp(2.5rem, 1.5rem + 5vw, 4.6rem);
-  line-height: 1;
-  letter-spacing: -.02em;
-}
-.standfirst {
-  margin-top: .8rem;
-  font-size: 1.24em;
-  font-style: italic;
-  line-height: 1.34;
-}
-
-/* Notes in the outer margin. They float clear of the text, so a long note never moves a line. */
-.note {
-  color: var(--faded);
-  font-size: .84em;
-  line-height: 1.36;
-}
-.note b {
-  color: var(--ink);
-}
-.note + .note {
-  margin-top: .6rem;
-}
-.note a {
-  color: var(--ink);
-}
-.facts dt {
-  margin-top: .5rem;
-  font-style: italic;
-}
-.facts dt:first-child {
-  margin-top: 0;
-}
-.facts dd {
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.prose .no {
-  font-size: 1rem;
-  letter-spacing: 0;
-  line-height: inherit;
-}
-.prose-h {
-  font-size: 1.32em;
-  line-height: 1.16;
-}
-.plate-img {
-  mix-blend-mode: var(--plate-blend);
-  filter: var(--plate-filter);
-}
-
-/* Figures: real screenshots, captioned and numbered, with a hair rule instead of a frame. */
-figure img {
-  display: block;
+.sky {
   width: 100%;
-  height: auto;
-  border: 1px solid var(--hair);
+  height: 100%;
 }
-figcaption {
-  margin-top: .35rem;
-  color: var(--faded);
-  font-size: .84em;
-  line-height: 1.34;
-}
-figcaption b {
-  color: var(--ink);
-}
-.fig {
-  margin-top: 1.3rem;
+/* Without JavaScript there is no canvas drawing, so a few CSS stars stand in. */
+html:not([data-sky]) .nebula::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--star-alpha);
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgb(var(--star-rgb)) 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 12%, rgb(var(--star-rgb)) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 60%, rgb(var(--star-rgb)) 50%, transparent 51%),
+    radial-gradient(1px 1px at 40% 80%, rgb(var(--star-rgb)) 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 45%, rgb(var(--star-rgb)) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 8% 70%, rgb(var(--star-rgb)) 50%, transparent 51%);
+  background-size: 23rem 23rem;
 }
 
-/* Body text in articles and tool sections. */
-.prose h2 {
-  margin-top: 2.2rem;
-  font-size: 1.62em;
-  line-height: 1.12;
-}
-.prose h3 {
-  margin-top: 1.4rem;
-  font-size: 1.2em;
-  line-height: 1.2;
-}
-.prose p,
-.prose ul,
-.prose ol,
-.prose pre,
-.prose blockquote {
-  margin-top: .7em;
-}
-.prose ul,
-.manual-list {
-  padding-left: 1.2em;
-  list-style: "– ";
-}
-.prose ol {
-  padding-left: 1.5em;
-  list-style: decimal;
-}
-.prose li + li,
-.manual-list li + li {
-  margin-top: .3em;
-}
-.prose blockquote {
-  padding-left: 1em;
-  border-left: 2px solid var(--spot);
-  font-style: italic;
-}
-.prose code,
-.note code {
+/* Shared pieces: small mono labels, pills, buttons and glass panels. */
+.kicker,
+.pill,
+.badge,
+.btn,
+.crumbs,
+.no,
+.tool-status,
+.tool-fig,
+.contents-no,
+.contents-count,
+.uplink-head,
+.uplink-id,
+.uplink-label,
+.uplink-tags,
+.timeline-no,
+.timeline-meta,
+.status-label,
+.facts dt,
+thead th,
+.caution > p:first-child,
+.colophon-links,
+.colophon-legal {
   font-family: var(--mono);
-  font-size: .82em;
-  overflow-wrap: anywhere;
-}
-/* Commands are set flush and typewritten, marked by a single rule, as in a printed procedure. */
-pre {
-  overflow-x: auto;
-  margin-top: .7em;
-  padding: .1rem 0 .1rem .9rem;
-  border-left: 2px solid var(--ink);
-  font-family: var(--mono);
-  font-size: .8em;
-  line-height: 1.5;
-  tab-size: 2;
-}
-/* The technical manual's CAUTION: the word on its own line, between rules, before the text. */
-.caution {
-  margin-top: 1.2rem;
-  padding: .55rem 0 .7rem;
-  border-block: 2px solid var(--ink);
-}
-.caution > p:first-child {
-  color: var(--spot);
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-align: center;
+  letter-spacing: .08em;
   text-transform: uppercase;
 }
-
-/* Tables: three horizontal rules and no boxes, the way a printed table is ruled. */
-table {
-  width: 100%;
-  margin-top: .9rem;
-  border-collapse: collapse;
-  border-block: 2px solid var(--ink);
-  font-size: .94em;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-thead th {
-  padding: .3rem .8rem .3rem 0;
-  border-bottom: 1px solid var(--ink);
-  font-style: italic;
-  font-weight: 400;
-  text-align: left;
-}
-tbody th,
-tbody td {
-  padding: .42rem .8rem .42rem 0;
-  border-bottom: 1px solid var(--hair);
-  font-weight: 400;
-  text-align: left;
-  vertical-align: baseline;
-}
-tbody tr:last-child > * {
-  border-bottom: 0;
-}
-tbody th a {
-  font-weight: 700;
-}
-td.nowrap,
-th.nowrap {
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .28rem .7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--violet) 14%, transparent);
+  color: var(--ink);
+  font-size: .68rem;
+  line-height: 1.2;
   white-space: nowrap;
 }
-.table-scroll {
-  overflow-x: auto;
-}
-
-/* The title page. */
-.cover {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
-  grid-template-rows: auto 1fr auto;
-  gap: 1.4rem 2.5rem;
-  min-height: calc(100svh - 6.6rem);
-  padding-block: 1.6rem 1.8rem;
-}
-.cover-mark {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  color: var(--faded);
-  font-size: .94em;
-}
-.cover h1 {
-  grid-column: 1;
-  align-self: center;
-  font-size: clamp(3.1rem, 1.5rem + 8.6vw, 8.2rem);
-  line-height: .94;
-  letter-spacing: -.028em;
-}
-.cover h1 em {
-  color: var(--spot);
-  font-style: italic;
-  font-weight: 400;
-}
-.plate {
-  grid-column: 2;
-  align-self: center;
-}
-.plate img {
-  mix-blend-mode: var(--plate-blend);
-  filter: var(--plate-filter);
-  border-color: var(--ink);
-}
-.cover-foot {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem 2.5rem;
-  padding-top: .9rem;
-  border-top: 1px solid var(--ink);
-}
-.cover-lead {
-  font-size: 1.1em;
-  line-height: 1.38;
-}
-/* A contents page, with dotted leaders running to the count. */
-.contents li {
-  display: flex;
-  align-items: baseline;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: .4rem;
-}
-.contents .leader {
-  flex: 1;
-  border-bottom: 1px dotted var(--faded);
-  transform: translateY(-.22em);
-}
-.contents a {
+  min-height: 2.5rem;
+  padding: .55rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--violet)));
+  color: var(--space);
+  font-size: .75rem;
+  font-weight: 500;
   text-decoration: none;
+  box-shadow: 0 0 0 0 var(--glow);
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, background-color .25s, color .2s;
 }
-.contents .count {
-  color: var(--faded);
-  font-size: .9em;
-  font-variant-numeric: lining-nums;
+.btn:hover {
+  color: var(--space);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -8px var(--glow);
 }
-
-/* The colophon closes the book. */
-.colophon {
-  width: min(100% - 2.5rem, 64rem);
-  margin: 3rem auto 0;
-  padding: .7rem 0 2rem;
-  border-top: 3px double var(--ink);
-  color: var(--faded);
-  font-size: .84em;
-  line-height: 1.5;
-}
-.colophon p + p {
-  margin-top: .4rem;
-}
-.colophon a {
+.btn-ghost {
+  border-color: var(--line-strong);
+  background: var(--glass);
   color: var(--ink);
+  backdrop-filter: var(--blur);
 }
-.colophon .sections {
-  color: var(--ink);
-  font-size: 1.1em;
+.btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
-.tailpiece {
-  margin: 2rem 0 0;
-  padding: 0;
-  border: 0;
-  color: var(--faded);
-  font-size: .7rem;
-  line-height: 1.2;
-  text-align: center;
-  white-space: pre;
+.beacon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
 }
-
-/* On a wide sheet the numbers hang in the left margin and the notes sit in the right one. */
-@media (min-width: 62rem) {
-  .col {
-    margin-left: 4.2rem;
-  }
-  .no {
-    position: absolute;
-    left: -4.2rem;
-    width: 3.8rem;
-  }
-  .entry,
-  .part {
-    position: relative;
-  }
-  .note {
-    float: right;
-    clear: right;
-    width: 15rem;
-    margin: .2rem -18.5rem .7rem 0;
-  }
-  .wide {
-    width: calc(100% + 18.5rem);
-    max-width: none;
-  }
-  .prose figure,
-  .fig {
-    clear: none;
-  }
+.beacon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ping 2.4s cubic-bezier(0, 0, .2, 1) infinite;
 }
-@media (max-width: 61.99rem) {
-  .no {
-    display: block;
-    margin-bottom: -.1rem;
-    font-size: .9em;
-  }
-  .note {
-    margin-top: .7rem;
-    padding-left: .8rem;
-    border-left: 1px solid var(--hair);
-  }
-}
-@media (max-width: 44rem) {
-  .cover {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    min-height: 0;
-  }
-  .plate {
-    grid-column: 1;
-    grid-row: 2;
-    width: 9rem;
-  }
-  .cover h1 {
-    grid-row: 3;
-  }
-  .cover-foot {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  table.stack,
-  table.stack tbody,
-  table.stack tr,
-  table.stack th,
-  table.stack td {
-    display: block;
-    width: 100%;
-    padding-right: 0;
-    border: 0;
-  }
-  table.stack thead {
-    position: absolute;
-    left: -100vw;
-  }
-  table.stack tr {
-    padding: .45rem 0;
-    border-bottom: 1px solid var(--hair);
-  }
-  table.stack tr:last-child {
-    border-bottom: 0;
-  }
-  table.stack tbody th,
-  table.stack tbody td {
-    padding-block: 0;
+@keyframes ping {
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(3);
   }
 }
 
-/* Recently played: one line of small italic under the running head. It is the only moving thing on
-   the page, so it moves slowly, and it stops on hover, on focus, and for reduced motion. Its height
-   is fixed from the first paint; without JavaScript, or once closed, the row is not there. */
-.ticker-row {
-  width: min(100% - 2.5rem, 64rem);
-  height: 2rem;
+/* The header: a floating glass pill with the title, the sections and Display settings. */
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 60;
+  padding: .6rem 1rem;
+  border-radius: .75rem;
+  background: var(--accent);
+  color: var(--space);
+}
+.skip:focus {
+  top: 1rem;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: .75rem 0 .25rem;
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: .5rem 1rem;
+  width: var(--page);
   margin-inline: auto;
+  padding: .45rem .5rem .45rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur);
+  box-shadow: 0 10px 40px -20px rgb(0 0 0 / .8);
+}
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .55rem;
+  font-family: var(--mono);
+  font-size: .74rem;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.brand-mark {
+  width: .8rem;
+  height: .8rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--accent-soft), var(--accent) 45%, color-mix(in srgb, var(--accent) 30%, #000) 100%);
+  box-shadow: 0 0 12px var(--glow);
+}
+.pillnav {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pillnav ul {
+  display: flex;
+  justify-content: center;
+  gap: .15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pillnav a {
+  display: block;
+  padding: .45rem .8rem;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .86rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .2s, color .2s;
+}
+.pillnav a:hover {
+  background: var(--glass-hover);
+  color: var(--ink);
+}
+.pillnav a[aria-current] {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* Recently played: one quiet mono line under the header. It is hidden without JavaScript or once
+   closed, and it never changes height once painted. */
+.ticker-row {
+  width: var(--page);
+  height: 1.9rem;
+  margin: .3rem auto 0;
+  padding-inline: 1.1rem;
   overflow: hidden;
-  border-bottom: 1px solid var(--hair);
 }
 html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
   display: none;
@@ -620,16 +438,20 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
   display: flex;
   align-items: stretch;
   height: 100%;
-  color: var(--faded);
-  font-size: .8rem;
-  font-style: italic;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: .7rem;
   line-height: 1;
 }
 .spotify-ticker-label {
   display: flex;
   align-items: center;
+  gap: .4rem;
   margin: 0;
   padding-right: .8rem;
+  color: var(--muted);
+  letter-spacing: .08em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .spotify-ticker-viewport {
@@ -670,26 +492,23 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
 .spotify-ticker-item {
   display: inline-flex;
   align-items: center;
-  gap: .35rem;
-  padding-right: 1.5rem;
+  gap: .4rem;
+  padding-right: 1.6rem;
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
 }
 .spotify-ticker-item:hover {
-  color: var(--spot);
+  color: var(--accent);
 }
 .spotify-ticker-item img {
   width: 1.1rem;
   height: 1.1rem;
-  filter: var(--plate-filter);
-}
-.spotify-ticker-item time {
-  font-variant-numeric: lining-nums;
+  border-radius: .2rem;
 }
 .spotify-ticker-live {
-  color: var(--spot);
-  font-weight: 400;
+  color: var(--accent);
+  font-weight: 500;
 }
 .spotify-ticker-button {
   display: grid;
@@ -699,27 +518,31 @@ html:is(:not([data-display-ready]), [data-ticker=hidden]) .ticker-row {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--faded);
+  color: var(--faint);
   cursor: pointer;
 }
 .spotify-ticker-button:hover {
   color: var(--ink);
 }
 
-/* Display settings: a text button in the running head, and a plain sheet of options. */
+/* Display settings: a pill button in the header, and a glass sheet of options. */
 .display-toggle {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
+  flex: none;
+  padding: .45rem .95rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: .7rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
   cursor: pointer;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--hair);
-  text-underline-offset: .16em;
+  transition: border-color .2s, color .2s;
 }
 .display-toggle:hover {
-  color: var(--spot);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 html:not([data-display-ready]) .display-toggle {
   display: none;
@@ -728,68 +551,1370 @@ html:not([data-display-ready]) .display-toggle {
   width: min(100% - 2rem, 30rem);
   margin: auto;
   padding: 0;
-  border: 1px solid var(--ink);
-  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--glass-strong);
   color: var(--ink);
+  backdrop-filter: var(--blur);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / .7);
 }
 .display-settings::backdrop {
-  background: rgb(20 15 8 / .55);
+  background: rgb(3 4 10 / .6);
+  backdrop-filter: blur(4px);
 }
 .ds-form {
-  padding: 1.1rem 1.3rem 1.2rem;
+  padding: 1.2rem 1.4rem 1.3rem;
 }
 .ds-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  padding-bottom: .35rem;
-  border-bottom: 3px double var(--ink);
+  padding-bottom: .7rem;
+  border-bottom: 1px solid var(--line);
 }
 .ds-head h2 {
-  font-size: 1.25em;
+  font-size: 1.7rem;
 }
 .ds-form fieldset {
-  margin-top: .85rem;
+  margin-top: 1rem;
 }
 .ds-form legend {
-  font-style: italic;
+  margin-bottom: .3rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .7rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
 }
 .ds-form label {
   display: flex;
   align-items: baseline;
-  gap: .5rem;
-  margin-top: .2rem;
+  gap: .55rem;
+  margin-top: .3rem;
   cursor: pointer;
 }
 .ds-form input {
-  accent-color: var(--spot);
+  accent-color: var(--accent);
 }
 .ds-form small {
   display: block;
-  color: var(--faded);
+  color: var(--faint);
+  font-size: .8em;
 }
 .ds-foot {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 1rem;
-  padding-top: .5rem;
-  border-top: 1px solid var(--ink);
-  color: var(--faded);
-  font-size: .9em;
+  margin-top: 1.1rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: .85em;
 }
 .ds-form button {
-  padding: 0;
-  border: 0;
+  padding: .35rem .85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
   background: none;
   color: var(--ink);
+  font-family: var(--mono);
+  font-size: .7rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: .16em;
+}
+.ds-form button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .ds-form button + button {
-  margin-left: .8rem;
+  margin-left: .5rem;
+}
+
+/* The home page's opening: a badge, the fox in orbit, Sammy's question and the contents, with a
+   planet's horizon glowing along the bottom. */
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 5.5rem);
+  padding: 3rem 0 9rem;
+  overflow: hidden;
+}
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100% - 2rem, 62rem);
+  text-align: center;
+}
+.badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem .7rem;
+  padding: .45rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--glass);
+  color: var(--muted);
+  font-size: .66rem;
+  backdrop-filter: var(--blur);
+}
+.badge-sep {
+  width: 1rem;
+  height: 1px;
+  background: var(--line-strong);
+}
+.orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 9rem;
+  aspect-ratio: 1;
+  margin: 2.2rem 0 1.4rem;
+}
+.orbit img {
+  width: 62%;
+  height: auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 0 40px var(--glow), 0 0 90px color-mix(in srgb, var(--violet) 25%, transparent);
+}
+.orbit-ring {
+  position: absolute;
+  inset: 4%;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  animation: spin 18s linear infinite;
+}
+.orbit-ring-outer {
+  inset: -22%;
+  border-style: dashed;
+  border-color: var(--line);
+  animation-duration: 40s;
+  animation-direction: reverse;
+}
+.orbit-moon {
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.orbit-ring-outer .orbit-moon {
+  width: 6px;
+  height: 6px;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.hero h1 {
+  font-size: clamp(3.2rem, 1.2rem + 8.5vw, 8.4rem);
+  line-height: .92;
+  letter-spacing: -.02em;
+}
+.hero h1 em {
+  padding-right: .08em;
+  background: linear-gradient(100deg, var(--accent) 10%, var(--accent-soft) 45%, var(--violet) 95%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-style: italic;
+}
+:root[data-theme=contrast] .hero h1 em {
+  background: none;
+  color: var(--accent);
+}
+.hero-lead {
+  max-width: 40rem;
+  margin-top: 1.6rem;
+  color: var(--muted);
+  font-size: clamp(1.02rem, .95rem + .35vw, 1.2rem);
+}
+.contents {
+  width: 100%;
+  margin-top: 2.6rem;
+}
+.contents ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contents a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .2rem;
+  height: 100%;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--glass);
+  text-align: left;
+  text-decoration: none;
+  backdrop-filter: var(--blur);
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), border-color .3s, background-color .3s;
+}
+.contents a:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--glass-hover);
+  transform: translateY(-3px);
+}
+.contents-no {
+  color: var(--accent);
+  font-size: .68rem;
+}
+.contents-title {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+.contents-count {
+  color: var(--faint);
+  font-size: .64rem;
+}
+.horizon {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 7.5rem);
+  width: max(170vw, 80rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  /* Only the top of this huge circle shows; its surface fades into the sky before the hero ends,
+     so the hero's clipped bottom edge never shows as a line. */
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 22%, var(--planet-shade)) 0,
+    var(--planet-shade) 1.5rem,
+    color-mix(in srgb, var(--planet-shade) 80%, transparent) 4rem,
+    transparent 7.4rem);
+  box-shadow:
+    0 -1px 0 color-mix(in srgb, var(--accent-soft) 80%, transparent),
+    0 -10px 40px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 -50px 120px color-mix(in srgb, var(--violet) 40%, transparent),
+    0 -120px 220px color-mix(in srgb, var(--cyan) 18%, transparent);
+  pointer-events: none;
+}
+:root[data-theme=contrast] .horizon {
+  box-shadow: 0 -2px 0 var(--accent);
+}
+.scroll-cue {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  z-index: 1;
+  width: 1.4rem;
+  height: 2.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+.scroll-cue::after {
+  content: "";
+  position: absolute;
+  top: .4rem;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: cue 2s ease-in-out infinite;
+}
+@keyframes cue {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(.9rem);
+  }
+}
+
+/* Home page bands: a mono kicker, a large serif heading, then the band's own layout. */
+.stage {
+  width: var(--page);
+  margin-inline: auto;
+}
+.band {
+  padding-block: clamp(4rem, 3rem + 5vw, 8rem) 0;
+}
+.band-head {
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  color: var(--muted);
+  font-size: .72rem;
+}
+.kicker span {
+  color: var(--accent);
+}
+.kicker::after {
+  content: "";
+  flex: 0 1 5rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+.band-head h2 {
+  margin-top: .6rem;
+  font-size: clamp(2.6rem, 1.4rem + 4.5vw, 5.4rem);
+  line-height: .98;
+}
+.band-more {
+  margin-top: 2rem;
+  color: var(--muted);
+}
+.band-more a {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+
+/* Section 1: every tool is a glass card with its own planet rising over the corner. */
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, .8rem + 1.5vw, 2rem);
+}
+.tool {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.5rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  transition: border-color .35s, transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s;
+}
+.tool:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 30px 60px -30px var(--glow);
+  transform: translateY(-4px);
+}
+.tool-top {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding-right: 4.5rem;
+}
+.tool-status {
+  color: var(--accent);
+  font-size: .66rem;
+}
+.tool h3 {
+  margin-top: 1rem;
+  font-size: clamp(1.9rem, 1.5rem + 1vw, 2.4rem);
+}
+.tool h3 a {
+  text-decoration: none;
+}
+.tool-fig {
+  margin-top: .45rem;
+  color: var(--faint);
+  font-size: .64rem;
+  line-height: 1.5;
+}
+.tool-fig b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.tool-problem {
+  margin-top: .9rem;
+  color: var(--muted);
+}
+.tool-shot {
+  margin-top: 1.2rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  background: var(--space-2);
+}
+.tool-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.tool:hover .tool-shot img {
+  transform: scale(1.03);
+}
+.tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: auto;
+  padding-top: 1.3rem;
+}
+
+/* The planets: shaded spheres with a lit edge, two of them ringed, each bobbing slowly. */
+.planet {
+  position: absolute;
+  top: -1.6rem;
+  right: -1rem;
+  width: 5.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, rgb(255 255 255 / .55), transparent 18%),
+    radial-gradient(circle at 35% 35%, var(--p1), var(--p2) 55%, var(--p3) 100%);
+  box-shadow: inset -12px -14px 26px rgb(0 0 0 / .55), 0 0 40px -6px var(--p2);
+  animation: bob 9s ease-in-out infinite;
+  pointer-events: none;
+}
+.planet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--craters, none);
+  opacity: .5;
+}
+.planet-1 .planet,
+.planet-5 .planet {
+  overflow: visible;
+}
+.planet-1 .planet::before,
+.planet-5 .planet::before {
+  content: "";
+  position: absolute;
+  left: -38%;
+  top: 38%;
+  width: 176%;
+  height: 26%;
+  border: 3px solid var(--ring);
+  border-radius: 50%;
+  transform: rotate(-16deg);
+  box-shadow: 0 0 14px var(--ring);
+  clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+}
+.planet-1 { --p1: #9ff3dc; --p2: #2f9e8f; --p3: #0b2e3a; --ring: rgb(120 170 255 / .8); }
+.planet-2 { --p1: #ffb0b8; --p2: #c22d4a; --p3: #3a0a17; --craters: radial-gradient(circle at 62% 60%, rgb(0 0 0 / .4) 0 8%, transparent 9%), radial-gradient(circle at 40% 72%, rgb(0 0 0 / .35) 0 5%, transparent 6%); }
+.planet-3 { --p1: #d9ccff; --p2: #6a4bd8; --p3: #160f3d; }
+.planet-4 { --p1: #ffe2bf; --p2: #b77a4a; --p3: #3a2212; --craters: radial-gradient(circle at 60% 40%, rgb(0 0 0 / .35) 0 9%, transparent 10%), radial-gradient(circle at 35% 65%, rgb(0 0 0 / .3) 0 6%, transparent 7%), radial-gradient(circle at 70% 72%, rgb(0 0 0 / .3) 0 4%, transparent 5%); }
+.planet-5 { --p1: #b6dcff; --p2: #2463c4; --p3: #08173b; --ring: rgb(255 210 160 / .75); }
+.planet-6 { --p1: #ffd2a6; --p2: #ff8a3d; --p3: #4a1606; }
+.planet-2 .planet { animation-delay: -2s; width: 4.6rem; }
+.planet-3 .planet { animation-delay: -4s; width: 5rem; }
+.planet-4 .planet { animation-delay: -6s; width: 4.4rem; }
+.planet-6 .planet { animation-delay: -3s; width: 5.2rem; }
+@keyframes bob {
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+}
+:root[data-theme=contrast] .planet {
+  display: none;
+}
+
+/* Section 2: web work as a ground-station panel of signals, the case studies first. */
+.uplink {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+}
+.uplink-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .85rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--faint);
+  font-size: .64rem;
+}
+.uplink-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.uplink-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+  transition: background-color .25s;
+}
+.uplink-row:hover {
+  background: var(--glass-hover);
+}
+.uplink-id {
+  color: var(--accent);
+  font-size: .68rem;
+}
+.uplink-feature {
+  align-items: start;
+  padding-block: 1.6rem;
+}
+.uplink-feature h3 {
+  font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem);
+}
+.uplink-feature h3 a {
+  text-decoration: none;
+}
+.uplink-feature p {
+  max-width: 46rem;
+  margin-top: .6rem;
+  color: var(--muted);
+}
+.uplink-label {
+  padding: 1rem 1.4rem .2rem;
+  color: var(--muted);
+  font-size: .66rem;
+}
+.uplink-list:last-child .uplink-row:last-child {
+  border-bottom: 0;
+}
+.uplink-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem 1rem;
+}
+.uplink-feature .uplink-body {
+  display: block;
+}
+.uplink-name {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+.uplink-tags {
+  color: var(--faint);
+  font-size: .62rem;
+}
+.signal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 1rem;
+}
+.signal i {
+  width: 4px;
+  border-radius: 1px;
+  background: var(--line-strong);
+}
+.signal i:nth-child(1) { height: 30%; }
+.signal i:nth-child(2) { height: 45%; }
+.signal i:nth-child(3) { height: 60%; }
+.signal i:nth-child(4) { height: 80%; }
+.signal i:nth-child(5) { height: 100%; }
+.signal i.on {
+  background: var(--cyan);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--cyan) 60%, transparent);
+}
+
+/* Section 5: the live status beacon beside a timeline of the latest changes. */
+.changes {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+}
+.status {
+  position: sticky;
+  top: 6.5rem;
+  padding: 1.3rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+}
+.status-label {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .8rem;
+  color: var(--accent);
+  font-size: .7rem;
+}
+.status-label b {
+  font-weight: 500;
+}
+.status p + p {
+  margin-top: .3rem;
+  color: var(--muted);
+}
+.timeline {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 1.8rem;
+  list-style: none;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: .6rem;
+  bottom: .6rem;
+  left: .35rem;
+  width: 1px;
+  background: linear-gradient(180deg, var(--accent), var(--violet) 60%, transparent);
+}
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 1.2rem;
+}
+.timeline li + li {
+  margin-top: 1.1rem;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: 1.35rem;
+  left: calc(-1.8rem + .35rem - 5px);
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--space);
+  box-shadow: 0 0 12px var(--glow);
+}
+.timeline-no {
+  width: 3.4rem;
+  padding-top: .55rem;
+  color: transparent;
+  font-family: var(--display);
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: 0;
+  -webkit-text-stroke: 1px var(--violet);
+}
+:root[data-theme=contrast] .timeline-no {
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+}
+.timeline-card {
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  transition: border-color .25s, background-color .25s;
+}
+.timeline-card:hover {
+  border-color: var(--line-strong);
+  background: var(--glass-hover);
+}
+.timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .8rem;
+  color: var(--muted);
+  font-size: .66rem;
+}
+.timeline-card h3 {
+  margin-top: .5rem;
+  font-size: 1.55rem;
+}
+.timeline-card h3 a {
+  text-decoration: none;
+}
+
+/* Correspondence: the closing transmission. */
+.contact {
+  margin-top: clamp(4rem, 3rem + 5vw, 8rem);
+  padding: clamp(2.5rem, 2rem + 3vw, 4.5rem) clamp(1.5rem, 1rem + 3vw, 4rem);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 1.5);
+  background:
+    radial-gradient(40rem 20rem at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    var(--glass);
+  text-align: center;
+  backdrop-filter: var(--blur);
+}
+.contact h2 {
+  font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem);
+}
+.contact p {
+  max-width: 40rem;
+  margin: 1.2rem auto 0;
+  color: var(--muted);
+  font-size: 1.08rem;
+}
+.contact p a {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+.contact .contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+  margin-top: 1.8rem;
+}
+.contact-actions .btn {
+  color: var(--space);
+  text-decoration: none;
+}
+.contact-actions .btn-ghost {
+  color: var(--ink);
+}
+
+/* Inner pages: a reading column with a glass fact sheet beside it on wide screens. */
+main {
+  display: block;
+  padding-bottom: 2rem;
+}
+.crumbs {
+  width: var(--page);
+  margin: 2rem auto 0;
+  color: var(--faint);
+  font-size: .66rem;
+}
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crumbs li + li::before {
+  content: "/";
+  margin-right: .6rem;
+  color: var(--line-strong);
+}
+.crumbs a {
+  text-decoration: none;
+}
+.crumbs [aria-current] {
+  color: var(--muted);
+}
+.col {
+  width: min(100% - 2rem, 44rem);
+  margin: 0 auto;
+  padding-top: 2.5rem;
+}
+.col::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.no {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--accent);
+  font-size: .72rem;
+}
+.col > .no:first-child::after {
+  content: "";
+  width: 3rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+.title {
+  margin-top: .5rem;
+  font-size: clamp(2.8rem, 1.6rem + 5vw, 5.2rem);
+  line-height: .98;
+}
+.standfirst {
+  margin-top: 1.4rem;
+  color: var(--muted);
+  font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem);
+  line-height: 1.55;
+}
+.standfirst a {
+  color: var(--ink);
+}
+.note {
+  margin-top: 1.6rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--glass);
+  font-size: .92rem;
+  backdrop-filter: var(--blur);
+}
+.note b {
+  font-weight: 600;
+}
+.note + .note {
+  margin-top: 1rem;
+}
+.note a {
+  text-decoration-color: var(--accent);
+}
+.note figure img {
+  border-radius: .8rem;
+}
+.facts {
+  display: grid;
+  gap: .15rem;
+}
+.facts dt {
+  margin-top: .65rem;
+  color: var(--faint);
+  font-size: .62rem;
+}
+.facts dt:first-child {
+  margin-top: 0;
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.plate-img {
+  display: block;
+  width: 100%;
+  max-width: 12rem;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 0 40px var(--glow);
+}
+.note figcaption {
+  margin-top: .8rem;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+/* Sections and entries on the inner pages. */
+.part {
+  margin-top: 3.5rem;
+}
+.part > h2,
+.lead-h {
+  margin-bottom: 1.2rem;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+.entry {
+  margin-top: 1.4rem;
+}
+.entry h3,
+.prose-h {
+  font-size: 1.8rem;
+}
+.entry h3 a,
+.prose-h a {
+  text-decoration: none;
+}
+.entry p {
+  margin-top: .4rem;
+  color: var(--muted);
+}
+.part > .entry:not(p) {
+  padding: 1.3rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+}
+.part > .entry .no {
+  margin-bottom: .3rem;
+}
+.manual-list {
+  display: grid;
+  gap: .5rem;
+  padding: 0;
+  list-style: none;
+}
+.manual-list li {
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  background: var(--glass);
+}
+.manual-list li + li {
+  margin: 0;
+}
+
+/* Long-form text in articles and tool pages. */
+.prose {
+  margin-top: 2rem;
+}
+.prose > * + * {
+  margin-top: 1.05rem;
+}
+.prose h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .8rem;
+  margin-top: 3rem;
+  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
+}
+.prose h3 {
+  margin-top: 2rem;
+  font-size: 1.6rem;
+}
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: .8rem;
+}
+.prose .no {
+  padding: .2rem .55rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  font-size: .62rem;
+  transform: translateY(-.35em);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3rem;
+}
+.prose ul {
+  list-style: none;
+}
+.prose ul > li {
+  position: relative;
+}
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  top: .68em;
+  left: -1.1rem;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--glow);
+}
+.prose ol {
+  list-style: decimal-leading-zero;
+}
+.prose ol > li::marker {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: .8em;
+}
+.prose li + li {
+  margin-top: .45rem;
+}
+.prose blockquote {
+  padding: 1rem 1.3rem;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 1rem 1rem 0;
+  background: var(--glass);
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+.prose a {
+  text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+:not(pre) > code {
+  padding: .1rem .4rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--glass);
+  font-size: .85em;
+}
+
+/* Figures: real screenshots in a rounded frame, with a mono caption. */
+figure img {
+  max-width: 100%;
+  height: auto;
+}
+.fig {
+  margin-block: 2rem;
+}
+.fig img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+figcaption {
+  margin-top: .7rem;
+  color: var(--faint);
+  font-size: .82rem;
+}
+figcaption b {
+  margin-right: .3rem;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: .9em;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* Commands sit in a terminal window. */
+pre {
+  position: relative;
+  margin-block: 1.4rem;
+  padding: 2.6rem 1.2rem 1.2rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--space) 88%, transparent);
+  font-size: .84rem;
+  line-height: 1.6;
+  white-space: pre;
+}
+pre::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  left: 1.1rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 16px 0 0 #febc2e, 32px 0 0 #28c840;
+}
+:root[data-theme=contrast] pre::before {
+  display: none;
+}
+
+/* The known limits: a caution panel with an amber edge. */
+.caution {
+  padding: 1.1rem 1.3rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--accent) 8%, var(--glass));
+}
+.caution > p:first-child {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--accent);
+  font-size: .72rem;
+}
+.caution > p:first-child::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+.caution ul {
+  margin-top: .6rem;
+}
+
+/* Tables: a glass panel with a mono header row. */
+table {
+  width: 100%;
+  margin-top: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: var(--glass);
+  font-size: .94rem;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: var(--blur);
+}
+thead th {
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--faint);
+  font-size: .62rem;
+  font-weight: 400;
+  text-align: left;
+}
+tbody th,
+tbody td {
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+tbody th {
+  font-weight: 500;
+}
+tbody td {
+  color: var(--muted);
+}
+tbody tr {
+  transition: background-color .2s;
+}
+tbody tr:hover {
+  background: var(--glass-hover);
+}
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+tbody th a {
+  text-decoration: none;
+}
+tbody th a:hover {
+  text-decoration: underline;
+}
+.nowrap {
+  white-space: nowrap;
+}
+td.nowrap:first-child {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: .8rem;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* The footer: a faint horizon, the fox, and the links. */
+.colophon {
+  position: relative;
+  margin-top: clamp(5rem, 4rem + 4vw, 8rem);
+  padding: 3rem 0 2.5rem;
+  overflow: hidden;
+  color: var(--faint);
+  font-size: .86rem;
+  text-align: center;
+}
+.colophon-horizon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(60rem, 90%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--accent), var(--violet), transparent);
+  box-shadow: 0 0 30px 2px var(--glow);
+}
+.tailpiece {
+  display: inline-block;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: .9rem;
+  line-height: 1.15;
+  text-align: left;
+  text-shadow: 0 0 14px var(--glow);
+}
+.tailpiece::before {
+  display: none;
+}
+.colophon-inner {
+  width: min(100% - 2rem, 46rem);
+  margin-inline: auto;
+}
+.colophon-brand {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 2rem;
+  line-height: 1;
+}
+.colophon p + p {
+  margin-top: .9rem;
+}
+.colophon a {
+  text-decoration: none;
+}
+.colophon a:hover {
+  color: var(--accent);
+}
+.colophon .sections,
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3rem 1.2rem;
+}
+.colophon .sections {
+  color: var(--ink);
+}
+.colophon-links {
+  font-size: .64rem;
+}
+.colophon-machine {
+  color: color-mix(in srgb, var(--faint) 85%, transparent);
+}
+.colophon-legal {
+  font-size: .6rem;
+}
+
+/* Scroll-driven entrances, where the browser supports them and motion is welcome. Without support
+   everything is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion=reduce]) .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(.98);
+  }
+}
+
+/* Wide screens: the fact sheet floats beside the column, and wide tables use the room. The column,
+   the gap and the sheet make 64.5rem, so this starts only where that fits inside the margins. */
+@media (min-width: 68rem) {
+  .col {
+    width: 44rem;
+    margin-left: calc(50% - 32.25rem);
+  }
+  .note {
+    float: right;
+    clear: right;
+    width: 17.5rem;
+    margin: .5rem -20.5rem 1rem 0;
+  }
+  .wide {
+    width: calc(100% + 20.5rem);
+    max-width: none;
+  }
+  .prose figure,
+  .fig {
+    clear: none;
+  }
+}
+@media (max-width: 67.99rem) {
+  .facts {
+    grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr);
+    align-items: baseline;
+    gap: .55rem 1.2rem;
+  }
+  .facts dt {
+    margin-top: 0;
+  }
+}
+@media (max-width: 63.99rem) {
+  .changes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .status {
+    position: static;
+  }
+}
+@media (max-width: 56rem) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    border-radius: 1.4rem;
+    padding: .55rem .55rem .45rem 1rem;
+  }
+  .brand {
+    flex: 1 1 auto;
+  }
+  .pillnav {
+    order: 3;
+    flex-basis: 100%;
+    margin-inline: -.45rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+  }
+  .pillnav ul {
+    padding-right: 2rem;
+  }
+  .pillnav ul {
+    justify-content: flex-start;
+  }
+  .pillnav a {
+    padding: .4rem .7rem;
+    font-size: .82rem;
+  }
+  .contents ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .contents li:last-child {
+    grid-column: 1 / -1;
+  }
+  .tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 44rem) {
+  .hero {
+    padding-bottom: 7rem;
+  }
+  .orbit {
+    width: 7rem;
+    margin-top: 1.8rem;
+  }
+  .planet {
+    top: -1.2rem;
+    right: -.4rem;
+    width: 4.2rem !important;
+  }
+  .tool {
+    padding: 1.25rem 1.1rem 1.15rem;
+  }
+  .uplink-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .4rem 1rem;
+    padding-inline: 1.1rem;
+  }
+  .uplink-id {
+    grid-column: 1 / -1;
+  }
+  .uplink-head,
+  .uplink-label {
+    padding-inline: 1.1rem;
+  }
+  .timeline {
+    padding-left: 1.4rem;
+  }
+  .timeline li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .3rem;
+  }
+  .timeline li::before {
+    left: calc(-1.4rem + .35rem - 5px);
+    top: .7rem;
+  }
+  .timeline-no {
+    padding-top: 0;
+    font-size: 2rem;
+  }
+  table.stack,
+  table.stack tbody,
+  table.stack tr,
+  table.stack th,
+  table.stack td {
+    display: block;
+    width: 100%;
+  }
+  table.stack thead {
+    position: absolute;
+    left: -100vw;
+  }
+  table.stack tr {
+    padding: .8rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  table.stack tr:last-child {
+    border-bottom: 0;
+  }
+  table.stack tbody th,
+  table.stack tbody td {
+    padding: .1rem 0;
+    border: 0;
+  }
 }
 
 /* Text size. Scaling the content and footer with zoom reflows them the way browser zoom does. */
@@ -809,16 +1934,22 @@ html:not([data-display-ready]) .display-toggle {
   letter-spacing: .1em !important;
   word-spacing: .16em !important;
 }
-:root[data-font=readable] body {
+:root[data-font=readable] :is(body, h1, h2, h3, .contents-title, .uplink-name, .colophon-brand, .timeline-no) {
   font-family: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
 }
 :root:is([data-links=underline], [data-theme=contrast]) a {
+  text-decoration: underline !important;
   text-decoration-color: currentColor !important;
   text-decoration-thickness: max(1px, .08em) !important;
 }
 :root:is([data-links=underline], [data-theme=contrast]) :focus-visible {
-  outline: 3px solid var(--spot) !important;
+  outline: 3px solid var(--accent) !important;
   outline-offset: 3px !important;
+}
+:root[data-theme=contrast] :is(.btn, .btn-ghost) {
+  border: 2px solid var(--ink);
+  background: #000;
+  color: var(--ink);
 }
 :root[data-motion=reduce] *,
 :root[data-motion=reduce] *::before,
@@ -839,11 +1970,29 @@ html:not([data-display-ready]) .display-toggle {
   }
 }
 
-/* On actual paper the manual prints as itself. */
+/* On paper, the sky and the chrome stay off the page. */
 @media print {
-  .runner nav,
+  :root {
+    --space: #fff;
+    --ink: #000;
+    --muted: #222;
+    --faint: #444;
+    --glass: #fff;
+    --line: #999;
+    --star-alpha: 0;
+  }
+  .nebula,
+  .sky,
+  .topbar,
   .ticker-row,
-  .display-toggle {
+  .horizon,
+  .planet,
+  .scroll-cue,
+  .orbit-ring {
     display: none;
+  }
+  * {
+    backdrop-filter: none !important;
+    box-shadow: none !important;
   }
 }

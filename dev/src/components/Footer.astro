@@ -15,22 +15,27 @@ const MACHINE_LINKS: ReadonlyArray<readonly [string, string]> = [
 const profiles = SOCIAL_LINKS.filter((link) => link.rel === 'me');
 ---
 
-<pre aria-hidden="true" class="tailpiece">/\_/\
+<footer class="colophon">
+  <div aria-hidden="true" class="colophon-horizon"></div>
+  <pre aria-hidden="true" class="tailpiece">/\_/\
 ( o.o )
  &gt; ^ &lt;</pre>
-<footer class="colophon">
-  <p class="sections">
-    {SECTIONS.map((section, index) => <>{index > 0 && ' · '}<a href={section.href}>{section.title}</a></>)}
-    {' · '}<a href={`${CREATOR_SITE}/`}>Creator site</a>{' · '}<a href={COMMUNITY_SITE}>Mello Zone</a>
-  </p>
-  <p>
-    {MANUAL_TITLE} is written by Sammy ({HANDLE}), set in Vollkorn and served from a Cloudflare Worker. It sets no cookies and loads no analytics.
-  </p>
-  <p translate="no">
-    {profiles.map((link, index) => <>{index > 0 && ' · '}<a href={link.href} rel="me">{link.label}</a></>)}
-  </p>
-  <p translate="no">
-    {MACHINE_LINKS.map(([href, label], index) => <>{index > 0 && ' · '}<a href={href}>{label}</a></>)}
-  </p>
-  <p translate="no">© {year} Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</p>
+  <div class="colophon-inner">
+    <p class="colophon-brand">{MANUAL_TITLE}</p>
+    <p class="sections">
+      {SECTIONS.map((section) => <a href={section.href}>{section.title}</a>)}
+      <a href={`${CREATOR_SITE}/`}>Creator site</a>
+      <a href={COMMUNITY_SITE}>Mello Zone</a>
+    </p>
+    <p>
+      {MANUAL_TITLE} is written by Sammy ({HANDLE}), set in Instrument Serif, Inter and JetBrains Mono, and served from a Cloudflare Worker. It sets no cookies and loads no analytics.
+    </p>
+    <p class="colophon-links" translate="no">
+      {profiles.map((link) => <a href={link.href} rel="me">{link.label}</a>)}
+    </p>
+    <p class="colophon-links colophon-machine" translate="no">
+      {MACHINE_LINKS.map(([href, label]) => <a href={href}>{label}</a>)}
+    </p>
+    <p class="colophon-legal" translate="no">© {year} Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</p>
+  </div>
 </footer>

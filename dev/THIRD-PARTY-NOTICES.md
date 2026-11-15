@@ -26,11 +26,21 @@ OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## Vollkorn
+## Instrument Serif, Inter and JetBrains Mono
 
-The Fox Manual is set in Vollkorn, installed from `@fontsource/vollkorn`. Copyright 2018 The Vollkorn
-Project Authors (https://github.com/FAlthausen/Vollkorn-Typeface). It's licensed under the SIL Open
-Font License, Version 1.1, and the full license is in that package's `LICENSE` file.
+The deep-space design is set in three typefaces, each installed from Fontsource and served from this
+site, and each licensed under the SIL Open Font License, Version 1.1. The full license is in each
+package's `LICENSE` file.
+
+- **Instrument Serif** (`@fontsource/instrument-serif`), headlines. Copyright 2022 The Instrument
+  Serif Project Authors (https://github.com/Instrument/instrument-serif).
+- **Inter** (`@fontsource-variable/inter`), text. Copyright 2016 The Inter Project Authors
+  (https://github.com/rsms/inter).
+- **JetBrains Mono** (`@fontsource/jetbrains-mono`), labels and code. Copyright 2020 The JetBrains
+  Mono Project Authors (https://github.com/JetBrains/JetBrainsMono).
+
+Releases from The Fox Manual (November 5, 2026) until the deep-space design were set in Vollkorn,
+copyright 2018 The Vollkorn Project Authors, under the same license.
 
 ## Atkinson Hyperlegible
 

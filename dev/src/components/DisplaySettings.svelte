@@ -6,16 +6,16 @@
   import { DISPLAY_STORAGE_KEY } from '../lib/display';
 
   type Prefs = { theme: string; text: string; spacing: boolean; font: boolean; links: boolean; motion: boolean };
-  const DEFAULTS: Prefs = { theme: 'system', text: 'default', spacing: false, font: false, links: false, motion: false };
+  const DEFAULTS: Prefs = { theme: 'dark', text: 'default', spacing: false, font: false, links: false, motion: false };
 
   let dialog: HTMLDialogElement;
   let prefs = $state<Prefs>({ ...DEFAULTS });
 
   const themeOptions = [
-    ['system', 'Match my device'],
-    ['light', 'Paper'],
-    ['dark', 'Night edition'],
-    ['contrast', 'High contrast']
+    ['dark', 'Deep space'],
+    ['light', 'Daylight'],
+    ['contrast', 'High contrast'],
+    ['system', 'Match my device']
   ];
   const textOptions = [
     ['default', 'Default'],
@@ -38,7 +38,7 @@
     set('links', next.links && 'underline');
     set('motion', next.motion && 'reduce');
     const saved: Record<string, string> = {};
-    if (next.theme !== 'system') saved.theme = next.theme;
+    if (next.theme !== 'dark') saved.theme = next.theme;
     if (next.text !== 'default') saved.text = next.text;
     if (next.spacing) saved.spacing = 'wide';
     if (next.font) saved.font = 'readable';
@@ -60,7 +60,7 @@
   onMount(() => {
     const data = document.documentElement.dataset;
     prefs = {
-      theme: data.themeChoice || 'system',
+      theme: data.themeChoice || 'dark',
       text: data.text || 'default',
       spacing: data.spacing === 'wide',
       font: data.font === 'readable',
@@ -86,7 +86,7 @@
       <button type="submit" value="close">Close</button>
     </div>
     <fieldset>
-      <legend>Printing</legend>
+      <legend>Theme</legend>
       {#each themeOptions as [value, label] (value)}
         <label><input checked={prefs.theme === value} name="theme" onchange={() => update({ theme: value })} type="radio" {value} /><span>{label}</span></label>
       {/each}

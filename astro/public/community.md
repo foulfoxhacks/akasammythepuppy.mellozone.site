@@ -16,6 +16,6 @@ The editorial section reads [mellozone-blog.json](https://akasammythepuppy.me/as
 ## Official community links
 
 - [Mello Zone website](https://mellozone.site/)
-- [Mello Zone Discord](https://discord.mellozone.site/)
-- [Mello Zone Telegram](https://telegram.mellozone.site/)
+- [Mello Zone Discord](https://discord.com/invite/BUvasrwDWP)
+- [Mello Zone Telegram](https://t.me/mellozonefurrycommunity)
 - [Mello Zone VRChat group](https://vrc.group/MELLO.5355)

@@ -47,8 +47,8 @@ The creator directory is intentionally not a one-way funnel. The creator and com
 ## Mello Zone
 
 - [Website](https://mellozone.site/)
-- [Discord](https://discord.mellozone.site/)
-- [Telegram](https://telegram.mellozone.site/)
+- [Discord](https://discord.com/invite/BUvasrwDWP)
+- [Telegram](https://t.me/mellozonefurrycommunity)
 - [VRChat group](https://vrc.group/MELLO.5355)
 
 ## Direct contact

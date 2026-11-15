@@ -19,7 +19,7 @@ import { chromium } from 'playwright';
 const base = process.argv[2] || 'http://127.0.0.1:8787';
 const KOFI = 'https://ko-fi.com/akasammythepuppy';
 const KOFI_EMBED = 'https://ko-fi.com/akasammythepuppy/?hidefeed=true&widget=true&embed=true&preview=true';
-const DISCORD = 'https://discord.mellozone.site/';
+const DISCORD = 'https://discord.com/invite/BUvasrwDWP';
 const WIDGETBOT_EMBED = 'https://e.widgetbot.io/channels/1483048984745345099/1483050374616317963';
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });

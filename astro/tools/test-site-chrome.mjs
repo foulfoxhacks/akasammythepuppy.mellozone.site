@@ -29,8 +29,8 @@ const EXPECTED_FOOTER = [
 // Policy pages are linked on the copyright line, not in the footer navigation.
 const EXPECTED_LEGAL = ['/privacy/', '/terms/', '/trust/'];
 const COPYRIGHT = 'Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.';
-// Sammy's profiles, as round icons in the footer, in this order. The Discord invite and Mello Zone
-// are community destinations rather than Sammy's own profiles, so only the others carry rel="me".
+// Sammy's profiles, as round icons in the footer, in this order. The Mello Zone join guide and
+// Mello Zone website are community destinations rather than Sammy's own profiles, so only the others carry rel="me".
 const EXPECTED_SOCIAL = [
   'https://mellozone.site/join', 'https://www.twitch.tv/akasammythepuppy', 'https://kick.com/akasammythepuppy',
   'https://www.youtube.com/@akasammythepuppy', 'https://www.tiktok.com/@akasammythepuppy',

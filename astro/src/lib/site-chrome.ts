@@ -21,6 +21,7 @@ import { SOCIAL_LINKS } from './social-links';
 export const SITE = 'https://akasammythepuppy.me';
 export const AUTHOR = 'Sammy The Femboy Puppy';
 export const BRAND_TAGLINE = 'Creator Page';
+// Public community CTAs route through the official 18+ joining guide before the Discord invite.
 export const DISCORD_INVITE = 'https://mellozone.site/join';
 export const COMMUNITY_SITE = 'https://mellozone.site/';
 export const KOFI = 'https://ko-fi.com/akasammythepuppy';

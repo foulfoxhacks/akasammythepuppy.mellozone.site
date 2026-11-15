@@ -22,5 +22,5 @@ Adults only. Verification is required before member access. Nonsexual age-regres
 Telegram entry is temporarily paused while public channel instructions are aligned with the official verification guide.
 
 - [Mello Zone website](https://mellozone.site/join)
-- [Mello Zone Discord](https://mellozone.site/joinjoin)
+- [Mello Zone Discord](https://mellozone.site/join)
 - [Mello Zone VRChat group](https://vrc.group/MELLO.5355)

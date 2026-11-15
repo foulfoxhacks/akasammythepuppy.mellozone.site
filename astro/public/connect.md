@@ -11,8 +11,8 @@ Canonical page: https://akasammythepuppy.me/connect/
 - [Watch live](https://akasammythepuppy.me/live/) — current live state, stream destination, and schedule handoff.
 - [Projects and developer work](https://akasammythepuppy.me/projects/) — open-source tools, integrations, creator systems, and technical references.
 - [Mello Zone community](https://akasammythepuppy.me/community/) — community overview before choosing the official joining guide and verification path.
-- [Mello Zone Featured Creators](https://mellozone.site/joinfeatured-creators) — discover other furry creators and community voices.
-- [Partnered Communities](https://mellozone.site/joinpartnered-communities) — explore independent communities with their own rules, staff, identity, and boundaries.
+- [Mello Zone Featured Creators](https://mellozone.site/featured-creators) — discover other furry creators and community voices.
+- [Partnered Communities](https://mellozone.site/partnered-communities) — explore independent communities with their own rules, staff, identity, and boundaries.
 
 The creator directory is intentionally not a one-way funnel. The creator and community properties link outward to other people and independent communities where there is a real editorial or partnership relationship.
 
@@ -53,7 +53,7 @@ Adults only. Verification is required before member access. Nonsexual age-regres
 Telegram entry is temporarily paused while public channel instructions are aligned with the official verification guide.
 
 - [Website](https://mellozone.site/join)
-- [Discord](https://mellozone.site/joinjoin)
+- [Discord](https://mellozone.site/join)
 - [VRChat group](https://vrc.group/MELLO.5355)
 
 ## Direct contact

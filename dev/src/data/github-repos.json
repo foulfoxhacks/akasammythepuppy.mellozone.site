@@ -1,17 +1,61 @@
 {
-  "polledAt": "2026-11-09",
+  "polledAt": "2026-11-16",
   "source": "https://github.com/foulfoxhacks",
   "repos": [
     {
-      "name": "motorola_lineageos_mona_a16",
-      "url": "https://github.com/foulfoxhacks/motorola_lineageos_mona_a16",
-      "description": "A full Lineage OS port for Motorola G 5G devices as a public secondary repository.",
-      "language": "",
+      "name": "vpm",
+      "url": "https://github.com/foulfoxhacks/vpm",
+      "description": "FoulFoxHacks VPM listing for VRChat Creator Companion: home of BetterYTS by FoulFoxHacks.",
+      "language": "HTML",
+      "homepage": "https://vpm.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-11-16T08:42:20Z"
+    },
+    {
+      "name": "betteryts-vrchat",
+      "url": "https://github.com/foulfoxhacks/betteryts-vrchat",
+      "description": "BetterYTS by FoulFoxHacks for VRChat: in-world ad-free YouTube search, ProTV adapter and Unity editor tools (VPM packages).",
+      "language": "C#",
+      "homepage": "https://vpm.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-11-16T06:03:14Z"
+    },
+    {
+      "name": "betteryts",
+      "url": "https://github.com/foulfoxhacks/betteryts",
+      "description": "BetterYTS by FoulFoxHacks — ad-free YouTube search API + front page with SponsorBlock, DeArrow, Return YouTube Dislike and VRChat redirects. Runs on Cloudflare Workers.",
+      "language": "TypeScript",
+      "homepage": "https://yts.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-11-16T06:01:02Z"
+    },
+    {
+      "name": "mellozone-android",
+      "url": "https://github.com/foulfoxhacks/mellozone-android",
+      "description": "Native Android app for mellozone.site: Rust engine + Jetpack Compose UI (com.foulfoxhacks.mellozone)",
+      "language": "Kotlin",
       "homepage": "",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-11-08T22:07:41Z"
+      "pushedAt": "2026-11-11T23:50:47Z"
+    },
+    {
+      "name": "motorola_lineageos_mona_a16",
+      "url": "https://github.com/foulfoxhacks/motorola_lineageos_mona_a16",
+      "description": "A full Lineage OS port for Motorola G 5G devices as a public secondary repository.",
+      "language": "PowerShell",
+      "homepage": "",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-11-11T01:10:02Z"
     },
     {
       "name": "SDRNova-T25",
@@ -34,17 +78,6 @@
       "archived": false,
       "stars": 0,
       "pushedAt": "2026-09-11T00:24:27Z"
-    },
-    {
-      "name": "WYSIWYG-ELEVATED",
-      "url": "https://github.com/foulfoxhacks/WYSIWYG-ELEVATED",
-      "description": "Early proof of concept WYSIWYG editor, inspired by Linktree and Carrd, with the aim to make broader page design more accessible and easy! star to stay updated",
-      "language": "",
-      "homepage": "",
-      "fork": true,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-09-09T07:37:39Z"
     },
     {
       "name": "Temperature-Converter-But-Its-GAY",

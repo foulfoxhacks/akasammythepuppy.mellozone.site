@@ -142,6 +142,10 @@ jobs:
 
           echo "Crawler policy contract: PASS"
 
+      # Refresh generated source manifests before delivery tests inspect route lastmod.
+      - name: Generate current sitemap and optimized source assets
+        run: npm run prebuild
+
       # These run before the build on purpose: none of them read dist/, so they give fast
       # feedback. Everything that inspects built output runs as test:built after the build.
       - name: Run page delivery regression tests

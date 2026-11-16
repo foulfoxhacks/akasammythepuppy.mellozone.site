@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-15T01:53:02.602Z",
-  "polledAt": "2026-11-15",
+  "generatedAt": "2026-11-16T20:26:34.904Z",
+  "polledAt": "2026-11-16",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -26,6 +26,48 @@
     }
   },
   "items": [
+    {
+      "id": "7708723866868206878",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "VRChat Furry New World New Avatar #furry #vrchat #new #world #avatar",
+      "text": "VRChat Furry New World New Avatar #furry #vrchat #new #world #avatar",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7708723866868206878?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-16T11:05:55.000Z",
+      "duration": 9,
+      "image": "/assets/social-cache/tiktok-24c339851921333752.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: VRChat Furry New World New Avatar #furry #vrchat #new #world #avatar"
+    },
+    {
+      "id": "7708351637861059853",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "A whole new Furry VRchat World made by me World Name: Midnight Cabin PC for sure ill attempt Q…",
+      "text": "A whole new Furry VRchat World made by me World Name: Midnight Cabin PC for sure ill attempt Quest with ProTV and YT Search dm if you wanna see features - follow for more interesting randomness - #vrchat #furry #world #cozy #vrworld",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7708351637861059853?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-15T11:02:48.000Z",
+      "duration": 11,
+      "image": "/assets/social-cache/tiktok-80f70686c4703ffa7a.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: A whole new Furry VRchat World made by me World Name: Midnight Cabin PC for sure ill attempt Q…"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n2du75os2c2o",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "So this is my custom world im working on.",
+      "text": "So this is my custom world im working on. Midnight Cabin by Sammy J Belcastro #vrchat #vrworld",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n2du75os2c2o",
+      "published": "2026-11-15T10:58:23.056Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-eb219700af1cb51b92.webp",
+      "imageWidth": 788,
+      "imageHeight": 960,
+      "imageAlt": "Bluesky preview: So this is my custom world im working on."
+    },
     {
       "id": "18130271158866922",
       "platform": "instagram",
@@ -53,20 +95,6 @@
       "imageWidth": 540,
       "imageHeight": 960,
       "imageAlt": "Bluesky preview: your a pup, im a pup, we should be friends..."
-    },
-    {
-      "id": "18156763087548956",
-      "platform": "instagram",
-      "kind": "video",
-      "title": "your a pup, im a pup, we should be friends...",
-      "text": "your a pup, im a pup, we should be friends... #pupcommunity #pupplay #akasammythepuppy",
-      "url": "https://www.instagram.com/reel/DfvTP6sCrOW/",
-      "published": "2026-11-14T22:40:50+0000",
-      "author": "akasammythepuppy",
-      "image": "/assets/social-cache/instagram-9ac6f03e15cdd83709.webp",
-      "imageWidth": 541,
-      "imageHeight": 960,
-      "imageAlt": "Instagram preview: your a pup, im a pup, we should be friends..."
     },
     {
       "id": "9G7bx8z7Uv4",
@@ -169,62 +197,6 @@
       "imageAlt": "Bluesky preview: New Furry Merch on my store, if you wanna learn more, comment below."
     },
     {
-      "id": "18105243062033384",
-      "platform": "instagram",
-      "kind": "video",
-      "title": "New creator merch is finally here!",
-      "text": "New creator merch is finally here! Check out the details on this breathable athletic tee and let me know your favorite part. #CreatorMerch #VRChat #TrueUnity",
-      "url": "https://www.instagram.com/reel/Dfth6eRhEfl/",
-      "published": "2026-11-14T06:10:08+0000",
-      "author": "akasammythepuppy",
-      "image": "/assets/social-cache/instagram-c103d615578369bb4c.webp",
-      "imageWidth": 540,
-      "imageHeight": 960,
-      "imageAlt": "Instagram preview: New creator merch is finally here!"
-    },
-    {
-      "id": "7707902635512171790",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "New Furry Merch on my store, if you wanna learn more, comment below.",
-      "text": "New Furry Merch on my store, if you wanna learn more, comment below. #creatormerch #furry #akasammythepuppy #pupcommunity #clothingmerch",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7707902635512171790?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-14T05:59:14.000Z",
-      "duration": 20,
-      "image": "/assets/social-cache/tiktok-06b7a157f59bbe73cc.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: New Furry Merch on my store, if you wanna learn more, comment below."
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n2aphznlmc23",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "Bluesky post",
-      "text": "",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n2aphznlmc23",
-      "published": "2026-11-14T04:55:52.891Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-e64859d9ca024b664d.webp",
-      "imageWidth": 720,
-      "imageHeight": 960,
-      "imageAlt": "Bluesky preview: Bluesky post"
-    },
-    {
-      "id": "7707079404697980191",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Eyes here streaming soon Furry VRchat #furry #vrchat #livefest2026 #fyp",
-      "text": "Eyes here streaming soon Furry VRchat #furry #vrchat #livefest2026 #fyp",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7707079404697980191?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-12T00:44:31.000Z",
-      "duration": 19,
-      "image": "/assets/social-cache/tiktok-884ada2c6aab719cc3.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Eyes here streaming soon Furry VRchat #furry #vrchat #livefest2026 #fyp"
-    },
-    {
       "id": "dK1trwHMNPw",
       "platform": "youtube",
       "kind": "video",
@@ -238,6 +210,34 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: The real secret to making friends in the fandom 🐾 #furrycommunity #socialskills #furry"
+    },
+    {
+      "id": "18226811398354509",
+      "platform": "instagram",
+      "kind": "video",
+      "title": "THE SCIENCE OF MAKING FRIENDS?!",
+      "text": "THE SCIENCE OF MAKING FRIENDS?! #furrytiktok #FurryCommunity #MakingFriends #SocialSkills #sammythepuppy",
+      "url": "https://www.instagram.com/reel/DfmRTSPivd9/",
+      "published": "2026-11-11T10:31:08+0000",
+      "author": "akasammythepuppy",
+      "image": "/assets/social-cache/instagram-4a9e4df188fc2408ca.webp",
+      "imageWidth": 541,
+      "imageHeight": 960,
+      "imageAlt": "Instagram preview: THE SCIENCE OF MAKING FRIENDS?!"
+    },
+    {
+      "id": "17984774750908455",
+      "platform": "instagram",
+      "kind": "video",
+      "title": "Stop.",
+      "text": "Stop. Drop. Roll. Good puppies follow instructions. 🐾 #pupplay #furry #stopdropandroll #viraltiktok #furrytiktok",
+      "url": "https://www.instagram.com/reel/DfltRC7xt8q/",
+      "published": "2026-11-11T05:15:50+0000",
+      "author": "akasammythepuppy",
+      "image": "/assets/social-cache/instagram-1603f4d03f7f90d54f.webp",
+      "imageWidth": 541,
+      "imageHeight": 960,
+      "imageAlt": "Instagram preview: Stop."
     },
     {
       "id": "61iM4EoBGGM",

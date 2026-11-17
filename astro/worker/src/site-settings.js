@@ -50,6 +50,10 @@ export const LIMITS = {message: 200, link: 300, linkText: 40};
 // reaches every page within this long.
 export const CACHE_SECONDS = 15;
 const cache = new WeakMap();
+// Keyed by the database binding, not by env: the Worker's Sentry wrapper hands every request its own
+// proxy of env, so a cache keyed by env was never hit and every page read the database. The binding
+// is one object for the life of the isolate (Sentry wraps it once and keeps the wrapper).
+export const cacheKey = (env) => env.SITE_DB ?? env;
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
@@ -59,7 +63,7 @@ function escape(value) {
 
 /** The settings in force: the defaults, with whatever the admin panel has saved on top. */
 export async function readSettings(env) {
-  const held = cache.get(env);
+  const held = cache.get(cacheKey(env));
   if (held && Date.now() - held.at < CACHE_SECONDS * 1000) return held.settings;
   const settings = clone(DEFAULTS);
   try {
@@ -71,7 +75,7 @@ export async function readSettings(env) {
   } catch {
     // No database, no table yet, or a bad row: the site runs on its defaults.
   }
-  cache.set(env, {at: Date.now(), settings});
+  cache.set(cacheKey(env), {at: Date.now(), settings});
   return settings;
 }
 
@@ -168,7 +172,7 @@ export async function saveSetting(env, key, value) {
   await env.SITE_DB.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')
     .bind(key, JSON.stringify(value), new Date().toISOString())
     .run();
-  cache.delete(env);
+  cache.delete(cacheKey(env));
 }
 
 /** The announcement bar's markup, or '' when it's off. */

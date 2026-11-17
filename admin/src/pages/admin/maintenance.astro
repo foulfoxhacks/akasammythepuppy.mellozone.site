@@ -1,0 +1,96 @@
+---
+// Maintenance mode: every public page answers 503 with Retry-After and a short page, until it's
+// turned off or its end time passes. Kept with the site settings in D1 and checked with the site
+// Worker's own code (astro/worker/src/maintenance.js), which also serves the page.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import { CACHE_SECONDS, readSettings, saveSetting } from '../../../../astro/worker/src/site-settings.js';
+import { DEFAULT_MESSAGE, LIMITS, easternWhen, isoToEastern, maintenanceActive, readMaintenance, retryAfterSeconds } from '../../../../astro/worker/src/maintenance.js';
+import { when } from '../../lib/format.js';
+
+const identity = Astro.locals.identity;
+let message = null;
+let error = null;
+let typed = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const result = readMaintenance(form, (await readSettings(env)).maintenance);
+  if (result.error) {
+    error = result.error;
+    typed = { on: form.get('on') === '1', message: String(form.get('message') ?? ''), until: String(form.get('until') ?? '') };
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  } else {
+    const { value } = result;
+    await saveSetting(env, 'maintenance', value);
+    message = value.on
+      ? `Maintenance mode is on${value.until ? ` until ${easternWhen(value.until)}` : ''}. Visitors get the maintenance page within about ${CACHE_SECONDS} seconds; you still see the site while you’re signed in.`
+      : `Maintenance mode is off. Visitors get the site again within about ${CACHE_SECONDS} seconds.`;
+    // Whether it went on or off and until when; the message is Sammy's own words and stays out.
+    Astro.locals.audit = { action: value.on ? 'maintenance.on' : 'maintenance.off', target: 'maintenance', detail: value.on ? { until: value.until || null } : null };
+  }
+}
+
+const saved = (await readSettings(env)).maintenance;
+const active = maintenanceActive(saved);
+const ended = saved.on && !active;
+const form = typed ?? { on: active, message: saved.message ?? '', until: active ? isoToEastern(saved.until) : '' };
+const minutes = Math.round(retryAfterSeconds(saved) / 60);
+---
+<Admin title="Maintenance" crumbs={[{ label: 'System' }, { label: 'Maintenance' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Maintenance mode</h1>
+      <p class="sub">Takes the public pages down for a while, the way search engines expect: with a 503 that tells them to come back later, so no page loses its place.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="state-title">
+      <h2 id="state-title">Right now</h2>
+      <p class="stat">{active ? 'On' : 'Off'}</p>
+      <p class="sub">
+        {active && <>Since {when(saved.since)}. {saved.until ? <>Ends on its own at {easternWhen(saved.until)}.</> : 'On until you turn it off.'} Crawlers are asked to come back in {minutes} {minutes === 1 ? 'minute' : 'minutes'}.</>}
+        {ended && <>It ended on its own at {easternWhen(saved.until)}.</>}
+        {!active && !ended && 'Visitors get the site as usual.'}
+      </p>
+    </section>
+    <section class="panel" aria-labelledby="visitors-title">
+      <h2 id="visitors-title">What visitors see</h2>
+      <p>“Down for maintenance”, then {form.message ? 'your message' : 'this'}:</p>
+      <p class="preview">{form.message || DEFAULT_MESSAGE}</p>
+      {active && <p class="sub">You see the real site while you’re signed in, with a strip at the top saying maintenance is on. <a href="/">Open the site</a></p>}
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="maintenance-form-title">
+    <h2 id="maintenance-form-title">Switch it</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <label class="check"><input type="checkbox" name="on" value="1" checked={form.on} /> Maintenance mode on</label>
+      <div class="field">
+        <label for="maintenance-message">Message</label>
+        <textarea id="maintenance-message" name="message" rows="3" maxlength={LIMITS.message} aria-describedby="message-help">{form.message}</textarea>
+        <small id="message-help">Up to {LIMITS.message} characters, shown under the heading. Leave it empty for “{DEFAULT_MESSAGE}”</small>
+      </div>
+      <div class="field">
+        <label for="maintenance-until">Ends on its own at (New York time)</label>
+        <input id="maintenance-until" type="datetime-local" name="until" value={form.until} aria-describedby="until-help" />
+        <small id="until-help">Optional, within {LIMITS.days} days. Visitors see it as “expected back by”, crawlers are told to wait until then, and the site comes back by itself when it passes. Leave it empty to keep maintenance on until you turn it off.</small>
+      </div>
+      <div class="actions"><button type="submit">Save</button></div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="keeps-title">
+    <h2 id="keeps-title">What keeps working</h2>
+    <ul class="rules">
+      <li><code>robots.txt</code>, the sitemaps, feeds and everything under <code>/assets/</code>: any address with a file extension is served as usual.</li>
+      <li>The site’s forms and APIs under <code>/api/</code>, and this console.</li>
+      <li>Redirects in the site’s code. Redirects from the Redirects page wait until maintenance ends, since their old addresses look like pages.</li>
+      <li>Search engines get no robots directive and no canonical with the 503 and nothing is cached, so when maintenance ends every page is served exactly as built.</li>
+    </ul>
+  </section>
+</Admin>

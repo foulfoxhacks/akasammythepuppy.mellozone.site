@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-16T20:26:34.904Z",
-  "polledAt": "2026-11-16",
+  "generatedAt": "2026-11-17T03:49:51.874Z",
+  "polledAt": "2026-11-17",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -26,6 +26,20 @@
     }
   },
   "items": [
+    {
+      "id": "7708908369247046942",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "#anniversary",
+      "text": "#anniversary",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7708908369247046942?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-16T23:01:47.000Z",
+      "duration": 35,
+      "image": "/assets/social-cache/tiktok-497c218b057aad28ce.webp",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: #anniversary"
+    },
     {
       "id": "7708723866868206878",
       "platform": "tiktok",
@@ -167,20 +181,6 @@
       "imageWidth": 540,
       "imageHeight": 960,
       "imageAlt": "Instagram preview: We benefit from #trueunity not destroying others..."
-    },
-    {
-      "id": "7708050530525924639",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "We benefit from #trueunity not destroying others...",
-      "text": "We benefit from #trueunity not destroying others... #furrycommunity #diversity #adversity #expression",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7708050530525924639?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-14T15:33:18.000Z",
-      "duration": 46,
-      "image": "/assets/social-cache/tiktok-4b70581fad5c0edeb2.webp",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: We benefit from #trueunity not destroying others..."
     },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n2atnildas2t",

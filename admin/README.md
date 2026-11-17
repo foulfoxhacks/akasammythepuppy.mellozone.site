@@ -51,7 +51,8 @@ browser ──https──▶ akasammythepuppy-creator-astro (public Worker, stat
   `/guestbook/approve`, `/guestbook/delete`, `/reports/delete`, `/reports/test`,
   `/connections/forget`, `/keys/save`, `/keys/clear`, `/alerts/secret`, `/alerts/setup`,
   `/alerts/stop`, `/alerts/send`; for the editor `GET /content/access`, `/content/entry?file=`,
-  `/import/feeds` and `POST /content/save`, `/import/read`, `/import/item`, `/import/forget`. The
+  `/import/feeds` and `POST /content/save`, `/import/read`, `/import/item`, `/import/forget`; for the
+  Redirects page `GET /structure/probe?path=`, which says what the built site answers at a path. The
   editor's reads and commits use the GitHub key sealed in the session, so they have to happen there.
   `backendAnswer` (`src/lib/backend.js`) returns the status with the answer, for pages that show the
   site Worker's own reason, such as the editor's checks. A grant, token or saved secret is never in an answer (a secret
@@ -59,6 +60,13 @@ browser ──https──▶ akasammythepuppy-creator-astro (public Worker, stat
   15 minutes even though the console checks that first. Settings need no backend: they live in D1,
   and the console reads and checks them with the public Worker's own `site-settings.js`, imported
   at build time.
+- **Site structure lives in D1 and is applied as pages are served.** Redirects, maintenance mode and
+  feature flags are checked by the site Worker's own modules (`redirects.js`, `maintenance.js`,
+  `site-settings.js`, sharing `site-paths.js`), which this console imports at build time, so both
+  sides check with the same code. The site Worker reads them with a 15-second cache keyed by the D1
+  binding. The admin session cookie is scoped to `/admin`, so during maintenance the site Worker
+  recognises a signed-in admin by a second cookie, `__Host-site-pass`, that it adds to each console
+  page: HttpOnly, signed in its own context, tied to the session's D1 row and cleared on sign-out.
 - **Connecting a platform stays a browser round trip.** The Connections page's buttons post to
   `/admin/connect/<platform>` on the public Worker, which redirects to the platform's consent screen;
   its callback (`/admin/oauth/<platform>/callback`) stores the grant and returns to the console with
@@ -106,7 +114,7 @@ with two configs: `npx wrangler dev -c wrangler.jsonc -c ../admin/dist/server/wr
 | 2 | Port the current panel | **2a (done):** the backend; Dashboard, Guestbook, Settings, SEO and Backup moved here. **2b (done):** Reports, Keys, Connections, Alerts. **2c (done):** Content, the editor and import; the old pages and their layout retired. The site Worker now draws only the security check and sign-in pages |
 | 3 | Content | Draft / review / scheduled / published states, scheduled publish through the tick, version history and diffs, list filters, saved views and bulk actions, signed draft previews, database-backed collections in D1 for things edited often |
 | 4 | Media | R2 bucket, direct uploads, type sniffing, metadata stripping, variants made in the browser (no Queues), required alt text, usage tracking, orphan report, quota |
-| 5 | Site structure | Taxonomy, menu builder, redirect manager served by the Worker from D1, maintenance mode, feature flags, environment inspection |
+| 5 | Site structure | **5a (done):** Redirects (D1 `redirects`, applied by the site Worker only where it would answer 404, with loops, chains and reserved paths refused on save), Maintenance mode (a 503 with Retry-After for every page, an optional end time, the real site for a signed-in admin through a pass cookie) and Feature flags (`FLAGS` in `site-settings.js`, read with `flagOn`). **5b:** taxonomy and the menu builder (the navigation is still built from `astro/src/lib/site-chrome.ts`). Environment inspection is on the System page |
 | 6 | Forms and moderation | Form builder, one inbox for forms, guestbook and reports, spam scoring and blocklists, retention and purge |
 | 7 | SEO | Per-entry SEO panel with previews, social images, JSON-LD checks, sitemap inspection, link checker on the tick, quality signals |
 | 8 | Build, deploy, cache | Workers Builds trigger with a reason, history and logs, rollback through Workers versions, cache purge |

@@ -16,8 +16,64 @@ export const DEFAULTS = {
   feeds: {list: []},
   // Google AdSense. Off until Sammy turns it on with at least one ad unit; the publisher ID is the
   // one in public/ads.txt.
-  ads: {on: false, client: 'ca-pub-4474538763713855', article: '', list: ''}
+  ads: {on: false, client: 'ca-pub-4474538763713855', article: '', list: ''},
+  // Maintenance mode (maintenance.js): off, or on with a message and an optional end time.
+  maintenance: {on: false, message: '', until: '', since: ''},
+  // Feature flags (FLAGS below), by name. A flag that isn't saved has its default.
+  flags: {}
 };
+
+// Feature flags: named switches for parts of the site, toggled on the console's Feature flags page
+// and read as pages are served, so a change needs no rebuild.
+//
+// To add one, add an entry here, then read it where the feature lives:
+//   - in the Worker:  if (flagOn(await readSettings(env), 'new-thing')) { ... }
+//   - in a console page, the same call, after importing this file as the Settings page does;
+//   - in a page's own script, mark the flag `exposed`: while it is on, every page is served with
+//     <html data-flags="new-thing">, so the script can check
+//     document.documentElement.dataset.flags?.split(' ').includes('new-thing').
+// A flag's key is lower-case words joined by hyphens. Remove the entry once the feature is settled;
+// a saved value for a flag that no longer exists is ignored and dropped on the next save.
+//
+// None of the site's features is behind a flag yet, so the one entry is an example that nothing
+// reads: switching it changes nothing on the public site.
+export const FLAGS = [
+  {
+    key: 'example',
+    label: 'Example flag',
+    description: 'Changes nothing. It shows how a flag works: nothing on the site reads it yet, and it isn’t written into pages.',
+    default: false,
+    exposed: false
+  }
+];
+const FLAG_KEY = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+
+/** Whether the flag `key` is on. An unknown flag is off. */
+export function flagOn(settings, key, definitions = FLAGS) {
+  const definition = definitions.find((flag) => flag.key === key);
+  if (!definition) return false;
+  const saved = settings?.flags?.[key];
+  return typeof saved === 'boolean' ? saved : Boolean(definition.default);
+}
+
+/** The exposed flags that are on, for <html data-flags>. */
+export const exposedFlags = (settings, definitions = FLAGS) => definitions
+  .filter((flag) => flag.exposed && FLAG_KEY.test(flag.key) && flagOn(settings, flag.key, definitions))
+  .map((flag) => flag.key);
+
+/**
+ * Checks the console's switch for one flag. Returns {value}, the whole flags setting to save (known
+ * flags only), or {error}.
+ */
+export function readFlag(form, saved = {}, definitions = FLAGS) {
+  const key = String(form.get('flag') ?? '');
+  const definition = definitions.find((flag) => flag.key === key);
+  if (!definition) return {error: 'That flag wasn’t recognised.'};
+  const value = {};
+  for (const flag of definitions) if (typeof saved[flag.key] === 'boolean') value[flag.key] = saved[flag.key];
+  value[key] = form.get('on') === '1';
+  return {value, flag: definition};
+}
 
 // The places an ad may go. Only blog and changelog pages have them: after a post or entry, before
 // the links to the older and newer one, and after the lists. Never inside the text, the
@@ -188,7 +244,7 @@ export function announcementHtml(announcement) {
 const GUESTBOOK_CLOSED = '<p class="guestbook-closed" role="status" style="margin:1rem 0;padding:.9rem 1rem;border:1px solid currentColor;border-radius:12px">The guestbook is closed to new messages for now. You can still read the messages below.</p>';
 
 /** A short, stable tag for the settings a page shows, for its ETag. */
-async function tagOf(value) {
+export async function tagOf(value) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)));
   return 's' + [...new Uint8Array(digest).slice(0, 6)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -197,9 +253,14 @@ async function tagOf(value) {
  * What the settings change on the page at `pathname`, as rewrites for feed-pages.js plus the tag
  * for its ETag, or null when the page is exactly as built.
  */
-export async function settingsPagePlan(settings, pathname) {
+export async function settingsPagePlan(settings, pathname, {flags = FLAGS} = {}) {
   const rewrites = [];
   const shown = {};
+  const exposed = exposedFlags(settings, flags);
+  if (exposed.length) {
+    rewrites.push(['html', {attrs: {'data-flags': exposed.join(' ')}}]);
+    shown.flags = exposed;
+  }
   const banner = announcementHtml(settings.announcement);
   if (banner) {
     rewrites.push(['#main-content', {prepend: banner}]);

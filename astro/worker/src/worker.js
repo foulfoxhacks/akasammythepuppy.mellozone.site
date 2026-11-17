@@ -4,15 +4,17 @@ import { contentSecurityPolicyFor } from './content-security-policy.js';
 import { socialPoller, platformContent } from './social-poller.js';
 import { BACKEND_HOST, adminRequest, backendRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
-import { serveFeedPage } from './feed-pages.js';
+import { mergePlans, serveFeedPage } from './feed-pages.js';
 import { readSettings, settingsPagePlan } from './site-settings.js';
+import { MOVED_PATHS, isIndexablePath, movedTarget } from './site-paths.js';
+import { managedRedirect } from './redirects.js';
+import { hasSitePass, isMaintainedPath, maintenanceActive, maintenanceNoticePlan, maintenanceResponse } from './maintenance.js';
 import { reportRequest } from './report.js';
 import { boopRequest } from './boop.js';
 import { guestbookRequest } from './guestbook.js';
 import { alertsRequest } from './live-alerts.js';
 import { eventsubRequest } from './twitch-eventsub.js';
 import { hasMarketingConsent } from './consent.js';
-import { localeOfPath } from '../../src/i18n/locales.mjs';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
@@ -23,46 +25,9 @@ const PAGE_CACHE_CONTROL = 'public, no-cache, max-age=0, must-revalidate';
 const PRIVATE_REVALIDATE = 'private, no-cache, max-age=0, must-revalidate';
 const INDEXABLE_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const NON_INDEXABLE_ROBOTS = 'noindex, follow';
-const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/press/', '/privacy/', '/terms/', '/blog/', '/changelog/', '/projects/']);
-INDEXABLE_PATHS.add('/media-kit/');
-for (const path of ['/trust/', '/stream-rules/', '/conduct/', '/mellozone/safety/', '/do-not-share/', '/report/', '/trust/gdpr/', '/trust/responsible-ai/', '/trust/coppa/', '/now/', '/avatars/', '/buttons/', '/guestbook/']) INDEXABLE_PATHS.add(path);
-
-function isIndexablePath(pathname) {
-  // A translated page is indexable only once its language is marked indexed: until someone fluent
-  // has read it, it is served noindex (src/i18n/locales.mjs).
-  const translated = localeOfPath(pathname);
-  if (translated) return translated.locale.status === 'indexed';
-  return INDEXABLE_PATHS.has(pathname) || /^\/(?:blog|changelog)\/[^/]+\/$/.test(pathname);
-}
-
-// Addresses that moved. A permanent redirect hands their inbound links and any search-engine
-// record to the page that replaced them. tools/test-worker.mjs checks the redirects;
-// tools/test-moved-paths.mjs checks against the build that every target is a real page and that
-// no old address is still built as one.
-export const MOVED_PATHS = new Map([
-  // Served for about four hours on 24 October 2026 as a bare Markdown page, before the post
-  // joined the blog collection under its own slug.
-  ['/blog/2026-10-24-life-update-after-moving/', '/blog/life-update-after-streaming/'],
-  // The developer guides moved to foulfoxhacks.dev, Sammy's developer site, in November 2026.
-  // /projects/ stays here as the bridge to them.
-  ['/projects/seo-index-variscripts/', 'https://foulfoxhacks.dev/tools/seo-index-variscripts/'],
-  ['/projects/pearconnect/', 'https://foulfoxhacks.dev/tools/pearconnect/'],
-  ['/projects/tikcord/', 'https://foulfoxhacks.dev/tools/tikcord/'],
-  ['/projects/unitycord/', 'https://foulfoxhacks.dev/tools/unitycord/'],
-  ['/projects/rank-math-nextjs/', 'https://foulfoxhacks.dev/tools/rank-math-nextjs/'],
-  ['/projects/sdrnova-t25/', 'https://foulfoxhacks.dev/tools/sdrnova-t25/'],
-  ['/projects/furry-con-archives/', 'https://foulfoxhacks.dev/case-studies/furry-con-archives/']
-]);
-
-// Old links may name the directory with or without its slash, or its index.html.
-function movedTarget(url) {
-  const key = url.pathname.replace(/\/index\.html$/, '/').replace(/([^/])$/, '$1/');
-  const target = MOVED_PATHS.get(key);
-  if (!target) return null;
-  const location = new URL(target, url);
-  location.search = url.search;
-  return location;
-}
+// The canonical pages and the old addresses the code redirects are in site-paths.js, shared with
+// the admin console's redirect checks. MOVED_PATHS is re-exported for tools/test-moved-paths.mjs.
+export { MOVED_PATHS };
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -399,15 +364,39 @@ export default withSentry(sentryOptions, {
       }));
     }
 
-    if (request.method === 'GET' || request.method === 'HEAD') {
+    const readable = request.method === 'GET' || request.method === 'HEAD';
+    let response = null;
+    let admin = false;
+    if (readable) {
       // Settings only ever change pages, so other files skip the settings lookup.
       const isPage = url.pathname.endsWith('/') || url.pathname.endsWith('.html');
-      const settingsPlan = isPage ? await settingsPagePlan(await readSettings(env), url.pathname) : null;
-      const feedPage = await serveFeedPage(request, env, url.pathname, settingsPlan);
-      if (feedPage) return applyPageHeaders(feedPage, url.pathname);
+      const maintained = isMaintainedPath(url.pathname);
+      const settings = isPage || maintained ? await readSettings(env) : null;
+      // Maintenance mode (maintenance.js): a 503 for every page, except to a signed-in admin, who
+      // gets the real page with a strip saying maintenance is on.
+      let notice = null;
+      if (maintained && maintenanceActive(settings.maintenance)) {
+        if (!await hasSitePass(request, env)) return maintenanceResponse(request, settings.maintenance);
+        admin = true;
+        notice = await maintenanceNoticePlan(settings.maintenance);
+      }
+      const settingsPlan = isPage ? mergePlans(await settingsPagePlan(settings, url.pathname), notice) : null;
+      response = await serveFeedPage(request, env, url.pathname, settingsPlan);
     }
+    response ??= await env.ASSETS.fetch(request);
 
-    const assetResponse = await env.ASSETS.fetch(request);
-    return applyPageHeaders(assetResponse, url.pathname);
+    // A redirect from the console (redirects.js) answers only where the site has nothing, so it can
+    // never hide a page.
+    if (readable && response.status === 404) {
+      const redirect = await managedRedirect(request, env, ctx);
+      if (redirect) {
+        await response.body?.cancel();
+        return redirect;
+      }
+    }
+    const served = applyPageHeaders(response, url.pathname);
+    // The real page during maintenance is for the admin alone: no shared cache may keep it.
+    if (admin) served.headers.set('Cache-Control', PRIVATE_REVALIDATE);
+    return served;
   }
 });

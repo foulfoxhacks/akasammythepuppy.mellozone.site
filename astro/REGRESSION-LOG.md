@@ -1,5 +1,17 @@
 # Screaming Frog follow-up regression log
 
+## The weekly site health report never measured anything — 2026-11-17
+
+- **Every weekly run since at least 12 October failed before Lighthouse started.** The workflow
+  installs packages in `astro/` but ran `npx --no-install lighthouse` from the repository root,
+  where there is no Lighthouse, so npx stopped with "npx canceled due to missing packages". The
+  step now runs in `astro/` with its report path relative to it, using the pinned Lighthouse
+  (13.4.1). Checked locally with the exact command: the home page measured 94/100/100/100.
+- Also found while reviewing: the 16 November validation of 53a07ad failed because GitHub's hosted
+  runner lost contact mid-run (an infrastructure fault, not a test), and the hourly live-status
+  update fails because Twitch rejects the `TWITCH_CLIENT_SECRET` Actions secret ("invalid client
+  secret"). That secret has to be updated by Sammy.
+
 ## Metricool website pixel respects Analytics consent — 2026-11-13
 - The generated `public/assets/js/site-analytics.min.js` was rebuilt from its source, and `tools/route-lastmod.json` plus `public/sitemap.xml` were regenerated so the privacy-page last-modified date and generated-asset tests stay in sync.
 

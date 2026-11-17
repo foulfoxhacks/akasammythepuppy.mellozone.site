@@ -52,8 +52,12 @@ jobs:
         shell: bash
         run: mkdir -p astro/.reports/lighthouse/raw
 
+      # From astro/, where npm ci installed the pinned Lighthouse. From the repository root,
+      # `npx --no-install` found no Lighthouse at all and stopped before measuring anything:
+      # every weekly run failed that way from at least 12 October 2026 to 16 November.
       - name: Run Lighthouse against priority pages
         shell: bash
+        working-directory: astro
         run: |
           set -euo pipefail
 
@@ -63,7 +67,7 @@ jobs:
             echo "Running Lighthouse: $url"
             npx --no-install lighthouse "$url" \
               --output=json \
-              --output-path="astro/.reports/lighthouse/raw/${slug}.json" \
+              --output-path=".reports/lighthouse/raw/${slug}.json" \
               --only-categories=performance,accessibility,best-practices,seo \
               --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
               --quiet

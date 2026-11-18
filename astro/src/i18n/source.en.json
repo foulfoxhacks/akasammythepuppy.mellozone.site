@@ -438,6 +438,9 @@
   "Come meet the puppy": [
     "/"
   ],
+  "Explore Mello Zone (18+ SFW)": [
+    "/"
+  ],
   "About Me": [
     "/"
   ],
@@ -462,6 +465,22 @@
   "Read more about me": [
     "/"
   ],
+  "TikTok • Instagram • Bluesky": [
+    "/",
+    "/work/"
+  ],
+  "Latest Creator Content": [
+    "/"
+  ],
+  "One current piece from each place I actually use: TikTok, Instagram, and Bluesky. It updates on its own from a local cache, so there is nothing to load from the platforms themselves.": [
+    "/"
+  ],
+  "Work has the longer trail: stream projects, VRChat avatar builds, software, community experiments, and music.": [
+    "/"
+  ],
+  "Explore all creator work": [
+    "/"
+  ],
   "Watch Me Live": [
     "/"
   ],
@@ -481,22 +500,6 @@
     "/"
   ],
   "See the public schedule": [
-    "/"
-  ],
-  "TikTok • Instagram • Bluesky": [
-    "/",
-    "/work/"
-  ],
-  "Latest Creator Content": [
-    "/"
-  ],
-  "One current piece from each place I actually use: TikTok, Instagram, and Bluesky. It updates on its own from a local cache, so there is nothing to load from the platforms themselves.": [
-    "/"
-  ],
-  "Work has the longer trail: stream projects, VRChat avatar builds, software, community experiments, and music.": [
-    "/"
-  ],
-  "Explore all creator work": [
     "/"
   ],
   "Community Leadership &amp; Mello Zone": [
@@ -599,7 +602,13 @@
   "The Connect page keeps the creator, social, community, and contact links together in one place.": [
     "/"
   ],
-  "Home": [
+  "Keep exploring": [
+    "/"
+  ],
+  "Where to next?": [
+    "/"
+  ],
+  "Now": [
     "/",
     "/about/",
     "/work/",
@@ -612,7 +621,42 @@
     "/privacy/",
     "/terms/"
   ],
+  "What I’m doing now, and what’s coming up.": [
+    "/"
+  ],
+  "Blog": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Announcements and life updates.": [
+    "/"
+  ],
   "Press": [
+    "/",
+    "/about/",
+    "/work/",
+    "/community/",
+    "/schedule/",
+    "/live/",
+    "/connect/",
+    "/press/",
+    "/projects/",
+    "/privacy/",
+    "/terms/"
+  ],
+  "Official bios, names, photos and interview contact.": [
+    "/"
+  ],
+  "Home": [
     "/",
     "/about/",
     "/work/",
@@ -638,33 +682,7 @@
     "/privacy/",
     "/terms/"
   ],
-  "Blog": [
-    "/",
-    "/about/",
-    "/work/",
-    "/community/",
-    "/schedule/",
-    "/live/",
-    "/connect/",
-    "/press/",
-    "/projects/",
-    "/privacy/",
-    "/terms/"
-  ],
   "Changelog": [
-    "/",
-    "/about/",
-    "/work/",
-    "/community/",
-    "/schedule/",
-    "/live/",
-    "/connect/",
-    "/press/",
-    "/projects/",
-    "/privacy/",
-    "/terms/"
-  ],
-  "Now": [
     "/",
     "/about/",
     "/work/",
@@ -2870,6 +2888,9 @@
   "See every official Mello Zone platform ↗": [
     "/community/"
   ],
+  "Mello Zone also maintains independent community partnerships. <a href=\"https://mellozone.site/folf-aerie\">Folf Aerie’s partnership profile</a> explains how that connection works while preserving each community’s own leadership and rules.": [
+    "/community/"
+  ],
   "Around the fandom": [
     "/community/"
   ],
@@ -4196,6 +4217,9 @@
   "<strong>Google Analytics</strong> counts visits and the pages viewed. It receives your IP address, browser user agent and the page address and referrer, and sets its own cookies (<code>_ga</code> and <code>_ga_</code> followed by an identifier).": [
     "/privacy/"
   ],
+  "<strong>Metricool</strong> records website visits and geographic data through its tracking pixel. Metricool says the country and page viewed are detected through the IP address. This pixel does not set cookies; this pixel-only option collects visits and geographic data.": [
+    "/privacy/"
+  ],
   "<strong>Sentry</strong> records errors in your browser on this site, such as a script that failed, and times one page load in ten. It receives your IP address and browser user agent like any request, plus the page address and details of the error, and it sets no cookies.": [
     "/privacy/"
   ],
@@ -4549,8 +4573,5 @@
   ],
   "The terms for using akasammythepuppy.me, including content ownership, third-party platform terms, acceptable use and disclaimers.": [
     "/terms/"
-  ],
-  "<strong>Metricool</strong> records website visits and geographic data through its tracking pixel. Metricool says the country and page viewed are detected through the IP address. This pixel does not set cookies; this pixel-only option collects visits and geographic data.": [
-    "/privacy/"
   ]
 }

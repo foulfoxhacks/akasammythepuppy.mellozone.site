@@ -20,6 +20,10 @@
    home page). It owns only the flow classes and never restyles the header, the footer or another
    page's components. Pages that need something page-specific put it in their batch's
    src/styles/flow-*.css, not here. */
+/* Only what pages use today is here: the rhythm, section heads, even grids, cards and the
+   "where next" ending. The page header, copy-beside-photo, buttons, questions and long-text parts
+   are added back by the batch whose pages first use them (docs/page-flow.md), because
+   tools/test-dead-css.mjs keeps unused rules out of every stylesheet. */
 :root {
   --flow-max: 76rem;
   --flow-measure: 42rem;
@@ -60,38 +64,6 @@
   border-top: 1px solid var(--flow-line);
 }
 
-/* ---- the page header -------------------------------------------------------------------------- */
-
-/* Inner pages clear the fixed header here, so no page has to guess the header's height. */
-.flow-head {
-  position: relative;
-  padding-block: calc(var(--header-height) + clamp(2rem, 5vw, 3.5rem)) clamp(2.5rem, 5vw, 4rem);
-}
-.flow-head h1 {
-  max-width: 100%;
-  margin: 0;
-  color: transparent;
-  background:
-    linear-gradient(
-      96deg,
-      #fff7e7,
-      #f0c890 38%,
-      #e08a3c 72%,
-      #ffc857);
-  -webkit-background-clip: text;
-  background-clip: text;
-  font-size: clamp(2.6rem, 1.4rem + 5vw, 5.4rem);
-  font-weight: 950;
-  line-height: .9;
-  letter-spacing: -.055em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-/* The home page's hero keeps its own full-bleed scene; the header block inside it is the same
-   pattern without the inner-page padding. */
-.flow-head[data-variant=hero] {
-  padding: 0;
-}
 .flow-eyebrow {
   display: flex;
   flex-wrap: wrap;
@@ -105,43 +77,13 @@
   line-height: 1.4;
   text-transform: uppercase;
 }
-/* The section number on the home page: 01, 02, ... with a short rule after it. */
-.flow-index {
-  display: inline-flex;
-  align-items: center;
-  gap: .7rem;
-  color: var(--flow-muted);
-}
-.flow-index:after {
-  content: "";
-  width: 1.6rem;
-  height: 1px;
-  background: currentColor;
-}
-.flow-lede {
-  max-width: 44rem;
-  margin: 1.35rem 0 0;
-  color: var(--flow-ink);
-  font-size: clamp(1.02rem, .95rem + .4vw, 1.2rem);
-  line-height: 1.68;
-  text-wrap: pretty;
-}
-.flow-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .8rem 1.4rem;
-  margin-top: 1.9rem;
-}
-
 /* ---- section heads ---------------------------------------------------------------------------- */
 
 .flow-section-head {
   max-width: var(--flow-measure);
   margin-bottom: var(--flow-stack);
 }
-.flow-section-head h2,
-.flow-copy > h2 {
+.flow-section-head h2 {
   margin: 0;
   color: transparent;
   background:
@@ -186,86 +128,6 @@
     align-self: end;
     margin: 0;
   }
-}
-
-/* ---- copy beside a photo ---------------------------------------------------------------------- */
-
-.flow-split {
-  display: grid;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
-}
-.flow-copy {
-  min-width: 0;
-}
-.flow-copy > h2 {
-  margin-bottom: 1.4rem;
-}
-.flow-copy > p {
-  max-width: var(--flow-measure);
-  margin: 0 0 1rem;
-  color: var(--flow-text);
-  font-size: clamp(.98rem, .94rem + .2vw, 1.06rem);
-  line-height: 1.75;
-  text-wrap: pretty;
-}
-.flow-copy > p strong {
-  color: var(--flow-ink);
-}
-.flow-copy > p a {
-  color: var(--flow-ink);
-  text-underline-offset: .22em;
-}
-.flow-media {
-  position: relative;
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--flow-line);
-  border-radius: var(--flow-radius);
-  background: var(--flow-surface);
-  aspect-ratio: 4 / 5;
-  box-shadow: 0 2rem 5rem #00000080;
-}
-.flow-media :is(picture, img) {
-  width: 100%;
-  height: 100%;
-}
-.flow-media img {
-  object-fit: cover;
-  object-position: center var(--flow-focus, 40%);
-}
-/* Between a phone and the two-column layout a portrait photo at full width would run to more
-   than 900px, so it is cropped wide instead. */
-@media (min-width: 40rem) and (max-width: 55.99rem) {
-  .flow-media {
-    aspect-ratio: 16 / 10;
-  }
-}
-@media (min-width: 56rem) {
-  .flow-split {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  }
-  /* The photo on the right instead of the left; the copy still comes second in the document, so
-     the reading order is the same either way. */
-  .flow-split[data-media=end] {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  }
-  .flow-split[data-media=end] > .flow-media {
-    order: 2;
-  }
-  .flow-media[data-shape=landscape] {
-    aspect-ratio: 4 / 3;
-  }
-}
-.flow-quote {
-  max-width: var(--flow-measure);
-  margin: 1.4rem 0;
-  padding: .2rem 0 .2rem 1.1rem;
-  border-left: 2px solid var(--flow-accent);
-  color: var(--flow-ink);
-  font-weight: 780;
-  line-height: 1.55;
 }
 
 /* ---- grids and cards -------------------------------------------------------------------------- */
@@ -368,150 +230,6 @@ a.flow-card:is(:hover, :focus-visible) .flow-card-go {
   margin-top: 0;
 }
 
-/* ---- buttons and links ------------------------------------------------------------------------ */
-
-.flow-button {
-  min-height: 3.1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: .75rem 1.15rem;
-  border: 1px solid #ffc85794;
-  border-radius: .55rem;
-  background:
-    linear-gradient(
-      105deg,
-      #6d3416,
-      #8b451d 55%,
-      #9a4a17);
-  color: #fff;
-  font-size: .78rem;
-  font-weight: 860;
-  letter-spacing: .075em;
-  line-height: 1.3;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition:
-    transform .25s var(--ease),
-    border-color .2s ease,
-    box-shadow .25s ease;
-}
-.flow-button:hover,
-.flow-button:focus-visible {
-  border-color: var(--flow-accent);
-  box-shadow: 0 0 1.8rem #ff681e52;
-  transform: translateY(-2px);
-}
-.flow-button[data-variant=quiet] {
-  border-color: #ffffff47;
-  background: #0d0704b3;
-}
-.flow-button > span:last-child {
-  transition: transform .25s var(--ease);
-}
-.flow-button:is(:hover, :focus-visible) > span:last-child {
-  transform: translateX(.25rem);
-}
-.flow-link {
-  color: var(--flow-ink);
-  font-size: .88rem;
-  font-weight: 780;
-  text-underline-offset: .3em;
-}
-.flow-link:hover,
-.flow-link:focus-visible {
-  color: var(--flow-accent);
-}
-
-/* ---- questions and answers -------------------------------------------------------------------- */
-
-.flow-faq {
-  max-width: var(--flow-measure);
-  margin-top: 2rem;
-  border-top: 1px solid var(--flow-line);
-}
-.flow-faq details {
-  border-bottom: 1px solid var(--flow-line);
-}
-.flow-faq summary {
-  padding: .85rem 0;
-  color: var(--flow-ink);
-  font-size: .92rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.flow-faq details p {
-  margin: 0;
-  padding: 0 0 1rem;
-  color: var(--flow-text);
-  font-size: .9rem;
-  line-height: 1.65;
-}
-
-/* ---- long text: policies, articles, bios ------------------------------------------------------ */
-
-/* Text pages (privacy, terms, the trust pages, the press bio) set their body in .flow-prose: the
-   reading measure, and headings that space themselves from the text above them. */
-.flow-prose {
-  max-width: var(--flow-measure);
-  color: var(--flow-text);
-  font-size: 1rem;
-  line-height: 1.75;
-}
-.flow-prose :where(h2) {
-  margin: 2.6rem 0 .8rem;
-  color: var(--flow-ink);
-  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
-  font-weight: 900;
-  line-height: 1.2;
-  letter-spacing: -.02em;
-}
-.flow-prose :where(h3) {
-  margin: 1.8rem 0 .5rem;
-  color: var(--flow-ink);
-  font-size: 1.05rem;
-  font-weight: 850;
-  line-height: 1.35;
-}
-.flow-prose :where(p, ul, ol) {
-  margin: 0 0 1rem;
-}
-.flow-prose :where(li + li) {
-  margin-top: .4rem;
-}
-.flow-prose :where(a) {
-  color: var(--flow-ink);
-  text-underline-offset: .22em;
-}
-.flow-prose :where(:first-child) {
-  margin-top: 0;
-}
-/* A page's own contents: the jump links under a long page's header. */
-.flow-toc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.flow-toc :where(a) {
-  min-height: 2.4rem;
-  display: inline-flex;
-  align-items: center;
-  padding: .4rem .85rem;
-  border: 1px solid var(--flow-line);
-  border-radius: 999px;
-  color: var(--flow-ink);
-  font-size: .8rem;
-  font-weight: 800;
-  text-decoration: none;
-}
-.flow-toc :where(a:hover, a:focus-visible) {
-  border-color: var(--flow-accent);
-}
-
 /* ---- where next ------------------------------------------------------------------------------- */
 
 /* Every page ends here: three onward links, chosen per page in src/lib/page-flow.ts. */
@@ -530,22 +248,15 @@ a.flow-card:is(:hover, :focus-visible) .flow-card-go {
 
 @media (prefers-reduced-motion: reduce) {
   a.flow-card,
-  .flow-button,
-  .flow-button > span:last-child,
   .flow-card-go {
     transition: none;
   }
-  a.flow-card:is(:hover, :focus-visible),
-  .flow-button:is(:hover, :focus-visible) {
+  a.flow-card:is(:hover, :focus-visible) {
     transform: none;
   }
 }
 @media print {
-  .flow-next,
-  .flow-actions {
+  .flow-next {
     display: none !important;
-  }
-  .flow-media {
-    box-shadow: none;
   }
 }

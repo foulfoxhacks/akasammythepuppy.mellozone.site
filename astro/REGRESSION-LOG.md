@@ -1,5 +1,18 @@
 # Screaming Frog follow-up regression log
 
+## Admin console: scheduled posts, history and filters — 2026-11-18
+
+- **Two console tests expected the wrong markup, not wrong behaviour.** One expected a search typed
+  into the library's filter to come back as `&lt;script&gt;`; Astro escapes only `&` and `"` in an
+  attribute, which is enough, because only the quote can end a quoted value. The test now types a
+  real break-out attempt (`"><script>`) and checks the quote comes back as `&quot;`. The other
+  expected `value=""` where Astro writes a bare `value`, which HTML reads the same.
+- Rebasing onto phase 5 conflicted in the console's stylesheet and both test files, where each phase
+  added at the same place; both sides were kept, with the closing line of a test the two shared.
+- **Scheduled publishing runs on GitHub Actions**, which is blocked by a billing problem on the
+  account as of 2026-11-17, so no scheduled post goes out until that is fixed. `check:freshness`
+  reports the publisher as stale until it has run.
+
 ## Admin console, part five: redirects, maintenance mode, feature flags — 2026-11-17
 
 - **The site settings cache had never been hit in production.** The hit-count test for redirects

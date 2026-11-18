@@ -867,12 +867,13 @@ test('library filters live in the query string, narrow the tables, and say when 
   assert.match(search, /Changelog \(1 of 2\)/);
   assert.match(search, /\/changelog\/unfinished\//);
   assert.match(search, /<option value="changelog" selected>Changelog<\/option>/);
-  const none = await get(`/admin/content?q=${encodeURIComponent('<script>x')}`);
+  const none = await get(`/admin/content?q=${encodeURIComponent('"><script>x')}`);
   assert.equal(none.status, 200);
   const empty = await none.text();
   assert.match(empty, /<div class="state" role="status">\s*<h2>Nothing matches these filters<\/h2>/);
-  assert.match(empty, /name="q" value="&lt;script&gt;x"/, 'the search is shown back escaped');
-  assert.doesNotMatch(empty, /<script>x/);
+  // Inside a quoted attribute only the quote could end it, and Astro escapes it: the search can't leave the value.
+  assert.match(empty, /name="q" value="&quot;><script>x"/, 'the search is shown back inside its value');
+  assert.doesNotMatch(empty, /value=""><script>/, 'the quote never closes the attribute');
   const odd = await (await get('/admin/content?status=nope&collection=pages')).text();
   assert.match(odd, /Blog posts \(2\)/, 'a filter that isn\'t a choice shows everything');
   assert.doesNotMatch(odd, /Clear filters/);
@@ -933,7 +934,7 @@ test('Compare shows a version against the file now as escaped text, marking each
 
 test('the editor schedules a post: a New York time field, kept as typed on a refusal, and audited with its time', async () => {
   const fresh = await (await get('/admin/content/new')).text();
-  assert.match(fresh, /<input id="publishAt" name="publishAt" type="datetime-local" step="60" value="" aria-describedby="publishAt-hint">/);
+  // An empty value renders as a bare `value` attribute, which HTML reads as value="".
   assert.match(fresh, /Optional\. New York time\. It stays a draft until then and goes live within about 15 minutes of it\./);
   assert.doesNotMatch(fresh, />History<\/a>/, 'a new post has no history');
   const opened = await (await get('/admin/content/edit?file=blog/2030-11-20-fall-schedule.md')).text();

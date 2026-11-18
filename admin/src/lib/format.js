@@ -11,6 +11,10 @@ export const shortWhen = (value) => {
   const date = new Date(value);
   return !value || Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}).format(date);
 };
+/** A UTC day ("2026-11-12", as pollers record polledAt) in words, never shifted by a time zone. */
+export const day = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value ?? '')
+  ? new Intl.DateTimeFormat('en-US', {timeZone: 'UTC', dateStyle: 'medium'}).format(new Date(`${value}T00:00:00Z`))
+  : '—');
 export const clock = (value) => new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, hour: 'numeric', minute: '2-digit'}).format(new Date(value));
 export const dayLine = (now = new Date()) => new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, weekday: 'long', month: 'long', day: 'numeric'}).format(now);
 

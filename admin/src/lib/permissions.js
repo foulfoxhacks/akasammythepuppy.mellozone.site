@@ -37,6 +37,7 @@ export const ROUTES = [
   {pattern: /^\/admin\/backup\/(settings\.json|guestbook\.csv|reports\.csv|all\.json)$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/content\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/content\/(new|edit)\/?$/, GET: 'content:read:all'},
+  {pattern: /^\/admin\/content\/(history|diff)\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/content\/save\/?$/, POST: 'content:publish:all', action: 'content.save'},
   {pattern: /^\/admin\/content\/import\/?$/, GET: 'content:read:all', POST: 'content:create:all', action: 'content.import'},
   {pattern: /^\/admin\/reports\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'reports.update'},

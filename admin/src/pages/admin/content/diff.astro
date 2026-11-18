@@ -1,0 +1,77 @@
+---
+// One earlier version of a post compared with the file as it is now, line by line. Both texts come
+// from GitHub through the site Worker (backend /content/version) and are shown as text, never as
+// HTML: removed lines are marked −, added lines +, and long unchanged runs are folded away.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import { backendAnswer } from '../../../lib/backend.js';
+import { when, plural } from '../../../lib/format.js';
+import { diffLines, diffRows, diffStats } from '../../../lib/diff.js';
+import { COLLECTIONS } from '../../../../../astro/worker/src/entries.js';
+
+const REPOSITORY = 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site';
+const file = Astro.url.searchParams.get('file') ?? '';
+const sha = Astro.url.searchParams.get('sha') ?? '';
+const { status, data } = await backendAnswer(env, Astro.request, `/content/version?file=${encodeURIComponent(file)}&sha=${encodeURIComponent(sha)}`);
+const opened = status === 200 && data?.version;
+if (!opened) Astro.response.status = status === 503 || !data ? 502 : status;
+const problem = opened ? null : {
+  title: data?.title ?? 'Can’t compare versions',
+  text: data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'
+};
+const ops = opened ? diffLines(data.then, data.now) : [];
+const rows = diffRows(ops);
+const { added, removed } = diffStats(ops);
+const encoded = encodeURIComponent(file);
+const version = opened ? data.version : null;
+const heading = opened ? `Changes to “${data.title || data.file}”` : problem.title;
+const MARK = { add: '+', remove: '−', same: ' ' };
+const SPOKEN = { add: 'Added: ', remove: 'Removed: ' };
+---
+<Admin title={heading} section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: 'History', href: `/admin/content/history?file=${encoded}` }, { label: 'Compare' }]}>
+  {opened ? (
+    <>
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">{COLLECTIONS[data.collection] ?? 'Post'}</p>
+          <h1>{heading}</h1>
+          <p class="sub">The version from <time datetime={version.date ?? ''}>{when(version.date)}</time>, “{version.message || 'no message'}”{version.author && ` by ${version.author}`}, compared with the file on GitHub now.</p>
+        </div>
+        <div class="actions">
+          <a class="button ghost" href={`/admin/content/history?file=${encoded}`}>Back to history</a>
+          {data.now !== null && <a class="button ghost" href={`/admin/content/edit?file=${encoded}`}>Edit</a>}
+        </div>
+      </div>
+      {data.then === null && <p class="notice" role="status">This version didn’t have the file, so everything in it now is new since.</p>}
+      {data.now === null && <p class="notice bad" role="status">The file isn’t on GitHub any more, so everything in this version is gone since.</p>}
+      {added === 0 && removed === 0 ? (
+        <p class="notice" role="status">No differences: this version is the same as the file now.</p>
+      ) : (
+        <>
+          <p class="sub diff-summary">{plural(added, 'line')} added and {plural(removed, 'line')} removed since then. <span class="diff-key"><span class="diff-key-remove">− in this version, gone now</span> <span class="diff-key-add">+ added since</span></span></p>
+          <ol class="diff" aria-label="Line by line, this version against the file now">
+            {rows.map((row) => row.kind === 'gap' ? (
+              <li class="diff-gap">{plural(row.count, 'unchanged line')}</li>
+            ) : (
+              <li class={`diff-${row.kind}`}>
+                <span class="diff-num" aria-hidden="true">{row.old ?? ''}</span>
+                <span class="diff-num" aria-hidden="true">{row.new ?? ''}</span>
+                <span class="diff-mark" aria-hidden="true">{MARK[row.kind]}</span>
+                {row.kind === 'add' ? <ins><span class="sr-only">{SPOKEN.add}</span>{row.text}</ins>
+                  : row.kind === 'remove' ? <del><span class="sr-only">{SPOKEN.remove}</span>{row.text}</del>
+                  : <span class="diff-text">{row.text}</span>}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <p class="sub spaced"><a href={`${REPOSITORY}/commit/${version.sha}`}>This change on GitHub</a></p>
+    </>
+  ) : (
+    <>
+      <div class="page-head"><div><h1>{problem.title}</h1></div></div>
+      <p class="notice bad" role="alert">{problem.text}</p>
+      <p><a href={file ? `/admin/content/history?file=${encoded}` : '/admin/content'}>Back</a></p>
+    </>
+  )}
+</Admin>

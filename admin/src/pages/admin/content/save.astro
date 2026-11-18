@@ -8,7 +8,7 @@ import Editor from '../../../components/Editor.astro';
 import { backendAnswer, backendJson } from '../../../lib/backend.js';
 import { COLLECTIONS } from '../../../../../astro/worker/src/entries.js';
 
-const FIELDS = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'keywords', 'body', 'source', 'permission'];
+const FIELDS = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'publishAt', 'keywords', 'body', 'source', 'permission'];
 const form = await Astro.request.formData();
 const text = (name) => String(form.get(name) ?? '');
 const collection = text('collection');
@@ -22,8 +22,10 @@ if (!Object.hasOwn(COLLECTIONS, collection)) {
 
 const { status, data } = await backendAnswer(env, Astro.request, '/content/save', { method: 'POST', body: { collection, file, sha, fields } });
 if (status === 200 && data?.ok) {
-  // What was published, by file and title; never the post itself.
-  Astro.locals.audit = { action: data.draft ? 'content.draft' : 'content.publish', target: data.file, detail: { title: data.title, new: Boolean(data.isNew) } };
+  // What was published, by file and title (and when it goes live, if scheduled); never the post itself.
+  Astro.locals.audit = data.scheduled
+    ? { action: 'content.schedule', target: data.file, detail: { title: data.title, new: Boolean(data.isNew), publishAt: data.scheduled } }
+    : { action: data.draft ? 'content.draft' : 'content.publish', target: data.file, detail: { title: data.title, new: Boolean(data.isNew) } };
   return Astro.redirect(`/admin/content?message=${encodeURIComponent(data.message)}`, 303);
 }
 Astro.locals.audit = false;

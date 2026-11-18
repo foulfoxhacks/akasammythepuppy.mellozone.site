@@ -74,6 +74,14 @@ const platformFixtures = () => [
   { id: 'kick', label: 'Kick', scopes: ['user:read'], why: 'Viewers only.', proven: false, confirm: 'Check the authorize URL.', authorizeOrigin: 'javascript:alert(1)', state: 'missing', detail: 'Never connected here.', failure: null }
 ];
 const OPENED = { title: 'I’m Back!', searchTitle: '', summary: 'A short summary.', description: '', date: '2026-11-04', updated: '', slug: 'back-to-streaming', draft: false, keywords: 'streaming\nfurry\nVRChat', body: '## Hi\n\n<script>alert(1)</script>\n' };
+// A post's history and two versions of it, as the backend's /content/history and /content/version answer.
+const HISTORY = [
+  { sha: 'b'.repeat(40), date: '2026-11-10T15:00:00Z', message: 'Edit blog post “I’m Back!” from the admin panel', author: 'Sammy', login: 'foulfoxhacks' },
+  { sha: 'a'.repeat(40), date: '2026-11-04T17:00:00Z', message: 'Add <b>the</b> post', author: '<script>alert(1)</script>', login: null },
+  { sha: 'not-a-sha', date: '2026-11-01T17:00:00Z', message: 'Odd', author: 'Someone', login: null }
+];
+const THEN = '---\ntitle: "I’m Back!"\ndate: 2026-11-04\n---\n\n## Hi\n\nThe post itself.\n';
+const NOW_TEXT = '---\ntitle: "I’m Back!"\ndate: 2026-11-04\n---\n\n## Hi\n\n<script>alert(1)</script>\nA second line.\n';
 let access = { canPublish: true, signedInWith: null, installUrl: 'https://github.com/apps/mello-zone-cms/installations/new' };
 let savedFeeds = [];
 let reports = reportFixtures();
@@ -88,7 +96,7 @@ const answer = (body, status = 200) => new WorkerResponse(JSON.stringify(body), 
 async function site(request) {
   const url = new URL(request.url);
   const body = request.method === 'POST' ? await request.json() : null;
-  calls.push({ method: request.method, host: url.hostname, path: url.pathname, cookie: request.headers.get('cookie'), body });
+  calls.push({ method: request.method, host: url.hostname, path: url.pathname, search: url.search, cookie: request.headers.get('cookie'), body });
   if (siteDown) return new WorkerResponse('down', { status: 500 });
   if (!/admin_session=/.test(request.headers.get('cookie') ?? '')) return answer({ error: 'signed_out' }, 401);
   const pending = data.entries.filter((entry) => entry.status === 'pending').length;
@@ -122,7 +130,23 @@ async function site(request) {
   if (route === 'POST /reports/test') return answer({ ok: true, emailed: false });
   if (route === 'GET /connections') return answer({ platforms });
   if (route === 'GET /content/access') return answer(access);
+  if (route === 'GET /content/history') {
+    const file = url.searchParams.get('file');
+    if (file === 'blog/2026-11-04-back-to-streaming.md') return answer({ collection: 'blog', file, title: 'I’m Back! <b>', exists: true, commits: HISTORY, more: true });
+    if (file === 'blog/2026-11-06-removed.md') return answer({ collection: 'blog', file, title: null, exists: false, commits: [], more: false });
+    if (file === 'blog/2026-11-05-github-down.md') return answer({ error: 'github', title: 'Can’t read the history', text: 'GitHub answered HTTP 500. <b>Try</b> again in a minute.' }, 502);
+    return answer({ error: 'bad_file', title: 'Not found', text: 'That isn’t a post or changelog file.' }, 404);
+  }
+  if (route === 'GET /content/version') {
+    const file = url.searchParams.get('file');
+    const sha = url.searchParams.get('sha');
+    const version = { sha, date: '2026-11-04T17:00:00Z', message: 'Add <b>the</b> post', author: 'Sammy', login: 'foulfoxhacks' };
+    if (file === 'blog/2026-11-04-back-to-streaming.md' && sha === 'a'.repeat(40)) return answer({ collection: 'blog', file, title: 'I’m Back!', version, then: THEN, now: NOW_TEXT });
+    if (file === 'blog/2026-11-04-back-to-streaming.md' && sha === 'c'.repeat(40)) return answer({ collection: 'blog', file, title: 'I’m Back!', version, then: NOW_TEXT, now: NOW_TEXT });
+    return answer({ error: 'bad_version', title: 'Not found', text: 'That isn’t a version of this file.' }, 404);
+  }
   if (route === 'GET /content/entry') {
+    if (url.searchParams.get('file') === 'blog/2030-11-20-fall-schedule.md') return answer({ collection: 'blog', file: url.searchParams.get('file'), sha: 'sha-9', entry: { ...OPENED, title: 'Fall schedule', draft: true, publishAt: '2030-11-20T09:00' }, live: null });
     const file = url.searchParams.get('file');
     if (file === 'blog/2026-11-04-back-to-streaming.md') return answer({ collection: 'blog', file, sha: 'sha-1', entry: OPENED, live: '/blog/back-to-streaming/' });
     if (file === 'blog/2026-11-05-github-down.md') return answer({ error: 'github', title: 'Can’t open that file', text: 'GitHub answered HTTP 500. <b>Try</b> again in a minute.' }, 502);
@@ -133,8 +157,11 @@ async function site(request) {
     const entry = { ...fields, draft: fields.draft === '1', permission: fields.permission === '1' };
     if (fields.title === 'Broken') return answer({ errors: { keywords: 'Give 3 to 12 keywords, one per line. There are 2.', body: 'Line 3 starts with “# ”, a second main heading.' }, entry }, 400);
     if (fields.title === 'Conflict') return answer({ error: 'conflict', text: 'The file changed on GitHub since you opened it, so nothing was published.', entry }, 409);
-    const draft = fields.draft === '1';
-    return answer({ ok: true, file: body.file || `${body.collection}/2026-11-12-new-post.md`, draft, title: fields.title, isNew: !body.file, message: draft ? `Saved “${fields.title}” as a draft. It isn’t on the site.` : `Published “${fields.title}”. The site rebuilds in about two minutes.` });
+    if (fields.title === 'Too soon') return answer({ errors: { publishAt: 'Pick a time in the future, or leave it empty to publish now.' }, entry }, 400);
+    const scheduled = fields.publishAt ? '2030-11-20T09:00:00-05:00' : null;
+    const draft = fields.draft === '1' || Boolean(scheduled);
+    const message = scheduled ? `Scheduled “${fields.title}” for Nov 20, 2030, 9:00 AM New York time. It stays a draft until then.` : draft ? `Saved “${fields.title}” as a draft. It isn’t on the site.` : `Published “${fields.title}”. The site rebuilds in about two minutes.`;
+    return answer({ ok: true, file: body.file || `${body.collection}/2026-11-12-new-post.md`, draft, scheduled, title: fields.title, isNew: !body.file, message });
   }
   if (route === 'GET /import/feeds') return answer({ feeds: savedFeeds });
   if (route === 'POST /import/read') {
@@ -799,4 +826,134 @@ test('Feature flags switches the example flag with an audit entry, and refuses a
   await post('/admin/flags', { flag: 'example', on: '0', _csrf: ME().csrf });
   assert.deepEqual(await settingOf('flags'), { example: false });
   assert.deepEqual((await auditOf('flags.')).map((row) => [row.action, row.target]), [['flags.on', 'example'], ['flags.off', 'example']]);
+});
+
+// ---------------------------------------------------------------------------- Phase 3a: filters, history, scheduling
+
+// The library with a scheduled post and the publisher's last run, on top of the usual fixtures.
+const withScheduled = () => {
+  const report = fixtures().report;
+  report.content.blog.push({ file: 'astro/src/content/blog/2030-11-20-fall-schedule.md', route: '/blog/fall-schedule/', live: false, title: 'Fall schedule', searchTitle: '', summary: 'S.', description: '', date: '2030-11-20', updated: null, draft: true, publishAt: '2030-11-20T09:00:00-05:00', keywords: ['a', 'b', 'c'], words: 50, notes: [] });
+  report.scheduler = { polledAt: '2026-11-12' };
+  return { ...fixtures(), report };
+};
+
+test('the library shows a scheduled post with its time, and when the publisher last ran', async () => {
+  data = withScheduled();
+  const html = await (await get('/admin/content')).text();
+  assert.match(html, /<span class="tag soon">Scheduled<\/span><span class="measure">Goes live <time datetime="2030-11-20T09:00:00-05:00">Nov 20, 2030, 9:00\sAM<\/time><\/span>/);
+  assert.match(html, /<span class="sub">1 scheduled to go live<\/span>/, 'the Drafts tile counts the scheduled one');
+  assert.match(html, /Scheduled posts go live from a GitHub Actions job that runs every 15 minutes\. It last recorded a run on Nov 12, 2026\./);
+  assert.match(html, /<a href="\/admin\/content\/history\?file=blog%2F2026-11-04-back-to-streaming\.md">History<\/a>/);
+  const scheduledMessage = 'Scheduled “Fall schedule” for Nov 20, 2030, 9:00 AM New York time. It stays a draft until then.';
+  assert.match(await (await get(`/admin/content?message=${encodeURIComponent(scheduledMessage)}`)).text(), /<p class="notice" role="status">Scheduled “Fall schedule” for Nov 20, 2030, 9:00 AM New York time\. It stays a draft until then\.<\/p>/);
+  data = fixtures();
+  assert.doesNotMatch(await (await get('/admin/content')).text(), /GitHub Actions job/, 'nothing scheduled, nothing said about the job');
+});
+
+test('library filters live in the query string, narrow the tables, and say when nothing matches', async () => {
+  data = withScheduled();
+  const scheduled = await (await get('/admin/content?status=scheduled')).text();
+  assert.match(scheduled, /Blog posts \(1 of 2\)/);
+  assert.doesNotMatch(scheduled, /changelog-title/, 'a collection with no match is left out');
+  assert.doesNotMatch(scheduled, /back-to-streaming/);
+  assert.match(scheduled, /<option value="scheduled" selected>Scheduled<\/option>/);
+  assert.match(scheduled, /<a class="button ghost" href="\/admin\/content">Clear filters<\/a>/);
+  const look = await (await get('/admin/content?look=1')).text();
+  assert.match(look, /Changelog \(1 of 2\)/);
+  assert.match(look, /name="look" value="1" checked/);
+  assert.doesNotMatch(look, /blog-title/);
+  const search = await (await get('/admin/content?q=UNFINISHED&collection=changelog')).text();
+  assert.match(search, /Changelog \(1 of 2\)/);
+  assert.match(search, /\/changelog\/unfinished\//);
+  assert.match(search, /<option value="changelog" selected>Changelog<\/option>/);
+  const none = await get(`/admin/content?q=${encodeURIComponent('<script>x')}`);
+  assert.equal(none.status, 200);
+  const empty = await none.text();
+  assert.match(empty, /<div class="state" role="status">\s*<h2>Nothing matches these filters<\/h2>/);
+  assert.match(empty, /name="q" value="&lt;script&gt;x"/, 'the search is shown back escaped');
+  assert.doesNotMatch(empty, /<script>x/);
+  const odd = await (await get('/admin/content?status=nope&collection=pages')).text();
+  assert.match(odd, /Blog posts \(2\)/, 'a filter that isn\'t a choice shows everything');
+  assert.doesNotMatch(odd, /Clear filters/);
+  data = fixtures();
+});
+
+test('History lists a post\'s commits from GitHub, escaped, with a comparison link for each earlier one', async () => {
+  calls.length = 0;
+  const response = await get('/admin/content/history?file=blog/2026-11-04-back-to-streaming.md');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.equal(calls.find((call) => call.path === '/content/history').search, '?file=blog%2F2026-11-04-back-to-streaming.md');
+  assert.match(html, /<h1>History of “I’m Back! &lt;b&gt;”<\/h1>/);
+  assert.match(html, /<a href="\/admin\/content" aria-current="page">Posts and changelog<\/a>/, 'the sidebar marks Content');
+  assert.match(html, /<time datetime="2026-11-10T15:00:00Z">Nov 10, 2026, 10:00\sAM<\/time>/, 'times are New York time');
+  assert.match(html, /<span class="tag ok">Current<\/span>/);
+  assert.match(html, /<a href="\/admin\/content\/diff\?file=blog%2F2026-11-04-back-to-streaming\.md&amp;sha=a{40}">Compare with now<\/a>/);
+  assert.match(html, /Add &lt;b&gt;the&lt;\/b&gt; post/);
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>alert|<b>the/);
+  assert.match(html, /<a href="https:\/\/github\.com\/foulfoxhacks\/akasammythepuppy\.mellozone\.site\/commit\/b{40}"><code>bbbbbbb<\/code> on GitHub<\/a>/);
+  assert.doesNotMatch(html, /sha=not-a-sha|commit\/not-a-sha/, 'a commit id that isn\'t one is never linked');
+  assert.match(html, /Showing the 3 most recent changes\./);
+  assert.match(html, /<a class="button ghost" href="\/admin\/content\/edit\?file=blog%2F2026-11-04-back-to-streaming\.md">Edit<\/a>/);
+
+  const gone = await (await get('/admin/content/history?file=blog/2026-11-06-removed.md')).text();
+  assert.match(gone, /This file isn’t on GitHub any more\./);
+  assert.match(gone, /No history yet/);
+  assert.doesNotMatch(gone, />Edit<\/a>/, 'nothing to edit once the file is gone');
+  const down = await get('/admin/content/history?file=blog/2026-11-05-github-down.md');
+  assert.equal(down.status, 502);
+  assert.match(await down.text(), /GitHub answered HTTP 500\. &lt;b&gt;Try&lt;\/b&gt; again/);
+  assert.equal((await get('/admin/content/history?file=../../wrangler.jsonc')).status, 404);
+  assert.equal((await post('/admin/content/history', { _csrf: ME().csrf })).status, 405, 'history only reads');
+});
+
+test('Compare shows a version against the file now as escaped text, marking each added and removed line', async () => {
+  calls.length = 0;
+  const response = await get(`/admin/content/diff?file=blog/2026-11-04-back-to-streaming.md&sha=${'a'.repeat(40)}`);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.equal(calls.find((call) => call.path === '/content/version').search, `?file=blog%2F2026-11-04-back-to-streaming.md&sha=${'a'.repeat(40)}`);
+  assert.match(html, /<h1>Changes to “I’m Back!”<\/h1>/);
+  assert.match(html, /The version from <time datetime="2026-11-04T17:00:00Z">Nov 4, 2026, 12:00\sPM<\/time>, “Add &lt;b&gt;the&lt;\/b&gt; post” by Sammy, compared with the file on GitHub now\./);
+  assert.match(html, /2 lines added and 1 line removed since then\./);
+  assert.match(html, /<li class="diff-remove">.*?<span class="diff-mark" aria-hidden="true">−<\/span><del><span class="sr-only">Removed: <\/span>The post itself\.<\/del><\/li>/s);
+  assert.match(html, /<li class="diff-add">.*?<ins><span class="sr-only">Added: <\/span>&lt;script&gt;alert\(1\)&lt;\/script&gt;<\/ins><\/li>/s);
+  assert.doesNotMatch(html, /<script>alert/);
+  assert.match(html, /<li class="diff-gap">4 unchanged lines<\/li>/, 'the unchanged top of the file is folded');
+  assert.match(html, /<a class="button ghost" href="\/admin\/content\/history\?file=blog%2F2026-11-04-back-to-streaming\.md">Back to history<\/a>/);
+  const same = await (await get(`/admin/content/diff?file=blog/2026-11-04-back-to-streaming.md&sha=${'c'.repeat(40)}`)).text();
+  assert.match(same, /No differences: this version is the same as the file now\./);
+  assert.doesNotMatch(same, /<ol class="diff"/);
+  const odd = await get('/admin/content/diff?file=blog/2026-11-04-back-to-streaming.md&sha=main');
+  assert.equal(odd.status, 404);
+  assert.match(await odd.text(), /That isn’t a version of this file\./);
+});
+
+test('the editor schedules a post: a New York time field, kept as typed on a refusal, and audited with its time', async () => {
+  const fresh = await (await get('/admin/content/new')).text();
+  assert.match(fresh, /<input id="publishAt" name="publishAt" type="datetime-local" step="60" value="" aria-describedby="publishAt-hint">/);
+  assert.match(fresh, /Optional\. New York time\. It stays a draft until then and goes live within about 15 minutes of it\./);
+  assert.doesNotMatch(fresh, />History<\/a>/, 'a new post has no history');
+  const opened = await (await get('/admin/content/edit?file=blog/2030-11-20-fall-schedule.md')).text();
+  assert.match(opened, /name="publishAt" type="datetime-local" step="60" value="2030-11-20T09:00"/);
+  assert.match(opened, /<button type="submit">Save schedule<\/button>/);
+  assert.match(opened, /<a href="\/admin\/content\/history\?file=blog%2F2030-11-20-fall-schedule\.md">History<\/a>/);
+
+  calls.length = 0;
+  const form = { collection: 'blog', file: '', sha: '', title: 'Fall schedule', summary: 'S.', body: 'Body.', date: '2026-11-12', keywords: 'a\nb\nc', publishAt: '2030-11-20T09:00', _csrf: ME().csrf };
+  const saved = await post('/admin/content/save', form);
+  assert.equal(saved.status, 303);
+  assert.equal(saved.headers.get('location'), `/admin/content?message=${encodeURIComponent('Scheduled “Fall schedule” for Nov 20, 2030, 9:00 AM New York time. It stays a draft until then.')}`);
+  assert.equal(calls.find((call) => call.path === '/content/save').body.fields.publishAt, '2030-11-20T09:00');
+  const audit = await db.prepare(`SELECT action, target, detail FROM audit_log WHERE action = 'content.schedule'`).first();
+  assert.equal(audit.target, 'blog/2026-11-12-new-post.md');
+  assert.deepEqual(JSON.parse(audit.detail), { title: 'Fall schedule', new: true, publishAt: '2030-11-20T09:00:00-05:00' });
+
+  const refused = await post('/admin/content/save', { ...form, title: 'Too soon', publishAt: '2020-01-01T09:00' });
+  assert.equal(refused.status, 400);
+  const again = await refused.text();
+  assert.match(again, /<small class="field-error" id="publishAt-error">Pick a time in the future, or leave it empty to publish now\.<\/small>/);
+  assert.match(again, /name="publishAt" type="datetime-local" step="60" value="2020-01-01T09:00" aria-describedby="publishAt-hint publishAt-error" aria-invalid="true"/);
 });

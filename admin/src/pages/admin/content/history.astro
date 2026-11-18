@@ -1,0 +1,74 @@
+---
+// A post's versions, read from GitHub through the site Worker with the GitHub key in this session
+// (backend /content/history): every commit on main that changed the file, newest first, each with a
+// link to compare it with the file as it is now. GitHub is the record; nothing is kept here.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendAnswer } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { COLLECTIONS } from '../../../../../astro/worker/src/entries.js';
+
+const REPOSITORY = 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site';
+const file = Astro.url.searchParams.get('file') ?? '';
+const { status, data } = await backendAnswer(env, Astro.request, `/content/history?file=${encodeURIComponent(file)}`);
+const listed = status === 200 && Array.isArray(data?.commits);
+if (!listed) Astro.response.status = status === 503 || !data ? 502 : status;
+const problem = listed ? null : {
+  title: data?.title ?? 'Can’t read the history',
+  text: data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'
+};
+const kind = listed ? COLLECTIONS[data.collection] ?? 'Post' : 'Post';
+const encoded = encodeURIComponent(file);
+const heading = listed ? `History of “${data.title || data.file}”` : problem.title;
+const sha = (value) => /^[0-9a-f]{40}$/.test(value) ? value : null;
+---
+<Admin title={heading} section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: 'History' }]}>
+  {listed ? (
+    <>
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">{kind}</p>
+          <h1>{heading}</h1>
+          <p class="sub">Every change to <code>{data.file}</code> on GitHub, newest first. Compare any earlier version with the file as it is now.</p>
+        </div>
+        <div class="actions">
+          {data.exists && <a class="button ghost" href={`/admin/content/edit?file=${encoded}`}>Edit</a>}
+          <a class="button ghost" href="/admin/content">Back to Content</a>
+        </div>
+      </div>
+      {!data.exists && <p class="notice bad" role="status">This file isn’t on GitHub any more. Its earlier versions are listed below.</p>}
+      {data.commits.length === 0 ? (
+        <State kind="empty" title="No history yet"><p>No commit on GitHub has changed this file.</p></State>
+      ) : (
+        <>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Changes to this file, newest first</caption>
+              <thead><tr><th scope="col">When</th><th scope="col">Change</th><th scope="col">By</th><th scope="col">Compare</th></tr></thead>
+              <tbody>
+                {data.commits.map((commit, index) => (
+                  <tr>
+                    <td data-label="When"><time datetime={commit.date ?? ''}>{when(commit.date)}</time></td>
+                    <td data-label="Change">{commit.message || '(no message)'}{sha(commit.sha) && <span class="measure"><a href={`${REPOSITORY}/commit/${commit.sha}`}><code>{commit.sha.slice(0, 7)}</code> on GitHub</a></span>}</td>
+                    <td data-label="By">{commit.author ?? '—'}{commit.login && <span class="measure">{commit.login}</span>}</td>
+                    <td data-label="Compare">{index === 0 && data.exists
+                      ? <span class="tag ok">Current</span>
+                      : sha(commit.sha) && <a href={`/admin/content/diff?file=${encoded}&sha=${commit.sha}`}>Compare with now</a>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {data.more && <p class="sub spaced">Showing the {data.commits.length} most recent changes. <a href={`${REPOSITORY}/commits/main/astro/src/content/${data.file}`}>See them all on GitHub</a>.</p>}
+        </>
+      )}
+    </>
+  ) : (
+    <>
+      <div class="page-head"><div><h1>{problem.title}</h1></div></div>
+      <p class="notice bad" role="alert">{problem.text}</p>
+      <p><a href="/admin/content">Back to Content</a></p>
+    </>
+  )}
+</Admin>

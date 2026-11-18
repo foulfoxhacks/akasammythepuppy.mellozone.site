@@ -1,20 +1,23 @@
 ---
 // The content library: every blog post and changelog entry in the last build, from the build's own
 // report (astro/tools/admin-report.mjs, served by the site Worker), with what search results show
-// for each and a link into the editor.
+// for each and links into the editor and the post's history. Filters live in the query string
+// (src/lib/library.js), so a view can be bookmarked.
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
 import { backendJson } from '../../lib/backend.js';
-import { plural } from '../../lib/format.js';
+import { day, plural, when } from '../../lib/format.js';
+import { COLLECTION_LABELS, STATUSES, entryStatus, filterLibrary, filtering, readFilters } from '../../lib/library.js';
 
 const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
 const REPOSITORY = 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site';
-// The editor comes back here with what it did. Only its own two sentences are shown, so a link
-// can't put other words on this page.
-const DONE = /^(Published “.{1,200}”\. The site rebuilds in about two minutes\.|Saved “.{1,200}” as a draft\. It isn’t on the site\.)$/;
+// The editor comes back here with what it did. Only its own sentences are shown, so a link can't
+// put other words on this page.
+const DONE = /^(Published “.{1,200}”\. The site rebuilds in about two minutes\.|Saved “.{1,200}” as a draft\. It isn’t on the site\.|Scheduled “.{1,200}” for [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M New York time\. It stays a draft until then\.)$/;
 const returned = Astro.url.searchParams.get('message') ?? '';
 const message = DONE.test(returned) ? returned : null;
+const TAGS = { published: 'ok', draft: 'warn', scheduled: 'soon', unbuilt: 'bad' };
 
 let report = null;
 let failed = false;
@@ -23,15 +26,25 @@ const blog = report?.content?.blog ?? [];
 const changelog = report?.content?.changelog ?? [];
 const all = [...blog, ...changelog];
 const drafts = all.filter((entry) => entry.draft).length;
+const scheduled = all.filter((entry) => entryStatus(entry) === 'scheduled').length;
 const notes = all.filter((entry) => entry.notes?.length).length;
 const tiles = [
   ['Blog posts', blog.length, plural(blog.filter((entry) => entry.live).length, 'published post')],
   ['Changelog', changelog.length, 'entries, newest first'],
-  ['Drafts', drafts, drafts ? 'not on the site yet' : 'nothing waiting'],
+  ['Drafts', drafts, scheduled ? `${scheduled.toLocaleString('en-US')} scheduled to go live` : drafts ? 'not on the site yet' : 'nothing waiting'],
   ['Need a look', notes, notes ? 'long search titles or descriptions' : 'nothing flagged', notes ? 'warn' : '']
 ];
+
+const filters = readFilters(Astro.url.searchParams);
+const active = filtering(filters);
+const shown = filterLibrary(report?.content, filters);
+const matching = shown.blog.length + shown.changelog.length;
+const tables = [['blog', 'Blog posts', blog], ['changelog', 'Changelog', changelog]]
+  .map(([id, title, list]) => ({ id, title, total: list.length, list: shown[id] }))
+  .filter((table) => !active || table.list.length);
 const editPath = (entry) => entry.file.replace(/^astro\/src\/content\//, '');
-const tables = [['blog', 'Blog posts', blog], ['changelog', 'Changelog', changelog]];
+const polledAt = report?.scheduler?.polledAt ?? null;
+const now = Date.now();
 ---
 <Admin title="Posts and changelog" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog' }]}>
   <div class="page-head">
@@ -57,9 +70,34 @@ const tables = [['blog', 'Blog posts', blog], ['changelog', 'Changelog', changel
           <div class="tile"><span class="tile-label">{label}</span><strong class:list={['stat', tone && `tone-${tone}`]}>{value.toLocaleString('en-US')}</strong><span class="sub">{note}</span></div>
         ))}
       </div>
-      {tables.map(([id, title, list]) => (
+      <form class="filters" method="get" role="search" aria-label="Filter posts and changelog entries">
+        <label>Search
+          <input type="search" name="q" value={filters.q} maxlength="100" placeholder="Title or address" />
+        </label>
+        <label>Collection
+          <select name="collection">
+            <option value="">Blog and changelog</option>
+            {Object.entries(COLLECTION_LABELS).map(([value, label]) => <option value={value} selected={filters.collection === value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Status
+          <select name="status">
+            <option value="">Any status</option>
+            {Object.entries(STATUSES).map(([value, label]) => <option value={value} selected={filters.status === value}>{label}</option>)}
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="look" value="1" checked={filters.look} /> Needs a look</label>
+        <button class="ghost" type="submit">Filter</button>
+        {active && <a class="button ghost" href="/admin/content">Clear filters</a>}
+      </form>
+      {(scheduled > 0 || filters.status === 'scheduled') && (
+        <p class="notice">Scheduled posts go live from a GitHub Actions job that runs every 15 minutes. {polledAt ? `It last recorded a run on ${day(polledAt)}.` : 'It hasn’t recorded a run yet.'}</p>
+      )}
+      {active && matching === 0 ? (
+        <State kind="filtered" title="Nothing matches these filters"><p><a href="/admin/content">Show every post and entry</a></p></State>
+      ) : tables.map(({ id, title, total, list }) => (
         <section class="spaced" aria-labelledby={`${id}-title`}>
-          <h2 class="section-title" id={`${id}-title`}>{title} ({list.length})</h2>
+          <h2 class="section-title" id={`${id}-title`}>{title} ({active ? `${list.length} of ${total}` : total})</h2>
           <div class="table-wrap">
             <table>
               <thead><tr><th scope="col">Title</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">In search</th><th scope="col">Edit</th></tr></thead>
@@ -67,16 +105,22 @@ const tables = [['blog', 'Blog posts', blog], ['changelog', 'Changelog', changel
                 {list.length ? list.map((entry) => {
                   const searchTitle = entry.searchTitle || entry.title;
                   const description = entry.description || entry.summary || '';
+                  const status = entryStatus(entry);
+                  const due = status === 'scheduled' && Date.parse(entry.publishAt) <= now;
+                  const file = encodeURIComponent(editPath(entry));
                   return (
                     <tr>
                       <td data-label="Title">{entry.live ? <a href={SITE + entry.route}>{entry.title}</a> : entry.title}<span class="measure">{entry.route}</span></td>
                       <td data-label="Date"><span class="measure">{entry.date ?? ''}{entry.updated && entry.updated !== entry.date && `, updated ${entry.updated}`}</span></td>
-                      <td data-label="Status"><span class:list={['tag', entry.draft ? 'warn' : entry.live ? 'ok' : 'bad']}>{entry.draft ? 'Draft' : entry.live ? 'Published' : 'Not built'}</span></td>
+                      <td data-label="Status">
+                        <span class:list={['tag', due ? 'warn' : TAGS[status]]}>{STATUSES[status]}</span>
+                        {status === 'scheduled' && <span class="measure">{due ? 'Was due' : 'Goes live'} <time datetime={entry.publishAt}>{when(entry.publishAt)}</time></span>}
+                      </td>
                       <td data-label="In search">
                         <span class="measure">Title {searchTitle.length} · description {description.length} characters · {plural(entry.keywords?.length ?? 0, 'keyword')} · {plural(entry.words ?? 0, 'word')}</span>
                         {entry.notes?.map((note) => <span class="tag warn">{note}</span>)}
                       </td>
-                      <td data-label="Edit"><a href={`/admin/content/edit?file=${encodeURIComponent(editPath(entry))}`}>Edit</a> <span class="measure"><a href={`${REPOSITORY}/edit/main/${entry.file}`}>on GitHub</a></span></td>
+                      <td data-label="Edit"><a href={`/admin/content/edit?file=${file}`}>Edit</a> · <a href={`/admin/content/history?file=${file}`}>History</a> <span class="measure"><a href={`${REPOSITORY}/edit/main/${entry.file}`}>on GitHub</a></span></td>
                     </tr>
                   );
                 }) : <tr><td colspan="5">Nothing yet.</td></tr>}

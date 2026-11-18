@@ -14,7 +14,9 @@ import { JOBS, createSchedulerToken, lastTick, tick, validSchedulerToken } from 
 import { readPreferences, savePreferences } from '../src/lib/preferences.js';
 import { inspectEnvironment } from '../src/lib/environment.js';
 import { GROUPS, paletteEntries, visibleGroups } from '../src/lib/navigation.js';
-import { greeting, shortWhen, todo } from '../src/lib/format.js';
+import { day, greeting, shortWhen, todo } from '../src/lib/format.js';
+import { diffLines, diffRows, diffStats, splitLines } from '../src/lib/diff.js';
+import { entryStatus, filterLibrary, filterQuery, filtering, readFilters } from '../src/lib/library.js';
 import { CONSOLE_PATHS } from '../../astro/worker/src/admin-console.js';
 
 const schema = await fs.readFile(new URL('../../astro/tools/site-db.sql', import.meta.url), 'utf8');
@@ -85,6 +87,9 @@ test('every console route is mapped, and anything else is refused', () => {
   assert.equal(requirementFor('/admin/api/cron/tick', 'GET'), null);
   assert.equal(requirementFor('/admin/nope', 'GET'), null);
   assert.equal(requirementFor('/admin/activity/../keys', 'GET'), null);
+  assert.equal(requirementFor('/admin/content/history', 'GET'), 'content:read:all');
+  assert.equal(requirementFor('/admin/content/diff', 'GET'), 'content:read:all');
+  assert.equal(requirementFor('/admin/content/diff', 'POST'), null, 'history and comparisons only read');
   for (const route of ROUTES) assert.ok(route.GET || route.POST, `${route.pattern} needs at least one method`);
 });
 
@@ -95,7 +100,8 @@ test('every console page is one the site Worker forwards, and the other way roun
     '/admin/backup/reports.csv', '/admin/activity', '/admin/sessions', '/admin/system', '/admin/api/console/preferences',
     '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts',
     '/admin/content', '/admin/content/new', '/admin/content/edit', '/admin/content/save', '/admin/content/import',
-    '/admin/redirects', '/admin/maintenance', '/admin/flags'];
+    '/admin/redirects', '/admin/maintenance', '/admin/flags',
+    '/admin/content/history', '/admin/content/diff'];
   for (const path of pages) {
     assert.ok(CONSOLE_PATHS.some((pattern) => pattern.test(path)), `the site Worker forwards ${path}`);
     assert.ok(ROUTES.some((route) => route.pattern.test(path)), `the console maps ${path}`);
@@ -257,4 +263,94 @@ test('environment inspection says what is present, never a value', () => {
   assert.equal(byName.ADMIN_GRANTS.present, false);
   assert.equal(byName.ADMIN_GRANTS.required, true);
   assert.ok(!JSON.stringify(report).includes('akasammythepuppy.me'), 'a variable\'s value is never in the report');
+});
+
+// ---------------------------------------------------------------------------- content library and history
+
+const ENTRIES = {
+  blog: [
+    { title: 'I’m Back!', route: '/blog/back-to-streaming/', live: true, draft: false, publishAt: null, notes: [] },
+    { title: 'Fall schedule', route: '/blog/fall-schedule/', live: false, draft: true, publishAt: '2030-11-20T09:00:00-05:00', notes: [] },
+    { title: 'Half written', route: '/blog/half-written/', live: false, draft: true, publishAt: null, notes: ['Search title is 70 characters'] }
+  ],
+  changelog: [
+    { title: 'Streaming setup', route: '/changelog/streaming-setup/', live: false, draft: false, notes: [] }
+  ]
+};
+const titles = (view) => Object.values(view).flat().map((entry) => entry.title);
+
+test('each entry has one status, and scheduled is a draft with a time', () => {
+  assert.deepEqual([...ENTRIES.blog, ...ENTRIES.changelog].map(entryStatus), ['published', 'scheduled', 'draft', 'unbuilt']);
+});
+
+test('library filters come from the query string, and anything that isn’t a choice is ignored', () => {
+  const filters = readFilters(new URLSearchParams('q=%20Fall%20%20schedule%20&collection=blog&status=scheduled&look=1'));
+  assert.deepEqual(filters, { q: 'Fall schedule', collection: 'blog', status: 'scheduled', look: true });
+  assert.deepEqual(readFilters(new URLSearchParams('collection=pages&status=__proto__&look=yes')), { q: '', collection: '', status: '', look: false });
+  assert.equal(readFilters(new URLSearchParams(`q=${'x'.repeat(500)}`)).q.length, 100);
+  assert.equal(filtering(readFilters(new URLSearchParams(''))), false);
+  assert.equal(filterQuery(filters), '?q=Fall+schedule&collection=blog&status=scheduled&look=1', 'a view can be bookmarked');
+  assert.equal(filterQuery(readFilters(new URLSearchParams('q='))), '');
+});
+
+test('library filters narrow by collection, status, needing a look, and words in the title or address', () => {
+  const view = (query) => titles(filterLibrary(ENTRIES, readFilters(new URLSearchParams(query))));
+  assert.deepEqual(view(''), ['I’m Back!', 'Fall schedule', 'Half written', 'Streaming setup']);
+  assert.deepEqual(view('collection=changelog'), ['Streaming setup']);
+  assert.deepEqual(view('status=scheduled'), ['Fall schedule']);
+  assert.deepEqual(view('status=draft'), ['Half written'], 'a scheduled post isn’t a plain draft');
+  assert.deepEqual(view('look=1'), ['Half written']);
+  assert.deepEqual(view('q=STREAM'), ['I’m Back!', 'Streaming setup'], 'the address counts, and case doesn’t');
+  assert.deepEqual(view('q=stream&collection=blog'), ['I’m Back!']);
+  assert.deepEqual(view('q=nothing-like-this'), []);
+  assert.deepEqual(filterLibrary(null, readFilters(new URLSearchParams(''))), { blog: [], changelog: [] });
+});
+
+test('a poller’s UTC day is shown as that day wherever the console runs', () => {
+  assert.equal(day('2026-11-12'), 'Nov 12, 2026');
+  assert.equal(day(null), '—');
+  assert.equal(day('2026-11-12T10:00:00Z'), '—');
+});
+
+test('a comparison marks each line kept, added or removed, with both line numbers', () => {
+  const before = 'title\nintro\nold line\nmiddle\nend\n';
+  const after = 'title\nintro\nnew line\nmiddle\nend\nextra\n';
+  const ops = diffLines(before, after);
+  assert.deepEqual(ops.map((op) => `${op.kind}:${op.old ?? '-'}:${op.new ?? '-'}:${op.text}`), [
+    'same:1:1:title', 'same:2:2:intro', 'remove:3:-:old line', 'add:-:3:new line', 'same:4:4:middle', 'same:5:5:end', 'add:-:6:extra'
+  ]);
+  assert.deepEqual(diffStats(ops), { added: 2, removed: 1 });
+  assert.deepEqual(diffStats(diffLines(before, before)), { added: 0, removed: 0 });
+  assert.deepEqual(diffLines(null, 'a\nb').map((op) => op.kind), ['add', 'add'], 'no file then is all added');
+  assert.deepEqual(diffLines('a\r\nb\r\n', 'a\nb\n').map((op) => op.kind), ['same', 'same'], 'line endings don’t count as changes');
+  assert.deepEqual(splitLines('a\n'), ['a']);
+  assert.deepEqual(splitLines(''), []);
+});
+
+test('a comparison is the smallest set of changes, and still correct past its limit', () => {
+  const a = ['a', 'b', 'c', 'a', 'b', 'b', 'a'].join('\n');
+  const b = ['c', 'b', 'a', 'b', 'a', 'c'].join('\n');
+  const ops = diffLines(a, b);
+  assert.equal(diffStats(ops).added + diffStats(ops).removed, 5, 'the classic example takes five edits');
+  const rebuilt = (kind) => ops.filter((op) => op.kind === 'same' || op.kind === kind).map((op) => op.text).join('\n');
+  assert.equal(rebuilt('remove'), a);
+  assert.equal(rebuilt('add'), b);
+  const capped = diffLines(a, b, { maxEdits: 1 });
+  assert.equal(capped.filter((op) => op.kind !== 'add').map((op) => op.text).join('\n'), a);
+  assert.equal(capped.filter((op) => op.kind !== 'remove').map((op) => op.text).join('\n'), b);
+});
+
+test('a long post with one change is compared quickly and folded to the change', () => {
+  const lines = Array.from({ length: 4000 }, (_, index) => `Line ${index}`);
+  const edited = [...lines];
+  edited[2000] = 'Line 2000, edited';
+  const started = performance.now();
+  const ops = diffLines(lines.join('\n'), edited.join('\n'));
+  assert.ok(performance.now() - started < 200, 'a one-line edit costs about one line');
+  const rows = diffRows(ops);
+  assert.deepEqual(rows.map((row) => row.kind === 'gap' ? `gap ${row.count}` : row.kind), [
+    'gap 1997', 'same', 'same', 'same', 'remove', 'add', 'same', 'same', 'same', 'gap 1996'
+  ]);
+  const rewritten = diffLines(lines.join('\n'), lines.map((line) => `${line}!`).join('\n'));
+  assert.deepEqual(diffStats(rewritten), { added: 4000, removed: 4000 }, 'a full rewrite falls back to removed then added');
 });

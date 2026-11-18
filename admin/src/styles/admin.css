@@ -279,3 +279,30 @@ td[data-label="Edit"] { white-space: nowrap; }
 .confirm summary::-webkit-details-marker { display: none; }
 .confirm[open] summary { border-color: var(--bad); }
 .confirm form { margin: .5rem 0 0; }
+
+/* Content library: the filter form's tick lines up with the fields, and a scheduled post's tag. */
+.filters .check { display: flex; min-height: 2.5rem; color: var(--ink); font-size: .9rem; }
+.filters input[type="search"] { width: min(18rem, 100%); }
+.tag.soon { color: var(--accent); border-color: var(--accent); }
+
+/* A post's version compared with the file now (pages/admin/content/diff.astro). Text only, in a
+   list rather than a table, so phones don't turn it into labelled blocks. */
+.diff-summary { margin-bottom: .75rem; }
+.diff-key { display: inline-flex; flex-wrap: wrap; gap: .5rem; margin-left: .25rem; }
+.diff-key-add, .diff-key-remove { padding: 0 .4rem; border-radius: 4px; color: var(--ink); }
+.diff-key-add, .diff-add { background: color-mix(in srgb, var(--ok) 18%, transparent); }
+.diff-key-remove, .diff-remove { background: color-mix(in srgb, var(--bad) 18%, transparent); }
+.diff {
+  margin: 0; padding: .4rem 0; list-style: none; overflow-x: auto; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface); font: .85rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.diff li { display: grid; grid-template-columns: 3rem 3rem 1.5rem minmax(0, 1fr); align-items: baseline; }
+.diff ins, .diff del, .diff-text { min-width: 0; padding-right: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; text-decoration: none; }
+.diff-num { padding-right: .6rem; color: var(--muted); text-align: right; user-select: none; }
+.diff-mark { color: var(--muted); text-align: center; user-select: none; }
+.diff-add .diff-mark { color: var(--ok); font-weight: 700; }
+.diff-remove .diff-mark { color: var(--bad); font-weight: 700; }
+.diff li.diff-gap { display: block; padding: .3rem .75rem; border-block: 1px dashed var(--line); color: var(--muted); font-style: italic; }
+@media (max-width: 48rem) {
+  .diff li { grid-template-columns: 2.25rem 2.25rem 1.25rem minmax(0, 1fr); }
+}

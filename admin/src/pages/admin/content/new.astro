@@ -9,7 +9,7 @@ import { COLLECTIONS } from '../../../../../astro/worker/src/entries.js';
 const requested = Astro.url.searchParams.get('collection') ?? '';
 const collection = Object.hasOwn(COLLECTIONS, requested) ? requested : 'blog';
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-const entry = { title: '', searchTitle: '', summary: '', description: '', date: today, updated: '', slug: '', draft: false, keywords: '', body: '' };
+const entry = { title: '', searchTitle: '', summary: '', description: '', date: today, updated: '', slug: '', draft: false, publishAt: '', keywords: '', body: '' };
 const access = await backendJson(env, Astro.request, '/content/access').catch(() => ({ canPublish: false, signedInWith: null }));
 ---
 <Admin title={`New ${COLLECTIONS[collection].toLowerCase()}`} section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: 'New' }]}>

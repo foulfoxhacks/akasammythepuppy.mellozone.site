@@ -29,7 +29,7 @@ const described = (name, hint) => [hint ? `${name}-hint` : '', errors?.[name] ? 
   <div>
     <p class="eyebrow">{kind}</p>
     <h1>{isNew ? `New ${kind.toLowerCase()}` : `Edit “${entry.title || 'Untitled'}”`}</h1>
-    <p class="sub">Publishing commits this file to GitHub as you, and the site rebuilds in about two minutes. <a href="/admin/content">Back to Content</a></p>
+    <p class="sub">Publishing commits this file to GitHub as you, and the site rebuilds in about two minutes. <a href="/admin/content">Back to Content</a>{!isNew && <> · <a href={`/admin/content/history?file=${encodeURIComponent(file)}`}>History</a></>}</p>
   </div>
 </div>
 {error && <p class="notice bad" role="alert">{error}</p>}
@@ -70,8 +70,16 @@ const described = (name, hint) => [hint ? `${name}-hint` : '', errors?.[name] ? 
     <div class="editor-side">
       <section class="panel" aria-labelledby="publish-title">
         <h2 id="publish-title">Publish</h2>
-        <label class="check"><input type="checkbox" name="draft" value="1" checked={Boolean(entry.draft)} /> Keep as a draft, off the site</label>
-        <div class="actions"><button type="submit" disabled={!access.canPublish}>{entry.draft ? 'Save draft' : isNew ? 'Publish' : 'Publish changes'}</button></div>
+        <div class="stack">
+          <label class="check"><input type="checkbox" name="draft" value="1" checked={Boolean(entry.draft)} /> Keep as a draft, off the site</label>
+          <div class:list={['field', { 'has-error': errors?.publishAt }]}>
+            <label for="publishAt">Publish at</label>
+            <input id="publishAt" name="publishAt" type="datetime-local" step="60" value={entry.publishAt ?? ''} aria-describedby={described('publishAt', true)} aria-invalid={errors?.publishAt ? 'true' : undefined} />
+            <small id="publishAt-hint">Optional. New York time. It stays a draft until then and goes live within about 15 minutes of it. Its published date becomes that day.</small>
+            {errors?.publishAt && <small class="field-error" id="publishAt-error">{errors.publishAt}</small>}
+          </div>
+          <div class="actions"><button type="submit" disabled={!access.canPublish}>{entry.publishAt ? 'Save schedule' : entry.draft ? 'Save draft' : isNew ? 'Publish' : 'Publish changes'}</button></div>
+        </div>
         {live && <p><a href={site + live}>View the live page</a></p>}
       </section>
       {entry.source && (

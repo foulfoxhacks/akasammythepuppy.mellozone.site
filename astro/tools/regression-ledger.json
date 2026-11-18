@@ -436,6 +436,19 @@
         "audit: tools/audit_schedule.py refuses publishAt on a published entry or without an offset",
         "ci: Fail when scheduled publishing has stopped running (publish-scheduled-posts workflow), and the weekly site health report"
       ]
+    },
+    {
+      "id": "page-endings-match-the-flow-table",
+      "invariant": "A page that ends with Where to next? links exactly to the three destinations src/lib/page-flow.ts gives it, in order, with the title and line that table gives each destination, and a translated page links to its own language where that page is built.",
+      "regression": "The ending is rendered at build time rather than written in the page source, so tools/audit.py cannot compare it with authored text and leaves it out. Without its own check a mistyped route, a stale description or a page pointing to itself would ship unnoticed.",
+      "firstSeen": "2026-11-18",
+      "enforcedBy": [
+        "tools/test-page-flow.mjs"
+      ],
+      "suite": "test:built",
+      "alsoEnforcedBy": [
+        "build: src/lib/page-flow.ts throws when a page carries <!--page-next--> without an entry, or names a destination it does not describe"
+      ]
     }
   ]
 }

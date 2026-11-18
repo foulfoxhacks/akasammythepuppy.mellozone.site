@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-42 invariants across 8 suites.
+43 invariants across 8 suites.
 
 ## audit
 
@@ -181,6 +181,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-build-number.mjs`  
 **First recorded:** 2026-11-04
+
+### page-endings-match-the-flow-table
+
+**Must hold:** A page that ends with Where to next? links exactly to the three destinations src/lib/page-flow.ts gives it, in order, with the title and line that table gives each destination, and a translated page links to its own language where that page is built.
+
+**What went wrong:** The ending is rendered at build time rather than written in the page source, so tools/audit.py cannot compare it with authored text and leaves it out. Without its own check a mistyped route, a stale description or a page pointing to itself would ship unnoticed.
+
+**Enforced by:** `tools/test-page-flow.mjs`, plus `build: src/lib/page-flow.ts throws when a page carries <!--page-next--> without an entry, or names a destination it does not describe`  
+**First recorded:** 2026-11-18
 
 
 ## test:delivery

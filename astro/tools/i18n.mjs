@@ -514,13 +514,40 @@ export function decorateEnglish(source, { route = null, ownPath = route || '/', 
 
 const pageFile = (route, locale = DEFAULT_LOCALE) => path.join(dist, ...`${locale.prefix}${route}`.split('/').filter(Boolean), 'index.html');
 
-export async function readCatalog(code) {
+/** The extra translation files of a language: src/i18n/messages/<code>/*.json, in name order. */
+export const overlayDirectory = (code) => path.join(root, 'src/i18n/messages', code);
+
+const readJson = async (file) => {
   try {
-    return JSON.parse(await fs.readFile(messagesFile(code), 'utf8'));
+    return JSON.parse(await fs.readFile(file, 'utf8'));
   } catch (error) {
     if (error.code === 'ENOENT') return {};
     throw error;
   }
+};
+
+/**
+ * A language's translations: <code>.json, then each file in its <code>/ directory. The directory
+ * lets several people translate new copy at once without editing the same file (a page-flow batch
+ * writes <code>/<batch>.json; docs/page-flow.md); a sentence in two files is an error, so two
+ * translations of one sentence can never disagree silently.
+ */
+export async function readCatalog(code) {
+  const catalog = await readJson(messagesFile(code));
+  const names = await fs.readdir(overlayDirectory(code)).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  for (const name of names.filter((entry) => entry.endsWith('.json')).sort()) {
+    const overlay = await readJson(path.join(overlayDirectory(code), name));
+    for (const [key, value] of Object.entries(overlay)) {
+      if (key in catalog && catalog[key] !== value) {
+        throw new Error(`src/i18n/messages/${code}/${name} translates "${key.slice(0, 60)}" differently from an earlier file`);
+      }
+      catalog[key] = value;
+    }
+  }
+  return catalog;
 }
 
 /** English segments of every translated route, from the built pages: { key: [routes] }. */

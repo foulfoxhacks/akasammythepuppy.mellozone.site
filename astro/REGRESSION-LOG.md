@@ -1,5 +1,26 @@
 # Screaming Frog follow-up regression log
 
+## Page flow, part one: the home page — 2026-11-18
+
+- **The home page's empty bands were by design, three times over.** Every section had
+  `min-height: 100svh`, the wide-screen split sections added `clamp(5rem, 8vw, 9rem)` of padding,
+  and the sticky photo was `min(82svh, 58rem)` tall. Removing only the first left 230px between
+  neighbouring cards; all three now follow one rhythm. The page is 8,207px at 1440 wide, down from
+  8,516, with its new ending added.
+- **Audit screenshots lied twice before they could be trusted.** The cookie banner covered every page
+  top, and `content-visibility: auto` left whole sections of /work/ blank in a full-page capture (the
+  page looked 9,000px empty). The screenshot script now declines the banner, scrolls to load images,
+  and turns content-visibility off for the capture only.
+- **The release audit rejected the home page** ("visible authored text changed during Astro build")
+  because Where to next? is rendered from `src/lib/page-flow.ts`, not written in the page source. The
+  audit now leaves it out like the shared header and footer, and `tools/test-page-flow.mjs` checks it
+  against the table instead. Its first version expected translated pages to link only to translated
+  pages; /now/ and /blog/ have no translations, so those links rightly stay English.
+- **29 unused rules** in the new `site-flow.css` failed `test-dead-css.mjs`: the foundation had
+  staged components no page uses yet. They were removed; each later batch adds back what it uses.
+- Two recent sentences had never been translated (the Explore Mello Zone (18+ SFW) button and the
+  Folf Aerie partnership note). They are now, in all seven languages, with the new ending.
+
 ## Admin console: scheduled posts, history and filters — 2026-11-18
 
 - **Two console tests expected the wrong markup, not wrong behaviour.** One expected a search typed

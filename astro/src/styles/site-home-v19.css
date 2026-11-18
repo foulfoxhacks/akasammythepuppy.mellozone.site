@@ -194,7 +194,9 @@ main [id] {
   --zone-two: var(--violet);
 }
 .hero-scene {
-  min-height: 100svh;
+  /* The opening still fills most of the first screen; every later section sits at its own height
+     with the same rhythm (src/styles/site-flow.css), so the page reads as one continuous story. */
+  min-height: 88svh;
   display: grid;
   align-items: center;
   padding: calc(var(--header-height) + 4.5rem) clamp(1.25rem, 7vw, 7rem) clamp(4rem, 8vh, 7rem);
@@ -499,7 +501,7 @@ main [id] {
   margin-top: 1.8rem;
 }
 .split-scene {
-  min-height: 100svh;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.06fr) minmax(24rem, .94fr);
   align-items: stretch;
@@ -515,7 +517,7 @@ main [id] {
 }
 .scene-visual {
   position: relative;
-  min-height: 100svh;
+  min-height: clamp(24rem, 62vh, 40rem);
   margin: 0;
   overflow: hidden;
   background: var(--ink);
@@ -562,7 +564,7 @@ main [id] {
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
-  padding: clamp(6.4rem, 9vw, 9.5rem) clamp(1.5rem, 5vw, 5.6rem);
+  padding: clamp(3.5rem, 6vw, 5.5rem) clamp(1.5rem, 5vw, 5.6rem);
   background:
     radial-gradient(
       circle at 18% 15%,
@@ -821,7 +823,7 @@ main [id] {
   font-size: .78rem;
 }
 .feed-scene {
-  min-height: 100svh;
+  min-height: 0;
   display: grid;
   align-items: center;
   background:
@@ -839,7 +841,7 @@ main [id] {
 .feed-shell {
   width: min(100% - 2 * clamp(1.5rem, 4vw, 4.5rem), var(--content));
   margin-inline: auto;
-  padding-block: clamp(7rem, 10vw, 10rem);
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
 }
 .feed-heading {
   display: grid;
@@ -1047,10 +1049,10 @@ main [id] {
   font-size: .7rem;
 }
 .links-scene {
-  min-height: 100svh;
+  min-height: 0;
   display: grid;
   align-items: center;
-  padding: calc(var(--header-height) + 5rem) clamp(1.25rem, 7vw, 7rem) 7rem;
+  padding: clamp(4rem, 7vw, 6rem) clamp(1.25rem, 7vw, 7rem);
 }
 .links-backdrop img {
   object-position: center 37%;
@@ -1177,14 +1179,14 @@ main [id] {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: auto;
     align-items: start;
-    padding: clamp(5rem, 8vw, 9rem) clamp(1.5rem, 4vw, 4.5rem);
+    padding: clamp(2.5rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4.5rem);
   }
   .split-scene .scene-visual {
     grid-row: 1;
     position: sticky;
     top: calc(var(--header-height) + 2rem);
     min-height: 0;
-    height: min(82svh, 58rem);
+    height: min(70svh, 46rem);
     align-self: start;
     box-shadow: 0 3rem 7rem #0000007a;
   }
@@ -1193,7 +1195,7 @@ main [id] {
     z-index: 4;
     min-height: 0;
     align-self: start;
-    padding: clamp(3rem, 5.2vw, 6rem);
+    padding: clamp(2.5rem, 4vw, 4.25rem);
     border: 1px solid rgba(255, 200, 87, .16);
     box-shadow: 0 2rem 6rem #00000094;
   }
@@ -1345,7 +1347,7 @@ main [id] {
     aspect-ratio: 16 / 10;
   }
   .links-scene {
-    padding: calc(var(--header-height) + 4rem) 1.2rem 6rem;
+    padding: 3.5rem 1.2rem 4rem;
   }
   .links-shade {
     background:

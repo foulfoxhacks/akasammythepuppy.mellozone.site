@@ -178,8 +178,11 @@ class AuthoredTextParser(HTMLParser):
         # after the footer from the same file, and are checked by tools/test-site-floaters.mjs.
         # Live islands render their markup from src/components rather than the page source; their
         # server-rendered text is checked by tools/test-live-islands.mjs.
+        # A page's "Where to next?" ending is rendered from src/lib/page-flow.ts where the source
+        # marks <!--page-next-->, and is checked against that table by tools/test-page-flow.mjs.
         if (
-            tag == "astro-island"
+            "data-page-next" in data
+            or tag == "astro-island"
             or "data-social-feed" in data
             or "data-social-feed-updated" in data
             or "data-mellozone-blog" in data

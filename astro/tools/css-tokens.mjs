@@ -16,20 +16,11 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { STYLESHEETS } from './stylesheets.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
-export const SHEETS = [
-  'src/styles/site-v18.css',
-  'src/styles/site-home-v19.css',
-  'src/styles/site-portfolio-v24.css',
-  'src/styles/site-feed-v23.css',
-  'public/assets/css/connect-v20.css',
-  'public/assets/css/content-v1.css',
-  'public/assets/css/media-kit.css',
-  'public/assets/css/press.css',
-  'public/assets/css/projects-v1.css'
-];
+export const SHEETS = STYLESHEETS;
 
 // Scripts may read or set a token at runtime; those count as references.
 const SCRIPTS = ['public/assets/js/site-v18.js', 'public/assets/js/site-motion.js', 'public/assets/js/site-analytics.js'];

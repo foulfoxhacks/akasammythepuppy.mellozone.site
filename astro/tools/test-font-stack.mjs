@@ -12,21 +12,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { DISPLAY_SOURCE, STYLESHEETS as AUTHORED } from './stylesheets.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
-const STYLESHEETS = [
-  'src/styles/site-v18.css',
-  'src/styles/site-home-v19.css',
-  'src/styles/site-portfolio-v24.css',
-  'src/styles/site-feed-v23.css',
-  'src/styles/site-display.css',
-  'public/assets/css/connect-v20.css',
-  'public/assets/css/content-v1.css',
-  'public/assets/css/media-kit.css',
-  'public/assets/css/press.css',
-  'public/assets/css/projects-v1.css'
-];
+// Every authored stylesheet (tools/stylesheets.mjs), plus the display settings.
+const STYLESHEETS = [...AUTHORED, DISPLAY_SOURCE];
 
 // Families every platform resolves without downloading anything: the CSS generic families, the
 // system keywords, and the platform UI faces the stack names explicitly.

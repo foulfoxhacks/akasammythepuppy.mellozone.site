@@ -1,0 +1,551 @@
+/* Page flow: the shared layout system every page is moving onto (docs/page-flow.md).
+
+   One page structure for the whole site, so moving from one page to the next feels like one
+   site rather than a dozen redesigns:
+
+     .flow-head             the page header: eyebrow, H1, lede, primary actions
+     .flow-section          one band of the page, with the same vertical rhythm everywhere
+       .flow-shell          the centred content width
+       .flow-section-head   eyebrow, H2 and an optional intro, in front of the section body
+       .flow-split          copy beside a photo; stacks on narrow screens
+       .flow-grid           an even grid of .flow-card, its column count chosen by item count
+     .flow-next             "where next": the onward links every page ends with
+                            (rendered from src/lib/page-flow.ts, never written by hand)
+
+   Variants are data attributes rather than modifier classes (data-cols, data-media, data-tone,
+   data-variant, data-shape), so one rule covers every page and none of them looks unused to
+   tools/report-dead-css.mjs before the page that needs it is reworked.
+
+   This sheet loads after a page's own stylesheet (site-v18 on inner pages, site-home-v19 on the
+   home page). It owns only the flow classes and never restyles the header, the footer or another
+   page's components. Pages that need something page-specific put it in their batch's
+   src/styles/flow-*.css, not here. */
+:root {
+  --flow-max: 76rem;
+  --flow-measure: 42rem;
+  --flow-gutter: clamp(1.15rem, 4vw, 3rem);
+  --flow-section: clamp(4.5rem, 9vw, 7.5rem);
+  --flow-stack: clamp(1.75rem, 3.5vw, 2.75rem);
+  --flow-gap: clamp(.9rem, 1.8vw, 1.4rem);
+  --flow-radius: .9rem;
+  --flow-ink: #fff7e7;
+  --flow-text: #e4d9cb;
+  --flow-muted: #bfae98;
+  --flow-accent: #ffc857;
+  --flow-line: rgba(255, 255, 255, .12);
+  --flow-surface: #0d0704;
+  --flow-surface-raised: #1a0f08;
+}
+
+/* ---- containers and rhythm ------------------------------------------------------------------ */
+
+.flow-shell {
+  width: min(100% - 2 * var(--flow-gutter), var(--flow-max));
+  margin-inline: auto;
+}
+.flow-section {
+  position: relative;
+  padding-block: var(--flow-section);
+}
+/* A quieter band, to separate a run of sections without a rule between every one. */
+.flow-section[data-tone=tint] {
+  background:
+    linear-gradient(
+      180deg,
+      #120a06,
+      #080503);
+}
+/* Consecutive plain bands share a hairline instead of doubling their padding with a tint. */
+.flow-section + .flow-section:not([data-tone]) {
+  border-top: 1px solid var(--flow-line);
+}
+
+/* ---- the page header -------------------------------------------------------------------------- */
+
+/* Inner pages clear the fixed header here, so no page has to guess the header's height. */
+.flow-head {
+  position: relative;
+  padding-block: calc(var(--header-height) + clamp(2rem, 5vw, 3.5rem)) clamp(2.5rem, 5vw, 4rem);
+}
+.flow-head h1 {
+  max-width: 100%;
+  margin: 0;
+  color: transparent;
+  background:
+    linear-gradient(
+      96deg,
+      #fff7e7,
+      #f0c890 38%,
+      #e08a3c 72%,
+      #ffc857);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-size: clamp(2.6rem, 1.4rem + 5vw, 5.4rem);
+  font-weight: 950;
+  line-height: .9;
+  letter-spacing: -.055em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+/* The home page's hero keeps its own full-bleed scene; the header block inside it is the same
+   pattern without the inner-page padding. */
+.flow-head[data-variant=hero] {
+  padding: 0;
+}
+.flow-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .7rem;
+  margin: 0 0 .9rem;
+  color: var(--flow-accent);
+  font-size: .76rem;
+  font-weight: 880;
+  letter-spacing: .14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+/* The section number on the home page: 01, 02, ... with a short rule after it. */
+.flow-index {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  color: var(--flow-muted);
+}
+.flow-index:after {
+  content: "";
+  width: 1.6rem;
+  height: 1px;
+  background: currentColor;
+}
+.flow-lede {
+  max-width: 44rem;
+  margin: 1.35rem 0 0;
+  color: var(--flow-ink);
+  font-size: clamp(1.02rem, .95rem + .4vw, 1.2rem);
+  line-height: 1.68;
+  text-wrap: pretty;
+}
+.flow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem 1.4rem;
+  margin-top: 1.9rem;
+}
+
+/* ---- section heads ---------------------------------------------------------------------------- */
+
+.flow-section-head {
+  max-width: var(--flow-measure);
+  margin-bottom: var(--flow-stack);
+}
+.flow-section-head h2,
+.flow-copy > h2 {
+  margin: 0;
+  color: transparent;
+  background:
+    linear-gradient(
+      100deg,
+      #fff7e7 4%,
+      #f0c890 42%,
+      #e08a3c 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-size: clamp(2rem, 1.15rem + 2.9vw, 3.3rem);
+  font-weight: 950;
+  line-height: .95;
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.flow-section-head > p:not(.flow-eyebrow) {
+  margin: 1.1rem 0 0;
+  color: var(--flow-text);
+  font-size: 1rem;
+  line-height: 1.72;
+  text-wrap: pretty;
+}
+/* A wide head: the heading on the left, its intro beside it. */
+.flow-section-head[data-layout=wide] {
+  max-width: none;
+  display: grid;
+  gap: 1rem clamp(2rem, 5vw, 4.5rem);
+}
+@media (min-width: 56rem) {
+  .flow-section-head[data-layout=wide] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .flow-section-head[data-layout=wide] > :is(.flow-eyebrow, h2) {
+    grid-column: 1;
+  }
+  .flow-section-head[data-layout=wide] > p:not(.flow-eyebrow) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    margin: 0;
+  }
+}
+
+/* ---- copy beside a photo ---------------------------------------------------------------------- */
+
+.flow-split {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.flow-copy {
+  min-width: 0;
+}
+.flow-copy > h2 {
+  margin-bottom: 1.4rem;
+}
+.flow-copy > p {
+  max-width: var(--flow-measure);
+  margin: 0 0 1rem;
+  color: var(--flow-text);
+  font-size: clamp(.98rem, .94rem + .2vw, 1.06rem);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.flow-copy > p strong {
+  color: var(--flow-ink);
+}
+.flow-copy > p a {
+  color: var(--flow-ink);
+  text-underline-offset: .22em;
+}
+.flow-media {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--flow-line);
+  border-radius: var(--flow-radius);
+  background: var(--flow-surface);
+  aspect-ratio: 4 / 5;
+  box-shadow: 0 2rem 5rem #00000080;
+}
+.flow-media :is(picture, img) {
+  width: 100%;
+  height: 100%;
+}
+.flow-media img {
+  object-fit: cover;
+  object-position: center var(--flow-focus, 40%);
+}
+/* Between a phone and the two-column layout a portrait photo at full width would run to more
+   than 900px, so it is cropped wide instead. */
+@media (min-width: 40rem) and (max-width: 55.99rem) {
+  .flow-media {
+    aspect-ratio: 16 / 10;
+  }
+}
+@media (min-width: 56rem) {
+  .flow-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  /* The photo on the right instead of the left; the copy still comes second in the document, so
+     the reading order is the same either way. */
+  .flow-split[data-media=end] {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  .flow-split[data-media=end] > .flow-media {
+    order: 2;
+  }
+  .flow-media[data-shape=landscape] {
+    aspect-ratio: 4 / 3;
+  }
+}
+.flow-quote {
+  max-width: var(--flow-measure);
+  margin: 1.4rem 0;
+  padding: .2rem 0 .2rem 1.1rem;
+  border-left: 2px solid var(--flow-accent);
+  color: var(--flow-ink);
+  font-weight: 780;
+  line-height: 1.55;
+}
+
+/* ---- grids and cards -------------------------------------------------------------------------- */
+
+/* The column count follows the number of items, so a row is never left with one stranded card:
+   use data-cols="2" for two or four items, "3" for three or six, "4" for four or eight. Between
+   breakpoints a grid drops straight to one column rather than to a count that would strand one. */
+.flow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--flow-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-grid > li {
+  display: flex;
+  min-width: 0;
+}
+.flow-grid > li > * {
+  flex: 1;
+}
+@media (min-width: 40rem) {
+  .flow-grid:is([data-cols="2"], [data-cols="4"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 52rem) {
+  .flow-grid[data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .flow-grid[data-cols="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.flow-card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: clamp(1.15rem, 2vw, 1.5rem);
+  border: 1px solid var(--flow-line);
+  border-radius: var(--flow-radius);
+  background:
+    linear-gradient(
+      155deg,
+      var(--flow-surface-raised),
+      var(--flow-surface));
+  color: var(--flow-text);
+}
+a.flow-card {
+  text-decoration: none;
+  transition:
+    border-color .2s ease,
+    transform .25s var(--ease),
+    box-shadow .25s ease;
+}
+a.flow-card:hover,
+a.flow-card:focus-visible {
+  border-color: #ffc8578c;
+  box-shadow: 0 1.2rem 3rem #0000008c;
+  transform: translateY(-3px);
+}
+.flow-card h3 {
+  margin: 0;
+  color: var(--flow-ink);
+  font-size: 1.08rem;
+  font-weight: 850;
+  line-height: 1.25;
+}
+.flow-card p {
+  margin: 0;
+  color: var(--flow-text);
+  font-size: .92rem;
+  line-height: 1.6;
+}
+.flow-card small {
+  display: block;
+  margin-top: auto;
+  padding-top: .6rem;
+  color: var(--flow-muted);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+/* The arrow on a linked card, pinned to the bottom so a row of cards ends on one line. */
+.flow-card-go {
+  margin-top: auto;
+  padding-top: .5rem;
+  color: var(--flow-accent);
+  font-weight: 900;
+  transition: transform .25s var(--ease);
+}
+a.flow-card:is(:hover, :focus-visible) .flow-card-go {
+  transform: translateX(.3rem);
+}
+.flow-card small + .flow-card-go {
+  margin-top: 0;
+}
+
+/* ---- buttons and links ------------------------------------------------------------------------ */
+
+.flow-button {
+  min-height: 3.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem 1.15rem;
+  border: 1px solid #ffc85794;
+  border-radius: .55rem;
+  background:
+    linear-gradient(
+      105deg,
+      #6d3416,
+      #8b451d 55%,
+      #9a4a17);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 860;
+  letter-spacing: .075em;
+  line-height: 1.3;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    transform .25s var(--ease),
+    border-color .2s ease,
+    box-shadow .25s ease;
+}
+.flow-button:hover,
+.flow-button:focus-visible {
+  border-color: var(--flow-accent);
+  box-shadow: 0 0 1.8rem #ff681e52;
+  transform: translateY(-2px);
+}
+.flow-button[data-variant=quiet] {
+  border-color: #ffffff47;
+  background: #0d0704b3;
+}
+.flow-button > span:last-child {
+  transition: transform .25s var(--ease);
+}
+.flow-button:is(:hover, :focus-visible) > span:last-child {
+  transform: translateX(.25rem);
+}
+.flow-link {
+  color: var(--flow-ink);
+  font-size: .88rem;
+  font-weight: 780;
+  text-underline-offset: .3em;
+}
+.flow-link:hover,
+.flow-link:focus-visible {
+  color: var(--flow-accent);
+}
+
+/* ---- questions and answers -------------------------------------------------------------------- */
+
+.flow-faq {
+  max-width: var(--flow-measure);
+  margin-top: 2rem;
+  border-top: 1px solid var(--flow-line);
+}
+.flow-faq details {
+  border-bottom: 1px solid var(--flow-line);
+}
+.flow-faq summary {
+  padding: .85rem 0;
+  color: var(--flow-ink);
+  font-size: .92rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.flow-faq details p {
+  margin: 0;
+  padding: 0 0 1rem;
+  color: var(--flow-text);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+
+/* ---- long text: policies, articles, bios ------------------------------------------------------ */
+
+/* Text pages (privacy, terms, the trust pages, the press bio) set their body in .flow-prose: the
+   reading measure, and headings that space themselves from the text above them. */
+.flow-prose {
+  max-width: var(--flow-measure);
+  color: var(--flow-text);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.flow-prose :where(h2) {
+  margin: 2.6rem 0 .8rem;
+  color: var(--flow-ink);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+.flow-prose :where(h3) {
+  margin: 1.8rem 0 .5rem;
+  color: var(--flow-ink);
+  font-size: 1.05rem;
+  font-weight: 850;
+  line-height: 1.35;
+}
+.flow-prose :where(p, ul, ol) {
+  margin: 0 0 1rem;
+}
+.flow-prose :where(li + li) {
+  margin-top: .4rem;
+}
+.flow-prose :where(a) {
+  color: var(--flow-ink);
+  text-underline-offset: .22em;
+}
+.flow-prose :where(:first-child) {
+  margin-top: 0;
+}
+/* A page's own contents: the jump links under a long page's header. */
+.flow-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-toc :where(a) {
+  min-height: 2.4rem;
+  display: inline-flex;
+  align-items: center;
+  padding: .4rem .85rem;
+  border: 1px solid var(--flow-line);
+  border-radius: 999px;
+  color: var(--flow-ink);
+  font-size: .8rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.flow-toc :where(a:hover, a:focus-visible) {
+  border-color: var(--flow-accent);
+}
+
+/* ---- where next ------------------------------------------------------------------------------- */
+
+/* Every page ends here: three onward links, chosen per page in src/lib/page-flow.ts. */
+.flow-next {
+  border-top: 1px solid var(--flow-line);
+  background:
+    radial-gradient(
+      circle at 50% 0,
+      #b8733324,
+      transparent 32rem),
+    #080503;
+}
+.flow-next .flow-section-head {
+  margin-bottom: clamp(1.4rem, 3vw, 2rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.flow-card,
+  .flow-button,
+  .flow-button > span:last-child,
+  .flow-card-go {
+    transition: none;
+  }
+  a.flow-card:is(:hover, :focus-visible),
+  .flow-button:is(:hover, :focus-visible) {
+    transform: none;
+  }
+}
+@media print {
+  .flow-next,
+  .flow-actions {
+    display: none !important;
+  }
+  .flow-media {
+    box-shadow: none;
+  }
+}

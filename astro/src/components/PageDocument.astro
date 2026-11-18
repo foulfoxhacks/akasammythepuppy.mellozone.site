@@ -6,6 +6,7 @@ import { injectPageKeywords } from '../lib/page-topics';
 import { LAYOUT_SAFETY_STYLE } from '../lib/layout-safety';
 import { DISPLAY_HEAD } from '../lib/display-preferences';
 import { injectSiteChrome } from '../lib/site-chrome';
+import { injectPageNext } from '../lib/page-flow';
 
 interface Props {
   source: string;
@@ -15,7 +16,8 @@ const { source } = Astro.props;
 const revealSafety = '<style>.js .reveal:not(.reveal-pending){opacity:1;transform:none}.js .scene-visual.reveal:not(.reveal-pending){transform:none}.js .scene-copy.reveal:not(.reveal-pending)>*{opacity:1;transform:none}</style>';
 // The shared header and footer come from src/lib/site-chrome.ts; the page's own pathname
 // decides which navigation entry is marked as current.
-const withChrome = injectSiteChrome(source, { activePath: Astro.url.pathname });
+// A page ends with its "where next" links where it marks <!--page-next--> (src/lib/page-flow.ts).
+const withChrome = injectPageNext(injectSiteChrome(source, { activePath: Astro.url.pathname }), Astro.url.pathname);
 const renderedSource = injectPageKeywords(await injectStaticLiveStatus(await injectStaticCommunityFeed(await injectStaticSocialFeeds(withChrome))));
 const document = renderedSource
   .replace(/^\s*<!doctype html>\s*/i, '')

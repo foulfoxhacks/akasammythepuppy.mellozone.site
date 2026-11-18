@@ -17,11 +17,11 @@ import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
 import { CHROME_BUNDLE, chromeBundle } from './derive-chrome-css.mjs';
 import { DISPLAY_BUNDLE, displayBundle } from './derive-theme-css.mjs';
+import { GENERATED_CSS } from './stylesheets.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const JS_SOURCES = ['site-v18.js', 'site-motion.js', 'site-analytics.js', 'report-form.js', 'guestbook.js', 'live-alerts.js'];
-const CSS_SOURCES = ['site-v18.css', 'site-home-v19.css', 'site-portfolio-v24.css', 'site-feed-v23.css'];
 
 async function minify(inputPath, outputPath, loader) {
   const input = path.join(root, inputPath);
@@ -41,8 +41,9 @@ async function minify(inputPath, outputPath, loader) {
 for (const filename of JS_SOURCES) {
   await minify(`public/assets/js/${filename}`, `public/assets/js/${filename.replace(/\.js$/, '.min.js')}`, 'js');
 }
-for (const filename of CSS_SOURCES) {
-  await minify(`src/styles/${filename}`, `public/assets/css/${filename.replace(/\.css$/, '.min.css')}`, 'css');
+// The stylesheets come from tools/stylesheets.mjs, the one list every CSS tool reads.
+for (const { source, bundle } of GENERATED_CSS) {
+  await minify(source, bundle, 'css');
 }
 
 // The header and footer styles, derived from site-v18.css so every page shares one design.

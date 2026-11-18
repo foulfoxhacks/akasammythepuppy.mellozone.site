@@ -10,6 +10,7 @@ import path from 'node:path';
 import { transform } from 'esbuild';
 import { CHROME_BUNDLE, chromeBundle, deriveChromeCss } from './derive-chrome-css.mjs';
 import { DISPLAY_BUNDLE, displayBundle } from './derive-theme-css.mjs';
+import { GENERATED_CSS } from './stylesheets.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
@@ -20,10 +21,8 @@ const BUNDLES = [
   { source: 'public/assets/js/guestbook.js', bundle: 'public/assets/js/guestbook.min.js', loader: 'js' },
   { source: 'public/assets/js/live-alerts.js', bundle: 'public/assets/js/live-alerts.min.js', loader: 'js' },
   { source: 'public/assets/js/site-analytics.js', bundle: 'public/assets/js/site-analytics.min.js', loader: 'js' },
-  { source: 'src/styles/site-v18.css', bundle: 'public/assets/css/site-v18.min.css', loader: 'css' },
-  { source: 'src/styles/site-home-v19.css', bundle: 'public/assets/css/site-home-v19.min.css', loader: 'css' },
-  { source: 'src/styles/site-portfolio-v24.css', bundle: 'public/assets/css/site-portfolio-v24.min.css', loader: 'css' },
-  { source: 'src/styles/site-feed-v23.css', bundle: 'public/assets/css/site-feed-v23.min.css', loader: 'css' }
+  // The stylesheets, from tools/stylesheets.mjs.
+  ...GENERATED_CSS.map(({ source, bundle }) => ({ source, bundle, loader: 'css' }))
 ];
 
 for (const { source, bundle, loader } of BUNDLES) {

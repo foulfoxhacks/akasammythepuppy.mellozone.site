@@ -28,20 +28,12 @@ import { pathToFileURL } from 'node:url';
 import postcss from 'postcss';
 import { transform } from 'esbuild';
 import { deriveChromeCss } from './derive-chrome-css.mjs';
+import { STYLESHEETS } from './stylesheets.mjs';
 
 export const DISPLAY_BUNDLE = 'public/assets/css/site-display.min.css';
 
-export const THEME_SOURCES = [
-  'src/styles/site-v18.css',
-  'src/styles/site-home-v19.css',
-  'src/styles/site-portfolio-v24.css',
-  'src/styles/site-feed-v23.css',
-  'public/assets/css/connect-v20.css',
-  'public/assets/css/content-v1.css',
-  'public/assets/css/media-kit.css',
-  'public/assets/css/press.css',
-  'public/assets/css/projects-v1.css'
-];
+// Every authored stylesheet, in cascade order, from the one list the CSS tools share.
+export const THEME_SOURCES = STYLESHEETS;
 
 // ---- colour maths ---------------------------------------------------------------------------
 

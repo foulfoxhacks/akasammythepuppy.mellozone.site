@@ -21,6 +21,7 @@ export const GROUPS = [
   ]},
   {label: 'Site', items: [
     {href: '/admin/settings', label: 'Settings', permission: 'settings:read:all'},
+    {href: '/admin/redirects', label: 'Redirects', permission: 'settings:read:all'},
     {href: '/admin/seo', label: 'SEO', permission: 'seo:read:all'},
     {href: '/admin/backup', label: 'Backup and export', permission: 'settings:read:all'}
   ]},
@@ -29,6 +30,8 @@ export const GROUPS = [
   ]},
   {label: 'System', items: [
     {href: '/admin/system', label: 'System', permission: 'settings:read:all'},
+    {href: '/admin/maintenance', label: 'Maintenance', permission: 'settings:read:all'},
+    {href: '/admin/flags', label: 'Feature flags', permission: 'settings:read:all'},
     {href: '/admin/connections', label: 'Connections', permission: 'settings:read:all'},
     {href: '/admin/keys', label: 'Keys', permission: 'settings:manage:all'}
   ]}

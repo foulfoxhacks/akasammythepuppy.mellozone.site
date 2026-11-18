@@ -77,3 +77,21 @@ CREATE TABLE IF NOT EXISTS cron_ticks (
   polled_at TEXT,
   source TEXT
 );
+
+-- Redirects from the console's Redirects page (worker/src/redirects.js). The site's Worker applies
+-- an enabled row only to a GET or HEAD the site would otherwise answer 404, so a redirect can never
+-- hide a page. The console refuses canonical routes, reserved paths, chains and loops before saving.
+-- hits is a floor: each isolate adds its count at most once a minute.
+CREATE TABLE IF NOT EXISTS redirects (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  from_path TEXT NOT NULL UNIQUE,
+  to_target TEXT NOT NULL,
+  status INTEGER NOT NULL DEFAULT 301 CHECK (status IN (301, 302, 307, 308)),
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+  note TEXT NOT NULL DEFAULT '',
+  hits INTEGER NOT NULL DEFAULT 0,
+  last_hit_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS redirects_enabled ON redirects (enabled, from_path);

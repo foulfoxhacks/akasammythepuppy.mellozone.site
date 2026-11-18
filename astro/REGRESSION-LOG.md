@@ -1,5 +1,24 @@
 # Screaming Frog follow-up regression log
 
+## Admin console, part five: redirects, maintenance mode, feature flags — 2026-11-17
+
+- **The site settings cache had never been hit in production.** The hit-count test for redirects
+  saw five database writes for five requests where the design allows one. The cause: the Worker's
+  Sentry wrapper (`withSentry`) hands every request its own `Proxy` of `env`, and the settings cache
+  in `site-settings.js` (like the new redirect cache) was a `WeakMap` keyed by `env`, so every page
+  read D1. Checked in workerd that `env` and its bindings are the same objects for the life of an
+  isolate, and in `@sentry/cloudflare` that the instrumented D1 binding is cached per binding. Both
+  caches are now keyed by `env.SITE_DB` (`cacheKey`), and a test drives four pages through the real
+  Worker and counts one settings read.
+- Three assertions in the new tests were wrong, not the code: a regex expected "the site’s code" in
+  lower case where the message starts a sentence; the console's two probes of the built site run in
+  parallel, so the order they reach the stand-in varies (the test now compares them sorted); and a
+  `javascript:` target gets "must start with https://", not the general message.
+- Importing `worker/src/worker.js` in Node fails until `npm run build` has written
+  `.astro/csp-scripts.json`. Expected, and why `test:worker` runs after the build (AGENTS.md rule 9).
+- The schema gained a `redirects` table. **The production `creator-site` database must be migrated
+  by hand before release** (AGENTS.md rule 29); until it is, the Worker finds no table and serves
+  every page as before, and the console's Redirects page shows its error state.
 ## The weekly site health report never measured anything — 2026-11-17
 
 - **Every weekly run since at least 12 October failed before Lighthouse started.** The workflow

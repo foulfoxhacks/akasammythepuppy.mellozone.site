@@ -81,6 +81,9 @@ let platforms = platformFixtures();
 let data = fixtures();
 let siteDown = false;
 const calls = [];
+// What the built site answers at a path, for the Redirects page's checks (GET /structure/probe).
+const BUILT = new Map([['/new-page/', { status: 200 }], ['/other-page/', { status: 200 }], ['/built-page/', { status: 200 }], ['/about/', { status: 200 }], ['/moved-on/', { status: 308, location: '/elsewhere/' }]]);
+const probed = [];
 const answer = (body, status = 200) => new WorkerResponse(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 async function site(request) {
   const url = new URL(request.url);
@@ -155,6 +158,12 @@ async function site(request) {
   }
   if (route === 'GET /backup/reports.csv') {
     return new WorkerResponse('handle,receivedAt\r\nr1,2026-11-12\r\n', { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="reports.csv"', 'x-internal': 'leak' } });
+  }
+  if (route === 'GET /structure/probe') {
+    const target = url.searchParams.get('path');
+    probed.push(target);
+    const known = BUILT.get(target);
+    return answer({ path: target, status: known?.status ?? 404, location: known?.location ?? null });
   }
   return answer({ error: 'not_found' }, 404);
 }
@@ -642,4 +651,152 @@ test('importing reads a feed, escaped, saves and forgets it with an audit entry,
   assert.match(await insecure.text(), /Only https feeds can be imported\./);
   const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'content.feed-%' ORDER BY id`).all()).results;
   assert.deepEqual(audit, [{ action: 'content.feed-save', target: 'blog.example' }, { action: 'content.feed-forget', target: 'blog.example' }]);
+});
+
+// ---------------------------------------------------------------------------- site structure (phase 5)
+
+const redirectRows = async () => (await db.prepare('SELECT id, from_path, to_target, status, enabled, note FROM redirects ORDER BY id').all()).results;
+const auditOf = async (prefix) => (await db.prepare('SELECT action, target, detail FROM audit_log WHERE action LIKE ? ORDER BY id').bind(`${prefix}%`).all()).results;
+const settingOf = async (key) => JSON.parse((await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first())?.value ?? 'null');
+
+test('Redirects adds one after the site Worker\'s checks and the built site\'s answers, lists it escaped, and audits it', async () => {
+  probed.length = 0;
+  const empty = await get('/admin/redirects');
+  assert.equal(empty.status, 200);
+  const html = await empty.text();
+  assert.match(html, /<h1>Redirects<\/h1>/);
+  assert.match(html, /No redirects yet/);
+  assert.match(html, /<a href="\/admin\/redirects" aria-current="page">Redirects<\/a>/, 'in the sidebar, under Site');
+  assert.match(html, /<input type="hidden" name="_csrf" value="csrf-token-0123456789ab">/);
+  assert.match(html, /<code>\/projects\/tikcord\/<\/code>/, 'the redirects in the site\'s code are listed');
+  const added = await post('/admin/redirects', { do: 'save', from: '/old-page', to: 'https://akasammythepuppy.me/new-page', status: '301', note: 'Moved <b>here</b>', enabled: '1', _csrf: ME().csrf });
+  assert.equal(added.status, 200);
+  const page = await added.text();
+  assert.match(page, /Added: \/old-page\/ goes to \/new-page\/\. The site uses it within about 15 seconds\./);
+  assert.match(page, /Moved &lt;b&gt;here&lt;\/b&gt;/);
+  assert.match(page, /<span class="tag ok">In use<\/span>/);
+  assert.deepEqual([...probed].sort(), ['/new-page/', '/old-page/'], 'both addresses were checked against the built site, in their stored form');
+  assert.deepEqual((await redirectRows()).map(({ id, ...row }) => row), [{ from_path: '/old-page/', to_target: '/new-page/', status: 301, enabled: 1, note: 'Moved <b>here</b>' }]);
+  const [entry, ...rest] = await auditOf('redirects.');
+  assert.equal(rest.length, 0);
+  assert.equal(entry.action, 'redirects.create');
+  assert.equal(entry.target, '/old-page/');
+  assert.deepEqual(JSON.parse(entry.detail), { to: '/new-page/', status: 301, enabled: true });
+});
+
+test('Redirects refuses what would hide a page, chain or lead nowhere, keeps what was typed, and audits none of it', async () => {
+  const cases = [
+    [{ from: '/about/', to: '/new-page/' }, /\/about\/ is one of the site’s own pages/],
+    [{ from: '/admin/keys', to: '/new-page/' }, /admin console’s address/],
+    [{ from: '/robots.txt', to: '/new-page/' }, /crawler policy/],
+    [{ from: '/built-page/', to: '/new-page/' }, /A page is built at \/built-page\//],
+    [{ from: '/fresh/', to: '/old-page/' }, /\/old-page\/ already redirects to \/new-page\/\. Point this one straight there/],
+    [{ from: '/new-page/', to: '/other-page/' }, /\/old-page\/ redirects to \/new-page\/, so this would make a chain/],
+    [{ from: '/fresh/', to: '/missing/' }, /Nothing is served at \/missing\//],
+    [{ from: '/fresh/', to: '/moved-on/' }, /\/moved-on\/ redirects \(308 to \/elsewhere\/\)/],
+    [{ from: '/fresh/', to: 'javascript:alert(1)' }, /An address elsewhere must start with https:\/\//],
+    [{ from: '/fresh/', to: '/fresh' }, /its own address/]
+  ];
+  for (const [fields, reason] of cases) {
+    const response = await post('/admin/redirects', { do: 'save', status: '301', enabled: '1', ...fields, _csrf: ME().csrf });
+    assert.equal(response.status, 400, JSON.stringify(fields));
+    const html = await response.text();
+    assert.match(html, reason, JSON.stringify(fields));
+    assert.ok(html.includes(`value="${fields.from}"`), `${fields.from}: what was typed stays in the form`);
+    assert.match(html, /aria-invalid="true"/);
+  }
+  assert.equal((await redirectRows()).length, 1, 'nothing was saved');
+  assert.equal((await auditOf('redirects.')).length, 1, 'and nothing was audited');
+  assert.equal((await post('/admin/redirects', { do: 'save', from: '/fresh/', to: '/new-page/' })).status, 403, 'no CSRF token, no save');
+});
+
+test('Redirects edits, switches off and on, and deletes behind a second click, each audited', async () => {
+  const [{ id }] = await redirectRows();
+  const editing = await (await get(`/admin/redirects?edit=${id}`)).text();
+  assert.match(editing, /Edit the redirect from \/old-page\//);
+  assert.match(editing, new RegExp(`<input type="hidden" name="id" value="${id}">`));
+  assert.match(editing, /name="to" required maxlength="500" value="\/new-page\/"/);
+  const saved = await post('/admin/redirects', { do: 'save', id: String(id), from: '/old-page/', to: '/other-page/', status: '302', note: '', enabled: '1', _csrf: ME().csrf });
+  assert.match(await saved.text(), /Saved: \/old-page\/ goes to \/other-page\//);
+  const off = await post('/admin/redirects', { do: 'disable', id: String(id), _csrf: ME().csrf });
+  const offHtml = await off.text();
+  assert.match(offHtml, /\/old-page\/ is off\. It answers “not found” again\./);
+  assert.match(offHtml, /<span class="tag">Off<\/span>/);
+  assert.match(offHtml, /<details class="confirm">\s*<summary>Delete/, 'delete sits behind a second click');
+  await post('/admin/redirects', { do: 'enable', id: String(id), _csrf: ME().csrf });
+  assert.deepEqual((await redirectRows()).map(({ to_target, status, enabled }) => ({ to_target, status, enabled })), [{ to_target: '/other-page/', status: 302, enabled: 1 }]);
+  const gone = await post('/admin/redirects', { do: 'delete', id: String(id), _csrf: ME().csrf });
+  assert.match(await gone.text(), /Deleted the redirect from \/old-page\/\./);
+  assert.equal((await redirectRows()).length, 0);
+  const missing = await post('/admin/redirects', { do: 'delete', id: String(id), _csrf: ME().csrf });
+  assert.equal(missing.status, 400);
+  assert.match(await missing.text(), /That redirect no longer exists/);
+  assert.deepEqual((await auditOf('redirects.')).map((row) => row.action), ['redirects.create', 'redirects.update', 'redirects.disable', 'redirects.enable', 'redirects.delete']);
+});
+
+test('when the built site can\'t be asked, a redirect is still saved, and the page says it wasn\'t checked', async () => {
+  siteDown = true;
+  try {
+    const response = await post('/admin/redirects', { do: 'save', from: '/unchecked/', to: '/new-page/', status: '301', enabled: '1', _csrf: ME().csrf });
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /The built site couldn’t be checked just now/);
+  } finally { siteDown = false; }
+  await db.prepare('DELETE FROM redirects').run();
+});
+
+test('Maintenance switches on with a message and an end time, shows on every console page, and switches off', async () => {
+  const { isoToEastern } = await import('../../astro/worker/src/maintenance.js');
+  const first = await (await get('/admin/maintenance')).text();
+  assert.match(first, /<h1>Maintenance mode<\/h1>/);
+  assert.match(first, /<p class="stat">Off<\/p>/);
+  assert.match(first, /<a href="\/admin\/maintenance" aria-current="page">Maintenance<\/a>/, 'in the sidebar, under System');
+  const until = isoToEastern(new Date(Date.now() + 2 * 3600 * 1000).toISOString());
+  const on = await post('/admin/maintenance', { on: '1', message: 'Back <soon>', until, _csrf: ME().csrf });
+  assert.equal(on.status, 200);
+  const html = await on.text();
+  assert.match(html, /Maintenance mode is on until [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M E[SD]T\./);
+  assert.match(html, /<p class="stat">On<\/p>/);
+  assert.match(html, /<p class="preview">Back &lt;soon&gt;<\/p>/);
+  assert.ok(html.includes(`value="${until}"`), 'the end time is shown back in New York time');
+  assert.doesNotMatch(html, /Maintenance mode is on: visitors get/, 'the maintenance page doesn\'t repeat the console-wide notice');
+  const stored = await settingOf('maintenance');
+  assert.equal(stored.on, true);
+  assert.equal(stored.message, 'Back <soon>');
+  assert.equal(isoToEastern(stored.until), until);
+  assert.ok(stored.since);
+  assert.match(await (await get('/admin/activity')).text(), /<p class="notice bad" role="status">Maintenance mode is on: visitors get the maintenance page until [^<]+\. <a href="\/admin\/maintenance">Manage it<\/a><\/p>/);
+
+  const late = await post('/admin/maintenance', { on: '1', message: 'Kept', until: '2020-01-01T10:00', _csrf: ME().csrf });
+  assert.equal(late.status, 400);
+  const lateHtml = await late.text();
+  assert.match(lateHtml, /already passed/);
+  assert.match(lateHtml, />Kept<\/textarea>/, 'what was typed stays');
+  assert.equal((await settingOf('maintenance')).message, 'Back <soon>', 'and nothing changed');
+
+  const off = await post('/admin/maintenance', { message: 'Back <soon>', _csrf: ME().csrf });
+  assert.match(await off.text(), /Maintenance mode is off\. Visitors get the site again/);
+  assert.doesNotMatch(await (await get('/admin/activity')).text(), /Maintenance mode is on/);
+  const audit = await auditOf('maintenance.');
+  assert.deepEqual(audit.map((row) => row.action), ['maintenance.on', 'maintenance.off']);
+  assert.deepEqual(JSON.parse(audit[0].detail), { until: stored.until });
+  assert.ok(audit.every((row) => !String(row.detail).includes('soon')), 'the message itself isn\'t logged');
+});
+
+test('Feature flags switches the example flag with an audit entry, and refuses an unknown one', async () => {
+  const first = await (await get('/admin/flags')).text();
+  assert.match(first, /<h1>Feature flags<\/h1>/);
+  assert.match(first, /Example flag <code>example<\/code> <span class="tag">Off<\/span>/);
+  assert.match(first, /<a href="\/admin\/flags" aria-current="page">Feature flags<\/a>/);
+  const on = await post('/admin/flags', { flag: 'example', on: '1', _csrf: ME().csrf });
+  const html = await on.text();
+  assert.match(html, /Example flag is on\. The site follows within about 15 seconds\./);
+  assert.match(html, /<span class="tag ok">On<\/span>/);
+  assert.match(html, /Its default is off\./);
+  assert.deepEqual(await settingOf('flags'), { example: true });
+  const unknown = await post('/admin/flags', { flag: 'made-up', on: '1', _csrf: ME().csrf });
+  assert.equal(unknown.status, 400);
+  assert.match(await unknown.text(), /That flag wasn’t recognised\./);
+  await post('/admin/flags', { flag: 'example', on: '0', _csrf: ME().csrf });
+  assert.deepEqual(await settingOf('flags'), { example: false });
+  assert.deepEqual((await auditOf('flags.')).map((row) => [row.action, row.target]), [['flags.on', 'example'], ['flags.off', 'example']]);
 });

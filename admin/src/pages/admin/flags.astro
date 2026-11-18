@@ -1,0 +1,72 @@
+---
+// Feature flags: named switches stored with the site settings in D1 and read with the site Worker's
+// own helper (flagOn in astro/worker/src/site-settings.js) as pages are served, so a change needs no
+// rebuild. The list of flags is defined there, in code; this page only switches them.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { CACHE_SECONDS, FLAGS, flagOn, readFlag, readSettings, saveSetting } from '../../../../astro/worker/src/site-settings.js';
+
+const identity = Astro.locals.identity;
+let message = null;
+let error = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const result = readFlag(form, (await readSettings(env)).flags);
+  if (result.error) {
+    error = result.error;
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  } else {
+    await saveSetting(env, 'flags', result.value);
+    const on = result.value[result.flag.key];
+    message = `${result.flag.label} is ${on ? 'on' : 'off'}. The site follows within about ${CACHE_SECONDS} seconds.`;
+    Astro.locals.audit = { action: on ? 'flags.on' : 'flags.off', target: result.flag.key };
+  }
+}
+
+const settings = await readSettings(env);
+---
+<Admin title="Feature flags" crumbs={[{ label: 'System' }, { label: 'Feature flags' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Feature flags</h1>
+      <p class="sub">Switches for parts of the site, read as pages are served. A change reaches the site within about {CACHE_SECONDS} seconds, with no rebuild.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {FLAGS.length === 0 ? (
+    <State kind="empty" title="No flags defined"><p>Flags are added in the site’s code, below.</p></State>
+  ) : (
+    <ul class="entries panel" aria-label="Flags">
+      {FLAGS.map((flag) => {
+        const on = flagOn(settings, flag.key);
+        return (
+          <li>
+            <h2 class="entry-head">{flag.label} <code>{flag.key}</code> {on ? <span class="tag ok">On</span> : <span class="tag">Off</span>}{flag.exposed && <span class="tag">Pages can read it</span>}</h2>
+            <p class="entry-body">{flag.description}</p>
+            <form method="post" class="actions">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="flag" value={flag.key} />
+              <input type="hidden" name="on" value={on ? '0' : '1'} />
+              <button class:list={[{ ghost: on }]} type="submit">{on ? 'Turn off' : 'Turn on'}<span class="sr-only"> {flag.label}</span></button>
+              {on !== Boolean(flag.default) && <span class="sub">Its default is {flag.default ? 'on' : 'off'}.</span>}
+            </form>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+
+  <section class="panel" aria-labelledby="flags-how-title">
+    <h2 id="flags-how-title">Adding a flag</h2>
+    <p>None of the site’s features is behind a flag yet, so the one above is an example that nothing reads. A flag is added in <code>FLAGS</code> in <code>astro/worker/src/site-settings.js</code>, with a key, a label, a description and a default, and then read where the feature lives:</p>
+    <ul class="rules">
+      <li>In the site’s Worker or a console page: <code>flagOn(await readSettings(env), 'key')</code>.</li>
+      <li>In a page’s own script: mark the flag <code>exposed</code>. While it’s on, pages are served with <code>&lt;html data-flags="key"&gt;</code> for the script to check.</li>
+    </ul>
+    <p class="sub">Take the entry out once the feature is settled. A saved value for a flag that no longer exists is ignored.</p>
+  </section>
+</Admin>

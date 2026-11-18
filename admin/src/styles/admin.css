@@ -272,3 +272,10 @@ td[data-label="Edit"] { white-space: nowrap; }
   td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-size: .8rem; }
 }
 .spaced { margin-top: 1rem; }
+
+/* A destructive action behind a second click, without a script: Redirects' Delete. */
+.confirm { position: relative; }
+.confirm summary { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 8px; color: var(--bad); cursor: pointer; list-style: none; }
+.confirm summary::-webkit-details-marker { display: none; }
+.confirm[open] summary { border-color: var(--bad); }
+.confirm form { margin: .5rem 0 0; }

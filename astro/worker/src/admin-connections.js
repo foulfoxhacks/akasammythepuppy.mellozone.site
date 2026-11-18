@@ -41,6 +41,8 @@ import { fetchFeed, htmlToMarkdown, importedEntry } from './feed-import.js';
 import { COLLECTIONS, entryFields, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
 import { ENTRY_FILE, INSTALL_URL, readEntry, writeEntry } from './github-content.js';
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
+import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
+import { probePath } from './redirects.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -839,6 +841,11 @@ export async function backendRequest(request, env) {
   if (path === '/import/feeds' && !isPost) return json({feeds: await savedFeeds(env)});
   if (path === '/import/read' && isPost) return json(...await readFeedForConsole(env, body));
   if (path === '/import/item' && isPost) return json(...await feedItemForConsole(env, body));
+  // What the built site answers at a path, for the console's redirect checks (redirects.js).
+  if (path === '/structure/probe' && !isPost) {
+    const probe = await probePath(env, url.searchParams.get('path'));
+    return json(probe, probe.error === 'bad_path' ? 400 : probe.error ? 503 : 200);
+  }
   if (path === '/import/forget' && isPost) {
     const address = String(body.url ?? '').trim();
     if (env.SITE_DB) await saveSetting(env, 'feeds', {list: (await savedFeeds(env)).filter((item) => item.url !== address)});
@@ -911,13 +918,15 @@ export async function adminRequest(request, env) {
     return redirect('/admin/');
   }
 
-  if (isConsolePath(path)) return forwardToConsole(request, env, session);
+  // Each console page also hands over the site pass, so the admin sees the real site during
+  // maintenance (maintenance.js).
+  if (isConsolePath(path)) return withSitePass(request, env, session, await forwardToConsole(request, env, session));
 
   if (path === '/admin/logout') {
     if (request.method !== 'POST') return redirect('/admin/');
     await revokeSessionRecord(env, session.sid, session.login);
     await audit(env, request, {actor: session.login, via: session.via, action: 'sign-out', target: session.via});
-    return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, '', 0)]});
+    return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, '', 0), CLEAR_SITE_PASS]});
   }
 
   const response = await signedInRequest(request, env, path);

@@ -1,0 +1,195 @@
+---
+// Redirects: old addresses sent to new ones, kept in D1 and applied by the site Worker only where
+// the site would otherwise answer "not found", so a redirect can never hide a page. The checks are
+// the site Worker's own (astro/worker/src/redirects.js, imported at build time like the settings),
+// plus what the built site answers at both addresses, asked through the backend.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendAnswer } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+import { CACHE_SECONDS, LIMITS, STATUSES, checkRedirect, deleteRedirect, listRedirects, saveRedirect, setRedirectEnabled, targetPath } from '../../../../astro/worker/src/redirects.js';
+import { MOVED_PATHS } from '../../../../astro/worker/src/site-paths.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let warning = null;
+let error = null;
+let errorField = null;
+let typed = null;
+let editId = Number(Astro.url.searchParams.get('edit')) || null;
+
+// What the built site answers at a path ({status, location}), or null when it couldn't be asked.
+async function probe(path) {
+  if (!path) return null;
+  const { status, data } = await backendAnswer(env, Astro.request, `/structure/probe?path=${encodeURIComponent(path)}`);
+  return status === 200 && Number.isInteger(data?.status) ? data : null;
+}
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const id = Number(form.get('id')) || null;
+  try {
+    const existing = await listRedirects(db);
+    const row = id ? existing.find((item) => item.id === id) : null;
+    if (id && !row) {
+      error = 'That redirect no longer exists. It may have been deleted in another tab.';
+    } else if (action === 'save') {
+      const fields = { from: form.get('from'), to: form.get('to'), status: form.get('status'), note: form.get('note'), enabled: form.get('enabled') === '1' };
+      // The checks that need nothing from the site first, so a malformed path is never sent on.
+      let result = checkRedirect(fields, { existing, id });
+      if (!result.error) {
+        const [from, to] = await Promise.all([probe(result.value.from), probe(targetPath(result.value.to))]);
+        result = checkRedirect(fields, { existing, id, probes: { from, to } });
+      }
+      if (result.error) {
+        error = result.error;
+        errorField = result.field;
+        typed = { ...Object.fromEntries(['from', 'to', 'status', 'note'].map((key) => [key, String(form.get(key) ?? '')])), enabled: fields.enabled };
+        editId = id;
+      } else {
+        const { value } = result;
+        await saveRedirect(db, value, id);
+        warning = result.warning;
+        editId = null;
+        message = `${id ? 'Saved' : 'Added'}: ${value.from} goes to ${value.to}${value.enabled ? '' : ' once you turn it on'}. The site uses it within about ${CACHE_SECONDS} seconds.`;
+        Astro.locals.audit = { action: id ? 'redirects.update' : 'redirects.create', target: value.from, detail: { to: value.to, status: value.status, enabled: value.enabled } };
+      }
+    } else if ((action === 'enable' || action === 'disable') && row) {
+      const on = action === 'enable';
+      await setRedirectEnabled(db, id, on);
+      message = on ? `${row.from_path} redirects again.` : `${row.from_path} is off. It answers “not found” again.`;
+      Astro.locals.audit = { action: `redirects.${action}`, target: row.from_path };
+    } else if (action === 'delete' && row) {
+      await deleteRedirect(db, id);
+      message = `Deleted the redirect from ${row.from_path}.`;
+      Astro.locals.audit = { action: 'redirects.delete', target: row.from_path, detail: { to: row.to_target } };
+    } else {
+      error = 'That action wasn’t recognised.';
+    }
+  } catch {
+    error = 'The redirects couldn’t be saved just now. Reload the page and try again.';
+  }
+  if (error) {
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  }
+}
+
+let redirects = [];
+let failed = false;
+try { redirects = await listRedirects(db); } catch { failed = true; }
+const editing = editId ? redirects.find((item) => item.id === editId) ?? null : null;
+const form = typed ?? (editing
+  ? { from: editing.from_path, to: editing.to_target, status: String(editing.status), note: editing.note, enabled: Boolean(editing.enabled) }
+  : { from: '', to: '', status: '301', note: '', enabled: true });
+const statusLabel = (code) => STATUSES.find((status) => status.code === code)?.label ?? String(code);
+const invalid = (field) => (errorField === field ? 'true' : undefined);
+const describedBy = (field, help) => [help, errorField === field ? `${field}-error` : null].filter(Boolean).join(' ') || undefined;
+const external = (target) => /^https:\/\//.test(target);
+const active = redirects.filter((item) => item.enabled).length;
+---
+<Admin title="Redirects" crumbs={[{ label: 'Site' }, { label: 'Redirects' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Redirects</h1>
+      <p class="sub">Send an old address to a new one. A redirect is used only where the site would otherwise answer “not found”, so it can never hide a page. A change reaches the site within about {CACHE_SECONDS} seconds.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {warning && <p class="notice" role="status">{warning}</p>}
+
+  <section class="panel" aria-labelledby="redirect-form-title" id="redirect-form">
+    <h2 id="redirect-form-title">{editing ? `Edit the redirect from ${editing.from_path}` : 'Add a redirect'}</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="do" value="save" />
+      {editing && <input type="hidden" name="id" value={String(editing.id)} />}
+      <div class:list={['field', { 'has-error': errorField === 'from' }]}>
+        <label for="redirect-from">Old address</label>
+        <input id="redirect-from" type="text" name="from" required maxlength={LIMITS.path} value={form.from} placeholder="/old-page/" aria-invalid={invalid('from')} aria-describedby={describedBy('from', 'from-help')} />
+        <small id="from-help">A path on this site, like /old-page/. With or without the last slash is the same address. Not one of the site’s own pages, /admin, /api or a file such as robots.txt.</small>
+        {errorField === 'from' && <small class="field-error" id="from-error">{error}</small>}
+      </div>
+      <div class:list={['field', { 'has-error': errorField === 'to' }]}>
+        <label for="redirect-to">New address</label>
+        <input id="redirect-to" type="text" name="to" required maxlength={LIMITS.target} value={form.to} placeholder="/new-page/ or https://…" aria-invalid={invalid('to')} aria-describedby={describedBy('to', 'to-help')} />
+        <small id="to-help">A page on this site, like /new-page/, or an https address elsewhere. It has to answer, and can’t redirect again.</small>
+        {errorField === 'to' && <small class="field-error" id="to-error">{error}</small>}
+      </div>
+      <div class:list={['field', { 'has-error': errorField === 'status' }]}>
+        <label for="redirect-status">Kind</label>
+        <select id="redirect-status" name="status" aria-describedby="status-help">
+          {STATUSES.map((status) => <option value={String(status.code)} selected={String(status.code) === String(form.status)}>{status.label}</option>)}
+        </select>
+        <small id="status-help">Permanent for a page that moved for good: search engines move its standing to the new address. Temporary for a short detour.</small>
+      </div>
+      <div class:list={['field', { 'has-error': errorField === 'note' }]}>
+        <label for="redirect-note">Note, for you</label>
+        <input id="redirect-note" type="text" name="note" maxlength={LIMITS.note} value={form.note} placeholder="Why it moved" />
+      </div>
+      <label class="check"><input type="checkbox" name="enabled" value="1" checked={form.enabled} /> Use this redirect</label>
+      <div class="actions">
+        <button type="submit">{editing ? 'Save redirect' : 'Add redirect'}</button>
+        {editing && <a class="button ghost" href="/admin/redirects">Cancel</a>}
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="redirect-list-title">
+    <h2 id="redirect-list-title" class="section-title">Saved redirects{redirects.length > 0 && ` · ${active} of ${redirects.length} in use`}</h2>
+    {failed ? (
+      <State kind="error" title="The redirects couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+    ) : redirects.length === 0 ? (
+      <State kind="empty" title="No redirects yet"><p>Add one above when a page moves or is taken down.</p></State>
+    ) : (
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Old address</th><th scope="col">Goes to</th><th scope="col">Kind</th><th scope="col">Used</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            {redirects.map((item) => (
+              <tr>
+                <td data-label="Old address"><code>{item.from_path}</code>{item.note && <small class="measure">{item.note}</small>}</td>
+                <td data-label="Goes to"><code>{item.to_target}</code>{external(item.to_target) && <small class="measure">Another site</small>}</td>
+                <td data-label="Kind">{statusLabel(item.status)}</td>
+                <td data-label="Used">{item.hits ? <>{item.hits.toLocaleString('en-US')} {item.hits === 1 ? 'time' : 'times'}<small class="measure">Last {when(item.last_hit_at)}</small></> : 'Not yet'}</td>
+                <td data-label="Status">{item.enabled ? <span class="tag ok">In use</span> : <span class="tag">Off</span>}</td>
+                <td data-label="Actions">
+                  <div class="actions">
+                    <a class="button ghost" href={`/admin/redirects?edit=${item.id}#redirect-form`}>Edit<span class="sr-only"> {item.from_path}</span></a>
+                    <form class="inline" method="post">
+                      <input type="hidden" name="_csrf" value={identity.csrf} />
+                      <input type="hidden" name="id" value={String(item.id)} />
+                      <input type="hidden" name="do" value={item.enabled ? 'disable' : 'enable'} />
+                      <button class="ghost" type="submit">{item.enabled ? 'Turn off' : 'Turn on'}<span class="sr-only"> {item.from_path}</span></button>
+                    </form>
+                    <details class="confirm">
+                      <summary>Delete<span class="sr-only"> {item.from_path}</span></summary>
+                      <form method="post">
+                        <input type="hidden" name="_csrf" value={identity.csrf} />
+                        <input type="hidden" name="id" value={String(item.id)} />
+                        <input type="hidden" name="do" value="delete" />
+                        <button class="danger" type="submit">Delete for good</button>
+                      </form>
+                    </details>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+
+  <section class="panel spaced" aria-labelledby="moved-title">
+    <h2 id="moved-title">Redirects in the site’s code</h2>
+    <p class="sub">These are part of the site’s history and change only with a commit (<code>MOVED_PATHS</code> in <code>astro/worker/src/site-paths.js</code>). They come first, so a redirect here can’t start or end at one of them.</p>
+    <ul class="rows spaced">
+      {[...MOVED_PATHS].map(([from, to]) => <li><span><code>{from}</code></span><span><code>{to}</code></span></li>)}
+    </ul>
+  </section>
+</Admin>

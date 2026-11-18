@@ -94,7 +94,8 @@ test('every console page is one the site Worker forwards, and the other way roun
   const pages = ['/admin', '/admin/', '/admin/guestbook', '/admin/settings', '/admin/seo', '/admin/backup', '/admin/backup/all.json',
     '/admin/backup/reports.csv', '/admin/activity', '/admin/sessions', '/admin/system', '/admin/api/console/preferences',
     '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts',
-    '/admin/content', '/admin/content/new', '/admin/content/edit', '/admin/content/save', '/admin/content/import'];
+    '/admin/content', '/admin/content/new', '/admin/content/edit', '/admin/content/save', '/admin/content/import',
+    '/admin/redirects', '/admin/maintenance', '/admin/flags'];
   for (const path of pages) {
     assert.ok(CONSOLE_PATHS.some((pattern) => pattern.test(path)), `the site Worker forwards ${path}`);
     assert.ok(ROUTES.some((route) => route.pattern.test(path)), `the console maps ${path}`);
@@ -132,6 +133,33 @@ test('the sidebar has the spec\'s groups, and each page is a mapped console rout
   assert.ok(entries.some((entry) => entry.href === '/admin/system'));
   assert.ok(entries.some((entry) => entry.theme === 'dark'));
   assert.ok(entries.some((entry) => entry.signOut));
+});
+
+test('the site structure pages are mapped for reading and switching, and sit under Site and System', () => {
+  for (const path of ['/admin/redirects', '/admin/maintenance', '/admin/flags']) {
+    assert.equal(requirementFor(path, 'GET'), 'settings:read:all', path);
+    assert.equal(requirementFor(path, 'POST'), 'settings:manage:all', path);
+    assert.equal(requirementFor(`${path}/`, 'GET'), 'settings:read:all', `${path}/`);
+    assert.equal(requirementFor(`${path}/x`, 'GET'), null, `${path}/x is not a page`);
+    assert.equal(requirementFor(path, 'DELETE'), null);
+  }
+  const hrefs = (label) => GROUPS.find((group) => group.label === label).items.map((item) => item.href);
+  assert.ok(hrefs('Site').includes('/admin/redirects'));
+  assert.ok(hrefs('System').includes('/admin/maintenance'));
+  assert.ok(hrefs('System').includes('/admin/flags'));
+  assert.ok(!CONSOLE_PATHS.some((pattern) => pattern.test('/admin/redirects/x')), 'the site Worker forwards the pages and nothing under them');
+});
+
+test('the console saves a checked redirect with the site Worker\'s own code, against the real schema', async () => {
+  const { checkRedirect, listRedirects, saveRedirect, setRedirectEnabled } = await import('../../astro/worker/src/redirects.js');
+  const db = d1();
+  const first = checkRedirect({ from: '/gone', to: '/about/', status: '308', note: 'x' });
+  await saveRedirect(db, first.value);
+  const [row] = await listRedirects(db);
+  assert.deepEqual({ from: row.from_path, to: row.to_target, status: row.status, enabled: row.enabled }, { from: '/gone/', to: '/about/', status: 308, enabled: 1 });
+  assert.match(checkRedirect({ from: '/other/', to: '/gone/' }, { existing: await listRedirects(db) }).error, /already redirects/);
+  assert.equal(await setRedirectEnabled(db, row.id, false), true);
+  assert.equal((await listRedirects(db))[0].enabled, 0);
 });
 
 test('the audit log records who, what and where, and pages by id', async () => {

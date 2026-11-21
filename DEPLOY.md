@@ -90,7 +90,7 @@ before, with nothing new required.
 After deploying, check the production response, `robots.txt`, the browser console and Lighthouse,
 as `AGENTS.md` rule 9 asks.
 
-## 3. What is inert until you set it up
+## 4. What is inert until you set it up
 
 **`/admin/`** answers `503` with a list of what is missing, and nothing about the content pipeline
 changes, until you create the KV namespace and set five secrets. The README's "Platform
@@ -101,7 +101,7 @@ exactly as it does today.
 fails `wrangler deploy`, so uncomment it only once `wrangler kv namespace create ADMIN_GRANTS` has
 printed a real one.
 
-## 4. What still needs you, not the code
+## 5. What still needs you, not the code
 
 - **Why the hourly refresh stopped.** It last committed on 18 September, roughly 330 runs ago. I
   could not read the Actions log from here. The likeliest cause is the bot's `git push origin

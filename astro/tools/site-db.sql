@@ -1,4 +1,4 @@
--- The creator-site D1 database. Applied by hand: it holds two small tables and rarely changes.
+-- Reference snapshot of the creator-site D1 schema. Canonical, versioned changes live in migrations/.
 CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0);
 INSERT OR IGNORE INTO counters (name, value) VALUES ('boops', 0);
 CREATE TABLE IF NOT EXISTS guestbook (

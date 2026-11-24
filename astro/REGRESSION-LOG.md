@@ -2056,7 +2056,8 @@ TBT 1/11 ms and CLS 0/0. The preceding normal-layout release's 86 and the reject
 first candidate remain documented above. Image-delivery/render-blocking hints
 still appear on some otherwise passing pages; no universal 100 or zero-diagnostic
 claim is made. Search inclusion, backlinks, unavailable field data and mail-domain
-DMARC policy are not resolved by these page-code changes; see SEO-VERIFICATION.md.
+DMARC policy are not resolved by these page-code changes; see SEO-VERIFICATION.md (removed
+2026-11-24, kept in git history).
 
 ## 2026-09-07 — browser verification and targeted fixes
 
@@ -2230,8 +2231,8 @@ Baseline: commit `683b09a`; Worker `ae340d92-f7ac-4e1f-a9ef-ef98af341842`.
   changes to menus, feeds, content or layout were made to suppress the test.
 - Build, Python release audit, Worker tests and 16 delivery tests pass.
 - Reviewed the SEOptimer homepage report and documented external/non-applicable
-  recommendations in `SEO-VERIFICATION.md`. No speculative schema, manufactured
-  backlinks, public personal contact data or extra startup trackers added.
+  recommendations in `SEO-VERIFICATION.md` (removed 2026-11-24, kept in git history). No
+  speculative schema, manufactured backlinks, public personal contact data or extra startup trackers added.
 
 Production verification is recorded below after deployment.
 

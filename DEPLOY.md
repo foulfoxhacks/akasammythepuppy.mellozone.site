@@ -53,7 +53,19 @@ Twitch and Kick follower counts are not being collected. That is the actual stat
 pipeline, not a problem with this build. It clears when the hourly workflow runs successfully
 again.
 
-## 2. Deploy it
+## 2. Apply the D1 schema before deploying
+
+The `creator-site` D1 database is versioned in `astro/migrations/`. The first migration is an idempotent baseline: it leaves existing tables and rows in place and creates any missing tables, including the Redirects table. Check what Cloudflare considers pending, then apply it explicitly to production before releasing code that uses the Redirects page:
+
+```powershell
+cd astro
+npx wrangler d1 migrations list creator-site --remote
+npx wrangler d1 migrations apply creator-site --remote
+```
+
+Wrangler asks for confirmation and Cloudflare captures a backup during migration. Do not run the remote command against a different database or from an unreviewed branch. Local preview now applies the same versioned migrations with `--local`.
+
+## 3. Deploy it
 
 Your Cloudflare Worker builds from the GitHub repository — the workflow in this tree only
 validates and runs `wrangler deploy --dry-run`, it never deploys. So deployment is a push:
@@ -78,7 +90,7 @@ before, with nothing new required.
 After deploying, check the production response, `robots.txt`, the browser console and Lighthouse,
 as `AGENTS.md` rule 9 asks.
 
-## 3. What is inert until you set it up
+## 4. What is inert until you set it up
 
 **`/admin/`** answers `503` with a list of what is missing, and nothing about the content pipeline
 changes, until you create the KV namespace and set five secrets. The README's "Platform
@@ -89,7 +101,7 @@ exactly as it does today.
 fails `wrangler deploy`, so uncomment it only once `wrangler kv namespace create ADMIN_GRANTS` has
 printed a real one.
 
-## 4. What still needs you, not the code
+## 5. What still needs you, not the code
 
 - **Why the hourly refresh stopped.** It last committed on 18 September, roughly 330 runs ago. I
   could not read the Actions log from here. The likeliest cause is the bot's `git push origin

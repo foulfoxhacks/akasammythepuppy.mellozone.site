@@ -42,7 +42,7 @@
     {"name": "ALERTS_LIMIT", "namespace_id": "4104", "simple": {"limit": 10, "period": 60}}
   ],
   // The boop total and guestbook messages. The schema is in tools/site-db.sql.
-  "d1_databases": [{"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b"}],
+  "d1_databases": [{"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b", "migrations_dir": "migrations"}],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

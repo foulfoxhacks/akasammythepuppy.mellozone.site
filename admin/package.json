@@ -12,11 +12,11 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.7",
-    "@astrojs/svelte": "9.1.1",
-    "astro": "7.4.2",
+    "@astrojs/svelte": "9.1.6",
+    "astro": "7.4.13",
     "svelte": "5.57.2"
   },
   "devDependencies": {
-    "wrangler": "4.153.0"
+    "wrangler": "4.167.0"
   }
 }

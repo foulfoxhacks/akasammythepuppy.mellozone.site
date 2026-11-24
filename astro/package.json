@@ -36,9 +36,9 @@
     "i18n:status": "node tools/i18n.mjs status"
   },
   "dependencies": {
-    "@astrojs/svelte": "9.1.1",
+    "@astrojs/svelte": "9.1.6",
     "@sentry/cloudflare": "11.10.0",
-    "astro": "^7.4.2",
+    "astro": "7.4.13",
     "gray-matter": "4.0.3",
     "svelte": "5.57.2"
   },
@@ -50,10 +50,10 @@
     "playwright": "1.63.0",
     "postcss": "8.5.26",
     "sharp": "^0.35.5",
-    "wrangler": "^4.153.0"
+    "wrangler": "4.167.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "workerd@1.20261023.1": true
+    "workerd@1.20261123.1": true
   }
 }

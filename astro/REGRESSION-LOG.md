@@ -1,5 +1,16 @@
 # Screaming Frog follow-up regression log
 
+## Security updates and docs — 2026-11-24
+
+- **New workerd install scripts were blocked.** Wrangler 4.167.0 brings workerd 1.20261123.1, whose
+  postinstall npm's `allowScripts` list didn't cover, so its binary check never ran. The creator site
+  and foulfoxhacks.dev now allow that exact version in place of the old one; the console and The
+  Foxxo Den never listed it and still run.
+- **A docs review flagged the console's scheduler token as unused.** It is used: the token is
+  created on the System page and only its hash is kept in KV, which is why no `CRON_TOKEN` secret
+  exists. The console's README now says so, and gives the tick's real path (`/admin/api/...`).
+- All checks passed on the first run after the updates; nothing else needed fixing.
+
 ## Page flow, part one: the home page — 2026-11-18
 
 - **The home page's empty bands were by design, three times over.** Every section had

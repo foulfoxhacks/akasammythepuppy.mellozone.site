@@ -87,9 +87,9 @@ browser ──https──▶ akasammythepuppy-creator-astro (public Worker, stat
 
 ## Scheduled work without new cron triggers
 
-One endpoint, `POST /api/admin/cron/tick`, runs whatever is due from a `jobs` table in D1: scheduled
+One endpoint, `POST /admin/api/cron/tick`, runs whatever is due from a `jobs` table in D1: scheduled
 publishing, link checks, nightly rebuild requests, retention purges. It needs a bearer token
-(`CRON_TOKEN`), records each run (`polledAt`, per AGENTS.md rule 13), and is safe to call twice. An
+created on the System page (only its SHA-256 hash is kept, in KV), records each run (`polledAt`, per AGENTS.md rule 13), and is safe to call twice. An
 external free scheduler (cron-job.org or similar, every minute) calls it. If a Cloudflare trigger is
 ever freed, one `* * * * *` trigger can call the same code instead.
 

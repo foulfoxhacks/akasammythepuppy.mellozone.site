@@ -82,7 +82,6 @@ Builds (see [`DEPLOY.md`](DEPLOY.md)), so a bot commit to `main` goes live like 
 | Validation on push and pull request | `deploy-cloudflare.yml` (creator site, despite its name: validation and `wrangler deploy --dry-run` only), `validate-admin.yml`, `validate-dev-site.yml`, `validate-retro-static.yml`, `code-provenance-audit.yml` |
 | Content pollers and schedules | `update-social-feed.yml` (hourly: social feed, media-kit metrics, platform content), `update-community-feed.yml` (every six hours: Mello Zone articles), `update-live-status.yml` (every ten minutes), `publish-scheduled-posts.yml` (every 15 minutes: posts scheduled in the console), `update-dev-repositories.yml` (weekly: foulfoxhacks.dev repository list) |
 | Health and search | `site-health-report.yml` (weekly Lighthouse and freshness report), `search-console-watch.yml` (daily), `google-discovery.yml` and `indexnow.yml` (on push to `main`) |
-| Manual, one-time | `sync-worker-platform-secrets.yml`, which copies platform client credentials onto the creator Worker; its own header says to delete it after use |
 
 ## Content pipelines
 

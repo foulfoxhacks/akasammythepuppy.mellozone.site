@@ -1,117 +1,83 @@
-# Deploying this
+# Deploying
 
-This is the **complete source tree**, not a patch — the same shape as the
-`akasammythepuppy.mellozone.site-main` zip you started from, with 93 files added or changed. There
-is no `node_modules`, no `dist` and no `.astro`: those are generated, and `npm ci` plus `npm run
-build` recreate them. `CHANGED-FILES.md` lists exactly what differs.
+All four Workers in this repository deploy through **Cloudflare Workers Builds**: each Worker is
+connected to this repository in the Cloudflare dashboard and builds and deploys on pushes to
+`main` (the retro site only when `retro-static/` changes; the other Workers' watch paths are set in
+the dashboard and not recorded here). Treat a push to `main` as a release, including the commits
+the content workflows make. GitHub Actions only validates (`wrangler deploy --dry-run`); it never deploys.
 
-Nothing here needs new dependencies. `package.json` and `package-lock.json` are unchanged except
-for added npm scripts.
+The required checks before a push are in [`AGENTS.md`](AGENTS.md): rule 9 for `astro/`, rule 17
+for `dev/`, rules 21 and 24 for `retro-static/`, rule 30 for `admin/`. The matching validation
+workflows run the same sequences on push and pull request. Every release also updates the creator
+site's `/changelog` and, when something failed on the way, `astro/REGRESSION-LOG.md` (rule 14).
 
-## 1. Check it before you trust it
+| Folder | Worker | Workers Builds | Validation workflow |
+| --- | --- | --- | --- |
+| `astro/` | `akasammythepuppy-creator-astro` | Connected; its dashboard build settings are not recorded in this repository | `deploy-cloudflare.yml` |
+| `admin/` | `akasammythepuppy-admin` | Deploys from `admin/` on push (see [`admin/README.md`](admin/README.md)) | `validate-admin.yml` |
+| `dev/` | `foulfoxhacks-dev` | Root directory `dev/` (see [`dev/README.md`](dev/README.md)) | `validate-dev-site.yml` |
+| `retro-static/` | `akasammythepuppy-retro-static` | Root directory `/retro-static`, build `npm run check`, deploy `npx wrangler deploy` | `validate-retro-static.yml` |
 
-From `astro/`, in this order. This is the same sequence `.github/workflows/deploy-cloudflare.yml`
-runs, and the order matters: three of these checks read `dist/`, so they have to run after the
-build.
+Each project can also be deployed from a machine with `npm run deploy` (creator site, dev site,
+retro site) or `npx wrangler deploy` (admin console), from its folder.
+
+## What Workers Builds does not do
+
+Workers Builds deploys code only. These steps are manual and come **before** the push that needs
+them.
+
+**Database changes.**
+
+- Creator site and admin console: the `creator-site` D1 database, versioned in `astro/migrations/`
+  (the first is an idempotent baseline that keeps existing tables and rows). Add a numbered file
+  there, then from `astro/` check and apply it to production before the push that needs it:
+  `npx wrangler d1 migrations list creator-site --remote`, then
+  `npx wrangler d1 migrations apply creator-site --remote` (Wrangler asks for confirmation and
+  Cloudflare takes a backup). `npm run preview` applies the same migrations to the local database.
+  `astro/tools/site-db.sql` is a reference snapshot of the schema, not the thing to run.
+- Retro site: the `retro-den` D1 database. Add a numbered file to `retro-static/migrations/`, then
+  from `retro-static/` run `npx wrangler d1 migrations apply retro-den --remote` (`AGENTS.md`
+  rule 24).
+
+**Admin console first, when the two Workers' contract changes.** The creator Worker and the console
+bind to each other (`ADMIN` one way, `SITE` the other), and Workers Builds deploys both in no fixed
+order. When those bindings or the forwarded paths (`CONSOLE_PATHS` in
+`astro/worker/src/admin-console.js`) change, deploy the console by hand first, from `admin/`:
 
 ```powershell
-cd astro
+cd admin
 npm ci
-npm run test:delivery      # 165 assertions, source only
 npm run build
-npm run test:worker        # 77 assertions, includes the new admin surface
-npm run test:built         # 263 assertions, reads dist/
-python tools/audit.py      # 35 canonical pages
-npm run check:feeds
+npx wrangler deploy
 ```
 
-Then, against a running preview, in a second terminal:
+then push. The creator Worker then forwards only to pages that already exist (`AGENTS.md` rule 29;
+[`admin/README.md`](admin/README.md), "Deploy order").
+
+**Secrets and dashboard settings.** Worker secrets are set with `wrangler secret put` (or the
+Cloudflare dashboard) and are never committed. The names the creator Worker uses are listed in
+[`README.md`](README.md), "Platform connections".
+
+**Zone configuration outside the Workers.** `www.akasammythepuppy.me` and plain-HTTP requests to
+`akasammythepuppy.me` (including static assets and `robots.txt`, which bypass the Worker) are sent to
+`https://akasammythepuppy.me` with a 308, path and query kept, by a Cloudflare Single Redirect rule
+(`ref` `sammy_www_to_canonical`, phase `http_request_dynamic_redirect`) and a proxied `www` CNAME,
+both added on 2026-09-05. `wrangler deploy` neither provisions nor replaces them. When changing them,
+edit that rule in the existing ruleset rather than replacing the ruleset, and do not add `www` as a
+Worker custom domain. The rule's full definition is in the git history of the removed
+`astro/SITELINER-REVIEW.md`.
+
+## After a deployment
+
+For the creator site, `AGENTS.md` rules 9 and 14 ask for checks against production: the Cloudflare
+response, `robots.txt`, the browser console and the Lighthouse categories, plus fresh GET/HEAD and
+conditional 304 responses. From `astro/`:
 
 ```powershell
-cd astro
-npm run preview            # serves on http://localhost:8787
+npm run check:live                                          # pages, headers, redirects, discovery files
+npm run test:revalidation -- https://akasammythepuppy.me production
+npm run test:lighthouse -- https://akasammythepuppy.me production
 ```
 
-```powershell
-cd astro
-npm run test:browser -- http://127.0.0.1:8787
-npm run test:a11y -- http://127.0.0.1:8787
-npm run test:interactions -- http://127.0.0.1:8787
-```
-
-`test:interactions` is the one I could not run — it needs the public Google Calendar embed to
-load, which the build environment could not reach. Everything else passed here with zero failures.
-
-Two checks will tell you something is wrong, and they are right:
-
-```powershell
-npm run check:freshness
-```
-
-reports that the social and media-kit refresh last committed on 18 September and that TikTok,
-Twitch and Kick follower counts are not being collected. That is the actual state of the
-pipeline, not a problem with this build. It clears when the hourly workflow runs successfully
-again.
-
-## 2. Apply the D1 schema before deploying
-
-The `creator-site` D1 database is versioned in `astro/migrations/`. The first migration is an idempotent baseline: it leaves existing tables and rows in place and creates any missing tables, including the Redirects table. Check what Cloudflare considers pending, then apply it explicitly to production before releasing code that uses the Redirects page:
-
-```powershell
-cd astro
-npx wrangler d1 migrations list creator-site --remote
-npx wrangler d1 migrations apply creator-site --remote
-```
-
-Wrangler asks for confirmation and Cloudflare captures a backup during migration. Do not run the remote command against a different database or from an unreviewed branch. Local preview now applies the same versioned migrations with `--local`.
-
-## 3. Deploy it
-
-Your Cloudflare Worker builds from the GitHub repository — the workflow in this tree only
-validates and runs `wrangler deploy --dry-run`, it never deploys. So deployment is a push:
-
-```powershell
-git add -A
-git commit -m "Engineering audit, social poller freshness, admin platform connections"
-git push origin main
-```
-
-If you would rather deploy from your machine instead:
-
-```powershell
-cd astro
-npm run deploy             # npm run build && wrangler deploy
-```
-
-`wrangler deploy --dry-run` was verified here: the Worker bundle is 53.26 KiB, bindings resolve to
-`SOCIAL_POLLER`, `ASSETS`, `SITE_ORIGIN`, `META_PIXEL_ID` and `META_API_VERSION` — the same set as
-before, with nothing new required.
-
-After deploying, check the production response, `robots.txt`, the browser console and Lighthouse,
-as `AGENTS.md` rule 9 asks.
-
-## 4. What is inert until you set it up
-
-**`/admin/`** answers `503` with a list of what is missing, and nothing about the content pipeline
-changes, until you create the KV namespace and set five secrets. The README's "Platform
-connections" section has the commands. Until then every poller uses the GitHub Actions secrets
-exactly as it does today.
-
-**The KV binding in `wrangler.jsonc` is commented out on purpose.** A placeholder namespace id
-fails `wrangler deploy`, so uncomment it only once `wrangler kv namespace create ADMIN_GRANTS` has
-printed a real one.
-
-## 5. What still needs you, not the code
-
-- **Why the hourly refresh stopped.** It last committed on 18 September, roughly 330 runs ago. I
-  could not read the Actions log from here. The likeliest cause is the bot's `git push origin
-  HEAD:main` being rejected — branch protection on `main` would produce exactly this signature —
-  with the encrypted token state or the media-kit poll as the alternatives. The failing run names
-  it in one line.
-- **Three collectors that stopped.** TikTok needs re-consent with `user.info.stats`; Twitch needs
-  `moderator:read:followers` on a user token; Kick may not expose a follower total at all. Each is
-  recorded in `astro/tools/feed-freshness.json` with the date it started and what clears it.
-- **Instagram and Kick OAuth endpoints** in `astro/worker/src/admin-connections.js` are marked
-  `proven: false`. Meta's documentation needs a login and Kick's is behind a robots rule, so
-  neither could be read from here. A wrong value fails on the consent screen with the platform's
-  own error shown on the page, so confirming them is quick once those dashboards are open.
+The weekly `site-health-report.yml` workflow repeats the Lighthouse run and the content freshness
+check.

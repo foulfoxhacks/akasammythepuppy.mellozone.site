@@ -15,6 +15,9 @@
 - **The first IndexNow job read only the English sitemap**, so the 77 translated pages (seven
   languages, each with its own sitemap listed in robots.txt) would never have been sent. Found by the
   post-release SEO crawl the same day; the job now reads every page sitemap robots.txt lists.
+- **IndexNow answered 429 on the job’s first production run** (2026-11-25), so it would have failed
+  every hour. A 429 now pauses the job for a day, with the pages kept waiting, and the System page
+  says so.
 - **Two first-draft test mistakes**, not code faults: verifying the JWT with `createPublicKey` on a key
   that was already public, and reading the third IndexNow call at index 2 when only two had been sent.
 

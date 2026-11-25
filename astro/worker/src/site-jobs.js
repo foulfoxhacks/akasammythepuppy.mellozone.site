@@ -21,6 +21,9 @@ import { EVIDENCE, commitMessage, evidenceText, publishEntry, scheduleEntry } fr
 
 const INDEX_KEY = 'jobs:publish:index';
 const SENT_KEY = 'jobs:indexnow:sent';
+// After IndexNow says 429 (too many requests), wait this long before sending again.
+const PAUSE_KEY = 'jobs:indexnow:paused-until';
+const RATE_LIMIT_PAUSE_MS = 24 * 3600000;
 const SITE = 'https://akasammythepuppy.me';
 
 // ---------------------------------------------------------------------------- publishing
@@ -140,7 +143,13 @@ export async function indexNowChanged(env, now = Date.now()) {
   const recent = sitemapPages(sitemap).filter((page) => page.lastmod >= now - 2 * 86400000);
   const fresh = recent.filter((page) => sent[page.loc] !== page.lastmod).slice(0, 100);
   if (!fresh.length) return 'No new changes to send.';
+  const pausedUntil = Number(await env.FEEDS?.get(PAUSE_KEY) ?? 0);
+  if (pausedUntil > now) return `IndexNow asked for a pause; ${fresh.length} waiting until ${new Date(pausedUntil).toISOString().slice(0, 16)}Z.`;
   const status = await sendToIndexNow(fresh.map((page) => page.loc));
+  if (status === 429) {
+    await env.FEEDS?.put(PAUSE_KEY, String(now + RATE_LIMIT_PAUSE_MS));
+    return `IndexNow answered HTTP 429 (too many requests); pausing a day with ${fresh.length} waiting.`;
+  }
   if (status < 200 || status >= 300) throw new Error(`IndexNow answered HTTP ${status}`);
   const kept = Object.fromEntries(recent.map((page) => [page.loc, sent[page.loc]]).filter(([, lastmod]) => lastmod !== undefined));
   for (const page of fresh) kept[page.loc] = page.lastmod;

@@ -200,6 +200,14 @@ test('IndexNow gets each recently changed page once per lastmod', async () => {
     assert.match(await indexNowChanged(env, now + 7200000), /Sent 1 page/);
     assert.deepEqual(sent.at(-1), ['https://akasammythepuppy.me/blog/']);
   });
+  let calls = 0;
+  await withFetch(async () => { calls += 1; return new Response(null, {status: 429}); }, async () => {
+    sitemap = sitemap.replace('<lastmod>2026-11-24</lastmod>', '<lastmod>2026-11-24T13:00:00Z</lastmod>');
+    assert.match(await indexNowChanged(env, now + 8000000), /HTTP 429 .*pausing a day with 1 waiting/);
+    assert.match(await indexNowChanged(env, now + 8000000 + 3600000), /asked for a pause; 1 waiting/);
+    assert.equal(calls, 1, 'no second try during the pause');
+  });
+  await env.FEEDS.delete('jobs:indexnow:paused-until');
   await withFetch(async () => new Response(null, {status: 403}), async () => {
     sitemap = sitemap.replace('<lastmod>2026-11-24</lastmod>', '<lastmod>2026-11-24T14:00:00Z</lastmod>');
     await assert.rejects(indexNowChanged(env, now + 9000000), /HTTP 403/);

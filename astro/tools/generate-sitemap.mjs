@@ -2,7 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import matter from 'gray-matter';
+import matter from '@foulfoxhacks/ametherian-frontmatter';
 import { authoredRouteLastmod } from './route-lastmod.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +28,7 @@ async function loadEntries(section) {
   const entries = [];
   for (const file of files) {
     const full = path.join(directory, file.name);
-    const parsed = matter(await fs.readFile(full, 'utf8'));
+    const parsed = matter(await fs.readFile(full, 'utf8'), { dates: 'date' });
     if (parsed.data.draft === true) continue;
     for (const required of ['title', 'summary', 'date']) {
       if (!String(parsed.data[required] || '').trim()) throw new Error(`${file.name}: missing ${required}`);

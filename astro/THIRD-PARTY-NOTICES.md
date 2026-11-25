@@ -7,3 +7,9 @@ The vectors are embedded directly in HTML. No icon font, remote icon request, or
 # Readable font
 
 The Display settings "Readable font" option uses [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), Copyright 2020 Braille Institute of America, Inc., licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/). The Latin regular and bold `.woff2` files in `public/assets/fonts/` come unmodified from the [`@fontsource/atkinson-hyperlegible`](https://www.npmjs.com/package/@fontsource/atkinson-hyperlegible) 5.3.0 package and are served from this site; they load only when a visitor turns the option on.
+
+# Ametherian
+
+The build and maintenance tools in `tools/` use packages from [Ametherian](https://github.com/foulfoxhacks/Ametherian-NodeJS), Copyright 2026 FoulFoxHacks, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0): `@foulfoxhacks/ametherian-frontmatter` reads the blog and changelog frontmatter for the sitemap, and `@foulfoxhacks/ametherian-core` supports it. Each package is installed unmodified from the GitHub release `v0.1.0-build.5`, checked against that release's `SHA256SUMS`, and carries its own `LICENSE` and `NOTICE` files. Ametherian runs at build time only; no Ametherian code is sent to visitors.
+
+It replaces [gray-matter](https://github.com/jonschlinkert/gray-matter) (MIT), which the sitemap generator used until 2026-11-25.

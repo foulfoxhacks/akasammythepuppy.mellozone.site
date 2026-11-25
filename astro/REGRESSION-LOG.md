@@ -1,5 +1,21 @@
 # Screaming Frog follow-up regression log
 
+## Ametherian, step 1: frontmatter — 2026-11-25
+
+- **gray-matter replaced by `@foulfoxhacks/ametherian-frontmatter`** in `tools/generate-sitemap.mjs`,
+  called with `{ dates: 'date' }` so YAML dates stay `Date` objects. `public/sitemap.xml` is
+  byte-identical before and after, and all 79 files in `src/content` parse to the same data and body
+  through both parsers. A first whole-object comparison reported all 79 as different: Ametherian
+  builds `data` with no prototype (it refuses `__proto__`-style keys), which `isDeepStrictEqual`
+  counts as a difference. Compared field by field, every value matches.
+- **npm 12 refused the release tarballs** ("Fetching packages of type remote have been disabled";
+  `allow-remote` is `none`). `astro/.npmrc` sets `allow-remote=root`, which allows only URLs written in
+  this `package.json`, not ones a dependency brings in. The lockfile integrity of each tarball matches
+  the file verified against the release's `SHA256SUMS`.
+- **`npm ci` failed with EPERM** because a preview server from an earlier test run was still running
+  and holding `workerd.exe` and `esbuild.exe` open. Stopping it fixed the install; later preview runs
+  stop the whole process tree.
+
 ## The site keeps its own schedule — 2026-11-24
 
 - **Everything scheduled had stopped for a week, silently.** GitHub Actions refused every job from

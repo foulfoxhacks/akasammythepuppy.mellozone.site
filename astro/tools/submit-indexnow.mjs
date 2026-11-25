@@ -1,5 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
+import { toolFetch } from './lib/http.mjs';
 
 const BASE='https://akasammythepuppy.me';
 // The key whose file the site serves: public/2150d09272f847bba1debc471304f896.txt. IndexNow
@@ -138,7 +139,7 @@ if(process.env.INDEXNOW_DRY_RUN==='1'){
   process.exit(0);
 }
 
-const res=await fetch('https://api.indexnow.org/indexnow',{
+const res=await toolFetch('https://api.indexnow.org/indexnow',{
   method:'POST',
   headers:{'content-type':'application/json; charset=utf-8'},
   body:JSON.stringify(body)

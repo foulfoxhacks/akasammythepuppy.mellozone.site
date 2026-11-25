@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {fetchYouTube, resolveSource, selectFeedItems} from './poll-social-feed.mjs';
+import {useFetchForTests} from './lib/http.mjs';
 
 // The poller's per-source decisions are the difference between "a platform is quiet" and "a
 // platform silently vanished from the site". Each branch is asserted here rather than inferred
@@ -132,9 +133,9 @@ const api = {
 };
 
 async function withYouTube(routes, run, key = KEY) {
-  const real = {fetch: globalThis.fetch, key: process.env.YOUTUBE_API_KEY, warn: console.warn};
+  const real = {key: process.env.YOUTUBE_API_KEY, warn: console.warn};
   const requests = [];
-  globalThis.fetch = async (input) => {
+  const restore = useFetchForTests(async (input) => {
     const url = String(input);
     requests.push(url);
     const route = url.includes('feeds/videos.xml') ? routes.feed
@@ -142,14 +143,14 @@ async function withYouTube(routes, run, key = KEY) {
       : url.includes('playlistId=UUSH') ? routes.shorts
       : routes.uploads;
     return route ? route() : new Response('', {status: 404, statusText: 'Not Found'});
-  };
+  });
   if (key) process.env.YOUTUBE_API_KEY = key;
   else delete process.env.YOUTUBE_API_KEY;
   console.warn = () => {};
   try {
     return await run(requests);
   } finally {
-    globalThis.fetch = real.fetch;
+    restore();
     console.warn = real.warn;
     if (real.key === undefined) delete process.env.YOUTUBE_API_KEY;
     else process.env.YOUTUBE_API_KEY = real.key;

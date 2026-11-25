@@ -15,7 +15,7 @@
     "optimize:images": "node tools/optimize-cached-images.mjs",
     "feed:social": "node tools/poll-social-feed.mjs",
     "feed:community": "node tools/poll-mellozone-blog.mjs",
-    "test:worker": "node tools/test-worker.mjs && node --test tools/test-sentry.mjs tools/test-live-status.mjs tools/test-report.mjs tools/test-community-features.mjs tools/test-site-settings.mjs tools/test-feed-import.mjs tools/test-live-alerts.mjs tools/test-projects.mjs tools/test-press.mjs tools/test-media-kit.mjs tools/test-social-poller.mjs tools/test-platform-content.mjs tools/test-tiktok-grant.mjs tools/test-admin-connections.mjs tools/test-platform-grants.mjs tools/test-feeds-api.mjs tools/test-site-structure.mjs tools/test-site-clock.mjs tools/test-site-jobs.mjs",
+    "test:worker": "node tools/test-worker.mjs && node --test tools/test-sentry.mjs tools/test-live-status.mjs tools/test-report.mjs tools/test-community-features.mjs tools/test-site-settings.mjs tools/test-feed-import.mjs tools/test-live-alerts.mjs tools/test-projects.mjs tools/test-press.mjs tools/test-media-kit.mjs tools/test-social-poller.mjs tools/test-platform-content.mjs tools/test-tiktok-grant.mjs tools/test-admin-connections.mjs tools/test-platform-grants.mjs tools/test-feeds-api.mjs tools/test-site-structure.mjs tools/test-site-clock.mjs tools/test-site-jobs.mjs tools/test-tool-http.mjs",
     "test:feeds": "node --test tools/test-feed-delivery.mjs",
     "check:feeds": "node tools/check-feed-delivery.mjs built",
     "check:freshness": "node tools/check-feed-freshness.mjs",
@@ -44,6 +44,10 @@
   "devDependencies": {
     "@foulfoxhacks/ametherian-core": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-core-0.1.0.tgz",
     "@foulfoxhacks/ametherian-frontmatter": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-frontmatter-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-guard": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-guard-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-http": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-http-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-resilience": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-resilience-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-schema": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-schema-0.1.0.tgz",
     "@sentry/browser": "11.10.0",
     "axe-core": "4.13.0",
     "esbuild": "0.28.2",
@@ -59,6 +63,10 @@
   },
   "overrides": {
     "@foulfoxhacks/ametherian-core": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-core-0.1.0.tgz",
-    "@foulfoxhacks/ametherian-frontmatter": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-frontmatter-0.1.0.tgz"
+    "@foulfoxhacks/ametherian-frontmatter": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-frontmatter-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-guard": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-guard-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-http": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-http-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-resilience": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-resilience-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-schema": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-schema-0.1.0.tgz"
   }
 }

@@ -12,6 +12,10 @@
 //   2. https://raw.githubusercontent.com/schemaorg/schemaorg/main/data/releases/<release>/schemaorg-current-https.jsonld
 
 import fs from 'node:fs/promises';
+import { createToolFetch } from './lib/http.mjs';
+
+// The full schema.org vocabulary is a few megabytes of JSON-LD; leave it room.
+const toolFetch = createToolFetch({ maxResponseBytes: 64 * 1024 * 1024, timeoutMs: 60_000 });
 
 const target = new URL('./schema-vocabulary.json', import.meta.url);
 const requested = process.argv[2] || null;
@@ -22,7 +26,7 @@ const candidates = (release) => [
 ];
 
 async function fetchJson(url) {
-  const response = await fetch(url, { redirect: 'follow' });
+  const response = await toolFetch(url, { redirect: 'follow' });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response.json();
 }
@@ -35,7 +39,7 @@ async function resolveLatestRelease() {
   for (const probe of [`${major}.${minor + 1}`, `${major}.${minor + 2}`, `${major + 1}.0`]) {
     for (const url of candidates(probe)) {
       try {
-        const response = await fetch(url, { method: 'HEAD', redirect: 'follow' });
+        const response = await toolFetch(url, { method: 'HEAD', redirect: 'follow' });
         if (response.ok) { best = probe; break; }
       } catch { /* probe failures are expected for releases that do not exist */ }
     }

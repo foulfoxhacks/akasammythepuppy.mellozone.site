@@ -21,6 +21,7 @@ import { writeOptimizedCacheImage } from './image-cache.mjs';
 import { PUBLIC_ROOT, recordFeedCheck } from './feed-contract.mjs';
 import {activateReconnect} from './tiktok-grant.mjs';
 import {adminGrant,adminAccessToken} from './platform-grants.mjs';
+import { toolFetch } from './lib/http.mjs';
 
 export const ROOT = PUBLIC_ROOT;
 const DATA_DIR = path.join(ROOT, 'assets', 'data');
@@ -157,7 +158,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     let wait = 0;
     try {
-      const response = await fetch(url, {
+      const response = await toolFetch(url, {
         ...options,
         signal: controller.signal,
         headers: {

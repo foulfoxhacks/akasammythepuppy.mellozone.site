@@ -34,6 +34,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      # The tool makes its request through ametherian-http (astro/tools/lib/http.mjs), an installed package.
+      - name: Install locked dependencies
+        run: npm ci --prefix astro
       - name: Submit changed canonical URLs
         env:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}

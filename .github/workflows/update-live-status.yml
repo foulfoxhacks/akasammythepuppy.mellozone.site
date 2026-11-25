@@ -29,9 +29,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node astro/tools/update-live-status.mjs
+      # Installed first: the refresh makes its requests through ametherian-http (astro/tools/lib/http.mjs).
       - name: Install locked dependencies
         run: npm ci --prefix astro
+      - run: node astro/tools/update-live-status.mjs
       - name: Verify refresh writes the build input
         run: node astro/tools/check-feed-delivery.mjs source live
       - name: Validate refreshed release before publishing

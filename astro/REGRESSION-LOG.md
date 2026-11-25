@@ -1,5 +1,26 @@
 # Screaming Frog follow-up regression log
 
+## Ametherian, step 2: the tools' outbound requests — 2026-11-25
+
+- **Eleven tools moved onto `tools/lib/http.mjs`** (`ametherian-http` `createFetch`, default public-only
+  destination policy, 30 s deadline, 10 MiB per response; 40 MiB for project images and 64 MiB for the
+  schema.org vocabulary). `tools/test-tool-http.mjs` checks each one imports it and no longer calls the
+  global fetch, and that loopback, private and metadata addresses are refused before connecting.
+- **Three workflows ran a migrated tool before installing anything** (`indexnow.yml`,
+  `search-console-watch.yml`, and `update-live-status.yml`, which installed after the refresh). Each
+  would have failed with a missing module once Actions runs again; each now runs `npm ci --prefix
+  astro` first.
+- **`test-social-poll-sources.mjs` stubbed `globalThis.fetch`**, which the YouTube collector no longer
+  calls, so after the swap it would have reached the real YouTube API. It now uses the helper's
+  `useFetchForTests` hook.
+- **The first tool runs printed nothing** because they were started through `env` in Git Bash, which
+  swallowed the run; started with node directly they work. The community poller (6 articles), social
+  poller (Bluesky 12, YouTube 15; TikTok and Instagram not configured locally) and media kit sync all
+  succeeded and wrote today's `polledAt`; their output was then restored so the commit holds code only.
+- **`update-schema-vocabulary.mjs 30.0` produced one different term** (`hasRegistrationIdentifier`
+  became a full FIBO IRI). The 30.0 file comes from schema.org's GitHub `main` branch, which changed
+  upstream; curl returns the same IRI, so the client is faithful. The committed vocabulary is unchanged.
+
 ## Ametherian, step 1: frontmatter — 2026-11-25
 
 - **gray-matter replaced by `@foulfoxhacks/ametherian-frontmatter`** in `tools/generate-sitemap.mjs`,

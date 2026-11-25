@@ -4,6 +4,9 @@ import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import { createToolFetch } from './lib/http.mjs';
+// Source images can be large; everything else about the request is the shared default.
+const toolFetch = createToolFetch({ maxResponseBytes: 40 * 1024 * 1024 });
 const out = new URL('../public/assets/images/projects/', import.meta.url);
 await fs.mkdir(out, {recursive:true});
 const images = {
@@ -17,7 +20,7 @@ async function save(slug, buffer, source) {
   console.log(JSON.stringify({slug,source,width:info.width,height:info.height,bytes:(await fs.stat(target)).size}));
 }
 for (const [slug,url] of Object.entries(images)) {
-  const response=await fetch(url);
+  const response=await toolFetch(url);
   if(!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw Error(`Invalid source: ${url}`);
   await save(slug,Buffer.from(await response.arrayBuffer()),url);
 }

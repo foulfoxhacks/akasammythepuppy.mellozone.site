@@ -1,13 +1,14 @@
 import fs from 'node:fs/promises';
 import {recordFeedCheck, serializeJsonLd} from './feed-contract.mjs';
+import { toolFetch } from './lib/http.mjs';
 const ROOT=new URL('../',import.meta.url);
 const statusUrl=new URL('public/assets/data/live-status.json',ROOT); const pageUrl=new URL('src/page-source/live.html',ROOT); const videoSitemapUrl=new URL('public/video-sitemap.xml',ROOT); const mdUrl=new URL('public/live.md',ROOT);
 const channel=process.env.TWITCH_USERNAME||'akasammythepuppy';
 if(!process.env.TWITCH_CLIENT_ID||!process.env.TWITCH_CLIENT_SECRET){await recordFeedCheck('live',{healthy:false,detail:'Twitch credentials not configured'});console.log('[live] Twitch credentials not configured; keeping current status.');process.exit(0)}
-const tokenRes=await fetch('https://id.twitch.tv/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:process.env.TWITCH_CLIENT_ID,client_secret:process.env.TWITCH_CLIENT_SECRET,grant_type:'client_credentials'})});
+const tokenRes=await toolFetch('https://id.twitch.tv/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:process.env.TWITCH_CLIENT_ID,client_secret:process.env.TWITCH_CLIENT_SECRET,grant_type:'client_credentials'})});
 if(!tokenRes.ok) throw new Error(`[live] Twitch token ${tokenRes.status}: ${(await tokenRes.text()).slice(0,300)}`);
 const appToken=(await tokenRes.json()).access_token;
-const streamRes=await fetch(`https://api.twitch.tv/helix/streams?user_login=${encodeURIComponent(channel)}`,{headers:{'Client-ID':process.env.TWITCH_CLIENT_ID,'Authorization':`Bearer ${appToken}`}});
+const streamRes=await toolFetch(`https://api.twitch.tv/helix/streams?user_login=${encodeURIComponent(channel)}`,{headers:{'Client-ID':process.env.TWITCH_CLIENT_ID,'Authorization':`Bearer ${appToken}`}});
 if(!streamRes.ok) throw new Error(`[live] Twitch streams ${streamRes.status}: ${(await streamRes.text()).slice(0,300)}`);
 const stream=(await streamRes.json()).data?.[0]||null; const now=new Date();
 let previous={}; try{previous=JSON.parse(await fs.readFile(statusUrl,'utf8'))}catch{}

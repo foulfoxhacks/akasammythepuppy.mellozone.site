@@ -1,5 +1,6 @@
 import {getGoogleAccessToken} from './google-service-account.mjs';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import { toolFetch } from './lib/http.mjs';
 
 const raw=process.env.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON;
 const siteUrl=process.env.GSC_SITE_URL||'sc-domain:akasammythepuppy.me';
@@ -44,7 +45,7 @@ function classify(result){
 
 const inspections=[];
 for(const inspectionUrl of urls){
-  const res=await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',{
+  const res=await toolFetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',{
     method:'POST',
     headers:authHeaders,
     body:JSON.stringify({inspectionUrl,siteUrl,languageCode:'en-US'}),
@@ -86,7 +87,7 @@ const encodedSite=encodeURIComponent(siteUrl);
 const analyticsEndpoint=`https://www.googleapis.com/webmasters/v3/sites/${encodedSite}/searchAnalytics/query`;
 
 async function searchAnalytics(body){
-  const res=await fetch(analyticsEndpoint,{method:'POST',headers:authHeaders,body:JSON.stringify(body)});
+  const res=await toolFetch(analyticsEndpoint,{method:'POST',headers:authHeaders,body:JSON.stringify(body)});
   if(!res.ok){
     const message=(await res.text()).slice(0,500);
     console.log(`::warning title=GSC Search Analytics failed::${res.status} ${message}`);

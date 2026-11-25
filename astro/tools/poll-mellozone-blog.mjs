@@ -18,6 +18,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { writeOptimizedCacheImage } from './image-cache.mjs';
 import { PUBLIC_ROOT, recordFeedCheck } from './feed-contract.mjs';
+import { toolFetch } from './lib/http.mjs';
 
 export const ROOT = PUBLIC_ROOT;
 const DATA_DIR = path.join(ROOT, 'assets', 'data');
@@ -55,7 +56,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, {
+    return await toolFetch(url, {
       ...options,
       redirect: 'follow',
       signal: controller.signal,

@@ -21,6 +21,10 @@ jobs:
         with:
           node-version: 24
 
+      # The tool makes its requests through ametherian-http (astro/tools/lib/http.mjs), an installed package.
+      - name: Install locked dependencies
+        run: npm ci --prefix astro
+
       - name: Build Search Console dashboard
         run: node astro/tools/search-console-watch.mjs
 

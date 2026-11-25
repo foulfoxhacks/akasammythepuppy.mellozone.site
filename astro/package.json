@@ -37,17 +37,17 @@
   },
   "dependencies": {
     "@astrojs/svelte": "9.1.6",
+    "@foulfoxhacks/ametherian-core": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-core-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-guard": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-guard-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-http": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-http-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-resilience": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-resilience-0.1.0.tgz",
+    "@foulfoxhacks/ametherian-schema": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-schema-0.1.0.tgz",
     "@sentry/cloudflare": "11.10.0",
     "astro": "7.4.13",
     "svelte": "5.57.2"
   },
   "devDependencies": {
-    "@foulfoxhacks/ametherian-core": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-core-0.1.0.tgz",
     "@foulfoxhacks/ametherian-frontmatter": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-frontmatter-0.1.0.tgz",
-    "@foulfoxhacks/ametherian-guard": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-guard-0.1.0.tgz",
-    "@foulfoxhacks/ametherian-http": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-http-0.1.0.tgz",
-    "@foulfoxhacks/ametherian-resilience": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-resilience-0.1.0.tgz",
-    "@foulfoxhacks/ametherian-schema": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-schema-0.1.0.tgz",
     "@sentry/browser": "11.10.0",
     "axe-core": "4.13.0",
     "esbuild": "0.28.2",

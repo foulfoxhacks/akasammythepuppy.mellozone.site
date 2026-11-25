@@ -846,6 +846,9 @@ The post itself.
 const b64 = (value) => Buffer.from(value, 'utf8').toString('base64');
 const unb64 = (value) => Buffer.from(value, 'base64').toString('utf8');
 
+// A request body as text, whatever form the caller sent it in (ametherian-http sends bytes).
+const bodyText = (body) => (body == null ? null : typeof body === 'string' ? body : body instanceof URLSearchParams ? body.toString() : new TextDecoder().decode(body));
+
 // GitHub's contents API for one repository, as a Map of path to {sha, text}.
 function githubStub(files = {}) {
   const store = new Map(Object.entries(files).map(([path, value]) => [path, {sha: 'sha-1', text: value}]));
@@ -854,7 +857,7 @@ function githubStub(files = {}) {
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
     const auth = new Headers(init.headers).get('authorization');
-    calls.push({url, method: init.method || 'GET', auth, body: init.body ? JSON.parse(init.body) : null});
+    calls.push({url, method: init.method || 'GET', auth, body: init.body ? JSON.parse(bodyText(init.body)) : null});
     if (!url.startsWith(CONTENTS)) throw new Error(`unexpected upstream call: ${url}`);
     const path = url.slice(CONTENTS.length).split('?')[0];
     if ((init.method || 'GET') === 'GET') {
@@ -864,7 +867,7 @@ function githubStub(files = {}) {
         ? new Response(JSON.stringify({sha: found.sha, content: b64(found.text)}), {headers: {'content-type': 'application/json'}})
         : new Response('{"message":"Not Found"}', {status: 404});
     }
-    const body = JSON.parse(init.body);
+    const body = JSON.parse(bodyText(init.body));
     const existing = store.get(path);
     if (existing && body.sha !== existing.sha) return new Response('{"message":"conflict"}', {status: 409});
     store.set(path, {sha: 'sha-2', text: unb64(body.content)});

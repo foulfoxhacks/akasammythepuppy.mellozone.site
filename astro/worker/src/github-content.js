@@ -4,6 +4,8 @@
 // each commit is Sammy's. The repository is addressed by its numeric ID: its name happens to match
 // the site's old hostname, which the release checks forbid anywhere in astro/.
 
+import { createFetch } from '@foulfoxhacks/ametherian-http/edge';
+
 export const REPOSITORY_ID = 1269481614;
 export const BRANCH = 'main';
 const REPOSITORY_API = `https://api.github.com/repositories/${REPOSITORY_ID}`;
@@ -41,9 +43,16 @@ function problem(status) {
   return {error: 'github', text: `GitHub answered HTTP ${status}. Try again in a minute.`};
 }
 
+// Every call carries Sammy's GitHub token. ametherian-http's edge client removes the Authorization
+// header if GitHub ever redirects to another origin, keeps to public destinations, and caps each
+// response (a post, its history or a commit is far smaller than this). It is made per call, so it
+// uses whichever fetch the runtime has at that moment.
+const GITHUB_TIMEOUT_MS = 15_000;
+const GITHUB_MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
+
 async function call(url, init) {
   try {
-    return await fetch(url, {...init, signal: AbortSignal.timeout(15000)});
+    return await createFetch({timeoutMs: GITHUB_TIMEOUT_MS, maxResponseBytes: GITHUB_MAX_RESPONSE_BYTES})(url, init);
   } catch {
     return null;
   }

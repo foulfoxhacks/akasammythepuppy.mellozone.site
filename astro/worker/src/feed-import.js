@@ -4,7 +4,10 @@
 // handling CDATA and entities. An imported post is never published here: it opens in the editor,
 // as Markdown, for Sammy to check, confirm it can be republished, and publish.
 
+import { createFetch } from '@foulfoxhacks/ametherian-http/edge';
+
 const MAX_BYTES = 2_000_000;
+const FEED_TIMEOUT_MS = 10_000;
 const ENTITIES = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', copy: '©', reg: '®', trade: '™'};
 
 export function decodeEntities(text) {
@@ -90,21 +93,37 @@ export function parseFeed(text) {
   return {error: 'That address didn’t return an RSS, Atom or JSON feed.'};
 }
 
-/** Fetches and parses a feed. Only https, a few seconds, and a couple of megabytes. */
+/**
+ * Fetches and parses a feed. Only https, a few seconds, and a couple of megabytes.
+ *
+ * The address is typed by whoever is signed in, so the request goes through ametherian-http's edge
+ * client: the URL and every redirect hop are checked against its public-only destination policy,
+ * and the body stops being read at MAX_BYTES instead of being read whole and measured afterwards.
+ * The client is made per call, so it uses whichever fetch the runtime has at that moment.
+ */
 export async function fetchFeed(address) {
   let url;
   try { url = new URL(String(address ?? '').trim()); } catch { return {error: 'Enter the feed’s full address, starting with https://.'}; }
   if (url.protocol !== 'https:') return {error: 'Only https feeds can be imported.'};
+  const guardedFetch = createFetch({timeoutMs: FEED_TIMEOUT_MS, maxResponseBytes: MAX_BYTES});
+  const tooLarge = {error: 'That feed is too large to import from here.'};
   let response;
   try {
-    response = await fetch(url, {headers: {accept: 'application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml, text/xml;q=0.9, */*;q=0.5', 'user-agent': 'akasammythepuppy-admin feed import'}, redirect: 'follow', signal: AbortSignal.timeout(10000)});
-  } catch {
+    response = await guardedFetch(url, {headers: {accept: 'application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml, text/xml;q=0.9, */*;q=0.5', 'user-agent': 'akasammythepuppy-admin feed import'}, redirect: 'follow'});
+  } catch (error) {
+    if (error?.code === 'AMETHERIAN_LIMIT_EXCEEDED') return tooLarge;
+    if (error?.code === 'AMETHERIAN_DESTINATION_BLOCKED') return {error: 'That address points somewhere a feed can’t be imported from.'};
     return {error: 'That feed couldn’t be reached. Check the address and try again.'};
   }
   if (!response.ok) return {error: `That feed answered HTTP ${response.status}.`};
-  if (Number(response.headers.get('content-length') ?? 0) > MAX_BYTES) return {error: 'That feed is too large to import from here.'};
-  const text = await response.text();
-  if (text.length > MAX_BYTES) return {error: 'That feed is too large to import from here.'};
+  if (Number(response.headers.get('content-length') ?? 0) > MAX_BYTES) return tooLarge;
+  let text;
+  try {
+    text = await response.text();
+  } catch (error) {
+    return error?.code === 'AMETHERIAN_LIMIT_EXCEEDED' ? tooLarge : {error: 'That feed couldn’t be reached. Check the address and try again.'};
+  }
+  if (text.length > MAX_BYTES) return tooLarge;
   return {...parseFeed(text), url: url.href};
 }
 

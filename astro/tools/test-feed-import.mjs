@@ -87,3 +87,37 @@ test('only https feeds are fetched, and a failure is said plainly', async () => 
     globalThis.fetch = previous;
   }
 });
+
+test('a feed address goes through the guarded client: private targets, redirects to them and oversized bodies are refused', async () => {
+  const previous = globalThis.fetch;
+  const asked = [];
+  try {
+    globalThis.fetch = async (input) => { asked.push(String(input instanceof Request ? input.url : input)); return new Response(RSS); };
+    for (const address of ['https://127.0.0.1/feed', 'https://10.1.2.3/feed', 'https://169.254.169.254/latest/meta-data/', 'https://[::1]/feed']) {
+      assert.match((await fetchFeed(address)).error, /can’t be imported from/, address);
+    }
+    assert.deepEqual(asked, [], 'a blocked address is never requested');
+
+    globalThis.fetch = async (input) => {
+      const url = String(input instanceof Request ? input.url : input);
+      asked.push(url);
+      return url.includes('blog.example') ? new Response(null, {status: 302, headers: {location: 'https://169.254.169.254/latest/meta-data/'}}) : new Response('secret');
+    };
+    assert.match((await fetchFeed('https://blog.example/feed')).error, /can’t be imported from|couldn’t be reached/);
+    assert.ok(!asked.some((url) => url.includes('169.254')), 'the redirect target is checked before it is requested');
+
+    // A body with no content-length that keeps going: reading stops at the limit instead of buffering it all.
+    let sent = 0;
+    globalThis.fetch = async () => new Response(new ReadableStream({
+      pull(controller) {
+        if (sent > 5_000_000) { controller.close(); return; }
+        sent += 65536;
+        controller.enqueue(new Uint8Array(65536).fill(65));
+      }
+    }));
+    assert.match((await fetchFeed('https://blog.example/huge')).error, /too large/);
+    assert.ok(sent < 3_000_000, `stopped reading after ${sent} bytes`);
+  } finally {
+    globalThis.fetch = previous;
+  }
+});

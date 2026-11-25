@@ -1,5 +1,17 @@
 # Screaming Frog follow-up regression log
 
+## Ametherian, step 3: the Worker's feed import and GitHub calls — 2026-11-25
+
+- **`feed-import.js` and `github-content.js` now use `@foulfoxhacks/ametherian-http/edge`**, imported
+  by that path so the Node-run Worker tests exercise the same edge build the Worker bundles (the bundle
+  contains `fetch-transport` and no `node:https`). Service bindings, `ASSETS`, the console backend,
+  `social-poller.js`, `feeds.js`, the site clock and the admin modules are unchanged.
+- **Six editor tests failed (502 instead of 200)** after the switch: the edge transport passes request
+  bodies to fetch as bytes, and the test's GitHub stub ran `JSON.parse(init.body)` on a `Uint8Array`.
+  Real fetch accepts bytes; the stub now decodes the body like a server would.
+- **Cost:** the Worker is 803.5 KiB (193.7 KiB gzip), up from 749.9 KiB (179.2 KiB gzip). A stubbed
+  50 KB fetch costs about 0.27 ms of CPU through the client against 0.10 ms native, on admin-only paths.
+
 ## Ametherian, step 2: the tools' outbound requests — 2026-11-25
 
 - **Eleven tools moved onto `tools/lib/http.mjs`** (`ametherian-http` `createFetch`, default public-only

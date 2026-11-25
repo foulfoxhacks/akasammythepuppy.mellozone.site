@@ -9,7 +9,7 @@
 //   commit through the GitHub App (github-app.js), with the day's polledAt evidence. That push
 //   deploys the site through Workers Builds, like any other.
 // - indexnow, every hour: sends pages whose sitemap lastmod changed in the last two days to IndexNow,
-//   each page once per lastmod.
+//   each page once per lastmod, from every page sitemap robots.txt lists (every language).
 //
 // A job that isn't set up (no GitHub App yet) says so in its result rather than failing, so the
 // System page shows what's missing without an alarm retrying it.
@@ -115,10 +115,26 @@ export async function publishScheduled(env, now = Date.now()) {
 
 // ---------------------------------------------------------------------------- IndexNow
 
+const asset = (env, pathname) => env.ASSETS?.fetch(new Request(`${SITE}${pathname}`)).then((response) => (response.ok ? response.text() : '')).catch(() => '') ?? '';
+
+/**
+ * Every page sitemap robots.txt lists on this site (the English one and one per language), read
+ * from the deployed files. robots.txt is the crawler-policy authority (AGENTS.md rule 6), so a new
+ * language's sitemap is picked up as soon as it's listed there.
+ */
+async function allSitemaps(env) {
+  const robots = await asset(env, '/robots.txt');
+  const listed = [...String(robots).matchAll(/^Sitemap:\s*(\S+)\s*$/gim)].map((match) => match[1])
+    .filter((href) => href.startsWith(`${SITE}/`) && !/video-sitemap/.test(href))
+    .map((href) => new URL(href).pathname);
+  const paths = [...new Set(['/sitemap.xml', ...listed])].slice(0, 12);
+  return (await Promise.all(paths.map((pathname) => asset(env, pathname)))).join('\n');
+}
+
 /** Sends pages changed in the last two days that IndexNow hasn't had at this lastmod. */
 export async function indexNowChanged(env, now = Date.now()) {
-  const sitemap = await env.ASSETS?.fetch(new Request(`${SITE}/sitemap.xml`)).then((response) => (response.ok ? response.text() : '')).catch(() => '');
-  if (!sitemap) return 'The sitemap couldn’t be read.';
+  const sitemap = await allSitemaps(env);
+  if (!sitemap.trim()) return 'The sitemap couldn’t be read.';
   let sent = {};
   try { sent = JSON.parse(await env.FEEDS?.get(SENT_KEY) ?? '{}') ?? {}; } catch {}
   const recent = sitemapPages(sitemap).filter((page) => page.lastmod >= now - 2 * 86400000);

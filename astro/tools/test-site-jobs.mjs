@@ -178,11 +178,23 @@ test('GitHub refusing the App is a failed run with a plain reason, never a crede
 test('IndexNow gets each recently changed page once per lastmod', async () => {
   const now = Date.parse('2026-11-24T15:00:00Z');
   let sitemap = `<urlset><url><loc>https://akasammythepuppy.me/</loc><lastmod>2026-11-24</lastmod></url><url><loc>https://akasammythepuppy.me/about/</lastmod><lastmod>2026-10-01</lastmod></url><url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-11-23</lastmod></url></urlset>`;
-  const env = {FEEDS: kv(), ASSETS: {fetch: async () => new Response(sitemap)}};
+  const german = '<urlset><url><loc>https://akasammythepuppy.me/de/</loc><lastmod>2026-11-24</lastmod></url></urlset>';
+  const robots = ['User-agent: *', 'Sitemap: https://akasammythepuppy.me/sitemap.xml', 'Sitemap: https://akasammythepuppy.me/video-sitemap.xml',
+    'Sitemap: https://akasammythepuppy.me/de/sitemap.xml', 'Sitemap: https://elsewhere.example/sitemap.xml', ''].join('\n');
+  const served = [];
+  const env = {FEEDS: kv(), ASSETS: {fetch: async (request) => {
+    const {pathname} = new URL(request.url);
+    served.push(pathname);
+    if (pathname === '/robots.txt') return new Response(robots);
+    if (pathname === '/de/sitemap.xml') return new Response(german);
+    if (pathname === '/sitemap.xml') return new Response(sitemap);
+    return new Response('not found', {status: 404});
+  }}};
   const sent = [];
   await withFetch(async (url, init) => { sent.push(JSON.parse(init.body).urlList); return new Response(null, {status: 202}); }, async () => {
-    assert.match(await indexNowChanged(env, now), /Sent 2 pages; IndexNow answered HTTP 202/);
-    assert.deepEqual(sent[0], ['https://akasammythepuppy.me/', 'https://akasammythepuppy.me/blog/']);
+    assert.match(await indexNowChanged(env, now), /Sent 3 pages; IndexNow answered HTTP 202/);
+    assert.deepEqual(sent[0], ['https://akasammythepuppy.me/', 'https://akasammythepuppy.me/blog/', 'https://akasammythepuppy.me/de/'], 'every language, from robots.txt');
+    assert.ok(!served.includes('/video-sitemap.xml'), 'the video sitemap lists videos, not pages');
     assert.equal(await indexNowChanged(env, now + 3600000), 'No new changes to send.');
     sitemap = sitemap.replace('<lastmod>2026-11-23</lastmod>', '<lastmod>2026-11-24T12:00:00Z</lastmod>');
     assert.match(await indexNowChanged(env, now + 7200000), /Sent 1 page/);

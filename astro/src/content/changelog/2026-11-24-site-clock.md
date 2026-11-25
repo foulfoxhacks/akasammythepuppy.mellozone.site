@@ -27,7 +27,8 @@ site itself, so a problem at GitHub can no longer stop it.
   App's private key is entered once on the console's Keys page and never shown again. The GitHub
   Actions job stays as an hourly fallback.
 - **Search engines hear about changes.** Every hour, pages whose sitemap date changed in the last two
-  days are sent to IndexNow (Bing and others), each page once per change.
+  days are sent to IndexNow (Bing and others), each page once per change, in English and all seven
+  translations.
 - **One place to see it.** The console's System page shows the clock, every job's last run and its
   result, and the dashboard says whether the clock is running. Retention clean-up of old audit and
   session records now runs on the same clock instead of waiting for an outside scheduler.

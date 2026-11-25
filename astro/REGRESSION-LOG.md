@@ -12,6 +12,9 @@
   retention jobs had never run. The site's clock now calls it, marked with `x-admin-scheduler`, which
   the creator Worker strips from browser requests like every other `x-admin-*` header; a test holds
   that.
+- **The first IndexNow job read only the English sitemap**, so the 77 translated pages (seven
+  languages, each with its own sitemap listed in robots.txt) would never have been sent. Found by the
+  post-release SEO crawl the same day; the job now reads every page sitemap robots.txt lists.
 - **Two first-draft test mistakes**, not code faults: verifying the JWT with `createPublicKey` on a key
   that was already public, and reading the third IndexNow call at index 2 when only two had been sent.
 

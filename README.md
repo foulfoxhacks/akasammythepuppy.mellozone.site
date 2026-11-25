@@ -80,8 +80,22 @@ Builds (see [`DEPLOY.md`](DEPLOY.md)), so a bot commit to `main` goes live like 
 | Kind | Workflows |
 | --- | --- |
 | Validation on push and pull request | `deploy-cloudflare.yml` (creator site, despite its name: validation and `wrangler deploy --dry-run` only), `validate-admin.yml`, `validate-dev-site.yml`, `validate-retro-static.yml`, `code-provenance-audit.yml` |
-| Content pollers and schedules | `update-social-feed.yml` (hourly: social feed, media-kit metrics, platform content), `update-community-feed.yml` (every six hours: Mello Zone articles), `update-live-status.yml` (every ten minutes), `publish-scheduled-posts.yml` (every 15 minutes: posts scheduled in the console), `update-dev-repositories.yml` (weekly: foulfoxhacks.dev repository list) |
+| Content pollers and schedules | `update-social-feed.yml` (hourly: social feed, media-kit metrics, platform content), `update-community-feed.yml` (every six hours: Mello Zone articles), `update-live-status.yml` (every ten minutes), `publish-scheduled-posts.yml` (hourly fallback for posts scheduled in the console; the site publishes them itself, see below), `update-dev-repositories.yml` (weekly: foulfoxhacks.dev repository list) |
 | Health and search | `site-health-report.yml` (weekly Lighthouse and freshness report), `search-console-watch.yml` (daily), `google-discovery.yml` and `indexnow.yml` (on push to `main`) |
+
+## Scheduled work without GitHub Actions
+
+GitHub Actions stops whenever the account's billing does, and every Cloudflare cron trigger on the
+account is in use. So the creator Worker keeps its own clock: `SiteClock`, a Durable Object
+(`astro/worker/src/site-clock.js`) whose alarm fires every minute. Each turn runs the Worker's own
+jobs (`site-jobs.js`), then the admin console's tick, and the System page in the console shows every
+job's last run and result.
+
+- **Scheduled posts**, every five minutes, committed through the `mello-zone-cms` GitHub App with a
+  token limited to this repository's contents that expires within an hour. Its App ID and private
+  key go on the console's Keys page.
+- **IndexNow**, hourly: pages whose sitemap `lastmod` changed in the last two days, each sent once.
+- **Retention** of audit and session records, daily, in the console.
 
 ## Content pipelines
 
@@ -181,7 +195,7 @@ where they go with `<!--site-header-->` and `<!--site-footer-->` comments; `Arti
 Blog posts live in `astro/src/content/blog/` and changelog entries in
 `astro/src/content/changelog/`. Both use Markdown frontmatter validated by the Astro content
 schemas and the release audit. They can be written by hand or from the console's editor, which
-commits them to `main`; a post with `publishAt` is published by `publish-scheduled-posts.yml`.
+commits them to `main`; a post with `publishAt` is published by the site's own clock (below), with `publish-scheduled-posts.yml` as an hourly fallback.
 
 ## Search and identity policy
 

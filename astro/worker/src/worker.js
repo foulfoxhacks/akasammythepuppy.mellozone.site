@@ -15,6 +15,7 @@ import { guestbookRequest } from './guestbook.js';
 import { alertsRequest } from './live-alerts.js';
 import { eventsubRequest } from './twitch-eventsub.js';
 import { hasMarketingConsent } from './consent.js';
+import { SiteClock, startClock } from './site-clock.js';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
@@ -28,6 +29,8 @@ const NON_INDEXABLE_ROBOTS = 'noindex, follow';
 // The canonical pages and the old addresses the code redirects are in site-paths.js, shared with
 // the admin console's redirect checks. MOVED_PATHS is re-exported for tools/test-moved-paths.mjs.
 export { MOVED_PATHS };
+// The Durable Object behind scheduled work (site-clock.js). Wrangler finds it by this export.
+export { SiteClock };
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -296,6 +299,7 @@ function applyPageHeaders(response, pathname) {
 export default withSentry(sentryOptions, {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    startClock(env, ctx);
     // The admin console's calls for data behind this Worker's secrets (admin-connections.js).
     if (url.hostname === BACKEND_HOST) return backendRequest(request, env);
     const isLocalHost = url.hostname === 'localhost' ||

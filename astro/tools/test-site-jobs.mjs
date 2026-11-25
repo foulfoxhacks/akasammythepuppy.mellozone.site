@@ -1,0 +1,209 @@
+// The site's own jobs (worker/src/site-jobs.js) and its GitHub App access (worker/src/github-app.js):
+// scheduled publishing and IndexNow, run by the site's clock without GitHub Actions.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { generateKeyPairSync, verify } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { appJwt, forgetTokenForTests, installationToken, privateKeyBytes } from '../worker/src/github-app.js';
+import { REPOSITORY_ID } from '../worker/src/github-content.js';
+import { SITE_JOBS, indexNowChanged, publishScheduled, runSiteJobs } from '../worker/src/site-jobs.js';
+import { KEY_GROUPS } from '../worker/src/admin-keys.js';
+
+const root = path.resolve(import.meta.dirname, '..');
+const schema = await fs.readFile(path.join(root, 'tools/site-db.sql'), 'utf8');
+const {privateKey, publicKey} = generateKeyPairSync('rsa', {modulusLength: 2048});
+const PKCS1 = privateKey.export({type: 'pkcs1', format: 'pem'});
+const PKCS8 = privateKey.export({type: 'pkcs8', format: 'pem'});
+
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(schema);
+  return {
+    raw: db,
+    prepare(sql) {
+      const statement = db.prepare(sql);
+      let args = [];
+      const api = {
+        bind: (...values) => { args = values; return api; },
+        all: async () => ({results: statement.all(...args)}),
+        first: async () => statement.get(...args) ?? null,
+        run: async () => ({meta: {changes: Number(statement.run(...args).changes)}})
+      };
+      return api;
+    }
+  };
+}
+
+const kv = () => {
+  const store = new Map();
+  return {store, get: async (key) => store.get(key) ?? null, put: async (key, value) => { store.set(key, value); }, delete: async (key) => { store.delete(key); }};
+};
+
+const decodeJwtPart = (part) => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
+
+test('a GitHub PKCS#1 key and a PKCS#8 key both sign a JWT GitHub can verify', async () => {
+  const now = Date.parse('2026-11-24T12:00:00Z');
+  for (const pem of [PKCS1, PKCS8]) {
+    const jwt = await appJwt('123456', pem, now);
+    const [header, payload, signature] = jwt.split('.');
+    assert.deepEqual(decodeJwtPart(header), {alg: 'RS256', typ: 'JWT'});
+    const claims = decodeJwtPart(payload);
+    assert.equal(claims.iss, '123456');
+    assert.equal(claims.iat, now / 1000 - 60, 'backdated for clock drift');
+    assert.ok(claims.exp - claims.iat <= 600, 'GitHub refuses a JWT longer than ten minutes');
+    assert.ok(verify('sha256', Buffer.from(`${header}.${payload}`), publicKey, Buffer.from(signature, 'base64url')));
+  }
+  assert.throws(() => privateKeyBytes('not a key'), /isn’t a PEM private key/);
+});
+
+test('the Keys page takes the App ID and the whole private key, and only those', () => {
+  const group = KEY_GROUPS.find((item) => item.id === 'github-app');
+  const [id, key] = group.fields;
+  assert.ok(id.pattern.test('2214790') && !id.pattern.test('abc'));
+  assert.ok(key.secret && key.multiline);
+  assert.ok(key.pattern.test(PKCS1.trim()) && key.pattern.test(PKCS8.trim()));
+  assert.ok(!key.pattern.test('-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----'));
+  assert.equal(group.redirect, undefined, 'no OAuth redirect: the App signs its own tokens');
+});
+
+/** A GitHub stand-in: the App endpoints, the repository, GraphQL reads and the commit mutation. */
+function fakeGitHub({files, evidence = '{"polledAt":null}', status = 200}) {
+  const calls = [];
+  const commits = [];
+  let treeOid = 1;
+  const handler = async (url, init = {}) => {
+    const href = String(url);
+    calls.push({href, init});
+    if (href === `https://api.github.com/repositories/${REPOSITORY_ID}/installation`) return Response.json({id: 77}, {status});
+    if (href === 'https://api.github.com/app/installations/77/access_tokens') {
+      const body = JSON.parse(init.body);
+      assert.deepEqual(body, {repository_ids: [REPOSITORY_ID], permissions: {contents: 'write'}}, 'one repository, contents only');
+      return Response.json({token: 'ghs_installation', expires_at: new Date(Date.now() + 3600000).toISOString()}, {status: 201});
+    }
+    if (href === `https://api.github.com/repositories/${REPOSITORY_ID}`) return Response.json({full_name: 'owner/repo'});
+    if (href === 'https://api.github.com/graphql') {
+      assert.equal(init.headers.authorization, 'Bearer ghs_installation');
+      const {query, variables} = JSON.parse(init.body);
+      if (query.startsWith('mutation')) {
+        commits.push(variables.input);
+        for (const change of variables.input.fileChanges.additions) {
+          const text = Buffer.from(change.contents, 'base64').toString('utf8');
+          if (change.path.endsWith('scheduled-publishing.json')) evidence = text;
+          else files[change.path.replace('astro/src/content/', '')] = text;
+        }
+        treeOid += 1;
+        return Response.json({data: {createCommitOnBranch: {commit: {oid: 'abcdef1234567890', url: 'https://github.com/owner/repo/commit/abcdef1'}}}});
+      }
+      const folder = (collection) => ({
+        oid: `${collection}-${treeOid}`,
+        entries: Object.entries(files).filter(([file]) => file.startsWith(`${collection}/`)).map(([file, text]) => ({
+          name: file.slice(collection.length + 1),
+          ...(variables.withText ? {object: {text}} : {})
+        }))
+      });
+      return Response.json({data: {repository: {ref: {target: {oid: `head-${treeOid}`}}, blog: folder('blog'), changelog: folder('changelog'), evidence: {text: evidence}}}});
+    }
+    throw new Error(`unexpected fetch ${href}`);
+  };
+  return {calls, commits, handler, files, get evidence() { return evidence; }};
+}
+
+const post = (title, extra) => `---\ntitle: "${title}"\ndate: "2026-11-24"\n${extra}keywords:\n  - a\n---\n\nBody of ${title}.\n`;
+
+async function withFetch(handler, run) {
+  const original = globalThis.fetch;
+  globalThis.fetch = handler;
+  forgetTokenForTests();
+  try { return await run(); } finally { globalThis.fetch = original; forgetTokenForTests(); }
+}
+
+test('without the App set up, the publisher waits and says so', async () => {
+  assert.match(await publishScheduled({FEEDS: kv()}), /Waiting for the GitHub App/);
+});
+
+test('due posts are published in one commit with the day’s evidence; waiting ones are left alone', async () => {
+  const now = Date.parse('2026-11-24T15:00:00Z');
+  const github = fakeGitHub({files: {
+    'blog/2026-11-24-due.md': post('Due', 'draft: true\npublishAt: 2026-11-24T09:00:00-05:00\n'),
+    'blog/2026-11-30-later.md': post('Later', 'draft: true\npublishAt: 2026-11-30T09:00:00-05:00\n'),
+    'changelog/2026-11-20-old.md': post('Old', ''),
+    'blog/2026-11-24-broken.md': post('Broken', 'draft: true\npublishAt: tomorrow\n')
+  }});
+  const env = {GITHUB_APP_ID: '123456', GITHUB_APP_PRIVATE_KEY: PKCS1, FEEDS: kv(), SITE_DB: d1()};
+  await withFetch(github.handler, async () => {
+    const result = await publishScheduled(env, now);
+    assert.match(result, /Published blog\/2026-11-24-due\.md in abcdef1/);
+    assert.equal(github.commits.length, 1);
+    const [commit] = github.commits;
+    assert.equal(commit.branch.branchName, 'main');
+    assert.equal(commit.expectedHeadOid, 'head-1', 'the commit fails if main moved meanwhile');
+    assert.match(commit.message.headline, /Publish scheduled blog post “Due”/);
+    assert.deepEqual(commit.fileChanges.additions.map((change) => change.path).sort(), ['astro/src/content/blog/2026-11-24-due.md', 'astro/src/data/scheduled-publishing.json']);
+    assert.doesNotMatch(github.files['blog/2026-11-24-due.md'], /draft: true|publishAt/);
+    assert.match(github.files['blog/2026-11-30-later.md'], /publishAt/);
+    assert.equal(JSON.parse(github.evidence).polledAt, '2026-11-24');
+    const audit = env.SITE_DB.raw.prepare(`SELECT actor, action, target FROM audit_log`).all();
+    assert.deepEqual(audit.map((row) => [row.actor, row.action, row.target]), [['site-clock', 'post.publish-scheduled', 'blog/2026-11-24-due.md']]);
+
+    const before = github.calls.length;
+    const idle = await publishScheduled(env, now + 300000);
+    assert.match(idle, /Nothing due\. 1 waiting\. 1 can’t be published: blog\/2026-11-24-broken\.md/);
+    assert.equal(github.commits.length, 1, 'no commit when nothing is due and today is recorded');
+
+    const quiet = await publishScheduled(env, now + 600000);
+    assert.match(quiet, /Nothing due/);
+    const graphqlCalls = github.calls.slice(before).filter((call) => call.href.endsWith('/graphql'));
+    assert.ok(graphqlCalls.every((call) => JSON.parse(call.init.body).variables.withText === false || graphqlCalls.indexOf(call) === 1), 'an unchanged repository is not re-read in full');
+
+    const nextDay = await publishScheduled(env, Date.parse('2026-11-25T15:00:00Z'));
+    assert.match(nextDay, /Recorded today’s run/);
+    assert.equal(JSON.parse(github.evidence).polledAt, '2026-11-25');
+  });
+  assert.ok(github.calls.every((call) => !JSON.stringify(call).includes('BEGIN RSA PRIVATE KEY')), 'the key never leaves the Worker');
+});
+
+test('GitHub refusing the App is a failed run with a plain reason, never a credential', async () => {
+  const github = fakeGitHub({files: {}, status: 404});
+  const env = {GITHUB_APP_ID: '123456', GITHUB_APP_PRIVATE_KEY: PKCS8, FEEDS: kv(), SITE_DB: d1()};
+  await withFetch(github.handler, async () => {
+    await assert.rejects(installationToken(env), (error) => /GitHub answered 404/.test(error.message) && !error.message.includes('PRIVATE KEY'));
+    const [ran] = await runSiteJobs(env, {jobs: [SITE_JOBS[0]], now: Date.now()});
+    assert.equal(ran.status, 'failed');
+    assert.match(ran.detail, /GitHub answered 404/);
+  });
+});
+
+test('IndexNow gets each recently changed page once per lastmod', async () => {
+  const now = Date.parse('2026-11-24T15:00:00Z');
+  let sitemap = `<urlset><url><loc>https://akasammythepuppy.me/</loc><lastmod>2026-11-24</lastmod></url><url><loc>https://akasammythepuppy.me/about/</lastmod><lastmod>2026-10-01</lastmod></url><url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-11-23</lastmod></url></urlset>`;
+  const env = {FEEDS: kv(), ASSETS: {fetch: async () => new Response(sitemap)}};
+  const sent = [];
+  await withFetch(async (url, init) => { sent.push(JSON.parse(init.body).urlList); return new Response(null, {status: 202}); }, async () => {
+    assert.match(await indexNowChanged(env, now), /Sent 2 pages; IndexNow answered HTTP 202/);
+    assert.deepEqual(sent[0], ['https://akasammythepuppy.me/', 'https://akasammythepuppy.me/blog/']);
+    assert.equal(await indexNowChanged(env, now + 3600000), 'No new changes to send.');
+    sitemap = sitemap.replace('<lastmod>2026-11-23</lastmod>', '<lastmod>2026-11-24T12:00:00Z</lastmod>');
+    assert.match(await indexNowChanged(env, now + 7200000), /Sent 1 page/);
+    assert.deepEqual(sent.at(-1), ['https://akasammythepuppy.me/blog/']);
+  });
+  await withFetch(async () => new Response(null, {status: 403}), async () => {
+    sitemap = sitemap.replace('<lastmod>2026-11-24</lastmod>', '<lastmod>2026-11-24T14:00:00Z</lastmod>');
+    await assert.rejects(indexNowChanged(env, now + 9000000), /HTTP 403/);
+  });
+});
+
+test('the runner claims each job before running it, so overlapping alarms run it once', async () => {
+  const env = {SITE_DB: d1()};
+  let runs = 0;
+  const jobs = [{name: 'counted', everyMinutes: 5, run: async () => { runs += 1; return 'did it'; }}];
+  const now = Date.parse('2026-11-24T15:00:00Z');
+  const [first, second] = await Promise.all([runSiteJobs(env, {jobs, now}), runSiteJobs(env, {jobs, now})]);
+  assert.equal(runs, 1);
+  assert.equal(first.length + second.length, 1);
+  assert.deepEqual(await runSiteJobs(env, {jobs, now: now + 60000}), [], 'not due yet');
+  assert.equal((await runSiteJobs(env, {jobs, now: now + 300000})).length, 1);
+  const row = env.SITE_DB.raw.prepare('SELECT last_status, last_detail FROM jobs WHERE name = ?').get('counted');
+  assert.deepEqual({...row}, {last_status: 'ok', last_detail: 'did it'});
+});

@@ -355,6 +355,12 @@ test('System inspects the environment and needs a fresh sign-in to create a sche
   assert.ok(result.polledAt);
   assert.equal(result.ran.length, 2);
   assert.match(await (await get('/admin/system')).text(), /Running/);
+
+  const wrongMark = await mf.dispatchFetch(`${SITE}/admin/api/cron/tick`, { method: 'POST', headers: { 'x-admin-scheduler': 'anything-else' } });
+  assert.equal(wrongMark.status, 401, 'only the site clock’s own mark stands in for the token');
+  const clock = await mf.dispatchFetch(`${SITE}/admin/api/cron/tick`, { method: 'POST', headers: { 'x-admin-scheduler': 'site-clock' } });
+  assert.equal(clock.status, 200, 'the site clock needs no token: its Worker is the only caller');
+  assert.equal((await db.prepare('SELECT source FROM cron_ticks WHERE id = 1').first()).source, 'site-clock');
 });
 
 test('the dashboard reads the site Worker\'s overview and report, with the cookie, and shows what needs Sammy', async () => {
@@ -843,7 +849,7 @@ test('the library shows a scheduled post with its time, and when the publisher l
   const html = await (await get('/admin/content')).text();
   assert.match(html, /<span class="tag soon">Scheduled<\/span><span class="measure">Goes live <time datetime="2030-11-20T09:00:00-05:00">Nov 20, 2030, 9:00\sAM<\/time><\/span>/);
   assert.match(html, /<span class="sub">1 scheduled to go live<\/span>/, 'the Drafts tile counts the scheduled one');
-  assert.match(html, /Scheduled posts go live from a GitHub Actions job that runs every 15 minutes\. It last recorded a run on Nov 12, 2026\./);
+  assert.match(html, /The site publishes scheduled posts itself every five minutes, once the GitHub App is set up on the Keys page \(an hourly GitHub Actions job is the fallback\)\. It last recorded a run on Nov 12, 2026\./);
   assert.match(html, /<a href="\/admin\/content\/history\?file=blog%2F2026-11-04-back-to-streaming\.md">History<\/a>/);
   const scheduledMessage = 'Scheduled “Fall schedule” for Nov 20, 2030, 9:00 AM New York time. It stays a draft until then.';
   assert.match(await (await get(`/admin/content?message=${encodeURIComponent(scheduledMessage)}`)).text(), /<p class="notice" role="status">Scheduled “Fall schedule” for Nov 20, 2030, 9:00 AM New York time\. It stays a draft until then\.<\/p>/);
@@ -935,7 +941,7 @@ test('Compare shows a version against the file now as escaped text, marking each
 test('the editor schedules a post: a New York time field, kept as typed on a refusal, and audited with its time', async () => {
   const fresh = await (await get('/admin/content/new')).text();
   // An empty value renders as a bare `value` attribute, which HTML reads as value="".
-  assert.match(fresh, /Optional\. New York time\. It stays a draft until then and goes live within about 15 minutes of it\./);
+  assert.match(fresh, /Optional\. New York time\. It stays a draft until then and goes live within about five minutes of it\./);
   assert.doesNotMatch(fresh, />History<\/a>/, 'a new post has no history');
   const opened = await (await get('/admin/content/edit?file=blog/2030-11-20-fall-schedule.md')).text();
   assert.match(opened, /name="publishAt" type="datetime-local" step="60" value="2030-11-20T09:00"/);

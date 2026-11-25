@@ -229,14 +229,14 @@ test('a tick runs what is due once, records itself, and a second tick runs nothi
   const env = { SITE_DB: db };
   const now = new Date(NOW);
   const first = await tick(env, { now });
-  assert.deepEqual(first.ran.map((job) => job.name).sort(), JOBS.map((job) => job.name).sort());
+  assert.deepEqual(first.ran.map((job) => job.name).sort(), JOBS.filter((job) => !job.site).map((job) => job.name).sort(), 'the site Worker’s own jobs are listed but not run here');
   assert.ok(first.ran.every((job) => job.status === 'ok'));
   assert.equal((await lastTick(db)).polled_at, now.toISOString());
   const again = await tick(env, { now: new Date(NOW + 60000) });
   assert.deepEqual(again.ran, [], 'nothing is due a minute later');
   assert.equal((await lastTick(db)).polled_at, new Date(NOW + 60000).toISOString(), 'the tick is still recorded');
   const tomorrow = await tick(env, { now: new Date(NOW + 24 * 3600000 + 1000) });
-  assert.equal(tomorrow.ran.length, JOBS.length, 'daily jobs run again a day later');
+  assert.equal(tomorrow.ran.length, JOBS.filter((job) => !job.site).length, 'daily jobs run again a day later');
 });
 
 test('a failing job is recorded as failed and the others still run', async () => {

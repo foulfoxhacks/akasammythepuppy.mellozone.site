@@ -91,7 +91,7 @@ const now = Date.now();
         {active && <a class="button ghost" href="/admin/content">Clear filters</a>}
       </form>
       {(scheduled > 0 || filters.status === 'scheduled') && (
-        <p class="notice">Scheduled posts go live from a GitHub Actions job that runs every 15 minutes. {polledAt ? `It last recorded a run on ${day(polledAt)}.` : 'It hasn’t recorded a run yet.'}</p>
+        <p class="notice">The site publishes scheduled posts itself every five minutes, once the GitHub App is set up on the Keys page (an hourly GitHub Actions job is the fallback). {polledAt ? `It last recorded a run on ${day(polledAt)}.` : 'It hasn’t recorded a run yet.'}</p>
       )}
       {active && matching === 0 ? (
         <State kind="filtered" title="Nothing matches these filters"><p><a href="/admin/content">Show every post and entry</a></p></State>

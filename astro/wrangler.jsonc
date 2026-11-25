@@ -43,6 +43,10 @@
   ],
   // The boop total and guestbook messages. The schema is in tools/site-db.sql.
   "d1_databases": [{"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b", "migrations_dir": "migrations"}],
+  // SiteClock (worker/src/site-clock.js): one Durable Object whose alarm runs scheduled work every
+  // minute, in place of a cron trigger (all five on the account are used) and GitHub Actions.
+  "durable_objects": {"bindings": [{"name": "SITE_CLOCK", "class_name": "SiteClock"}]},
+  "migrations": [{"tag": "v1-site-clock", "new_sqlite_classes": ["SiteClock"]}],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

@@ -88,10 +88,15 @@ browser ──https──▶ akasammythepuppy-creator-astro (public Worker, stat
 ## Scheduled work without new cron triggers
 
 One endpoint, `POST /admin/api/cron/tick`, runs whatever is due from a `jobs` table in D1: scheduled
-publishing, link checks, nightly rebuild requests, retention purges. It needs a bearer token
-created on the System page (only its SHA-256 hash is kept, in KV), records each run (`polledAt`, per AGENTS.md rule 13), and is safe to call twice. An
-external free scheduler (cron-job.org or similar, every minute) calls it. If a Cloudflare trigger is
-ever freed, one `* * * * *` trigger can call the same code instead.
+publishing, link checks, nightly rebuild requests, retention purges. It records each run (`polledAt`,
+per AGENTS.md rule 13) and is safe to call twice.
+
+The site calls it itself. `SiteClock`, a Durable Object in the creator Worker
+(`astro/worker/src/site-clock.js`), keeps an alarm set a minute ahead and calls the tick over the
+`ADMIN` binding, marked with `x-admin-scheduler: site-clock`. That needs no cron trigger (all five
+are used) and no GitHub Actions. The console trusts the mark because the creator Worker is its only
+caller and drops every `x-admin-*` header a browser sends. A bearer token created on the System page
+(only its SHA-256 hash is kept, in KV) lets an outside scheduler call the tick too, as a backup.
 
 ## Working on it
 
@@ -136,6 +141,5 @@ route map exist from Phase 1, so adding people later is additive.
 
 ## Needs Sammy
 
-- An account on an external scheduler, calling the tick with the token the console shows.
 - A Cloudflare API token, pasted on the Keys page, for builds, deploy history, cache purge and
   analytics (Phase 8 and 9).

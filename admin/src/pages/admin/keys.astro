@@ -85,7 +85,7 @@ const safeLink = (href) => (typeof href === 'string' && /^https:\/\//.test(href)
       <section class="panel" aria-labelledby={`keys-${group.id}`}>
         <h2 id={`keys-${group.id}`}>{group.title} <span class:list={['tag', { ok: group.ready }]}>{group.ready ? 'on' : 'off'}</span></h2>
         <p>{group.intro}</p>
-        <p class="sub">Redirect to add: <code>{group.redirect}</code>{safeLink(group.console) && <> · <a href={safeLink(group.console)}>Open the console</a></>}</p>
+        {(group.redirect || safeLink(group.console)) && <p class="sub">{group.redirect && <>Redirect to add: <code>{group.redirect}</code></>}{group.redirect && safeLink(group.console) && ' · '}{safeLink(group.console) && <a href={safeLink(group.console)}>Open the console</a>}</p>}
         <form method="post" class="stack spaced">
           <input type="hidden" name="_csrf" value={identity.csrf} />
           <input type="hidden" name="do" value="save" />
@@ -94,6 +94,15 @@ const safeLink = (href) => (typeof href === 'string' && /^https:\/\//.test(href)
             const id = `key-${field.name.toLowerCase()}`;
             if (field.worker) {
               return <div class="field"><span>{field.label}</span><p class="sub">Set on the Worker, which takes priority over this page.</p></div>;
+            }
+            if (field.secret && field.multiline) {
+              return (
+                <label class="field" for={id}>
+                  <span>{field.label}</span>
+                  <textarea id={id} name={field.name} rows="6" autocomplete="off" spellcheck="false" maxlength="6000"></textarea>
+                  <small>{field.savedAt ? `Saved ${when(field.savedAt)}. It’s never shown again; leave this empty to keep it.` : 'Not saved yet.'} {field.hint}</small>
+                </label>
+              );
             }
             if (field.secret) {
               return (

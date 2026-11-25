@@ -1,5 +1,20 @@
 # Screaming Frog follow-up regression log
 
+## The site keeps its own schedule — 2026-11-24
+
+- **Everything scheduled had stopped for a week, silently.** GitHub Actions refused every job from
+  about 2026-11-17 ("recent account payments have failed"), so scheduled posts, IndexNow, the feed
+  refreshes and CI stopped together, and the only sign was red checks on GitHub. Scheduled publishing,
+  IndexNow and console retention now run on `SiteClock`, a Durable Object alarm in the creator Worker,
+  and the System page shows each job's last run. The feeds follow in the poller migration
+  (`docs/poller-migration.md`).
+- **The console's tick needed a token from an outside scheduler that was never set up**, so its
+  retention jobs had never run. The site's clock now calls it, marked with `x-admin-scheduler`, which
+  the creator Worker strips from browser requests like every other `x-admin-*` header; a test holds
+  that.
+- **Two first-draft test mistakes**, not code faults: verifying the JWT with `createPublicKey` on a key
+  that was already public, and reading the third IndexNow call at index 2 when only two had been sent.
+
 ## Security updates and docs — 2026-11-24
 
 - **New workerd install scripts were blocked.** Wrangler 4.167.0 brings workerd 1.20261123.1, whose

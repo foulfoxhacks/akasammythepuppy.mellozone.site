@@ -1,5 +1,5 @@
 // Scheduled posts: the editor's "Publish at" (worker/src/entries.js), the publisher the GitHub
-// Actions workflow runs every 15 minutes (tools/publish-scheduled.mjs), the release audit's rule
+// Actions workflow runs as an hourly fallback to the site's own clock (tools/publish-scheduled.mjs), the release audit's rule
 // (tools/audit_schedule.py) and the workflow itself. A scheduled post must go live once, at its
 // time, never early, and a schedule that stops running must be visible.
 
@@ -136,9 +136,10 @@ test('the commit says what was published and when it was scheduled for', () => {
 });
 
 test('the publisher needs nothing installed, since the workflow runs it before npm ci', async () => {
-  for (const file of ['tools/publish-scheduled.mjs', 'worker/src/entries.js']) {
+  const local = new Set(['../worker/src/entries.js', '../worker/src/scheduled-publishing.js', './entries.js']);
+  for (const file of ['tools/publish-scheduled.mjs', 'worker/src/scheduled-publishing.js', 'worker/src/entries.js']) {
     const imports = [...(await read(file)).matchAll(/^import .* from ['"]([^'"]+)['"];?$/gm)].map((match) => match[1]);
-    assert.ok(imports.every((name) => name.startsWith('node:') || name === '../worker/src/entries.js'), `${file} imports ${imports.join(', ')}`);
+    assert.ok(imports.every((name) => name.startsWith('node:') || local.has(name)), `${file} imports ${imports.join(', ')}`);
   }
 });
 
@@ -179,9 +180,9 @@ test('the release audit accepts a scheduled draft and refuses a schedule anywher
   assert.match(found['not a date'].join(' '), /not a real date and time/);
 });
 
-test('the workflow runs every 15 minutes, validates before it pushes, and checks its own evidence', async () => {
+test('the fallback workflow runs hourly, validates before it pushes, and checks its own evidence', async () => {
   const workflow = await fs.readFile(path.join(root, '..', '.github/workflows/publish-scheduled-posts.yml'), 'utf8');
-  assert.match(workflow, /cron: "4,19,34,49 \* \* \* \*"/);
+  assert.match(workflow, /cron: "34 \* \* \* \*"/, 'hourly: the site publishes every five minutes itself');
   assert.match(workflow, /permissions:\n {2}contents: write\n/);
   assert.match(workflow, /group: sammy-content-feed-writes/, 'it shares the content bots’ queue, so two never push at once');
   const order = ['run: node tools/publish-scheduled.mjs', 'run: npm ci', 'npm run build', 'python3 tools/audit.py', 'git commit -F astro/.astro/scheduled-publish/commit-message.txt', 'run: npm run check:freshness -- scheduledPublishing'];

@@ -11,6 +11,9 @@
 
 import { seal, unseal } from './sealed.js';
 
+// A PEM private key, as GitHub hands out (PKCS#1) or as PKCS#8. github-app.js reads both.
+const PRIVATE_KEY = /^-----BEGIN (RSA )?PRIVATE KEY-----[A-Za-z0-9+/=\s]{200,6000}-----END (RSA )?PRIVATE KEY-----$/;
+
 const SNOWFLAKE = /^\d{15,22}$/;
 const SECRET = /^[A-Za-z0-9_.~-]{16,200}$/;
 
@@ -37,6 +40,16 @@ export const KEY_GROUPS = [
       {name: 'GOOGLE_CLIENT_ID', label: 'Client ID', pattern: /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/, hint: 'Ends in .apps.googleusercontent.com.'},
       {name: 'GOOGLE_CLIENT_SECRET', label: 'Client secret', secret: true, pattern: SECRET, hint: 'Shown when the client is created, usually starting GOCSPX-.'},
       {name: 'GOOGLE_ADMIN_EMAIL', label: 'Your Google email', pattern: /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[A-Za-z]{2,}$/, hint: 'Only this address, once Google has verified it, can sign in.'}
+    ]
+  },
+  {
+    id: 'github-app',
+    title: 'Scheduled publishing',
+    intro: 'Lets the site publish scheduled posts by itself, every five minutes, with nobody signed in and no GitHub Actions. It uses the mello-zone-cms GitHub App: on the App’s settings page, note its App ID and generate a private key, then paste both here. The site asks GitHub for a token that works on this one repository, can only change its files, and expires within an hour.',
+    console: 'https://github.com/settings/apps',
+    fields: [
+      {name: 'GITHUB_APP_ID', label: 'App ID', pattern: /^\d{3,12}$/, hint: 'A number near the top of the App’s General settings.'},
+      {name: 'GITHUB_APP_PRIVATE_KEY', label: 'Private key', secret: true, multiline: true, pattern: PRIVATE_KEY, hint: 'The whole .pem file GitHub downloads, from -----BEGIN to -----END.'}
     ]
   }
 ];
@@ -94,7 +107,7 @@ export async function keyGroups(env, origin) {
     id: group.id,
     title: group.title,
     intro: group.intro,
-    redirect: new URL(group.redirect, origin).href,
+    redirect: group.redirect ? new URL(group.redirect, origin).href : null,
     console: group.console,
     ready: group.fields.every((field) => states[field.name].worker || states[field.name].value),
     fields: group.fields.map((field) => {
@@ -104,6 +117,7 @@ export async function keyGroups(env, origin) {
         label: field.label,
         hint: field.hint,
         secret: Boolean(field.secret),
+        multiline: Boolean(field.multiline),
         worker: state.worker,
         // A value set on the Worker is never sent, and a secret only ever by its ending.
         value: field.secret || state.worker ? '' : state.value,

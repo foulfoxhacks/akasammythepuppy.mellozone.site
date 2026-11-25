@@ -1,6 +1,6 @@
 ---
 // System: environment inspection (spec §11.5), store health (§7.1), and the scheduled jobs with the
-// outside scheduler that drives them (admin/README.md).
+// site's own clock that drives them (astro/worker/src/site-clock.js), plus an optional backup token.
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import { freshlySignedIn } from '../../lib/identity.js';
@@ -56,13 +56,14 @@ const ms = (value) => (value === null ? 'Not reachable' : `${value} ms`);
     <section class="panel" aria-labelledby="health-kv"><h2 id="health-kv">Key-value store</h2><p class="stat">{ms(health.kv)}</p><p class="sub">A trivial read from KV, just now.</p></section>
     <section class="panel" aria-labelledby="health-tick"><h2 id="health-tick">Scheduler</h2>
       <p class="stat">{tick ? (tickFresh ? 'Running' : 'Quiet') : 'Not set up'}</p>
-      <p class="sub">{tick ? `Last tick ${when(tick.polled_at)}.` : 'Nothing has called the tick yet.'}</p>
+      <p class="sub">{tick ? `Last tick ${when(tick.polled_at)}, from ${tick.source === 'site-clock' ? 'the site’s own clock' : 'the backup scheduler'}.` : 'Nothing has called the tick yet.'}</p>
     </section>
   </div>
 
   <section class="panel" aria-labelledby="scheduler-title">
     <h2 id="scheduler-title">Scheduled jobs</h2>
-    <p>The Cloudflare account’s five cron triggers are all in use, so an outside scheduler (cron-job.org or similar) sends <code>POST</code> to <code>{tickUrl}</code> every minute with the header <code>Authorization: Bearer</code> and the token below. Each call runs whatever is due, and calling twice is harmless.</p>
+    <p>The site runs these itself: a Durable Object in its Worker wakes every minute and calls the tick, with no cron trigger and no GitHub Actions involved. Each tick runs whatever is due, and a second call is harmless.</p>
+    <p class="sub">Optional backup: an outside scheduler (cron-job.org or similar) can also send <code>POST</code> to <code>{tickUrl}</code> with the header <code>Authorization: Bearer</code> and the token below.</p>
     {newToken ? (
       <>
         <p class="notice" role="status">Copy this token into the scheduler now. It’s shown once and can’t be shown again; creating another replaces it.</p>

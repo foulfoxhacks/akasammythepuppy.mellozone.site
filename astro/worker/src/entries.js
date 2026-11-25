@@ -8,9 +8,9 @@
 // only H1. Frontmatter the panel doesn't edit, such as an image, is kept exactly as written.
 //
 // A post can be scheduled: it stays a draft with `publishAt`, the time it goes live, written as
-// New York time with its offset (2026-11-20T09:00:00-05:00). tools/publish-scheduled.mjs, run by a
-// GitHub Actions workflow every 15 minutes, publishes it once that time has passed by removing both
-// lines. Only a draft may carry publishAt (src/content.config.ts and tools/audit_schedule.py).
+// New York time with its offset (2026-11-20T09:00:00-05:00). The site's own clock publishes it once
+// that time has passed by removing both lines (site-jobs.js, scheduled-publishing.js), with
+// tools/publish-scheduled.mjs in GitHub Actions as an hourly fallback. Only a draft may carry publishAt (src/content.config.ts and tools/audit_schedule.py).
 
 export const COLLECTIONS = {blog: 'Blog post', changelog: 'Changelog entry'};
 export const LIMITS = {title: 200, searchTitle: 60, summary: 500, description: 160, keyword: 60, slug: 80, body: 200_000};

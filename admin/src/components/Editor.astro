@@ -75,7 +75,7 @@ const described = (name, hint) => [hint ? `${name}-hint` : '', errors?.[name] ? 
           <div class:list={['field', { 'has-error': errors?.publishAt }]}>
             <label for="publishAt">Publish at</label>
             <input id="publishAt" name="publishAt" type="datetime-local" step="60" value={entry.publishAt ?? ''} aria-describedby={described('publishAt', true)} aria-invalid={errors?.publishAt ? 'true' : undefined} />
-            <small id="publishAt-hint">Optional. New York time. It stays a draft until then and goes live within about 15 minutes of it. Its published date becomes that day.</small>
+            <small id="publishAt-hint">Optional. New York time. It stays a draft until then and goes live within about five minutes of it. Its published date becomes that day.</small>
             {errors?.publishAt && <small class="field-error" id="publishAt-error">{errors.publishAt}</small>}
           </div>
           <div class="actions"><button type="submit" disabled={!access.canPublish}>{entry.publishAt ? 'Save schedule' : entry.draft ? 'Save draft' : isNew ? 'Publish' : 'Publish changes'}</button></div>

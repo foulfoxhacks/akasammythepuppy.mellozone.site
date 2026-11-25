@@ -1,6 +1,7 @@
 // Scheduled work without a cron trigger of its own (admin/README.md). The account's five Cloudflare
-// cron triggers are all in use, so an outside scheduler calls POST /admin/api/cron/tick every
-// minute with a bearer token, and the tick runs whatever is due.
+// cron triggers are all in use, so the creator site's Durable Object clock calls
+// POST /admin/api/cron/tick every minute (astro/worker/src/site-clock.js), and the tick runs
+// whatever is due. An outside scheduler with the bearer token from the System page can call it too.
 //
 // A tick is safe to repeat: a job runs only once its next_run_at has passed, and next_run_at moves
 // forward before the job's own work, so two overlapping ticks can't both run it. Every tick is
@@ -11,12 +12,18 @@ import { purgeOldSessions } from './sessions.js';
 
 export const JOBS = [
   {name: 'audit-retention', label: 'Remove audit entries older than 400 days', everyMinutes: 24 * 60, run: (env) => purgeOldAudit(env.SITE_DB)},
-  {name: 'session-retention', label: 'Remove session records 30 days after they end', everyMinutes: 24 * 60, run: (env) => purgeOldSessions(env.SITE_DB)}
+  {name: 'session-retention', label: 'Remove session records 30 days after they end', everyMinutes: 24 * 60, run: (env) => purgeOldSessions(env.SITE_DB)},
+  // Run by the creator site's Worker, which holds the keys they need (astro/worker/src/site-jobs.js).
+  // Listed here so the System page shows them; the tick skips them.
+  {name: 'publish-scheduled', label: 'Publish scheduled posts whose time has passed', everyMinutes: 5, site: true},
+  {name: 'indexnow', label: 'Send newly changed pages to IndexNow', everyMinutes: 60, site: true}
 ];
 
 // The scheduler is "quiet" when the last tick is older than this, and the System page says so.
 export const TICK_FRESH_MS = 10 * 60 * 1000;
 const TOKEN_KEY = 'cron:token-sha256';
+// Set by the creator site's clock, and only by it: that Worker drops x-admin-* from browsers.
+export const SCHEDULER_HEADER = 'x-admin-scheduler';
 
 const sha256 = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
   .map((byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -49,6 +56,7 @@ export async function tick(env, {source = 'scheduler', now = new Date()} = {}) {
     ON CONFLICT(id) DO UPDATE SET polled_at = excluded.polled_at, source = excluded.source`).bind(at, source).run();
   const ran = [];
   for (const job of JOBS) {
+    if (job.site) continue;
     const state = await db.prepare('SELECT next_run_at FROM jobs WHERE name = ?').bind(job.name).first();
     if (state && Date.parse(state.next_run_at) > now.getTime()) continue;
     const next = new Date(now.getTime() + job.everyMinutes * 60000).toISOString();

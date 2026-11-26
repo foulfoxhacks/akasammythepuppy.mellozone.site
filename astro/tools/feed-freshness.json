@@ -4,7 +4,7 @@
   "feeds": {
     "social": {
       "file": "assets/data/social-feed.json",
-      "schedule": "hourly (.github/workflows/update-social-feed.yml)",
+      "schedule": "hourly on the site clock (worker/src/social-feed.js), committed through the GitHub App when posts change and at least daily",
       "maxPollAgeDays": 2,
       "sources": ["tiktok", "instagram", "bluesky", "youtube"],
       "minItemsPerSource": 1

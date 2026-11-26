@@ -1,5 +1,29 @@
 # Screaming Frog follow-up regression log
 
+## Social feed: refreshed by the site clock — 2026-11-26
+
+- **Stale since 2026-11-17:** `social-feed.json` was refreshed only by `update-social-feed.yml`; Actions
+  stopped starting jobs (billing), and `d1443ce` then removed its schedule. 9 days against a 2-day budget.
+- **Now:** `worker/src/social-feed.js`, job `social-feed` (60 min) in `site-jobs.js`. Reads the feed and
+  `social-cache/` tree by GraphQL, fetches TikTok and Instagram with `usableGrant`, Bluesky AppView,
+  YouTube channel RSS; mirrors `resolveSource`/`selectFeedItems` from `poll-social-feed.mjs`; commits
+  with `createCommitOnBranch` (`expectedHeadOid`) only when items or source states change, or once per
+  UTC day for `polledAt`. Unreferenced cache files are deleted in the same commit.
+- **Workers Free limits:** at most `MAX_DOWNLOADS` (3) image downloads per run, each at most 600 KB,
+  checked by magic bytes (JPEG/PNG/WebP). Images are committed unconverted; new prebuild step
+  `tools/convert-feed-images.mjs` converts them to 960px WebP, writes nothing when nothing needs it,
+  and keeps originals if sharp can't load. Not yet measured: CPU time of a run with three images
+  in production; a failed run is recorded on the System page's jobs list.
+- **Differences from the Node tool:** no YouTube Data API key (RSS only); Instagram through the console
+  connection only (Graph API, numeric account ID); hide list in KV `social:hidden`. The tool and its
+  workflow are unchanged and manual-only; the two must not both be run.
+- **Errors published in the feed** pass through `scrub()`, which blanks `access_token=`, `key=`,
+  `token=`, `client_secret=` values and Bearer tokens. A test proves a token in a thrown message is
+  not published.
+- **Checks (Linux):** `test:delivery`, `build`, `test:worker` (incl. 10 new tests in
+  `tools/test-social-feed-job.mjs`), `test:built`, `audit.py`, `wrangler deploy --dry-run` passed.
+  Worker 821.4 KiB (198.4 KiB gzip), up from 803.5 KiB (193.7 KiB gzip).
+
 ## Ametherian: the site's own checks — 2026-11-26
 
 - **Five tools that check the site itself moved off Node's fetch (undici)**:

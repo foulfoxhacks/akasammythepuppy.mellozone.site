@@ -1,0 +1,382 @@
+// The home page's social feed (astro/public/assets/data/social-feed.json), refreshed by the site's
+// own clock (site-jobs.js) instead of the hourly GitHub Actions workflow, which stopped running on
+// 2026-11-17 when Actions billing was blocked.
+//
+// One run reads the published feed and its image cache from the repository, asks each platform for
+// its latest posts, and commits through the mello-zone-cms GitHub App (github-app.js) only when the
+// posts or a source's state changed, or once a day so the file's polledAt stays true (AGENTS.md
+// rule 13). The push deploys the site like any other commit.
+//
+// - TikTok and Instagram use the connections saved in the console (usableGrant), refreshed there.
+// - Bluesky uses its public AppView API; YouTube its public channel feed.
+// - Preview images are committed as the platform serves them; the build's optimize-cached-images
+//   step turns them into WebP. A run downloads at most MAX_DOWNLOADS images, each at most
+//   MAX_IMAGE_BYTES, so it fits a Workers Free invocation; the rest follow on later runs.
+// - A post on the hide list (KV `social:hidden`, managed in the console) never reaches the feed.
+//
+// The choices below mirror tools/poll-social-feed.mjs (resolveSource, selectFeedItems), so a
+// platform that answers with nothing, or fails, keeps its cached posts instead of vanishing.
+
+import { usableGrant } from './admin-connections.js';
+import { appConfigured, graphql, repositoryFullName } from './github-app.js';
+
+export const FEED_PATH = 'astro/public/assets/data/social-feed.json';
+export const CACHE_DIR = 'astro/public/assets/social-cache';
+const CACHE_PUBLIC = '/assets/social-cache/';
+export const HIDDEN_KEY = 'social:hidden';
+export const PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube'];
+const FEED_LIMIT = 16;
+const SOURCE_LIMIT = 12;
+const PER_PLATFORM = 4;
+export const MAX_DOWNLOADS = 3;
+export const MAX_IMAGE_BYTES = 600 * 1024;
+const TIMEOUT_MS = 12000;
+const BLUESKY_HANDLE = 'akasammythepuppy.me';
+const TIKTOK_USERNAME = 'akasammythepuppy';
+const YOUTUBE_CHANNEL_ID = 'UCug0-yBZw7F7CXfIymeBrYQ';
+const INSTAGRAM_API_VERSION = 'v26.0';
+const USER_AGENT = 'AKASammyThePuppy-SocialFeed/2.0 (+https://akasammythepuppy.me/)';
+const LABELS = {tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube'};
+
+// ---------------------------------------------------------------------------- text
+
+export const itemKey = (item) => `${item.platform}:${item.id || item.url}`;
+
+export function normalizeText(value, max = 400) {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  return text.length <= max ? text : `${text.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
+}
+
+function titleFromText(value, fallback, max = 95) {
+  const text = normalizeText(value, max + 40);
+  if (!text) return fallback;
+  return normalizeText(text.split(/\n|(?<=[.!?])\s+/)[0] || text, max);
+}
+
+function decodeXml(value = '') {
+  return String(value)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)))
+    .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
+function xmlText(block, tag) {
+  const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return decodeXml(block.match(new RegExp(`<${escaped}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${escaped}>`, 'i'))?.[1] || '').trim();
+}
+
+// A failure message is published in the feed file, so anything shaped like a credential is blanked.
+export const scrub = (message) => normalizeText(String(message ?? '')
+  .replace(/((?:access_token|refresh_token|client_secret|key|token)=)[^&\s]+/gi, '$1[hidden]')
+  .replace(/\bBearer\s+\S+/gi, 'Bearer [hidden]'), 160);
+
+const httpsOnly = (value) => (typeof value === 'string' && /^https:\/\//i.test(value) ? value : null);
+
+// ---------------------------------------------------------------------------- platform replies
+
+export function tiktokItems(payload) {
+  const videos = Array.isArray(payload?.data?.videos) ? payload.data.videos : [];
+  return videos.map((video) => {
+    const text = normalizeText(video.video_description || video.title || '', 500);
+    const created = Number(video.create_time);
+    return {
+      id: String(video.id),
+      platform: 'tiktok',
+      kind: 'video',
+      title: titleFromText(video.title || text, 'TikTok video'),
+      text,
+      url: httpsOnly(video.share_url) || httpsOnly(video.embed_link) || `https://www.tiktok.com/@${TIKTOK_USERNAME}/video/${encodeURIComponent(String(video.id))}`,
+      imageRemote: httpsOnly(video.cover_image_url),
+      published: Number.isFinite(created) && created > 0 ? new Date(created * 1000).toISOString() : null,
+      duration: Number(video.duration) || null
+    };
+  }).filter((item) => item.id && item.published);
+}
+
+export function instagramItems(payload) {
+  const media = Array.isArray(payload?.data) ? payload.data : [];
+  return media.map((entry) => {
+    const text = normalizeText(entry.caption || '', 500);
+    const isVideo = String(entry.media_type || '').toUpperCase() === 'VIDEO';
+    return {
+      id: String(entry.id),
+      platform: 'instagram',
+      kind: isVideo ? 'video' : 'post',
+      title: titleFromText(text, isVideo ? 'Instagram Reel' : 'Instagram post'),
+      text,
+      url: httpsOnly(entry.permalink),
+      imageRemote: httpsOnly(isVideo ? entry.thumbnail_url : entry.media_url) || httpsOnly(entry.thumbnail_url) || httpsOnly(entry.media_url),
+      published: entry.timestamp || null,
+      author: entry.username || 'akasammythepuppy'
+    };
+  }).filter((item) => item.url && item.published);
+}
+
+function blueskyImage(embed) {
+  if (!embed || typeof embed !== 'object') return null;
+  if (Array.isArray(embed.images) && embed.images[0]) return embed.images[0].thumb || embed.images[0].fullsize || null;
+  if (embed.thumbnail) return embed.thumbnail;
+  if (embed.external?.thumb) return embed.external.thumb;
+  if (embed.media) return blueskyImage(embed.media);
+  return null;
+}
+
+export function blueskyItems(payload) {
+  const feed = Array.isArray(payload?.feed) ? payload.feed : [];
+  return feed.filter((entry) => !entry.reason).map((entry) => {
+    const post = entry.post || {};
+    const record = post.record || {};
+    if (record.reply) return null;
+    const uri = String(post.uri || '');
+    const rkey = uri.split('/').pop();
+    const handle = post.author?.handle || BLUESKY_HANDLE;
+    const text = normalizeText(record.text || '', 500);
+    return {
+      id: uri || `${handle}-${rkey}`,
+      platform: 'bluesky',
+      kind: post.embed?.$type?.includes('video') ? 'video' : 'post',
+      title: titleFromText(text, 'Bluesky post'),
+      text,
+      url: rkey ? `https://bsky.app/profile/${handle}/post/${rkey}` : `https://bsky.app/profile/${handle}`,
+      imageRemote: httpsOnly(blueskyImage(post.embed)),
+      published: record.createdAt || post.indexedAt || null,
+      author: handle
+    };
+  }).filter((item) => item?.url && item?.published);
+}
+
+export function youtubeItems(xml) {
+  return [...String(xml).matchAll(/<entry>([\s\S]*?)<\/entry>/gi)].map(([, entry]) => {
+    const videoId = xmlText(entry, 'yt:videoId');
+    const link = decodeXml(entry.match(/<link\s+rel="alternate"\s+href="([^"]+)"\s*\/>/i)?.[1] || '');
+    if (!/^[\w-]{11}$/.test(videoId) || !/^https:\/\/www\.youtube\.com\//i.test(link)) return null;
+    const title = normalizeText(xmlText(entry, 'title'), 160);
+    const description = normalizeText(xmlText(entry, 'media:description'), 500);
+    const short = /\/shorts\//i.test(link);
+    return {
+      id: videoId,
+      platform: 'youtube',
+      kind: 'video',
+      format: short ? 'short' : 'upload',
+      title: titleFromText(title, short ? 'YouTube Short' : 'YouTube video'),
+      text: description || title,
+      url: link,
+      imageRemote: httpsOnly(decodeXml(entry.match(/<media:thumbnail\s+url="([^"]+)"/i)?.[1] || '')) || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+      published: xmlText(entry, 'published') || null,
+      author: 'Sammy The Femboy Puppy'
+    };
+  }).filter((item) => item?.url && item?.published);
+}
+
+// ---------------------------------------------------------------------------- fetching
+
+async function getJson(url, init = {}) {
+  const response = await fetch(url, {...init, headers: {accept: 'application/json', 'user-agent': USER_AGENT, ...init.headers}, signal: AbortSignal.timeout(TIMEOUT_MS)});
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+// Each returns {configured, items}, or throws a message that never contains a credential.
+export const FETCHERS = {
+  async tiktok(env) {
+    const {grant, error} = await usableGrant(env, 'tiktok');
+    if (error === 'not_connected') return {configured: false, items: []};
+    if (!grant) throw new Error(`connection ${error}`);
+    const fields = 'id,title,video_description,create_time,cover_image_url,embed_link,share_url,duration';
+    return {configured: true, items: tiktokItems(await getJson(`https://open.tiktokapis.com/v2/video/list/?fields=${fields}`, {
+      method: 'POST',
+      headers: {authorization: `Bearer ${grant.accessToken}`, 'content-type': 'application/json'},
+      body: JSON.stringify({max_count: SOURCE_LIMIT})
+    }))};
+  },
+  async instagram(env) {
+    const {grant, error} = await usableGrant(env, 'instagram');
+    if (error === 'not_connected') return {configured: false, items: []};
+    if (!grant) throw new Error(`connection ${error}`);
+    if (!/^\d+$/.test(String(grant.accountId ?? ''))) throw new Error('the connection has no Instagram account ID; reconnect it');
+    const url = new URL(`https://graph.facebook.com/${INSTAGRAM_API_VERSION}/${grant.accountId}/media`);
+    url.searchParams.set('fields', 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,username');
+    url.searchParams.set('limit', String(SOURCE_LIMIT));
+    url.searchParams.set('access_token', grant.accessToken);
+    try {
+      return {configured: true, items: instagramItems(await getJson(url))};
+    } catch (failure) {
+      throw new Error(String(failure.message).replaceAll(grant.accessToken, '[token]'));
+    }
+  },
+  async bluesky() {
+    const url = new URL('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed');
+    url.searchParams.set('actor', BLUESKY_HANDLE);
+    url.searchParams.set('filter', 'posts_no_replies');
+    url.searchParams.set('limit', String(SOURCE_LIMIT));
+    return {configured: true, items: blueskyItems(await getJson(url))};
+  },
+  async youtube() {
+    const response = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`, {headers: {'user-agent': USER_AGENT}, signal: AbortSignal.timeout(TIMEOUT_MS)});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return {configured: true, items: youtubeItems(await response.text())};
+  }
+};
+
+// ---------------------------------------------------------------------------- choosing posts
+
+/** What one platform contributes, given its reply and what the published feed holds for it. */
+export function resolveSource(result, cached = []) {
+  if (result?.failure) return {ok: false, configured: true, count: cached.length, error: `${result.failure}; cached items preserved`, items: cached};
+  if (!result.configured) return {ok: true, configured: false, count: cached.length, items: cached};
+  if (!result.items.length && cached.length) {
+    return {ok: false, configured: true, count: cached.length, error: `upstream returned no items while ${cached.length} are cached; keeping the cache`, items: cached};
+  }
+  return {ok: true, configured: true, count: result.items.length, items: result.items};
+}
+
+/** Up to four posts per platform first, then the newest of the rest, newest first overall. */
+export function selectFeedItems(sourceResults, hidden = new Set(), limit = FEED_LIMIT) {
+  const merged = Object.values(sourceResults).flatMap((result) => result.items || [])
+    .filter((item) => item?.url && item?.published && !hidden.has(itemKey(item)))
+    .sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+  const chosen = [];
+  const seen = new Set();
+  const take = (item) => { const key = itemKey(item); if (!seen.has(key)) { seen.add(key); chosen.push(item); } };
+  for (const platform of PLATFORMS) merged.filter((item) => item.platform === platform).slice(0, PER_PLATFORM).forEach(take);
+  for (const item of merged) { if (chosen.length >= limit) break; take(item); }
+  return chosen.sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+}
+
+// ---------------------------------------------------------------------------- images
+
+/** The image type from its first bytes, or null for anything that isn't JPEG, PNG or WebP. */
+export function imageType(bytes) {
+  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpg';
+  if (bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'png';
+  if (bytes.length > 12 && String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP') return 'webp';
+  return null;
+}
+
+const toBase64 = (bytes) => {
+  let binary = '';
+  for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+  return btoa(binary);
+};
+
+async function download(url) {
+  const response = await fetch(url, {headers: {accept: 'image/webp,image/png,image/jpeg;q=0.9', 'user-agent': USER_AGENT}, signal: AbortSignal.timeout(TIMEOUT_MS)});
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (Number(response.headers.get('content-length')) > MAX_IMAGE_BYTES) { await response.body?.cancel(); throw new Error('too large'); }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length > MAX_IMAGE_BYTES) throw new Error('too large');
+  const type = imageType(bytes);
+  if (!type) throw new Error('not a JPEG, PNG or WebP image');
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const hash = [...digest.subarray(0, 9)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  return {bytes, type, hash};
+}
+
+// ---------------------------------------------------------------------------- the repository
+
+const READ = `query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    ref(qualifiedName: "refs/heads/main") { target { oid } }
+    feed: object(expression: "main:${FEED_PATH}") { ... on Blob { text } }
+    cache: object(expression: "main:${CACHE_DIR}") { ... on Tree { entries { name } } }
+  }
+}`;
+const COMMIT = 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }';
+
+export async function readHidden(env) {
+  try {
+    const list = JSON.parse(await env.FEEDS?.get(HIDDEN_KEY) ?? '[]');
+    return new Set(Array.isArray(list) ? list.filter((key) => typeof key === 'string') : []);
+  } catch { return new Set(); }
+}
+
+/** One run. Returns a short line for the System page; throws only when nothing could be done. */
+export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCHERS} = {}) {
+  if (!(await appConfigured(env))) return 'Waiting for the GitHub App on the Keys page.';
+  const fullName = await repositoryFullName(env);
+  const [owner, name] = fullName.split('/');
+  const {repository} = await graphql(env, READ, {owner, name});
+  const previous = JSON.parse(repository.feed?.text ?? '{"items":[]}');
+  const previousItems = Array.isArray(previous.items) ? previous.items : [];
+  const previousByKey = new Map(previousItems.map((item) => [itemKey(item), item]));
+  const cacheFiles = new Set((repository.cache?.entries ?? []).map((entry) => entry.name));
+  const hidden = await readHidden(env);
+
+  const sources = {};
+  for (const platform of PLATFORMS) {
+    const cached = previousItems.filter((item) => item.platform === platform);
+    try {
+      sources[platform] = resolveSource(await fetchers[platform](env), cached);
+    } catch (failure) {
+      sources[platform] = resolveSource({failure: scrub(failure?.message ?? failure)}, cached);
+    }
+  }
+
+  const chosen = selectFeedItems(sources, hidden);
+  const additions = [];
+  let downloads = 0;
+  const imageNotes = [];
+  for (const item of chosen) {
+    const before = previousByKey.get(itemKey(item));
+    const kept = [item.image, before?.image].find((value) => typeof value === 'string' && value.startsWith(CACHE_PUBLIC) && cacheFiles.has(value.slice(CACHE_PUBLIC.length)));
+    if (kept) {
+      const same = kept === before?.image;
+      item.image = kept;
+      item.imageWidth = same ? before.imageWidth ?? null : null;
+      item.imageHeight = same ? before.imageHeight ?? null : null;
+    } else if (item.imageRemote && downloads < MAX_DOWNLOADS) {
+      downloads += 1;
+      try {
+        const {bytes, type, hash} = await download(item.imageRemote);
+        const file = `${item.platform}-${hash}.${type}`;
+        additions.push({path: `${CACHE_DIR}/${file}`, contents: toBase64(bytes)});
+        cacheFiles.add(file);
+        item.image = `${CACHE_PUBLIC}${file}`;
+        item.imageWidth = null;
+        item.imageHeight = null;
+      } catch (failure) {
+        imageNotes.push(`${item.platform} image: ${normalizeText(failure?.message ?? failure, 60)}`);
+        item.image = null;
+      }
+    } else {
+      item.image = null;
+    }
+    if (!item.image) { item.imageWidth = null; item.imageHeight = null; }
+    delete item.imageRemote;
+    item.imageAlt = item.image ? `${LABELS[item.platform]} preview: ${normalizeText(item.title || item.text || 'creator post', 160)}` : '';
+  }
+
+  const today = new Date(now).toISOString().slice(0, 10);
+  const output = {
+    version: 1,
+    generatedAt: new Date(now).toISOString(),
+    polledAt: today,
+    itemCount: chosen.length,
+    sources: Object.fromEntries(PLATFORMS.map((platform) => [platform, {
+      ok: sources[platform].ok,
+      configured: sources[platform].configured,
+      count: sources[platform].count,
+      ...(sources[platform].error ? {error: sources[platform].error} : {})
+    }])),
+    items: chosen
+  };
+  const comparable = (value) => JSON.stringify({items: value.items, sources: value.sources});
+  const changed = comparable(previous) !== comparable(output);
+  if (!changed && previous.generatedAt) output.generatedAt = previous.generatedAt;
+  const summary = PLATFORMS.map((platform) => `${platform} ${chosen.filter((item) => item.platform === platform).length}${sources[platform].ok ? '' : '!'}`).join(', ');
+  if (!changed && previous.polledAt === today) return `No change (${summary}).${imageNotes.length ? ` ${imageNotes.join('; ')}.` : ''}`;
+
+  const keep = new Set(chosen.map((item) => item.image).filter(Boolean).map((image) => image.slice(CACHE_PUBLIC.length)));
+  const deletions = [...cacheFiles].filter((file) => file !== '.gitkeep' && !keep.has(file) && !additions.some((added) => added.path.endsWith(`/${file}`)))
+    .map((file) => ({path: `${CACHE_DIR}/${file}`}));
+  additions.push({path: FEED_PATH, contents: toBase64(new TextEncoder().encode(`${JSON.stringify(output, null, 2)}\n`))});
+  await graphql(env, COMMIT, {input: {
+    branch: {repositoryNameWithOwner: fullName, branchName: 'main'},
+    message: {headline: changed ? 'Update latest social content' : 'Record the social feed poll', body: `From the site clock: ${summary}.`},
+    fileChanges: {additions, deletions},
+    expectedHeadOid: repository.ref.target.oid
+  }});
+  return `${changed ? 'Updated' : 'Recorded the poll'} (${summary}); ${additions.length - 1} new image${additions.length === 2 ? '' : 's'}, ${deletions.length} removed.${imageNotes.length ? ` ${imageNotes.join('; ')}.` : ''}`;
+}

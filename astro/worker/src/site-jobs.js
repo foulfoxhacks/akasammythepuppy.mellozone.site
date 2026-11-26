@@ -10,6 +10,8 @@
 //   deploys the site through Workers Builds, like any other.
 // - indexnow, every hour: sends pages whose sitemap lastmod changed in the last two days to IndexNow,
 //   each page once per lastmod, from every page sitemap robots.txt lists (every language).
+// - social-feed, every hour: refreshes the home page's social feed (social-feed.js) and commits it
+//   through the GitHub App when posts change, or once a day to keep its polledAt current.
 //
 // A job that isn't set up (no GitHub App yet) says so in its result rather than failing, so the
 // System page shows what's missing without an alarm retrying it.
@@ -18,6 +20,7 @@ import { COLLECTIONS } from './entries.js';
 import { appConfigured, graphql, repositoryFullName } from './github-app.js';
 import { sendToIndexNow, sitemapPages } from './indexnow.js';
 import { EVIDENCE, commitMessage, evidenceText, publishEntry, scheduleEntry } from './scheduled-publishing.js';
+import { refreshSocialFeed } from './social-feed.js';
 
 const INDEX_KEY = 'jobs:publish:index';
 const SENT_KEY = 'jobs:indexnow:sent';
@@ -161,7 +164,8 @@ export async function indexNowChanged(env, now = Date.now()) {
 
 export const SITE_JOBS = [
   {name: 'publish-scheduled', everyMinutes: 5, run: publishScheduled},
-  {name: 'indexnow', everyMinutes: 60, run: indexNowChanged}
+  {name: 'indexnow', everyMinutes: 60, run: indexNowChanged},
+  {name: 'social-feed', everyMinutes: 60, run: (env, now) => refreshSocialFeed(env, now)}
 ];
 
 async function recordAudit(env, action, target, detail) {

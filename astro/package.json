@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node tools/generate-sitemap.mjs && npm run minify:assets",
+    "prebuild": "node tools/convert-feed-images.mjs && node tools/generate-sitemap.mjs && npm run minify:assets",
     "build": "astro build",
     "postbuild": "node tools/responsive-media.mjs && node tools/finalize-html.mjs && node tools/i18n.mjs apply && node tools/stamp-build.mjs && node tools/optimize-delivery.mjs && node tools/fingerprint-scripts.mjs && node tools/generate-csp.mjs && node tools/admin-report.mjs",
     "preview": "wrangler d1 migrations apply creator-site --local && wrangler dev --local --route \"localhost/*\" --route \"127.0.0.1/*\" --var SENTRY_DSN:",
@@ -15,7 +15,7 @@
     "optimize:images": "node tools/optimize-cached-images.mjs",
     "feed:social": "node tools/poll-social-feed.mjs",
     "feed:community": "node tools/poll-mellozone-blog.mjs",
-    "test:worker": "node tools/test-worker.mjs && node --test tools/test-sentry.mjs tools/test-live-status.mjs tools/test-report.mjs tools/test-community-features.mjs tools/test-site-settings.mjs tools/test-feed-import.mjs tools/test-live-alerts.mjs tools/test-projects.mjs tools/test-press.mjs tools/test-media-kit.mjs tools/test-social-poller.mjs tools/test-platform-content.mjs tools/test-tiktok-grant.mjs tools/test-admin-connections.mjs tools/test-platform-grants.mjs tools/test-feeds-api.mjs tools/test-site-structure.mjs tools/test-site-clock.mjs tools/test-site-jobs.mjs tools/test-tool-http.mjs",
+    "test:worker": "node tools/test-worker.mjs && node --test tools/test-sentry.mjs tools/test-live-status.mjs tools/test-report.mjs tools/test-community-features.mjs tools/test-site-settings.mjs tools/test-feed-import.mjs tools/test-live-alerts.mjs tools/test-projects.mjs tools/test-press.mjs tools/test-media-kit.mjs tools/test-social-poller.mjs tools/test-platform-content.mjs tools/test-tiktok-grant.mjs tools/test-admin-connections.mjs tools/test-platform-grants.mjs tools/test-feeds-api.mjs tools/test-site-structure.mjs tools/test-site-clock.mjs tools/test-site-jobs.mjs tools/test-social-feed-job.mjs tools/test-tool-http.mjs",
     "test:feeds": "node --test tools/test-feed-delivery.mjs",
     "check:feeds": "node tools/check-feed-delivery.mjs built",
     "check:freshness": "node tools/check-feed-freshness.mjs",

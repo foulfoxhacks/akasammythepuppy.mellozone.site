@@ -449,6 +449,36 @@
       "alsoEnforcedBy": [
         "build: src/lib/page-flow.ts throws when a page carries <!--page-next--> without an entry, or names a destination it does not describe"
       ]
+    },
+    {
+      "id": "page-scores-measure-the-built-html",
+      "invariant": "Every built page gets SEO, GEO and AEO scores from its own finished HTML, counting only its main content for content checks, with every failed check named and every check carrying a fix; broken structured data fails the structured-data check.",
+      "regression": "Scores computed from authored sources or from the whole document (navigation, footer) would credit pages for text and headings that are not theirs, and a score without the failed checks behind it gives Sammy nothing to act on.",
+      "firstSeen": "2026-11-26",
+      "enforcedBy": [
+        "tools/test-page-scores.mjs"
+      ],
+      "suite": "test:delivery"
+    },
+    {
+      "id": "social-feed-refreshes-without-actions",
+      "invariant": "The site clock refreshes the home page's social feed hourly, commits only when posts or a source's state change or once a UTC day for polledAt, keeps a failing or empty platform's cached posts, never publishes a credential from an error message, downloads at most three images of at most 600 KB that are real JPEG, PNG or WebP, and leaves out every post on the console's hide list.",
+      "regression": "The feed was refreshed only by a GitHub Actions workflow, which stopped on 2026-11-17 when Actions billing was blocked; the home page showed nine-day-old posts with nothing reporting it.",
+      "firstSeen": "2026-11-26",
+      "enforcedBy": [
+        "tools/test-social-feed-job.mjs"
+      ],
+      "suite": "test:worker"
+    },
+    {
+      "id": "security-watch-checks-every-installed-package",
+      "invariant": "Every package version in the projects' lockfiles is in the committed inventory, is checked against OSV every six hours within a bounded number of requests, gets NVD's CVSS and CISA's KEV status over later runs from a cache, and a package from outside the npm registry is reported as not covered rather than clean.",
+      "regression": "Vulnerabilities in deployed dependencies were noticed only when someone ran a check by hand, and a check that silently skipped packages no database knows would report them as clean.",
+      "firstSeen": "2026-11-26",
+      "enforcedBy": [
+        "tools/test-security-watch.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

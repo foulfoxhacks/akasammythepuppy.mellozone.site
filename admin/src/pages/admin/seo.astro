@@ -46,6 +46,15 @@ const pages = report?.pages ?? [];
 const flagged = pages.filter(VIEWS.issues[1]).length;
 const listed = pages.filter(VIEWS.sitemap[1]).length;
 const rows = pages.filter(VIEWS[view][1]);
+const KINDS = [
+  ['seo', 'SEO', 'Can search engines index and understand each page'],
+  ['geo', 'GEO', 'Can AI answers quote and credit each page (generative engines)'],
+  ['aeo', 'AEO', 'Does each page answer questions directly (answer boxes and voice)']
+];
+const scores = report?.scores ?? null;
+const tone = (value) => (value >= 90 ? 'ok' : value >= 50 ? 'warn' : 'bad');
+const largestBucket = scores ? Math.max(1, ...KINDS.flatMap(([kind]) => scores[kind]?.buckets.map((bucket) => bucket.count) ?? [0])) : 1;
+const BAR = 200;
 const tiles = [
   ['Pages checked', pages.length, 'every built page'],
   ['In the sitemap', listed, 'English pages search engines are given'],
@@ -74,6 +83,36 @@ const tiles = [
           <div class="tile"><span class="tile-label">{label}</span><strong class:list={['stat', tone && `tone-${tone}`]}>{value.toLocaleString('en-US')}</strong><span class="sub">{note}</span></div>
         ))}
       </div>
+      {scores && (
+        <section class="panel" aria-labelledby="scores-title">
+          <h2 id="scores-title">Scores</h2>
+          <p class="sub">Each score is the share of weighted checks a page’s built HTML passes, averaged over every page. They measure this site against published guidance; they are not a ranking any search engine computes.</p>
+          <div class="grid">
+            {KINDS.map(([kind, label, about]) => scores[kind] && (
+              <figure class="chart score-card">
+                <figcaption><strong class:list={['stat', `tone-${tone(scores[kind].average)}`]}>{scores[kind].average}</strong> <span>{label}</span><br /><span class="sub">{about}</span></figcaption>
+                <svg role="img" aria-labelledby={`chart-${kind}`} viewBox={`0 0 ${BAR + 120} 120`} width="100%" preserveAspectRatio="xMinYMin meet">
+                  <title id={`chart-${kind}`}>{label}: pages by score</title>
+                  {scores[kind].buckets.map((bucket, index) => (
+                    <g transform={`translate(0 ${index * 30})`}>
+                      <text x="0" y="19" class="chart-label">{bucket.label}</text>
+                      <rect x="70" y="6" height="18" rx="3" width={Math.max(bucket.count ? 4 : 0, (bucket.count / largestBucket) * BAR)} class={`chart-bar ${['low', 'medium', 'high', 'critical'][index]}`} />
+                      <text x={76 + (bucket.count / largestBucket) * BAR} y="19" class="chart-value">{bucket.count}</text>
+                    </g>
+                  ))}
+                </svg>
+                {scores[kind].common.length > 0 && (
+                  <>
+                    <p class="sub">Most common fixes:</p>
+                    <ul class="rules">{scores[kind].common.map((item) => <li>{item.tip} <span class="tag">{item.pages} pages</span></li>)}</ul>
+                  </>
+                )}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div class="grid">
         <section class="panel" aria-labelledby="indexnow-title">
           <h2 id="indexnow-title">Tell search engines</h2>
@@ -108,16 +147,22 @@ const tiles = [
       <div class="table-wrap">
         <table>
           <caption class="sr-only">Pages and what search engines see</caption>
-          <thead><tr><th scope="col">Page</th><th scope="col">Title</th><th scope="col">Description</th><th scope="col">Checks</th></tr></thead>
+          <thead><tr><th scope="col">Page</th><th scope="col">Title</th><th scope="col">Description</th><th scope="col">Scores</th><th scope="col">Checks</th></tr></thead>
           <tbody>
             {rows.length ? rows.map((item) => (
               <tr>
                 <td data-label="Page"><a href={SITE + item.path}>{item.path}</a></td>
                 <td data-label="Title"><span class="clip" title={item.title ?? ''}>{item.title ?? '—'}</span>{item.title && <span class="measure">{item.title.length} characters</span>}</td>
                 <td data-label="Description"><span class="clip" title={item.description ?? ''}>{item.description ?? '—'}</span>{item.description && <span class="measure">{item.description.length} characters</span>}</td>
+                <td data-label="Scores">{item.scores && scores ? (
+                  <details>
+                    <summary>{KINDS.map(([kind, label]) => <span class:list={['tag', tone(item.scores[kind].score)]}>{label} {item.scores[kind].score}</span>)}</summary>
+                    <ul class="rules">{KINDS.flatMap(([kind, label]) => item.scores[kind].failed.map((id) => <li><strong>{label}:</strong> {scores[kind].tips?.[id] ?? id}</li>))}</ul>
+                  </details>
+                ) : '—'}</td>
                 <td data-label="Checks">{item.issues.length ? item.issues.map((issue) => <span class="tag warn">{issue}</span>) : <span class="tag ok">Looks good</span>}</td>
               </tr>
-            )) : <tr><td colspan="4">Nothing here.</td></tr>}
+            )) : <tr><td colspan="5">Nothing here.</td></tr>}
           </tbody>
         </table>
       </div>

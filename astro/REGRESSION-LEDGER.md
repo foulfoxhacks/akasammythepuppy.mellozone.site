@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-43 invariants across 8 suites.
+46 invariants across 8 suites.
 
 ## audit
 
@@ -347,6 +347,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **Enforced by:** `tools/test-scheduled-publishing.mjs`, plus `audit: tools/audit_schedule.py refuses publishAt on a published entry or without an offset`, `ci: Fail when scheduled publishing has stopped running (publish-scheduled-posts workflow), and the weekly site health report`  
 **First recorded:** 2026-11-12
 
+### page-scores-measure-the-built-html
+
+**Must hold:** Every built page gets SEO, GEO and AEO scores from its own finished HTML, counting only its main content for content checks, with every failed check named and every check carrying a fix; broken structured data fails the structured-data check.
+
+**What went wrong:** Scores computed from authored sources or from the whole document (navigation, footer) would credit pages for text and headings that are not theirs, and a score without the failed checks behind it gives Sammy nothing to act on.
+
+**Enforced by:** `tools/test-page-scores.mjs`  
+**First recorded:** 2026-11-26
+
 
 ## test:interactions
 
@@ -415,4 +424,22 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-sentry.mjs`  
 **First recorded:** 2026-11-03
+
+### social-feed-refreshes-without-actions
+
+**Must hold:** The site clock refreshes the home page's social feed hourly, commits only when posts or a source's state change or once a UTC day for polledAt, keeps a failing or empty platform's cached posts, never publishes a credential from an error message, downloads at most three images of at most 600 KB that are real JPEG, PNG or WebP, and leaves out every post on the console's hide list.
+
+**What went wrong:** The feed was refreshed only by a GitHub Actions workflow, which stopped on 2026-11-17 when Actions billing was blocked; the home page showed nine-day-old posts with nothing reporting it.
+
+**Enforced by:** `tools/test-social-feed-job.mjs`  
+**First recorded:** 2026-11-26
+
+### security-watch-checks-every-installed-package
+
+**Must hold:** Every package version in the projects' lockfiles is in the committed inventory, is checked against OSV every six hours within a bounded number of requests, gets NVD's CVSS and CISA's KEV status over later runs from a cache, and a package from outside the npm registry is reported as not covered rather than clean.
+
+**What went wrong:** Vulnerabilities in deployed dependencies were noticed only when someone ran a check by hand, and a check that silently skipped packages no database knows would report them as clean.
+
+**Enforced by:** `tools/test-security-watch.mjs`  
+**First recorded:** 2026-11-26
 

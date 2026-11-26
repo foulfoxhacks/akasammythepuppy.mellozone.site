@@ -1,5 +1,23 @@
 # Screaming Frog follow-up regression log
 
+## SEO, GEO and AEO scores — 2026-11-26
+
+- **New:** `tools/page-scores.mjs` (`pageFacts`, `CHECKS`, `scorePage`, `scoreSummary`), called by
+  `admin-report.mjs` for every built page; `report.json` gains `pages[].scores` (failed check ids
+  only) and `scores` (average, four buckets, top four fixes, tips and weights once). Report 216 KB;
+  storing tips per page first made it 380 KB.
+- **Regex, not a DOM:** no HTML parser is installed; facts are read from `<main>` only (headings,
+  paragraphs, lists, links, images), plus the head and JSON-LD for the whole page.
+- **First build:** SEO 97, GEO 61, AEO 43 over 189 pages. Top gaps: GEO `markdown` (181 pages),
+  `summary` (127), `profiles` (111, the audit's Person `sameAs` finding 3), `substance` (89); AEO
+  `short-answers` (179), `qa-markup` (178), `questions` (171). Fixing these is copy work for Sammy
+  (rule 3), so nothing on the pages was changed.
+- **Test fix during the work:** the full-score sample page had about 470 words, under GEO's 500-word
+  `substance` check; the sample was lengthened.
+- **Ledger:** the first `test:delivery` run failed in `test-regression-ledger.mjs` (new check with no ledger row); rows added for the scores, the social feed job and the security watch.
+- **Console:** SEO page gains a Scores section (SVG bucket charts, classes only) and a Scores column
+  with a `<details>` list of tips per page.
+
 ## Security watch: OSV, NVD and CISA KEV — 2026-11-26
 
 - **Inventory:** `tools/dependency-inventory.mjs` (prebuild, and committed for tests) writes

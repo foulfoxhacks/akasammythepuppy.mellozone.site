@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { assertIndexable } from './check-canonical-delivery.mjs';
+import { siteFetch } from './lib/http.mjs';
 
 const base = process.argv[2] || 'https://akasammythepuppy.me';
 const label = process.argv[3] || 'revalidation';
@@ -11,7 +12,8 @@ const directory = path.resolve('.astro/regression', label);
 await fs.mkdir(directory, { recursive: true });
 const INDEX = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const report = { base, date:new Date().toISOString(), checks:[], failures:[] };
-const get = (url, init = {}) => fetch(url, {redirect:'manual',signal:AbortSignal.timeout(15000),...init});
+const fetchSite = siteFetch(base);
+const get = (url, init = {}) => fetchSite(url, {redirect:'manual',signal:AbortSignal.timeout(15000),...init});
 const sitemap = await (await get(new URL('/sitemap.xml',base))).text();
 const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 assert.ok(routes.length >= 9);

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {FEEDS, PROJECT_ROOT, PUBLIC_ROOT, assetPath, digest} from './feed-contract.mjs';
+import {siteFetch} from './lib/http.mjs';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#39;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 export function visibleItems(name, data) {
@@ -66,15 +67,19 @@ export async function checkFeed(name, mode, {publicRoot = PUBLIC_ROOT, buildRoot
   }
   return {config,data};
 }
+// Node's fetch turned `cache: 'no-cache'` into this request header; ametherian-http keeps no cache,
+// so the header is sent explicitly and the request on the wire is unchanged.
+const NO_CACHE = Object.freeze({'cache-control':'max-age=0'});
 export async function checkPublished(name, {origin = 'https://akasammythepuppy.me', waitMs = 240000} = {}) {
+  const fetchSite = siteFetch(origin);
   const {config,data} = await checkFeed(name,'local');
   const deadline = Date.now() + waitMs;
   do {
     try {
-      const response = await fetch(new URL(config.file,origin),{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+      const response = await fetchSite(new URL(config.file,origin),{headers:NO_CACHE,signal:AbortSignal.timeout(15000)});
       assert.equal(response.status,200,`${name}: public feed status`);
       assert.deepEqual(await response.json(),data,`${name}: waiting for published snapshot`);
-      const page = await fetch(new URL(config.page,origin),{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+      const page = await fetchSite(new URL(config.page,origin),{headers:NO_CACHE,signal:AbortSignal.timeout(15000)});
       assert.equal(page.status,200,`${name}: public page status`);
       verifyRendered(name,data,await page.text());
       console.log(`[feed-check] ${name}: public data and initial HTML verified`);

@@ -2,9 +2,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import lighthouse from 'lighthouse';
 import { launch } from 'chrome-launcher';
+import { siteFetch } from './lib/http.mjs';
 
 const base = process.argv[2] || 'https://akasammythepuppy.me';
 const label = process.argv[3] || 'live';
+const fetchSite = siteFetch(base);
 if (!/^[a-z0-9-]+$/.test(label)) throw new Error('Use a simple report label');
 const output = path.resolve('.astro/regression', label);
 await fs.mkdir(output, {recursive:true});
@@ -12,11 +14,11 @@ await fs.mkdir(output, {recursive:true});
 // dying server does not error: it returns real-looking but degraded scores, which reads as a site
 // regression. One run during this audit reported best-practices 96 and SEO 92 on the home page
 // purely because the preview had exited part-way through.
-const preflight = await fetch(base, { redirect: 'manual' })
+const preflight = await fetchSite(base, { redirect: 'manual' })
   .catch((error) => { throw new Error(`${base} is not serving (${error.message}); start the preview with npm run preview and retry rather than trusting the scores`); });
 if (!preflight.ok) throw new Error(`${base} answered ${preflight.status} before measuring; fix the origin rather than trusting the scores`);
 
-const sitemap = await (await fetch(new URL('/sitemap.xml',base))).text();
+const sitemap = await (await fetchSite(new URL('/sitemap.xml',base))).text();
 const selected = process.argv[4]?.split(',');
 const discovered = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 // A sitemap that fails to load, or loads with no <loc> entries, must not read as a pass:

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { toolFetch } from './lib/http.mjs';
 
 const SITE = 'https://akasammythepuppy.me';
 const XML = 'http://www.sitemaps.org/schemas/sitemap/0.9';
@@ -40,7 +41,7 @@ export function assertRedirect(source, status, location) {
 }
 
 async function get(url, agent = 'Sammy-Canonical-Delivery-Check/1.0') {
-  return fetch(url, {
+  return toolFetch(url, {
     redirect: 'manual',
     signal: AbortSignal.timeout(15000),
     headers: { 'user-agent': agent }

@@ -1,5 +1,43 @@
 # Screaming Frog follow-up regression log
 
+## Ametherian: the site's own checks — 2026-11-26
+
+- **Five tools that check the site itself moved off Node's fetch (undici)**:
+  `check-canonical-delivery.mjs` (onto `toolFetch`; production only), and `check-revalidation.mjs`,
+  `check-feed-delivery.mjs` (`checkPublished`), `served-translations.mjs` and `test-lighthouse.mjs`
+  (onto `siteFetch(base)`). `siteFetch` returns `toolFetch` for a public origin. Only when the base is
+  `localhost`, `127.0.0.1` or `[::1]` does it return a second client whose policy adds the `loopback`
+  category; private and metadata addresses stay blocked, and `toolFetch` is unchanged.
+- **`notify-live-indexing.mjs` still reached undici** through `checkPublished`, even though step 2
+  had moved the tool itself. Fixed by the same change.
+- **`cache: 'no-cache'` would have been silently dropped.** ametherian-http has no cache and ignores
+  that option. Node's fetch turned it into `cache-control: max-age=0` (confirmed against a local
+  server), so `checkPublished` now sends that header explicitly. A test holds it.
+- **Default headers differ.** Node sends `accept: */*`, `accept-language: *`, `sec-fetch-mode: cors`
+  and `user-agent: node`; ametherian-http sends `user-agent: ametherian-http/0.1.0` and no `accept`.
+  The Worker only logs the user agent and never varies on either header; the canonical check sets
+  its own user agent on every request.
+- **The production-only checks could not run from the cloud session**: its network policy refuses
+  `akasammythepuppy.me`, so Node's fetch failed with ENOTFOUND (and with a proxy 403 once pointed at
+  the proxy). Instead, against `npm run preview`, `check-revalidation.mjs` gave identical reports
+  before and after (1,579 checks, 0 failures; same status, robots, ETag and type on every request),
+  and `servedTranslations()` returned the same 77 pages. `npm run check:live` should be run once
+  from a machine that can reach the site.
+- **Remaining undici is build tooling**: `npm ls undici` lists it under `astro` (unifont → undici
+  8.12.3) and `wrangler` (miniflare, @cloudflare/workers-utils → undici 7.30.2). axios is not
+  installed. In-process Worker tests (`worker.fetch`, `env.X.fetch`) make no network requests and
+  are unchanged.
+- **Release sequence (cloud session, Linux, Node 22.23.5):** `test:delivery` 247/247, build,
+  `test:worker` 287/287, `test:built` 2,321/2,321, `audit.py` (106 pages), `test:browser`,
+  `test-responsive-a11y` (376 checks), `test-themes` (184 routes) and `check-revalidation` against the
+  preview (1,594 checks) all passed.
+- **`test-text-fit` first failed with 6 problems, the same 6 on the unchanged code**: "Sammy"
+  breaking in the `/ja/live/` and `/zh-cn/live/` H1 at 768px, and "продуктом." in the `/ru/about/`
+  H2 at 320px. The cloud container has Inter installed as a system font, so Chrome set the headings
+  in Inter ExtraBold; `check-text-font.mjs` reported it ("expected Liberation Sans"). With the CI
+  font setup (`tools/ci-fonts.conf`) and Inter hidden from fontconfig, as on the Ubuntu runner,
+  `test-text-fit` passes on all 184 routes and `npm run test:a11y` passes. No site change was needed.
+
 ## Ametherian, step 3: the Worker's feed import and GitHub calls — 2026-11-25
 
 - **`feed-import.js` and `github-content.js` now use `@foulfoxhacks/ametherian-http/edge`**, imported

@@ -37,6 +37,44 @@
   in Inter ExtraBold; `check-text-font.mjs` reported it ("expected Liberation Sans"). With the CI
   font setup (`tools/ci-fonts.conf`) and Inter hidden from fontconfig, as on the Ubuntu runner,
   `test-text-fit` passes on all 184 routes and `npm run test:a11y` passes. No site change was needed.
+  This also explains the same 6 problems recorded below for the robots.txt release (including its
+  long-link one on `/changelog/mellozone-child-safety-standards/`, which passes in the CI font too).
+## Admin Keys: Scheduled publishing could never be saved — 2026-11-26
+
+- **Symptom:** saving App ID and private key under Scheduled publishing on `/admin/keys` answered
+  “That change wasn’t recognised.” (reported by Sammy, signed in with Google).
+- **Cause:** `admin/src/pages/admin/keys.astro` accepted a group only if it matched `/^[a-z]{1,20}$/`;
+  the group added for scheduled publishing is `github-app`, so every save and clear of it was refused
+  in the console before reaching `/keys/save`. `discord` and `google` passed, which hid it.
+- **Fix:** `admin/src/lib/keys.js` exports `KEY_GROUP_NAME` (`/^[a-z][a-z0-9-]{0,31}$/`), used by the
+  page. `admin/tools/test-unit.mjs` imports the Worker's `KEY_GROUPS` and fails if any group id
+  doesn't match it.
+- **Checks:** from `admin/`, `test:unit`, `build`, `test:built` and `wrangler deploy --dry-run` passed.
+- **Not a site bug:** the same report's GitHub sign-in 429 is GitHub refusing the OAuth token
+  exchange (the callback shows “GitHub answered with HTTP 429 instead of a token”); the site has no
+  sign-in rate limit.
+
+## robots.txt: training crawlers disallowed — 2026-11-26
+
+- **Policy mismatch since the Astro rewrite (`71b4d97`):** the header reserves the site from
+  dedicated training and bulk-dataset crawlers, but their named group said `Allow: /` with no
+  `Content-Signal`. A named group replaces `*`, so they got an unconditional allow. Found by the
+  2026-11-25 SEO audit (finding 1) and its agent-readiness script.
+- **Fix:** that group now says `Disallow: /` and repeats `Content-Signal: search=yes,ai-train=no,use=reference`.
+  Search, AI-search, user-directed, link-preview and SEO groups are unchanged.
+- **Guard:** `tools/audit.py` now fails if `GPTBot`, `ClaudeBot`, `CCBot`, `Google-Extended`,
+  `Applebot-Extended`, `Bytespider` or `meta-externalagent` may fetch `/`, next to its check that
+  search and AI-search crawlers can fetch every route and asset.
+- **Checks (Linux cloud container):** `test:delivery`, `build`, `test:worker`, `test:built` (after
+  `node tools/indexing-surface.mjs --write`; the first run failed on the intended `robots.txt` hash),
+  `audit.py`, `test:browser` (0 failures, 106 routes) and `test-responsive-a11y` (0 failures, 376
+  checks) passed. **`test:a11y` exited 1 in `test-text-fit`** with 6 problems on pages this release
+  did not touch: a long link past the edge at 320px on `/changelog/mellozone-child-safety-standards/`,
+  "продуктом." split in the `/ru/about/` H2 at 320px (twice, once with larger text), and "Sammy"
+  split in the `/ja/live/` and `/zh-cn/live/` H1 at 768px. The same suite passed on Windows for
+  `827590d`; the container has a different system font (the body stack is `system-ui`/Segoe UI) and
+  no CJK fonts, so wrap points differ. Not fixed here; to re-check on Windows and, if any reproduce,
+  fix in the page's stylesheet.
 
 ## Ametherian, step 3: the Worker's feed import and GitHub calls — 2026-11-25
 

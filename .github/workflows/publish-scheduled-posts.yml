@@ -14,8 +14,10 @@ name: Publish scheduled posts
 # day (AGENTS.md rule 13). An idle day costs one commit.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "34 * * * *"
+  # Schedule disabled 2026-11-26: GitHub Actions billing blocks private-repo runs.
+  # Restore by uncommenting the next lines once billing works.
+  # schedule:
+    # - cron: "34 * * * *"
 
 permissions:
   contents: write

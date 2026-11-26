@@ -2,8 +2,10 @@ name: Update community blog feed
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "43 */6 * * *"
+  # Schedule disabled 2026-11-26: GitHub Actions billing blocks private-repo runs.
+  # Restore by uncommenting the next lines once billing works.
+  # schedule:
+    # - cron: "43 */6 * * *"
 
 permissions:
   contents: write

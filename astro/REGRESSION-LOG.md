@@ -1,5 +1,17 @@
 # Screaming Frog follow-up regression log
 
+## robots.txt: training crawlers disallowed — 2026-11-26
+
+- **Policy mismatch since the Astro rewrite (`71b4d97`):** the header reserves the site from
+  dedicated training and bulk-dataset crawlers, but their named group said `Allow: /` with no
+  `Content-Signal`. A named group replaces `*`, so they got an unconditional allow. Found by the
+  2026-11-25 SEO audit (finding 1) and its agent-readiness script.
+- **Fix:** that group now says `Disallow: /` and repeats `Content-Signal: search=yes,ai-train=no,use=reference`.
+  Search, AI-search, user-directed, link-preview and SEO groups are unchanged.
+- **Guard:** `tools/audit.py` now fails if `GPTBot`, `ClaudeBot`, `CCBot`, `Google-Extended`,
+  `Applebot-Extended`, `Bytespider` or `meta-externalagent` may fetch `/`, next to its check that
+  search and AI-search crawlers can fetch every route and asset.
+
 ## Ametherian, step 3: the Worker's feed import and GitHub calls — 2026-11-25
 
 - **`feed-import.js` and `github-content.js` now use `@foulfoxhacks/ametherian-http/edge`**, imported

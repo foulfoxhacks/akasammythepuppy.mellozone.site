@@ -133,6 +133,8 @@ Allow: /
 # ---------------------------------------------------------------------------
 # DEDICATED MODEL-TRAINING, EXTENDED-USE, AND BULK-DATASET CRAWLERS
 # Search-specific and user-directed counterparts remain allowed above.
+# These tokens are disallowed site-wide, as the policy at the top states. A
+# named group does not inherit the wildcard group, so the signal is repeated.
 # ---------------------------------------------------------------------------
 User-agent: Applebot-Extended
 User-agent: Google-Extended
@@ -151,7 +153,8 @@ User-agent: AI2Bot-DeepResearchEval
 User-agent: DigitalOceanGenAICrawler
 User-agent: img2dataset
 User-agent: laion-huggingface-processor
-Allow: /
+Content-Signal: search=yes,ai-train=no,use=reference
+Disallow: /
 
 # Sitemap Location:
 Sitemap: https://akasammythepuppy.me/sitemap.xml

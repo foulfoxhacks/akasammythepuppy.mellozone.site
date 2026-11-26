@@ -662,6 +662,11 @@ else:
         for route in (*ROUTES.values(), "/assets/css/", "/assets/js/", "/assets/images/"):
             if not crawler_policy.can_fetch(crawler, f"{BASE}{route}"):
                 errors.append(f"robots.txt blocks {crawler} from {route}")
+    # The policy header reserves the site from dedicated training and bulk-dataset crawlers. Until
+    # 2026-11-26 their group said Allow: / with no Content-Signal, the opposite of that policy.
+    for crawler in ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider", "meta-externalagent"):
+        if crawler_policy.can_fetch(crawler, f"{BASE}/"):
+            errors.append(f"robots.txt lets training crawler {crawler} fetch /")
 
 # The Person check above covers canonical pages only, so nothing noticed the 404 page giving its
 # contact address as contact@akasammythepup.me. Every mail link in every built page must use the

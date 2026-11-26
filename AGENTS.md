@@ -53,3 +53,11 @@ For every repository change, including follow-up work:
 30. Before deployment, from `admin/`: `npm run test:unit`, `npm run build`, `npm run test:built`, `npx wrangler deploy --dry-run`. The `Validate admin console` workflow runs these.
 31. Data behind the creator site's secrets reaches the console only through the creator Worker's backend at `admin-backend.internal` (`backendRequest`), over the console's `SITE` binding, with the browser's session cookie checked there like any admin page. Never copy a creator secret to the console, and never give that hostname a route.
 32. Every signed-in admin page is the console's. The creator Worker draws only the security check, the sign-in pages and their errors (`admin-ui.js`); do not add signed-in pages there.
+
+## Social poller: `social-poller/` (social-poller and Stratus Social Workers)
+
+`social-poller/` holds the `social-poller` Worker (`wrangler.jsonc`, the creator site's `SOCIAL_POLLER` service binding) and the Stratus Social Worker (`wrangler.stratus.jsonc`, `stratussocial.mellozone.site`). It moved here from `foulfoxhacks/social-poller` on 2026-11-26 at commit `309a3bc`; that repository is the history before then. Rules 1, 3, 10 and 14 apply to it as written, with its own `social-poller/CHANGELOG.md` and `social-poller/REGRESSION-LOG.md`, and `social-poller/AGENTS.md` applies inside the folder. In addition:
+
+33. Before deployment, from `social-poller/`: `npm test`, `npm run check`, `npm run build`, `npm run build:stratus`. The `Validate social-poller` workflow runs these.
+34. D1 schema changes go in its `migrations/`, `oauth/migrations/` or `connections/migrations/` and are applied with `wrangler d1 migrations apply` before the push that needs them, because Workers Builds does not run migrations.
+35. The creator site reads it only through the `SOCIAL_POLLER` binding and validates every reply (`astro/worker/src/social-poller.js`). Never let a poller reply reach a page unvalidated, and never give the poller a creator secret.

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { indexingSurface } from './indexing-surface.mjs';
 import { buildNumber } from './stamp-build.mjs';
 import { frontmatter } from '../worker/src/entries.js';
+import { scorePage, scoreSummary } from './page-scores.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -118,12 +119,17 @@ export async function adminReport(dir = dist) {
       };
     })
     .sort((a, b) => Number(b.listed) - Number(a.listed) || a.path.localeCompare(b.path));
+  for (const page of pages) {
+    const file = path.join(dir, page.path.slice(1), 'index.html');
+    try { page.scores = scorePage(await fs.readFile(file, 'utf8'), page.path); } catch { page.scores = null; }
+  }
   return {
     generatedAt: new Date().toISOString(),
     build: buildNumber(),
     limits: {title: TITLE_MAX, descriptionMin: DESCRIPTION_MIN, descriptionMax: DESCRIPTION_MAX},
     sitemap: [...listed].sort(),
     pages,
+    scores: scoreSummary(pages),
     content: {blog: await entries('blog', listed), changelog: await entries('changelog', listed)},
     scheduler: await scheduler()
   };

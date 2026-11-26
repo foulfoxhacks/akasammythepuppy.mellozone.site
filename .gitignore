@@ -12,8 +12,8 @@ astro/worker-configuration.d.ts
 # Local backups taken before dependency surgery (package.before-*.json, package-lock.before-*.json)
 astro/*.before-*.json
 
-# Independent social-poller repository (not a site deployment input)
-/social-poller/
+# social-poller/ is tracked since 2026-11-26; its own .gitignore keeps out node_modules, .wrangler,
+# env files and generated types.
 
 # Local performance and browser artifacts
 astro/*.cpuprofile

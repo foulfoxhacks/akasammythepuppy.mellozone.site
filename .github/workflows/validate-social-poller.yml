@@ -1,0 +1,39 @@
+name: Validate social-poller
+
+# The social-poller and Stratus Social Workers, moved here from foulfoxhacks/social-poller on
+# 2026-11-26. Workers Builds deploys them from social-poller/; this runs their checks.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "social-poller/**"
+      - ".github/workflows/validate-social-poller.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "social-poller/**"
+      - ".github/workflows/validate-social-poller.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: social-poller
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: social-poller/package-lock.json
+      - run: npm ci --ignore-scripts=false
+      - run: npm test
+      - run: npm run check
+      - run: npm run build
+      - run: npm run build:stratus

@@ -14,9 +14,9 @@ const SESSION_TOUCH_SECONDS = 60;
 /** Pages served by the console's Worker. Everything else under /admin is still served here. */
 export const CONSOLE_PATHS = [
   /^\/admin\/?$/,
-  /^\/admin\/(activity|sessions|system)\/?$/,
+  /^\/admin\/(activity|sessions|system|security)\/?$/,
   /^\/admin\/(guestbook|settings|seo|backup)(\/.*)?$/,
-  /^\/admin\/(reports|keys|connections|alerts)(\/.*)?$/,
+  /^\/admin\/(reports|keys|connections|alerts|social)(\/.*)?$/,
   /^\/admin\/content(\/.*)?$/,
   /^\/admin\/(redirects|maintenance|flags)\/?$/,
   /^\/admin\/api\/console\//

@@ -20,6 +20,9 @@ import { entryStatus, filterLibrary, filterQuery, filtering, readFilters } from 
 import { CONSOLE_PATHS } from '../../astro/worker/src/admin-console.js';
 import { KEY_GROUPS } from '../../astro/worker/src/admin-keys.js';
 import { KEY_GROUP_NAME } from '../src/lib/keys.js';
+import { SOCIAL_ITEM_KEY } from '../src/lib/social.js';
+import { findingSeverity, severityCounts } from '../src/lib/security.js';
+import { ITEM_KEY } from '../../astro/worker/src/social-feed.js';
 
 const schema = await fs.readFile(new URL('../../astro/tools/site-db.sql', import.meta.url), 'utf8');
 
@@ -100,7 +103,7 @@ test('every console page is one the site Worker forwards, and the other way roun
   // it doesn't forward would be unreachable, and a forwarded path the console doesn't map is a 404.
   const pages = ['/admin', '/admin/', '/admin/guestbook', '/admin/settings', '/admin/seo', '/admin/backup', '/admin/backup/all.json',
     '/admin/backup/reports.csv', '/admin/activity', '/admin/sessions', '/admin/system', '/admin/api/console/preferences',
-    '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts',
+    '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts', '/admin/social', '/admin/security',
     '/admin/content', '/admin/content/new', '/admin/content/edit', '/admin/content/save', '/admin/content/import',
     '/admin/redirects', '/admin/maintenance', '/admin/flags',
     '/admin/content/history', '/admin/content/diff'];
@@ -362,4 +365,23 @@ test('the Keys page accepts the name of every group of keys the site Worker has'
   for (const group of KEY_GROUPS) assert.match(group.id, KEY_GROUP_NAME, `${group.id} could never be saved or cleared`);
   assert.match('github-app', KEY_GROUP_NAME);
   for (const odd of ['', 'GitHub', '../keys', '-app', 'a'.repeat(40)]) assert.doesNotMatch(odd, KEY_GROUP_NAME);
+});
+
+test('the Social feed page and the site Worker agree on what a post key looks like', () => {
+  assert.equal(SOCIAL_ITEM_KEY.source, ITEM_KEY.source);
+  assert.match('bluesky:at://did:plc:abc/app.bsky.feed.post/3k', SOCIAL_ITEM_KEY);
+  assert.match('tiktok:7708908369247046942', SOCIAL_ITEM_KEY);
+  for (const odd of ['x:1', 'tiktok:', 'tiktok:<script>', `tiktok:${'a'.repeat(300)}`]) assert.doesNotMatch(odd, SOCIAL_ITEM_KEY);
+  assert.equal(requirementFor('/admin/social', 'GET'), 'settings:read:all');
+  assert.equal(requirementFor('/admin/social', 'POST'), 'settings:manage:all', 'refreshing and hiding need settings:manage');
+});
+
+test('the Security page rates a finding by NVD first, then the advisory, and counts every one', () => {
+  assert.equal(findingSeverity({nvd: {severity: 'CRITICAL'}, severity: 'LOW'}), 'critical');
+  assert.equal(findingSeverity({severity: 'MODERATE'}), 'medium');
+  assert.equal(findingSeverity({severity: '<b>'}), 'unrated');
+  assert.equal(findingSeverity({}), 'unrated');
+  const counts = severityCounts([{severity: 'HIGH'}, {nvd: {severity: 'HIGH'}}, {}]);
+  assert.deepEqual(counts, {critical: 0, high: 2, medium: 0, low: 0, unrated: 1});
+  assert.equal(requirementFor('/admin/security', 'POST'), 'settings:manage:all');
 });

@@ -17,7 +17,8 @@ export const GROUPS = [
   {label: 'Engagement', items: [
     {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:read:all', count: 'guestbook', counted: 'waiting'},
     {href: '/admin/reports', label: 'Reports', permission: 'forms:read:all', count: 'reports', counted: 'stored'},
-    {href: '/admin/alerts', label: 'Live alerts', permission: 'settings:read:all'}
+    {href: '/admin/alerts', label: 'Live alerts', permission: 'settings:read:all'},
+    {href: '/admin/social', label: 'Social feed', permission: 'settings:read:all'}
   ]},
   {label: 'Site', items: [
     {href: '/admin/settings', label: 'Settings', permission: 'settings:read:all'},
@@ -30,6 +31,7 @@ export const GROUPS = [
   ]},
   {label: 'System', items: [
     {href: '/admin/system', label: 'System', permission: 'settings:read:all'},
+    {href: '/admin/security', label: 'Security', permission: 'settings:read:all'},
     {href: '/admin/maintenance', label: 'Maintenance', permission: 'settings:read:all'},
     {href: '/admin/flags', label: 'Feature flags', permission: 'settings:read:all'},
     {href: '/admin/connections', label: 'Connections', permission: 'settings:read:all'},

@@ -43,6 +43,9 @@ import { COMMIT_SHA, ENTRY_FILE, INSTALL_URL, commitDetails, entryHistory, readE
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
 import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
 import { probePath } from './redirects.js';
+import { refreshNow, setHidden, socialStatus } from './social-feed.js';
+import { testApp } from './github-app.js';
+import { runSecurityWatchNow, securityReport } from './security-watch.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -866,11 +869,34 @@ export async function backendRequest(request, env) {
   // Keys (admin-keys.js): what is set and where from, a secret only by its last four characters.
   // A change needs a sign-in from the last 15 minutes, checked here as well as in the console.
   if (path === '/keys' && !isPost) return json({groups: await keyGroups(env, SITE_ORIGIN)});
+  if (path === '/keys/test' && isPost) {
+    if (String(body.group ?? '') !== 'github-app') return json({error: 'Only Scheduled publishing can be tested here.'}, 400);
+    const result = await testApp(env);
+    return json(result, result.error ? 400 : 200);
+  }
   const keysAction = path.match(/^\/keys\/(save|clear)$/);
   if (keysAction && isPost) {
     if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
     const result = await changeKeys(env, String(body.group ?? ''), keysAction[1], body.values ?? {});
     return json(result, result.error === 'unknown_group' ? 404 : result.error ? 400 : 200);
+  }
+
+  // The security watch (security-watch.js): the latest report, and a run now.
+  if (path === '/security' && !isPost) return json({report: await securityReport(env)});
+  if (path === '/security/run' && isPost) {
+    const result = await runSecurityWatchNow(env);
+    return json(result, result.error ? 409 : 200);
+  }
+
+  // The social feed (social-feed.js): its state, a refresh now, and the hide list.
+  if (path === '/social' && !isPost) return json(await socialStatus(env));
+  if (path === '/social/refresh' && isPost) {
+    const result = await refreshNow(env);
+    return json(result, result.error ? 409 : 200);
+  }
+  if (path === '/social/hide' && isPost) {
+    const result = await setHidden(env, body.key, body.hidden !== false);
+    return json(result, result.error ? 400 : 200);
   }
 
   // Live alerts (live-alerts.js, twitch-eventsub.js). Saving the Twitch secret is a key change too.

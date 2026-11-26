@@ -6,10 +6,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { appJwt, forgetTokenForTests, installationToken, privateKeyBytes } from '../worker/src/github-app.js';
+import { appJwt, forgetTokenForTests, installationToken, privateKeyBytes, testApp } from '../worker/src/github-app.js';
 import { REPOSITORY_ID } from '../worker/src/github-content.js';
 import { SITE_JOBS, indexNowChanged, publishScheduled, runSiteJobs } from '../worker/src/site-jobs.js';
-import { KEY_GROUPS } from '../worker/src/admin-keys.js';
+import { KEY_GROUPS, keyGroups } from '../worker/src/admin-keys.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const schema = await fs.readFile(path.join(root, 'tools/site-db.sql'), 'utf8');
@@ -226,4 +226,28 @@ test('the runner claims each job before running it, so overlapping alarms run it
   assert.equal((await runSiteJobs(env, {jobs, now: now + 300000})).length, 1);
   const row = env.SITE_DB.raw.prepare('SELECT last_status, last_detail FROM jobs WHERE name = ?').get('counted');
   assert.deepEqual({...row}, {last_status: 'ok', last_detail: 'did it'});
+});
+
+test('the Keys page can test the App: a fresh token every time, and a plain reason when it fails', async () => {
+  const env = {GITHUB_APP_ID: '4540226', GITHUB_APP_PRIVATE_KEY: PKCS1};
+  const good = fakeGitHub({files: {}});
+  const ok = await withFetch(good.handler, async () => {
+    await testApp(env);
+    return testApp(env);
+  });
+  assert.match(ok.message, /^Scheduled publishing works: .* owner\/repo\.$/);
+  assert.equal(good.calls.filter((call) => call.href.endsWith('/access_tokens')).length, 2, 'never the cached token');
+  const missing = fakeGitHub({files: {}, status: 404});
+  const failed = await withFetch(missing.handler, () => testApp(env));
+  assert.match(failed.error, /404.*installed on the repository/);
+  assert.ok(!failed.error.includes('PRIVATE KEY') && !failed.error.includes('ghs_'), 'no credential in the message');
+  assert.match((await testApp({})).error, /isn’t set up yet/);
+});
+
+test('the Keys page offers a .pem file and a Test button for the App only', async () => {
+  const groups = await keyGroups({}, 'https://akasammythepuppy.me');
+  const app = groups.find((group) => group.id === 'github-app');
+  assert.equal(app.testable, true);
+  assert.equal(app.fields.find((field) => field.name === 'GITHUB_APP_PRIVATE_KEY').file, '.pem');
+  assert.ok(groups.filter((group) => group.id !== 'github-app').every((group) => !group.testable));
 });

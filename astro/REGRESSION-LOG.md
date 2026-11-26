@@ -1,5 +1,100 @@
 # Screaming Frog follow-up regression log
 
+## SEO, GEO and AEO scores — 2026-11-26
+
+- **New:** `tools/page-scores.mjs` (`pageFacts`, `CHECKS`, `scorePage`, `scoreSummary`), called by
+  `admin-report.mjs` for every built page; `report.json` gains `pages[].scores` (failed check ids
+  only) and `scores` (average, four buckets, top four fixes, tips and weights once). Report 216 KB;
+  storing tips per page first made it 380 KB.
+- **Regex, not a DOM:** no HTML parser is installed; facts are read from `<main>` only (headings,
+  paragraphs, lists, links, images), plus the head and JSON-LD for the whole page.
+- **First build:** SEO 97, GEO 61, AEO 43 over 189 pages. Top gaps: GEO `markdown` (181 pages),
+  `summary` (127), `profiles` (111, the audit's Person `sameAs` finding 3), `substance` (89); AEO
+  `short-answers` (179), `qa-markup` (178), `questions` (171). Fixing these is copy work for Sammy
+  (rule 3), so nothing on the pages was changed.
+- **Test fix during the work:** the full-score sample page had about 470 words, under GEO's 500-word
+  `substance` check; the sample was lengthened.
+- **Ledger:** the first `test:delivery` run failed in `test-regression-ledger.mjs` (new check with no ledger row); rows added for the scores, the social feed job and the security watch.
+- **Console:** SEO page gains a Scores section (SVG bucket charts, classes only) and a Scores column
+  with a `<details>` list of tips per page.
+
+## Security watch: OSV, NVD and CISA KEV — 2026-11-26
+
+- **Inventory:** `tools/dependency-inventory.mjs` (prebuild, and committed for tests) writes
+  `worker/src/generated/dependency-inventory.js` from the lockfiles of `astro`, `admin`, `dev`,
+  `social-poller`, `retro-static`: 682 name@version rows with a project bitmask, dev-only flag and
+  whether it came from registry.npmjs.org. 26 KB in the bundle. Non-registry packages (Ametherian
+  release downloads, 6) are reported as unchecked.
+- **Job:** `security-watch` every 360 min in `site-jobs.js`. OSV `querybatch` (1 request for 676
+  packages), at most 8 `/v1/vulns/{id}` and 3 NVD `cveId=` lookups per run (NVD without a key is
+  5 requests per 30 s), the KEV JSON fetched only when a CVE isn't in the day's cache and searched
+  as text, not parsed whole (CPU). Details cached in KV (7 d OSV, 3 d NVD, 1 d KEV); later runs finish
+  what didn't fit. Report in KV `security:report`. Budget per run ≤ 13 requests so it can share an
+  alarm with the other jobs under Workers Free's 50.
+- **Test fixes during the work:** the first version of the ranking test expected the report to
+  complete on the second run; with 3 NVD lookups a run it takes several runs, which is the intent,
+  so the test now loops to completion and checks each advisory and CVE is fetched exactly once. Its
+  stand-in gave two advisories the same CVE, so 7 lookups for 13 findings is correct.
+- **Console:** `/admin/security` (System group; `CONSOLE_PATHS` gains `security`, rule 29), SVG bar
+  chart with classes only (rule 28), backend `/security` and `/security/run` (5-minute gap).
+- **Local:** `npm run audit:security` runs the same module from a machine and exits 1 on exploited,
+  critical or high. Not runnable in the cloud container (no route to the databases); it reaches
+  `fetch` and stops there.
+- **Size:** Worker 864.9 KiB (209.6 KiB gzip), up from 825.7 KiB (200.0 KiB gzip).
+- **Checks (Linux):** `astro/` test:delivery, build, test:worker (6 new), test:built, audit.py, dry run; `admin/` test:unit (26), build, test:built, dry run.
+- **Not yet measured:** CPU time of a production run.
+
+## Admin Keys: .pem file and App test — 2026-11-26
+
+- **File:** `keys.astro` forms with a `file` field are `multipart/form-data` (the middleware's CSRF
+  check already reads multipart). `<NAME>__file` fills `<NAME>` only when the box is empty; over
+  16 KB is refused before reading. `FIELD_NAME` can't match `__file`, so the File itself is never
+  sent as a value.
+- **Test:** backend POST `/keys/test` (session required, `github-app` only) calls `testApp`
+  (`github-app.js`), which clears the cached installation token first, so a key saved seconds ago is
+  the one tried. 404/401 get a plain hint; the message is built from GitHub's status and message
+  only.
+- **Checks:** `test-site-jobs.mjs` (9), the new `test-admin-connections.mjs` case, `admin/` unit tests.
+
+## Admin console: Social feed page — 2026-11-26
+
+- **New:** `admin/src/pages/admin/social.astro` (route in `permissions.js`: GET `settings:read:all`,
+  POST `settings:manage:all`, audited as `social.refresh` / `social.hide` / `social.show`), nav item
+  under Engagement. Backend routes in `admin-connections.js`: GET `/social`, POST `/social/refresh`
+  (409 inside a minute of the last run), POST `/social/hide`; helpers `socialStatus`, `refreshNow`,
+  `setHidden` in `social-feed.js`. Post keys are checked by the same pattern on both sides
+  (`admin/src/lib/social.js` = `ITEM_KEY`, asserted in `admin/tools/test-unit.mjs`).
+- **`CONSOLE_PATHS` changed** (`social` added to the reports/keys group). Rule 29: deploy the console
+  by hand before pushing. Either order only gives a temporary 404 on `/admin/social`.
+- **Test fix during the work:** the first session test failed with 400 because `stubEnv()` has no
+  `FEEDS`; `setHidden` correctly refuses without storage. The test now supplies a KV.
+- **Checks (Linux):** `admin/`: `test:unit` (25), `build`, `test:built`, `wrangler deploy --dry-run`.
+  `astro/`: see the commit's release run.
+
+## Social feed: refreshed by the site clock — 2026-11-26
+
+- **Stale since 2026-11-17:** `social-feed.json` was refreshed only by `update-social-feed.yml`; Actions
+  stopped starting jobs (billing), and `d1443ce` then removed its schedule. 9 days against a 2-day budget.
+- **Now:** `worker/src/social-feed.js`, job `social-feed` (60 min) in `site-jobs.js`. Reads the feed and
+  `social-cache/` tree by GraphQL, fetches TikTok and Instagram with `usableGrant`, Bluesky AppView,
+  YouTube channel RSS; mirrors `resolveSource`/`selectFeedItems` from `poll-social-feed.mjs`; commits
+  with `createCommitOnBranch` (`expectedHeadOid`) only when items or source states change, or once per
+  UTC day for `polledAt`. Unreferenced cache files are deleted in the same commit.
+- **Workers Free limits:** at most `MAX_DOWNLOADS` (3) image downloads per run, each at most 600 KB,
+  checked by magic bytes (JPEG/PNG/WebP). Images are committed unconverted; new prebuild step
+  `tools/convert-feed-images.mjs` converts them to 960px WebP, writes nothing when nothing needs it,
+  and keeps originals if sharp can't load. Not yet measured: CPU time of a run with three images
+  in production; a failed run is recorded on the System page's jobs list.
+- **Differences from the Node tool:** no YouTube Data API key (RSS only); Instagram through the console
+  connection only (Graph API, numeric account ID); hide list in KV `social:hidden`. The tool and its
+  workflow are unchanged and manual-only; the two must not both be run.
+- **Errors published in the feed** pass through `scrub()`, which blanks `access_token=`, `key=`,
+  `token=`, `client_secret=` values and Bearer tokens. A test proves a token in a thrown message is
+  not published.
+- **Checks (Linux):** `test:delivery`, `build`, `test:worker` (incl. 10 new tests in
+  `tools/test-social-feed-job.mjs`), `test:built`, `audit.py`, `wrangler deploy --dry-run` passed.
+  Worker 821.4 KiB (198.4 KiB gzip), up from 803.5 KiB (193.7 KiB gzip).
+
 ## Ametherian: the site's own checks — 2026-11-26
 
 - **Five tools that check the site itself moved off Node's fetch (undici)**:

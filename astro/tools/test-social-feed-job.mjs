@@ -1,0 +1,294 @@
+// The social feed on the site's own clock (worker/src/social-feed.js) and the build step that turns
+// its committed preview images into WebP (tools/convert-feed-images.mjs).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { generateKeyPairSync } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { forgetTokenForTests } from '../worker/src/github-app.js';
+import { REPOSITORY_ID } from '../worker/src/github-content.js';
+import { SITE_JOBS } from '../worker/src/site-jobs.js';
+import {
+  CACHE_DIR, FEED_PATH, FETCHERS, HIDDEN_KEY, MAX_DOWNLOADS, MAX_IMAGE_BYTES, blueskyItems, imageType, instagramItems,
+  refreshNow, refreshSocialFeed, resolveSource, selectFeedItems, setHidden, socialStatus, tiktokItems, youtubeItems
+} from '../worker/src/social-feed.js';
+import { convertFeedImages, needsConversion } from './convert-feed-images.mjs';
+
+const {privateKey} = generateKeyPairSync('rsa', {modulusLength: 2048});
+const PEM = privateKey.export({type: 'pkcs1', format: 'pem'});
+const NOW = Date.parse('2026-11-26T12:00:00Z');
+const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, ...new Array(60).fill(7)]);
+const kv = (entries = {}) => {
+  const store = new Map(Object.entries(entries));
+  return {store, get: async (key) => store.get(key) ?? null, put: async (key, value) => { store.set(key, value); }, delete: async (key) => { store.delete(key); }};
+};
+const env = (extra = {}) => ({GITHUB_APP_ID: '4540226', GITHUB_APP_PRIVATE_KEY: PEM, ADMIN_GRANTS: kv(), FEEDS: kv(), ...extra});
+
+const item = (platform, id, published, extra = {}) => ({id, platform, kind: 'post', title: id, text: id, url: `https://example.com/${platform}/${id}`, published, ...extra});
+
+/** GitHub (App token, repository, GraphQL read and commit) plus whatever else the test serves. */
+function fakeWorld({feed, cache = ['.gitkeep'], other = () => null}) {
+  const commits = [];
+  const requests = [];
+  const handler = async (url, init = {}) => {
+    const href = String(url);
+    requests.push(href);
+    if (href === `https://api.github.com/repositories/${REPOSITORY_ID}/installation`) return Response.json({id: 77});
+    if (href === 'https://api.github.com/app/installations/77/access_tokens') return Response.json({token: 'ghs_x', expires_at: new Date(Date.now() + 3600000).toISOString()}, {status: 201});
+    if (href === `https://api.github.com/repositories/${REPOSITORY_ID}`) return Response.json({full_name: 'owner/repo'});
+    if (href === 'https://api.github.com/graphql') {
+      const {query, variables} = JSON.parse(init.body);
+      if (query.startsWith('mutation')) {
+        commits.push(variables.input);
+        return Response.json({data: {createCommitOnBranch: {commit: {oid: 'c0ffee', url: 'https://github.com/c'}}}});
+      }
+      return Response.json({data: {repository: {
+        ref: {target: {oid: 'head-1'}},
+        feed: feed === undefined ? null : {text: JSON.stringify(feed)},
+        cache: {entries: cache.map((name) => ({name}))}
+      }}});
+    }
+    const answer = await other(href, init);
+    if (answer) return answer;
+    throw new Error(`unexpected fetch ${href}`);
+  };
+  return {commits, requests, handler};
+}
+
+async function withFetch(handler, run) {
+  const original = globalThis.fetch;
+  globalThis.fetch = handler;
+  forgetTokenForTests();
+  try { return await run(); } finally { globalThis.fetch = original; forgetTokenForTests(); }
+}
+
+const decode = (change) => JSON.parse(Buffer.from(change.contents, 'base64').toString('utf8'));
+const fixed = (items) => async () => ({configured: true, items});
+
+test('the job is on the site clock, hourly', () => {
+  const job = SITE_JOBS.find((entry) => entry.name === 'social-feed');
+  assert.ok(job, 'registered');
+  assert.equal(job.everyMinutes, 60);
+});
+
+test('each platform reply becomes feed items, and only https links and images are kept', () => {
+  const [tiktok] = tiktokItems({data: {videos: [{id: '71', title: 'Hi there. More', create_time: 1764158400, cover_image_url: 'http://insecure/x.jpg', share_url: 'https://www.tiktok.com/@a/video/71', duration: 9}]}});
+  assert.equal(tiktok.published, '2025-11-26T12:00:00.000Z');
+  assert.equal(tiktok.imageRemote, null, 'an http image is dropped');
+  assert.equal(tiktok.title, 'Hi there.');
+  const [reel, photo] = instagramItems({data: [
+    {id: '1', caption: 'Reel', media_type: 'VIDEO', thumbnail_url: 'https://cdn/t.jpg', media_url: 'https://cdn/v.mp4', permalink: 'https://instagram.com/p/1', timestamp: '2026-11-20T00:00:00Z'},
+    {id: '2', caption: '', media_type: 'IMAGE', media_url: 'https://cdn/p.jpg', permalink: 'javascript:alert(1)', timestamp: '2026-11-21T00:00:00Z'},
+    {id: '3', caption: 'ok', media_type: 'IMAGE', media_url: 'https://cdn/q.jpg', permalink: 'https://instagram.com/p/3', timestamp: '2026-11-22T00:00:00Z'}
+  ]});
+  assert.equal(reel.imageRemote, 'https://cdn/t.jpg', 'a reel shows its thumbnail');
+  assert.equal(photo.id, '3', 'a post without an https permalink is dropped');
+  const bluesky = blueskyItems({feed: [
+    {post: {uri: 'at://did/app.bsky.feed.post/abc', author: {handle: 'akasammythepuppy.me'}, record: {text: 'Hello', createdAt: '2026-11-25T00:00:00Z'}, embed: {images: [{thumb: 'https://cdn.bsky/x'}]}}},
+    {reason: {$type: 'repost'}, post: {uri: 'at://x/y/z', record: {text: 'repost', createdAt: '2026-11-25T00:00:00Z'}}},
+    {post: {uri: 'at://x/y/r', record: {text: 'reply', reply: {}, createdAt: '2026-11-25T00:00:00Z'}}}
+  ]});
+  assert.equal(bluesky.length, 1, 'reposts and replies are left out');
+  assert.equal(bluesky[0].url, 'https://bsky.app/profile/akasammythepuppy.me/post/abc');
+  const youtube = youtubeItems(`<feed><entry><yt:videoId>abcdefghijk</yt:videoId><link rel="alternate" href="https://www.youtube.com/shorts/abcdefghijk"/><title>Short &amp; sweet</title><published>2026-11-24T00:00:00Z</published><media:thumbnail url="https://i.ytimg.com/vi/abcdefghijk/hq.jpg"/></entry>
+    <entry><yt:videoId>bad</yt:videoId><link rel="alternate" href="https://evil.example/watch"/><title>x</title><published>2026-11-24T00:00:00Z</published></entry></feed>`);
+  assert.equal(youtube.length, 1);
+  assert.equal(youtube[0].format, 'short');
+  assert.equal(youtube[0].title, 'Short & sweet');
+});
+
+test('a failing or empty platform keeps its cached posts, and hidden posts never reach the feed', () => {
+  const cached = [item('tiktok', 'old', '2026-11-01T00:00:00Z')];
+  assert.equal(resolveSource({failure: 'HTTP 500'}, cached).items, cached);
+  assert.equal(resolveSource({configured: true, items: []}, cached).ok, false);
+  assert.equal(resolveSource({configured: false, items: []}, cached).configured, false);
+  const sources = {
+    tiktok: {items: Array.from({length: 10}, (_, index) => item('tiktok', `t${index}`, `2026-11-2${index % 10}T00:00:00Z`))},
+    bluesky: {items: [item('bluesky', 'b1', '2026-10-01T00:00:00Z'), item('bluesky', 'b2', '2026-10-02T00:00:00Z')]}
+  };
+  const chosen = selectFeedItems(sources, new Set(['tiktok:t9']));
+  assert.ok(chosen.some((entry) => entry.platform === 'bluesky'), 'an older platform still gets its share');
+  assert.ok(!chosen.some((entry) => entry.id === 't9'), 'the hidden post is gone');
+  assert.ok(chosen.every((entry, index) => index === 0 || Date.parse(chosen[index - 1].published) >= Date.parse(entry.published)), 'newest first');
+});
+
+test('only JPEG, PNG and WebP bytes are accepted as images', () => {
+  assert.equal(imageType(JPEG), 'jpg');
+  assert.equal(imageType(Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0])), 'png');
+  assert.equal(imageType(new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8 ')), 'webp');
+  assert.equal(imageType(new TextEncoder().encode('<svg onload=alert(1)>')), null);
+});
+
+test('without the GitHub App the job waits and touches nothing', async () => {
+  const world = fakeWorld({feed: {items: []}});
+  const result = await withFetch(world.handler, () => refreshSocialFeed({ADMIN_GRANTS: kv(), FEEDS: kv()}, NOW));
+  assert.match(result, /Waiting for the GitHub App/);
+  assert.equal(world.requests.length, 0);
+});
+
+test('new posts are committed with their images, old cache files removed, and the poll dated', async () => {
+  const previous = {version: 1, generatedAt: '2026-11-17T03:00:00Z', polledAt: '2026-11-17', itemCount: 1, sources: {}, items: [
+    {...item('bluesky', 'kept', '2026-11-10T00:00:00Z'), image: '/assets/social-cache/bluesky-aaa.webp', imageWidth: 300, imageHeight: 200, imageAlt: 'x'}
+  ]};
+  const world = fakeWorld({feed: previous, cache: ['.gitkeep', 'bluesky-aaa.webp', 'tiktok-stale.webp'], other: (href) => (href.startsWith('https://img/') ? new Response(JPEG) : null)});
+  const fetchers = {
+    tiktok: fixed([item('tiktok', 'new', '2026-11-25T00:00:00Z', {imageRemote: 'https://img/1'})]),
+    instagram: async () => { throw new Error('HTTP 400 access_token=SECRET'); },
+    bluesky: fixed([{...previous.items[0], image: undefined, imageWidth: undefined, imageHeight: undefined, imageAlt: undefined}]),
+    youtube: async () => ({configured: false, items: []})
+  };
+  const result = await withFetch(world.handler, () => refreshSocialFeed(env(), NOW, {fetchers}));
+  assert.equal(world.commits.length, 1, result);
+  const [commit] = world.commits;
+  assert.equal(commit.branch.branchName, 'main');
+  assert.equal(commit.expectedHeadOid, 'head-1', 'a commit only on top of what was read');
+  const feed = decode(commit.fileChanges.additions.find((change) => change.path === FEED_PATH));
+  assert.equal(feed.polledAt, '2026-11-26');
+  const tiktok = feed.items.find((entry) => entry.platform === 'tiktok');
+  assert.match(tiktok.image, /^\/assets\/social-cache\/tiktok-[0-9a-f]{18}\.jpg$/);
+  assert.equal(tiktok.imageRemote, undefined, 'the platform URL is not published');
+  assert.ok(commit.fileChanges.additions.some((change) => change.path === `${CACHE_DIR}/${tiktok.image.split('/').pop()}`));
+  const bluesky = feed.items.find((entry) => entry.platform === 'bluesky');
+  assert.equal(bluesky.image, '/assets/social-cache/bluesky-aaa.webp', 'an image already in the cache is reused');
+  assert.equal(bluesky.imageWidth, 300);
+  assert.deepEqual(commit.fileChanges.deletions, [{path: `${CACHE_DIR}/tiktok-stale.webp`}]);
+  assert.equal(feed.sources.instagram.ok, false);
+  assert.ok(!JSON.stringify(feed).includes('SECRET'), 'a token in an error message is never published');
+  assert.match(feed.sources.instagram.error, /access_token=\[hidden\]/);
+  assert.equal(feed.sources.youtube.configured, false);
+});
+
+test('no commit when nothing changed and today is already recorded', async () => {
+  const posts = [item('bluesky', 'b', '2026-11-20T00:00:00Z')];
+  const fetchers = {tiktok: fixed([]), instagram: fixed([]), bluesky: fixed(posts), youtube: fixed([])};
+  const first = fakeWorld({feed: {items: []}});
+  await withFetch(first.handler, () => refreshSocialFeed(env(), NOW, {fetchers}));
+  const published = decode(first.commits[0].fileChanges.additions.find((change) => change.path === FEED_PATH));
+  const second = fakeWorld({feed: published});
+  const result = await withFetch(second.handler, () => refreshSocialFeed(env(), NOW + 3600000, {fetchers}));
+  assert.equal(second.commits.length, 0, result);
+  assert.match(result, /^No change/);
+  const nextDay = fakeWorld({feed: published});
+  await withFetch(nextDay.handler, () => refreshSocialFeed(env(), NOW + 86400000, {fetchers}));
+  assert.equal(nextDay.commits.length, 1, 'a new day is recorded even without new posts');
+  assert.equal(nextDay.commits[0].message.headline, 'Record the social feed poll');
+  assert.equal(decode(nextDay.commits[0].fileChanges.additions[0]).generatedAt, published.generatedAt, 'generatedAt stays the last change');
+});
+
+test('a run downloads at most a few images, refuses large or non-image ones, and hides posts from the console', async () => {
+  const posts = Array.from({length: 6}, (_, index) => item('tiktok', `p${index}`, `2026-11-2${index}T00:00:00Z`, {imageRemote: `https://img/${index}`}));
+  posts.push(item('tiktok', 'big', '2026-11-19T00:00:00Z', {imageRemote: 'https://img/big'}));
+  const world = fakeWorld({feed: {items: []}, other: (href) => {
+    if (href === 'https://img/5') return new Response('<html>not an image</html>');
+    if (href === 'https://img/4') return new Response(new Uint8Array(MAX_IMAGE_BYTES + 1));
+    if (href.startsWith('https://img/')) return new Response(JPEG);
+    return null;
+  }});
+  const fetchers = {tiktok: fixed(posts), instagram: fixed([]), bluesky: fixed([]), youtube: fixed([])};
+  const hidden = env({FEEDS: kv({[HIDDEN_KEY]: JSON.stringify(['tiktok:p0'])})});
+  const result = await withFetch(world.handler, () => refreshSocialFeed(hidden, NOW, {fetchers}));
+  const downloads = world.requests.filter((href) => href.startsWith('https://img/'));
+  assert.equal(downloads.length, MAX_DOWNLOADS);
+  assert.match(result, /not a JPEG, PNG or WebP image/);
+  assert.match(result, /too large/);
+  const feed = decode(world.commits[0].fileChanges.additions.find((change) => change.path === FEED_PATH));
+  assert.ok(!feed.items.some((entry) => entry.id === 'p0'), 'hidden');
+  assert.equal(feed.items.filter((entry) => entry.image).length, 1, 'only the one valid download has an image');
+  assert.ok(feed.items.every((entry) => entry.image ? entry.imageAlt.startsWith('TikTok preview: ') : entry.imageAlt === ''));
+});
+
+test('the built-in fetchers report unconnected TikTok and Instagram as not configured, and read Bluesky and YouTube', async () => {
+  const requests = [];
+  const handler = async (url) => {
+    requests.push(String(url));
+    if (String(url).startsWith('https://public.api.bsky.app/')) return Response.json({feed: []});
+    if (String(url).startsWith('https://www.youtube.com/feeds/')) return new Response('<feed></feed>');
+    throw new Error(`unexpected ${url}`);
+  };
+  await withFetch(handler, async () => {
+    assert.deepEqual(await FETCHERS.tiktok(env()), {configured: false, items: []});
+    assert.deepEqual(await FETCHERS.instagram(env()), {configured: false, items: []});
+    assert.deepEqual(await FETCHERS.bluesky(env()), {configured: true, items: []});
+    assert.deepEqual(await FETCHERS.youtube(env()), {configured: true, items: []});
+  });
+  assert.equal(requests.length, 2);
+});
+
+test('the build converts committed images to WebP, and writes nothing when there is nothing to convert', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'feed-images-'));
+  const feed = path.join(directory, 'social-feed.json');
+  const items = [
+    {platform: 'tiktok', image: '/assets/social-cache/tiktok-a.jpg', imageWidth: null, imageHeight: null},
+    {platform: 'bluesky', image: '/assets/social-cache/bluesky-b.webp', imageWidth: 10, imageHeight: 10},
+    {platform: 'youtube', image: null}
+  ];
+  assert.deepEqual(items.map(needsConversion), [true, false, false]);
+  await fs.writeFile(feed, JSON.stringify({items}));
+  await fs.writeFile(path.join(directory, 'tiktok-a.jpg'), JPEG);
+  const load = async () => ({writeOptimizedCacheImage: async (_buffer, options) => {
+    await fs.writeFile(path.join(options.directory, `${options.filenamePrefix}-c.webp`), 'webp');
+    return {image: `${options.publicPrefix}${options.filenamePrefix}-c.webp`, imageWidth: 960, imageHeight: 540};
+  }});
+  assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 1, kept: 0});
+  const written = JSON.parse(await fs.readFile(feed, 'utf8'));
+  assert.deepEqual(written.items[0], {platform: 'tiktok', image: '/assets/social-cache/tiktok-c.webp', imageWidth: 960, imageHeight: 540});
+  await assert.rejects(fs.access(path.join(directory, 'tiktok-a.jpg')), 'the original is removed');
+  const stat = await fs.stat(feed);
+  assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 0, kept: 0});
+  assert.equal((await fs.stat(feed)).mtimeMs, stat.mtimeMs, 'untouched the second time');
+  written.items[0].image = '/assets/social-cache/tiktok-d.png';
+  await fs.writeFile(feed, JSON.stringify(written));
+  assert.deepEqual(await convertFeedImages({feed, directory, load: async () => { throw new Error('no sharp'); }}), {converted: 0, kept: 1}, 'without sharp the original stays');
+});
+
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE jobs (name TEXT PRIMARY KEY, every_minutes INTEGER NOT NULL, next_run_at TEXT NOT NULL, last_run_at TEXT, last_status TEXT, last_detail TEXT)`);
+  return {raw: db, prepare(sql) {
+    const statement = db.prepare(sql);
+    let args = [];
+    const api = {bind: (...values) => { args = values; return api; }, first: async () => statement.get(...args) ?? null, run: async () => ({meta: {changes: Number(statement.run(...args).changes)}})};
+    return api;
+  }};
+}
+
+test('the console hides and shows posts by key, and refuses anything else', async () => {
+  const store = env();
+  assert.deepEqual(await setHidden(store, 'tiktok:123', true), {ok: true, hidden: true});
+  assert.deepEqual(JSON.parse(store.FEEDS.store.get(HIDDEN_KEY)), ['tiktok:123']);
+  await setHidden(store, 'tiktok:123', false);
+  assert.deepEqual(JSON.parse(store.FEEDS.store.get(HIDDEN_KEY)), []);
+  for (const odd of ['', 'myspace:1', 'tiktok:<b>', 42, null]) assert.ok((await setHidden(store, odd, true)).error, String(odd));
+});
+
+test('Refresh now runs the job, records it, and waits a minute between runs', async () => {
+  const store = env({SITE_DB: d1()});
+  const world = fakeWorld({feed: {items: []}, other: (href) => {
+    if (href.startsWith('https://public.api.bsky.app/')) return Response.json({feed: []});
+    if (href.startsWith('https://www.youtube.com/feeds/')) return new Response('<feed></feed>');
+    return null;
+  }});
+  const first = await withFetch(world.handler, () => refreshNow(store, NOW));
+  assert.ok(first.message, JSON.stringify(first));
+  const row = store.SITE_DB.raw.prepare('SELECT * FROM jobs WHERE name = ?').get('social-feed');
+  assert.equal(row.last_status, 'ok');
+  assert.equal(row.last_run_at, new Date(NOW).toISOString());
+  const again = await withFetch(world.handler, () => refreshNow(store, NOW + 30000));
+  assert.match(again.error, /less than a minute ago/);
+  assert.equal(world.commits.length, 1, 'the second press did nothing');
+});
+
+test('the console reads the deployed feed, the job and the hide list', async () => {
+  const feed = {polledAt: '2026-11-26', generatedAt: '2026-11-26T01:00:00Z', sources: {tiktok: {ok: true, configured: true, count: 1}},
+    items: [{...item('tiktok', '9', '2026-11-25T00:00:00Z'), image: '/assets/social-cache/tiktok-a.webp'}]};
+  const store = env({SITE_DB: d1(), ASSETS: {fetch: async (request) => (new URL(request.url).pathname === '/assets/data/social-feed.json' ? Response.json(feed) : new Response(null, {status: 404}))}});
+  await setHidden(store, 'bluesky:x', true);
+  const status = await socialStatus(store);
+  assert.equal(status.polledAt, '2026-11-26');
+  assert.deepEqual(status.items, [{key: 'tiktok:9', platform: 'tiktok', title: '9', url: 'https://example.com/tiktok/9', published: '2026-11-25T00:00:00Z', image: '/assets/social-cache/tiktok-a.webp'}]);
+  assert.deepEqual(status.hidden, ['bluesky:x']);
+  assert.equal(status.appConfigured, true);
+  assert.equal(status.job, null);
+});

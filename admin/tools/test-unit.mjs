@@ -18,6 +18,8 @@ import { day, greeting, shortWhen, todo } from '../src/lib/format.js';
 import { diffLines, diffRows, diffStats, splitLines } from '../src/lib/diff.js';
 import { entryStatus, filterLibrary, filterQuery, filtering, readFilters } from '../src/lib/library.js';
 import { CONSOLE_PATHS } from '../../astro/worker/src/admin-console.js';
+import { KEY_GROUPS } from '../../astro/worker/src/admin-keys.js';
+import { KEY_GROUP_NAME } from '../src/lib/keys.js';
 
 const schema = await fs.readFile(new URL('../../astro/tools/site-db.sql', import.meta.url), 'utf8');
 
@@ -353,4 +355,11 @@ test('a long post with one change is compared quickly and folded to the change',
   ]);
   const rewritten = diffLines(lines.join('\n'), lines.map((line) => `${line}!`).join('\n'));
   assert.deepEqual(diffStats(rewritten), { added: 4000, removed: 4000 }, 'a full rewrite falls back to removed then added');
+});
+
+test('the Keys page accepts the name of every group of keys the site Worker has', () => {
+  assert.ok(KEY_GROUPS.length >= 3);
+  for (const group of KEY_GROUPS) assert.match(group.id, KEY_GROUP_NAME, `${group.id} could never be saved or cleared`);
+  assert.match('github-app', KEY_GROUP_NAME);
+  for (const odd of ['', 'GitHub', '../keys', '-app', 'a'.repeat(40)]) assert.doesNotMatch(odd, KEY_GROUP_NAME);
 });

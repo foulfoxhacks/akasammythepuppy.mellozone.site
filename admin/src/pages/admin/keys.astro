@@ -9,6 +9,7 @@ import State from '../../components/State.astro';
 import { backendJson } from '../../lib/backend.js';
 import { freshlySignedIn } from '../../lib/identity.js';
 import { when } from '../../lib/format.js';
+import { KEY_GROUP_NAME } from '../../lib/keys.js';
 
 const REAUTH = '/admin/reauth?next=%2Fadmin%2Fkeys';
 const FIELD_NAME = /^[A-Z][A-Z0-9_]{1,63}$/;
@@ -25,7 +26,7 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const action = form.get('do');
   const group = String(form.get('group') ?? '');
-  if ((action === 'save' || action === 'clear') && /^[a-z]{1,20}$/.test(group)) {
+  if ((action === 'save' || action === 'clear') && KEY_GROUP_NAME.test(group)) {
     const values = {};
     if (action === 'save') {
       for (const [name, value] of form.entries()) {

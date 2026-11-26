@@ -1,5 +1,20 @@
 # Screaming Frog follow-up regression log
 
+## Admin Keys: Scheduled publishing could never be saved — 2026-11-26
+
+- **Symptom:** saving App ID and private key under Scheduled publishing on `/admin/keys` answered
+  “That change wasn’t recognised.” (reported by Sammy, signed in with Google).
+- **Cause:** `admin/src/pages/admin/keys.astro` accepted a group only if it matched `/^[a-z]{1,20}$/`;
+  the group added for scheduled publishing is `github-app`, so every save and clear of it was refused
+  in the console before reaching `/keys/save`. `discord` and `google` passed, which hid it.
+- **Fix:** `admin/src/lib/keys.js` exports `KEY_GROUP_NAME` (`/^[a-z][a-z0-9-]{0,31}$/`), used by the
+  page. `admin/tools/test-unit.mjs` imports the Worker's `KEY_GROUPS` and fails if any group id
+  doesn't match it.
+- **Checks:** from `admin/`, `test:unit`, `build`, `test:built` and `wrangler deploy --dry-run` passed.
+- **Not a site bug:** the same report's GitHub sign-in 429 is GitHub refusing the OAuth token
+  exchange (the callback shows “GitHub answered with HTTP 429 instead of a token”); the site has no
+  sign-in rate limit.
+
 ## robots.txt: training crawlers disallowed — 2026-11-26
 
 - **Policy mismatch since the Astro rewrite (`71b4d97`):** the header reserves the site from

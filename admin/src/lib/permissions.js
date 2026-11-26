@@ -45,6 +45,7 @@ export const ROUTES = [
   {pattern: /^\/admin\/keys\/?$/, GET: 'settings:manage:all', POST: 'settings:manage:all', action: 'keys.update'},
   {pattern: /^\/admin\/alerts\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'alerts.update'},
   {pattern: /^\/admin\/social\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'social.update'},
+  {pattern: /^\/admin\/security\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'security.run'},
   {pattern: /^\/admin\/activity\/?$/, GET: 'audit:read:all'},
   {pattern: /^\/admin\/sessions\/?$/, GET: 'users:read:all', POST: 'users:manage:all', action: 'session.revoke'},
   {pattern: /^\/admin\/system\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'system.update'},

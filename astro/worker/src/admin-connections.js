@@ -45,6 +45,7 @@ import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
 import { probePath } from './redirects.js';
 import { refreshNow, setHidden, socialStatus } from './social-feed.js';
 import { testApp } from './github-app.js';
+import { runSecurityWatchNow, securityReport } from './security-watch.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -878,6 +879,13 @@ export async function backendRequest(request, env) {
     if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
     const result = await changeKeys(env, String(body.group ?? ''), keysAction[1], body.values ?? {});
     return json(result, result.error === 'unknown_group' ? 404 : result.error ? 400 : 200);
+  }
+
+  // The security watch (security-watch.js): the latest report, and a run now.
+  if (path === '/security' && !isPost) return json({report: await securityReport(env)});
+  if (path === '/security/run' && isPost) {
+    const result = await runSecurityWatchNow(env);
+    return json(result, result.error ? 409 : 200);
   }
 
   // The social feed (social-feed.js): its state, a refresh now, and the hide list.

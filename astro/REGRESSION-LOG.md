@@ -1,5 +1,31 @@
 # Screaming Frog follow-up regression log
 
+## Security watch: OSV, NVD and CISA KEV — 2026-11-26
+
+- **Inventory:** `tools/dependency-inventory.mjs` (prebuild, and committed for tests) writes
+  `worker/src/generated/dependency-inventory.js` from the lockfiles of `astro`, `admin`, `dev`,
+  `social-poller`, `retro-static`: 682 name@version rows with a project bitmask, dev-only flag and
+  whether it came from registry.npmjs.org. 26 KB in the bundle. Non-registry packages (Ametherian
+  release downloads, 6) are reported as unchecked.
+- **Job:** `security-watch` every 360 min in `site-jobs.js`. OSV `querybatch` (1 request for 676
+  packages), at most 8 `/v1/vulns/{id}` and 3 NVD `cveId=` lookups per run (NVD without a key is
+  5 requests per 30 s), the KEV JSON fetched only when a CVE isn't in the day's cache and searched
+  as text, not parsed whole (CPU). Details cached in KV (7 d OSV, 3 d NVD, 1 d KEV); later runs finish
+  what didn't fit. Report in KV `security:report`. Budget per run ≤ 13 requests so it can share an
+  alarm with the other jobs under Workers Free's 50.
+- **Test fixes during the work:** the first version of the ranking test expected the report to
+  complete on the second run; with 3 NVD lookups a run it takes several runs, which is the intent,
+  so the test now loops to completion and checks each advisory and CVE is fetched exactly once. Its
+  stand-in gave two advisories the same CVE, so 7 lookups for 13 findings is correct.
+- **Console:** `/admin/security` (System group; `CONSOLE_PATHS` gains `security`, rule 29), SVG bar
+  chart with classes only (rule 28), backend `/security` and `/security/run` (5-minute gap).
+- **Local:** `npm run audit:security` runs the same module from a machine and exits 1 on exploited,
+  critical or high. Not runnable in the cloud container (no route to the databases); it reaches
+  `fetch` and stops there.
+- **Size:** Worker 864.9 KiB (209.6 KiB gzip), up from 825.7 KiB (200.0 KiB gzip).
+- **Checks (Linux):** `astro/` test:delivery, build, test:worker (6 new), test:built, audit.py, dry run; `admin/` test:unit (26), build, test:built, dry run.
+- **Not yet measured:** CPU time of a production run.
+
 ## Admin Keys: .pem file and App test — 2026-11-26
 
 - **File:** `keys.astro` forms with a `file` field are `multipart/form-data` (the middleware's CSRF

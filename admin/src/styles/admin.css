@@ -306,3 +306,13 @@ td[data-label="Edit"] { white-space: nowrap; }
 @media (max-width: 48rem) {
   .diff li { grid-template-columns: 2.25rem 2.25rem 1.25rem minmax(0, 1fr); }
 }
+
+/* Charts drawn as SVG by the page (Security). Colours come from the theme tokens. */
+.chart { margin: .75rem 0 0; max-width: 34rem; }
+.chart svg { display: block; overflow: visible; }
+.chart-label, .chart-value { fill: var(--ink); font-size: 13px; }
+.chart-value { fill: var(--muted); }
+.chart-bar { fill: var(--muted); }
+.chart-bar.critical, .chart-bar.high { fill: var(--bad); }
+.chart-bar.medium { fill: var(--warn); }
+.chart-bar.low { fill: var(--ok); }

@@ -1779,3 +1779,13 @@ test('the Keys test answers only a session, and only for the GitHub App', async 
   assert.equal(unset.status, 400);
   assert.match((await unset.json()).error, /isn’t set up yet/);
 });
+
+test('the security backend answers only a session, and shows no report before the first run', async () => {
+  const env = {...stubEnv(), FEEDS: kv()};
+  assert.equal((await backendGet('/security', {env})).status, 401);
+  assert.equal((await backendPost('/security/run', {}, {env})).status, 401);
+  const {session} = await signIn(env);
+  const response = await backendGet('/security', {env, cookie: session});
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {report: null});
+});

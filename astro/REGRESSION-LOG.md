@@ -1,5 +1,32 @@
 # Screaming Frog follow-up regression log
 
+## Admin Keys: .pem file and App test — 2026-11-26
+
+- **File:** `keys.astro` forms with a `file` field are `multipart/form-data` (the middleware's CSRF
+  check already reads multipart). `<NAME>__file` fills `<NAME>` only when the box is empty; over
+  16 KB is refused before reading. `FIELD_NAME` can't match `__file`, so the File itself is never
+  sent as a value.
+- **Test:** backend POST `/keys/test` (session required, `github-app` only) calls `testApp`
+  (`github-app.js`), which clears the cached installation token first, so a key saved seconds ago is
+  the one tried. 404/401 get a plain hint; the message is built from GitHub's status and message
+  only.
+- **Checks:** `test-site-jobs.mjs` (9), the new `test-admin-connections.mjs` case, `admin/` unit tests.
+
+## Admin console: Social feed page — 2026-11-26
+
+- **New:** `admin/src/pages/admin/social.astro` (route in `permissions.js`: GET `settings:read:all`,
+  POST `settings:manage:all`, audited as `social.refresh` / `social.hide` / `social.show`), nav item
+  under Engagement. Backend routes in `admin-connections.js`: GET `/social`, POST `/social/refresh`
+  (409 inside a minute of the last run), POST `/social/hide`; helpers `socialStatus`, `refreshNow`,
+  `setHidden` in `social-feed.js`. Post keys are checked by the same pattern on both sides
+  (`admin/src/lib/social.js` = `ITEM_KEY`, asserted in `admin/tools/test-unit.mjs`).
+- **`CONSOLE_PATHS` changed** (`social` added to the reports/keys group). Rule 29: deploy the console
+  by hand before pushing. Either order only gives a temporary 404 on `/admin/social`.
+- **Test fix during the work:** the first session test failed with 400 because `stubEnv()` has no
+  `FEEDS`; `setHidden` correctly refuses without storage. The test now supplies a KV.
+- **Checks (Linux):** `admin/`: `test:unit` (25), `build`, `test:built`, `wrangler deploy --dry-run`.
+  `astro/`: see the commit's release run.
+
 ## Social feed: refreshed by the site clock — 2026-11-26
 
 - **Stale since 2026-11-17:** `social-feed.json` was refreshed only by `update-social-feed.yml`; Actions

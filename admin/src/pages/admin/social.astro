@@ -1,0 +1,142 @@
+---
+// Social feed: the home page's latest posts, refreshed hourly by the site's own clock
+// (astro/worker/src/social-feed.js). Shows each platform's state as the deployed feed records it,
+// the job's last run, and every post with a hide or show switch. A refresh, and a hide, go through
+// the site Worker's backend, because they need its GitHub App key and platform connections.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { day, when } from '../../lib/format.js';
+import { SOCIAL_ITEM_KEY } from '../../lib/social.js';
+
+const identity = Astro.locals.identity;
+const LABELS = { tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' };
+let message = null;
+let error = null;
+
+if (Astro.request.method === 'POST') {
+  Astro.locals.audit = false;
+  const form = await Astro.request.formData();
+  const action = form.get('do');
+  try {
+    if (action === 'refresh') {
+      const result = await backendJson(env, Astro.request, '/social/refresh', { method: 'POST', body: {} });
+      message = result.message;
+      Astro.locals.audit = { action: 'social.refresh', target: 'social feed' };
+    } else if (action === 'hide' || action === 'show') {
+      const key = String(form.get('key') ?? '');
+      if (!SOCIAL_ITEM_KEY.test(key)) throw Object.assign(new Error('That isn’t a post from the feed.'), { status: 400 });
+      await backendJson(env, Astro.request, '/social/hide', { method: 'POST', body: { key, hidden: action === 'hide' } });
+      message = action === 'hide'
+        ? 'Hidden. It leaves the home page at the next refresh, within the hour, or press Refresh now.'
+        : 'It can appear in the feed again from the next refresh.';
+      Astro.locals.audit = { action: `social.${action}`, target: key.slice(0, 300) };
+    } else {
+      error = 'That change wasn’t recognised.';
+      Astro.response.status = 400;
+    }
+  } catch (failure) {
+    error = failure.message || 'The site couldn’t be reached. Try again in a minute.';
+    Astro.response.status = failure.status === 409 || failure.status === 400 ? failure.status : 502;
+  }
+}
+
+let status = null;
+try { status = await backendJson(env, Astro.request, '/social'); } catch { status = null; }
+const hidden = new Set(status?.hidden ?? []);
+const platforms = Object.keys(LABELS);
+const stale = status?.polledAt ? (Date.now() - Date.parse(`${status.polledAt}T00:00:00Z`)) / 86400000 > 2 : true;
+---
+<Admin title="Social feed" crumbs={[{ label: 'Engagement' }, { label: 'Social feed' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Social feed</h1>
+      <p class="sub">The latest posts on the home page, refreshed every hour by the site itself. A change is committed and the site rebuilds in about two minutes.</p>
+    </div>
+    <form method="post" class="actions">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="do" value="refresh" />
+      <button type="submit">Refresh now</button>
+    </form>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {!status ? (
+    <State kind="error" title="The feed’s state couldn’t be read"><p>The site Worker didn’t answer. Reload the page in a minute.</p></State>
+  ) : (
+    <>
+      {!status.appConfigured && (
+        <p class="notice bad" role="alert">The feed can’t be published until the GitHub App is set up. <a href="/admin/keys">Add it on the Keys page</a>.</p>
+      )}
+      <section class="panel" aria-labelledby="social-health-title">
+        <h2 id="social-health-title">Health</h2>
+        <p>
+          Last checked {status.polledAt ? day(status.polledAt) : 'never'}{stale && <> <span class="tag bad">Over two days old</span></>}.
+          Posts last changed {status.generatedAt ? when(status.generatedAt) : 'never'}.
+          {status.job?.last_run_at && <> The clock last ran {when(status.job.last_run_at)}: {status.job.last_status === 'ok' ? <span class="tag ok">ok</span> : <span class="tag bad">{status.job.last_status}</span>} {status.job.last_detail}</>}
+        </p>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Platform</th><th scope="col">State</th><th scope="col">Posts</th><th scope="col">Note</th></tr></thead>
+          <tbody>
+            {platforms.map((platform) => {
+              const source = status.sources?.[platform] ?? {};
+              const shown = status.items.filter((item) => item.platform === platform).length;
+              return (
+                <tr>
+                  <th scope="row">{LABELS[platform]}</th>
+                  <td data-label="State">{!source.configured ? <span class="tag warn">Not connected</span> : source.ok ? <span class="tag ok">Working</span> : <span class="tag bad">Failing</span>}</td>
+                  <td data-label="Posts">{shown} shown of {source.count ?? 0}</td>
+                  <td data-label="Note">{source.error ?? (!source.configured && (platform === 'tiktok' || platform === 'instagram') ? <a href="/admin/connections">Connect it</a> : '')}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="panel" aria-labelledby="social-posts-title">
+        <h2 id="social-posts-title">Posts on the home page</h2>
+        {status.items.length === 0 ? (
+          <State kind="empty" title="No posts yet"><p>Posts appear after the first refresh that reaches a platform.</p></State>
+        ) : (
+          <ul class="entries" aria-label="Posts">
+            {status.items.map((item) => (
+              <li>
+                <h3 class="entry-head"><span class="tag">{LABELS[item.platform] ?? item.platform}</span> <a href={item.url} rel="noopener noreferrer" target="_blank">{item.title}</a></h3>
+                <p class="entry-body sub">Posted {when(item.published)}</p>
+                <form method="post" class="actions">
+                  <input type="hidden" name="_csrf" value={identity.csrf} />
+                  <input type="hidden" name="key" value={item.key} />
+                  <input type="hidden" name="do" value="hide" />
+                  <button class="ghost" type="submit">Hide<span class="sr-only"> {item.title}</span></button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {hidden.size > 0 && (
+        <section class="panel" aria-labelledby="social-hidden-title">
+          <h2 id="social-hidden-title">Hidden posts</h2>
+          <p class="sub">These are left out of the feed at every refresh.</p>
+          <ul class="entries" aria-label="Hidden posts">
+            {[...hidden].map((key) => (
+              <li>
+                <p class="entry-head"><code>{key}</code></p>
+                <form method="post" class="actions">
+                  <input type="hidden" name="_csrf" value={identity.csrf} />
+                  <input type="hidden" name="key" value={key} />
+                  <input type="hidden" name="do" value="show" />
+                  <button class="ghost" type="submit">Show again<span class="sr-only"> {key}</span></button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )}
+</Admin>

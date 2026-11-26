@@ -13,12 +13,14 @@ import { KEY_GROUP_NAME } from '../../lib/keys.js';
 
 const REAUTH = '/admin/reauth?next=%2Fadmin%2Fkeys';
 const FIELD_NAME = /^[A-Z][A-Z0-9_]{1,63}$/;
+const KEY_FILE_LIMIT = 16 * 1024;
 const identity = Astro.locals.identity;
 const fresh = freshlySignedIn(identity);
 let message = null;
 let error = null;
 // After a refused save, what was typed into that group's plain fields. Secrets are never kept.
 let typed = null;
+let fileError = null;
 
 if (Astro.request.method === 'POST') {
   Astro.locals.audit = false;
@@ -26,15 +28,33 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const action = form.get('do');
   const group = String(form.get('group') ?? '');
-  if ((action === 'save' || action === 'clear') && KEY_GROUP_NAME.test(group)) {
+  if (action === 'test' && group === 'github-app') {
+    try {
+      const result = await backendJson(env, Astro.request, '/keys/test', { method: 'POST', body: { group } });
+      message = result.message;
+    } catch (failure) {
+      error = failure.status === 400 ? failure.message : 'The test couldn’t be run just now. Try again in a minute.';
+      Astro.response.status = failure.status === 400 ? 400 : 502;
+    }
+  } else if ((action === 'save' || action === 'clear') && KEY_GROUP_NAME.test(group)) {
     const values = {};
     if (action === 'save') {
       for (const [name, value] of form.entries()) {
         if (FIELD_NAME.test(name) && typeof value === 'string') values[name] = value;
       }
+      // A chosen file (<NAME>__file) fills its field when nothing was pasted. A key file is a few
+      // kilobytes; anything far bigger isn't one, and is refused rather than read.
+      for (const [name, value] of form.entries()) {
+        const target = name.endsWith('__file') ? name.slice(0, -'__file'.length) : null;
+        if (!target || !FIELD_NAME.test(target) || typeof value === 'string' || !value?.size) continue;
+        if (value.size > KEY_FILE_LIMIT) { fileError = 'That file is too big to be a key file.'; continue; }
+        if (!values[target]?.trim()) values[target] = await value.text();
+      }
     }
     let result;
-    try {
+    if (fileError) {
+      result = { error: fileError };
+    } else try {
       result = await backendJson(env, Astro.request, `/keys/${action}`, { method: 'POST', body: action === 'save' ? { group, values } : { group } });
     } catch (failure) {
       if (failure.status === 403 && failure.message === 'stale_sign_in') return Astro.redirect(REAUTH, 303);
@@ -87,7 +107,7 @@ const safeLink = (href) => (typeof href === 'string' && /^https:\/\//.test(href)
         <h2 id={`keys-${group.id}`}>{group.title} <span class:list={['tag', { ok: group.ready }]}>{group.ready ? 'on' : 'off'}</span></h2>
         <p>{group.intro}</p>
         {(group.redirect || safeLink(group.console)) && <p class="sub">{group.redirect && <>Redirect to add: <code>{group.redirect}</code></>}{group.redirect && safeLink(group.console) && ' · '}{safeLink(group.console) && <a href={safeLink(group.console)}>Open the console</a>}</p>}
-        <form method="post" class="stack spaced">
+        <form method="post" class="stack spaced" enctype={group.fields.some((field) => field.file) ? 'multipart/form-data' : undefined}>
           <input type="hidden" name="_csrf" value={identity.csrf} />
           <input type="hidden" name="do" value="save" />
           <input type="hidden" name="group" value={group.id} />
@@ -101,6 +121,7 @@ const safeLink = (href) => (typeof href === 'string' && /^https:\/\//.test(href)
                 <label class="field" for={id}>
                   <span>{field.label}</span>
                   <textarea id={id} name={field.name} rows="6" autocomplete="off" spellcheck="false" maxlength="6000"></textarea>
+                  {field.file && <span class="sub">or choose the file: <input type="file" name={`${field.name}__file`} accept={field.file} aria-label={`${field.label} file`} /></span>}
                   <small>{field.savedAt ? `Saved ${when(field.savedAt)}. It’s never shown again; leave this empty to keep it.` : 'Not saved yet.'} {field.hint}</small>
                 </label>
               );
@@ -124,6 +145,14 @@ const safeLink = (href) => (typeof href === 'string' && /^https:\/\//.test(href)
           })}
           <div class="actions"><button type="submit">Save {group.title}</button></div>
         </form>
+        {group.testable && group.ready && (
+          <form method="post" class="spaced">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="test" />
+            <input type="hidden" name="group" value={group.id} />
+            <div class="actions"><button class="ghost" type="submit">Test {group.title}</button><span class="sub">Asks GitHub for a real token with these keys. Nothing is changed.</span></div>
+          </form>
+        )}
         <form method="post" class="spaced">
           <input type="hidden" name="_csrf" value={identity.csrf} />
           <input type="hidden" name="do" value="clear" />

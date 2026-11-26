@@ -49,7 +49,7 @@ export const KEY_GROUPS = [
     console: 'https://github.com/settings/apps',
     fields: [
       {name: 'GITHUB_APP_ID', label: 'App ID', pattern: /^\d{3,12}$/, hint: 'A number near the top of the App’s General settings.'},
-      {name: 'GITHUB_APP_PRIVATE_KEY', label: 'Private key', secret: true, multiline: true, pattern: PRIVATE_KEY, hint: 'The whole .pem file GitHub downloads, from -----BEGIN to -----END.'}
+      {name: 'GITHUB_APP_PRIVATE_KEY', label: 'Private key', secret: true, multiline: true, file: '.pem', pattern: PRIVATE_KEY, hint: 'The whole .pem file GitHub downloads, from -----BEGIN to -----END. Paste it, or choose the file.'}
     ]
   }
 ];
@@ -109,6 +109,7 @@ export async function keyGroups(env, origin) {
     intro: group.intro,
     redirect: group.redirect ? new URL(group.redirect, origin).href : null,
     console: group.console,
+    testable: group.id === 'github-app',
     ready: group.fields.every((field) => states[field.name].worker || states[field.name].value),
     fields: group.fields.map((field) => {
       const state = states[field.name];
@@ -118,6 +119,7 @@ export async function keyGroups(env, origin) {
         hint: field.hint,
         secret: Boolean(field.secret),
         multiline: Boolean(field.multiline),
+        file: field.file ?? null,
         worker: state.worker,
         // A value set on the Worker is never sent, and a secret only ever by its ending.
         value: field.secret || state.worker ? '' : state.value,

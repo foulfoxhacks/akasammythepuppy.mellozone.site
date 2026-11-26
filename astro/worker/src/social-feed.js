@@ -380,3 +380,60 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
   }});
   return `${changed ? 'Updated' : 'Recorded the poll'} (${summary}); ${additions.length - 1} new image${additions.length === 2 ? '' : 's'}, ${deletions.length} removed.${imageNotes.length ? ` ${imageNotes.join('; ')}.` : ''}`;
 }
+
+// ---------------------------------------------------------------------------- the console
+
+const JOB = 'social-feed';
+export const REFRESH_GAP_MS = 60000;
+const HIDDEN_LIMIT = 200;
+export const ITEM_KEY = /^(tiktok|instagram|bluesky|youtube):[\w:./@-]{1,280}$/;
+
+async function jobRow(env) {
+  return await env.SITE_DB?.prepare('SELECT last_run_at, last_status, last_detail, next_run_at FROM jobs WHERE name = ?').bind(JOB).first().catch(() => null) ?? null;
+}
+
+/** What the console's Social feed page shows: the deployed feed, the job's last run and the hide list. */
+export async function socialStatus(env) {
+  let feed = null;
+  try {
+    const response = await env.ASSETS.fetch(new Request('https://akasammythepuppy.me/assets/data/social-feed.json'));
+    if (response.ok) feed = await response.json();
+  } catch {}
+  const hidden = [...await readHidden(env)];
+  return {
+    polledAt: feed?.polledAt ?? null,
+    generatedAt: feed?.generatedAt ?? null,
+    sources: feed?.sources ?? {},
+    items: (feed?.items ?? []).map((item) => ({
+      key: itemKey(item), platform: item.platform, title: item.title, url: item.url, published: item.published, image: item.image ?? null
+    })),
+    hidden,
+    job: await jobRow(env),
+    appConfigured: await appConfigured(env)
+  };
+}
+
+/** Runs the refresh now, at most once a minute, and records it like a clock run. */
+export async function refreshNow(env, now = Date.now()) {
+  const row = await jobRow(env);
+  if (row?.last_run_at && now - Date.parse(row.last_run_at) < REFRESH_GAP_MS) return {error: 'The feed was refreshed less than a minute ago. Try again shortly.'};
+  const at = new Date(now).toISOString();
+  let status = 'ok';
+  let detail;
+  try { detail = await refreshSocialFeed(env, now); } catch (failure) { status = 'failed'; detail = scrub(failure?.message ?? failure); }
+  await env.SITE_DB?.prepare(`INSERT INTO jobs (name, every_minutes, next_run_at, last_run_at, last_status, last_detail) VALUES (?, 60, ?, ?, ?, ?)
+    ON CONFLICT(name) DO UPDATE SET last_run_at = excluded.last_run_at, last_status = excluded.last_status, last_detail = excluded.last_detail`)
+    .bind(JOB, new Date(now + 3600000).toISOString(), at, status, String(detail).slice(0, 200)).run().catch(() => {});
+  return status === 'ok' ? {message: String(detail)} : {error: `The refresh failed: ${detail}`};
+}
+
+/** Adds a post to the hide list, or takes it off. The next refresh applies it. */
+export async function setHidden(env, key, hide) {
+  if (typeof key !== 'string' || !ITEM_KEY.test(key)) return {error: 'That isn’t a post from the feed.'};
+  if (!env.FEEDS) return {error: 'The site has no storage for the hide list.'};
+  const hidden = await readHidden(env);
+  if (hide) hidden.add(key); else hidden.delete(key);
+  if (hidden.size > HIDDEN_LIMIT) return {error: `The hide list holds at most ${HIDDEN_LIMIT} posts.`};
+  await env.FEEDS.put(HIDDEN_KEY, JSON.stringify([...hidden]));
+  return {ok: true, hidden: hide};
+}

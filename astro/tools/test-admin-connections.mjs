@@ -1755,3 +1755,27 @@ test('changing a key needs a sign-in from the last 15 minutes, and sign-in retur
     assert.equal(evilDone.headers.get('location'), '/admin/', 'a return path outside /admin is ignored');
   } finally { upstream.restore(); }
 });
+
+test('the social feed backend answers only a session, and keeps the hide list to post keys', async () => {
+  const env = {...stubEnv(), FEEDS: kv()};
+  for (const [path, call] of [['/social', () => backendGet('/social', {env})], ['/social/hide', () => backendPost('/social/hide', {key: 'tiktok:1'}, {env})], ['/social/refresh', () => backendPost('/social/refresh', {}, {env})]]) {
+    assert.equal((await call()).status, 401, `${path} needs a session`);
+  }
+  const {session} = await signIn(env);
+  const bad = await backendPost('/social/hide', {key: '../etc'}, {env, cookie: session});
+  assert.equal(bad.status, 400);
+  const good = await backendPost('/social/hide', {key: 'bluesky:at://did:plc:x/app.bsky.feed.post/1', hidden: true}, {env, cookie: session});
+  assert.equal(good.status, 200);
+  assert.deepEqual(JSON.parse(await env.FEEDS.get('social:hidden')), ['bluesky:at://did:plc:x/app.bsky.feed.post/1']);
+});
+
+test('the Keys test answers only a session, and only for the GitHub App', async () => {
+  const env = stubEnv();
+  assert.equal((await backendPost('/keys/test', {group: 'github-app'}, {env})).status, 401);
+  const {session} = await signIn(env);
+  const other = await backendPost('/keys/test', {group: 'google'}, {env, cookie: session});
+  assert.equal(other.status, 400);
+  const unset = await backendPost('/keys/test', {group: 'github-app'}, {env, cookie: session});
+  assert.equal(unset.status, 400);
+  assert.match((await unset.json()).error, /isn’t set up yet/);
+});

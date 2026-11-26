@@ -6,12 +6,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
 import { forgetTokenForTests } from '../worker/src/github-app.js';
 import { REPOSITORY_ID } from '../worker/src/github-content.js';
 import { SITE_JOBS } from '../worker/src/site-jobs.js';
 import {
   CACHE_DIR, FEED_PATH, FETCHERS, HIDDEN_KEY, MAX_DOWNLOADS, MAX_IMAGE_BYTES, blueskyItems, imageType, instagramItems,
-  refreshSocialFeed, resolveSource, selectFeedItems, tiktokItems, youtubeItems
+  refreshNow, refreshSocialFeed, resolveSource, selectFeedItems, setHidden, socialStatus, tiktokItems, youtubeItems
 } from '../worker/src/social-feed.js';
 import { convertFeedImages, needsConversion } from './convert-feed-images.mjs';
 
@@ -240,4 +241,54 @@ test('the build converts committed images to WebP, and writes nothing when there
   written.items[0].image = '/assets/social-cache/tiktok-d.png';
   await fs.writeFile(feed, JSON.stringify(written));
   assert.deepEqual(await convertFeedImages({feed, directory, load: async () => { throw new Error('no sharp'); }}), {converted: 0, kept: 1}, 'without sharp the original stays');
+});
+
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE jobs (name TEXT PRIMARY KEY, every_minutes INTEGER NOT NULL, next_run_at TEXT NOT NULL, last_run_at TEXT, last_status TEXT, last_detail TEXT)`);
+  return {raw: db, prepare(sql) {
+    const statement = db.prepare(sql);
+    let args = [];
+    const api = {bind: (...values) => { args = values; return api; }, first: async () => statement.get(...args) ?? null, run: async () => ({meta: {changes: Number(statement.run(...args).changes)}})};
+    return api;
+  }};
+}
+
+test('the console hides and shows posts by key, and refuses anything else', async () => {
+  const store = env();
+  assert.deepEqual(await setHidden(store, 'tiktok:123', true), {ok: true, hidden: true});
+  assert.deepEqual(JSON.parse(store.FEEDS.store.get(HIDDEN_KEY)), ['tiktok:123']);
+  await setHidden(store, 'tiktok:123', false);
+  assert.deepEqual(JSON.parse(store.FEEDS.store.get(HIDDEN_KEY)), []);
+  for (const odd of ['', 'myspace:1', 'tiktok:<b>', 42, null]) assert.ok((await setHidden(store, odd, true)).error, String(odd));
+});
+
+test('Refresh now runs the job, records it, and waits a minute between runs', async () => {
+  const store = env({SITE_DB: d1()});
+  const world = fakeWorld({feed: {items: []}, other: (href) => {
+    if (href.startsWith('https://public.api.bsky.app/')) return Response.json({feed: []});
+    if (href.startsWith('https://www.youtube.com/feeds/')) return new Response('<feed></feed>');
+    return null;
+  }});
+  const first = await withFetch(world.handler, () => refreshNow(store, NOW));
+  assert.ok(first.message, JSON.stringify(first));
+  const row = store.SITE_DB.raw.prepare('SELECT * FROM jobs WHERE name = ?').get('social-feed');
+  assert.equal(row.last_status, 'ok');
+  assert.equal(row.last_run_at, new Date(NOW).toISOString());
+  const again = await withFetch(world.handler, () => refreshNow(store, NOW + 30000));
+  assert.match(again.error, /less than a minute ago/);
+  assert.equal(world.commits.length, 1, 'the second press did nothing');
+});
+
+test('the console reads the deployed feed, the job and the hide list', async () => {
+  const feed = {polledAt: '2026-11-26', generatedAt: '2026-11-26T01:00:00Z', sources: {tiktok: {ok: true, configured: true, count: 1}},
+    items: [{...item('tiktok', '9', '2026-11-25T00:00:00Z'), image: '/assets/social-cache/tiktok-a.webp'}]};
+  const store = env({SITE_DB: d1(), ASSETS: {fetch: async (request) => (new URL(request.url).pathname === '/assets/data/social-feed.json' ? Response.json(feed) : new Response(null, {status: 404}))}});
+  await setHidden(store, 'bluesky:x', true);
+  const status = await socialStatus(store);
+  assert.equal(status.polledAt, '2026-11-26');
+  assert.deepEqual(status.items, [{key: 'tiktok:9', platform: 'tiktok', title: '9', url: 'https://example.com/tiktok/9', published: '2026-11-25T00:00:00Z', image: '/assets/social-cache/tiktok-a.webp'}]);
+  assert.deepEqual(status.hidden, ['bluesky:x']);
+  assert.equal(status.appConfigured, true);
+  assert.equal(status.job, null);
 });

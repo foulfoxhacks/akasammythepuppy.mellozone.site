@@ -16,7 +16,7 @@ export const CONSOLE_PATHS = [
   /^\/admin\/?$/,
   /^\/admin\/(activity|sessions|system)\/?$/,
   /^\/admin\/(guestbook|settings|seo|backup)(\/.*)?$/,
-  /^\/admin\/(reports|keys|connections|alerts)(\/.*)?$/,
+  /^\/admin\/(reports|keys|connections|alerts|social)(\/.*)?$/,
   /^\/admin\/content(\/.*)?$/,
   /^\/admin\/(redirects|maintenance|flags)\/?$/,
   /^\/admin\/api\/console\//

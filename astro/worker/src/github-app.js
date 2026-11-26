@@ -97,6 +97,27 @@ export async function installationToken(env, now = Date.now()) {
 
 export const forgetTokenForTests = () => { cached = null; };
 
+/**
+ * For the Keys page's Test button: a fresh installation token (never the cached one, so a key just
+ * saved is the one tried) and the repository it reaches. Returns {message} or {error}; neither
+ * ever contains the key or a token.
+ */
+export async function testApp(env) {
+  if (!(await appConfigured(env))) return {error: 'Scheduled publishing isn’t set up yet: save the App ID and private key first.'};
+  cached = null;
+  try {
+    await installationToken(env);
+    const name = await repositoryFullName(env);
+    return {message: `Scheduled publishing works: the App signed in and can write to ${name}.`};
+  } catch (failure) {
+    const reason = String(failure?.message ?? failure).slice(0, 200);
+    const hint = /404/.test(reason)
+      ? ' GitHub doesn’t know that App on this repository: check the App ID, and that the App is installed on the repository.'
+      : /401/.test(reason) ? ' GitHub refused the signature: the private key doesn’t belong to that App ID, or it was deleted on GitHub.' : '';
+    return {error: `The test failed. ${reason}.${hint}`};
+  }
+}
+
 /** A GraphQL call with the installation token. Throws on any error GitHub reports. */
 export async function graphql(env, query, variables = {}) {
   const token = await installationToken(env);

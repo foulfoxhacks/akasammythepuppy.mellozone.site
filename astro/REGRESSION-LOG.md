@@ -2863,3 +2863,12 @@ press-page request and grounded in the existing About, Work, and Connect pages.
   with `node tools/indexing-surface.mjs --write`, and the changelog records it.
 - The page is linked from Trust and safety so it is not orphaned, and it is in the sitemap, the
   route-lastmod map and the page keyword map.
+
+## Mello Zone Control: integration registry foundation — 2026-11-26
+
+- **New:** `worker/src/integration-registry.js` is a declarative, immutable provider catalogue. Existing TikTok, Twitch, Instagram and Kick providers are represented separately from Facebook Pages and other planned integrations.
+- **Capability honesty:** provider capabilities carry explicit states (`supported`, `limited`, `requires_scope`, `unverified`, `planned`). Facebook Pages, Insights and publishing remain planned; no unsupported Meta capability is advertised as working.
+- **Security boundary:** registry validation rejects invalid identifiers, unknown auth/category/status values, malformed scopes, duplicate capabilities, arbitrary endpoint fields and executable hook fields. The registry itself performs no network calls and contains no credentials.
+- **Tests:** `tools/test-integration-registry.mjs` covers existing provider IDs, planned Facebook capabilities, immutability, safe lookups, endpoint/code injection rejection and schema validation. It is wired into `npm run test:worker`.
+- **Files changed:** `worker/src/integration-registry.js`, `tools/test-integration-registry.mjs`, `package.json`, `src/content/changelog/2026-11-26-mello-zone-control-registry.md`, repository-root `expansion.md`, and this regression log.
+- **Verification:** tests have been added but have not yet been executed in a local project checkout. CI/build/release checks are pending. No deployment, remote migration, secret change or production data write was performed.

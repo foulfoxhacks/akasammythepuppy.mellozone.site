@@ -15,7 +15,7 @@ const definitions = [
     id: 'tiktok',
     name: 'TikTok',
     category: 'social',
-    status: 'connected-provider',
+    status: 'implemented',
     auth: 'oauth2',
     credentialGroup: null,
     scopes: ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list'],
@@ -29,7 +29,7 @@ const definitions = [
     id: 'twitch',
     name: 'Twitch',
     category: 'streaming',
-    status: 'connected-provider',
+    status: 'implemented',
     auth: 'oauth2',
     credentialGroup: null,
     scopes: ['moderator:read:followers'],
@@ -42,7 +42,7 @@ const definitions = [
     id: 'instagram',
     name: 'Instagram',
     category: 'social',
-    status: 'connected-provider',
+    status: 'implemented',
     auth: 'meta-oauth',
     credentialGroup: null,
     scopes: ['instagram_basic'],
@@ -56,7 +56,7 @@ const definitions = [
     id: 'kick',
     name: 'Kick',
     category: 'streaming',
-    status: 'connected-provider',
+    status: 'implemented',
     auth: 'oauth2-pkce',
     credentialGroup: null,
     scopes: ['user:read', 'channel:read'],
@@ -71,7 +71,7 @@ const definitions = [
     category: 'social',
     status: 'planned',
     auth: 'meta-oauth',
-    credentialGroup: 'facebook',
+    credentialGroup: null,
     scopes: [],
     capabilities: [
       {id: 'pages', state: 'planned'},
@@ -94,7 +94,7 @@ const definitions = [
     ['steam', 'Steam', 'gaming'],
     ['patreon', 'Patreon', 'creator']
   ].map(([id, name, category]) => ({
-    id, name, category, status: 'planned', auth: 'not-configured', credentialGroup: id,
+    id, name, category, status: 'planned', auth: 'not-configured', credentialGroup: null,
     scopes: [], capabilities: []
   }))
 ];
@@ -104,7 +104,7 @@ const byId = new Map(INTEGRATION_REGISTRY.map((provider) => [provider.id, provid
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 const CATEGORIES = new Set(['social', 'streaming', 'video', 'community', 'professional', 'gaming', 'creator']);
-const STATUSES = new Set(['connected-provider', 'planned', 'disabled']);
+const STATUSES = new Set(['implemented', 'planned', 'disabled']);
 const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'not-configured']);
 const CAPABILITY_STATES = new Set(['supported', 'limited', 'requires_scope', 'unverified', 'planned']);
 

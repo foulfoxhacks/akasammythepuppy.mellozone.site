@@ -1,0 +1,96 @@
+# Mello Zone Control Expansion
+
+**Started:** 2026-11-26  
+**Repository:** foulfoxhacks/akasammythepuppy.mellozone.site  
+**Implementation branch:** main (repository AGENTS.md requires direct work on main unless the user explicitly requests another branch)  
+**Operating mode:** Security-first; no production deployment or production data mutation during implementation.
+
+## Approved scope
+
+- Complete Mello Zone Control expansion.
+- Facebook Pages, Page Insights and publishing only where Meta authorizes the connected Page and requested permissions.
+- Curated community news: automated source discovery and ingestion, manual editorial approval before public publication.
+- First milestone: provider/integration registry and Cloudflare-style credential management foundation.
+- Future milestones: platform adapters, analytics history, diagnostics, webhook health notifications, news sources and community highlights.
+
+## Security invariants
+
+1. Secrets remain in the creator Worker's trust boundary. The admin Worker must never receive raw secret values except transiently through its authenticated SITE service binding and must never persist or log them.
+2. Keep existing ADMIN_GRANTS encryption (sealed.js) and environment-variable precedence. Never migrate or rewrite existing credentials as part of registry introduction.
+3. Browser responses expose only safe metadata (configured state, source, timestamps, last-four-character hints where already supported); never return plaintext secrets, access tokens, refresh tokens, private keys or authorization headers.
+4. Every new admin route and HTTP method must be explicitly added to admin/src/lib/permissions.js; unlisted routes/methods remain denied.
+5. All writes require the existing authenticated session, CSRF protections, step-up re-auth where required, and audit metadata that excludes secrets.
+6. Provider adapters are reviewed first-party code. Registry data is declarative only: no user-supplied executable code, arbitrary fetch URLs, dynamic imports or arbitrary callback names.
+7. Outbound destinations must be provider-owned/allowlisted or pass a strict public-HTTPS destination policy; reject localhost, private, link-local and metadata IP ranges, unsafe redirects and credential-bearing URLs.
+8. OAuth state, PKCE where supported, exact redirect URI validation, least-privilege scopes, account identity verification and token refresh rules are provider-specific requirements.
+9. Diagnostics must redact credentials, query-string secrets, PII and sensitive response bodies. Store bounded, sanitized error metadata only.
+10. No production D1/KV writes, remote migrations, secret changes, deployment or publishing actions without a separate explicit approval and release procedure.
+
+## Progress ledger
+
+### 2026-11-26 — Initial repository audit
+
+- Inspected AGENTS.md, admin/README.md, admin/src/lib/permissions.js, admin/src/lib/navigation.js, admin/src/layouts/Admin.astro, admin/package.json, astro/worker/src/admin-keys.js, astro/worker/src/admin-connections.js, astro/worker/src/sealed.js, astro/worker/src/admin-console.js, astro/worker/src/github-app.js, astro/worker/src/site-jobs.js, astro/tools/site-db.sql, astro/REGRESSION-LOG.md and relevant existing Worker tests.
+- Confirmed existing credential groups are fixed in astro/worker/src/admin-keys.js (KEY_GROUPS / FIELDS), while OAuth providers are fixed in astro/worker/src/admin-connections.js (PLATFORMS). These are separate mechanisms and should not be collapsed into one secret-handling path.
+- Confirmed ADMIN_GRANTS is sealed through astro/worker/src/sealed.js; Worker environment values take precedence over console-managed values.
+- Confirmed the admin console is a separate Worker and reaches secret-bearing creator Worker operations only through SITE / admin-backend.internal. Do not expose this backend hostname publicly.
+- Confirmed every admin route/method requires an explicit entry in admin/src/lib/permissions.js; admin/src/lib/navigation.js controls navigation visibility.
+- Confirmed schema changes belong in astro/migrations/ and astro/tools/site-db.sql is a reference snapshot; remote migrations must precede a release that depends on them.
+- Confirmed existing cron triggers are fully allocated; scheduled work should extend the existing SiteClock / site-jobs.js mechanism and respect Workers Free execution budgets.
+- No existing source files modified during this audit.
+
+### Implementation entries
+
+| Date | Area | Files touched | Change | Verification | Status |
+|---|---|---|---|---|---|
+| 2026-11-26 | Progress tracking | expansion.md | Created this security and change ledger before implementation. | File creation confirmed on GitHub. | In progress |
+
+## Planned milestones
+
+### M1 — Integration foundation
+- [ ] Declarative provider registry and capability contracts.
+- [ ] Provider-specific credential field schemas with strict validation.
+- [ ] Credential vault operations reusing ADMIN_GRANTS / sealed.js.
+- [ ] Cloudflare-style expandable credential editor.
+- [ ] Safe connection tests and redacted diagnostics.
+- [ ] Compatibility tests for existing GitHub App, Discord and Google key groups and TikTok/Twitch/Instagram/Kick OAuth connections.
+- [ ] Explicit permissions, CSRF, step-up and audit coverage for all new routes.
+
+### M2 — Platform expansion
+- [ ] Facebook Pages and Meta permission/asset validation.
+- [ ] Instagram compatibility and separate capability declaration.
+- [ ] YouTube, Bluesky, X, Reddit, Discord, Mastodon and additional reviewed adapters.
+- [ ] Provider capability matrix; unsupported metrics remain unavailable, never fabricated.
+
+### M3 — Statistics and analytics
+- [ ] Historical metric schema and migrations.
+- [ ] Immutable timestamped observations, deduplication and retention.
+- [ ] Analytics graphs, comparisons and exports.
+- [ ] Explicit provenance, freshness and missing-data handling.
+
+### M4 — Tests and diagnostics
+- [ ] Dedicated tests tab and provider health checks.
+- [ ] Latency, status, rate-limit, token-expiry and collection diagnostics.
+- [ ] Sanitized bounded diagnostic history and export.
+
+### M5 — Webhook center
+- [ ] Encrypted destination credentials and event subscriptions.
+- [ ] SSRF-safe outbound delivery, signing where supported, retries and deduplication.
+- [ ] Health alerts, delivery history, manual retry and recovery notices.
+
+### M6 — Curated community news
+- [ ] Approved RSS/Atom/API source registry.
+- [ ] Ingestion, normalization, deduplication and classification.
+- [ ] Editorial queue; manual approval required before public publication.
+- [ ] Attribution, source links, content rights and safe rendering.
+- [ ] Community highlights and public presentation.
+
+## Verification and release policy
+
+- Add offline unit tests with stubbed fetch/KV/D1; unexpected outbound requests must fail tests.
+- Run the narrow test for each changed module, then the full project-required suites.
+- For admin/: npm run test:unit, npm run build, npm run test:built, npx wrangler deploy --dry-run.
+- For astro/: npm run test:delivery, npm run build, npm run test:worker, npm run test:built, python tools/audit.py, and npx wrangler deploy --dry-run, following the repository's release discipline.
+- Do not claim a check passed unless it was actually run; record failures and fixes here and in astro/REGRESSION-LOG.md.
+- Update the site's changelog for a release with actual changes and verification.
+- No production deployment or remote database migration is included in this work session.

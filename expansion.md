@@ -113,3 +113,40 @@
 - **Fix:** updated only the frontmatter in `astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md`: added a concise `searchTitle` and shortened `description`. The full page title and article body remain unchanged.
 - **Scope:** no application logic, credentials, workflows, secrets, database or deployment settings changed.
 - **Verification:** GitHub accepted commit `2a6fecd219d41bbaa09ead0ae65e939bf4d7f12a`. A fresh Astro build and the dependent Google/IndexNow workflows still need to be rerun; no passing result is claimed yet.
+
+## Next session: whole-site fix plan (written 2026-11-27)
+
+State at hand-off: `main` at `914a6d1`, deployed by Workers Builds (creator site, admin console and
+developer site all succeeded). GitHub Actions runs again since the repository went public, except when
+GitHub refuses a job for account billing.
+
+In order, each one through the full rule-9 sequence before it is pushed:
+
+1. **GEO, code only (no wording):** generate a Markdown copy of every page from its built HTML and list
+   them in `llms.txt` (184 pages lack one); one shared Person node with the full `sameAs` list,
+   `affiliation` and `knowsAbout` from `astro/src/lib/`, used by every page (114 pages lack `sameAs`;
+   SEO audit finding 3). Use the home page's description and job title unless Sammy picks others.
+   Expected GEO about 61 to the high 70s.
+2. **SEO audit findings that need no wording:** permanent redirects for `/projects`, `/es` and
+   `index.html` (finding 5), RSS link in the shared head (6), `charset=utf-8` on HTML (11), the
+   "Display settings" H2 before `<main>` (8), consistent English hreflang (9).
+3. **Layout, page-flow batches 2 to 4** (`astro/docs/page-flow.md`): `/work/`, `/projects/`, `/avatars/`;
+   then community, schedule, live, connect, press, media kit; then blog, changelog, now, guestbook,
+   buttons, trust and policy pages. Batch 1 (`/about/`) is done. The earlier batch-2 attempt was lost.
+   Commit each batch as soon as its checks pass.
+4. **Performance:** `/work/` and `/` style and layout cost (SEO audit finding 2): `content-visibility`,
+   fewer large `backdrop-filter`/`blur()` areas, deferred cookie-consent start. Re-run Lighthouse.
+5. **Mello Zone Control M1:** registry fields `connection` and `adapter`, then the read-only
+   Integrations page (`provider-management.md` sections 1, 6 and 8).
+6. **Control Center look and login page** (Sammy's brief: AKASammy Control Center, orange, cream,
+   chocolate and gold, fox-den and lighthouse details).
+
+Needs Sammy's words or decisions (rule 3), not code:
+- Opening summaries (128 pages), longer short pages (41 under 300 words), and question headings with
+  15 to 60 word answers for AEO. Suggested start: a short FAQ on `/about/` and `/work/`.
+- The three questions in `provider-management.md` (YouTube API key, Facebook read-only first,
+  reconnect Instagram, which shows as not connected).
+- Fix GitHub billing so Actions jobs are never refused.
+
+Known issue: a local `npm run build` converts the site clock's JPEG previews to WebP in
+`astro/public/`. Discard those changes (`git checkout -- astro/public/assets`) instead of committing them.

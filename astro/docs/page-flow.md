@@ -27,7 +27,7 @@ without reason.
 | Page | Height | What breaks the flow |
 | --- | --- | --- |
 | `/` | 8,516px | Full-screen scenes left big empty bands; the latest content sat below Watch me live; no ending. **Done (pilot).** |
-| `/about/` | 17,819px | An editorial story in a dozen typographic styles, each moment given a full screen; long empty stretches between short paragraphs. |
+| `/about/` | 17,819px | An editorial story in a dozen typographic styles, each moment given a full screen; long empty stretches between short paragraphs. **Done (batch 1): 8,984px.** |
 | `/work/` | 16,589px | Four jobs on one page: skills, a full copy of the social feeds (already on the home page), creative and development work, and a résumé (experience, credentials, education). |
 | `/community/` | 10,554px | Long; Mello Zone details that belong on mellozone.site (rule 5) sit beside Sammy's own community work. |
 | `/press/` | 6,395px | Consistent; needs only the shared rhythm and an ending. |

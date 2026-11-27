@@ -426,6 +426,121 @@ async function inspectInstagramGrant(env, accessToken) {
   };
 }
 
+function facebookGraphVersion(env) {
+  return /^v\\d+\\.\\d+$/.test(env.FACEBOOK_API_VERSION || '') ? env.FACEBOOK_API_VERSION : 'v27.0';
+}
+
+async function facebookGraphJson(url, accessToken) {
+  const response = await fetch(url, {
+    headers: {authorization: `Bearer ${accessToken}`, accept: 'application/json'},
+    signal: AbortSignal.timeout(15000)
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || payload.error) {
+    const detail = payload.error?.message || payload.error_description || `HTTP ${response.status}`;
+    throw new Error(`Facebook Graph API: ${String(detail).slice(0, 180)}`);
+  }
+  return payload;
+}
+
+async function facebookAppCredentials(env) {
+  const [appId, appSecret, pageId] = await Promise.all([
+    readKey(env, 'FACEBOOK_APP_ID'),
+    readKey(env, 'FACEBOOK_APP_SECRET'),
+    readKey(env, 'FACEBOOK_PAGE_ID')
+  ]);
+  if (!appId || !appSecret || !pageId) throw new Error('Facebook Pages needs an App ID, App secret and Page ID configured on the Keys page.');
+  if (!/^\\d{5,22}$/.test(pageId)) throw new Error('The configured Facebook Page ID is invalid.');
+  return {appId, appSecret, pageId};
+}
+
+async function exchangeFacebookCode(env, code, redirectUri) {
+  const {appId, appSecret} = await facebookAppCredentials(env);
+  const url = new URL(`https://graph.facebook.com/${facebookGraphVersion(env)}/oauth/access_token`);
+  url.searchParams.set('client_id', appId);
+  url.searchParams.set('client_secret', appSecret);
+  url.searchParams.set('redirect_uri', redirectUri);
+  url.searchParams.set('code', code);
+  const payload = await facebookGraphJson(url, appId);
+  if (typeof payload.access_token !== 'string' || !payload.access_token) throw new Error('Facebook code exchange returned no access token.');
+  return payload;
+}
+
+async function exchangeFacebookLongLivedToken(env, shortToken) {
+  const {appId, appSecret} = await facebookAppCredentials(env);
+  const url = new URL(`https://graph.facebook.com/${facebookGraphVersion(env)}/oauth/access_token`);
+  url.searchParams.set('grant_type', 'fb_exchange_token');
+  url.searchParams.set('client_id', appId);
+  url.searchParams.set('client_secret', appSecret);
+  url.searchParams.set('fb_exchange_token', shortToken);
+  const payload = await facebookGraphJson(url, appId);
+  if (typeof payload.access_token !== 'string' || !payload.access_token) throw new Error('Facebook long-lived token exchange returned no access token.');
+  return payload;
+}
+
+async function inspectFacebookToken(env, token) {
+  const {appId, appSecret} = await facebookAppCredentials(env);
+  const appToken = `${appId}|${appSecret}`;
+  const url = new URL(`https://graph.facebook.com/${facebookGraphVersion(env)}/debug_token`);
+  url.searchParams.set('input_token', token);
+  url.searchParams.set('access_token', appToken);
+  const payload = await facebookGraphJson(url, appToken);
+  const data = payload.data;
+  if (!data?.is_valid) throw new Error('Facebook token inspection says the access token is invalid.');
+  if (String(data.app_id) !== String(appId)) throw new Error('Facebook token belongs to a different Meta app.');
+  return data;
+}
+
+/** Exchanges consent for one selected Page token and verifies scopes, app, Page identity and tasks. */
+async function connectFacebookPage(env, code, redirectUri) {
+  const {appId, pageId} = await facebookAppCredentials(env);
+  const shortToken = await exchangeFacebookCode(env, code, redirectUri);
+  const longToken = await exchangeFacebookLongLivedToken(env, shortToken.access_token);
+  const userTokenInfo = await inspectFacebookToken(env, longToken.access_token);
+  const scopes = Array.isArray(userTokenInfo.scopes) ? userTokenInfo.scopes : [];
+  const requiredScopes = PLATFORMS.facebook.scopes;
+  const missingScopes = requiredScopes.filter((scope) => !scopes.includes(scope));
+  if (missingScopes.length) {
+    throw new Error(`Facebook granted ${scopes.join(', ') || 'no permissions'}; missing ${missingScopes.join(', ')}. Nothing was stored.`);
+  }
+
+  const accountsUrl = new URL(`https://graph.facebook.com/${facebookGraphVersion(env)}/me/accounts`);
+  accountsUrl.searchParams.set('fields', 'id,name,access_token,tasks');
+  accountsUrl.searchParams.set('limit', '100');
+  const accounts = await facebookGraphJson(accountsUrl, longToken.access_token);
+  const page = Array.isArray(accounts.data) ? accounts.data.find((item) => String(item.id) === pageId) : null;
+  if (!page || typeof page.access_token !== 'string' || !page.access_token) {
+    throw new Error(`Facebook did not return the configured Page ${pageId} for this account. No Page grant was stored.`);
+  }
+  const tasks = Array.isArray(page.tasks) ? page.tasks : [];
+  const requiredTasks = ['ANALYZE', 'CREATE_CONTENT'];
+  const missingTasks = requiredTasks.filter((task) => !tasks.includes(task));
+  if (missingTasks.length) {
+    throw new Error(`Facebook Page ${pageId} is missing the ${missingTasks.join(' and ')} Page task. Grant ANALYZE and CREATE_CONTENT access, then reconnect.`);
+  }
+
+  const pageInfoUrl = new URL(`https://graph.facebook.com/${facebookGraphVersion(env)}/${encodeURIComponent(pageId)}`);
+  pageInfoUrl.searchParams.set('fields', 'id,name');
+  const verifiedPage = await facebookGraphJson(pageInfoUrl, page.access_token);
+  if (String(verifiedPage.id) !== pageId || !verifiedPage.name) {
+    throw new Error('Facebook Page identity verification failed. Nothing was stored.');
+  }
+  const pageTokenInfo = await inspectFacebookToken(env, page.access_token);
+  const expiresAt = Number(pageTokenInfo.expires_at);
+  return {
+    accessToken: page.access_token,
+    refreshToken: null,
+    scopes,
+    identity: String(verifiedPage.name),
+    accountId: pageId,
+    tokenType: 'PAGE',
+    tasks,
+    expiresAt: Number.isFinite(expiresAt) && expiresAt > 0 ? new Date(expiresAt * 1000).toISOString() : null,
+    refreshExpiresAt: null,
+    refreshedAt: new Date().toISOString()
+  };
+}
+
 async function exchange(env, definition, parameters) {
   const [clientId, clientSecret] = await Promise.all([readKey(env, definition.clientIdVar), readKey(env, definition.clientSecretVar)]);
   if (!clientId || !clientSecret) throw new Error(`${definition.label} app credentials are not configured. Add them on the Keys page.`);

@@ -124,3 +124,12 @@
 - Updated registry tests for Facebook's partial capability state and expanded astro/tools/test-admin-connections.mjs with successful consent, ciphertext storage, missing-scope, missing-task, and wrong-Page tests.
 - **Verification:** GitHub PR validation workflows start but fail before creating runner steps (zero steps); a rerun produced the same result. No test/build pass is claimed. A local checkout could not be cloned in this execution environment because outbound DNS/network access is unavailable. No D1 migration, production secret update or manual deployment occurred.
 - **Meta API caveat:** App Review / Advanced Access may be required for permissions when authorizing accounts outside the app's roles. Page Insights additionally depends on the Page's ANALYZE task; publishing depends on CREATE_CONTENT. See the Meta documentation links in the changelog entry.
+
+### 2026-11-27 — Facebook Page posts in the social feed
+
+- Added a read-only Facebook Page posts collector to `astro/worker/src/social-feed.js`. It reads only the encrypted Page grant established by the Facebook OAuth callback and calls the configured Page's `/{page-id}/posts` edge.
+- The Page token is sent in the HTTP Authorization header, never in a URL or committed snapshot. The collector validates numeric Page-post IDs, HTTPS permalinks, parseable publication timestamps and HTTPS preview images, and normalizes posts to the existing social-feed contract.
+- Added Facebook to the Work feed renderer, browser fallback renderer, admin Social source list and moderation key allowlist. The home page's existing three-source layout remains unchanged.
+- Marked only the Facebook `page_posts` capability as supported. Page Insights, historical analytics and publishing remain planned and are not represented as working.
+- Added tests for malformed post rejection, feed normalization, encrypted grant retrieval, Bearer-only token transport and disconnected state. Added registry and admin moderation-key assertions.
+- **Verification:** GitHub Actions workflows for commit `15ab7a3f` failed before runner assignment and produced zero job steps. This is still a runner-start/infrastructure failure; no test or build pass is claimed. No production deployment or database migration occurred.

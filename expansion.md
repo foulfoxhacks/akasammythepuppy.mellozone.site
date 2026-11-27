@@ -170,3 +170,13 @@
 - Shortened only that description; the title, summary, article body and application behavior are unchanged.
 - Commit: `a5a6b33bda71688ab171995ab38012a3934b719b`.
 - This is a separate content-schema issue from the earlier registry changelog entry. Further build validation is required; no passing build is claimed.
+
+
+### 2026-11-27 — Follow-up CI failures on PR #13
+
+- **Admin built-Worker test failure:** run `45923156069`, job `Validate admin console + Worker`, failed one of 53 tests. The Keys page now correctly renders each group title inside an `h2` before its status badge; `admin/tools/test-built-secrets.mjs` still expected the old adjacent text markup (`Discord sign-in <span...`). Updated the Discord and Google badge assertions to include the closing `</h2>`. This changes test expectations only; no application behavior was modified.
+- **Astro content-schema failure:** run `45923156125` failed during `astro build` because `astro/src/content/changelog/2026-11-26-mello-zone-control-facebook-pages.md` had a description longer than the 160-character schema limit. Shortened only the description to 140 characters; the title, summary and article body are unchanged.
+- **Files changed for these fixes:** `admin/tools/test-built-secrets.mjs`, `astro/src/content/changelog/2026-11-26-mello-zone-control-facebook-pages.md`, and this ledger plus `astro/REGRESSION-LOG.md`.
+- **Commits:** Facebook description `cda0ff5091a268ce7e6f410553e1341f69e9e675`; Keys badge test `2433c0818cf07e20277088c7854f656dda252a18`.
+- **Security impact:** no production code, credentials, secrets, OAuth permissions, database schema or deployment configuration changed in these two corrections.
+- **Verification:** the failures are diagnosed and targeted fixes are committed to the feature branch. Fresh CI is still required; no pass is claimed.

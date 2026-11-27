@@ -429,12 +429,14 @@ async function inspectInstagramGrant(env, accessToken) {
 }
 
 function facebookGraphVersion(env) {
-  return /^v\\d+\\.\\d+$/.test(env.FACEBOOK_API_VERSION || '') ? env.FACEBOOK_API_VERSION : 'v27.0';
+  return /^v\d+\.\d+$/.test(env.FACEBOOK_API_VERSION || '') ? env.FACEBOOK_API_VERSION : 'v27.0';
 }
 
 async function facebookGraphJson(url, accessToken) {
+  const headers = {accept: 'application/json'};
+  if (accessToken) headers.authorization = `Bearer ${accessToken}`;
   const response = await fetch(url, {
-    headers: {authorization: `Bearer ${accessToken}`, accept: 'application/json'},
+    headers,
     signal: AbortSignal.timeout(15000)
   });
   const payload = await response.json().catch(() => ({}));
@@ -452,7 +454,7 @@ async function facebookAppCredentials(env) {
     readKey(env, 'FACEBOOK_PAGE_ID')
   ]);
   if (!appId || !appSecret || !pageId) throw new Error('Facebook Pages needs an App ID, App secret and Page ID configured on the Keys page.');
-  if (!/^\\d{5,22}$/.test(pageId)) throw new Error('The configured Facebook Page ID is invalid.');
+  if (!/^\d{5,22}$/.test(pageId)) throw new Error('The configured Facebook Page ID is invalid.');
   return {appId, appSecret, pageId};
 }
 

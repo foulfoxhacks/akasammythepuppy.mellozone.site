@@ -2879,3 +2879,14 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 - **Additional hardening:** the provider and capability schemas now use strict property allowlists (rather than a blacklist of known-dangerous names), reject duplicate provider IDs, and accept URL-shaped OAuth scope identifiers without allowing whitespace or arbitrary scope payloads.
 
 - **Release-safety correction:** repository DEPLOY.md says Cloudflare Workers Builds deploys the creator Worker on pushes to main. No manual Wrangler deployment or remote migration was run, but the commits may have triggered automatic production builds/deployment. The Cloudflare deployment outcome is not available through the current GitHub connection and remains unverified; the changelog and expansion.md now state this accurately.
+
+## Mello Zone Control provider credential editor — 2026-11-26
+
+- **Feature branch:** `feature/mello-zone-control-expansion`. Fast-forwarded from its previous head to the latest main commit after GitHub confirmed it was 19 commits behind with no branch-only commits. No changes from the feature branch were discarded.
+- **Credential schemas:** `astro/worker/src/admin-keys.js` now declares fixed schemas for existing providers and planned platform credentials. No arbitrary key names, endpoint URLs, callback names or executable configuration can be supplied through the editor.
+- **Secret handling:** continues to use `sealed.js` AES-GCM encryption in `ADMIN_GRANTS`; browser output only includes safe metadata and last-four hints for secrets; empty secret fields retain saved values; Worker environment variables continue to override panel values.
+- **OAuth wiring:** `astro/worker/src/admin-connections.js` now resolves TikTok, Twitch, Instagram and Kick app IDs/secrets with `readKey`. A saved key can be used when the corresponding Worker variable is absent; Worker values win when present.
+- **Facebook scope:** `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` can be stored. No Facebook adapter or Page grant is exposed yet; Page OAuth, asset selection, permission validation and token storage remain unimplemented.
+- **UI:** `admin/src/pages/admin/keys.astro` uses native disclosure elements for expandable key groups; `admin/src/styles/admin.css` supplies their presentation.
+- **Tests:** `astro/tools/test-admin-connections.mjs` now checks provider-to-schema mapping, credential-group visibility, ciphertext storage, last-four masking, invalid app IDs, clearing, Worker precedence and a TikTok connection using panel-stored credentials. This test file is already included in `npm run test:worker`.
+- **Verification:** source files were re-read after edits. Local tests/build and GitHub Actions execution remain pending; no pass is claimed. No D1 migration, production secret update or manual deployment was performed.

@@ -233,7 +233,7 @@ test('a run downloads at most a few images, refuses large or non-image ones, and
     if (href.startsWith('https://img/')) return new Response(JPEG);
     return null;
   }});
-  const fetchers = {tiktok: fixed(posts), instagram: fixed([]), bluesky: fixed([]), youtube: fixed([])};
+  const fetchers = {tiktok: fixed(posts), instagram: fixed([]), facebook: fixed([]), bluesky: fixed([]), youtube: fixed([])};
   const hidden = env({FEEDS: kv({[HIDDEN_KEY]: JSON.stringify(['tiktok:p0'])})});
   const result = await withFetch(world.handler, () => refreshSocialFeed(hidden, NOW, {fetchers}));
   const downloads = world.requests.filter((href) => href.startsWith('https://img/'));
@@ -257,6 +257,7 @@ test('the built-in fetchers report unconnected TikTok and Instagram as not confi
   await withFetch(handler, async () => {
     assert.deepEqual(await FETCHERS.tiktok(env()), {configured: false, items: []});
     assert.deepEqual(await FETCHERS.instagram(env()), {configured: false, items: []});
+    assert.deepEqual(await FETCHERS.facebook(env()), {configured: false, items: []});
     assert.deepEqual(await FETCHERS.bluesky(env()), {configured: true, items: []});
     assert.deepEqual(await FETCHERS.youtube(env()), {configured: true, items: []});
   });

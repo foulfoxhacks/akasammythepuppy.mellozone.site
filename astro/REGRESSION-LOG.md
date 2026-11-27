@@ -2875,3 +2875,5 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 
 - **Follow-up correction:** registry lifecycle state is named `implemented`, not `connected-provider`, because provider support and a user's live account connection are separate facts. Planned providers have no credential-group binding until their actual credential schema is implemented.
 - **CI observation:** GitHub Actions validation runs on the implementation commits completed as failures before any runner steps appeared (empty runner name, zero steps). This is recorded as a runner-start/infrastructure blockage; it is not counted as a code-test result. Local test execution remains pending.
+
+- **Additional hardening:** the provider and capability schemas now use strict property allowlists (rather than a blacklist of known-dangerous names), reject duplicate provider IDs, and accept URL-shaped OAuth scope identifiers without allowing whitespace or arbitrary scope payloads.

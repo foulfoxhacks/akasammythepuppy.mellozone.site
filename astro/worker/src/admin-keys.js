@@ -60,7 +60,7 @@ const PLATFORM_KEY_GROUPS = [
   },
   {
     id: 'platform-facebook', provider: true, title: 'Facebook Pages credentials',
-    intro: 'Meta app credentials for the Facebook Pages integration. Saving these does not connect a Page; Page selection, consent, permission verification and token storage are implemented in the next Facebook milestone.',
+    intro: 'Meta app credentials and the exact target Page ID for the Facebook Pages integration. OAuth consent verifies that the signed-in account can manage this Page before storing its Page token.',
     console: 'https://developers.facebook.com/apps/',
     fields: [
       {name: 'FACEBOOK_APP_ID', label: 'Facebook App ID', pattern: META_ID, hint: 'The Meta App ID that will own the Facebook Pages integration.'},

@@ -11,7 +11,7 @@ import {
 
 test('registry contains the four existing OAuth providers and Facebook Pages as planned', () => {
   for (const id of ['tiktok', 'twitch', 'instagram', 'kick']) {
-    assert.equal(getIntegration(id)?.status, 'connected-provider');
+    assert.equal(getIntegration(id)?.status, 'implemented');
   }
   assert.equal(getIntegration('facebook')?.status, 'planned');
   assert.equal(getIntegration('facebook')?.category, 'social');

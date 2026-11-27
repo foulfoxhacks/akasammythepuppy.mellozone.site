@@ -123,7 +123,7 @@ export const PLATFORMS = {
     scopes: ['pages_show_list', 'pages_read_engagement', 'pages_read_user_content', 'pages_manage_posts', 'read_insights'],
     scopeSeparator: ',',
     pkce: false,
-    proven: true,
+    proven: false,
     why: 'Connects one explicitly configured Facebook Page. Reading Page content and insights and publishing require the matching Meta permissions and Page tasks.',
     confirm: 'Meta may require App Review and Advanced Access for Pages permissions when connecting accounts outside the app roles. The connected account must have ANALYZE and CREATE_CONTENT tasks on the selected Page.'
   },

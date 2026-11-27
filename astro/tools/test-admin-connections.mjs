@@ -7,6 +7,7 @@ import test from 'node:test';
 import worker from '../worker/src/worker.js';
 import { PLATFORMS } from '../worker/src/admin-connections.js';
 import { KEY_GROUPS } from '../worker/src/admin-keys.js';
+import { unseal } from '../worker/src/sealed.js';
 import { INTEGRATION_REGISTRY } from '../worker/src/integration-registry.js';
 
 const SITE = 'https://akasammythepuppy.me';
@@ -79,7 +80,7 @@ function withConsoleTables(db) {
 
 // Every upstream call the module makes, answered from a table. Anything unexpected throws, so a
 // test cannot accidentally pass by reaching the real internet.
-function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200, githubToken, instagramIdentity = 'akasammythepuppy', instagramScopes = ['instagram_basic']} = {}) {
+function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200, githubToken, instagramIdentity = 'akasammythepuppy', instagramScopes = ['instagram_basic'], facebookScopes = ['pages_show_list', 'pages_read_engagement', 'pages_read_user_content', 'pages_manage_posts', 'read_insights'], facebookTasks = ['ANALYZE', 'CREATE_CONTENT'], facebookPageId = '123456789012345', facebookPageName = 'Mello Zone', facebookAppId = '123456789012345'} = {}) {
   const calls = [];
   const previous = globalThis.fetch;
   globalThis.fetch = async (input, init = {}) => {
@@ -88,6 +89,25 @@ function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenSta
     const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json'}});
     if (url.startsWith('https://github.com/login/oauth/access_token')) return githubToken ? githubToken() : reply({access_token: 'gh-token'});
     if (url.startsWith('https://api.github.com/user')) return reply({login: githubLogin});
+    if (url.startsWith('https://graph.facebook.com/v27.0/oauth/access_token')) {
+      const requestUrl = new URL(url);
+      return requestUrl.searchParams.get('grant_type') === 'fb_exchange_token'
+        ? reply({access_token: 'fb-long-user-token', expires_in: 5184000})
+        : reply({access_token: 'fb-short-user-token', expires_in: 3600});
+    }
+    if (url.startsWith('https://graph.facebook.com/v27.0/debug_token')) {
+      const input = new URL(url).searchParams.get('input_token');
+      return reply({data: {
+        app_id: facebookAppId, is_valid: true, type: input === 'fb-page-access' ? 'PAGE' : 'USER',
+        expires_at: 0, scopes: facebookScopes
+      }});
+    }
+    if (url.startsWith('https://graph.facebook.com/v27.0/me/accounts')) {
+      return reply({data: [{id: facebookPageId, name: facebookPageName, access_token: 'fb-page-access', tasks: facebookTasks}]});
+    }
+    if (url.startsWith(`https://graph.facebook.com/v27.0/${facebookPageId}?`)) {
+      return reply({id: facebookPageId, name: facebookPageName});
+    }
     if (url.startsWith('https://graph.facebook.com/v26.0/oauth/access_token')) {
       return reply({access_token: 'ig-system-access', token_type: 'bearer'});
     }
@@ -1884,5 +1904,110 @@ test('Facebook credential values alone do not claim a connected Page or enable a
   }, {env, cookie: session});
   const connections = await (await backendGet('/connections', {env, cookie: session})).json();
   assert.equal(connections.platforms.some((platform) => platform.id === 'facebook'), false);
-  assert.equal(Object.hasOwn(PLATFORMS, 'facebook'), false, 'the Facebook Pages adapter remains a later milestone');
+  const facebook = connections.platforms.find((platform) => platform.id === 'facebook');
+  assert.equal(Object.hasOwn(PLATFORMS, 'facebook'), true, 'the Facebook Pages consent adapter is registered');
+  assert.equal(facebook.state, 'missing', 'app credentials do not imply a connected Page');
+});
+
+
+test('Facebook Pages requests reviewed scopes and stores only a verified selected Page token', async () => {
+  const env = stubEnv({
+    FACEBOOK_APP_ID: '123456789012345',
+    FACEBOOK_APP_SECRET: 'facebook-app-secret-123',
+    FACEBOOK_PAGE_ID: '123456789012345'
+  });
+  const {session} = await signIn(env);
+  const start = await post('/admin/connect/facebook', {env, cookie: session});
+  assert.equal(start.status, 303);
+  const authorize = new URL(start.headers.get('location'));
+  assert.equal(authorize.origin + authorize.pathname, 'https://www.facebook.com/v27.0/dialog/oauth');
+  assert.equal(authorize.searchParams.get('client_id'), env.FACEBOOK_APP_ID);
+  assert.equal(authorize.searchParams.get('scope'), 'pages_show_list,pages_read_engagement,pages_read_user_content,pages_manage_posts,read_insights');
+  assert.equal(authorize.searchParams.get('redirect_uri'), `${SITE}/admin/oauth/facebook/callback`);
+  const state = authorize.searchParams.get('state');
+  assert.ok(state);
+
+  const upstream = stubFetch();
+  try {
+    const callback = await get(`/admin/oauth/facebook/callback?code=fb-one-use-code&state=${state}`, {
+      env, cookie: `admin_oauth_state=${state}; ${session}`
+    });
+    assert.equal(callback.headers.get('location'), '/admin/connections?connected=facebook');
+    const sealed = env.ADMIN_GRANTS.store.get('grant:facebook');
+    assert.ok(sealed);
+    assert.equal(sealed.includes('fb-page-access'), false, 'the Page token is not stored as plaintext');
+    const grant = await unseal(env, sealed);
+    assert.equal(grant.accessToken, 'fb-page-access');
+    assert.equal(grant.identity, 'Mello Zone');
+    assert.equal(grant.accountId, env.FACEBOOK_PAGE_ID);
+    assert.deepEqual(grant.tasks, ['ANALYZE', 'CREATE_CONTENT']);
+    const connections = await (await backendGet('/connections', {env, cookie: session})).json();
+    assert.equal(connections.platforms.find((platform) => platform.id === 'facebook').state, 'connected');
+  } finally { upstream.restore(); }
+});
+
+test('Facebook Pages refuses missing permissions without replacing a working grant', async () => {
+  const env = stubEnv({
+    FACEBOOK_APP_ID: '123456789012345',
+    FACEBOOK_APP_SECRET: 'facebook-app-secret-123',
+    FACEBOOK_PAGE_ID: '123456789012345'
+  });
+  const {session} = await signIn(env);
+  const original = await import('../worker/src/sealed.js').then(({seal}) => seal(env, {accessToken: 'old-page-token', identity: 'Existing Page'}));
+  await env.ADMIN_GRANTS.put('grant:facebook', original);
+  const start = await post('/admin/connect/facebook', {env, cookie: session});
+  const state = new URL(start.headers.get('location')).searchParams.get('state');
+  const upstream = stubFetch({facebookScopes: ['pages_show_list', 'pages_read_engagement']});
+  try {
+    const callback = await get(`/admin/oauth/facebook/callback?code=fb-code&state=${state}`, {
+      env, cookie: `admin_oauth_state=${state}; ${session}`
+    });
+    assert.match(callback.headers.get('location'), /\/admin\/connections\?error=/);
+    const still = await unseal(env, await env.ADMIN_GRANTS.get('grant:facebook'));
+    assert.equal(still.accessToken, 'old-page-token');
+    const failure = JSON.parse(await env.ADMIN_GRANTS.get('diag:facebook:last-failure'));
+    assert.match(failure.message, /missing pages_read_user_content/);
+  } finally { upstream.restore(); }
+});
+
+test('Facebook Pages refuses a selected Page without ANALYZE and CREATE_CONTENT tasks', async () => {
+  const env = stubEnv({
+    FACEBOOK_APP_ID: '123456789012345',
+    FACEBOOK_APP_SECRET: 'facebook-app-secret-123',
+    FACEBOOK_PAGE_ID: '123456789012345'
+  });
+  const {session} = await signIn(env);
+  const start = await post('/admin/connect/facebook', {env, cookie: session});
+  const state = new URL(start.headers.get('location')).searchParams.get('state');
+  const upstream = stubFetch({facebookTasks: ['ANALYZE']});
+  try {
+    const callback = await get(`/admin/oauth/facebook/callback?code=fb-code&state=${state}`, {
+      env, cookie: `admin_oauth_state=${state}; ${session}`
+    });
+    assert.match(callback.headers.get('location'), /\/admin\/connections\?error=/);
+    assert.equal(env.ADMIN_GRANTS.store.has('grant:facebook'), false);
+    const failure = JSON.parse(await env.ADMIN_GRANTS.get('diag:facebook:last-failure'));
+    assert.match(failure.message, /CREATE_CONTENT/);
+  } finally { upstream.restore(); }
+});
+
+test('Facebook Pages refuses a different Page ID even when the account can access other Pages', async () => {
+  const env = stubEnv({
+    FACEBOOK_APP_ID: '123456789012345',
+    FACEBOOK_APP_SECRET: 'facebook-app-secret-123',
+    FACEBOOK_PAGE_ID: '123456789012345'
+  });
+  const {session} = await signIn(env);
+  const start = await post('/admin/connect/facebook', {env, cookie: session});
+  const state = new URL(start.headers.get('location')).searchParams.get('state');
+  const upstream = stubFetch({facebookPageId: '999999999999999'});
+  try {
+    const callback = await get(`/admin/oauth/facebook/callback?code=fb-code&state=${state}`, {
+      env, cookie: `admin_oauth_state=${state}; ${session}`
+    });
+    assert.match(callback.headers.get('location'), /\/admin\/connections\?error=/);
+    assert.equal(env.ADMIN_GRANTS.store.has('grant:facebook'), false);
+    const failure = JSON.parse(await env.ADMIN_GRANTS.get('diag:facebook:last-failure'));
+    assert.match(failure.message, /did not return the configured Page/);
+  } finally { upstream.restore(); }
 });

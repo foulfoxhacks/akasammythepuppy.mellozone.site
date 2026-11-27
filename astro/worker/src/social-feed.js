@@ -121,7 +121,7 @@ export function facebookItems(payload, pageName = 'Facebook Page') {
     const text = normalizeText(entry.message || entry.story || '', 500);
     const url = httpsOnly(entry.permalink_url);
     const published = entry.created_time || null;
-    if (!/^\\d{5,22}_\\d{5,30}$/.test(id) || !url || !published || !Number.isFinite(Date.parse(published))) return null;
+    if (!/^[0-9]{5,22}_[0-9]{5,30}$/.test(id) || !url || !published || !Number.isFinite(Date.parse(published))) return null;
     return {
       id,
       platform: 'facebook',
@@ -232,8 +232,8 @@ export const FETCHERS = {
     const {grant, error} = await usableGrant(env, 'facebook');
     if (error === 'not_connected') return {configured: false, items: []};
     if (!grant) throw new Error(`connection ${error}`);
-    if (!/^\\d{5,22}$/.test(String(grant.accountId || ''))) throw new Error('the connection has no verified Facebook Page ID; reconnect it');
-    const version = /^v\\d+\\.\\d+$/.test(env.FACEBOOK_API_VERSION || '') ? env.FACEBOOK_API_VERSION : 'v27.0';
+    if (!/^[0-9]{5,22}$/.test(String(grant.accountId || ''))) throw new Error('the connection has no verified Facebook Page ID; reconnect it');
+    const version = /^v[0-9]+[.][0-9]+$/.test(env.FACEBOOK_API_VERSION || '') ? env.FACEBOOK_API_VERSION : 'v27.0';
     const url = new URL(`https://graph.facebook.com/${version}/${encodeURIComponent(grant.accountId)}/posts`);
     url.searchParams.set('fields', 'id,message,story,status_type,type,permalink_url,created_time,full_picture');
     url.searchParams.set('limit', String(SOURCE_LIMIT));

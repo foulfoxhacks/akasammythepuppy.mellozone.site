@@ -98,8 +98,8 @@ jobs:
 
           count="$(grep -Fc 'Content-Signal: search=yes,ai-train=no,use=reference' "$policy_file" || true)"
 
-          if [ "$count" -ne 4 ]; then
-            echo "::error::Expected 4 finalized Content-Signal declarations; found $count."
+          if [ "$count" -ne 5 ]; then
+            echo "::error::Expected 5 finalized Content-Signal declarations (search, social, audit, wildcard, and restricted crawler groups); found $count."
             exit 1
           fi
 

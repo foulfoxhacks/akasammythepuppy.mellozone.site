@@ -162,3 +162,11 @@
 - **Files touched:** `.github/workflows/deploy-cloudflare.yml`, `.github/workflows/validate-admin.yml`, and this ledger. No application source, crawler policy, secrets, database, migrations or deployment configuration changed.
 - **Commits:** crawler assertion `2559970398e81a07b7d108ede331c6cd8914ade9`; admin test dependency install `d8e5318cf1974173001cf56c8d5821f4f035b73a`.
 - **Verification:** fixes are committed to the feature branch. Fresh CI runs are required; no passing result is claimed yet.
+
+
+### 2026-11-27 — Follow-up changelog schema failure
+
+- After the crawler-policy assertion was corrected, the Astro build advanced and exposed a second pre-existing changelog metadata violation in `astro/src/content/changelog/2026-11-26-mello-zone-control-credentials.md`: `description` exceeded the 160-character schema limit.
+- Shortened only that description; the title, summary, article body and application behavior are unchanged.
+- Commit: `a5a6b33bda71688ab171995ab38012a3934b719b`.
+- This is a separate content-schema issue from the earlier registry changelog entry. Further build validation is required; no passing build is claimed.

@@ -2923,3 +2923,11 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 - **Files changed:** `.github/workflows/deploy-cloudflare.yml` and `.github/workflows/validate-admin.yml`; no application source, secrets, crawler policy, database or deployment settings changed.
 - **Commits:** `2559970398e81a07b7d108ede331c6cd8914ade9` and `d8e5318cf1974173001cf56c8d5821f4f035b73a`.
 - **Verification:** awaiting fresh PR CI runs; neither fix is marked passed until GitHub reports successful validation.
+
+
+## Follow-up changelog metadata correction — 2026-11-27
+
+- After the crawler-policy count fix, Astro build run `45923004021` advanced to content synchronization and failed on `astro/src/content/changelog/2026-11-26-mello-zone-control-credentials.md`: description exceeded the 160-character schema limit.
+- Shortened only the description to comply; title, summary and article body remain unchanged.
+- Commit: `a5a6b33bda71688ab171995ab38012a3934b719b`.
+- Further Astro build and PR checks are required; no pass is claimed.

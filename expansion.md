@@ -135,3 +135,11 @@
 - **Verification:** GitHub Actions workflows for commit `15ab7a3f` failed before runner assignment and produced zero job steps. This is still a runner-start/infrastructure failure; no test or build pass is claimed. No production deployment or database migration occurred.
 
 - **Latest CI follow-up:** the validation workflows for commit `4e83eca1` also failed before runner assignment, with no runner name and zero steps in all four jobs. This confirms the blocker persists independently of the Facebook feed changes; the source-level test suites have not executed in GitHub Actions.
+
+### 2026-11-27 — CI failure diagnosis
+
+- Inspected the latest four PR workflow runs for commit `ce6984b9`. Every job ended within 2–3 seconds with `runner_id: 0`, an empty `runner_name`, and zero steps. GitHub exposes no execution logs for these jobs.
+- Confirmed the repository visibility is **private**.
+- The existing `.github/workflows/code-provenance-audit.yml` explicitly documents: “GitHub Actions billing blocks private-repo runs.” This is strong evidence that the current check failures are an account/repository Actions billing or usage-entitlement blocker, not evidence of failing source tests. The exact billing state cannot be inspected with the connected GitHub repository permissions.
+- **User action required:** inspect [GitHub Actions billing and usage](https://github.com/settings/billing/summary) and the repository [Actions settings](https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site/settings/actions). Check included minutes/usage, payment method, spending limit, and whether Actions is enabled for this private repository. After resolving any restriction, rerun failed jobs.
+- No workflow, application source, billing setting, repository visibility, or deployment configuration was changed as part of this diagnosis.

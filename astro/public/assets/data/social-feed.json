@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-27T09:37:22.495Z",
+  "generatedAt": "2026-11-27T10:37:40.289Z",
   "polledAt": "2026-11-27",
   "itemCount": 16,
   "sources": {
@@ -122,8 +122,8 @@
       "published": "2026-11-23T09:04:05+00:00",
       "author": "Sammy The Femboy Puppy",
       "image": "/assets/social-cache/youtube-7034f14142d75fd202.jpg",
-      "imageWidth": null,
-      "imageHeight": null,
+      "imageWidth": 480,
+      "imageHeight": 360,
       "imageAlt": "YouTube preview: Same goals, different methods #fandomforward #furry #createandinspire #uniqueness"
     },
     {
@@ -137,8 +137,8 @@
       "published": "2026-11-23T09:01:23+00:00",
       "author": "Sammy The Femboy Puppy",
       "image": "/assets/social-cache/youtube-93d6a5a38fbda47e47.jpg",
-      "imageWidth": null,
-      "imageHeight": null,
+      "imageWidth": 480,
+      "imageHeight": 360,
       "imageAlt": "YouTube preview: Creators dont dont this, I do #fandomforward #furry #creatorrelationship #community #trueunity"
     },
     {
@@ -151,8 +151,8 @@
       "published": "2026-11-23T08:50:46.000Z",
       "duration": 36,
       "image": "/assets/social-cache/tiktok-7e09bef72a822e74a6.jpg",
-      "imageWidth": null,
-      "imageHeight": null,
+      "imageWidth": 300,
+      "imageHeight": 400,
       "imageAlt": "TikTok preview: Same goals, different methods, but that's what makes it unique."
     },
     {

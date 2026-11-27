@@ -10,7 +10,7 @@ export function visibleItems(name, data) {
   if (name === 'live') return [];
   assert.ok(Array.isArray(data.items) && data.items.length, `${name}: empty/missing feed`);
   return name === 'community' ? data.items.slice(0, 3)
-    : ['tiktok','instagram','bluesky','youtube'].flatMap(platform => data.items.filter(item => item.platform === platform).slice(0, 4));
+    : ['tiktok','instagram','facebook','bluesky','youtube'].flatMap(platform => data.items.filter(item => item.platform === platform).slice(0, 4));
 }
 export function verifyRendered(name, data, html) {
   if (name === 'live') {

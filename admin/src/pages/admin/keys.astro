@@ -103,8 +103,13 @@ const safeLink = (href) => (typeof href === 'string' && /^https:\/\//.test(href)
     <State kind="error" title="The keys couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
   ) : (
     groups.map((group) => (
-      <section class="panel" aria-labelledby={`keys-${group.id}`}>
-        <h2 id={`keys-${group.id}`}>{group.title} <span class:list={['tag', { ok: group.ready }]}>{group.ready ? 'on' : 'off'}</span></h2>
+      <details class="panel key-group" open={group.id === 'platform-facebook'}>
+        <summary class="key-group-summary">
+          <h2 id={`keys-${group.id}`}>{group.title}</h2>
+          <span class:list={['tag', { ok: group.ready }]}>{group.provider ? (group.ready ? 'credentials set' : 'needs setup') : (group.ready ? 'on' : 'off')}</span>
+          <span class="key-group-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="key-group-body">
         <p>{group.intro}</p>
         {(group.redirect || safeLink(group.console)) && <p class="sub">{group.redirect && <>Redirect to add: <code>{group.redirect}</code></>}{group.redirect && safeLink(group.console) && ' · '}{safeLink(group.console) && <a href={safeLink(group.console)}>Open the console</a>}</p>}
         <form method="post" class="stack spaced" enctype={group.fields.some((field) => field.file) ? 'multipart/form-data' : undefined}>
@@ -159,7 +164,8 @@ const safeLink = (href) => (typeof href === 'string' && /^https:\/\//.test(href)
           <input type="hidden" name="group" value={group.id} />
           <div class="actions"><button class="ghost" type="submit">Clear {group.title}</button></div>
         </form>
-      </section>
+        </div>
+      </details>
     ))
   )}
 </Admin>

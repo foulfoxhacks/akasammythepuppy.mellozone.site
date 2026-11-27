@@ -1,0 +1,165 @@
+// Declarative integration catalogue for Mello Zone Control.
+//
+// This module is intentionally metadata-only. It does not load code, fetch provider URLs, hold
+// credentials, or infer that a provider capability is usable merely because a provider is listed.
+// Runtime adapters and credential validation remain explicit, reviewed code in their own modules.
+
+const freezeRecord = (record) => Object.freeze({
+  ...record,
+  capabilities: Object.freeze(record.capabilities.map((capability) => Object.freeze({...capability}))),
+  ...(record.scopes ? {scopes: Object.freeze([...record.scopes])} : {})
+});
+
+const definitions = [
+  {
+    id: 'tiktok',
+    name: 'TikTok',
+    category: 'social',
+    status: 'connected-provider',
+    auth: 'oauth2',
+    credentialGroup: null,
+    scopes: ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list'],
+    capabilities: [
+      {id: 'profile', state: 'supported'},
+      {id: 'posts', state: 'supported'},
+      {id: 'audience_metrics', state: 'requires_scope', requirement: 'user.info.stats'}
+    ]
+  },
+  {
+    id: 'twitch',
+    name: 'Twitch',
+    category: 'streaming',
+    status: 'connected-provider',
+    auth: 'oauth2',
+    credentialGroup: null,
+    scopes: ['moderator:read:followers'],
+    capabilities: [
+      {id: 'profile', state: 'supported'},
+      {id: 'followers', state: 'supported', requirement: 'moderator:read:followers'}
+    ]
+  },
+  {
+    id: 'instagram',
+    name: 'Instagram',
+    category: 'social',
+    status: 'connected-provider',
+    auth: 'meta-oauth',
+    credentialGroup: null,
+    scopes: ['instagram_basic'],
+    capabilities: [
+      {id: 'profile', state: 'supported'},
+      {id: 'posts', state: 'limited'},
+      {id: 'insights', state: 'requires_scope', requirement: 'Meta app review and eligible account permissions'}
+    ]
+  },
+  {
+    id: 'kick',
+    name: 'Kick',
+    category: 'streaming',
+    status: 'connected-provider',
+    auth: 'oauth2-pkce',
+    credentialGroup: null,
+    scopes: ['user:read', 'channel:read'],
+    capabilities: [
+      {id: 'profile', state: 'unverified'},
+      {id: 'channel', state: 'unverified'}
+    ]
+  },
+  {
+    id: 'facebook',
+    name: 'Facebook Pages',
+    category: 'social',
+    status: 'planned',
+    auth: 'meta-oauth',
+    credentialGroup: 'facebook',
+    scopes: [],
+    capabilities: [
+      {id: 'pages', state: 'planned'},
+      {id: 'page_insights', state: 'planned'},
+      {id: 'page_posts', state: 'planned'},
+      {id: 'page_publishing', state: 'planned'}
+    ]
+  },
+  ...[
+    ['youtube', 'YouTube', 'video'],
+    ['bluesky', 'Bluesky', 'social'],
+    ['x', 'X', 'social'],
+    ['reddit', 'Reddit', 'community'],
+    ['discord', 'Discord', 'community'],
+    ['mastodon', 'Mastodon', 'social'],
+    ['pinterest', 'Pinterest', 'social'],
+    ['threads', 'Threads', 'social'],
+    ['telegram', 'Telegram', 'community'],
+    ['linkedin', 'LinkedIn', 'professional'],
+    ['steam', 'Steam', 'gaming'],
+    ['patreon', 'Patreon', 'creator']
+  ].map(([id, name, category]) => ({
+    id, name, category, status: 'planned', auth: 'not-configured', credentialGroup: id,
+    scopes: [], capabilities: []
+  }))
+];
+
+export const INTEGRATION_REGISTRY = Object.freeze(definitions.map(freezeRecord));
+const byId = new Map(INTEGRATION_REGISTRY.map((provider) => [provider.id, provider]));
+
+const ID = /^[a-z][a-z0-9-]{0,31}$/;
+const CATEGORIES = new Set(['social', 'streaming', 'video', 'community', 'professional', 'gaming', 'creator']);
+const STATUSES = new Set(['connected-provider', 'planned', 'disabled']);
+const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'not-configured']);
+const CAPABILITY_STATES = new Set(['supported', 'limited', 'requires_scope', 'unverified', 'planned']);
+
+function assertSafeString(value, label, max = 120) {
+  if (typeof value !== 'string' || !value.trim() || value.length > max || /[\u0000-\u001f\u007f]/.test(value)) {
+    throw new TypeError(`Invalid integration ${label}.`);
+  }
+}
+
+/** Validate declarative provider metadata before accepting it from any internal caller. */
+export function validateIntegrationDefinition(provider) {
+  if (!provider || typeof provider !== 'object' || Array.isArray(provider)) throw new TypeError('Invalid integration definition.');
+  if (typeof provider.id !== 'string' || !ID.test(provider.id)) throw new TypeError('Invalid integration id.');
+  assertSafeString(provider.name, 'name');
+  if (!CATEGORIES.has(provider.category)) throw new TypeError('Invalid integration category.');
+  if (!STATUSES.has(provider.status)) throw new TypeError('Invalid integration status.');
+  if (!AUTH.has(provider.auth)) throw new TypeError('Invalid integration auth type.');
+  if (provider.credentialGroup !== null && provider.credentialGroup !== undefined &&
+      (typeof provider.credentialGroup !== 'string' || !ID.test(provider.credentialGroup))) {
+    throw new TypeError('Invalid integration credential group.');
+  }
+  if (!Array.isArray(provider.scopes) || provider.scopes.some((scope) => typeof scope !== 'string' || !/^[A-Za-z0-9:._-]{1,100}$/.test(scope))) {
+    throw new TypeError('Invalid integration scopes.');
+  }
+  if (!Array.isArray(provider.capabilities)) throw new TypeError('Invalid integration capabilities.');
+  const seen = new Set();
+  for (const capability of provider.capabilities) {
+    if (!capability || typeof capability !== 'object' || !ID.test(capability.id ?? '') || !CAPABILITY_STATES.has(capability.state)) {
+      throw new TypeError('Invalid integration capability.');
+    }
+    if (seen.has(capability.id)) throw new TypeError('Duplicate integration capability.');
+    seen.add(capability.id);
+    if (capability.requirement !== undefined) assertSafeString(capability.requirement, 'capability requirement');
+  }
+  // Provider metadata must never become a dynamic endpoint, code hook, or executable configuration.
+  for (const forbidden of ['url', 'baseUrl', 'authorize', 'tokenEndpoint', 'callback', 'handler', 'module', 'script']) {
+    if (Object.hasOwn(provider, forbidden)) throw new TypeError(`Executable or endpoint field is not permitted: ${forbidden}.`);
+  }
+  return true;
+}
+
+for (const provider of INTEGRATION_REGISTRY) validateIntegrationDefinition(provider);
+
+export function getIntegration(id) {
+  return typeof id === 'string' ? byId.get(id) ?? null : null;
+}
+
+export function listIntegrations({category, status} = {}) {
+  return INTEGRATION_REGISTRY.filter((provider) =>
+    (!category || provider.category === category) && (!status || provider.status === status)
+  );
+}
+
+export function integrationCapability(id, capabilityId) {
+  const provider = getIntegration(id);
+  if (!provider || typeof capabilityId !== 'string') return null;
+  return provider.capabilities.find((capability) => capability.id === capabilityId) ?? null;
+}

@@ -9,7 +9,7 @@ import {
   validateIntegrationDefinition
 } from '../worker/src/integration-registry.js';
 
-test('registry contains the four existing OAuth providers and Facebook Pages as planned', () => {
+test('registry contains the four existing OAuth providers and a partial Facebook Pages adapter', () => {
   for (const id of ['tiktok', 'twitch', 'instagram', 'kick']) {
     assert.equal(getIntegration(id)?.status, 'implemented');
   }
@@ -17,7 +17,7 @@ test('registry contains the four existing OAuth providers and Facebook Pages as 
   assert.equal(getIntegration('facebook')?.category, 'social');
 });
 
-test('Facebook capability claims remain planned until the reviewed adapter exists', () => {
+test('Facebook Page authorization is supported while data and publishing capabilities remain planned', () => {
   const facebook = getIntegration('facebook');
   assert.deepEqual(facebook.capabilities.map(({id, state}) => [id, state]), [
     ['pages', 'supported'],
@@ -30,7 +30,7 @@ test('Facebook capability claims remain planned until the reviewed adapter exist
 test('registry lookups are safe and return immutable provider metadata', () => {
   assert.equal(getIntegration('../facebook'), null);
   assert.equal(getIntegration(null), null);
-  assert.equal(integrationCapability('facebook', 'pages').state, 'planned');
+  assert.equal(integrationCapability('facebook', 'pages').state, 'supported');
   assert.equal(integrationCapability('missing', 'pages'), null);
   assert.equal(Object.isFrozen(INTEGRATION_REGISTRY), true);
   assert.equal(Object.isFrozen(getIntegration('facebook')), true);

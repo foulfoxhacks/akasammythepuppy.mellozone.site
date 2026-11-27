@@ -64,8 +64,8 @@ const PLATFORM_KEY_GROUPS = [
     console: 'https://developers.facebook.com/apps/',
     fields: [
       {name: 'FACEBOOK_APP_ID', label: 'Facebook App ID', pattern: META_ID, hint: 'The Meta App ID that will own the Facebook Pages integration.'},
-      {name: 'FACEBOOK_APP_SECRET', label: 'Facebook App secret', secret: true, pattern: OAUTH_SECRET, hint: 'The App secret for that Meta app.'}
-      ,{name: 'FACEBOOK_PAGE_ID', label: 'Facebook Page ID', pattern: /^\\d{5,22}$/, hint: 'The numeric ID of the Page this integration should manage. Page access is verified after consent.'}
+      {name: 'FACEBOOK_APP_SECRET', label: 'Facebook App secret', secret: true, pattern: OAUTH_SECRET, hint: 'The App secret for that Meta app.'},
+      {name: 'FACEBOOK_PAGE_ID', label: 'Facebook Page ID', pattern: /^\d{5,22}$/, hint: 'The numeric ID of the Page this integration should manage. Page access is verified after consent.'}
     ]
   },
   ...[

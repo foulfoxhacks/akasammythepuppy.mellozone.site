@@ -17,6 +17,110 @@ const PRIVATE_KEY = /^-----BEGIN (RSA )?PRIVATE KEY-----[A-Za-z0-9+/=\s]{200,600
 const SNOWFLAKE = /^\d{15,22}$/;
 const SECRET = /^[A-Za-z0-9_.~-]{16,200}$/;
 
+const OAUTH_ID = /^[A-Za-z0-9._~-]{3,200}$/;
+const OAUTH_SECRET = /^[\\x21-\\x7E]{8,200}$/;
+const META_ID = /^\\d{5,22}$/;
+const PLATFORM_KEY_GROUPS = [
+  {
+    id: 'platform-tiktok', provider: true, title: 'TikTok API credentials',
+    intro: 'TikTok developer app credentials used by the existing TikTok connection. Worker secrets take priority over values saved here.',
+    console: 'https://developers.tiktok.com/',
+    fields: [
+      {name: 'TIKTOK_CLIENT_KEY', label: 'Client key', pattern: OAUTH_ID, hint: 'The client key from your TikTok developer app.'},
+      {name: 'TIKTOK_CLIENT_SECRET', label: 'Client secret', secret: true, pattern: OAUTH_SECRET, hint: 'The client secret from the same TikTok app.'}
+    ]
+  },
+  {
+    id: 'platform-twitch', provider: true, title: 'Twitch API credentials',
+    intro: 'Twitch application credentials used by the existing Twitch connection.',
+    console: 'https://dev.twitch.tv/console/apps',
+    fields: [
+      {name: 'TWITCH_CLIENT_ID', label: 'Client ID', pattern: OAUTH_ID, hint: 'The Client ID from your Twitch application.'},
+      {name: 'TWITCH_CLIENT_SECRET', label: 'Client secret', secret: true, pattern: OAUTH_SECRET, hint: 'The Client Secret from the same Twitch application.'}
+    ]
+  },
+  {
+    id: 'platform-instagram', provider: true, title: 'Instagram / Meta credentials',
+    intro: 'Meta app credentials and Facebook Login for Business configuration used by the existing Instagram connection. These are separate from Facebook Pages permissions.',
+    console: 'https://developers.facebook.com/apps/',
+    fields: [
+      {name: 'INSTAGRAM_CLIENT_ID', label: 'Meta App ID', pattern: META_ID, hint: 'The App ID for the Meta app used by Instagram.'},
+      {name: 'INSTAGRAM_CLIENT_SECRET', label: 'Meta App secret', secret: true, pattern: OAUTH_SECRET, hint: 'The App secret for the same Meta app.'},
+      {name: 'INSTAGRAM_LOGIN_CONFIG_ID', label: 'Login configuration ID', pattern: /^\\d{5,22}$/, hint: 'The Facebook Login for Business configuration ID.'}
+    ]
+  },
+  {
+    id: 'platform-kick', provider: true, title: 'Kick API credentials',
+    intro: 'Kick application credentials used by the existing Kick connection. Its endpoint and capability verification remains a separate task.',
+    console: 'https://dev.kick.com/',
+    fields: [
+      {name: 'KICK_CLIENT_ID', label: 'Client ID', pattern: OAUTH_ID, hint: 'The Client ID from your Kick application.'},
+      {name: 'KICK_CLIENT_SECRET', label: 'Client secret', secret: true, pattern: OAUTH_SECRET, hint: 'The Client Secret from the same Kick application.'}
+    ]
+  },
+  {
+    id: 'platform-facebook', provider: true, title: 'Facebook Pages credentials',
+    intro: 'Meta app credentials for the Facebook Pages integration. Saving these does not connect a Page; Page selection, consent, permission verification and token storage are implemented in the next Facebook milestone.',
+    console: 'https://developers.facebook.com/apps/',
+    fields: [
+      {name: 'FACEBOOK_APP_ID', label: 'Facebook App ID', pattern: META_ID, hint: 'The Meta App ID that will own the Facebook Pages integration.'},
+      {name: 'FACEBOOK_APP_SECRET', label: 'Facebook App secret', secret: true, pattern: OAUTH_SECRET, hint: 'The App secret for that Meta app.'}
+    ]
+  },
+  ...[
+    ['youtube', 'YouTube', 'https://console.cloud.google.com/apis/credentials', [
+      {name: 'YOUTUBE_CLIENT_ID', label: 'OAuth Client ID', pattern: OAUTH_ID, hint: 'Google OAuth client ID for the YouTube integration.'},
+      {name: 'YOUTUBE_CLIENT_SECRET', label: 'OAuth Client secret', secret: true, pattern: OAUTH_SECRET, hint: 'Google OAuth client secret for the YouTube integration.'}
+    ]],
+    ['x', 'X', 'https://developer.x.com/en/portal/dashboard', [
+      {name: 'X_CLIENT_ID', label: 'OAuth 2 Client ID', pattern: OAUTH_ID, hint: 'Client ID for the X OAuth 2 app.'},
+      {name: 'X_CLIENT_SECRET', label: 'OAuth 2 Client secret', secret: true, pattern: OAUTH_SECRET, hint: 'Client secret for the X OAuth 2 app.'}
+    ]],
+    ['reddit', 'Reddit', 'https://www.reddit.com/prefs/apps', [
+      {name: 'REDDIT_CLIENT_ID', label: 'App ID', pattern: OAUTH_ID, hint: 'The Reddit application ID.'},
+      {name: 'REDDIT_CLIENT_SECRET', label: 'App secret', secret: true, pattern: OAUTH_SECRET, hint: 'The Reddit application secret.'}
+    ]],
+    ['discord', 'Discord bot / community', 'https://discord.com/developers/applications', [
+      {name: 'DISCORD_BOT_CLIENT_ID', label: 'Bot application ID', pattern: META_ID, hint: 'Separate from the Discord admin sign-in client.'},
+      {name: 'DISCORD_BOT_CLIENT_SECRET', label: 'Bot client secret', secret: true, pattern: OAUTH_SECRET, hint: 'Separate from the Discord admin sign-in secret.'}
+    ]],
+    ['mastodon', 'Mastodon', 'https://joinmastodon.org/', [
+      {name: 'MASTODON_CLIENT_ID', label: 'Client ID', pattern: OAUTH_ID, hint: 'OAuth client ID registered with your chosen Mastodon instance.'},
+      {name: 'MASTODON_CLIENT_SECRET', label: 'Client secret', secret: true, pattern: OAUTH_SECRET, hint: 'OAuth client secret for that instance.'}
+    ]],
+    ['pinterest', 'Pinterest', 'https://developers.pinterest.com/', [
+      {name: 'PINTEREST_CLIENT_ID', label: 'App ID', pattern: OAUTH_ID, hint: 'Pinterest developer app ID.'},
+      {name: 'PINTEREST_CLIENT_SECRET', label: 'App secret', secret: true, pattern: OAUTH_SECRET, hint: 'Pinterest developer app secret.'}
+    ]],
+    ['threads', 'Threads', 'https://developers.facebook.com/', [
+      {name: 'THREADS_APP_ID', label: 'Threads App ID', pattern: META_ID, hint: 'Meta App ID configured for Threads API access.'},
+      {name: 'THREADS_APP_SECRET', label: 'Threads App secret', secret: true, pattern: OAUTH_SECRET, hint: 'App secret for the Threads integration.'}
+    ]],
+    ['telegram', 'Telegram', 'https://my.telegram.org/', [
+      {name: 'TELEGRAM_BOT_TOKEN', label: 'Bot token', secret: true, pattern: /^\\d{5,15}:[A-Za-z0-9_-]{30,100}$/, hint: 'Token issued by BotFather.'}
+    ]],
+    ['linkedin', 'LinkedIn', 'https://www.linkedin.com/developers/apps', [
+      {name: 'LINKEDIN_CLIENT_ID', label: 'Client ID', pattern: OAUTH_ID, hint: 'LinkedIn developer app client ID.'},
+      {name: 'LINKEDIN_CLIENT_SECRET', label: 'Client secret', secret: true, pattern: OAUTH_SECRET, hint: 'LinkedIn developer app client secret.'}
+    ]],
+    ['steam', 'Steam', 'https://steamcommunity.com/dev/apikey', [
+      {name: 'STEAM_WEB_API_KEY', label: 'Web API key', secret: true, pattern: /^[A-Fa-f0-9]{32}$/, hint: 'Steam Web API key.'}
+    ]],
+    ['patreon', 'Patreon', 'https://www.patreon.com/portal/registration/register-clients', [
+      {name: 'PATREON_CLIENT_ID', label: 'Client ID', pattern: OAUTH_ID, hint: 'Patreon OAuth client ID.'},
+      {name: 'PATREON_CLIENT_SECRET', label: 'Client secret', secret: true, pattern: OAUTH_SECRET, hint: 'Patreon OAuth client secret.'}
+    ]],
+    ['bluesky', 'Bluesky', 'https://bsky.app/settings/app-passwords', [
+      {name: 'BLUESKY_HANDLE', label: 'Account handle', pattern: /^[A-Za-z0-9.-]{3,253}$/, hint: 'Your Bluesky handle, without an @ sign.'},
+      {name: 'BLUESKY_APP_PASSWORD', label: 'App password', secret: true, pattern: /^[A-Za-z0-9-]{8,64}$/, hint: 'Use a dedicated app password, not your account password.'}
+    ]]
+  ].map(([id, title, consoleUrl, fields]) => ({
+    id: `platform-${id}`, provider: true, title: `${title} credentials`,
+    intro: `Credentials reserved for the ${title} integration. Saving them does not enable an adapter until its provider-specific OAuth, scope and identity checks are implemented.`,
+    console: consoleUrl, fields
+  }))
+];
+
 export const KEY_GROUPS = [
   {
     id: 'discord',
@@ -51,7 +155,8 @@ export const KEY_GROUPS = [
       {name: 'GITHUB_APP_ID', label: 'App ID', pattern: /^\d{3,12}$/, hint: 'A number near the top of the App’s General settings.'},
       {name: 'GITHUB_APP_PRIVATE_KEY', label: 'Private key', secret: true, multiline: true, file: '.pem', pattern: PRIVATE_KEY, hint: 'The whole .pem file GitHub downloads, from -----BEGIN to -----END. Paste it, or choose the file.'}
     ]
-  }
+  },
+  ...PLATFORM_KEY_GROUPS
 ];
 const FIELDS = new Map(KEY_GROUPS.flatMap((group) => group.fields.map((field) => [field.name, {...field, group: group.id}])));
 const keyName = (name) => `config:${name}`;

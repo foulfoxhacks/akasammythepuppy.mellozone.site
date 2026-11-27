@@ -224,9 +224,10 @@ test('the build converts committed images to WebP, and writes nothing when there
   const items = [
     {platform: 'tiktok', image: '/assets/social-cache/tiktok-a.jpg', imageWidth: null, imageHeight: null},
     {platform: 'bluesky', image: '/assets/social-cache/bluesky-b.webp', imageWidth: 10, imageHeight: 10},
+    {platform: 'bluesky', image: '/assets/social-cache/bluesky-oversize.webp', imageWidth: 980, imageHeight: 1000},
     {platform: 'youtube', image: null}
   ];
-  assert.deepEqual(items.map(needsConversion), [true, false, false]);
+  assert.deepEqual(items.map(needsConversion), [true, false, true, false]);
   await fs.writeFile(feed, JSON.stringify({items}));
   await fs.writeFile(path.join(directory, 'tiktok-a.jpg'), JPEG);
   const load = async () => ({writeOptimizedCacheImage: async (_buffer, options) => {

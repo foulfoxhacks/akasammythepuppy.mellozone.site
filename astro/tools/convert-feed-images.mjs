@@ -17,8 +17,10 @@ const PREFIX = '/assets/social-cache/';
 const DIRECTORY = path.join(PUBLIC, 'assets', 'social-cache');
 
 export function needsConversion(item) {
+  const width = Number(item?.imageWidth);
+  const height = Number(item?.imageHeight);
   return typeof item?.image === 'string' && item.image.startsWith(PREFIX) && !item.image.includes('..')
-    && !(item.image.endsWith('.webp') && Number(item.imageWidth) > 0 && Number(item.imageHeight) > 0);
+    && !(item.image.endsWith('.webp') && width > 0 && width <= 960 && height > 0 && height <= 960);
 }
 
 export async function convertFeedImages({feed = FEED, directory = DIRECTORY, load = () => import('./image-cache.mjs')} = {}) {

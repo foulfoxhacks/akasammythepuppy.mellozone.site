@@ -60,6 +60,12 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      # Admin unit tests import modules owned by the site Worker. Install that project's
+      # locked dependencies too, so imports such as @sentry/cloudflare resolve from astro/.
+      - name: Install site Worker dependencies used by shared unit tests
+        working-directory: astro
+        run: npm ci
+
       - name: Audit production dependency graph
         run: npm audit --omit=dev --audit-level=high
 

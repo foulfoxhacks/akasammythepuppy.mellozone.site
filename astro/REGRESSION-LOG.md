@@ -1,5 +1,18 @@
 # Screaming Frog follow-up regression log
 
+## CI: audit read Applebot-Extended as Applebot — 2026-11-27
+
+- **Failure (Actions, `Validate Astro Cloudflare Worker`, job 140406867266 on `9bd6f2b`):** "robots.txt lets
+  training crawler Applebot-Extended fetch /". The runner's Python `urllib.robotparser` matches a group by
+  substring, first group wins, so `Applebot` (allowed, AI-search group) answered for `Applebot-Extended`.
+  Python 3.13 here gave the RFC answer, so the local audit passed; Python 3.11 here reproduces the CI
+  result (`can_fetch` True).
+- **Production:** unaffected. The deploy of `9bd6f2b` succeeded and the live file disallows
+  `Applebot-Extended` in its own group, which is what RFC 9309 crawlers obey.
+- **Fix:** `robots_rules_for()` in `tools/audit.py` reads groups as RFC 9309 does (exact product token,
+  case-insensitive, consecutive User-agent lines share a group, else `*`); the training-crawler check uses
+  it. Audit passes under Python 3.11 and 3.13.
+
 ## CI: crawler policy count after the training-crawler fix — 2026-11-27
 
 - **Failure (Actions, `Validate Astro Cloudflare Worker`, job 140277598711 on `eeb36bc`):** "Expected 4

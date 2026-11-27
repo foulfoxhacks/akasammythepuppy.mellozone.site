@@ -11,6 +11,32 @@ import xml.etree.ElementTree as ET
 
 from audit_schedule import schedule_errors
 
+
+def robots_rules_for(text, agent):
+    """The Allow/Disallow rules a crawler obeys under RFC 9309: every group naming its product token
+    exactly (case-insensitively), or the * groups when none does. Consecutive User-agent lines share
+    one group."""
+    groups, current, after_agent = [], None, False
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        key, value = (part.strip() for part in line.split(":", 1))
+        key = key.lower()
+        if key == "user-agent":
+            if not after_agent:
+                current = {"agents": set(), "rules": []}
+                groups.append(current)
+            current["agents"].add(value.lower())
+            after_agent = True
+        else:
+            after_agent = False
+            if current is not None and key in ("allow", "disallow"):
+                current["rules"].append((key, value))
+    named = [group for group in groups if agent.lower() in group["agents"]]
+    chosen = named or [group for group in groups if "*" in group["agents"]]
+    return [rule for group in chosen for rule in group["rules"]]
+
 SOURCE = Path(__file__).resolve().parents[1]
 DIST = SOURCE / "dist"
 BASE = "https://akasammythepuppy.me"
@@ -664,8 +690,12 @@ else:
                 errors.append(f"robots.txt blocks {crawler} from {route}")
     # The policy header reserves the site from dedicated training and bulk-dataset crawlers. Until
     # 2026-11-26 their group said Allow: / with no Content-Signal, the opposite of that policy.
+    # Read as RFC 9309 does (a crawler obeys the group naming it exactly, else *), not with
+    # urllib.robotparser, which some Python versions match by substring: there "Applebot" (allowed)
+    # answered for "Applebot-Extended" and failed this check in CI only.
     for crawler in ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider", "meta-externalagent"):
-        if crawler_policy.can_fetch(crawler, f"{BASE}/"):
+        rules = robots_rules_for(robots_text, crawler)
+        if ("disallow", "/") not in rules or ("allow", "/") in rules:
             errors.append(f"robots.txt lets training crawler {crawler} fetch /")
 
 # The Person check above covers canonical pages only, so nothing noticed the 404 page giving its

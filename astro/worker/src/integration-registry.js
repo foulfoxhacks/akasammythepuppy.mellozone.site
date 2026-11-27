@@ -72,7 +72,7 @@ const definitions = [
     status: 'planned',
     auth: 'meta-oauth',
     credentialGroup: 'platform-facebook',
-    scopes: [],
+    scopes: ['pages_show_list', 'pages_read_engagement', 'pages_read_user_content', 'pages_manage_posts', 'read_insights'],
     capabilities: [
       {id: 'pages', state: 'planned'},
       {id: 'page_insights', state: 'planned'},

@@ -337,8 +337,10 @@ function instagramRedirectUri(platform) {
 }
 
 async function instagramGraphJson(url, accessToken) {
+  const headers = {accept: 'application/json'};
+  if (accessToken) headers.authorization = `Bearer ${accessToken}`;
   const response = await fetch(url, {
-    headers: {authorization: `Bearer ${accessToken}`, accept: 'application/json'},
+    headers,
     signal: AbortSignal.timeout(15000)
   });
   const payload = await response.json().catch(() => ({}));
@@ -461,7 +463,7 @@ async function exchangeFacebookCode(env, code, redirectUri) {
   url.searchParams.set('client_secret', appSecret);
   url.searchParams.set('redirect_uri', redirectUri);
   url.searchParams.set('code', code);
-  const payload = await facebookGraphJson(url, appId);
+  const payload = await facebookGraphJson(url);
   if (typeof payload.access_token !== 'string' || !payload.access_token) throw new Error('Facebook code exchange returned no access token.');
   return payload;
 }
@@ -473,7 +475,7 @@ async function exchangeFacebookLongLivedToken(env, shortToken) {
   url.searchParams.set('client_id', appId);
   url.searchParams.set('client_secret', appSecret);
   url.searchParams.set('fb_exchange_token', shortToken);
-  const payload = await facebookGraphJson(url, appId);
+  const payload = await facebookGraphJson(url);
   if (typeof payload.access_token !== 'string' || !payload.access_token) throw new Error('Facebook long-lived token exchange returned no access token.');
   return payload;
 }
@@ -1303,7 +1305,7 @@ async function startConnect(request, env, platform) {
   const definition = PLATFORMS[platform];
   if (!definition) return errorRedirect('Unknown platform');
   if (request.method !== 'POST') return redirect('/admin/connections');
-  const credentialNames = [definition.clientIdVar, definition.clientSecretVar, ...(platform === 'instagram' ? [definition.configIdVar] : [])];
+  const credentialNames = [definition.clientIdVar, definition.clientSecretVar, ...(platform === 'instagram' ? [definition.configIdVar] : []), ...(platform === 'facebook' ? [definition.pageIdVar] : [])];
   const credentials = Object.fromEntries(await Promise.all(credentialNames.map(async (name) => [name, await readKey(env, name)])));
   for (const name of credentialNames) {
     if (!credentials[name]) return connectFailed(env, platform, 'start', `${name} is not configured, so ${definition.label} cannot be connected. Add it on the Keys page or set it on the Worker.`);
@@ -1356,6 +1358,13 @@ async function finishConnect(request, env, platform) {
     const redirectUri = platform === 'instagram'
       ? instagramRedirectUri(platform)
       : new URL(`/admin/oauth/${platform}/callback`, request.url).toString();
+
+    if (platform === 'facebook') {
+      const grant = await connectFacebookPage(env, code, redirectUri);
+      await writeGrant(env, platform, grant);
+      await env.ADMIN_GRANTS.delete(failureKey(platform));
+      return redirect(`/admin/connections?connected=${platform}`);
+    }
 
     if (platform === 'instagram') {
       const token = await exchangeInstagramCode(env, code, redirectUri);

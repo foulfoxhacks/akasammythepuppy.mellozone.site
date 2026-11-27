@@ -102,3 +102,10 @@
 - Do not claim a check passed unless it was actually run; record failures and fixes here and in astro/REGRESSION-LOG.md.
 - Update the site's changelog for a release with actual changes and verification.
 - No production deployment or remote database migration is included in this work session.
+
+### 2026-11-27 — Changelog schema correction
+
+- **Root cause confirmed:** `astro/src/content.config.ts` requires changelog titles longer than 60 characters to provide `searchTitle`, and changelog descriptions must be no longer than 160 characters. The registry changelog entry violated both constraints.
+- **Fix:** updated only the frontmatter in `astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md`: added a concise `searchTitle` and shortened `description`. The full page title and article body remain unchanged.
+- **Scope:** no application logic, credentials, workflows, secrets, database or deployment settings changed.
+- **Verification:** GitHub accepted commit `2a6fecd219d41bbaa09ead0ae65e939bf4d7f12a`. A fresh Astro build and the dependent Google/IndexNow workflows still need to be rerun; no passing result is claimed yet.

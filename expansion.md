@@ -2,8 +2,8 @@
 
 **Started:** 2026-11-26  
 **Repository:** foulfoxhacks/akasammythepuppy.mellozone.site  
-**Implementation branch:** main (repository AGENTS.md requires direct work on main unless the user explicitly requests another branch)  
-**Operating mode:** Security-first. No manual Wrangler deployment or remote database migration was run. Important: DEPLOY.md states that pushes to main trigger Cloudflare Workers Builds, so production deployment may have been triggered by these commits; the Cloudflare build/deployment result is not visible through the connected GitHub tools.
+**Implementation branch:** feature/mello-zone-control-expansion (explicitly selected by Sammy to keep active development away from main's automatic Workers Builds release trigger)  
+**Operating mode:** Security-first. Feature-branch pushes are used for implementation; main remains the production release branch under the repository's Workers Builds configuration. No manual Wrangler deployment or remote database migration is permitted without the release procedure.
 
 ## Approved scope
 
@@ -102,3 +102,13 @@
 - Do not claim a check passed unless it was actually run; record failures and fixes here and in astro/REGRESSION-LOG.md.
 - Update the site's changelog for a release with actual changes and verification.
 - No production deployment or remote database migration is included in this work session.
+
+### 2026-11-26 — M1 credential editor foundation
+
+- Fast-forwarded `feature/mello-zone-control-expansion` from its prior head to the latest `main` commit after confirming GitHub reported it was 19 commits behind and had no branch-only commits. This retained the existing branch while bringing the registry, tests and release-safety ledger into the feature branch.
+- Extended `astro/worker/src/admin-keys.js` with fixed, provider-specific credential schemas for TikTok, Twitch, Instagram/Meta, Kick, Facebook Pages, YouTube, X, Reddit, Discord bot/community, Mastodon, Pinterest, Threads, Telegram, LinkedIn, Steam, Patreon and Bluesky. These are static allowlisted fields; they do not accept user-defined key names, URLs, callback handlers or executable configuration.
+- Kept existing `ADMIN_GRANTS` AES-GCM sealing, last-four-only secret display, 15-minute step-up enforcement and Worker environment-variable precedence. Existing TikTok, Twitch, Instagram and Kick OAuth flows now resolve client credentials through `readKey`, so panel-managed values work when Worker variables are absent.
+- Added Facebook App ID and App secret fields only. They do not claim a Page is connected and do not enable a Facebook adapter; Page consent, Page selection, granted-permission verification and Page token lifecycle remain the next Facebook-specific implementation.
+- Changed the Keys page into native, accessible expandable disclosure groups and added source CSS for the Cloudflare-style editor. The page still uses the existing protected backend and CSRF/step-up controls.
+- Added regression coverage for registry-to-schema mapping, all provider key groups, ciphertext storage, masked secrets, invalid IDs, clear operations, Worker-over-panel precedence and TikTok connection using panel-managed credentials.
+- **Verification:** source files were re-read from the feature branch after writes. Test execution/build/CI remain pending; no passing result is claimed. No D1 migration, production secret change or manual deployment occurred.

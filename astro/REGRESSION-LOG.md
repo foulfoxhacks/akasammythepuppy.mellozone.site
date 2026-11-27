@@ -2931,3 +2931,11 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 - Shortened only the description to comply; title, summary and article body remain unchanged.
 - Commit: `a5a6b33bda71688ab171995ab38012a3934b719b`.
 - Further Astro build and PR checks are required; no pass is claimed.
+
+
+## Mello Zone Control PR #13 CI follow-up — 2026-11-27
+
+- Admin run `45923156069` failed one built-Worker test: the Keys page correctly wraps group names in `<h2>` before the status badge, but `admin/tools/test-built-secrets.mjs` expected the pre-heading markup. Updated the Discord and Google badge assertions to reflect the actual semantic heading markup. No runtime code changed.
+- Astro run `45923156125` failed during content sync because the Facebook Pages changelog description exceeded the 160-character schema maximum. Shortened the description to 140 characters; article content is unchanged.
+- Commits: `cda0ff5091a268ce7e6f410553e1341f69e9e675` (description), `2433c0818cf07e20277088c7854f656dda252a18` (test assertions).
+- Fresh CI validation remains pending; no pass is claimed.

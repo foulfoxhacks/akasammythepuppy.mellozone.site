@@ -11,7 +11,7 @@ import { day, when } from '../../lib/format.js';
 import { SOCIAL_ITEM_KEY } from '../../lib/social.js';
 
 const identity = Astro.locals.identity;
-const LABELS = { tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' };
+const LABELS = { tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', bluesky: 'Bluesky', youtube: 'YouTube' };
 let message = null;
 let error = null;
 
@@ -88,7 +88,7 @@ const stale = status?.polledAt ? (Date.now() - Date.parse(`${status.polledAt}T00
                   <th scope="row">{LABELS[platform]}</th>
                   <td data-label="State">{!source.configured ? <span class="tag warn">Not connected</span> : source.ok ? <span class="tag ok">Working</span> : <span class="tag bad">Failing</span>}</td>
                   <td data-label="Posts">{shown} shown of {source.count ?? 0}</td>
-                  <td data-label="Note">{source.error ?? (!source.configured && (platform === 'tiktok' || platform === 'instagram') ? <a href="/admin/connections">Connect it</a> : '')}</td>
+                  <td data-label="Note">{source.error ?? (!source.configured && (platform === 'tiktok' || platform === 'instagram' || platform === 'facebook') ? <a href="/admin/connections">Connect it</a> : '')}</td>
                 </tr>
               );
             })}

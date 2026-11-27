@@ -1848,7 +1848,7 @@ test('Facebook Pages app credentials are encrypted, validated, masked and cleara
   const appSecret = 'facebook-app-secret-value-123';
   const saved = await backendPost('/keys/save', {
     group: 'platform-facebook',
-    values: {FACEBOOK_APP_ID: appId, FACEBOOK_APP_SECRET: appSecret, UNDECLARED_KEY: 'must-not-save'}
+    values: {FACEBOOK_APP_ID: appId, FACEBOOK_APP_SECRET: appSecret, FACEBOOK_PAGE_ID: '123456789012345', UNDECLARED_KEY: 'must-not-save'}
   }, {env, cookie: session});
   assert.equal(saved.status, 200);
   assert.match((await saved.json()).message, /Facebook Pages credentials: saved/);
@@ -1866,7 +1866,7 @@ test('Facebook Pages app credentials are encrypted, validated, masked and cleara
   assert.doesNotMatch(JSON.stringify(group), new RegExp(appSecret));
 
   const invalid = await backendPost('/keys/save', {
-    group: 'platform-facebook', values: {FACEBOOK_APP_ID: 'not-an-app-id', FACEBOOK_APP_SECRET: ''}
+    group: 'platform-facebook', values: {FACEBOOK_APP_ID: 'not-an-app-id', FACEBOOK_APP_SECRET: '', FACEBOOK_PAGE_ID: '123456789012345'}
   }, {env, cookie: session});
   assert.equal(invalid.status, 400);
   assert.ok(env.ADMIN_GRANTS.store.has('config:FACEBOOK_APP_SECRET'), 'invalid input must not clear a previously saved secret');
@@ -1875,6 +1875,7 @@ test('Facebook Pages app credentials are encrypted, validated, masked and cleara
   assert.equal(cleared.status, 200);
   assert.equal(env.ADMIN_GRANTS.store.has('config:FACEBOOK_APP_ID'), false);
   assert.equal(env.ADMIN_GRANTS.store.has('config:FACEBOOK_APP_SECRET'), false);
+  assert.equal(env.ADMIN_GRANTS.store.has('config:FACEBOOK_PAGE_ID'), false);
 });
 
 test('saved TikTok credentials work when Worker environment values are absent, and Worker values win', async () => {
@@ -1895,7 +1896,7 @@ test('saved TikTok credentials work when Worker environment values are absent, a
   assert.equal(new URL(workerStart.headers.get('location')).searchParams.get('client_key'), 'worker-client-key-456');
 });
 
-test('Facebook credential values alone do not claim a connected Page or enable a Facebook adapter', async () => {
+test('Facebook app credentials alone do not claim a connected Page', async () => {
   const env = stubEnv();
   const {session} = await signIn(env);
   await backendPost('/keys/save', {
@@ -1903,7 +1904,7 @@ test('Facebook credential values alone do not claim a connected Page or enable a
     values: {FACEBOOK_APP_ID: '123456789012345', FACEBOOK_APP_SECRET: 'facebook-app-secret-value-123'}
   }, {env, cookie: session});
   const connections = await (await backendGet('/connections', {env, cookie: session})).json();
-  assert.equal(connections.platforms.some((platform) => platform.id === 'facebook'), false);
+  assert.equal(connections.platforms.some((platform) => platform.id === 'facebook'), true);
   const facebook = connections.platforms.find((platform) => platform.id === 'facebook');
   assert.equal(Object.hasOwn(PLATFORMS, 'facebook'), true, 'the Facebook Pages consent adapter is registered');
   assert.equal(facebook.state, 'missing', 'app credentials do not imply a connected Page');

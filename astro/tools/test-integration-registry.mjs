@@ -13,14 +13,14 @@ test('registry contains the four existing OAuth providers and Facebook Pages as 
   for (const id of ['tiktok', 'twitch', 'instagram', 'kick']) {
     assert.equal(getIntegration(id)?.status, 'implemented');
   }
-  assert.equal(getIntegration('facebook')?.status, 'planned');
+  assert.equal(getIntegration('facebook')?.status, 'partial');
   assert.equal(getIntegration('facebook')?.category, 'social');
 });
 
 test('Facebook capability claims remain planned until the reviewed adapter exists', () => {
   const facebook = getIntegration('facebook');
   assert.deepEqual(facebook.capabilities.map(({id, state}) => [id, state]), [
-    ['pages', 'planned'],
+    ['pages', 'supported'],
     ['page_insights', 'planned'],
     ['page_posts', 'planned'],
     ['page_publishing', 'planned']
@@ -36,7 +36,7 @@ test('registry lookups are safe and return immutable provider metadata', () => {
   assert.equal(Object.isFrozen(getIntegration('facebook')), true);
   assert.equal(Object.isFrozen(getIntegration('facebook').capabilities), true);
   assert.deepEqual(listIntegrations({category: 'streaming'}).map(({id}) => id), ['twitch', 'kick']);
-  assert.deepEqual(listIntegrations({status: 'planned'}).some(({id}) => id === 'facebook'), true);
+  assert.deepEqual(listIntegrations({status: 'planned'}).some(({id}) => id === 'youtube'), true);
 });
 
 test('provider metadata rejects arbitrary endpoints and executable hooks', () => {

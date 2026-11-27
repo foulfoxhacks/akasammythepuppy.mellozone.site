@@ -1,5 +1,20 @@
 # Screaming Frog follow-up regression log
 
+## Social feed: image sizes read in the Worker — 2026-11-27
+
+- **Found by running `test:worker` on its own** after restoring `main`'s feed: 4 failures in
+  `test-feeds-api.mjs` with `social: image requires dimensions`. The site clock committed JPEG previews
+  with `imageWidth`/`imageHeight` null, so the committed feed met the feed contract only after the
+  prebuild WebP conversion. In the rule-9 order (build first) all 319 pass, so nothing deployed was
+  wrong, but a build without sharp would have refused the feed and failed the deploy.
+- **Fix:** `imageSize()` in `social-feed.js` reads width and height from JPEG (SOFn), PNG (IHDR) and WebP
+  (VP8, VP8L, VP8X) headers, refusing sizes over 20,000; new downloads record them. An image already
+  committed without sizes is fetched again when the run has download budget (same bytes commit once
+  under the same name); if that fetch fails the existing image is kept.
+- **Process failure:** commit `c55e556` was made in the same command as a `test:worker` that exited 1;
+  that commit only added a test and documents, and the failure above was not caused by it. Commands
+  now stop before committing when a check fails.
+
 ## Mello Zone Control registry: first test run — 2026-11-27
 
 - **Failed on first execution:** `tools/test-integration-registry.mjs` had never run (it was committed

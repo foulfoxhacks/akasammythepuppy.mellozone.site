@@ -255,6 +255,39 @@ export function imageType(bytes) {
   return null;
 }
 
+/**
+ * Width and height from an image's header, without decoding it: the feed contract requires them
+ * for every image, and the build's WebP conversion shouldn't be the only thing that supplies them.
+ * Returns null for a header it can't read.
+ */
+export function imageSize(bytes, type) {
+  const u16 = (at) => (bytes[at] << 8) | bytes[at + 1];
+  const u32 = (at) => ((bytes[at] << 24) >>> 0) + (bytes[at + 1] << 16) + (bytes[at + 2] << 8) + bytes[at + 3];
+  const le24 = (at) => bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16);
+  const valid = (width, height) => (width > 0 && height > 0 && width <= 20000 && height <= 20000 ? {width, height} : null);
+  if (type === 'png' && bytes.length >= 24) return valid(u32(16), u32(20));
+  if (type === 'jpg') {
+    for (let at = 2; at + 9 < bytes.length;) {
+      if (bytes[at] !== 0xff) return null;
+      const marker = bytes[at + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return valid(u16(at + 7), u16(at + 5));
+      at += 2 + u16(at + 2);
+    }
+    return null;
+  }
+  if (type === 'webp' && bytes.length >= 30) {
+    const chunk = String.fromCharCode(...bytes.subarray(12, 16));
+    if (chunk === 'VP8 ') return valid(u16le(bytes, 26) & 0x3fff, u16le(bytes, 28) & 0x3fff);
+    if (chunk === 'VP8L') {
+      const bits = bytes[21] | (bytes[22] << 8) | (bytes[23] << 16) | (bytes[24] << 24);
+      return valid((bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1);
+    }
+    if (chunk === 'VP8X') return valid(le24(24) + 1, le24(27) + 1);
+  }
+  return null;
+}
+const u16le = (bytes, at) => bytes[at] | (bytes[at + 1] << 8);
+
 const toBase64 = (bytes) => {
   let binary = '';
   for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
@@ -320,7 +353,11 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
   const imageNotes = [];
   for (const item of chosen) {
     const before = previousByKey.get(itemKey(item));
-    const kept = [item.image, before?.image].find((value) => typeof value === 'string' && value.startsWith(CACHE_PUBLIC) && cacheFiles.has(value.slice(CACHE_PUBLIC.length)));
+    const found = [item.image, before?.image].find((value) => typeof value === 'string' && value.startsWith(CACHE_PUBLIC) && cacheFiles.has(value.slice(CACHE_PUBLIC.length)));
+    // An image committed before sizes were read (no width) is fetched again when there's room, so
+    // every feed image ends up with its dimensions; until then it is kept as it is.
+    const sized = found && (found !== before?.image || (before.imageWidth > 0 && before.imageHeight > 0));
+    const kept = found && (sized || !item.imageRemote || downloads >= MAX_DOWNLOADS) ? found : null;
     if (kept) {
       const same = kept === before?.image;
       item.image = kept;
@@ -331,14 +368,17 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
       try {
         const {bytes, type, hash} = await download(item.imageRemote);
         const file = `${item.platform}-${hash}.${type}`;
-        additions.push({path: `${CACHE_DIR}/${file}`, contents: toBase64(bytes)});
+        if (!cacheFiles.has(file)) additions.push({path: `${CACHE_DIR}/${file}`, contents: toBase64(bytes)});
         cacheFiles.add(file);
+        const size = imageSize(bytes, type);
         item.image = `${CACHE_PUBLIC}${file}`;
-        item.imageWidth = null;
-        item.imageHeight = null;
+        item.imageWidth = size?.width ?? null;
+        item.imageHeight = size?.height ?? null;
       } catch (failure) {
         imageNotes.push(`${item.platform} image: ${normalizeText(failure?.message ?? failure, 60)}`);
-        item.image = null;
+        item.image = found ?? null;
+        item.imageWidth = found ? before?.imageWidth ?? null : null;
+        item.imageHeight = found ? before?.imageHeight ?? null : null;
       }
     } else {
       item.image = null;

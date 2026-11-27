@@ -18,14 +18,15 @@ const cleanText = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 
 // ── Social ──────────────────────────────────────────────────────────────────────────────────
 
-export const SOCIAL_PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube'];
+export const SOCIAL_PLATFORMS = ['tiktok', 'instagram', 'facebook', 'bluesky', 'youtube'];
 export const SOCIAL_HOME_PLATFORMS = ['tiktok', 'instagram', 'bluesky'];
 export const SOCIAL_GROUP_LIMIT = 4;
 
-const platformLabels = { tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' };
+const platformLabels = { tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', bluesky: 'Bluesky', youtube: 'YouTube' };
 const platformUrls = {
   tiktok: 'https://www.tiktok.com/@akasammythepuppy',
   instagram: 'https://www.instagram.com/akasammythepuppy',
+  facebook: 'https://www.facebook.com/akasammythepuppy',
   bluesky: 'https://bsky.app/profile/akasammythepuppy.me',
   youtube: 'https://www.youtube.com/@akasammythepuppy/videos'
 };

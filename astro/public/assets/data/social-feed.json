@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-27T10:37:40.289Z",
+  "generatedAt": "2026-11-27T11:38:05.562Z",
   "polledAt": "2026-11-27",
   "itemCount": 16,
   "sources": {
@@ -165,8 +165,8 @@
       "published": "2026-11-23T08:46:26.000Z",
       "duration": 59,
       "image": "/assets/social-cache/tiktok-befb04b0a11c978a0c.jpg",
-      "imageWidth": null,
-      "imageHeight": null,
+      "imageWidth": 300,
+      "imageHeight": 400,
       "imageAlt": "TikTok preview: Audience engagement and bonding is a success to preaching inclusivity and working towards a be…"
     },
     {
@@ -180,8 +180,8 @@
       "published": "2026-11-23T06:12:29+00:00",
       "author": "Sammy The Femboy Puppy",
       "image": "/assets/social-cache/youtube-5b621c1e519b643755.jpg",
-      "imageWidth": null,
-      "imageHeight": null,
+      "imageWidth": 480,
+      "imageHeight": 360,
       "imageAlt": "YouTube preview: FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation"
     },
     {
@@ -194,8 +194,8 @@
       "published": "2026-11-23T02:55:42.000Z",
       "duration": 22,
       "image": "/assets/social-cache/tiktok-3eb0826bbbde42d010.jpg",
-      "imageWidth": null,
-      "imageHeight": null,
+      "imageWidth": 300,
+      "imageHeight": 400,
       "imageAlt": "TikTok preview: FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation"
     },
     {

@@ -2877,3 +2877,5 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 - **CI observation:** GitHub Actions validation runs on the implementation commits completed as failures before any runner steps appeared (empty runner name, zero steps). This is recorded as a runner-start/infrastructure blockage; it is not counted as a code-test result. Local test execution remains pending.
 
 - **Additional hardening:** the provider and capability schemas now use strict property allowlists (rather than a blacklist of known-dangerous names), reject duplicate provider IDs, and accept URL-shaped OAuth scope identifiers without allowing whitespace or arbitrary scope payloads.
+
+- **Release-safety correction:** repository DEPLOY.md says Cloudflare Workers Builds deploys the creator Worker on pushes to main. No manual Wrangler deployment or remote migration was run, but the commits may have triggered automatic production builds/deployment. The Cloudflare deployment outcome is not available through the current GitHub connection and remains unverified; the changelog and expansion.md now state this accurately.

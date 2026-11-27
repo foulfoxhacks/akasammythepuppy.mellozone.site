@@ -133,3 +133,5 @@
 - Marked only the Facebook `page_posts` capability as supported. Page Insights, historical analytics and publishing remain planned and are not represented as working.
 - Added tests for malformed post rejection, feed normalization, encrypted grant retrieval, Bearer-only token transport and disconnected state. Added registry and admin moderation-key assertions.
 - **Verification:** GitHub Actions workflows for commit `15ab7a3f` failed before runner assignment and produced zero job steps. This is still a runner-start/infrastructure failure; no test or build pass is claimed. No production deployment or database migration occurred.
+
+- **Latest CI follow-up:** the validation workflows for commit `4e83eca1` also failed before runner assignment, with no runner name and zero steps in all four jobs. This confirms the blocker persists independently of the Facebook feed changes; the source-level test suites have not executed in GitHub Actions.

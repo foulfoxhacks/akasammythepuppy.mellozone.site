@@ -180,3 +180,12 @@
 - **Commits:** Facebook description `cda0ff5091a268ce7e6f410553e1341f69e9e675`; Keys badge test `2433c0818cf07e20277088c7854f656dda252a18`.
 - **Security impact:** no production code, credentials, secrets, OAuth permissions, database schema or deployment configuration changed in these two corrections.
 - **Verification:** the failures are diagnosed and targeted fixes are committed to the feature branch. Fresh CI is still required; no pass is claimed.
+
+### 2026-11-27 — CI follow-up: Keys assertion and Facebook changelog metadata
+
+- **Admin failure evidence:** run `45923156069` completed with 52/53 built-Worker tests passing. The failing test was `Keys renders each group...` in `admin/tools/test-built-secrets.mjs`; its expected badge text did not match the rendered heading/badge markup. The production Keys page passed its build and the other 52 tests passed. The currently fetched feature-branch test source already uses the correct `</h2><span...` structure for Discord and Google, so no additional test edit was made in this pass; a fresh run must confirm the current source resolves the stale run failure.
+- **Astro failure evidence:** run `45923156125` passed crawler policy, content/feed regression tests, canonical-domain scan, and type checks, then failed content sync because `astro/src/content/changelog/2026-11-26-mello-zone-control-facebook-pages.md` had a description over the 160-character limit.
+- **Astro correction:** shortened only that changelog description. The article body, permission details, OAuth behavior and application code were not changed.
+- **Files changed in this pass:** `astro/src/content/changelog/2026-11-26-mello-zone-control-facebook-pages.md` and this progress ledger. No credentials, secrets, database, migrations, production bindings or deployment settings changed.
+- **Commit:** `7249821008ad443a0f573952928559799f638d8b`.
+- **Verification:** the prior admin and Astro runs are failures on commit `ac1e3642`; the new commit must complete fresh CI before either is marked resolved.

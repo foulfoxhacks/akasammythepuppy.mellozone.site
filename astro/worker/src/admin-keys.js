@@ -18,8 +18,8 @@ const SNOWFLAKE = /^\d{15,22}$/;
 const SECRET = /^[A-Za-z0-9_.~-]{16,200}$/;
 
 const OAUTH_ID = /^[A-Za-z0-9._~-]{3,200}$/;
-const OAUTH_SECRET = /^[\\x21-\\x7E]{8,200}$/;
-const META_ID = /^\\d{5,22}$/;
+const OAUTH_SECRET = /^[\x21-\x7E]{8,200}$/;
+const META_ID = /^\d{5,22}$/;
 const PLATFORM_KEY_GROUPS = [
   {
     id: 'platform-tiktok', provider: true, title: 'TikTok API credentials',
@@ -46,7 +46,7 @@ const PLATFORM_KEY_GROUPS = [
     fields: [
       {name: 'INSTAGRAM_CLIENT_ID', label: 'Meta App ID', pattern: META_ID, hint: 'The App ID for the Meta app used by Instagram.'},
       {name: 'INSTAGRAM_CLIENT_SECRET', label: 'Meta App secret', secret: true, pattern: OAUTH_SECRET, hint: 'The App secret for the same Meta app.'},
-      {name: 'INSTAGRAM_LOGIN_CONFIG_ID', label: 'Login configuration ID', pattern: /^\\d{5,22}$/, hint: 'The Facebook Login for Business configuration ID.'}
+      {name: 'INSTAGRAM_LOGIN_CONFIG_ID', label: 'Login configuration ID', pattern: /^\d{5,22}$/, hint: 'The Facebook Login for Business configuration ID.'}
     ]
   },
   {
@@ -97,7 +97,7 @@ const PLATFORM_KEY_GROUPS = [
       {name: 'THREADS_APP_SECRET', label: 'Threads App secret', secret: true, pattern: OAUTH_SECRET, hint: 'App secret for the Threads integration.'}
     ]],
     ['telegram', 'Telegram', 'https://my.telegram.org/', [
-      {name: 'TELEGRAM_BOT_TOKEN', label: 'Bot token', secret: true, pattern: /^\\d{5,15}:[A-Za-z0-9_-]{30,100}$/, hint: 'Token issued by BotFather.'}
+      {name: 'TELEGRAM_BOT_TOKEN', label: 'Bot token', secret: true, pattern: /^\d{5,15}:[A-Za-z0-9_-]{30,100}$/, hint: 'Token issued by BotFather.'}
     ]],
     ['linkedin', 'LinkedIn', 'https://www.linkedin.com/developers/apps', [
       {name: 'LINKEDIN_CLIENT_ID', label: 'Client ID', pattern: OAUTH_ID, hint: 'LinkedIn developer app client ID.'},
@@ -210,6 +210,7 @@ export async function keyGroups(env, origin) {
   const states = await keyStates(env);
   return KEY_GROUPS.map((group) => ({
     id: group.id,
+    provider: Boolean(group.provider),
     title: group.title,
     intro: group.intro,
     redirect: group.redirect ? new URL(group.redirect, origin).href : null,

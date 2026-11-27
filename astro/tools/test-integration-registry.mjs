@@ -8,6 +8,8 @@ import {
   listIntegrations,
   validateIntegrationDefinition
 } from '../worker/src/integration-registry.js';
+import { PLATFORMS } from '../worker/src/admin-connections.js';
+import { KEY_GROUPS } from '../worker/src/admin-keys.js';
 
 test('registry contains the four existing OAuth providers and Facebook Pages as planned', () => {
   for (const id of ['tiktok', 'twitch', 'instagram', 'kick']) {
@@ -85,4 +87,17 @@ test('capability ids may use underscores, but nothing outside the identifier set
     assert.throws(() => validateIntegrationDefinition({...base, capabilities: [{id, state: 'planned'}]}), /capability/, id);
   }
   assert.throws(() => validateIntegrationDefinition({...base, id: 'under_score', capabilities: []}), /id/, 'provider ids stay hyphen-only');
+});
+
+test('the registry agrees with the connections and keys the site actually has', () => {
+  // A provider marked implemented must be a real console connection with exactly its scopes, and
+  // every real connection must be in the registry, so the catalogue can't claim more or less than
+  // the code does. A credential group, once a provider names one, must exist on the Keys page.
+  const implemented = INTEGRATION_REGISTRY.filter((provider) => provider.status === 'implemented');
+  assert.deepEqual(implemented.map((provider) => provider.id).sort(), Object.keys(PLATFORMS).sort());
+  for (const provider of implemented) assert.deepEqual([...provider.scopes], PLATFORMS[provider.id].scopes, `${provider.id} scopes`);
+  const groups = new Set(KEY_GROUPS.map((group) => group.id));
+  for (const provider of INTEGRATION_REGISTRY) {
+    if (provider.credentialGroup) assert.ok(groups.has(provider.credentialGroup), `${provider.id} names a missing credential group ${provider.credentialGroup}`);
+  }
 });

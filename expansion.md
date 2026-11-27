@@ -53,16 +53,19 @@
 | 2026-11-27 | CI observation | expansion.md; astro/REGRESSION-LOG.md | GitHub validation workflows for these commits ended before runner assignment: no runner name and zero steps. This is an infrastructure/runner-start failure, not evidence that code tests passed or failed. | Inspected workflow run and job metadata. | Blocked; rerun needed |
 | 2026-11-27 | Deployment-safety correction | DEPLOY.md; expansion.md; astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md | Confirmed that Workers Builds deploys the creator Worker on pushes to main. Corrected earlier wording: no manual Wrangler deploy was run, but automatic production deployment may have been triggered and cannot be verified from the current connection. | DEPLOY.md re-read; Cloudflare build status unavailable. | Requires production status verification |
 | 2026-11-27 | First test run (local checkout) | astro/worker/src/integration-registry.js; astro/tools/test-integration-registry.mjs | Tests executed for the first time and failed: the module threw at import because capability ids with underscores (audience_metrics, page_insights, page_posts, page_publishing) were validated with the provider-id pattern. Added CAPABILITY_ID allowing underscores; provider ids unchanged. Added a regression test. Production unaffected: nothing imports the registry. | Registry tests 7/7; astro test:delivery, build, test:worker, test:built, audit.py, wrangler dry run; admin test:unit, build, test:built, dry run: all passed (Linux, 2026-11-27). | Registry verified |
+| 2026-11-27 | Registry compatibility | astro/tools/test-integration-registry.mjs | Test that registry providers marked implemented are exactly the console's OAuth connections (PLATFORMS) with identical scopes, and that any credentialGroup names a real KEY_GROUPS entry. Matches today. | Registry tests 8/8. | Implemented |
+| 2026-11-27 | Provider-management specification | provider-management.md | The blueprint's next deliverable: registry fields (connection, adapter), credential schema additions (expires, rotation), computed lifecycle states incl. degraded, capability permission rule, testProvider contract (≤5 requests, scrubbed details, integration_checks table), Integrations page behaviour, routes and permissions, order of work, open questions. | Document only; grounded in existing modules. | Proposed, awaiting Sammy |
+| 2026-11-27 | Known issue | astro/tools/convert-feed-images.mjs | A local build converts the site clock's committed JPEG previews to WebP in public/, leaving working-tree changes. Harmless in Workers Builds; locally, discard them (git checkout -- astro/public/assets) rather than committing. | Observed while committing ab9fc43; reverted in 8b756f0. | Follow-up |
 
 ## Planned milestones
 
 ### M1 — Integration foundation
 - [x] Declarative provider registry and capability contracts (verified 2026-11-27, 7 tests).
-- [ ] Provider-specific credential field schemas with strict validation.
+- [ ] Provider-specific credential field schemas with strict validation. (Specified in provider-management.md.)
 - [ ] Credential vault operations reusing ADMIN_GRANTS / sealed.js.
 - [ ] Cloudflare-style expandable credential editor.
 - [ ] Safe connection tests and redacted diagnostics.
-- [ ] Compatibility tests for existing GitHub App, Discord and Google key groups and TikTok/Twitch/Instagram/Kick OAuth connections.
+- [ ] Compatibility tests for existing GitHub App, Discord and Google key groups and TikTok/Twitch/Instagram/Kick OAuth connections. (Registry ↔ OAuth connections and credential-group references done 2026-11-27; key-group behaviour tests remain.)
 - [ ] Explicit permissions, CSRF, step-up and audit coverage for all new routes.
 
 ### M2 — Platform expansion

@@ -11,6 +11,8 @@
 - **Fix:** `CAPABILITY_ID = /^[a-z][a-z0-9_-]{0,31}$/` for capabilities; provider ids keep `ID`. New test
   accepts `audience_metrics` and rejects uppercase, leading underscore, spaces, punctuation and
   over-length ids, and keeps underscores out of provider ids.
+- **Compatibility guard:** a further test holds the registry's implemented providers and scopes equal
+  to `PLATFORMS` in `admin-connections.js` and its credential groups to `KEY_GROUPS`; 8/8.
 - **Checks (Linux):** registry tests 7/7; `astro/` test:delivery, build, test:worker, test:built,
   audit.py, dry run; `admin/` test:unit, build, test:built, dry run — all passed.
 

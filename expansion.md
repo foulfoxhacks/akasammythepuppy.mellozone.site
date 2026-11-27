@@ -3,7 +3,7 @@
 **Started:** 2026-11-26  
 **Repository:** foulfoxhacks/akasammythepuppy.mellozone.site  
 **Implementation branch:** main (repository AGENTS.md requires direct work on main unless the user explicitly requests another branch)  
-**Operating mode:** Security-first; no production deployment or production data mutation during implementation.
+**Operating mode:** Security-first. No manual Wrangler deployment or remote database migration was run. Important: DEPLOY.md states that pushes to main trigger Cloudflare Workers Builds, so production deployment may have been triggered by these commits; the Cloudflare build/deployment result is not visible through the connected GitHub tools.
 
 ## Approved scope
 
@@ -38,6 +38,7 @@
 - Confirmed schema changes belong in astro/migrations/ and astro/tools/site-db.sql is a reference snapshot; remote migrations must precede a release that depends on them.
 - Confirmed existing cron triggers are fully allocated; scheduled work should extend the existing SiteClock / site-jobs.js mechanism and respect Workers Free execution budgets.
 - No existing source files modified during this audit.
+- **Release-safety correction:** DEPLOY.md confirms Workers Builds deploys the creator Worker on pushes to main. The implementation commits below therefore may have triggered a production build/deploy. No manual Wrangler deploy or remote migration was run; deployment status is unverified.
 
 ### Implementation entries
 
@@ -50,6 +51,7 @@
 | 2026-11-26 | Change records | astro/REGRESSION-LOG.md; astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md | Recorded actual files and verification state; explicitly states tests are pending and no deployment occurred. | GitHub file writes confirmed. | Recorded |
 | 2026-11-27 | Registry hardening | astro/worker/src/integration-registry.js; astro/tools/test-integration-registry.mjs | Replaced the endpoint/code blacklist with strict provider and capability property allowlists, accepted URL-shaped OAuth scope identifiers without accepting spaces, and rejected duplicate provider IDs. | Source and test files re-read; execution still pending. | Implemented, awaiting tests |
 | 2026-11-27 | CI observation | expansion.md; astro/REGRESSION-LOG.md | GitHub validation workflows for these commits ended before runner assignment: no runner name and zero steps. This is an infrastructure/runner-start failure, not evidence that code tests passed or failed. | Inspected workflow run and job metadata. | Blocked; rerun needed |
+| 2026-11-27 | Deployment-safety correction | DEPLOY.md; expansion.md; astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md | Confirmed that Workers Builds deploys the creator Worker on pushes to main. Corrected earlier wording: no manual Wrangler deploy was run, but automatic production deployment may have been triggered and cannot be verified from the current connection. | DEPLOY.md re-read; Cloudflare build status unavailable. | Requires production status verification |
 
 ## Planned milestones
 

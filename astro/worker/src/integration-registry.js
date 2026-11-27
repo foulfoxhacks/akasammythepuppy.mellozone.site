@@ -146,7 +146,12 @@ export function validateIntegrationDefinition(provider) {
   return true;
 }
 
-for (const provider of INTEGRATION_REGISTRY) validateIntegrationDefinition(provider);
+const registryIds = new Set();
+for (const provider of INTEGRATION_REGISTRY) {
+  validateIntegrationDefinition(provider);
+  if (registryIds.has(provider.id)) throw new TypeError(`Duplicate integration id: ${provider.id}.`);
+  registryIds.add(provider.id);
+}
 
 export function getIntegration(id) {
   return typeof id === 'string' ? byId.get(id) ?? null : null;

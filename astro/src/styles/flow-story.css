@@ -1,0 +1,568 @@
+/* Page flow, batch one: the About page as one long article (docs/page-flow.md).
+
+   The story used to give each moment its own screen and its own typographic style. It now runs on
+   one rhythm and two type scales:
+
+     display   chapter headings and the few lines the story stops on (the turning point, the
+               question, the "manually" quote), all at the size of the shared section heading
+     body      everything else, with weight and colour, not size, marking the emphasised lines
+
+   Every chapter sits on the same two-column grid: a narrow rail on the left for its date, note,
+   photo or watermark word, and the reading column on the right. Below 58rem the rail stacks above
+   the copy. The two tinted chapters (December 23 and "Greatness") run full width, so the page
+   keeps its colour bands, but at their natural height.
+
+   Loaded after site-v18.css and site-flow.css on /about/ and its translations only. */
+
+.about-merged-page {
+  background: #08060d;
+}
+.about-merged-page main {
+  overflow: clip;
+}
+
+/* ---- opening ---------------------------------------------------------------------------------- */
+
+.about-hero-v11 {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 77% 30%,
+      rgba(255, 99, 194, .16),
+      transparent 25rem),
+    radial-gradient(
+      circle at 31% 78%,
+      rgba(112, 74, 255, .14),
+      transparent 28rem),
+    #08060d;
+  border-bottom: 1px solid var(--line);
+}
+.about-hero-v11:before {
+  content: "ABOUT";
+  position: absolute;
+  left: -1vw;
+  bottom: -5vw;
+  z-index: -2;
+  color: #ffffff07;
+  font-size: clamp(10rem, 28vw, 27rem);
+  font-weight: 950;
+  line-height: .72;
+  letter-spacing: -.09em;
+  pointer-events: none;
+}
+.about-hero-grid {
+  width: min(100% - 2 * var(--flow-gutter), var(--flow-max));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(14rem, .5fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  padding-block: calc(var(--header-height) + 1.5rem) clamp(2.5rem, 4.5vw, 3.25rem);
+}
+.about-hero-copy h1 {
+  max-width: 8ch;
+  margin-top: .5rem;
+}
+.about-hero-deck {
+  max-width: 39rem;
+  margin-top: 1.1rem;
+  color: #d3cad7;
+  font-size: clamp(1.05rem, 1.8vw, 1.28rem);
+  line-height: 1.7;
+}
+.about-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-top: 1.25rem;
+  color: #a99faf;
+  font-size: .69rem;
+  font-weight: 850;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.about-hero-tags span + span:before {
+  content: "\2022";
+  margin-right: 1rem;
+  color: #ff7cc9;
+}
+.about-hero-mark {
+  position: relative;
+  margin: 0;
+  justify-self: center;
+}
+.about-hero-mark:before,
+.about-hero-mark:after {
+  content: "";
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.about-hero-mark:before {
+  inset: -1.2rem;
+}
+.about-hero-mark:after {
+  inset: -2.6rem;
+  border-color: #ff76cb1c;
+}
+.about-hero-mark img {
+  display: block;
+  width: min(100%, 16rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 2rem 5rem #00000061;
+}
+.about-hero-mark figcaption {
+  margin-top: 1rem;
+  color: #8f8594;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---- the article grid ------------------------------------------------------------------------- */
+
+.about-v11-content {
+  --story-rail: 14rem;
+  --story-column: 52rem;
+  --story-gap: clamp(2rem, 5vw, 4.5rem);
+  --story-pad: clamp(2rem, 3vw, 2.5rem);
+}
+.about-v11-content > section {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, var(--story-rail)) minmax(0, var(--story-column));
+  justify-content: center;
+  column-gap: var(--story-gap);
+  padding: var(--story-pad) var(--flow-gutter);
+}
+.about-v11-content > section + section {
+  border-top: 1px solid var(--line);
+}
+.about-v11-content > section > * {
+  grid-column: 2;
+  min-width: 0;
+}
+/* The rail: each chapter's date, note, photo or watermark word, beside the copy it belongs to. */
+.about-v11-content > section > :is(.about-margin-note, .about-date-rail, .about-vrchat-photo, .about-mello-word, .about-now-label) {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+}
+.about-v11-content > section > :is(.about-date-rail, .about-vrchat-photo, .about-mello-word) {
+  position: sticky;
+  top: calc(var(--header-height) + 2rem);
+  align-self: start;
+}
+
+/* ---- the two type scales ---------------------------------------------------------------------- */
+
+/* Display: every chapter heading, and the lines the story stops on. */
+.about-v11-content h2,
+.about-statement-break,
+.about-question-break,
+.about-build-copy blockquote {
+  color: #fff;
+  font-size: clamp(2rem, 1.15rem + 2.9vw, 3.3rem);
+  font-weight: 920;
+  line-height: .98;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.about-v11-content h2 {
+  margin: 0;
+}
+/* Body: paragraphs, lists and the emphasised lines, which differ by weight and colour. */
+.about-v11-content p,
+.about-v11-content .about-quiet-quote,
+.about-name-river :is(span, strong),
+.about-philosophy-sequence :is(span, strong) {
+  color: #c2b9c7;
+  font-size: clamp(1rem, .95rem + .15vw, 1.06rem);
+  line-height: 1.66;
+  text-wrap: pretty;
+}
+.about-v11-content h2 + p,
+.about-v11-content p + p,
+.about-v11-content h2 + blockquote,
+.about-v11-content p + blockquote,
+.about-v11-content blockquote + p {
+  margin-top: .9rem;
+}
+.about-v11-content h2 + p {
+  margin-top: 1rem;
+}
+.about-v11-content .section-kicker {
+  margin-bottom: .65rem;
+  color: #ff85ce !important;
+}
+.about-v11-content .text-link {
+  display: inline-block;
+  margin-top: .9rem;
+  color: #ffc1e4 !important;
+  font-weight: 850;
+  text-decoration: none;
+}
+.about-v11-content .text-link:hover {
+  color: #fff !important;
+}
+/* The emphasised lines: the lede, the quiet quote, the closing lines of a chapter. */
+.about-v11-content .about-lede,
+.about-quiet-quote,
+.about-attempt-note,
+.about-emphasis-line,
+.about-creator-thesis,
+.about-inline-list,
+.about-philosophy-inner > p:not(.section-kicker, .about-philosophy-sequence),
+.about-final-signoff {
+  color: #fff !important;
+  font-weight: 800;
+}
+.about-quiet-quote {
+  margin: 1.2rem 0 0;
+  padding-left: 1.1rem;
+  border-left: 2px solid #ff7cc9;
+}
+.about-emphasis-line strong {
+  color: #ffafd9;
+}
+.about-creator-thesis {
+  color: #8f8594 !important;
+}
+.about-creator-thesis strong {
+  color: #fff;
+}
+
+/* ---- the rail --------------------------------------------------------------------------------- */
+
+.about-margin-note {
+  margin: .3rem 0 0 !important;
+  color: #8a808e !important;
+  font:
+    800 .7rem/1.4 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace !important;
+  letter-spacing: .12em;
+}
+.about-date-rail {
+  display: grid;
+  gap: .2rem;
+  color: #8a808e;
+  font:
+    800 .7rem/1.1 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  letter-spacing: .08em;
+}
+.about-date-rail strong {
+  color: #f4edf5;
+  font-size: clamp(2rem, 1.15rem + 2.9vw, 3.3rem);
+  line-height: .9;
+  letter-spacing: -.06em;
+}
+.about-vrchat-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: #0b0810;
+}
+.about-vrchat-photo:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px #ffffff17;
+  pointer-events: none;
+}
+.about-vrchat-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(70svh, 46rem);
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  object-position: center 38%;
+}
+/* Watermark words: decoration, hidden from assistive technology in the page source. */
+.about-mello-word,
+.about-now-label {
+  min-width: 0;
+  overflow: clip;
+  color: #ffffff0e;
+  font-size: clamp(4rem, 8vw, 7rem);
+  font-weight: 950;
+  line-height: .8;
+  letter-spacing: -.08em;
+}
+.about-mello-word {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* ---- chapters --------------------------------------------------------------------------------- */
+
+/* The two colour bands keep their gradients, full width, at their natural height. */
+.about-date-splash,
+.about-philosophy {
+  isolation: isolate;
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+}
+.about-date-splash {
+  background:
+    radial-gradient(
+      circle at 70% 28%,
+      rgba(255, 88, 194, .19),
+      transparent 28rem),
+    linear-gradient(
+      145deg,
+      #2c1847fa,
+      #090710fa 58%),
+    #0a0710;
+}
+.about-v11-content .about-date-splash-number {
+  grid-area: auto;
+  position: absolute;
+  top: 50%;
+  left: var(--flow-gutter);
+  z-index: -1;
+  color: #ffffff0b;
+  font-size: clamp(5rem, 14vw, 13rem);
+  font-weight: 950;
+  line-height: .82;
+  letter-spacing: -.08em;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.about-philosophy {
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(255, 91, 197, .14),
+      transparent 28rem),
+    linear-gradient(
+      135deg,
+      #170d1d,
+      #09070f 62%);
+}
+.about-statement-break {
+  display: grid;
+  row-gap: .15rem;
+  margin-top: 1.5rem;
+}
+.about-statement-break span {
+  color: #8c8290;
+}
+.about-statement-break strong {
+  color: #fff;
+}
+.about-question-break {
+  margin: 1.5rem 0 0;
+  color: #fff;
+}
+.about-build-copy blockquote {
+  margin: 1.1rem 0;
+}
+/* Lists inside the story, set as quiet ruled rows in the reading column. */
+.about-inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin-block: 1.25rem !important;
+}
+.about-inline-list span + span:before {
+  content: "\2022";
+  margin-right: 1rem;
+  color: #ff78c8;
+}
+.about-name-river,
+.about-creative-run,
+.about-philosophy-sequence {
+  display: grid;
+  margin-top: 1.5rem !important;
+  border-top: 1px solid var(--line);
+}
+.about-name-river :is(span, strong),
+.about-philosophy-sequence :is(span, strong) {
+  display: block;
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--line);
+  color: #8f8594;
+}
+.about-name-river span:before,
+.about-name-river strong:before {
+  content: "\2192";
+  display: inline-block;
+  width: 2rem;
+  color: #6f6673;
+}
+.about-name-river strong,
+.about-philosophy-sequence strong {
+  color: #fff;
+}
+.about-name-river strong:before {
+  color: #ff7cc9;
+}
+.about-attempt-note {
+  margin-top: 1.25rem !important;
+}
+.about-creative-run article {
+  display: grid;
+  grid-template-columns: minmax(7rem, .3fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: .9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.about-creative-run span {
+  padding-top: .3rem;
+  color: #ff98d3;
+  font-size: .74rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.about-creative-run p {
+  margin: 0;
+  color: #d0c7d2;
+}
+.about-creator-thesis {
+  margin-top: 1.5rem !important;
+}
+.about-values-columns {
+  margin-top: 1.25rem;
+}
+.about-values-columns p + p {
+  margin-top: 1rem;
+}
+/* On wide screens the four ways of creating and the three things community means run across the
+   full width of the article, as they did before, instead of as a long column. */
+@media (min-width: 64rem) {
+  .about-v11-content > section > :is(.about-creative-run, .about-values-columns) {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 1.25rem clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .about-creative-run {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 0;
+  }
+  .about-creative-run article {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: .5rem;
+    padding: .9rem 0 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  .about-values-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .about-values-columns p {
+    margin: 0 !important;
+    padding-top: .9rem;
+    border-top: 1px solid var(--line);
+  }
+}
+.about-final-signoff {
+  margin-top: 1.4rem !important;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.about-final-signoff span {
+  color: #ff7cc9;
+  font-weight: 900;
+}
+
+/* ---- narrower screens ------------------------------------------------------------------------- */
+
+@media (max-width: 58rem) {
+  .about-hero-grid {
+    grid-template-columns: 1fr;
+    padding-top: calc(var(--header-height) + 2rem);
+  }
+  .about-hero-mark {
+    width: min(15rem, 60vw);
+  }
+  .about-v11-content > section {
+    grid-template-columns: minmax(0, var(--story-column));
+  }
+  .about-v11-content > section > *,
+  .about-v11-content > section > :is(.about-margin-note, .about-date-rail, .about-vrchat-photo, .about-mello-word, .about-now-label) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .about-v11-content > section > :is(.about-date-rail, .about-vrchat-photo, .about-mello-word) {
+    position: static;
+  }
+  .about-v11-content > section > :is(.about-margin-note, .about-date-rail, .about-mello-word, .about-now-label) {
+    margin-bottom: 1rem !important;
+  }
+  .about-date-rail {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: .6rem;
+    width: fit-content;
+  }
+  .about-vrchat-photo {
+    margin-bottom: 1.75rem;
+  }
+  .about-vrchat-photo img {
+    aspect-ratio: 4 / 3;
+    max-height: 28rem;
+  }
+  .about-mello-word {
+    writing-mode: horizontal-tb;
+  }
+  .about-mello-word,
+  .about-now-label {
+    font-size: clamp(3.5rem, 15vw, 6rem);
+  }
+}
+@media (max-width: 42rem) {
+  .about-hero-tags {
+    display: grid;
+    gap: .35rem;
+  }
+  .about-hero-tags span + span:before,
+  .about-inline-list span + span:before {
+    display: none;
+  }
+  .about-inline-list {
+    display: grid;
+  }
+  .about-creative-run article {
+    grid-template-columns: 1fr;
+    gap: .35rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-hero-mark:before,
+  .about-hero-mark:after {
+    animation: none;
+  }
+}
+@media print {
+  .about-date-rail,
+  .about-mello-word,
+  .about-now-label {
+    position: static;
+    writing-mode: horizontal-tb;
+    color: #444;
+  }
+  .about-date-splash,
+  .about-philosophy {
+    background: none;
+  }
+  .about-vrchat-photo {
+    display: none;
+  }
+}

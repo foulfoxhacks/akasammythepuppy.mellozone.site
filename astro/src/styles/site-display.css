@@ -631,10 +631,10 @@ html:not([data-display-ready]) .display-toggle {
    are set against the screen width, so scaling them with everything else would push them past
    the column on phones. They are zoomed back to their normal size; body text, subheadings and
    controls stay larger. */
-:root[data-text=large] main :is(h1, h2, .about-date-splash-number, .about-now-label, .about-question-break) {
+:root[data-text=large] main :is(h1, h2, .about-date-splash-number, .about-now-label, .about-mello-word, .about-statement-break, .about-question-break, .about-build-copy blockquote) {
   zoom: calc(1 / 1.125);
 }
-:root[data-text=larger] main :is(h1, h2, .about-date-splash-number, .about-now-label, .about-question-break) {
+:root[data-text=larger] main :is(h1, h2, .about-date-splash-number, .about-now-label, .about-mello-word, .about-statement-break, .about-question-break, .about-build-copy blockquote) {
   zoom: .8;
 }
 /* Below 360px there is no room for a quarter more width, so Larger acts like Large there. */
@@ -645,24 +645,17 @@ html:not([data-display-ready]) .display-toggle {
   :root[data-text=larger] :is(main, .site-footer) {
     zoom: 1.125;
   }
-  :root[data-text=larger] main :is(h1, h2, .about-date-splash-number, .about-now-label, .about-question-break) {
+  :root[data-text=larger] main :is(h1, h2, .about-date-splash-number, .about-now-label, .about-mello-word, .about-statement-break, .about-question-break, .about-build-copy blockquote) {
     zoom: calc(1 / 1.125);
   }
 }
 /* Inside zoomed content a percentage is zoomed and a viewport unit is not, so the full-bleed
    sections that pull out with calc(50% - 50vw) landed off the left edge. Dividing the viewport
-   units by the zoom puts them back. */
-:root[data-text] :is(.about-date-splash, .about-philosophy, .schedule-rule) {
-  margin-inline: calc(50% - 50vw / var(--display-zoom));
-}
-:root[data-text] :is(.about-date-splash, .about-philosophy) {
-  padding-inline: max(2rem, calc((100vw / var(--display-zoom) - 82rem) / 2));
-}
+   units by the zoom puts them back. (The About page's colour bands are full width without
+   viewport units since the page-flow rework, so they need no correction.) */
 :root[data-text] .schedule-rule {
+  margin-inline: calc(50% - 50vw / var(--display-zoom));
   padding-inline: max(1rem, calc((100vw / var(--display-zoom) - 82rem) / 2));
-}
-:root[data-text] .about-date-splash-number {
-  left: max(1.5rem, calc((100vw / var(--display-zoom) - 82rem) / 2));
 }
 /* Larger text leaves less room across, so the Live hero stacks earlier and long code can wrap. */
 @media (max-width: 64rem) {
@@ -686,7 +679,7 @@ html:not([data-display-ready]) .display-toggle {
   letter-spacing: .12em !important;
   word-spacing: .16em !important;
 }
-:root[data-spacing=wide] main blockquote.about-question-break {
+:root[data-spacing=wide] main :is(blockquote.about-question-break, .about-build-copy blockquote) {
   letter-spacing: -.07em !important;
   word-spacing: normal !important;
 }

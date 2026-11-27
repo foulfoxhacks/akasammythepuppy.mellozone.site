@@ -11,7 +11,7 @@ import { forgetTokenForTests } from '../worker/src/github-app.js';
 import { REPOSITORY_ID } from '../worker/src/github-content.js';
 import { SITE_JOBS } from '../worker/src/site-jobs.js';
 import {
-  CACHE_DIR, FEED_PATH, FETCHERS, HIDDEN_KEY, MAX_DOWNLOADS, MAX_IMAGE_BYTES, blueskyItems, imageType, instagramItems,
+  CACHE_DIR, FEED_PATH, FETCHERS, HIDDEN_KEY, MAX_DOWNLOADS, MAX_IMAGE_BYTES, blueskyItems, imageSize, imageType, instagramItems,
   refreshNow, refreshSocialFeed, resolveSource, selectFeedItems, setHidden, socialStatus, tiktokItems, youtubeItems
 } from '../worker/src/social-feed.js';
 import { convertFeedImages, needsConversion } from './convert-feed-images.mjs';
@@ -20,6 +20,8 @@ const {privateKey} = generateKeyPairSync('rsa', {modulusLength: 2048});
 const PEM = privateKey.export({type: 'pkcs1', format: 'pem'});
 const NOW = Date.parse('2026-11-26T12:00:00Z');
 const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, ...new Array(60).fill(7)]);
+// A JPEG header with an APP0 segment, then SOF0 for 400 high by 300 wide.
+const SIZED_JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, ...new Array(14).fill(0), 0xff, 0xc0, 0x00, 0x11, 0x08, 0x01, 0x90, 0x01, 0x2c, 0x03, ...new Array(20).fill(1)]);
 const kv = (entries = {}) => {
   const store = new Map(Object.entries(entries));
   return {store, get: async (key) => store.get(key) ?? null, put: async (key, value) => { store.set(key, value); }, delete: async (key) => { store.delete(key); }};
@@ -291,4 +293,37 @@ test('the console reads the deployed feed, the job and the hide list', async () 
   assert.deepEqual(status.hidden, ['bluesky:x']);
   assert.equal(status.appConfigured, true);
   assert.equal(status.job, null);
+});
+
+test('image sizes are read from JPEG, PNG and WebP headers, and nothing is guessed', () => {
+  assert.deepEqual(imageSize(SIZED_JPEG, 'jpg'), {width: 300, height: 400});
+  assert.equal(imageSize(JPEG, 'jpg'), null, 'no frame header, no size');
+  const png = new Uint8Array(24); png.set([0x89, 0x50, 0x4e, 0x47]); png.set([0, 0, 3, 0xc0], 16); png.set([0, 0, 2, 0x1c], 20);
+  assert.deepEqual(imageSize(png, 'png'), {width: 960, height: 540});
+  const vp8x = new Uint8Array(30); vp8x.set(new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8X'));
+  vp8x.set([0xbf, 0x03, 0x00], 24); vp8x.set([0x1b, 0x02, 0x00], 27);
+  assert.deepEqual(imageSize(vp8x, 'webp'), {width: 960, height: 540});
+  const huge = new Uint8Array(24); huge.set([0xff, 0xff, 0xff, 0xff], 16); huge.set([0, 0, 0, 1], 20);
+  assert.equal(imageSize(huge, 'png'), null, 'an impossible size is refused');
+});
+
+test('new images get their sizes, and an image committed without them is fetched again', async () => {
+  const previous = {version: 1, polledAt: '2026-11-26', items: [
+    {...item('tiktok', 'old', '2026-11-20T00:00:00Z'), image: '/assets/social-cache/tiktok-unsized.jpg', imageWidth: null, imageHeight: null, imageAlt: 'x'}
+  ]};
+  const world = fakeWorld({feed: previous, cache: ['.gitkeep', 'tiktok-unsized.jpg'], other: (href) => (href.startsWith('https://img/') ? new Response(SIZED_JPEG) : null)});
+  const fetchers = {
+    tiktok: fixed([item('tiktok', 'old', '2026-11-20T00:00:00Z', {imageRemote: 'https://img/old'}), item('tiktok', 'new', '2026-11-25T00:00:00Z', {imageRemote: 'https://img/new'})]),
+    instagram: fixed([]), bluesky: fixed([]), youtube: fixed([])
+  };
+  await withFetch(world.handler, () => refreshSocialFeed(env(), NOW, {fetchers}));
+  const feed = decode(world.commits[0].fileChanges.additions.find((change) => change.path === FEED_PATH));
+  for (const entry of feed.items) assert.deepEqual([entry.imageWidth, entry.imageHeight], [300, 400], entry.id);
+  assert.equal(world.commits[0].fileChanges.additions.filter((change) => change.path.startsWith(CACHE_DIR)).length, 1, 'the same bytes are committed once');
+  assert.deepEqual(world.commits[0].fileChanges.deletions, [{path: `${CACHE_DIR}/tiktok-unsized.jpg`}]);
+
+  const failing = fakeWorld({feed: previous, cache: ['.gitkeep', 'tiktok-unsized.jpg'], other: (href) => (href.startsWith('https://img/') ? new Response('nope', {status: 500}) : null)});
+  await withFetch(failing.handler, () => refreshSocialFeed(env(), NOW, {fetchers: {...fetchers, tiktok: fixed([item('tiktok', 'old', '2026-11-20T00:00:00Z', {imageRemote: 'https://img/old'})])}}));
+  const kept = decode(failing.commits[0].fileChanges.additions.find((change) => change.path === FEED_PATH));
+  assert.equal(kept.items[0].image, '/assets/social-cache/tiktok-unsized.jpg', 'a failed re-fetch keeps the image it had');
 });

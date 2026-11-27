@@ -603,10 +603,12 @@
     "/"
   ],
   "Keep exploring": [
-    "/"
+    "/",
+    "/about/"
   ],
   "Where to next?": [
-    "/"
+    "/",
+    "/about/"
   ],
   "Now": [
     "/",
@@ -1481,16 +1483,13 @@
   "The story is still being written.": [
     "/about/"
   ],
-  "See what I make": [
+  "Skills, streaming, VRChat avatars, development and music.": [
     "/about/"
   ],
-  "Projects &amp; Content": [
+  "How I build communities across Discord, VRChat and the web.": [
     "/about/"
   ],
-  "See what we are building together": [
-    "/about/"
-  ],
-  "Find me around the web": [
+  "Every official profile, and how to reach me.": [
     "/about/"
   ],
   "Breadcrumb": [
@@ -1527,9 +1526,6 @@
     "/about/"
   ],
   "Earlier community iterations": [
-    "/about/"
-  ],
-  "Continue exploring": [
     "/about/"
   ],
   "About Sammy The Femboy Puppy | Furry VRChat Creator": [

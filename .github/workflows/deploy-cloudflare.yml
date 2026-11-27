@@ -98,8 +98,10 @@ jobs:
 
           count="$(grep -Fc 'Content-Signal: search=yes,ai-train=no,use=reference' "$policy_file" || true)"
 
-          if [ "$count" -ne 4 ]; then
-            echo "::error::Expected 4 finalized Content-Signal declarations; found $count."
+          # Five groups carry the signal: AI search, link previews, SEO tools, the wildcard and (since
+          # 2026-11-26) the training and bulk-dataset crawlers, which a named group doesn't inherit.
+          if [ "$count" -ne 5 ]; then
+            echo "::error::Expected 5 finalized Content-Signal declarations; found $count."
             exit 1
           fi
 
@@ -122,6 +124,13 @@ jobs:
             echo "::error::GPTBot policy missing."
             exit 1
           }
+
+          # The training group must stay closed, as the file's own policy says (SEO audit finding 1).
+          training_rule="$(awk '/^User-agent: GPTBot$/{found=1} found && /^(Allow|Disallow):/{print; exit}' "$policy_file")"
+          if [ "$training_rule" != "Disallow: /" ]; then
+            echo "::error::The training-crawler group must end with Disallow: /; found '${training_rule}'."
+            exit 1
+          fi
 
           grep -Fq 'Sitemap: https://akasammythepuppy.me/sitemap.xml' "$policy_file" || {
             echo "::error::Canonical sitemap declaration missing from robots.txt."

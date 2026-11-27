@@ -44,9 +44,11 @@
 | Date | Area | Files touched | Change | Verification | Status |
 |---|---|---|---|---|---|
 | 2026-11-26 | Progress tracking | expansion.md | Created this security and change ledger before implementation. | File creation confirmed on GitHub. | In progress |
-| 2026-11-26 | M1 registry | astro/worker/src/integration-registry.js | Added immutable, metadata-only provider catalogue, explicit capability states and strict validation; no network calls, secrets, endpoints or executable hooks. | Test source added; execution pending. | Implemented, awaiting tests |
-| 2026-11-26 | M1 security tests | astro/tools/test-integration-registry.mjs; astro/package.json | Added offline registry tests and wired them into test:worker. | Not executed in a local checkout yet. | Implemented, awaiting tests |
+| 2026-11-26 | M1 registry | astro/worker/src/integration-registry.js | Added immutable, metadata-only provider catalogue, explicit capability states and strict validation; no network calls, secrets, endpoints or executable hooks. Provider lifecycle is named implemented (not connected) to avoid confusing provider support with a live account grant; planned providers have no credential group yet. | Test source added and wired; GitHub Actions validation jobs immediately failed before any runner steps were created (runner_name empty, no steps). Local execution is not available in this connector session; test result remains unverified. | Implemented, awaiting tests |
+| 2026-11-26 | M1 security tests | astro/tools/test-integration-registry.mjs; astro/package.json | Added offline registry tests and wired them into test:worker. | Not executed in a local checkout; remote CI runner did not start any steps. | Implemented, awaiting tests |
+| 2026-11-26 | Registry correction | astro/worker/src/integration-registry.js; astro/tools/test-integration-registry.mjs | Renamed provider lifecycle to implemented (not connected) and left planned integrations without credential-group bindings until schemas exist. | Files re-read from main; test assertions updated. | Implemented, awaiting tests |
 | 2026-11-26 | Change records | astro/REGRESSION-LOG.md; astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md | Recorded actual files and verification state; explicitly states tests are pending and no deployment occurred. | GitHub file writes confirmed. | Recorded |
+| 2026-11-27 | CI observation | expansion.md; astro/REGRESSION-LOG.md | GitHub validation workflows for these commits ended before runner assignment: no runner name and zero steps. This is an infrastructure/runner-start failure, not evidence that code tests passed or failed. | Inspected workflow run and job metadata. | Blocked; rerun needed |
 
 ## Planned milestones
 

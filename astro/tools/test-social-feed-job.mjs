@@ -8,10 +8,11 @@ import path from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { forgetTokenForTests } from '../worker/src/github-app.js';
+import { seal } from '../worker/src/sealed.js';
 import { REPOSITORY_ID } from '../worker/src/github-content.js';
 import { SITE_JOBS } from '../worker/src/site-jobs.js';
 import {
-  CACHE_DIR, FEED_PATH, FETCHERS, HIDDEN_KEY, MAX_DOWNLOADS, MAX_IMAGE_BYTES, blueskyItems, imageType, instagramItems,
+  CACHE_DIR, FEED_PATH, FETCHERS, HIDDEN_KEY, MAX_DOWNLOADS, MAX_IMAGE_BYTES, blueskyItems, facebookItems, imageType, instagramItems,
   refreshNow, refreshSocialFeed, resolveSource, selectFeedItems, setHidden, socialStatus, tiktokItems, youtubeItems
 } from '../worker/src/social-feed.js';
 import { convertFeedImages, needsConversion } from './convert-feed-images.mjs';
@@ -114,6 +115,51 @@ test('a failing or empty platform keeps its cached posts, and hidden posts never
   assert.ok(chosen.every((entry, index) => index === 0 || Date.parse(chosen[index - 1].published) >= Date.parse(entry.published)), 'newest first');
 });
 
+test('Facebook Page posts are normalized with safe permalinks and media', () => {
+  const posts = facebookItems({data: [
+    {id: '123456789012345_987654321098765', message: 'Community update', permalink_url: 'https://www.facebook.com/123/posts/987', created_time: '2026-11-25T12:00:00Z', full_picture: 'https://scontent.example/image.jpg', type: 'photo'},
+    {id: '123456789012345_987654321098766', story: 'Shared an update', permalink_url: 'javascript:alert(1)', created_time: '2026-11-25T13:00:00Z'},
+    {id: 'not-a-page-post-id', message: 'Invalid ID', permalink_url: 'https://facebook.com/post/3', created_time: '2026-11-25T14:00:00Z'},
+    {id: '123456789012345_987654321098767', message: 'No date', permalink_url: 'https://facebook.com/post/4', created_time: 'not-a-date'}
+  ]}, 'Mello Zone');
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].platform, 'facebook');
+  assert.equal(posts[0].title, 'Community update');
+  assert.equal(posts[0].author, 'Mello Zone');
+  assert.equal(posts[0].imageRemote, 'https://scontent.example/image.jpg');
+});
+
+test('Facebook fetcher uses only the encrypted verified Page grant and bearer authorization', async () => {
+  const store = kv();
+  const testEnv = env({ADMIN_GRANT_KEY: 'a'.repeat(64), ADMIN_GRANTS: store});
+  await store.put('grant:facebook', await seal(testEnv, {
+    accessToken: 'fb-page-secret-token',
+    accountId: '123456789012345',
+    identity: 'Mello Zone',
+    scopes: ['pages_read_user_content', 'pages_read_engagement'],
+    expiresAt: null,
+    refreshToken: null
+  }));
+  const calls = [];
+  const result = await withFetch(async (url, init = {}) => {
+    calls.push({url: String(url), init});
+    return Response.json({data: [{
+      id: '123456789012345_987654321098765',
+      message: 'Latest Page post',
+      permalink_url: 'https://www.facebook.com/123/posts/987',
+      created_time: '2026-11-25T12:00:00Z'
+    }]});
+  }, () => FETCHERS.facebook(testEnv));
+  assert.equal(result.configured, true);
+  assert.equal(result.items[0].title, 'Latest Page post');
+  assert.equal(calls.length, 1);
+  const requestUrl = new URL(calls[0].url);
+  assert.equal(requestUrl.pathname, '/v27.0/123456789012345/posts');
+  assert.equal(requestUrl.searchParams.get('fields'), 'id,message,story,status_type,type,permalink_url,created_time,full_picture');
+  assert.equal(requestUrl.searchParams.has('access_token'), false, 'the Page token is never placed in the URL');
+  assert.equal(calls[0].init.headers.authorization, 'Bearer fb-page-secret-token');
+});
+
 test('only JPEG, PNG and WebP bytes are accepted as images', () => {
   assert.equal(imageType(JPEG), 'jpg');
   assert.equal(imageType(Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0])), 'png');
@@ -136,6 +182,7 @@ test('new posts are committed with their images, old cache files removed, and th
   const fetchers = {
     tiktok: fixed([item('tiktok', 'new', '2026-11-25T00:00:00Z', {imageRemote: 'https://img/1'})]),
     instagram: async () => { throw new Error('HTTP 400 access_token=SECRET'); },
+    facebook: async () => ({configured: false, items: []}),
     bluesky: fixed([{...previous.items[0], image: undefined, imageWidth: undefined, imageHeight: undefined, imageAlt: undefined}]),
     youtube: async () => ({configured: false, items: []})
   };
@@ -162,7 +209,7 @@ test('new posts are committed with their images, old cache files removed, and th
 
 test('no commit when nothing changed and today is already recorded', async () => {
   const posts = [item('bluesky', 'b', '2026-11-20T00:00:00Z')];
-  const fetchers = {tiktok: fixed([]), instagram: fixed([]), bluesky: fixed(posts), youtube: fixed([])};
+  const fetchers = {tiktok: fixed([]), instagram: fixed([]), facebook: fixed([]), bluesky: fixed(posts), youtube: fixed([])};
   const first = fakeWorld({feed: {items: []}});
   await withFetch(first.handler, () => refreshSocialFeed(env(), NOW, {fetchers}));
   const published = decode(first.commits[0].fileChanges.additions.find((change) => change.path === FEED_PATH));

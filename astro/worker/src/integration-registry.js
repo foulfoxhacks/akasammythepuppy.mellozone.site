@@ -17,7 +17,7 @@ const definitions = [
     category: 'social',
     status: 'implemented',
     auth: 'oauth2',
-    credentialGroup: null,
+    credentialGroup: 'platform-tiktok',
     scopes: ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list'],
     capabilities: [
       {id: 'profile', state: 'supported'},
@@ -31,7 +31,7 @@ const definitions = [
     category: 'streaming',
     status: 'implemented',
     auth: 'oauth2',
-    credentialGroup: null,
+    credentialGroup: 'platform-twitch',
     scopes: ['moderator:read:followers'],
     capabilities: [
       {id: 'profile', state: 'supported'},
@@ -44,7 +44,7 @@ const definitions = [
     category: 'social',
     status: 'implemented',
     auth: 'meta-oauth',
-    credentialGroup: null,
+    credentialGroup: 'platform-instagram',
     scopes: ['instagram_basic'],
     capabilities: [
       {id: 'profile', state: 'supported'},
@@ -58,7 +58,7 @@ const definitions = [
     category: 'streaming',
     status: 'implemented',
     auth: 'oauth2-pkce',
-    credentialGroup: null,
+    credentialGroup: 'platform-kick',
     scopes: ['user:read', 'channel:read'],
     capabilities: [
       {id: 'profile', state: 'unverified'},
@@ -71,7 +71,7 @@ const definitions = [
     category: 'social',
     status: 'planned',
     auth: 'meta-oauth',
-    credentialGroup: null,
+    credentialGroup: 'platform-facebook',
     scopes: [],
     capabilities: [
       {id: 'pages', state: 'planned'},
@@ -94,7 +94,7 @@ const definitions = [
     ['steam', 'Steam', 'gaming'],
     ['patreon', 'Patreon', 'creator']
   ].map(([id, name, category]) => ({
-    id, name, category, status: 'planned', auth: 'not-configured', credentialGroup: null,
+    id, name, category, status: 'planned', auth: 'not-configured', credentialGroup: `platform-${id}`,
     scopes: [], capabilities: []
   }))
 ];

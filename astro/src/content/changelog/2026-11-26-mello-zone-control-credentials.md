@@ -1,7 +1,7 @@
 ---
 title: "Mello Zone Control adds provider credential management"
 summary: "The Keys panel now has expandable provider-specific credential groups, encrypted storage and a safer path for configuring existing OAuth apps and future integrations."
-description: "Mello Zone Control extends the existing encrypted credential manager with allowlisted provider schemas and an accessible Cloudflare-style disclosure editor. Facebook Pages credentials are configurable, but Page authorization remains a separate milestone."
+description: "Mello Zone Control adds encrypted provider-specific credentials and expandable key groups. Facebook Page authorization remains a separate milestone."
 date: 2026-11-26
 slug: mello-zone-control-provider-credentials
 keywords:

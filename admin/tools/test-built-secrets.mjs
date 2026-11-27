@@ -193,8 +193,8 @@ test('Keys renders each group with one h1, escapes what the site Worker sends, a
   assert.doesNotMatch(html, /href="javascript:/, 'a console link that isn\'t https is left out');
   assert.match(html, /<a href="https:\/\/discord\.com\/developers\/applications">Open the console<\/a>/);
   assert.match(html, /Redirect to add: <code>https:\/\/akasammythepuppy\.me\/admin\/callback\/discord<\/code>/);
-  assert.match(html, /Discord sign-in <span class="tag">off<\/span>/);
-  assert.match(html, /Google sign-in <span class="tag ok">on<\/span>/);
+  assert.match(html, /Discord sign-in<\/h2><span class="tag">off<\/span>/);
+  assert.match(html, /Google sign-in<\/h2><span class="tag ok">on<\/span>/);
   assert.match(html, /name="DISCORD_CLIENT_ID"[^>]*value="123456789012345678"/);
   assert.match(html, /ending in <code>wxyz<\/code>\. Leave empty to keep it\./);
   assert.match(html, /Saved Nov 10, 2026/);

@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import worker from '../worker/src/worker.js';
 import { PLATFORMS } from '../worker/src/admin-connections.js';
+import { KEY_GROUPS } from '../worker/src/admin-keys.js';
+import { INTEGRATION_REGISTRY } from '../worker/src/integration-registry.js';
 
 const SITE = 'https://akasammythepuppy.me';
 const POLLER_TOKEN = 'p'.repeat(48);
@@ -1788,4 +1790,99 @@ test('the security backend answers only a session, and shows no report before th
   const response = await backendGet('/security', {env, cookie: session});
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {report: null});
+});
+
+
+test('every registry provider points to a declared, fixed credential schema', () => {
+  const groupIds = new Set(KEY_GROUPS.map((group) => group.id));
+  for (const provider of INTEGRATION_REGISTRY) {
+    assert.ok(provider.credentialGroup, `${provider.id} must declare its credential group`);
+    assert.ok(groupIds.has(provider.credentialGroup), `${provider.id} credential schema is missing`);
+  }
+  assert.equal(new Set(KEY_GROUPS.map((group) => group.id)).size, KEY_GROUPS.length, 'group IDs are unique');
+});
+
+test('platform credential groups expose only safe metadata and never plaintext secrets', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const response = await backendGet('/keys', {env, cookie: session});
+  assert.equal(response.status, 200);
+  const groups = (await response.json()).groups;
+  for (const id of ['platform-tiktok', 'platform-twitch', 'platform-instagram', 'platform-kick', 'platform-facebook',
+    'platform-youtube', 'platform-x', 'platform-reddit', 'platform-discord', 'platform-mastodon',
+    'platform-pinterest', 'platform-threads', 'platform-telegram', 'platform-linkedin', 'platform-steam',
+    'platform-patreon', 'platform-bluesky']) {
+    assert.ok(groups.some((group) => group.id === id), `missing ${id}`);
+  }
+  const facebook = groups.find((group) => group.id === 'platform-facebook');
+  assert.equal(facebook.provider, true);
+  assert.equal(facebook.ready, false);
+  assert.equal(facebook.fields.find((field) => field.name === 'FACEBOOK_APP_SECRET').value, '');
+  assert.equal(JSON.stringify(groups).includes('FACEBOOK_APP_SECRET_VALUE'), false);
+});
+
+test('Facebook Pages app credentials are encrypted, validated, masked and clearable', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const appId = '123456789012345';
+  const appSecret = 'facebook-app-secret-value-123';
+  const saved = await backendPost('/keys/save', {
+    group: 'platform-facebook',
+    values: {FACEBOOK_APP_ID: appId, FACEBOOK_APP_SECRET: appSecret, UNDECLARED_KEY: 'must-not-save'}
+  }, {env, cookie: session});
+  assert.equal(saved.status, 200);
+  assert.match((await saved.json()).message, /Facebook Pages credentials: saved/);
+  const stored = env.ADMIN_GRANTS.store.get('config:FACEBOOK_APP_SECRET');
+  assert.ok(stored);
+  assert.equal(stored.includes(appSecret), false, 'KV contains ciphertext, not plaintext');
+  assert.equal(env.ADMIN_GRANTS.store.has('config:UNDECLARED_KEY'), false, 'unregistered names are ignored');
+
+  const listed = await (await backendGet('/keys', {env, cookie: session})).json();
+  const group = listed.groups.find((item) => item.id === 'platform-facebook');
+  assert.equal(group.ready, true);
+  assert.equal(group.fields.find((field) => field.name === 'FACEBOOK_APP_ID').value, appId);
+  assert.equal(group.fields.find((field) => field.name === 'FACEBOOK_APP_SECRET').value, '');
+  assert.equal(group.fields.find((field) => field.name === 'FACEBOOK_APP_SECRET').ending, appSecret.slice(-4));
+  assert.doesNotMatch(JSON.stringify(group), new RegExp(appSecret));
+
+  const invalid = await backendPost('/keys/save', {
+    group: 'platform-facebook', values: {FACEBOOK_APP_ID: 'not-an-app-id', FACEBOOK_APP_SECRET: ''}
+  }, {env, cookie: session});
+  assert.equal(invalid.status, 400);
+  assert.ok(env.ADMIN_GRANTS.store.has('config:FACEBOOK_APP_SECRET'), 'invalid input must not clear a previously saved secret');
+
+  const cleared = await backendPost('/keys/clear', {group: 'platform-facebook'}, {env, cookie: session});
+  assert.equal(cleared.status, 200);
+  assert.equal(env.ADMIN_GRANTS.store.has('config:FACEBOOK_APP_ID'), false);
+  assert.equal(env.ADMIN_GRANTS.store.has('config:FACEBOOK_APP_SECRET'), false);
+});
+
+test('saved TikTok credentials work when Worker environment values are absent, and Worker values win', async () => {
+  const env = stubEnv({TIKTOK_CLIENT_KEY: undefined, TIKTOK_CLIENT_SECRET: undefined});
+  const {session} = await signIn(env);
+  const saved = await backendPost('/keys/save', {
+    group: 'platform-tiktok',
+    values: {TIKTOK_CLIENT_KEY: 'panel-client-key-123', TIKTOK_CLIENT_SECRET: 'panel-client-secret-123'}
+  }, {env, cookie: session});
+  assert.equal(saved.status, 200);
+  const start = await post('/admin/connect/tiktok', {env, cookie: session});
+  assert.equal(start.status, 303);
+  const authorize = new URL(start.headers.get('location'));
+  assert.equal(authorize.searchParams.get('client_key'), 'panel-client-key-123');
+
+  env.TIKTOK_CLIENT_KEY = 'worker-client-key-456';
+  const workerStart = await post('/admin/connect/tiktok', {env, cookie: session});
+  assert.equal(new URL(workerStart.headers.get('location')).searchParams.get('client_key'), 'worker-client-key-456');
+});
+
+test('Facebook credential values alone do not claim a connected Page or enable a Facebook adapter', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  await backendPost('/keys/save', {
+    group: 'platform-facebook',
+    values: {FACEBOOK_APP_ID: '123456789012345', FACEBOOK_APP_SECRET: 'facebook-app-secret-value-123'}
+  }, {env, cookie: session});
+  const connections = await (await backendGet('/connections', {env, cookie: session})).json();
+  assert.equal(connections.platforms.some((platform) => platform.id === 'facebook'), false);
+  assert.equal(Object.hasOwn(PLATFORMS, 'facebook'), false, 'the Facebook Pages adapter remains a later milestone');
 });

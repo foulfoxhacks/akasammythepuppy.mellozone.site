@@ -574,11 +574,12 @@
     if (Number.isNaN(date.getTime())) return '';
     return new Intl.DateTimeFormat(translatedPage ? pageLanguage : 'en-US', { month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).format(date);
   };
-  const platformLabel = (platform) => ({ tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' }[platform] || platform || 'Post');
-  const platformGlyph = (platform) => ({ tiktok: 'TT', instagram: 'IG', bluesky: 'BS', youtube: 'YT' }[platform] || 'POST');
+  const platformLabel = (platform) => ({ tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', bluesky: 'Bluesky', youtube: 'YouTube' }[platform] || platform || 'Post');
+  const platformGlyph = (platform) => ({ tiktok: 'TT', instagram: 'IG', facebook: 'FB', bluesky: 'BS', youtube: 'YT' }[platform] || 'POST');
   const platformUrl = (platform) => ({
     tiktok: 'https://www.tiktok.com/@akasammythepuppy',
     instagram: 'https://www.instagram.com/akasammythepuppy',
+    facebook: 'https://www.facebook.com/akasammythepuppy',
     bluesky: 'https://bsky.app/profile/akasammythepuppy.me',
     youtube: 'https://www.youtube.com/@akasammythepuppy/shorts'
   }[platform] || '/connect/');

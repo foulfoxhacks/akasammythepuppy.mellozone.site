@@ -107,6 +107,8 @@ const CATEGORIES = new Set(['social', 'streaming', 'video', 'community', 'profes
 const STATUSES = new Set(['implemented', 'planned', 'disabled']);
 const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'not-configured']);
 const CAPABILITY_STATES = new Set(['supported', 'limited', 'requires_scope', 'unverified', 'planned']);
+const PROVIDER_FIELDS = new Set(['id', 'name', 'category', 'status', 'auth', 'credentialGroup', 'scopes', 'capabilities']);
+const CAPABILITY_FIELDS = new Set(['id', 'state', 'requirement']);
 
 function assertSafeString(value, label, max = 120) {
   if (typeof value !== 'string' || !value.trim() || value.length > max || /[\u0000-\u001f\u007f]/.test(value)) {
@@ -117,6 +119,7 @@ function assertSafeString(value, label, max = 120) {
 /** Validate declarative provider metadata before accepting it from any internal caller. */
 export function validateIntegrationDefinition(provider) {
   if (!provider || typeof provider !== 'object' || Array.isArray(provider)) throw new TypeError('Invalid integration definition.');
+  for (const field of Object.keys(provider)) if (!PROVIDER_FIELDS.has(field)) throw new TypeError(`Unknown integration field: ${field}.`);
   if (typeof provider.id !== 'string' || !ID.test(provider.id)) throw new TypeError('Invalid integration id.');
   assertSafeString(provider.name, 'name');
   if (!CATEGORIES.has(provider.category)) throw new TypeError('Invalid integration category.');
@@ -126,23 +129,20 @@ export function validateIntegrationDefinition(provider) {
       (typeof provider.credentialGroup !== 'string' || !ID.test(provider.credentialGroup))) {
     throw new TypeError('Invalid integration credential group.');
   }
-  if (!Array.isArray(provider.scopes) || provider.scopes.some((scope) => typeof scope !== 'string' || !/^[A-Za-z0-9:._-]{1,100}$/.test(scope))) {
+  if (!Array.isArray(provider.scopes) || provider.scopes.some((scope) => typeof scope !== 'string' || !/^[A-Za-z0-9:._~/-]{1,200}$/.test(scope))) {
     throw new TypeError('Invalid integration scopes.');
   }
   if (!Array.isArray(provider.capabilities)) throw new TypeError('Invalid integration capabilities.');
   const seen = new Set();
   for (const capability of provider.capabilities) {
-    if (!capability || typeof capability !== 'object' || !ID.test(capability.id ?? '') || !CAPABILITY_STATES.has(capability.state)) {
+    if (!capability || typeof capability !== 'object' || Object.keys(capability).some((field) => !CAPABILITY_FIELDS.has(field)) || !ID.test(capability.id ?? '') || !CAPABILITY_STATES.has(capability.state)) {
       throw new TypeError('Invalid integration capability.');
     }
     if (seen.has(capability.id)) throw new TypeError('Duplicate integration capability.');
     seen.add(capability.id);
     if (capability.requirement !== undefined) assertSafeString(capability.requirement, 'capability requirement');
   }
-  // Provider metadata must never become a dynamic endpoint, code hook, or executable configuration.
-  for (const forbidden of ['url', 'baseUrl', 'authorize', 'tokenEndpoint', 'callback', 'handler', 'module', 'script']) {
-    if (Object.hasOwn(provider, forbidden)) throw new TypeError(`Executable or endpoint field is not permitted: ${forbidden}.`);
-  }
+  // The allowlist above means endpoint, request, code and callback fields are rejected by default.
   return true;
 }
 

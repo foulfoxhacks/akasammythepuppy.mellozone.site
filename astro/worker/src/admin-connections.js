@@ -32,7 +32,7 @@ import { latestLive } from './live-status.js';
 import { passesTurnstile } from './turnstile.js';
 import { escapeHtml, page } from './admin-ui.js';
 import { readSettings, saveSetting } from './site-settings.js';
-import { SIGN_IN, changeKeys, finishSignIn, keyGroups, readyProviders, signInUrl } from './admin-keys.js';
+import { SIGN_IN, changeKeys, finishSignIn, keyGroups, readKey, readyProviders, signInUrl } from './admin-keys.js';
 import { submitChanged } from './indexnow.js';
 import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
@@ -338,8 +338,10 @@ async function instagramGraphJson(url, accessToken) {
 // the configured business/system-user token. Do not run the Instagram Login 60-day exchange.
 async function exchangeInstagramCode(env, code, redirectUri) {
   const url = new URL(`https://graph.facebook.com/${graphVersion(env)}/oauth/access_token`);
-  url.searchParams.set('client_id', env.INSTAGRAM_CLIENT_ID);
-  url.searchParams.set('client_secret', env.INSTAGRAM_CLIENT_SECRET);
+  const [clientId, clientSecret] = await Promise.all([readKey(env, 'INSTAGRAM_CLIENT_ID'), readKey(env, 'INSTAGRAM_CLIENT_SECRET')]);
+  if (!clientId || !clientSecret) throw new Error('Instagram Meta app credentials are not configured. Add them on the Keys page.');
+  url.searchParams.set('client_id', clientId);
+  url.searchParams.set('client_secret', clientSecret);
   url.searchParams.set('redirect_uri', redirectUri);
   url.searchParams.set('code', code);
   const response = await fetch(url, {headers: {accept: 'application/json'}, signal: AbortSignal.timeout(15000)});
@@ -354,14 +356,16 @@ async function exchangeInstagramCode(env, code, redirectUri) {
 // A system-user token's /me is the system user, not the Instagram profile. Inspect the token's
 // granted assets, then verify the selected Instagram account directly before storing anything.
 async function inspectInstagramGrant(env, accessToken) {
-  const appToken = `${env.INSTAGRAM_CLIENT_ID}|${env.INSTAGRAM_CLIENT_SECRET}`;
+  const [clientId, clientSecret] = await Promise.all([readKey(env, 'INSTAGRAM_CLIENT_ID'), readKey(env, 'INSTAGRAM_CLIENT_SECRET')]);
+  if (!clientId || !clientSecret) throw new Error('Instagram Meta app credentials are not configured. Add them on the Keys page.');
+  const appToken = `${clientId}|${clientSecret}`;
   const debugUrl = new URL(`https://graph.facebook.com/${graphVersion(env)}/debug_token`);
   debugUrl.searchParams.set('input_token', accessToken);
   debugUrl.searchParams.set('access_token', appToken);
   const debug = await instagramGraphJson(debugUrl, appToken);
   const data = debug.data;
   if (!data?.is_valid) throw new Error('Instagram token inspection says the access token is invalid');
-  if (String(data.app_id) !== String(env.INSTAGRAM_CLIENT_ID)) {
+  if (String(data.app_id) !== String(clientId)) {
     throw new Error('Instagram token belongs to a different Meta app');
   }
   const scopes = Array.isArray(data.scopes) ? data.scopes : [];
@@ -408,9 +412,11 @@ async function inspectInstagramGrant(env, accessToken) {
 }
 
 async function exchange(env, definition, parameters) {
+  const [clientId, clientSecret] = await Promise.all([readKey(env, definition.clientIdVar), readKey(env, definition.clientSecretVar)]);
+  if (!clientId || !clientSecret) throw new Error(`${definition.label} app credentials are not configured. Add them on the Keys page.`);
   const body = new URLSearchParams({
-    [definition.clientIdParam]: env[definition.clientIdVar],
-    client_secret: env[definition.clientSecretVar],
+    [definition.clientIdParam]: clientId,
+    client_secret: clientSecret,
     ...parameters
   });
   const response = await fetch(definition.token, {
@@ -431,11 +437,12 @@ async function exchange(env, definition, parameters) {
 }
 
 async function verifyIdentity(definition, env, accessToken) {
+  const clientId = definition.identity.clientIdHeader ? await readKey(env, definition.clientIdVar) : null;
   const response = await fetch(definition.identity.url, {
     headers: {
       authorization: `Bearer ${accessToken}`,
       accept: 'application/json',
-      ...(definition.identity.clientIdHeader ? {[definition.identity.clientIdHeader]: env[definition.clientIdVar]} : {})
+      ...(definition.identity.clientIdHeader ? {[definition.identity.clientIdHeader]: clientId} : {})
     },
     signal: AbortSignal.timeout(15000)
   });
@@ -1166,8 +1173,10 @@ async function startConnect(request, env, platform) {
   const definition = PLATFORMS[platform];
   if (!definition) return errorRedirect('Unknown platform');
   if (request.method !== 'POST') return redirect('/admin/connections');
-  for (const name of [definition.clientIdVar, definition.clientSecretVar, ...(platform === 'instagram' ? [definition.configIdVar] : [])]) {
-    if (!env[name]) return connectFailed(env, platform, 'start', `${name} is not set on the Worker, so ${definition.label} cannot be connected.`);
+  const credentialNames = [definition.clientIdVar, definition.clientSecretVar, ...(platform === 'instagram' ? [definition.configIdVar] : [])];
+  const credentials = Object.fromEntries(await Promise.all(credentialNames.map(async (name) => [name, await readKey(env, name)])));
+  for (const name of credentialNames) {
+    if (!credentials[name]) return connectFailed(env, platform, 'start', `${name} is not configured, so ${definition.label} cannot be connected. Add it on the Keys page or set it on the Worker.`);
   }
 
   const state = randomToken();
@@ -1175,13 +1184,13 @@ async function startConnect(request, env, platform) {
   await env.ADMIN_GRANTS.put(`state:${platform}:${state}`, JSON.stringify({verifier}), {expirationTtl: STATE_TTL_SECONDS});
 
   const url = new URL(definition.authorize);
-  url.searchParams.set(definition.clientIdParam, env[definition.clientIdVar]);
+  url.searchParams.set(definition.clientIdParam, credentials[definition.clientIdVar]);
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('redirect_uri', platform === 'instagram'
     ? instagramRedirectUri(platform)
     : new URL(`/admin/oauth/${platform}/callback`, request.url).toString());
   if (platform === 'instagram') {
-    url.searchParams.set('config_id', env[definition.configIdVar]);
+    url.searchParams.set('config_id', credentials[definition.configIdVar]);
     url.searchParams.set('display', 'popup');
     url.searchParams.set('override_default_response_type', 'true');
     url.searchParams.set('prompt', 'login');
@@ -1243,7 +1252,7 @@ async function finishConnect(request, env, platform) {
     if (definition.exchange && token.access_token) {
       const exchangeUrl = new URL(definition.exchange.url);
       exchangeUrl.searchParams.set('grant_type', definition.exchange.grantType);
-      exchangeUrl.searchParams.set('client_secret', env[definition.clientSecretVar]);
+      exchangeUrl.searchParams.set('client_secret', await readKey(env, definition.clientSecretVar));
       exchangeUrl.searchParams.set('access_token', token.access_token);
       const long = await fetch(exchangeUrl, {headers: {accept: 'application/json'}, signal: AbortSignal.timeout(15000)})
         .then((response) => response.json()).catch(() => ({}));

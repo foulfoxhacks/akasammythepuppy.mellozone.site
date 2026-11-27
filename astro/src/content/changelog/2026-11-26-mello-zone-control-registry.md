@@ -1,7 +1,8 @@
 ---
 title: "Mello Zone Control begins with a security-first integration registry"
+searchTitle: "Mello Zone Control integration registry"
 summary: "The admin platform expansion starts with a declarative provider catalogue, explicit capability states and tests that reject arbitrary endpoints and executable provider configuration."
-description: "The first Mello Zone Control foundation change records existing integrations and planned providers without enabling unimplemented capabilities or changing existing credentials."
+description: "The first Mello Zone Control foundation adds a declarative provider catalogue and security tests without changing existing credentials."
 date: 2026-11-26
 slug: mello-zone-control-integration-registry
 keywords:

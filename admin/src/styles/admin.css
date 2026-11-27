@@ -320,3 +320,16 @@ td[data-label="Edit"] { white-space: nowrap; }
 .score-card { max-width: none; margin: 0; }
 .score-card figcaption { margin-bottom: .5rem; }
 .score-card .stat { font-size: 1.8rem; margin-right: .25rem; }
+
+/* Keys: compact, native disclosure rows for the Cloudflare-style credential editor. */
+.key-group { padding: 0; overflow: clip; }
+.key-group-summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .75rem;
+  align-items: center; padding: 1rem; cursor: pointer; list-style: none;
+}
+.key-group-summary::-webkit-details-marker { display: none; }
+.key-group-summary h2 { margin: 0; }
+.key-group-chevron { color: var(--muted); font-size: 1.2rem; transition: transform .15s ease; }
+.key-group[open] .key-group-chevron { transform: rotate(180deg); }
+.key-group-body { padding: 0 1rem 1rem; }
+@media (prefers-reduced-motion: reduce) { .key-group-chevron { transition: none; } }

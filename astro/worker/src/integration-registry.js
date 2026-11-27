@@ -76,7 +76,7 @@ const definitions = [
     capabilities: [
       {id: 'pages', state: 'supported'},
       {id: 'page_insights', state: 'planned'},
-      {id: 'page_posts', state: 'planned'},
+      {id: 'page_posts', state: 'supported'},
       {id: 'page_publishing', state: 'planned'}
     ]
   },

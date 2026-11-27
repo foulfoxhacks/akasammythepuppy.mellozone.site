@@ -69,12 +69,12 @@ const definitions = [
     id: 'facebook',
     name: 'Facebook Pages',
     category: 'social',
-    status: 'planned',
+    status: 'partial',
     auth: 'meta-oauth',
     credentialGroup: 'platform-facebook',
     scopes: ['pages_show_list', 'pages_read_engagement', 'pages_read_user_content', 'pages_manage_posts', 'read_insights'],
     capabilities: [
-      {id: 'pages', state: 'planned'},
+      {id: 'pages', state: 'supported'},
       {id: 'page_insights', state: 'planned'},
       {id: 'page_posts', state: 'planned'},
       {id: 'page_publishing', state: 'planned'}
@@ -104,7 +104,7 @@ const byId = new Map(INTEGRATION_REGISTRY.map((provider) => [provider.id, provid
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 const CATEGORIES = new Set(['social', 'streaming', 'video', 'community', 'professional', 'gaming', 'creator']);
-const STATUSES = new Set(['implemented', 'planned', 'disabled']);
+const STATUSES = new Set(['implemented', 'partial', 'planned', 'disabled']);
 const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'not-configured']);
 const CAPABILITY_STATES = new Set(['supported', 'limited', 'requires_scope', 'unverified', 'planned']);
 const PROVIDER_FIELDS = new Set(['id', 'name', 'category', 'status', 'auth', 'credentialGroup', 'scopes', 'capabilities']);

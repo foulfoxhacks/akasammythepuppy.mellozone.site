@@ -150,3 +150,15 @@
 - Corrected only that changelog entry's frontmatter on `main` in commit `2a6fecd219d41bbaa09ead0ae65e939bf4d7f12a`: added a short `searchTitle` and shortened `description`. The article body and application logic were not changed.
 - Updated this branch ledger to preserve the feature branch's implementation history and to supersede the stale private-repository diagnosis. This entry records the actual CI transition; the new Astro, Google Search and IndexNow runs were still in progress at the time checked, so no final pass is claimed.
 - Files touched in the schema correction: `astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md` and `expansion.md`. No credentials, secrets, workflows, migrations or deployment settings were changed.
+
+
+### 2026-11-27 — CI failure diagnosis and targeted fixes
+
+- **Evidence inspected:** GitHub Actions job logs for Astro run `45922723220` and admin run `45922723283`, on merge commit `3123f30d4c8f24f12ca961d44d3aea4db22a6acc`.
+- **Astro root cause:** `.github/workflows/deploy-cloudflare.yml` expected exactly four `Content-Signal: search=yes,ai-train=no,use=reference` declarations. The authoritative `astro/public/robots.txt` intentionally has five: priority search, social previews, SEO/audit, wildcard public access, and restricted crawler groups. The source policy is internally grouped and the fifth declaration is intentional; the test expectation was stale.
+- **Astro fix:** changed only the workflow assertion from four to five and made the failure message name the five expected groups. No robots.txt policy or crawler permissions were changed.
+- **Admin root cause:** `admin/tools/test-unit.mjs` imports site Worker modules from `astro/worker/src`; the import graph reaches `astro/worker/src/report.js`, which imports `@sentry/cloudflare`. That dependency is correctly declared and locked in `astro/package.json`, but the admin workflow installed only `admin/package-lock.json` dependencies. Node therefore could not resolve the site Worker's package.
+- **Admin fix:** added a separate locked `npm ci` step with `working-directory: astro` to `.github/workflows/validate-admin.yml`, before the shared unit tests. This makes the site's declared dependencies available from their owning project without duplicating dependency declarations or changing runtime code.
+- **Files touched:** `.github/workflows/deploy-cloudflare.yml`, `.github/workflows/validate-admin.yml`, and this ledger. No application source, crawler policy, secrets, database, migrations or deployment configuration changed.
+- **Commits:** crawler assertion `2559970398e81a07b7d108ede331c6cd8914ade9`; admin test dependency install `d8e5318cf1974173001cf56c8d5821f4f035b73a`.
+- **Verification:** fixes are committed to the feature branch. Fresh CI runs are required; no passing result is claimed yet.

@@ -1,5 +1,19 @@
 # Screaming Frog follow-up regression log
 
+## Mello Zone Control registry: first test run — 2026-11-27
+
+- **Failed on first execution:** `tools/test-integration-registry.mjs` had never run (it was committed
+  through the GitHub web tools, and Actions jobs don't start). `worker/src/integration-registry.js`
+  threw `Invalid integration capability.` at import: its own `audience_metrics`, `page_insights`,
+  `page_posts` and `page_publishing` capability ids failed `ID` (`/^[a-z][a-z0-9-]{0,31}$/`), the
+  provider-id pattern. `test:worker` exited 1.
+- **Production:** unaffected. No Worker module imports the registry, so it isn't in the bundle.
+- **Fix:** `CAPABILITY_ID = /^[a-z][a-z0-9_-]{0,31}$/` for capabilities; provider ids keep `ID`. New test
+  accepts `audience_metrics` and rejects uppercase, leading underscore, spaces, punctuation and
+  over-length ids, and keeps underscores out of provider ids.
+- **Checks (Linux):** registry tests 7/7; `astro/` test:delivery, build, test:worker, test:built,
+  audit.py, dry run; `admin/` test:unit, build, test:built, dry run — all passed.
+
 ## SEO, GEO and AEO scores — 2026-11-26
 
 - **New:** `tools/page-scores.mjs` (`pageFacts`, `CHECKS`, `scorePage`, `scoreSummary`), called by

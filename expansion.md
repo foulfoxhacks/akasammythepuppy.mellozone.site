@@ -52,11 +52,12 @@
 | 2026-11-27 | Registry hardening | astro/worker/src/integration-registry.js; astro/tools/test-integration-registry.mjs | Replaced the endpoint/code blacklist with strict provider and capability property allowlists, accepted URL-shaped OAuth scope identifiers without accepting spaces, and rejected duplicate provider IDs. | Source and test files re-read; execution still pending. | Implemented, awaiting tests |
 | 2026-11-27 | CI observation | expansion.md; astro/REGRESSION-LOG.md | GitHub validation workflows for these commits ended before runner assignment: no runner name and zero steps. This is an infrastructure/runner-start failure, not evidence that code tests passed or failed. | Inspected workflow run and job metadata. | Blocked; rerun needed |
 | 2026-11-27 | Deployment-safety correction | DEPLOY.md; expansion.md; astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md | Confirmed that Workers Builds deploys the creator Worker on pushes to main. Corrected earlier wording: no manual Wrangler deploy was run, but automatic production deployment may have been triggered and cannot be verified from the current connection. | DEPLOY.md re-read; Cloudflare build status unavailable. | Requires production status verification |
+| 2026-11-27 | First test run (local checkout) | astro/worker/src/integration-registry.js; astro/tools/test-integration-registry.mjs | Tests executed for the first time and failed: the module threw at import because capability ids with underscores (audience_metrics, page_insights, page_posts, page_publishing) were validated with the provider-id pattern. Added CAPABILITY_ID allowing underscores; provider ids unchanged. Added a regression test. Production unaffected: nothing imports the registry. | Registry tests 7/7; astro test:delivery, build, test:worker, test:built, audit.py, wrangler dry run; admin test:unit, build, test:built, dry run: all passed (Linux, 2026-11-27). | Registry verified |
 
 ## Planned milestones
 
 ### M1 — Integration foundation
-- [ ] Declarative provider registry and capability contracts.
+- [x] Declarative provider registry and capability contracts (verified 2026-11-27, 7 tests).
 - [ ] Provider-specific credential field schemas with strict validation.
 - [ ] Credential vault operations reusing ADMIN_GRANTS / sealed.js.
 - [ ] Cloudflare-style expandable credential editor.

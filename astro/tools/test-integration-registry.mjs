@@ -74,3 +74,15 @@ test('provider metadata rejects duplicate or unknown capability states', () => {
     {id: 'posts', state: 'run-arbitrary-code'}
   ]}), /capability/);
 });
+
+test('capability ids may use underscores, but nothing outside the identifier set', () => {
+  // The module once rejected its own audience_metrics and page_insights capabilities while loading,
+  // because capability ids were checked with the provider-id pattern (no underscores).
+  const base = {id: 'safe-provider', name: 'Safe provider', category: 'social', status: 'planned',
+    auth: 'not-configured', credentialGroup: null, scopes: []};
+  assert.equal(validateIntegrationDefinition({...base, capabilities: [{id: 'audience_metrics', state: 'planned'}]}), true);
+  for (const id of ['Audience', '_lead', 'has space', 'semi;colon', 'a'.repeat(40)]) {
+    assert.throws(() => validateIntegrationDefinition({...base, capabilities: [{id, state: 'planned'}]}), /capability/, id);
+  }
+  assert.throws(() => validateIntegrationDefinition({...base, id: 'under_score', capabilities: []}), /id/, 'provider ids stay hyphen-only');
+});

@@ -103,6 +103,8 @@ export const INTEGRATION_REGISTRY = Object.freeze(definitions.map(freezeRecord))
 const byId = new Map(INTEGRATION_REGISTRY.map((provider) => [provider.id, provider]));
 
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
+// Capability ids name data (audience_metrics, page_insights), so they also allow underscores.
+const CAPABILITY_ID = /^[a-z][a-z0-9_-]{0,31}$/;
 const CATEGORIES = new Set(['social', 'streaming', 'video', 'community', 'professional', 'gaming', 'creator']);
 const STATUSES = new Set(['implemented', 'planned', 'disabled']);
 const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'not-configured']);
@@ -135,7 +137,7 @@ export function validateIntegrationDefinition(provider) {
   if (!Array.isArray(provider.capabilities)) throw new TypeError('Invalid integration capabilities.');
   const seen = new Set();
   for (const capability of provider.capabilities) {
-    if (!capability || typeof capability !== 'object' || Object.keys(capability).some((field) => !CAPABILITY_FIELDS.has(field)) || !ID.test(capability.id ?? '') || !CAPABILITY_STATES.has(capability.state)) {
+    if (!capability || typeof capability !== 'object' || Object.keys(capability).some((field) => !CAPABILITY_FIELDS.has(field)) || !CAPABILITY_ID.test(capability.id ?? '') || !CAPABILITY_STATES.has(capability.state)) {
       throw new TypeError('Invalid integration capability.');
     }
     if (seen.has(capability.id)) throw new TypeError('Duplicate integration capability.');

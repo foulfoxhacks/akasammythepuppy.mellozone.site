@@ -36,6 +36,13 @@ production data have not been changed by this foundation step.
 
 ## Verification
 
-The new test file is wired into npm run test:worker. Execution of the repository's full test suites
-and deployment checks remains pending; no passing result is claimed here. No production deployment
-or remote database migration was performed.
+The new test file is wired into npm run test:worker. No production deployment or remote database
+migration was performed by hand.
+
+**Update, 27 November 2026.** The tests were run for the first time and failed: the registry rejected
+its own data while loading, because capability names such as `audience_metrics` and
+`page_insights` were checked against the provider-name pattern, which has no underscores. Nothing on
+the live site loads the registry yet, so visitors weren't affected. Capability names now have their
+own pattern that allows underscores, a new test holds that in place, and the registry's 7 tests,
+the site's delivery, Worker, built-output and release checks, a Wrangler dry run and the admin
+console's checks all passed.

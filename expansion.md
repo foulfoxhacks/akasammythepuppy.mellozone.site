@@ -65,7 +65,9 @@
 - [ ] Explicit permissions, CSRF, step-up and audit coverage for all new routes.
 
 ### M2 — Platform expansion
-- [ ] Facebook Pages and Meta permission/asset validation.
+- [x] Facebook Pages OAuth, Meta permission/asset validation and encrypted Page-token storage.
+- [x] Read-only Facebook Page post collection through the site's hourly social-feed job; feed rendering and moderation support.
+- [ ] Facebook Page Insights collection and publishing adapter.
 - [ ] Instagram compatibility and separate capability declaration.
 - [ ] YouTube, Bluesky, X, Reddit, Discord, Mastodon and additional reviewed adapters.
 - [ ] Provider capability matrix; unsupported metrics remain unavailable, never fabricated.

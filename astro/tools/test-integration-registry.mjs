@@ -17,12 +17,12 @@ test('registry contains the four existing OAuth providers and a partial Facebook
   assert.equal(getIntegration('facebook')?.category, 'social');
 });
 
-test('Facebook Page authorization is supported while data and publishing capabilities remain planned', () => {
+test('Facebook Page authorization and read-only Page post collection are supported while Insights and publishing remain planned', () => {
   const facebook = getIntegration('facebook');
   assert.deepEqual(facebook.capabilities.map(({id, state}) => [id, state]), [
     ['pages', 'supported'],
     ['page_insights', 'planned'],
-    ['page_posts', 'planned'],
+    ['page_posts', 'supported'],
     ['page_publishing', 'planned']
   ]);
 });

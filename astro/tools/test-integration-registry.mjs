@@ -44,9 +44,10 @@ test('provider metadata rejects arbitrary endpoints and executable hooks', () =>
     id: 'safe-provider', name: 'Safe Provider', category: 'social', status: 'planned',
     auth: 'not-configured', credentialGroup: 'safe-provider', scopes: [], capabilities: []
   };
-  for (const field of ['url', 'baseUrl', 'authorize', 'tokenEndpoint', 'callback', 'handler', 'module', 'script']) {
-    assert.throws(() => validateIntegrationDefinition({...base, [field]: 'https://attacker.invalid'}), /not permitted/);
+  for (const field of ['url', 'baseUrl', 'authorize', 'tokenEndpoint', 'callback', 'handler', 'module', 'script', 'code', 'fetch', 'request']) {
+    assert.throws(() => validateIntegrationDefinition({...base, [field]: 'https://attacker.invalid'}), /Unknown integration field/);
   }
+  assert.throws(() => validateIntegrationDefinition({...base, capabilities: [{id: 'posts', state: 'planned', handler: 'evil'}]}), /capability/);
 });
 
 test('provider metadata validates identifiers, categories, auth and scope syntax', () => {
@@ -58,6 +59,7 @@ test('provider metadata validates identifiers, categories, auth and scope syntax
   assert.throws(() => validateIntegrationDefinition({...base, category: 'unknown'}), /category/);
   assert.throws(() => validateIntegrationDefinition({...base, auth: 'custom-script'}), /auth type/);
   assert.throws(() => validateIntegrationDefinition({...base, scopes: ['read all; fetch https://evil.invalid']}), /scopes/);
+  assert.equal(validateIntegrationDefinition({...base, scopes: ['https://www.googleapis.com/auth/youtube.readonly']}), true);
 });
 
 test('provider metadata rejects duplicate or unknown capability states', () => {

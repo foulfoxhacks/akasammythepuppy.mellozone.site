@@ -139,7 +139,14 @@
 ### 2026-11-27 — CI failure diagnosis
 
 - Inspected the latest four PR workflow runs for commit `ce6984b9`. Every job ended within 2–3 seconds with `runner_id: 0`, an empty `runner_name`, and zero steps. GitHub exposes no execution logs for these jobs.
-- Confirmed the repository visibility is **private**.
-- The existing `.github/workflows/code-provenance-audit.yml` explicitly documents: “GitHub Actions billing blocks private-repo runs.” This is strong evidence that the current check failures are an account/repository Actions billing or usage-entitlement blocker, not evidence of failing source tests. The exact billing state cannot be inspected with the connected GitHub repository permissions.
-- **User action required:** inspect [GitHub Actions billing and usage](https://github.com/settings/billing/summary) and the repository [Actions settings](https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site/settings/actions). Check included minutes/usage, payment method, spending limit, and whether Actions is enabled for this private repository. After resolving any restriction, rerun failed jobs.
+- At the time of this inspection the repository was private; the user subsequently changed it to **public**. The initial no-runner failures were consistent with an Actions billing/runner entitlement restriction, but public visibility alone did not resolve every check.
 - No workflow, application source, billing setting, repository visibility, or deployment configuration was changed as part of this diagnosis.
+
+
+### 2026-11-27 — Public-repository CI and changelog schema follow-up
+
+- The repository was changed to **public** at the user's request. Subsequent GitHub Actions runs acquired hosted runners and executed checkout, Node setup and dependency installation; this confirms the earlier zero-step runner-start condition changed.
+- A real Astro build failure was then exposed in `astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md`: changelog `title` longer than 60 characters requires `searchTitle`, and `description` must be at most 160 characters. The schema is defined in `astro/src/content.config.ts`.
+- Corrected only that changelog entry's frontmatter on `main` in commit `2a6fecd219d41bbaa09ead0ae65e939bf4d7f12a`: added a short `searchTitle` and shortened `description`. The article body and application logic were not changed.
+- Updated this branch ledger to preserve the feature branch's implementation history and to supersede the stale private-repository diagnosis. This entry records the actual CI transition; the new Astro, Google Search and IndexNow runs were still in progress at the time checked, so no final pass is claimed.
+- Files touched in the schema correction: `astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md` and `expansion.md`. No credentials, secrets, workflows, migrations or deployment settings were changed.

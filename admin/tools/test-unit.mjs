@@ -371,6 +371,7 @@ test('the Social feed page and the site Worker agree on what a post key looks li
   assert.equal(SOCIAL_ITEM_KEY.source, ITEM_KEY.source);
   assert.match('bluesky:at://did:plc:abc/app.bsky.feed.post/3k', SOCIAL_ITEM_KEY);
   assert.match('tiktok:7708908369247046942', SOCIAL_ITEM_KEY);
+  assert.match('facebook:123456789012345_987654321098765', SOCIAL_ITEM_KEY);
   for (const odd of ['x:1', 'tiktok:', 'tiktok:<script>', `tiktok:${'a'.repeat(300)}`]) assert.doesNotMatch(odd, SOCIAL_ITEM_KEY);
   assert.equal(requirementFor('/admin/social', 'GET'), 'settings:read:all');
   assert.equal(requirementFor('/admin/social', 'POST'), 'settings:manage:all', 'refreshing and hiding need settings:manage');

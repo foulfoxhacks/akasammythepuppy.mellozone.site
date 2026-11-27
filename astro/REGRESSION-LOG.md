@@ -1,5 +1,20 @@
 # Screaming Frog follow-up regression log
 
+## CI: crawler policy count after the training-crawler fix — 2026-11-27
+
+- **Failure (Actions, `Validate Astro Cloudflare Worker`, job 140277598711 on `eeb36bc`):** "Expected 4
+  finalized Content-Signal declarations; found 5." The workflow's inline crawler-policy step counted
+  the signal lines; the 2026-11-26 robots.txt fix gave the training-crawler group the same signal,
+  making five. The repository's own suites don't run inline workflow steps, so the local release runs
+  passed.
+- **Fix:** the step expects 5, and now also fails unless the `GPTBot` group's rule is `Disallow: /`.
+- **Checked locally** by running every inline step of the workflow that needs no server or network:
+  all pass except the canonical-domain scan, which matched only this checkout's untracked
+  `.wrangler/tmp` files (their absolute path contains the repository's name); with `.wrangler`
+  excluded it is clean, and in Actions it runs before Wrangler creates that folder.
+- **Other Actions runs** on `91df0b0` and later were not started at all: "recent account payments
+  have failed", although the repository is now public. That is account billing, not code.
+
 ## Page flow, batch one: the About page — 2026-11-26
 
 - **The About page is one article now**, 8,984px at 1440 wide, down from 17,491 (12,742px at

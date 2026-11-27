@@ -2909,3 +2909,8 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 - **Capability registry:** `astro/worker/src/integration-registry.js` now marks `page_posts` supported. Page Insights and publishing remain planned; no capability is claimed before its collector exists.
 - **Tests added:** `astro/tools/test-social-feed-job.mjs` covers Facebook post normalization, invalid URLs/IDs/dates, encrypted Page-grant loading, Bearer-only token transport, and disconnected-state behavior. `astro/tools/test-integration-registry.mjs` and `admin/tools/test-unit.mjs` cover capability and moderation-key allowlists.
 - **Verification:** source and test edits were saved to the feature branch and re-read. CI/test execution is still blocked by the earlier GitHub Actions runner-start failure; no pass is claimed. No D1 migration, production secret change or manual deployment was performed.
+
+## CI runner startup remains blocked — 2026-11-27
+
+- Rechecked the four validation workflows for feature-branch commit `4e83eca1`: admin console, Astro + Worker, dev site + Worker, and provenance scan. Every job concluded failure with no runner name and zero steps.
+- Because no workflow step ran, these results do not indicate a source/test assertion failure and do not constitute passing validation. Do not merge or deploy on this evidence.

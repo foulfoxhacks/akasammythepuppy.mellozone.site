@@ -112,6 +112,21 @@ export const PLATFORMS = {
     },
     why: 'Uses Facebook Login for Business and the configured system-user token. The Meta configuration controls token lifetime and granted assets; this setup is configured for a non-expiring token.'
   },
+  facebook: {
+    label: 'Facebook Pages',
+    authorize: 'https://www.facebook.com/v27.0/dialog/oauth',
+    token: 'https://graph.facebook.com/v27.0/oauth/access_token',
+    clientIdParam: 'client_id',
+    clientIdVar: 'FACEBOOK_APP_ID',
+    clientSecretVar: 'FACEBOOK_APP_SECRET',
+    pageIdVar: 'FACEBOOK_PAGE_ID',
+    scopes: ['pages_show_list', 'pages_read_engagement', 'pages_read_user_content', 'pages_manage_posts', 'read_insights'],
+    scopeSeparator: ',',
+    pkce: false,
+    proven: true,
+    why: 'Connects one explicitly configured Facebook Page. Reading Page content and insights and publishing require the matching Meta permissions and Page tasks.',
+    confirm: 'Meta may require App Review and Advanced Access for Pages permissions when connecting accounts outside the app roles. The connected account must have ANALYZE and CREATE_CONTENT tasks on the selected Page.'
+  },
   kick: {
     label: 'Kick',
     account: 'akasammythepuppy',

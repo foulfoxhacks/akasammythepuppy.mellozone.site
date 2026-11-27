@@ -1,7 +1,7 @@
 ---
 title: "Mello Zone Control adds Facebook Pages authorization"
 summary: "Facebook Pages can now be authorized against one configured Page, with Meta app identity, scopes, Page tasks and Page identity verified before the encrypted grant is saved."
-description: "Facebook Pages authorization now verifies Meta app identity, Page permissions and Page tasks before securely saving the selected Page token."
+description: "Facebook Pages authorization verifies the selected Page and stores its token securely. Insights, collection and publishing remain planned."
 date: 2026-11-26
 slug: mello-zone-control-facebook-pages
 keywords:

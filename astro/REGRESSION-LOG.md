@@ -2914,3 +2914,12 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 
 - Rechecked the four validation workflows for feature-branch commit `4e83eca1`: admin console, Astro + Worker, dev site + Worker, and provenance scan. Every job concluded failure with no runner name and zero steps.
 - Because no workflow step ran, these results do not indicate a source/test assertion failure and do not constitute passing validation. Do not merge or deploy on this evidence.
+
+
+## CI validation follow-up — 2026-11-27
+
+- **Astro crawler-policy check:** run `45922723220` failed because `.github/workflows/deploy-cloudflare.yml` asserted four identical Content-Signal lines while `public/robots.txt` intentionally declares five policy groups (priority search, social previews, SEO/audit, wildcard, and restricted crawlers). Corrected the assertion to five and clarified its diagnostic. The robots policy itself was not changed.
+- **Admin unit-test dependency resolution:** run `45922723283` failed when shared tests imported `astro/worker/src/report.js`, which imports `@sentry/cloudflare`. The dependency is present in the Astro package manifest/lockfile, but the admin workflow had installed only admin dependencies. Added a separate `npm ci` in `astro/` before the shared admin unit tests.
+- **Files changed:** `.github/workflows/deploy-cloudflare.yml` and `.github/workflows/validate-admin.yml`; no application source, secrets, crawler policy, database or deployment settings changed.
+- **Commits:** `2559970398e81a07b7d108ede331c6cd8914ade9` and `d8e5318cf1974173001cf56c8d5821f4f035b73a`.
+- **Verification:** awaiting fresh PR CI runs; neither fix is marked passed until GitHub reports successful validation.

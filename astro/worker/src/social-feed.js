@@ -24,7 +24,7 @@ export const FEED_PATH = 'astro/public/assets/data/social-feed.json';
 export const CACHE_DIR = 'astro/public/assets/social-cache';
 const CACHE_PUBLIC = '/assets/social-cache/';
 export const HIDDEN_KEY = 'social:hidden';
-export const PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube'];
+export const PLATFORMS = ['tiktok', 'instagram', 'facebook', 'bluesky', 'youtube'];
 const FEED_LIMIT = 16;
 const SOURCE_LIMIT = 12;
 const PER_PLATFORM = 4;
@@ -36,7 +36,7 @@ const TIKTOK_USERNAME = 'akasammythepuppy';
 const YOUTUBE_CHANNEL_ID = 'UCug0-yBZw7F7CXfIymeBrYQ';
 const INSTAGRAM_API_VERSION = 'v26.0';
 const USER_AGENT = 'AKASammyThePuppy-SocialFeed/2.0 (+https://akasammythepuppy.me/)';
-const LABELS = {tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube'};
+const LABELS = {tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', bluesky: 'Bluesky', youtube: 'YouTube'};
 
 // ---------------------------------------------------------------------------- text
 
@@ -112,6 +112,28 @@ export function instagramItems(payload) {
       author: entry.username || 'akasammythepuppy'
     };
   }).filter((item) => item.url && item.published);
+}
+
+export function facebookItems(payload, pageName = 'Facebook Page') {
+  const posts = Array.isArray(payload?.data) ? payload.data : [];
+  return posts.map((entry) => {
+    const id = String(entry.id || '');
+    const text = normalizeText(entry.message || entry.story || '', 500);
+    const url = httpsOnly(entry.permalink_url);
+    const published = entry.created_time || null;
+    if (!/^\\d{5,22}_\\d{5,30}$/.test(id) || !url || !published || !Number.isFinite(Date.parse(published))) return null;
+    return {
+      id,
+      platform: 'facebook',
+      kind: /video|reel/i.test(String(entry.status_type || entry.type || '')) ? 'video' : 'post',
+      title: titleFromText(text, 'Facebook Page post'),
+      text,
+      url,
+      imageRemote: httpsOnly(entry.full_picture),
+      published,
+      author: normalizeText(pageName, 100)
+    };
+  }).filter(Boolean);
 }
 
 function blueskyImage(embed) {
@@ -205,6 +227,17 @@ export const FETCHERS = {
     } catch (failure) {
       throw new Error(String(failure.message).replaceAll(grant.accessToken, '[token]'));
     }
+  },
+  async facebook(env) {
+    const {grant, error} = await usableGrant(env, 'facebook');
+    if (error === 'not_connected') return {configured: false, items: []};
+    if (!grant) throw new Error(`connection ${error}`);
+    if (!/^\\d{5,22}$/.test(String(grant.accountId || ''))) throw new Error('the connection has no verified Facebook Page ID; reconnect it');
+    const version = /^v\\d+\\.\\d+$/.test(env.FACEBOOK_API_VERSION || '') ? env.FACEBOOK_API_VERSION : 'v27.0';
+    const url = new URL(`https://graph.facebook.com/${version}/${encodeURIComponent(grant.accountId)}/posts`);
+    url.searchParams.set('fields', 'id,message,story,status_type,type,permalink_url,created_time,full_picture');
+    url.searchParams.set('limit', String(SOURCE_LIMIT));
+    return {configured: true, items: facebookItems(await getJson(url, {headers: {authorization: `Bearer ${grant.accessToken}`}}), grant.identity)};
   },
   async bluesky() {
     const url = new URL('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed');
@@ -386,7 +419,7 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
 const JOB = 'social-feed';
 export const REFRESH_GAP_MS = 60000;
 const HIDDEN_LIMIT = 200;
-export const ITEM_KEY = /^(tiktok|instagram|bluesky|youtube):[\w:./@-]{1,280}$/;
+export const ITEM_KEY = /^(tiktok|instagram|facebook|bluesky|youtube):[\w:./@-]{1,280}$/;
 
 async function jobRow(env) {
   return await env.SITE_DB?.prepare('SELECT last_run_at, last_status, last_detail, next_run_at FROM jobs WHERE name = ?').bind(JOB).first().catch(() => null) ?? null;

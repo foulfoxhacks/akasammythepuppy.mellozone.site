@@ -44,6 +44,9 @@
 | Date | Area | Files touched | Change | Verification | Status |
 |---|---|---|---|---|---|
 | 2026-11-26 | Progress tracking | expansion.md | Created this security and change ledger before implementation. | File creation confirmed on GitHub. | In progress |
+| 2026-11-26 | M1 registry | astro/worker/src/integration-registry.js | Added immutable, metadata-only provider catalogue, explicit capability states and strict validation; no network calls, secrets, endpoints or executable hooks. | Test source added; execution pending. | Implemented, awaiting tests |
+| 2026-11-26 | M1 security tests | astro/tools/test-integration-registry.mjs; astro/package.json | Added offline registry tests and wired them into test:worker. | Not executed in a local checkout yet. | Implemented, awaiting tests |
+| 2026-11-26 | Change records | astro/REGRESSION-LOG.md; astro/src/content/changelog/2026-11-26-mello-zone-control-registry.md | Recorded actual files and verification state; explicitly states tests are pending and no deployment occurred. | GitHub file writes confirmed. | Recorded |
 
 ## Planned milestones
 

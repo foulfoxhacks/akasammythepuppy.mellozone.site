@@ -6,8 +6,6 @@ description: "An article covering the latest released Grand Theft Auto game (GTA
 date: 2026-11-28
 updated: "2026-11-28"
 slug: grand-theft-fursuit-design
-draft: true
-publishAt: "2026-11-28T02:30:00-05:00"
 keywords:
   - "fursuits"
   - "Grand Theft Auto"

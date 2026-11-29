@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T13:53:31.140Z",
+  "generatedAt": "2026-11-29T16:54:18.929Z",
   "polledAt": "2026-11-29",
   "itemCount": 16,
   "sources": {
@@ -68,20 +68,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap…"
-    },
-    {
-      "id": "7713536484481043742",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Looks can be deceiving #capcut #furry #mentalhealth",
-      "text": "Looks can be deceiving #capcut #furry #mentalhealth",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7713536484481043742?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-29T10:22:11.000Z",
-      "duration": 7,
-      "image": "/assets/social-cache/tiktok-934dd1614c48119689.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Looks can be deceiving #capcut #furry #mentalhealth"
     },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n36wi6bfc223",
@@ -185,18 +171,32 @@
       "imageAlt": "YouTube preview: Creators dont dont this, I do #fandomforward #furry #creatorrelationship #community #trueunity"
     },
     {
-      "id": "7711286480974384415",
+      "id": "7711195157286276382",
       "platform": "tiktok",
       "kind": "video",
-      "title": "Same goals, different methods, but that's what makes it unique.",
-      "text": "Same goals, different methods, but that's what makes it unique. #fandomforward #beyourself #furry #createandinspire #uniqueness",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7711286480974384415?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-23T08:50:46.000Z",
-      "duration": 36,
-      "image": "/assets/social-cache/tiktok-7e09bef72a822e74a6.jpg",
+      "title": "FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation",
+      "text": "FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7711195157286276382?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-23T02:55:42.000Z",
+      "duration": 22,
+      "image": "/assets/social-cache/tiktok-3eb0826bbbde42d010.jpg",
       "imageWidth": 300,
       "imageHeight": 400,
-      "imageAlt": "TikTok preview: Same goals, different methods, but that's what makes it unique."
+      "imageAlt": "TikTok preview: FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation"
+    },
+    {
+      "id": "7711193122381827342",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "The token it's it's gone and he can't come to reality.",
+      "text": "The token it's it's gone and he can't come to reality. #satire #furry #onepiece #fortnite",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7711193122381827342?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-23T02:47:52.000Z",
+      "duration": 10,
+      "image": "/assets/social-cache/tiktok-58674587f2d3aa5db7.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: The token it's it's gone and he can't come to reality."
     },
     {
       "id": "18130271158866922",

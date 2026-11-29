@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T10:52:15.717Z",
+  "generatedAt": "2026-11-29T12:53:02.947Z",
   "polledAt": "2026-11-29",
   "itemCount": 16,
   "sources": {
@@ -26,6 +26,20 @@
     }
   },
   "items": [
+    {
+      "id": "7713574913944096031",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap…",
+      "text": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Puppy Mode Activated. #pupplay #puppybrain #furry #skits #relationshiphumor",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7713574913944096031?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-29T12:51:13.000Z",
+      "duration": 29,
+      "image": "/assets/social-cache/tiktok-cc5b05b96085536a3c.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap…"
+    },
     {
       "id": "7713536484481043742",
       "platform": "tiktok",
@@ -168,20 +182,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: Same goals, different methods, but that's what makes it unique."
-    },
-    {
-      "id": "7711285336575429919",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Audience engagement and bonding is a success to preaching inclusivity and working towards a be…",
-      "text": "Audience engagement and bonding is a success to preaching inclusivity and working towards a better fandom #furry #fandomforward #creatorrelationship #community #trueunity",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7711285336575429919?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-23T08:46:26.000Z",
-      "duration": 59,
-      "image": "/assets/social-cache/tiktok-befb04b0a11c978a0c.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Audience engagement and bonding is a success to preaching inclusivity and working towards a be…"
     },
     {
       "id": "xGoWmipk3RQ",

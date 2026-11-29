@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T12:53:02.947Z",
+  "generatedAt": "2026-11-29T13:53:31.140Z",
   "polledAt": "2026-11-29",
   "itemCount": 16,
   "sources": {
@@ -26,6 +26,35 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3hbxtqdac2a",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap…",
+      "text": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Puppy Mode Activated. #pupplay #puppybrain #furry #skits #relationshiphumor",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3hbxtqdac2a",
+      "published": "2026-11-29T13:08:00.972Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-23ca15764ebf7900cf.jpg",
+      "imageWidth": 720,
+      "imageHeight": 1280,
+      "imageAlt": "Bluesky preview: GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap…"
+    },
+    {
+      "id": "JudhEEWhcBE",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "GoodPup.exe, One \"Good Boy\" and goodbye brain #pupplay #puppybrain #furry #skits #relationship…",
+      "text": "GoodPup.exe, One \"Good Boy\" and goodbye brain #pupplay #puppybrain #furry #skits #relationshiphumor",
+      "url": "https://www.youtube.com/shorts/JudhEEWhcBE",
+      "published": "2026-11-29T13:00:15+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-16cdfb9775b83b3eb5.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: GoodPup.exe, One \"Good Boy\" and goodbye brain #pupplay #puppybrain #furry #skits #relationship…"
+    },
     {
       "id": "7713574913944096031",
       "platform": "tiktok",
@@ -126,20 +155,6 @@
       "imageAlt": "Bluesky preview: i see because i call you out for siding with pedos i need fucking help, its classic deflection…"
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n36jgznb722k",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "Bluesky post",
-      "text": "",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n36jgznb722k",
-      "published": "2026-11-26T01:27:49.026Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-e0eda1e6a5d4a8708d.webp",
-      "imageWidth": 960,
-      "imageHeight": 479,
-      "imageAlt": "Bluesky preview: Bluesky post"
-    },
-    {
       "id": "Jz4d8DDpVYg",
       "platform": "youtube",
       "kind": "video",
@@ -182,21 +197,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: Same goals, different methods, but that's what makes it unique."
-    },
-    {
-      "id": "xGoWmipk3RQ",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation",
-      "text": "FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation",
-      "url": "https://www.youtube.com/shorts/xGoWmipk3RQ",
-      "published": "2026-11-23T06:12:29+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-5b621c1e519b643755.jpg",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation"
     },
     {
       "id": "18130271158866922",

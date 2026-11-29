@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-28T08:44:49.546Z",
+  "generatedAt": "2026-11-29T10:52:15.717Z",
   "polledAt": "2026-11-29",
   "itemCount": 16,
   "sources": {
@@ -26,6 +26,20 @@
     }
   },
   "items": [
+    {
+      "id": "7713536484481043742",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Looks can be deceiving #capcut #furry #mentalhealth",
+      "text": "Looks can be deceiving #capcut #furry #mentalhealth",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7713536484481043742?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-29T10:22:11.000Z",
+      "duration": 7,
+      "image": "/assets/social-cache/tiktok-934dd1614c48119689.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Looks can be deceiving #capcut #furry #mentalhealth"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n36wi6bfc223",
       "platform": "bluesky",
@@ -183,20 +197,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation"
-    },
-    {
-      "id": "7711195157286276382",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation",
-      "text": "FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7711195157286276382?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-23T02:55:42.000Z",
-      "duration": 22,
-      "image": "/assets/social-cache/tiktok-3eb0826bbbde42d010.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation"
     },
     {
       "id": "18130271158866922",

@@ -230,14 +230,17 @@ test('the build converts committed images to WebP, and writes nothing when there
   assert.deepEqual(items.map(needsConversion), [true, false, true, false]);
   await fs.writeFile(feed, JSON.stringify({items}));
   await fs.writeFile(path.join(directory, 'tiktok-a.jpg'), JPEG);
+  await fs.writeFile(path.join(directory, 'bluesky-oversize.webp'), 'oversized webp');
   const load = async () => ({writeOptimizedCacheImage: async (_buffer, options) => {
     await fs.writeFile(path.join(options.directory, `${options.filenamePrefix}-c.webp`), 'webp');
     return {image: `${options.publicPrefix}${options.filenamePrefix}-c.webp`, imageWidth: 960, imageHeight: 540};
   }});
-  assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 1, kept: 0});
+  assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 2, kept: 0});
   const written = JSON.parse(await fs.readFile(feed, 'utf8'));
   assert.deepEqual(written.items[0], {platform: 'tiktok', image: '/assets/social-cache/tiktok-c.webp', imageWidth: 960, imageHeight: 540});
+  assert.deepEqual(written.items[2], {platform: 'bluesky', image: '/assets/social-cache/bluesky-c.webp', imageWidth: 960, imageHeight: 540}, 'an oversized WebP is resized too');
   await assert.rejects(fs.access(path.join(directory, 'tiktok-a.jpg')), 'the original is removed');
+  await assert.rejects(fs.access(path.join(directory, 'bluesky-oversize.webp')), 'and so is the oversized one');
   const stat = await fs.stat(feed);
   assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 0, kept: 0});
   assert.equal((await fs.stat(feed)).mtimeMs, stat.mtimeMs, 'untouched the second time');

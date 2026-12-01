@@ -1,5 +1,14 @@
 # Screaming Frog follow-up regression log
 
+## CI red on main: the oversized-WebP test had no file — 2026-11-30
+
+- **`Validate Astro Cloudflare Worker` failed on every push since `d4a4842`** (2026-11-27), which taught
+  `needsConversion` to resize WebP previews larger than 960px and added an oversized item to
+  `test-social-feed-job.mjs` without writing its file, so `convertFeedImages` hit ENOENT reading it.
+  The failures were hidden at first because GitHub Actions wasn't starting jobs (billing). The test now
+  writes the file and expects both images converted and both originals removed; the converter itself
+  was right. Worker suite: 321 pass.
+
 ## CI: audit read Applebot-Extended as Applebot — 2026-11-27
 
 - **Failure (Actions, `Validate Astro Cloudflare Worker`, job 140406867266 on `9bd6f2b`):** "robots.txt lets

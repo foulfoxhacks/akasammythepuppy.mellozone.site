@@ -8,8 +8,9 @@ const { title, description, keywords, path, entity, project, mediaKit = false } 
 const canonical = SITE + path;
 // The hub is published in every language, and tools/i18n.mjs writes its language links.
 const translated = path === '/projects/';
-// The hub ends with the shared "where next" links (src/lib/page-flow.ts); project pages do not.
-const pageNext = !project && !mediaKit ? renderPageNext(path) : '';
+// The hub and the media kit end with the shared "where next" links (src/lib/page-flow.ts);
+// project pages do not.
+const pageNext = !project ? renderPageNext(path) : '';
 const robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const image = SITE + (project?.image || (mediaKit ? '/assets/images/social/card-v9-media-kit.jpg' : '/assets/images/social/card-v9-projects.jpg'));
 const imageWidth = project?.imageWidth || 1200;

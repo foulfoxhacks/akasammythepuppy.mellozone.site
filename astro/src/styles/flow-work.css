@@ -1083,14 +1083,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* The page ends with the shared "where next" links, held to the page's column: .press-sheet clips
-   anything wider, so the band is a framed panel here rather than the full width of the screen. */
-.press-sheet > .flow-next {
-  margin-top: clamp(2.5rem, 4vw, 4rem);
-  padding-inline: clamp(1.15rem, 3vw, 2rem);
-  border: 1px solid var(--flow-line);
-  border-radius: var(--flow-radius);
-}
-.press-sheet > .flow-next .flow-shell {
-  width: 100%;
-}

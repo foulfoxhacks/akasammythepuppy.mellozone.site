@@ -32,6 +32,7 @@ const ORDER = [
   { name: 'site-flow', generated: true },
   { name: 'flow-story', generated: true },
   { name: 'flow-work', generated: true },
+  { name: 'flow-community', generated: true },
   { name: 'flow-updates', generated: true },
   { name: 'flow-trust', generated: true }
 ];

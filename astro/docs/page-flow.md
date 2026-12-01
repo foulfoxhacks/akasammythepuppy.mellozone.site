@@ -29,9 +29,9 @@ without reason.
 | `/` | 8,516px | Full-screen scenes left big empty bands; the latest content sat below Watch me live; no ending. **Done (pilot).** |
 | `/about/` | 17,819px | An editorial story in a dozen typographic styles, each moment given a full screen; long empty stretches between short paragraphs. **Done (batch 1): 8,984px.** |
 | `/work/` | 16,589px | Four jobs on one page: skills, a full copy of the social feeds (already on the home page), creative and development work, and a résumé (experience, credentials, education). **Done (batch 2): 13,932px**; `/projects/` and `/avatars/` end with Where to next?. |
-| `/community/` | 10,554px | Long; Mello Zone details that belong on mellozone.site (rule 5) sit beside Sammy's own community work. |
-| `/press/` | 6,395px | Consistent; needs only the shared rhythm and an ending. |
-| `/schedule/`, `/live/`, `/connect/` | 4,800 to 5,800px | Consistent; shared rhythm and an ending. `/connect/` also has a performance follow-up (Lighthouse 89). |
+| `/community/` | 10,554px | Long; Mello Zone details that belong on mellozone.site (rule 5) sit beside Sammy's own community work. **Done (batch 3): 9,531px with the ending.** |
+| `/press/` | 6,395px | Consistent; needs only the shared rhythm and an ending. **Done (batch 3).** |
+| `/schedule/`, `/live/`, `/connect/` | 4,800 to 5,800px | Consistent; shared rhythm and an ending. `/connect/` also has a performance follow-up (Lighthouse 89). **Done (batch 3)**, with `/media-kit/`. |
 | `/blog/`, `/now/`, trust and policy pages | under 3,000px | Short and plain; an ending is the main gap. |
 
 ## Batches

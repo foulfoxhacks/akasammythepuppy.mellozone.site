@@ -1,5 +1,25 @@
 # Screaming Frog follow-up regression log
 
+## Page flow, the community and live batch — 2026-12-01
+
+- **Scope:** `/community/`, `/schedule/`, `/live/`, `/connect/`, `/press/` and `/media-kit/` on the
+  page-flow system; 243 rules only Community, Schedule and Live use moved from `site-v18.css` to
+  `src/styles/flow-community.css` (registered in `tools/stylesheets.mjs`). Section padding brought to
+  `clamp(2.5rem, 4vw, 4rem)` (Schedule was up to 8.5rem, Live up to 8rem); the Community photo
+  mosaic rows capped at `clamp(12rem, 22vw, 19rem)`; every page ends with Where to next?
+  (`ProjectDocument.astro` now renders it for the media kit too; the column-held ending style moved
+  from `flow-work.css` to `press.css` so every press-style page shares it).
+- **Production after the work batch deployed (`1a2ac49`):** `/work/` HTML carries the theme-sheet
+  link and the ending; `robots.txt` byte-identical to `public/robots.txt`; HEAD 200 with the full
+  `x-robots-tag`; a conditional GET with the served ETag answers 304. Lighthouse against production
+  from this machine (mobile, 2 runs): `/work/` 99, 96 (73–89 before this work), `/` 100, 99 (about
+  80), `/about/` 99, 99 (81), `/live/` 98, 99 (83).
+- **Release sequence:** test:delivery 262 pass; build; test:worker 335 pass; test:built 2,490 pass;
+  `tools/audit.py` passed (120 pages, 121 with this entry); test:browser 0 failures across
+  120 routes; test:a11y: responsive 0 failures, text fits on 198 routes, light and high contrast pass
+  colour contrast on every route. The changelog page for this entry was built and checked by
+  test:delivery, test:built and the audit after the browser suites ran.
+
 ## Page flow, the work batch, and theme rules out of the default stylesheet — 2026-12-01
 
 - **Scope:** `/work/`, `/projects/` and `/avatars/` on the page-flow system (docs/page-flow.md); the

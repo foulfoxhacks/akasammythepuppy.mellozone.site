@@ -46,6 +46,7 @@
   `tools/audit.py` passed (118 pages); test:browser 0 failures across 118 routes;
   test:a11y: responsive 0 failures across 400 checks, text fits on 196 routes, light and high contrast
   pass colour contrast on 196 routes.
+
 ## Admin console phase 9a: notifications — 2026-12-01
 
 - **New:** `astro/worker/src/admin-notifications.js` and `/admin/notifications`; `/counts` gains

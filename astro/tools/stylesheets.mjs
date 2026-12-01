@@ -22,8 +22,6 @@ const ORDER = [
   // Generated: src/styles/<name>.css is minified to public/assets/css/<name>.min.css.
   { name: 'site-v18', generated: true },
   { name: 'site-home-v19', generated: true },
-  { name: 'site-portfolio-v24', generated: true },
-  { name: 'site-feed-v23', generated: true },
   // Served as authored from public/assets/css/.
   { name: 'connect-v20' },
   { name: 'content-v1' },

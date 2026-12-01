@@ -51,7 +51,7 @@ try {
   }
   for(const width of [1440,720,390,320]) {
     const page=await context.newPage();await page.setViewportSize({width,height:844});
-    for(const id of ['latest','youtube-shorts','development','credentials','music']) {
+    for(const id of ['latest','streaming','development','credentials','music']) {
       await page.goto(new URL(`/work/#${id}`,base).href);
       await page.waitForTimeout(500);
       const section=page.locator(`#${id}`);

@@ -1,5 +1,51 @@
 # Screaming Frog follow-up regression log
 
+## Page flow, the work batch, and theme rules out of the default stylesheet — 2026-12-01
+
+- **Scope:** `/work/`, `/projects/` and `/avatars/` on the page-flow system (docs/page-flow.md); the
+  per-page CSS bundler splits out the light and high-contrast theme rules.
+- **Profiling (why the theme split):** the machine was busy (other worktrees' builds, a Rust compile),
+  so wall-clock trace times swung 2x; measurements used thread CPU time of style recalc and layout at
+  4x CPU throttling, 412px wide, median of 4–5 loads, toggling one suspect at a time by rewriting the
+  served CSS or HTML. On `/work/` (style / layout CPU ms, base 85 / 241): theme overrides removed 51 /
+  187, the only consistent win; `text-wrap: pretty` off, `:has()` rules removed, filters and
+  backdrop filters off, web fonts blocked and animations off made no measurable difference. A short
+  page (`/terms/`) costs as much layout as `/work/`, about half of it the footer, with no single part
+  dominant.
+- **Fix:** `tools/optimize-delivery.mjs` `splitThemes` moves each page's `:root[data-theme=light|contrast]`
+  rules into one sheet per theme, named on the bundle `<link>` as `data-theme-light` /
+  `data-theme-contrast`; the head display script adds the active one with `blocking="render"` right
+  after the bundle, and again when the theme changes from the settings panel. `/work/` dark CSS:
+  168 KB to 78 KB. Unit test in `test-delivery.mjs`; checked in a browser on first load in all three
+  themes and on a runtime switch, and by the theme suite on every route.
+- **Lighthouse, local preview, mobile, 3 runs each (performance; style & layout ms), before → after
+  the theme split:** `/` 96, 96, 97 → 96, 96, 96 (about 1,200 → 880); `/about/` 99, 96, 94 → 97, 98, 98
+  (about 790 → 530); `/live/` 97, 98, 77 → 99, 99, 99 (about 1,500 → 600); `/work/` 92, 90, 93 →
+  90, 79, 87, unchanged within noise: its two long tasks (350–380 ms) were the document's own parse and
+  layout of a 23,500px-tall phone page, which the layout rework addresses.
+  After the layout rework `/work/` is 96, 95, 97 (style & layout about 1,050–1,250 ms; total blocking
+  time 89–155 ms, was 280–750).
+- **Layout:** `/work/` reordered (skills, method, streaming, VRChat, development, community, music,
+  latest content, then the résumé on one tinted band), four full feed copies replaced by the home
+  page's three one-per-source cards, even grids, the ending added; 16,589 → 13,932px at 1440 (target in
+  the plan was 9,000; the page keeps all its copy, so it stays longer). `/avatars/` 10 cards in even
+  rows of two (was 3+3+3+1); `/projects/` category buttons no longer split "03" on phones; both end with
+  Where to next?. Rules moved: 94 `/work/`-only rules out of `site-v18.css`, `site-portfolio-v24.css`
+  folded in and `site-feed-v23.css` retired (only the removed panels used it), avatar rules out of
+  `press.css`, all into `src/styles/flow-work.css`.
+- **Failures on the way and their fixes:** `test-dead-css` found 31 rules for the removed feed panels
+  (deleted); `test-css-duplicates` found two declarations overridden by the new layout rules (removed
+  with `css-duplicates --write`); `test-css-tokens` found `--feed-accent` unused (deleted);
+  `test-route-lastmod` needed a rebuild after the CSS edit; `tools/audit.py` expected four feed
+  containers on `/work/` (now one with three cards, checked like the home page); the build refused the
+  changelog entry's 170-character description (shortened); `test-text-fit` found 286 problems on
+  `/projects/` and `/avatars/`, where a full-width ending band was clipped by the page's `<main>`
+  (the ending is now a framed panel within the column there). `test-feed-pages.mjs` and
+  `test-interactions.mjs` updated for the new feed and section ids.
+- **Release sequence:** test:delivery 261 pass; build; test:worker 322 pass; test:built 2,465 pass;
+  `tools/audit.py` passed (118 pages); test:browser 0 failures across 118 routes;
+  test:a11y: responsive 0 failures across 400 checks, text fits on 196 routes, light and high contrast
+  pass colour contrast on 196 routes.
 ## Admin console phase 9a: notifications — 2026-12-01
 
 - **New:** `astro/worker/src/admin-notifications.js` and `/admin/notifications`; `/counts` gains

@@ -37,7 +37,7 @@ const VIEWPORTS = [
 
 // Print is checked on one route per stylesheet combination, because the defect this catches comes
 // from a later stylesheet overriding the shared print ink rules with !important. /work/ loads
-// site-portfolio-v24.css, /connect/ loads connect-v20.css, /media-kit/ loads media-kit.css,
+// flow-work.css, /connect/ loads connect-v20.css, /media-kit/ loads media-kit.css,
 // /blog/ loads content-v1.css, /projects/ loads projects-v1.css, and / is the only page that does
 // not load site-v18.css at all.
 const PRINT_ROUTES = ['/', '/about/', '/community/', '/schedule/', '/work/', '/connect/', '/media-kit/', '/projects/', '/blog/', '/press/'];

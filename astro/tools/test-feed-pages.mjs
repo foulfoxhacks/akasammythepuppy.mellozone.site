@@ -13,10 +13,8 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
 import {
-  SOCIAL_PLATFORMS,
   escapeHtml,
   renderCommunityCards,
-  renderSocialGroup,
   renderSocialHome,
   socialUpdatedLabel
 } from '../src/lib/feed-render.js';
@@ -105,7 +103,6 @@ const retitled = (title) => fresh('social', (s) => {
 });
 
 const HOME_OPEN = '<div aria-live="polite" class="social-feed-grid" data-feed-limit="3" data-feed-mode="one-per-source" data-social-feed="">';
-const groupOpen = (html, platform) => html.match(new RegExp(`<div[^>]*data-feed-platform="${platform}"[^>]*data-social-feed=""[^>]*>`))?.[0];
 const COMMUNITY_OPEN = '<div aria-live="polite" class="community-blog-grid" data-mellozone-blog="" data-static-community-feed="true">';
 const LABEL_OPEN = '<p class="feed-updated" data-social-feed-updated="">';
 
@@ -114,7 +111,8 @@ test('the shared renderer reproduces exactly what the build put in the pages', a
   const work = await builtPage('/work/');
   const community = await builtPage('/community/');
   assert.ok(home.includes(renderSocialHome(packaged.social)));
-  for (const platform of SOCIAL_PLATFORMS) assert.ok(work.includes(renderSocialGroup(packaged.social, platform)), platform);
+  // /work/ shows the same latest three posts as the home page (docs/page-flow.md, batch two).
+  assert.ok(work.includes(renderSocialHome(packaged.social)), 'work');
   assert.ok(community.includes(renderCommunityCards(packaged.community)));
 });
 
@@ -138,10 +136,7 @@ test('a social snapshot in KV is rendered into the home and work pages, and nowh
   assert.ok(home.includes('Rendered by the Worker at request time'));
 
   const work = await (await get('/work/')).text();
-  for (const platform of SOCIAL_PLATFORMS) {
-    const open = groupOpen(work, platform);
-    assert.ok(open && work.includes(`${open}${renderSocialGroup(snapshot, platform)}</div>`), platform);
-  }
+  assert.ok(work.includes(`${HOME_OPEN}${renderSocialHome(snapshot)}</div>`), 'work cards');
   assert.ok(work.includes(`${LABEL_OPEN}${escapeHtml(socialUpdatedLabel(snapshot))}</p>`), 'updated label');
 
   for (const pathname of ['/community/', '/about/']) {

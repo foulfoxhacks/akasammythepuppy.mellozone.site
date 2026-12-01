@@ -648,14 +648,16 @@ for relative, source_name in SOURCES.items():
     if source_text != built_text:
         errors.append(f"{relative}: visible authored text changed during Astro build")
 
-for relative, expected_containers in [("index.html", 1), ("work/index.html", 4)]:
+# /work/ shows the home page's three latest posts, one per source (docs/page-flow.md).
+for relative, expected_containers in [("index.html", 1), ("work/index.html", 1)]:
     counts = social_feed_counts(DIST / relative)
     if len(counts) != expected_containers:
         errors.append(f"{relative}: expected {expected_containers} static social-feed container(s), found {len(counts)}")
     elif any(count < 1 for count in counts):
         errors.append(f"{relative}: a social-feed container has no build-rendered card")
-if (DIST / "index.html").exists() and social_feed_counts(DIST / "index.html") != [3]:
-    errors.append("index.html: homepage must contain one build-rendered card for each primary social source")
+for relative in ("index.html", "work/index.html"):
+    if (DIST / relative).exists() and social_feed_counts(DIST / relative) != [3]:
+        errors.append(f"{relative}: must contain one build-rendered card for each primary social source")
 if (DIST / "index.html").exists() and homepage_feed_structure(DIST / "index.html") != (1, 1):
     errors.append("index.html: homepage feed footer must remain inside the feed content shell")
 

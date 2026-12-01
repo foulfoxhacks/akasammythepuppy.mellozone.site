@@ -74,13 +74,6 @@
 .report-done:focus{outline:none}
 @media(max-width:640px){.trust-links li{grid-template-columns:1fr;gap:.25rem}.trust-table,.trust-table tbody,.trust-table tr,.trust-table th,.trust-table td{display:block;width:100%}.trust-table thead{display:none}.trust-table tr{padding:.85rem 0;border-bottom:1px solid var(--reference-line)}.trust-table :where(th,td){padding:.15rem 0;border:0}.trust-table tbody th{font-weight:700;margin-bottom:.25rem}.trust-table td:before{content:attr(data-label) ": ";color:var(--muted)}}
 /* Avatar gallery and buttons. */
-.avatar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
-.avatar-card{display:flex;flex-direction:column;gap:.4rem;scroll-margin-top:calc(var(--header-height,96px) + 1rem)}
-.avatar-frame{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;margin-bottom:.5rem;overflow:hidden;border:1px solid var(--reference-line);background:#150c06}
-.avatar-frame img{width:100%;height:100%;object-fit:contain}
-.avatar-card h3{margin:0}
-.avatar-note{color:var(--sammy-gold);font-size:.85rem;font-weight:700}
-.avatar-credit{margin-top:auto;padding-top:.4rem;color:var(--muted);font-size:.875rem}
 .site-button-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
 .site-button-row img{display:block;width:88px;height:31px;image-rendering:pixelated}
 .button-code{margin-top:.75rem;padding:1rem;overflow-x:auto;border:1px solid var(--reference-line);background:#150c06;font-size:.85rem}
@@ -90,8 +83,6 @@
 #furryring td{padding:.5rem .75rem;text-align:center;vertical-align:middle}
 #furryring a{display:inline-block;min-width:1.5rem;line-height:1.5rem}
 #furryring span{font-size:.85rem}
-@media(max-width:900px){.avatar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.avatar-grid{grid-template-columns:1fr}}
 /* Boop and guestbook. */
 .boop{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center}
 .boop-art{position:relative;width:min(100%,17rem)}

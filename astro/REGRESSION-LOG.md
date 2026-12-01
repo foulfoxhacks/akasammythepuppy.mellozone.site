@@ -1,5 +1,15 @@
 # Screaming Frog follow-up regression log
 
+## CI: heading order on an imported post — 2026-11-30
+
+- **Failure (Actions, `Validate Astro Cloudflare Worker`, run 46574104102 on `3315978`):** the browser
+  suite reported 2 failures on `/blog/grand-theft-fursuit-design/`: axe `heading-order` at 1280 and 390
+  wide. The post, imported from flayrah.com and published by the scheduler on 2026-11-28, went from the
+  page H1 to `####`, because `htmlToMarkdown` added one level to the source's h3 headings.
+- **Fix:** the three headings are `##` (wording unchanged), and `htmlToMarkdown` now maps the article's
+  shallowest heading to `##` and keeps relative depth; `test-feed-import.mjs` covers it. This shipped
+  with the WebP test fix below, which CI could only get past once the Worker tests passed.
+
 ## CI red on main: the oversized-WebP test had no file — 2026-11-30
 
 - **`Validate Astro Cloudflare Worker` failed on every push since `d4a4842`** (2026-11-27), which taught

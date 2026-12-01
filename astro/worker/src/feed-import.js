@@ -137,8 +137,8 @@ const absolute = (href, base) => {
 };
 
 /**
- * A blog post's HTML as Markdown for the editor. Headings start at ##, because the title is the
- * page's only main heading. Scripts, styles, frames and forms are dropped, and only http(s) links
+ * A blog post's HTML as Markdown for the editor. Headings start at ## and keep their relative depth,
+ * because the title is the page's only main heading. Scripts, styles, frames and forms are dropped, and only http(s) links
  * and images are kept.
  */
 export function htmlToMarkdown(html, base = 'https://example.invalid/') {
@@ -150,7 +150,11 @@ export function htmlToMarkdown(html, base = 'https://example.invalid/') {
     fences.push('```\n' + decodeEntities(code.replace(/<[^>]*>/g, '')).replace(/\n+$/, '') + '\n```');
     return `\n\n\u0000${fences.length - 1}\u0000\n\n`;
   });
-  text = text.replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (_, level, inside) => `\n\n${'#'.repeat(Math.min(Math.max(Number(level) + 1, 2), 6))} ${stripTags(inside)}\n\n`);
+  // The shallowest heading in the article becomes ##, and the rest keep their depth below it, so the
+  // outline steps down from the page's H1 without skipping a level (axe heading-order).
+  const levels = [...text.matchAll(/<h([1-6])\b/gi)].map((match) => Number(match[1]));
+  const shift = levels.length ? 2 - Math.min(...levels) : 0;
+  text = text.replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (_, level, inside) => `\n\n${'#'.repeat(Math.min(Math.max(Number(level) + shift, 2), 6))} ${stripTags(inside)}\n\n`);
   text = text.replace(/<img\b[^>]*>/gi, (tag) => {
     const src = absolute(attribute(tag, 'src'), base);
     return src ? `![${attribute(tag, 'alt').replace(/[[\]]/g, '')}](${src})` : '';

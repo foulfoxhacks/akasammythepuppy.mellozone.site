@@ -121,3 +121,10 @@ test('a feed address goes through the guarded client: private targets, redirects
     globalThis.fetch = previous;
   }
 });
+
+test('imported headings start at ## and keep their depth, whatever level the source used', () => {
+  const levels = (html) => htmlToMarkdown(html).split('\n').filter((line) => line.startsWith('#')).map((line) => line.split(' ')[0]);
+  assert.deepEqual(levels('<h3>A</h3><p>x</p><h4>B</h4><h3>C</h3>'), ['##', '###', '##'], 'h3 sections under the title become ##');
+  assert.deepEqual(levels('<h1>A</h1><h2>B</h2>'), ['##', '###']);
+  assert.deepEqual(levels('<p>No headings</p>'), []);
+});

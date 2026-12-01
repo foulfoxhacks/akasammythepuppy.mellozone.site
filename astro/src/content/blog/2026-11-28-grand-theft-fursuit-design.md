@@ -18,7 +18,7 @@ A furry character by the name of Chase in the latest Grand Theft Auto release ha
 
 This isn’t the first time Grand Theft Auto has ‘stolen’ from real life people to implement into their characters. One famous story was that of the Florida Joker whose likeness was used in the trailer for the game. The online personality was litigious about the use of his likeness two years ago during development, but is [now in the game](https://www.pcgamer.com/games/grand-theft-auto/florida-joker-gets-his-wish-hes-a-special-voice-actor-in-grand-theft-auto-6/) and was able to voice the role of his own character.
 
-#### A history of exaggeration of political characterization
+## A history of exaggeration of political characterization
 
 What started as a very simple top town violence in cars game has over time evolved into a game of cultural significance in satire of Americana. Grand Theft Auto 3, the first to go into 3D space, was relatively flat as far as characterization goes and focused more on the core gameplay loop. You were an escaped convict, but your character was pretty much a blank slate that went around doing crime because, it is assumed, that’s all you knew how to do in the world. I don’t even remember the name of the player character without looking it up as he left no impression.
 
@@ -28,7 +28,7 @@ The fifth installment went further with that direction, but had you playing as t
 
 The games typically spoof on real world behavior in culture and politics. Sadly, the world hasn't run out of these fears and anxieties that are exaggerated here, if anything they have only become more prominent.
 
-#### The exaggeration of the furry plight against a hostile government
+## The exaggeration of the furry plight against a hostile government
 
 While I have not played the sixth installment, nor will I for quite some time as I did with GTA V which I played well after release when I could get a computer to run it in 2021, it is fair to assume they are continuing this tradition of exaggeration of Americana. In doing so having furries be a point of intrigue and anti-establishment is not too surprising as it has become a spectacle in and of itself in the real world from the time of GTA V’s release.
 
@@ -38,7 +38,7 @@ As a person who has written furry non-fiction since just a bit after Grand Theft
 
 For the furries the game exaggerates the police as a representation of a state that is over reactive and destructive. For the right wing, the furries are indeed a criminal organization that smuggle guns between their snuggles. Everyone wins(?).
 
-#### The trouble with a ‘furry gang’
+## The trouble with a ‘furry gang’
 
 In reality, having these characters in fursuit, while eye-catching and amusing, is particularly silly given the primary activities within the cops and robber inspired video game series require a great amount of perception and dexterity. Any person who wore an animal costume could inform you that those are the two very things that are adversely impacted the most by wearing a fursuit. Doing fine control with your paws would be difficult unless you had designed it to go fingerless and animal costume heads tend to cause blind spots around your peripheral and center vision zones.
 

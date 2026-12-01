@@ -1,5 +1,21 @@
 # Screaming Frog follow-up regression log
 
+## Page flow, the updates and trust batch — 2026-12-01
+
+- **Scope:** the shared ending and `site-flow.min.css` on `/blog/`, `/changelog/`, `/now/`,
+  `/guestbook/`, `/buttons/`, the trust and policy pages and the 404 page (page sources), and on every
+  blog post and changelog entry (`ArticlePage.astro` renders it). No page text changed. No rules
+  moved: the classifier found no `site-v18.css` rule used only by these pages (they already use
+  `content-v1.css` and `press.css`), so `flow-updates.css` and `flow-trust.css` were not needed.
+- **Found on the way:** the framed ending on press-style pages kept the full band padding, leaving
+  empty space inside the frame; the framed panels on `press.css`, `media-kit.css` and
+  `projects-v1.css` now pad `clamp(1.75rem, 3vw, 2.5rem)`.
+- **Release sequence:** test:delivery 262 pass; build; test:worker 335 pass; test:built 2,514 pass;
+  `tools/audit.py` passed (122 pages); test:browser 0 failures across 122 routes; test:a11y:
+  responsive 0 failures across 408 checks, text fits on 200 routes, light and high contrast pass
+  colour contrast on 200 routes. Production after the community batch deployed (`689ac59`): all six
+  pages 200 with their ending, `robots.txt` byte-identical.
+
 ## Page flow, the community and live batch — 2026-12-01
 
 - **Scope:** `/community/`, `/schedule/`, `/live/`, `/connect/`, `/press/` and `/media-kit/` on the

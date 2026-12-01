@@ -32,7 +32,7 @@ without reason.
 | `/community/` | 10,554px | Long; Mello Zone details that belong on mellozone.site (rule 5) sit beside Sammy's own community work. **Done (batch 3): 9,531px with the ending.** |
 | `/press/` | 6,395px | Consistent; needs only the shared rhythm and an ending. **Done (batch 3).** |
 | `/schedule/`, `/live/`, `/connect/` | 4,800 to 5,800px | Consistent; shared rhythm and an ending. `/connect/` also has a performance follow-up (Lighthouse 89). **Done (batch 3)**, with `/media-kit/`. |
-| `/blog/`, `/now/`, trust and policy pages | under 3,000px | Short and plain; an ending is the main gap. |
+| `/blog/`, `/now/`, trust and policy pages | under 3,000px | Short and plain; an ending is the main gap. **Done (batch 4)**, with every post, changelog entry and the error page. |
 
 ## Batches
 

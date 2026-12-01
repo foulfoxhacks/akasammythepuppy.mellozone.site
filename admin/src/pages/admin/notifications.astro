@@ -1,0 +1,43 @@
+---
+// Notifications (admin/README.md, phase 9): everything that needs Sammy, worst first, worked out from
+// what the site already records each time the page is opened (astro/worker/src/admin-notifications.js).
+// Each item links to the page where it's dealt with; nothing here needs dismissing.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+
+const TONES = { bad: 'Needs action', warn: 'Worth a look', info: 'For your information' };
+const SAFE_HREF = /^\/admin\/[a-z/-]*(\?log=[0-9a-f-]{36})?$/;
+let items = null;
+let unreadable = false;
+try { ({ items } = await backendJson(env, Astro.request, '/notifications')); } catch { unreadable = true; }
+const shown = (items ?? []).filter((item) => TONES[item.tone]);
+---
+<Admin title="Notifications" crumbs={[{ label: 'Overview' }, { label: 'Notifications' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Notifications</h1>
+      <p class="sub">What needs you across the site, worst first: failed jobs and builds, a stopped clock, security advisories, and messages waiting. Each one clears by itself once it’s dealt with.</p>
+    </div>
+  </div>
+  {unreadable ? (
+    <State kind="error" title="Notifications couldn’t be read" requestId={Astro.locals.requestId}><p>The site Worker didn’t answer. Reload the page in a minute.</p></State>
+  ) : shown.length === 0 ? (
+    <State kind="empty" title="Nothing needs you"><p>Every job ran, the clock is running, no advisory is open and nothing is waiting.</p></State>
+  ) : (
+    <ul class="notifications">
+      {shown.map((item) => (
+        <li class:list={['panel', 'notification', item.tone]}>
+          <p class="notification-head"><span class:list={['tag', item.tone === 'info' ? '' : item.tone]}>{TONES[item.tone]}</span> <strong>{item.title}</strong></p>
+          {item.detail && <p>{item.detail}</p>}
+          <p class="sub">
+            {item.at && <>{when(item.at)} · </>}
+            {SAFE_HREF.test(item.href ?? '') ? <a href={item.href}>Go there</a> : null}
+          </p>
+        </li>
+      ))}
+    </ul>
+  )}
+</Admin>

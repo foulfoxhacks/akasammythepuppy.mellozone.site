@@ -47,6 +47,7 @@ import { refreshNow, setHidden, socialStatus } from './social-feed.js';
 import { testApp } from './github-app.js';
 import { runSecurityWatchNow, securityReport } from './security-watch.js';
 import { CloudflareError, buildLog, deployOverview, purgeCache, rollback, startBuild } from './admin-deploys.js';
+import { allNotifications, localNotifications, urgentCount } from './admin-notifications.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -818,7 +819,12 @@ export async function backendRequest(request, env) {
   const body = isPost ? await request.json().catch(() => ({})) : {};
 
   if (path === '/overview' && !isPost) return json(await overviewData(env));
-  if (path === '/counts' && !isPost) return json(await tabCounts(env));
+  if (path === '/counts' && !isPost) {
+    const counts = await tabCounts(env);
+    return json({...counts, notifications: urgentCount(await localNotifications(env, {counts}))});
+  }
+  // The notification centre (admin-notifications.js): everything that needs Sammy, worst first.
+  if (path === '/notifications' && !isPost) return json({items: await allNotifications(env, {counts: await tabCounts(env)})});
   if (path === '/report' && !isPost) return json({report: await readReport(env)});
   if (path === '/indexnow' && isPost) {
     const days = [1, 7, 30].includes(Number(body.days)) ? Number(body.days) : 7;

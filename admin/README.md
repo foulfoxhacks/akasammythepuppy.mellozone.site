@@ -123,7 +123,7 @@ with two configs: `npx wrangler dev -c wrangler.jsonc -c ../admin/dist/server/wr
 | 6 | Forms and moderation | Form builder, one inbox for forms, guestbook and reports, spam scoring and blocklists, retention and purge |
 | 7 | SEO | Per-entry SEO panel with previews, social images, JSON-LD checks, sitemap inspection, link checker on the tick, quality signals |
 | 8 | Build, deploy, cache | **Done (2026-12-01):** the Deploys page (`/admin/deploys`, `astro/worker/src/admin-deploys.js`): each of the four Workers' live version, recent builds with their logs and versions; a build of main started with a reason; a rollback to a listed version (fresh sign-in); a cache purge of akasammythepuppy.me addresses or everything (fresh sign-in). Uses a user-owned Cloudflare API token from the Keys page's Deploys group |
-| 9 | Search, analytics, notifications | D1 FTS5 admin search, Cloudflare Web Analytics reports, notification centre, audit log view |
+| 9 | Search, analytics, notifications | **9a (done, 2026-12-01):** the notification centre (`/admin/notifications`, `astro/worker/src/admin-notifications.js`), worked out from what the site records: failed jobs, a stopped clock, a publisher waiting for keys, security advisories (known-exploited first), a stale security watch, failed Worker builds, guestbook messages and reports waiting; the sidebar badge counts what needs action from D1 and KV only. The audit log view is the Activity page. Still to come: D1 FTS5 admin search, Cloudflare Web Analytics reports |
 
 ## Not built while there is one user
 

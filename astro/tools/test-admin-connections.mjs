@@ -613,7 +613,9 @@ test('the backend’s overview reports each part on its own, so one failed read 
   const body = await response.json();
   for (const part of ['guestbook', 'reports', 'boops', 'live']) assert.equal(body[part].ok, false, `${part} couldn’t be read`);
   assert.equal(Object.keys(body.connections).length, Object.keys(PLATFORMS).length, 'the connections are still listed');
-  assert.deepEqual(await (await backendGet('/counts', {env, cookie: session})).json(), {guestbook: 0, reports: 0}, 'no count is invented');
+  const unread = await (await backendGet('/counts', {env, cookie: session})).json();
+  assert.deepEqual({guestbook: unread.guestbook, reports: unread.reports}, {guestbook: 0, reports: 0}, 'no count is invented');
+  assert.equal(typeof unread.notifications, 'number', 'and the notification badge is always a number');
 });
 
 test('the backend’s overview and counts carry what waits, the live reading and the deployed version', async () => {
@@ -632,7 +634,9 @@ test('the backend’s overview and counts carry what waits, the live reading and
   assert.equal(body.live.value.twitch.live, true);
   assert.equal(Object.values(body.connections).filter((connection) => connection.state !== 'connected').length, 4);
   assert.equal(body.version.id, 'abcdef1234567890');
-  assert.deepEqual(await (await backendGet('/counts', {env, cookie: session})).json(), {guestbook: 2, reports: 1});
+  const counted = await (await backendGet('/counts', {env, cookie: session})).json();
+  assert.deepEqual({guestbook: counted.guestbook, reports: counted.reports}, {guestbook: 2, reports: 1});
+  assert.ok(counted.notifications >= 0);
 });
 
 // ---------------------------------------------------------------------------- sign-in failures

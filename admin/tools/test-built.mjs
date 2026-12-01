@@ -91,6 +91,12 @@ let siteDown = false;
 const V = (n) => `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`;
 const deployFixtures = () => ({ configured: { account: true, token: true, zone: true }, workers: [{ name: 'akasammythepuppy-admin', label: 'Admin console', live: { createdOn: '2026-11-30T10:01:00Z', message: '<script>x</script>', versions: [{ id: V(3), percentage: 100 }] }, deployments: { ok: true }, versions: { ok: true, value: [{ id: V(3), number: 3, createdOn: '2026-11-30T10:00:00Z', source: 'wrangler' }, { id: V(2), number: 2, createdOn: '2026-11-29T10:00:00Z', source: 'wrangler' }] }, builds: { ok: true, value: [{ id: V(7), status: 'stopped', outcome: 'fail', createdOn: '2026-11-30T10:00:00Z', branch: 'main', commit: 'c'.repeat(40), message: 'Break <i>it</i>', source: 'push' }] } }] });
 let deploys = deployFixtures();
+const noticeFixtures = () => [
+  { id: 'job-indexnow', tone: 'bad', title: 'Sending <b>pages</b> failed', detail: 'IndexNow answered HTTP 403', href: '/admin/system', at: '2026-12-01T11:00:00Z' },
+  { id: 'evil', tone: 'warn', title: 'Odd link', detail: '', href: 'javascript:alert(1)' },
+  { id: 'guestbook', tone: 'info', title: '2 guestbook messages waiting', detail: 'Approve or delete them.', href: '/admin/guestbook' }
+];
+let notices = noticeFixtures();
 const calls = [];
 // What the built site answers at a path, for the Redirects page's checks (GET /structure/probe).
 const BUILT = new Map([['/new-page/', { status: 200 }], ['/other-page/', { status: 200 }], ['/built-page/', { status: 200 }], ['/about/', { status: 200 }], ['/moved-on/', { status: 308, location: '/elsewhere/' }]]);
@@ -104,7 +110,8 @@ async function site(request) {
   if (!/admin_session=/.test(request.headers.get('cookie') ?? '')) return answer({ error: 'signed_out' }, 401);
   const pending = data.entries.filter((entry) => entry.status === 'pending').length;
   const route = `${request.method} ${url.pathname}`;
-  if (route === 'GET /counts') return answer({ guestbook: pending, reports: 3 });
+  if (route === 'GET /counts') return answer({ guestbook: pending, reports: 3, notifications: notices.filter((item) => item.tone !== 'info').length });
+  if (route === 'GET /notifications') return answer({ items: notices });
   if (route === 'GET /overview') {
     return answer({
       guestbook: { ok: true, value: { pending, approved: data.entries.length - pending } }, reports: { ok: true, value: 3 }, boops: { ok: false },
@@ -1018,4 +1025,16 @@ test('a build is started with its reason and audited; a rollback and clearing ev
   const outside = await post('/admin/deploys', { _csrf: ME().csrf, do: 'purge', urls: 'https://example.com/' });
   assert.equal(outside.status, 400);
   assert.match(await outside.text(), /Only https:\/\/akasammythepuppy\.me\/ addresses/);
+});
+
+test('Notifications lists what needs Sammy, escaped, with only console links, and the sidebar counts what needs action', async () => {
+  notices = noticeFixtures();
+  const html = await (await get('/admin/notifications')).text();
+  assert.match(html, /<span class="tag bad">Needs action<\/span> <strong>Sending &lt;b&gt;pages&lt;\/b&gt; failed<\/strong>/);
+  assert.match(html, /<a href="\/admin\/system">Go there<\/a>/);
+  assert.doesNotMatch(html, /javascript:alert/, 'a link that isn’t a console page is never drawn');
+  assert.match(html, /href="\/admin\/notifications"[^>]*>Notifications<span class="count">2<span class="sr-only"> need attention<\/span><\/span>/, 'the badge leaves out information-only items');
+  notices = [];
+  assert.match(await (await get('/admin/notifications')).text(), /Nothing needs you/);
+  notices = noticeFixtures();
 });

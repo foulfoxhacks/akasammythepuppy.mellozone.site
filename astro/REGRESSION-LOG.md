@@ -1,5 +1,13 @@
 # Screaming Frog follow-up regression log
 
+## Admin console phase 9a: notifications — 2026-12-01
+
+- **New:** `astro/worker/src/admin-notifications.js` and `/admin/notifications`; `/counts` gains
+  `notifications`, the sidebar badge. `CONSOLE_PATHS` gains `notifications`, so the console Worker is
+  deployed by hand before the push (AGENTS.md rule 29).
+- **Two backend tests expected `/counts` to be exactly `{guestbook, reports}`.** They now check those two
+  and that the new count is a number.
+
 ## Admin console phase 8: Deploys — 2026-12-01
 
 - **New:** `astro/worker/src/admin-deploys.js` and `/admin/deploys`, with the Keys page's Deploys group

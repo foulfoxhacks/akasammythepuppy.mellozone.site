@@ -70,6 +70,56 @@ export function prune(css, href, tokens) {
   return tree.toString();
 }
 
+// The light and high-contrast themes (tools/derive-theme-css.mjs) are about 900 override rules,
+// written as ":root[data-theme=light] .card {...}". In the page bundle every element was matched
+// against them on every style recalculation, and they were about half its bytes, although a
+// visitor on the default dark theme never uses them: profiling /work/ on a quiet CPU showed style
+// recalculation about 40% cheaper with them gone. So each page's theme rules are split into one
+// sheet per theme, named on the bundle's <link> as data-theme-light and data-theme-contrast, and
+// the display script in the head (src/lib/display-preferences.ts) adds the sheet for the theme in
+// use, right after the bundle, so the cascade order is the one the rules had inside it.
+export const THEMES = ['light', 'contrast'];
+
+export function splitThemes(css) {
+  const base = postcss.parse(css);
+  const themes = Object.fromEntries(THEMES.map((theme) => [theme, postcss.root()]));
+  const scoped = Object.fromEntries(THEMES.map((theme) => [theme, new RegExp(String.raw`^\s*(?::root|html)\[data-theme=(["']?)${theme}\1\]`)]));
+  base.walkRules((rule) => {
+    if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
+    let selectors = rule.selectors;
+    for (const theme of THEMES) {
+      const mine = selectors.filter((selector) => scoped[theme].test(selector));
+      if (!mine.length) continue;
+      // Keep the rule's @media/@supports wrappers around its copy.
+      let node = rule.clone({ selectors: mine });
+      for (let parent = rule.parent; parent && parent.type === 'atrule'; parent = parent.parent) {
+        node = parent.clone({ nodes: [] }).append(node);
+      }
+      themes[theme].append(node);
+      selectors = selectors.filter((selector) => !scoped[theme].test(selector));
+    }
+    if (!selectors.length) rule.remove();
+    else if (selectors.length !== rule.selectors.length) rule.selectors = selectors;
+  });
+  let removed = true;
+  while (removed) {
+    removed = false;
+    base.walkAtRules((rule) => {
+      if (rule.nodes && !rule.nodes.length) { rule.remove(); removed = true; }
+    });
+  }
+  return { base: base.toString(), themes: Object.fromEntries(THEMES.map((theme) => [theme, themes[theme].toString()])) };
+}
+
+const minifyCss = async (css) => (await transform(css, { loader: 'css', minify: true, target: 'es2022', legalComments: 'none' })).code;
+
+async function writeHashed(code) {
+  const hash = createHash('sha256').update(code).digest('hex').slice(0, 16);
+  const outputHref = `/assets/css/pages/${hash}.css`;
+  await fs.writeFile(path.join(dist, outputHref), code);
+  return outputHref;
+}
+
 export async function htmlFiles(directory) {
   const files = [];
   for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
@@ -118,14 +168,17 @@ async function main() {
     }
 
     if (mergeable.length) {
-      const merged = mergeable.map((sheet) => sheet.code).join('');
-      const hash = createHash('sha256').update(merged).digest('hex').slice(0, 16);
-      const outputHref = `/assets/css/pages/${hash}.css`;
-      await fs.writeFile(path.join(dist, outputHref), merged);
+      const split = splitThemes(mergeable.map((sheet) => sheet.code).join(''));
+      const outputHref = await writeHashed(await minifyCss(split.base));
+      let themeAttributes = '';
+      for (const theme of THEMES) {
+        const code = await minifyCss(split.themes[theme]);
+        if (code.trim()) themeAttributes += ` data-theme-${theme}="${await writeHashed(code)}"`;
+      }
       // The first link keeps its position in the head, so the cascade order relative to any
       // inline <style> that follows is unchanged. The rest are dropped.
       const [first, ...rest] = mergeable;
-      html = html.replace(first.tag, first.tag.replace(first.href, outputHref));
+      html = html.replace(first.tag, first.tag.replace(first.href, outputHref).replace(/\s*\/?>$/, `${themeAttributes}/>`));
       for (const sheet of rest) html = html.replace(sheet.tag, '');
     }
 

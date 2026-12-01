@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prune } from './optimize-delivery.mjs';
+import { prune, splitThemes } from './optimize-delivery.mjs';
 import { normalizeTrackingPixel } from './tracking-pixel.mjs';
 
 test('remove only impossible simple selectors, retaining media and runtime states', () => {
@@ -38,4 +38,14 @@ test('tracking pixels stay functional but do not masquerade as page images', () 
   assert.doesNotMatch(output, /Meta Pixel tracking request/);
   const ordinary = '<img class="creator-photo" src="/sammy.webp" alt="Sammy">';
   assert.equal(normalizeTrackingPixel(ordinary), ordinary);
+});
+
+test('theme rules leave the page bundle for one sheet per theme, keeping their @media and order', () => {
+  const css = '.a{color:red}:root[data-theme=light] .a{color:blue}@media (min-width:40rem){.b{margin:0}:root[data-theme=contrast] .b,.c{color:#fff}}:root[data-theme] .d{color:inherit}:root[data-theme=light] .e{color:green}';
+  const { base, themes } = splitThemes(css);
+  assert.doesNotMatch(base, /data-theme=(light|contrast)/);
+  assert.match(base, /@media \(min-width:40rem\)\{\.b\{margin:0\}\.c\{color:#fff\}\}/);
+  assert.match(base, /:root\[data-theme\] \.d/, 'a rule for every theme stays in the bundle');
+  assert.equal(themes.light, ':root[data-theme=light] .a{color:blue}:root[data-theme=light] .e{color:green}');
+  assert.equal(themes.contrast, '@media (min-width:40rem){:root[data-theme=contrast] .b{color:#fff}}');
 });

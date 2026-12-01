@@ -24,7 +24,15 @@ export const DISPLAY_STYLESHEET = '/assets/css/site-display.min.css';
 export const TICKER_STORAGE_KEY = 'sammy-ticker-hidden';
 export const ANDROID_TICKER_DEADLINE = '2027-01-01T00:00:00';
 
-const APPLY_SAVED = `(()=>{const d=document.documentElement;let p={};try{p=JSON.parse(localStorage.getItem('${DISPLAY_STORAGE_KEY}')||'{}')||{}}catch(e){}const m=q=>matchMedia(q).matches;const c=['dark','light','contrast'].includes(p.theme)?p.theme:'system';d.dataset.themeChoice=c;d.dataset.theme=c!=='system'?c:m('(prefers-contrast: more)')?'contrast':m('(prefers-color-scheme: light)')?'light':'dark';for(const[k,v]of[['text',['large','larger']],['spacing',['wide']],['font',['readable']],['links',['underline']],['motion',['reduce']]])if(v.includes(p[k]))d.dataset[k]=p[k];try{const t=+localStorage.getItem('${TICKER_STORAGE_KEY}');if((t&&Date.now()-t<2592e6)||Date.now()>=Date.parse('${ANDROID_TICKER_DEADLINE}'))d.dataset.ticker='hidden'}catch(e){}d.dataset.displayReady=''})();`;
+// The light and high-contrast rules are not in the page's stylesheet: tools/optimize-delivery.mjs
+// splits them into one sheet per theme and names each on the page bundle's <link> as
+// data-theme-light / data-theme-contrast. The script adds the sheet for the theme in use straight
+// after the bundle (blocking="render", so the page never paints in the wrong theme), and again
+// whenever data-theme changes, as it does from the Display settings panel. A visitor on the
+// default dark theme never downloads or matches them.
+const LOAD_THEME = `const s=t=>{const b=document.querySelector('link[data-theme-'+t+']');if(!b||document.querySelector('link[data-theme-sheet="'+t+'"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=b.getAttribute('data-theme-'+t);l.dataset.themeSheet=t;l.setAttribute('blocking','render');b.after(l)};s(d.dataset.theme);new MutationObserver(()=>s(d.dataset.theme)).observe(d,{attributeFilter:['data-theme']});`;
+
+const APPLY_SAVED = `(()=>{const d=document.documentElement;let p={};try{p=JSON.parse(localStorage.getItem('${DISPLAY_STORAGE_KEY}')||'{}')||{}}catch(e){}const m=q=>matchMedia(q).matches;const c=['dark','light','contrast'].includes(p.theme)?p.theme:'system';d.dataset.themeChoice=c;d.dataset.theme=c!=='system'?c:m('(prefers-contrast: more)')?'contrast':m('(prefers-color-scheme: light)')?'light':'dark';${LOAD_THEME}for(const[k,v]of[['text',['large','larger']],['spacing',['wide']],['font',['readable']],['links',['underline']],['motion',['reduce']]])if(v.includes(p[k]))d.dataset[k]=p[k];try{const t=+localStorage.getItem('${TICKER_STORAGE_KEY}');if((t&&Date.now()-t<2592e6)||Date.now()>=Date.parse('${ANDROID_TICKER_DEADLINE}'))d.dataset.ticker='hidden'}catch(e){}d.dataset.displayReady=''})();`;
 
 export const DISPLAY_HEAD = `<script>${APPLY_SAVED}</script><link rel="stylesheet" href="${DISPLAY_STYLESHEET}"/>`;
 

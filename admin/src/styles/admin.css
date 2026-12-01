@@ -320,3 +320,8 @@ td[data-label="Edit"] { white-space: nowrap; }
 .score-card { max-width: none; margin: 0; }
 .score-card figcaption { margin-bottom: .5rem; }
 .score-card .stat { font-size: 1.8rem; margin-right: .25rem; }
+
+/* Deploys: a build log, and a rollback's reason and button on one line in the versions table. */
+.log { max-height: 28rem; overflow: auto; margin: 0 0 .75rem; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font: .82rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inline-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.inline-form input[type="text"] { flex: 1 1 10rem; min-width: 0; }

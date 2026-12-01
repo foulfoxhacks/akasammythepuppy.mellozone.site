@@ -122,7 +122,7 @@ with two configs: `npx wrangler dev -c wrangler.jsonc -c ../admin/dist/server/wr
 | 5 | Site structure | **5a (done):** Redirects (D1 `redirects`, applied by the site Worker only where it would answer 404, with loops, chains and reserved paths refused on save), Maintenance mode (a 503 with Retry-After for every page, an optional end time, the real site for a signed-in admin through a pass cookie) and Feature flags (`FLAGS` in `site-settings.js`, read with `flagOn`). **5b:** taxonomy and the menu builder (the navigation is still built from `astro/src/lib/site-chrome.ts`). Environment inspection is on the System page |
 | 6 | Forms and moderation | Form builder, one inbox for forms, guestbook and reports, spam scoring and blocklists, retention and purge |
 | 7 | SEO | Per-entry SEO panel with previews, social images, JSON-LD checks, sitemap inspection, link checker on the tick, quality signals |
-| 8 | Build, deploy, cache | Workers Builds trigger with a reason, history and logs, rollback through Workers versions, cache purge |
+| 8 | Build, deploy, cache | **Done (2026-12-01):** the Deploys page (`/admin/deploys`, `astro/worker/src/admin-deploys.js`): each of the four Workers' live version, recent builds with their logs and versions; a build of main started with a reason; a rollback to a listed version (fresh sign-in); a cache purge of akasammythepuppy.me addresses or everything (fresh sign-in). Uses a user-owned Cloudflare API token from the Keys page's Deploys group |
 | 9 | Search, analytics, notifications | D1 FTS5 admin search, Cloudflare Web Analytics reports, notification centre, audit log view |
 
 ## Not built while there is one user
@@ -141,5 +141,6 @@ route map exist from Phase 1, so adding people later is additive.
 
 ## Needs Sammy
 
-- A Cloudflare API token, pasted on the Keys page, for builds, deploy history, cache purge and
-  analytics (Phase 8 and 9).
+- A user-owned Cloudflare API token (Workers Scripts Edit, Workers Builds Configuration Edit, Cache
+  Purge for akasammythepuppy.me), with the account and zone IDs, in the Keys page's Deploys group
+  (Phase 8; Phase 9's analytics will reuse it).

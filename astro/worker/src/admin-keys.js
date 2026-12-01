@@ -51,6 +51,17 @@ export const KEY_GROUPS = [
       {name: 'GITHUB_APP_ID', label: 'App ID', pattern: /^\d{3,12}$/, hint: 'A number near the top of the App’s General settings.'},
       {name: 'GITHUB_APP_PRIVATE_KEY', label: 'Private key', secret: true, multiline: true, file: '.pem', pattern: PRIVATE_KEY, hint: 'The whole .pem file GitHub downloads, from -----BEGIN to -----END. Paste it, or choose the file.'}
     ]
+  },
+  {
+    id: 'cloudflare',
+    title: 'Deploys',
+    intro: 'Lets the Deploys page show what each Worker is running, start a build, roll back to an earlier version and purge the cache. In the Cloudflare dashboard, under My Profile, API Tokens, create a token of your own (Workers Builds refuses account-owned tokens) with these permissions: Account, Workers Scripts, Edit; Account, Workers Builds Configuration, Edit; Zone, Cache Purge, Purge, for akasammythepuppy.me only. Then paste it here with the account and zone IDs.',
+    console: 'https://dash.cloudflare.com/profile/api-tokens',
+    fields: [
+      {name: 'CF_ACCOUNT_ID', label: 'Account ID', pattern: /^[0-9a-f]{32}$/, hint: '32 letters and digits, on any Workers page or the akasammythepuppy.me overview, under API.'},
+      {name: 'CF_ZONE_ID', label: 'Zone ID for akasammythepuppy.me', pattern: /^[0-9a-f]{32}$/, hint: 'On the akasammythepuppy.me overview page, under API.'},
+      {name: 'CF_API_TOKEN', label: 'API token', secret: true, pattern: /^[A-Za-z0-9_-]{30,200}$/, hint: 'Shown once when the token is created.'}
+    ]
   }
 ];
 const FIELDS = new Map(KEY_GROUPS.flatMap((group) => group.fields.map((field) => [field.name, {...field, group: group.id}])));

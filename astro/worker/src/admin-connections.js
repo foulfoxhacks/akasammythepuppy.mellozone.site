@@ -46,6 +46,7 @@ import { probePath } from './redirects.js';
 import { refreshNow, setHidden, socialStatus } from './social-feed.js';
 import { testApp } from './github-app.js';
 import { runSecurityWatchNow, securityReport } from './security-watch.js';
+import { CloudflareError, buildLog, deployOverview, purgeCache, rollback, startBuild } from './admin-deploys.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -276,6 +277,16 @@ async function issueSession(env, login, githubToken = null, via = 'github', requ
 // A sensitive change needs a sign-in from the last 15 minutes (spec §4.3).
 const STEP_UP_SECONDS = 15 * 60;
 const freshSignIn = (session) => Date.now() / 1000 - (session?.authAt ?? 0) <= STEP_UP_SECONDS;
+
+/** A Deploys answer: the result, or the CloudflareError's own message and status. */
+async function deployAnswer(work) {
+  try {
+    return json(await work());
+  } catch (error) {
+    if (error instanceof CloudflareError) return json({error: error.message}, error.status);
+    throw error;
+  }
+}
 
 /** The GitHub token sealed into this session at sign-in, or null for a session from before that. */
 async function sessionGithubToken(env, session) {
@@ -886,6 +897,20 @@ export async function backendRequest(request, env) {
   if (path === '/security/run' && isPost) {
     const result = await runSecurityWatchNow(env);
     return json(result, result.error ? 409 : 200);
+  }
+
+  // Deploys (admin-deploys.js): what each Worker runs, its builds and versions, a build, a rollback
+  // and a cache purge. A rollback, and purging everything, need a sign-in from the last 15 minutes.
+  if (path === '/deploys' && !isPost) return deployAnswer(() => deployOverview(env));
+  if (path === '/deploys/log' && !isPost) return deployAnswer(() => buildLog(env, url.searchParams.get('build')));
+  if (path === '/deploys/build' && isPost) return deployAnswer(() => startBuild(env, String(body.worker ?? ''), body.reason));
+  if (path === '/deploys/rollback' && isPost) {
+    if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
+    return deployAnswer(() => rollback(env, String(body.worker ?? ''), String(body.version ?? ''), body.reason));
+  }
+  if (path === '/deploys/purge' && isPost) {
+    if (body.everything === true && !freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
+    return deployAnswer(() => purgeCache(env, {urls: body.urls, everything: body.everything === true}));
   }
 
   // The social feed (social-feed.js): its state, a refresh now, and the hide list.

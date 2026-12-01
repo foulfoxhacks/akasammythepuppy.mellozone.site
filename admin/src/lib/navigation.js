@@ -32,6 +32,7 @@ export const GROUPS = [
   {label: 'System', items: [
     {href: '/admin/system', label: 'System', permission: 'settings:read:all'},
     {href: '/admin/security', label: 'Security', permission: 'settings:read:all'},
+    {href: '/admin/deploys', label: 'Deploys', permission: 'deploys:read:all'},
     {href: '/admin/maintenance', label: 'Maintenance', permission: 'settings:read:all'},
     {href: '/admin/flags', label: 'Feature flags', permission: 'settings:read:all'},
     {href: '/admin/connections', label: 'Connections', permission: 'settings:read:all'},

@@ -88,6 +88,9 @@ let reports = reportFixtures();
 let platforms = platformFixtures();
 let data = fixtures();
 let siteDown = false;
+const V = (n) => `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`;
+const deployFixtures = () => ({ configured: { account: true, token: true, zone: true }, workers: [{ name: 'akasammythepuppy-admin', label: 'Admin console', live: { createdOn: '2026-11-30T10:01:00Z', message: '<script>x</script>', versions: [{ id: V(3), percentage: 100 }] }, deployments: { ok: true }, versions: { ok: true, value: [{ id: V(3), number: 3, createdOn: '2026-11-30T10:00:00Z', source: 'wrangler' }, { id: V(2), number: 2, createdOn: '2026-11-29T10:00:00Z', source: 'wrangler' }] }, builds: { ok: true, value: [{ id: V(7), status: 'stopped', outcome: 'fail', createdOn: '2026-11-30T10:00:00Z', branch: 'main', commit: 'c'.repeat(40), message: 'Break <i>it</i>', source: 'push' }] } }] });
+let deploys = deployFixtures();
 const calls = [];
 // What the built site answers at a path, for the Redirects page's checks (GET /structure/probe).
 const BUILT = new Map([['/new-page/', { status: 200 }], ['/other-page/', { status: 200 }], ['/built-page/', { status: 200 }], ['/about/', { status: 200 }], ['/moved-on/', { status: 308, location: '/elsewhere/' }]]);
@@ -129,6 +132,11 @@ async function site(request) {
   }
   if (route === 'POST /reports/test') return answer({ ok: true, emailed: false });
   if (route === 'GET /connections') return answer({ platforms });
+  if (route === 'GET /deploys') return answer(deploys);
+  if (route === 'GET /deploys/log') return answer({ build: url.searchParams.get('build'), lines: [{ at: '2026-11-30T10:00:00.000Z', text: 'Installing <b>deps</b>' }], truncated: false });
+  if (route === 'POST /deploys/build') return answer({ worker: body.worker, label: 'foulfoxhacks.dev', reason: body.reason, build: { id: '00000008-0000-4000-8000-000000000000' } });
+  if (route === 'POST /deploys/rollback') return answer({ worker: body.worker, label: 'Admin console', version: body.version, number: 2, reason: body.reason });
+  if (route === 'POST /deploys/purge') return body.everything ? answer({ everything: true, count: 0 }) : answer({ error: 'Only https://akasammythepuppy.me/ addresses can be purged from here.' }, 400);
   if (route === 'GET /content/access') return answer(access);
   if (route === 'GET /content/history') {
     const file = url.searchParams.get('file');
@@ -963,4 +971,51 @@ test('the editor schedules a post: a New York time field, kept as typed on a ref
   const again = await refused.text();
   assert.match(again, /<small class="field-error" id="publishAt-error">Pick a time in the future, or leave it empty to publish now\.<\/small>/);
   assert.match(again, /name="publishAt" type="datetime-local" step="60" value="2020-01-01T09:00" aria-describedby="publishAt-hint publishAt-error" aria-invalid="true"/);
+});
+
+test('Deploys shows each Worker’s live version, builds and versions, escaped, and a build’s log', async () => {
+  deploys = deployFixtures();
+  const html = await (await get('/admin/deploys')).text();
+  assert.match(html, /Admin console <small><code>akasammythepuppy-admin<\/code><\/small>/);
+  assert.match(html, /<span class="tag ok">version 3<\/span>/);
+  assert.match(html, /<span class="tag bad">fail<\/span>/);
+  assert.match(html, /Break &lt;i&gt;it&lt;\/i&gt;/);
+  assert.doesNotMatch(html, /<script>x<\/script>|<i>it<\/i>/);
+  assert.match(html, /name="version" value="00000002-0000-4000-8000-000000000000"/, 'the earlier version can be rolled back to');
+  assert.doesNotMatch(html, /name="version" value="00000003-/, 'the live one cannot');
+  const log = await (await get('/admin/deploys?log=00000007-0000-4000-8000-000000000000')).text();
+  assert.match(log, /<pre class="log">10:00:00  Installing &lt;b&gt;deps&lt;\/b&gt;<\/pre>/);
+  assert.match(await (await get('/admin/deploys?log=../secret')).text(), /That isn’t a build id\./);
+  deploys = { configured: { account: false, token: false, zone: false }, workers: [] };
+  assert.match(await (await get('/admin/deploys')).text(), /Not set up yet[\s\S]*href="\/admin\/keys"/);
+  deploys = deployFixtures();
+});
+
+test('a build is started with its reason and audited; a rollback and clearing everything need a fresh sign-in', async () => {
+  calls.length = 0;
+  const built = await post('/admin/deploys', { _csrf: ME().csrf, do: 'build', worker: 'foulfoxhacks-dev', reason: 'After the outage' });
+  assert.equal(built.status, 200);
+  assert.match(await built.text(), /Started a build of foulfoxhacks\.dev/);
+  assert.deepEqual(calls.find((call) => call.path === '/deploys/build').body, { worker: 'foulfoxhacks-dev', reason: 'After the outage' });
+  const audit = await db.prepare(`SELECT action, target, detail FROM audit_log WHERE action = 'deploys.build'`).first();
+  assert.equal(audit.target, 'foulfoxhacks-dev');
+  assert.match(audit.detail, /After the outage/);
+
+  const stale = { ...ME(), authAt: now() - 3600 };
+  calls.length = 0;
+  const refused = await post('/admin/deploys', { _csrf: stale.csrf, do: 'rollback', worker: 'akasammythepuppy-admin', version: V(2), reason: 'x' }, stale);
+  assert.equal(refused.status, 303);
+  assert.match(refused.headers.get('location'), /\/admin\/reauth/);
+  const wiped = await post('/admin/deploys', { _csrf: stale.csrf, do: 'purge', everything: 'yes' }, stale);
+  assert.equal(wiped.status, 303);
+  assert.equal(calls.filter((call) => call.path.startsWith('/deploys/')).length, 0, 'nothing reached the site Worker');
+
+  const rolled = await post('/admin/deploys', { _csrf: ME().csrf, do: 'rollback', worker: 'akasammythepuppy-admin', version: V(2), reason: 'Version 3 broke sign-in' });
+  assert.match(await rolled.text(), /Admin console now serves version 2 to all traffic\./);
+  const rollAudit = await db.prepare(`SELECT detail FROM audit_log WHERE action = 'deploys.rollback'`).first();
+  assert.match(rollAudit.detail, /Version 3 broke sign-in/);
+
+  const outside = await post('/admin/deploys', { _csrf: ME().csrf, do: 'purge', urls: 'https://example.com/' });
+  assert.equal(outside.status, 400);
+  assert.match(await outside.text(), /Only https:\/\/akasammythepuppy\.me\/ addresses/);
 });

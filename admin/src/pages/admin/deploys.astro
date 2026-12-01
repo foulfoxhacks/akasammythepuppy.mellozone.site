@@ -1,0 +1,208 @@
+---
+// Deploys (admin/README.md, phase 8): what each of the site's Workers is running, its recent builds
+// and versions, a build started with a reason, a rollback to an earlier version, a build's log, and a
+// cache purge. Everything is asked of the creator site's Worker (astro/worker/src/admin-deploys.js),
+// which holds the Cloudflare token; this page never sees it. A rollback and purging everything need
+// a sign-in from the last 15 minutes, checked here and again by the site Worker.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { freshlySignedIn } from '../../lib/identity.js';
+import { when } from '../../lib/format.js';
+
+const identity = Astro.locals.identity;
+const fresh = freshlySignedIn(identity);
+const REAUTH = '/admin/reauth?next=%2Fadmin%2Fdeploys';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let message = null;
+let error = null;
+
+if (Astro.request.method === 'POST') {
+  Astro.locals.audit = false;
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const worker = String(form.get('worker') ?? '');
+  const reason = String(form.get('reason') ?? '').trim();
+  try {
+    if (action === 'build') {
+      const result = await backendJson(env, Astro.request, '/deploys/build', { method: 'POST', body: { worker, reason } });
+      message = `Started a build of ${result.label}. It shows below as queued, then running; reload to follow it.`;
+      Astro.locals.audit = { action: 'deploys.build', target: result.worker, detail: { reason: result.reason, build: result.build?.id ?? null } };
+    } else if (action === 'rollback') {
+      if (!fresh) return Astro.redirect(REAUTH, 303);
+      const version = String(form.get('version') ?? '');
+      const result = await backendJson(env, Astro.request, '/deploys/rollback', { method: 'POST', body: { worker, version, reason } });
+      message = `${result.label} now serves version ${result.number ?? result.version} to all traffic.`;
+      Astro.locals.audit = { action: 'deploys.rollback', target: result.worker, detail: { reason: result.reason, version: result.version, number: result.number } };
+    } else if (action === 'purge') {
+      const everything = form.get('everything') === 'yes';
+      if (everything && !fresh) return Astro.redirect(REAUTH, 303);
+      const result = await backendJson(env, Astro.request, '/deploys/purge', { method: 'POST', body: everything ? { everything: true } : { urls: String(form.get('urls') ?? '') } });
+      message = result.everything ? 'Purged everything cached for akasammythepuppy.me.' : `Purged ${result.count} ${result.count === 1 ? 'address' : 'addresses'} from the cache.`;
+      Astro.locals.audit = { action: 'deploys.purge', target: result.everything ? 'everything' : 'addresses', detail: { count: result.count, everything: result.everything } };
+    } else {
+      error = 'That change wasn’t recognised.';
+      Astro.response.status = 400;
+    }
+  } catch (failure) {
+    if (failure.status === 403 && failure.message === 'stale_sign_in') return Astro.redirect(REAUTH, 303);
+    error = failure.status && failure.status < 500 && failure.message ? failure.message : 'Cloudflare couldn’t be asked just now. Try again in a minute.';
+    Astro.response.status = failure.status && failure.status < 500 ? failure.status : 502;
+  }
+}
+
+const logId = Astro.url.searchParams.get('log');
+let log = null;
+let logError = null;
+if (logId) {
+  if (!UUID.test(logId)) logError = 'That isn’t a build id.';
+  else {
+    try { log = await backendJson(env, Astro.request, `/deploys/log?build=${encodeURIComponent(logId)}`); }
+    catch (failure) { logError = failure.status && failure.status < 500 && failure.message ? failure.message : 'The log couldn’t be read just now.'; }
+  }
+}
+
+let overview = null;
+let unreadable = false;
+try { overview = await backendJson(env, Astro.request, '/deploys'); } catch { unreadable = true; }
+const configured = overview?.configured ?? { account: false, token: false, zone: false };
+const outcomeTone = (build) => build.outcome === 'success' ? 'ok' : build.outcome === 'fail' || build.outcome === 'terminated' ? 'bad' : 'warn';
+const outcomeLabel = (build) => build.outcome ?? build.status ?? '—';
+const short = (value, length = 8) => String(value ?? '').slice(0, length);
+---
+<Admin title="Deploys" crumbs={[{ label: 'System' }, { label: 'Deploys' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Deploys</h1>
+      <p class="sub">What each of the site’s Workers is running, its recent builds and versions. Every push to main builds and deploys through Workers Builds; this page starts a build by hand, rolls a Worker back, or clears the cache.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {logId && (
+    <section class="panel" aria-labelledby="log-title">
+      <h2 id="log-title">Build log <code>{short(logId)}</code></h2>
+      {logError ? <p class="notice bad" role="alert">{logError}</p> : (
+        <>
+          {log?.truncated && <p class="sub">Only the last 2,000 lines are shown.</p>}
+          <pre class="log">{(log?.lines ?? []).map((line) => `${line.at ? line.at.slice(11, 19) + '  ' : ''}${line.text}`).join('\n') || 'The log is empty.'}</pre>
+        </>
+      )}
+      <p><a href="/admin/deploys">Close the log</a></p>
+    </section>
+  )}
+
+  {unreadable ? (
+    <State kind="error" title="The deploys couldn’t be read" requestId={Astro.locals.requestId}><p>The site Worker didn’t answer. Reload the page in a minute.</p></State>
+  ) : !configured.account || !configured.token ? (
+    <State kind="empty" title="Not set up yet"><p>Add a Cloudflare API token, the account ID and the zone ID in the Deploys group on the <a href="/admin/keys">Keys page</a>. The token stays in the site’s Worker; this page only ever sees names, times and results.</p></State>
+  ) : (
+    <>
+      {overview.workers.map((worker) => (
+        <section class="panel" aria-labelledby={`worker-${worker.name}`}>
+          <h2 id={`worker-${worker.name}`}>{worker.label} <small><code>{worker.name}</code></small></h2>
+          {worker.live ? (
+            <p>
+              Live since {when(worker.live.createdOn)}: {worker.live.versions.map((entry) => {
+                const number = worker.versions.ok ? worker.versions.value.find((version) => version.id === entry.id)?.number : null;
+                return <span class="tag ok">{number ? `version ${number}` : short(entry.id)}{entry.percentage < 100 ? ` · ${entry.percentage}%` : ''}</span>;
+              })}
+              {worker.live.message && <small> {worker.live.message}</small>}
+            </p>
+          ) : <p class="sub">{worker.deployments.ok ? 'No deployment found.' : worker.deployments.error}</p>}
+
+          <h3>Recent builds</h3>
+          {!worker.builds.ok ? <p class="sub">{worker.builds.error}</p> : worker.builds.value.length === 0 ? <p class="sub">No builds in the last 90 days.</p> : (
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Result</th><th scope="col">Started</th><th scope="col">Commit</th><th scope="col">From</th><th scope="col">Log</th></tr></thead>
+                <tbody>
+                  {worker.builds.value.map((build) => (
+                    <tr>
+                      <td data-label="Result"><span class:list={['tag', outcomeTone(build)]}>{outcomeLabel(build)}</span></td>
+                      <td data-label="Started">{when(build.createdOn)}</td>
+                      <td data-label="Commit"><code>{short(build.commit, 7)}</code> {build.message}</td>
+                      <td data-label="From">{build.source || '—'}{build.branch && <small> {build.branch}</small>}</td>
+                      <td data-label="Log"><a href={`/admin/deploys?log=${build.id}`}>View</a></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <form method="post" class="stack spaced">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="build" />
+            <input type="hidden" name="worker" value={worker.name} />
+            <label class="field" for={`build-reason-${worker.name}`}>
+              <span>Why build {worker.label} now?</span>
+              <input id={`build-reason-${worker.name}`} type="text" name="reason" required maxlength="200" autocomplete="off" />
+            </label>
+            <div class="actions"><button class="ghost" type="submit">Build main now</button></div>
+          </form>
+
+          <h3>Versions</h3>
+          {!worker.versions.ok ? <p class="sub">{worker.versions.error}</p> : (
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Version</th><th scope="col">Uploaded</th><th scope="col">From</th><th scope="col">Roll back</th></tr></thead>
+                <tbody>
+                  {worker.versions.value.map((version) => {
+                    const isLive = worker.live?.versions.some((entry) => entry.id === version.id);
+                    return (
+                      <tr>
+                        <td data-label="Version">{version.number ?? short(version.id)} {isLive && <span class="tag ok">live</span>}</td>
+                        <td data-label="Uploaded">{when(version.createdOn)}</td>
+                        <td data-label="From">{version.source || '—'}</td>
+                        <td data-label="Roll back">
+                          {isLive ? '—' : !fresh ? <a href={REAUTH}>Sign in again to roll back</a> : (
+                            <form method="post" class="inline-form">
+                              <input type="hidden" name="_csrf" value={identity.csrf} />
+                              <input type="hidden" name="do" value="rollback" />
+                              <input type="hidden" name="worker" value={worker.name} />
+                              <input type="hidden" name="version" value={version.id} />
+                              <label class="sr-only" for={`rollback-${version.id}`}>Why roll {worker.label} back to version {version.number}?</label>
+                              <input id={`rollback-${version.id}`} type="text" name="reason" required maxlength="200" placeholder="Why?" autocomplete="off" />
+                              <button class="ghost" type="submit">Roll back</button>
+                            </form>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ))}
+
+      <section class="panel" aria-labelledby="purge-title">
+        <h2 id="purge-title">Clear the cache</h2>
+        {!configured.zone ? <p class="sub">Add the zone ID for akasammythepuppy.me on the <a href="/admin/keys">Keys page</a> to clear the cache from here.</p> : (
+          <>
+            <form method="post" class="stack">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="do" value="purge" />
+              <label class="field" for="purge-urls">
+                <span>Addresses on akasammythepuppy.me, one per line or space-separated</span>
+                <textarea id="purge-urls" name="urls" rows="4" required placeholder="/about/&#10;/work/"></textarea>
+                <small>At most 30 at a time. Paths like <code>/about/</code> are fine.</small>
+              </label>
+              <div class="actions"><button class="ghost" type="submit">Clear these</button></div>
+            </form>
+            <form method="post" class="spaced">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="do" value="purge" />
+              <input type="hidden" name="everything" value="yes" />
+              <div class="actions"><button class="ghost" type="submit">Clear everything</button></div>
+              {!fresh && <p class="sub">Clearing everything needs a sign-in from the last 15 minutes. <a href={REAUTH}>Sign in again</a></p>}
+            </form>
+          </>
+        )}
+      </section>
+    </>
+  )}
+</Admin>

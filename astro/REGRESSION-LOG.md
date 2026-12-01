@@ -1,5 +1,16 @@
 # Screaming Frog follow-up regression log
 
+## Admin console phase 8: Deploys — 2026-12-01
+
+- **New:** `astro/worker/src/admin-deploys.js` and `/admin/deploys`, with the Keys page's Deploys group
+  (`CF_ACCOUNT_ID`, `CF_ZONE_ID`, `CF_API_TOKEN`). `CONSOLE_PATHS` gains `deploys`, so the console
+  Worker was deployed by hand before the push (AGENTS.md rule 29).
+- **Caught while writing tests:** an error message from Cloudflare was passed to the console as
+  received. It is now stripped of the token before it leaves the Worker, in case Cloudflare ever echoes
+  it; `test-admin-deploys.mjs` checks it.
+- **Test-writing slips, not code faults:** generated test text lost its backslashes and apostrophes
+  twice (a regex read as a character class, a title ended early). Both were rewritten verbatim.
+
 ## CI: heading order on an imported post — 2026-11-30
 
 - **Failure (Actions, `Validate Astro Cloudflare Worker`, run 46574104102 on `3315978`):** the browser

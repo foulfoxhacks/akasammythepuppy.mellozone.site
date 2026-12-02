@@ -3,8 +3,11 @@
 // Headings are the questions people search; the answers are the reviewed record's own text.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectImage from '../../components/ProjectImage.astro';
+import ReleaseEntry from '../../components/ReleaseEntry.astro';
 import { HANDLE } from '../../lib/profile';
-import { projects, sourceLink, type Project } from '../../lib/shared';
+import { SECURITY_CONTACT, SECURITY_TXT, projects, sourceLink, type Project } from '../../lib/shared';
+import { GITHUB_POLLED, entryFor, releaseAnchor, releaseChannel, releaseFeedPath } from '../../lib/directory';
+import { formatDate, isoDay } from '../../lib/content';
 import { PERSON_ID, absolute } from '../../lib/seo';
 import { relatedTools, releaseUrl, reviewedLabel, toolPath } from '../../lib/tools';
 
@@ -20,6 +23,15 @@ const website = 'website' in tool ? (tool.website as string) : '';
 const websiteLabel = 'websiteLabel' in tool ? (tool.websiteLabel as string) : '';
 const RUNTIMES = ['React', 'Next.js', 'Node.js'];
 const keywords = tool.keywords.filter((keyword) => !keyword.includes('Sammy'));
+const entry = entryFor(tool.slug);
+const { repo, releases, latestStable, latestPrerelease, lifecycle, platforms } = entry;
+const polled = formatDate(new Date(`${GITHUB_POLLED}T12:00:00Z`));
+const feed = releaseFeedPath(tool.slug);
+const issues = [...(repo.goodFirstIssues ?? []), ...(repo.helpWanted ?? []).filter((item) => !(repo.goodFirstIssues ?? []).some((first) => first.number === item.number))];
+const securityEmail = SECURITY_CONTACT.replace(/^mailto:/, '');
+// The newest stable release and the newest pre-release lead; the history below lists them all.
+const leading = [latestStable, latestPrerelease].filter((release): release is NonNullable<typeof release> => Boolean(release)).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+const earlier = releases.filter((release) => !leading.includes(release));
 
 const entity = {
   '@type': 'SoftwareSourceCode',
@@ -27,6 +39,8 @@ const entity = {
   name: tool.name,
   url: canonical,
   description: tool.summary,
+  ...(entry.latest ? { version: entry.latest.tag } : {}),
+  ...(platforms.length ? { operatingSystem: platforms.join(', ') } : {}),
   codeRepository: tool.repository,
   programmingLanguage: tool.languages.filter((name) => !RUNTIMES.includes(name)),
   runtimePlatform: tool.languages.filter((name) => RUNTIMES.includes(name)),
@@ -43,6 +57,7 @@ const entity = {
 <BaseLayout
   alternateMarkdown={`/tools/${tool.slug}.md`}
   breadcrumbs={[['Projects', '/tools/'], [tool.name, path]]}
+  feeds={repo.available ? [[`${tool.name} releases`, feed]] : []}
   description={tool.summary}
   graph={[entity]}
   keywords={keywords}
@@ -59,6 +74,9 @@ const entity = {
       <dl class="facts">
         <dt>Type</dt><dd>{tool.category}</dd>
         <dt>Status</dt><dd>{tool.status}</dd>
+        <dt>Lifecycle</dt><dd><a href="/tools/#lifecycle">{lifecycle.label}</a></dd>
+        <dt>Platforms</dt><dd>{platforms.join(', ')}</dd>
+        {entry.latest && <dt>Latest release</dt><dd><a href={`#${releaseAnchor(entry.latest)}`}>{entry.latest.tag}</a> ({releaseChannel(entry.latest)})</dd>}
         <dt>Written in</dt><dd>{tool.languages.join(', ')}</dd>
         <dt>License</dt><dd><a href={sourceLink(tool, tool.licensePath)} rel="noopener">{tool.license}</a></dd>
         <dt>Source</dt><dd><a href={tool.repository} rel="noopener">GitHub repository</a></dd>
@@ -82,9 +100,12 @@ const entity = {
       <h2 id="features">What does it do?</h2>
       <ul>{tool.features.map((feature) => <li>{feature}</li>)}</ul>
 
-      <h2 id="install">How do I install {tool.name}?</h2>
+      <h2 id="compatibility">What does it run on?</h2>
+      <p>Platforms: {platforms.join(', ')}. Written in {tool.languages.join(', ')}.</p>
       <p>You will need:</p>
       <ul>{tool.requirements.map((item) => <li>{item}</li>)}</ul>
+
+      <h2 id="install">How do I install {tool.name}?</h2>
       <p>{tool.installIntro}</p>
       <pre><code>{tool.install}</code></pre>
       <p>{tool.installNote}</p>
@@ -95,12 +116,82 @@ const entity = {
         <ul>{tool.limitations.map((limit) => <li>{limit}</li>)}</ul>
       </div>
 
-      <h2 id="docs">Where is the documentation?</h2>
-      <ul>{tool.docs.map((doc) => <li><a href={sourceLink(tool, doc.path)} rel="noopener">{doc.label}</a></li>)}</ul>
+      <h2 id="docs">Where are the source, documentation, issues and license?</h2>
+      <ul>
+        <li><a href={tool.repository} rel="noopener">Source repository on GitHub</a>{!repo.available && <> (GitHub did not answer publicly for it on {polled})</>}</li>
+        {tool.docs.map((doc) => <li><a href={sourceLink(tool, doc.path)} rel="noopener">{doc.label}</a></li>)}
+        {repo.issuesUrl && <li><a href={repo.issuesUrl} rel="noopener">Issue tracker</a></li>}
+        <li><a href={sourceLink(tool, tool.licensePath)} rel="noopener">License: {tool.license}</a></li>
+      </ul>
       <p>{tool.licenseNote}</p>
 
       <h2 id="releases">What changed recently?</h2>
-      <p>{tool.releaseNote} <a href={releaseUrl(tool)} rel="noopener">{tool.releaseLabel ?? 'Release history'}</a>.</p>
+      <p>{tool.releaseNote} {repo.available && <><a href={releaseUrl(tool)} rel="noopener">{tool.releaseLabel ?? 'Release history'}</a>.</>}</p>
+      {
+        !repo.available ? (
+          <p>GitHub did not answer publicly for this repository when it was last polled, on {polled}, so no release data is shown here.</p>
+        ) : releases.length === 0 ? (
+          <p>No releases were published on GitHub as of {polled}.</p>
+        ) : (
+          <>
+            <p>Releases as GitHub publishes them, last polled {polled}. GitHub marks a pre-release as not ready for production; a stable release carries no such mark. Each SHA-256 is the digest GitHub records for the uploaded file. <a href={feed}>Release feed (Atom)</a>.</p>
+            {leading.map((release) => (
+              <section aria-labelledby={`latest-${release.prerelease ? 'pre' : 'stable'}`} class="release-lead">
+                <h3 id={`latest-${release.prerelease ? 'pre' : 'stable'}`}>{release.prerelease ? 'Latest pre-release' : 'Latest stable release'}</h3>
+                <ReleaseEntry anchor level={4} open release={release} />
+              </section>
+            ))}
+            {!latestStable && <p>No stable release has been published; every release so far is a pre-release.</p>}
+            {earlier.length > 0 && (
+              <>
+                <h3 id="release-history">Earlier releases</h3>
+                <ol class="release-list">
+                  {earlier.map((release) => <li><ReleaseEntry anchor level={4} release={release} /></li>)}
+                </ol>
+              </>
+            )}
+          </>
+        )
+      }
+
+      <h2 id="security">How do I report a security problem?</h2>
+      {
+        repo.securityPolicy ? (
+          <p>Follow the repository's <a href={repo.securityPolicy} rel="noopener">security policy</a>.</p>
+        ) : (
+          <p>Report it privately to <a href={SECURITY_CONTACT}>{securityEmail}</a>, the contact in <a href={SECURITY_TXT} rel="noopener">security.txt</a>, rather than in a public issue. The repository publishes no security policy of its own.</p>
+        )
+      }
+
+      <h2 id="contribute">How can I contribute?</h2>
+      {
+        !repo.available ? (
+          <p>The repository was not public on GitHub at the last poll, on {polled}.</p>
+        ) : (
+          <>
+            {issues.length > 0 ? (
+              <>
+                <p>Open issues labelled good first issue or help wanted, as of {polled}:</p>
+                <ul>
+                  {issues.map((item) => (
+                    <li>
+                      <a href={item.url} rel="noopener">#{item.number} {item.title}</a> ({item.labels.join(', ')}, opened <time datetime={isoDay(new Date(item.createdAt))}>{formatDate(new Date(item.createdAt), 'short')}</time>)
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p>No open issues were labelled good first issue or help wanted as of {polled}.</p>
+            )}
+            <ul>
+              {repo.issuesUrl && <li><a href={repo.issuesUrl} rel="noopener">Issue tracker</a></li>}
+              {repo.contributing && <li><a href={repo.contributing} rel="noopener">Contributing guide</a></li>}
+              {repo.codeOfConduct && <li><a href={repo.codeOfConduct} rel="noopener">Code of conduct</a></li>}
+              <li><a href="/contribute/">Ways to contribute across the projects</a></li>
+            </ul>
+          </>
+        )
+      }
       {
         related.length > 0 && (
           <p>

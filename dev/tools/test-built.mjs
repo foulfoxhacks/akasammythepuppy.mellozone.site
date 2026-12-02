@@ -136,3 +136,68 @@ test('the RSS feed and llms.txt link only to built pages', () => {
     assert.ok(existsSync(join(dist, pathname, pathname.endsWith('/') ? 'index.html' : '')), `${link} is built`);
   }
 });
+
+// The project directory, releases and feeds (src/lib/directory.ts). Release data is GitHub's as
+// published in src/data/github-projects.json; nothing may be offered for download unless that data
+// has the file's address.
+const githubProjects = JSON.parse(readFileSync(new URL('../src/data/github-projects.json', import.meta.url), 'utf8'));
+const assetUrls = new Set(githubProjects.projects.flatMap((project) => (project.releases ?? []).flatMap((release) => release.assets.map((asset) => asset.url))));
+const releaseCount = githubProjects.projects.reduce((sum, project) => sum + (project.releases?.length ?? 0), 0);
+
+test('the directory, releases and contribute pages are built and in the sitemap', () => {
+  const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+  for (const path of ['/tools/', '/releases/', '/contribute/']) {
+    assert.ok(pages.some((page) => page.path === path), `${path} is built`);
+    assert.match(sitemap, new RegExp(`<loc>${SITE}${path}</loc>`), `${path} is in the sitemap`);
+  }
+  const directory = pages.find((page) => page.path === '/tools/').html;
+  for (const key of ['q', 'category', 'platform', 'language', 'lifecycle', 'sort']) assert.match(directory, new RegExp(`name="${key}"`), `the directory has a ${key} control`);
+  for (const stage of ['Idea', 'Planning', 'Active', 'Maintenance', 'Paused', 'Archived', 'Discontinued']) assert.match(directory, new RegExp(`<dt>${stage}</dt>`), `${stage} is defined`);
+  // Every project's name and summary are in the HTML, not added by the script.
+  for (const project of JSON.parse(readFileSync(new URL('../../astro/src/data/projects.json', import.meta.url), 'utf8'))) {
+    assert.ok(directory.includes(`href="/tools/${project.slug}/"`), `${project.slug} is listed`);
+  }
+});
+
+test('download links exist only for files in the release data', () => {
+  let downloads = 0;
+  for (const page of pages) {
+    for (const [tag] of page.html.matchAll(/<a\b[^>]*\sdownload\b[^>]*>/g)) {
+      const href = decode(tag.match(/\shref="([^"]+)"/)[1]);
+      assert.ok(assetUrls.has(href), `${href} on ${page.path} is an asset in the release data`);
+      downloads += 1;
+    }
+    for (const [, href] of page.html.matchAll(/\shref="(https:\/\/github\.com\/[^"]+\/releases\/download\/[^"]+)"/g)) {
+      assert.ok(assetUrls.has(decode(href)), `${href} on ${page.path} is an asset in the release data`);
+    }
+  }
+  if (assetUrls.size) assert.ok(downloads > 0, 'the release assets are listed');
+});
+
+test('every release is on /releases/, marked stable or pre-release', () => {
+  const html = pages.find((page) => page.path === '/releases/').html;
+  assert.equal((html.match(/class="release (?:release-pre|release-stable)"/g) ?? []).length, releaseCount);
+  const pre = githubProjects.projects.reduce((sum, project) => sum + (project.releases ?? []).filter((release) => release.prerelease).length, 0);
+  assert.equal((html.match(/class="channel channel-pre"/g) ?? []).length, pre, 'each pre-release is marked');
+  assert.equal((html.match(/class="channel channel-stable"/g) ?? []).length, releaseCount - pre, 'each stable release is marked');
+});
+
+test('release feeds are Atom, one per public project plus the site-wide feed, linking to built pages', () => {
+  const feeds = ['releases.xml', ...githubProjects.projects.filter((project) => project.available).map((project) => `tools/${project.slug}/releases.xml`)];
+  for (const name of feeds) {
+    const xml = readFileSync(join(dist, name), 'utf8');
+    assert.match(xml, /^<\?xml version="1.0" encoding="utf-8"\?>\n<feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom"/, `${name} is an Atom feed`);
+    assert.ok(xml.includes(`<link rel="self" type="application/atom+xml" href="${SITE}/${name}"/>`), `${name} names itself`);
+    assert.doesNotMatch(xml, /<(?:script|img)\b/i, `${name} carries no raw markup`);
+    for (const [, link] of xml.matchAll(/<link rel="alternate" type="text\/html" href="([^"]+)"\/>/g)) {
+      const url = new URL(decode(link));
+      const target = join(dist, url.pathname, 'index.html');
+      assert.ok(existsSync(target), `${link} is built`);
+      if (url.hash) assert.match(readFileSync(target, 'utf8'), new RegExp(`\\sid="${url.hash.slice(1)}"`), `${link} has its anchor`);
+    }
+    for (const [, href] of xml.matchAll(/<link rel="enclosure" href="([^"]+)"/g)) assert.ok(assetUrls.has(decode(href)), `${href} is an asset in the release data`);
+  }
+  for (const project of githubProjects.projects.filter((entry) => !entry.available)) {
+    assert.ok(!existsSync(join(dist, 'tools', project.slug, 'releases.xml')), `no feed for ${project.slug}, whose repository GitHub did not answer for`);
+  }
+});

@@ -7,6 +7,7 @@
 //   npm run sync:github
 
 import { readFile, writeFile } from 'node:fs/promises';
+import { toolFetch } from './lib/http.mjs';
 
 const USER = 'foulfoxhacks';
 const OUTPUT = new URL('../src/data/github-repos.json', import.meta.url);
@@ -14,7 +15,7 @@ const OUTPUT = new URL('../src/data/github-repos.json', import.meta.url);
 const headers = { Accept: 'application/vnd.github+json', 'User-Agent': `${USER}-dev-site` };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
-const response = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed&type=owner`, { headers });
+const response = await toolFetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed&type=owner`, { headers });
 if (!response.ok) {
   console.error(`GitHub answered ${response.status}; ${OUTPUT.pathname} is unchanged.`);
   process.exit(1);

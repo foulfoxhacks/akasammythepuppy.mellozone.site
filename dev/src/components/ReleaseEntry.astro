@@ -1,0 +1,69 @@
+---
+// One GitHub release as published: tag, title, channel, date, the files attached to it (each with
+// the SHA-256 GitHub records for it, when it records one) and the release notes.
+// A file is listed only when the release data has its download address.
+import { formatDate, isoDay } from '../lib/content';
+import { formatBytes, releaseAnchor, releaseChannel, renderNotes, slugify, type Release } from '../lib/directory';
+
+interface Props {
+  release: Release;
+  /** Heading level for the release title; the notes' own headings start one below it. */
+  level?: 3 | 4;
+  /** Shown before the tag, on the site-wide release list. */
+  project?: { name: string; href: string };
+  /** Open the release notes (the latest release); the rest start closed. */
+  open?: boolean;
+  /** Give the entry its #release-<tag> anchor (the project page's release history). */
+  anchor?: boolean;
+}
+
+const { release, level = 3, project, open = false, anchor = false } = Astro.props;
+const Heading = `h${level}` as 'h3' | 'h4';
+const published = new Date(release.publishedAt);
+// Unique on its page: a release appears once on a project page, and once per project on /releases/.
+const labelId = `files-${slugify(`${project?.name ?? ''} ${release.tag}`)}`;
+const notes = release.body ? renderNotes(release.body, level + 1) : '';
+---
+
+<article class:list={['release', release.prerelease ? 'release-pre' : 'release-stable']} id={anchor ? releaseAnchor(release) : undefined}>
+  <Heading class="release-title">
+    {project && <><a href={project.href}>{project.name}</a> </>}
+    <a href={release.url} rel="noopener">{release.tag}</a>
+    {release.name !== release.tag && <span class="release-name">{release.name}</span>}
+  </Heading>
+  <p class="release-meta">
+    <span class:list={['channel', release.prerelease ? 'channel-pre' : 'channel-stable']}>{releaseChannel(release)}</span>
+    <span>Published <time datetime={isoDay(published)}>{formatDate(published)}</time></span>
+  </p>
+  {
+    release.assets.length > 0 ? (
+      <div class="table-scroll">
+        <p class="assets-label" id={labelId}>Files attached to {release.tag}</p>
+        <table aria-labelledby={labelId} class="assets">
+          <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">SHA-256</th></tr></thead>
+          <tbody>
+            {release.assets.map((asset) => (
+              <tr>
+                <th scope="row"><a download href={asset.url} rel="noopener">{asset.name}</a></th>
+                <td class="nowrap">{formatBytes(asset.size)}</td>
+                <td>{asset.sha256 ? <><code class="hash">{asset.sha256}</code>{asset.sha256InNotes && <span class="hash-note"> (also in the release notes)</span>}</> : 'Not recorded'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p class="release-none">No files are attached to this release.</p>
+    )
+  }
+  {
+    notes ? (
+      <details class="release-notes" open={open}>
+        <summary>Release notes</summary>
+        <div class="prose" set:html={notes} />
+      </details>
+    ) : (
+      <p class="release-none">This release has no notes.</p>
+    )
+  }
+</article>

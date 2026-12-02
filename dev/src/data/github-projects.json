@@ -1,0 +1,250 @@
+{
+  "polledAt": "2026-12-02",
+  "source": "https://api.github.com",
+  "projects": [
+    {
+      "slug": "seo-index-variscripts",
+      "repository": "https://github.com/foulfoxhacks/SEO-INDEX-VariScripts",
+      "available": true,
+      "url": "https://github.com/foulfoxhacks/SEO-INDEX-VariScripts",
+      "archived": false,
+      "pushedAt": "2026-09-07T21:48:52Z",
+      "defaultBranch": "main",
+      "hasIssues": true,
+      "issuesUrl": "https://github.com/foulfoxhacks/SEO-INDEX-VariScripts/issues",
+      "topics": [],
+      "contributing": null,
+      "codeOfConduct": null,
+      "securityPolicy": null,
+      "releases": [],
+      "goodFirstIssues": [],
+      "helpWanted": []
+    },
+    {
+      "slug": "pearconnect",
+      "repository": "https://github.com/foulfoxhacks/PearConnect-Song-Requests",
+      "available": false
+    },
+    {
+      "slug": "tikcord",
+      "repository": "https://github.com/foulfoxhacks/TikCord-Presence",
+      "available": true,
+      "url": "https://github.com/foulfoxhacks/TikCord-Presence",
+      "archived": false,
+      "pushedAt": "2026-09-07T21:49:26Z",
+      "defaultBranch": "main",
+      "hasIssues": true,
+      "issuesUrl": "https://github.com/foulfoxhacks/TikCord-Presence/issues",
+      "topics": [],
+      "contributing": null,
+      "codeOfConduct": null,
+      "securityPolicy": null,
+      "releases": [
+        {
+          "tag": "v1.0.1",
+          "name": "v1.0.1 - TikTok Discord RPC",
+          "url": "https://github.com/foulfoxhacks/TikCord-Presence/releases/tag/v1.0.1",
+          "prerelease": false,
+          "publishedAt": "2026-05-13T15:50:41Z",
+          "body": "Patch release for TikTok Discord RPC.\n\n- Fixes TikTok reconnect handling after disconnects and stream end.\n- Adds npm package metadata and a package lockfile.\n- Pins protobufjs through npm overrides to clear security advisories.\n- Cleans README encoding so GitHub renders it correctly.",
+          "assets": []
+        },
+        {
+          "tag": "releases",
+          "name": "v1.0.0 — TikTok Discord RPC",
+          "url": "https://github.com/foulfoxhacks/TikCord-Presence/releases/tag/releases",
+          "prerelease": false,
+          "publishedAt": "2026-05-02T07:38:40Z",
+          "body": "",
+          "assets": []
+        }
+      ],
+      "goodFirstIssues": [],
+      "helpWanted": []
+    },
+    {
+      "slug": "unitycord",
+      "repository": "https://github.com/foulfoxhacks/UnityCord-Presence",
+      "available": true,
+      "url": "https://github.com/foulfoxhacks/UnityCord-Presence",
+      "archived": false,
+      "pushedAt": "2026-09-07T21:49:39Z",
+      "defaultBranch": "main",
+      "hasIssues": true,
+      "issuesUrl": "https://github.com/foulfoxhacks/UnityCord-Presence/issues",
+      "topics": [],
+      "contributing": null,
+      "codeOfConduct": null,
+      "securityPolicy": null,
+      "releases": [
+        {
+          "tag": "release",
+          "name": "v1.0.0 — Unity Discord RPC",
+          "url": "https://github.com/foulfoxhacks/UnityCord-Presence/releases/tag/release",
+          "prerelease": false,
+          "publishedAt": "2026-05-02T07:55:17Z",
+          "body": "",
+          "assets": []
+        }
+      ],
+      "goodFirstIssues": [],
+      "helpWanted": []
+    },
+    {
+      "slug": "rank-math-nextjs",
+      "repository": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS",
+      "available": true,
+      "url": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS",
+      "archived": false,
+      "pushedAt": "2026-09-07T21:49:53Z",
+      "defaultBranch": "main",
+      "hasIssues": true,
+      "issuesUrl": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS/issues",
+      "topics": [
+        "app-router",
+        "headless-seo",
+        "nextjs",
+        "rank-math",
+        "seo",
+        "typescript"
+      ],
+      "contributing": null,
+      "codeOfConduct": null,
+      "securityPolicy": null,
+      "releases": [],
+      "goodFirstIssues": [],
+      "helpWanted": []
+    },
+    {
+      "slug": "sdrnova-t25",
+      "repository": "https://github.com/foulfoxhacks/SDRNova-T25",
+      "available": true,
+      "url": "https://github.com/foulfoxhacks/SDRNova-T25",
+      "archived": false,
+      "pushedAt": "2026-11-21T22:10:38Z",
+      "defaultBranch": "main",
+      "hasIssues": true,
+      "issuesUrl": "https://github.com/foulfoxhacks/SDRNova-T25/issues",
+      "topics": [
+        "android",
+        "android-app",
+        "android-application",
+        "kotlin",
+        "kotlin-android",
+        "nooelec",
+        "reciever",
+        "rtl-sdr",
+        "sdr"
+      ],
+      "contributing": null,
+      "codeOfConduct": null,
+      "securityPolicy": null,
+      "releases": [
+        {
+          "tag": "v0.4.2",
+          "name": "SDRNova T25 0.4.2 (RadioReference key built in)",
+          "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/tag/v0.4.2",
+          "prerelease": true,
+          "publishedAt": "2026-11-03T14:25:02Z",
+          "body": "Sixth test build. **Pre-release: still untested on real hardware.** Please report what your radio and phone do.\n\n### New in 0.4.2\n- **RadioReference works without an app key:** this build has an app key built in, so RadioReference import only asks for your username and password. A Premium Subscription is still needed.\n\nEverything else is the same as [0.4.1](https://github.com/foulfoxhacks/SDRNova-T25/releases/tag/v0.4.1): the USB streaming fix, the scanner-style interface, Auto mode, the DSD+-style talkgroup and radio lists, Hold/Skip/Lock out, control channel hunting, DMR Tier III trunking, the Wi-Fi web dashboard and RadioReference import.\n\n### Install\nSideload `SDRNova-T25-0.4.2.apk` on Android 8.0 or newer. It installs over earlier builds and is signed with the same development key.\n\nSHA-256: `77F9A258E9833A67A2A88C7E8B71E73E58F8B02B275537ADCBA3C32C37D00918`",
+          "assets": [
+            {
+              "name": "SDRNova-T25-0.4.2.apk",
+              "size": 6985566,
+              "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/download/v0.4.2/SDRNova-T25-0.4.2.apk",
+              "sha256": "77f9a258e9833a67a2a88c7e8b71e73e58f8b02b275537adcba3c32c37d00918",
+              "sha256InNotes": true
+            }
+          ]
+        },
+        {
+          "tag": "v0.4.1",
+          "name": "SDRNova T25 0.4.1 (USB fix, new interface, DSD+-style features)",
+          "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/tag/v0.4.1",
+          "prerelease": true,
+          "publishedAt": "2026-11-03T04:38:44Z",
+          "body": "Fifth test build. **Pre-release: still untested on real hardware.** Please report what your radio and phone do.\n\n### Fixed\n- **USB radios stopped as soon as they started** with \"Attempt to invoke virtual method 'int android.hardware.usb.UsbEndpoint.getAddress()' on a null object reference\". Every USB transfer was being set up with an empty endpoint, so RTL-SDR, HackRF and Airspy all failed the moment streaming began. They now share one streaming path that uses the right endpoint, reports a clear error if Android can't set up the transfers, and cleans up properly on Stop.\n\n### New in 0.4.1\n- **New scanner-style interface:** five screens behind a bottom bar (Scanner, Calls, Channels, Spectrum, Settings). The scanner screen shows lock status, site, frequency, NAC and signal, then the current call in large type with its talkgroup, radio and timer, then the recent calls.\n- **Auto mode:** runs the P25 and DMR decoders side by side on one frequency and decodes whichever is there, showing what it found.\n- **Talkgroup and radio lists (Calls → Groups / Radios):** every talkgroup and radio heard is added with a hit count and when it was last heard. Name them, set a priority (lower plays first) or lock them out. The lists import and export as DSD+ `DSDPlus.groups` and `DSDPlus.radios` files.\n- **Hold, Skip and Lock out** on the call being played: hold follows and plays only that talkgroup, skip drops the call until it's over, lock out adds it to the groups list.\n- **Decode-quality meter** on the scanner screen.\n- **Control channel hunting:** when a P25 control channel goes quiet, the radio tries the site's other control channels (from its own broadcasts and the playlist's alternate frequencies) until one has sync.\n- **DMR Tier III trunking:** voice grants are followed onto the right repeater and timeslot. It needs a map of channel numbers to frequencies: sdrtrunk playlists bring theirs, or type `LCN, MHz` lines in Settings.\n- **Wi-Fi web dashboard:** manage channels and talkgroup aliases, and import or export sdrtrunk playlists, from a browser on the same network. Every request needs a 6-digit PIN shown on the phone.\n- **RadioReference import:** sign in with a Premium Subscription, look up a zip code, and add a county's trunked systems or conventional frequencies. This build doesn't bundle a RadioReference app key; paste your own in the app.\n\n### Still missing\n- DMR Capacity Plus and Connect Plus trunking, DMR late entry and talker alias.\n- AM and single-frequency Phase 2 channels from a playlist import but aren't decoded.\n- Streaming (Broadcastify, Icecast).\n\n### Install\nSideload `SDRNova-T25-0.4.1.apk` on Android 8.0 or newer. It installs over earlier builds and is signed with the same development key.\n\nSHA-256: `C93FD4DDE6E390323CE2B9263224267F5C14890F705984B79F8F448A8D14FA34`",
+          "assets": [
+            {
+              "name": "SDRNova-T25-0.4.1.apk",
+              "size": 6985566,
+              "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/download/v0.4.1/SDRNova-T25-0.4.1.apk",
+              "sha256": "c93fd4dde6e390323ce2b9263224267f5c14890f705984b79f8f448a8d14fa34",
+              "sha256InNotes": true
+            }
+          ]
+        },
+        {
+          "tag": "v0.4.0",
+          "name": "SDRNova T25 0.4.0 (sdrtrunk playlists, scan, simulcast, recording)",
+          "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/tag/v0.4.0",
+          "prerelease": true,
+          "publishedAt": "2026-10-29T04:26:05Z",
+          "body": "Fourth test build. **Pre-release: still untested on real hardware.** Please report what your radio and phone do.\n\n### New in 0.4.0\n- **Built-in vocoder:** JMBE (IMBE and AMBE+2) is now part of the app, so P25 Phase 1, Phase 2 and DMR voice play with nothing extra to install. See [docs/VOCODER.md](https://github.com/foulfoxhacks/SDRNova-T25/blob/main/docs/VOCODER.md).\n- **sdrtrunk playlist import and export (Channels tab):** bring over `playlist_v4.xml` from sdrtrunk with its channels, alias lists and aliases (talkgroups, talkgroup ranges, radio IDs, priority, record and \"do not monitor\"). Tap a channel to listen; the dongle retunes when the channel is outside the band in view. Export writes sdrtrunk's format back.\n- **Scan:** cycles the ticked channels (any mix of P25, DMR and NBFM), stops on a call or open squelch, and waits for the reply before moving on. Hold and Skip are on the status card; listen and wait times are in Setup.\n- **P25 simulcast (LSM):** a CQPSK demodulator for simulcast sites, picked up from sdrtrunk's LSM setting or the Simulcast switch in Setup. Set your ppm correction first: it can only pull in about ±2 kHz of error.\n- **Talkgroup lockout and priority:** locked-out talkgroups aren't followed or played. When every voice channel is busy, a higher-priority call takes over the lowest-priority one, and the speaker too.\n- **Call recording:** WAV files in Music/SDRNova T25. Off, talkgroups marked record in sdrtrunk (the default, as in sdrtrunk), or every call including NBFM.\n- **Waterfall and live controls:** a waterfall under the spectrum, tap to tune, and RF gain and volume in dB on the main screen, applied without restarting.\n- **Also:** voice on a single P25 frequency (conventional) now plays, a Heard list keeps calls from every channel, the event log can be shared, and once the control channel locks the app offers a one-tap ppm correction.\n\n### Still missing\n- Rotating through a P25 control channel's alternate frequencies (imported, but only the first is used).\n- AM and single-frequency Phase 2 channels from a playlist import but show as not decoded yet.\n- Streaming (Broadcastify, Icecast).\n- Following trunked DMR (Tier III, Capacity Plus, Connect Plus), DMR late entry, Phase 2 on 4-slot channels, E4000 over USB, and Phase 1 HDU/TDULC decoding.\n\n### Install\nSideload `SDRNova-T25-0.4.0.apk` on Android 8.0 or newer. It installs over earlier builds and is signed with the same development key.\n\nSHA-256: `A3E7FEECAA5A18E2DDA78A43AC3ADCF020F7F98FEA69CE48F8B367C4E1DA1CFF`",
+          "assets": [
+            {
+              "name": "SDRNova-T25-0.4.0.apk",
+              "size": 6833134,
+              "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/download/v0.4.0/SDRNova-T25-0.4.0.apk",
+              "sha256": "a3e7feecaa5a18e2dda78a43ac3adcf020f7f98fea69ce48f8b367c4e1da1cff",
+              "sha256InNotes": true
+            }
+          ]
+        },
+        {
+          "tag": "v0.3.0",
+          "name": "SDRNova T25 0.3.0 (P25 Phase 2, DMR)",
+          "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/tag/v0.3.0",
+          "prerelease": true,
+          "publishedAt": "2026-10-29T03:36:37Z",
+          "body": "Third test build. **Pre-release: still untested on real hardware.** Please report what your radio and phone do.\n\n### New in 0.3.0\n- **P25 Phase 2 voice channels:** grants on Phase 2 (2-slot TDMA) channels are followed per timeslot instead of skipped, and both timeslots on a frequency share one demodulator. The channel's scrambling is seeded from the site IDs on the control channel, so the app waits for the network status broadcast before following Phase 2 calls. Talkgroup, radio ID and encryption come from in-call signalling, and the call closes when the radio unkeys.\n- **DMR:** new selectable mode for monitoring one frequency (repeater or direct mode). It shows talkgroup and radio ID per timeslot from each call's header, ends calls on their terminator, picks up voice when you tune in mid-call, and logs control messages including Tier III channel grants.\n- **Voice audio, with a vocoder you supply:** Phase 2 and DMR voice is AMBE+2, decoded through the same plug-in vocoder approach as Phase 1. It uses JMBE's `AMBE` codec if you supply one; nothing is bundled. See [docs/VOCODER.md](https://github.com/foulfoxhacks/SDRNova-T25/blob/main/docs/VOCODER.md).\n\n### Still missing\n- Following trunked DMR (Tier III, Capacity Plus, Connect Plus). Grants give logical channel numbers, and there's no screen yet for the channel-number-to-frequency table.\n- DMR late-entry talkgroup (embedded link control), data and talker alias.\n- Phase 2 on 4-slot (25 kHz) channels and Phase 2 control channels.\n- E4000 over USB (it works through `rtl_tcp`).\n- Phase 1 HDU decoding and TDULC link control.\n\n### Install\nSideload `SDRNova-T25-0.3.0.apk` on Android 8.0 or newer. It installs over 0.1.0 and 0.2.0, and is signed with the same development key.\n\nSHA-256: `30EAADCED585E24F35E468A7622D21B1C94C14532A4EDCFFEE29AAA8E8FBCA9F`",
+          "assets": [
+            {
+              "name": "SDRNova-T25-0.3.0.apk",
+              "size": 6636526,
+              "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/download/v0.3.0/SDRNova-T25-0.3.0.apk",
+              "sha256": "30eaadced585e24f35e468a7622d21b1c94c14532a4edcffee29aaa8e8fbca9f",
+              "sha256InNotes": true
+            }
+          ]
+        },
+        {
+          "tag": "v0.2.0",
+          "name": "SDRNova T25 0.2.0 (voice following, HackRF, Airspy)",
+          "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/tag/v0.2.0",
+          "prerelease": true,
+          "publishedAt": "2026-10-28T13:55:16Z",
+          "body": "Second test build. **Pre-release: still untested on real hardware.** Please report what your radio and phone do.\n\n### New in 0.2.0\n- **Voice channel following:** grants on the control channel open up to four voice channels, decoded at the same time from the same tuner when they fall within its bandwidth (about ±1 MHz at 2.4 MS/s). Set the tuner centre and voice-channel count in Setup.\n- **Voice decoding:** each call's talkgroup and radio ID from link control, encryption detection from the encryption sync, and the end of each call from its terminator.\n- **Voice audio, with a vocoder you supply:** no IMBE decoder is bundled. Import a JMBE provider jar in Setup, or compile one into your own build. See [docs/VOCODER.md](https://github.com/foulfoxhacks/SDRNova-T25/blob/main/docs/VOCODER.md). Untested with a real JMBE build so far. Without one, calls are followed and logged but play no audio.\n- **AMBTC grants:** multi-block group voice grants with explicit channels.\n- **HackRF One:** 2.4, 4.8 or 8 MS/s.\n- **Airspy R2 and Mini:** the real-to-I/Q conversion is ported from sdrtrunk. Use a powered OTG hub.\n- **FC0013 RTL-SDR dongles.**\n- **Sample rate choice:** 0.96, 1.92 or 2.4 MS/s for RTL-SDR and `rtl_tcp`.\n\n### Still missing\n- P25 Phase 2 TDMA and DMR\n- E4000 over USB. It works through `rtl_tcp`, as do FC0012 and FC2580.\n- HDU decoding and TDULC link control; AMBTC types other than group voice grants\n\n### Install\nSideload `SDRNova-T25-0.2.0.apk` on Android 8.0 or newer. It installs over 0.1.0. This build is signed with the same development key as 0.1.0, not a release key.\n\nSHA-256: `ABD8395B07F91AAAA6AA92003166CC9441CB16B292C5A598C953DE344D41BE88`",
+          "assets": [
+            {
+              "name": "SDRNova-T25-0.2.0.apk",
+              "size": 6603754,
+              "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/download/v0.2.0/SDRNova-T25-0.2.0.apk",
+              "sha256": "abd8395b07f91aaaa6aa92003166cc9441cb16b292c5a598c953de344d41be88",
+              "sha256InNotes": true
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.0",
+          "name": "SDRNova T25 0.1.0 (first test build)",
+          "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/tag/v0.1.0",
+          "prerelease": true,
+          "publishedAt": "2026-10-28T10:07:02Z",
+          "body": "First test build of SDRNova T25. **Pre-release: untested on real hardware so far.** Please report what your dongle and phone do.\n\n### Works in this build\n- RTL-SDR over USB OTG: R820T, R820T2 and R828D tuners, including the RTL-SDR Blog V3 and V4\n- `rtl_tcp` network source, as a fallback or for a remote dongle\n- P25 Phase 1 control channel decoding: TSBK messages, band plan, site identity (WACN/system/RFSS/site), voice grants resolved to frequencies, active and recent calls, talkgroup aliases (RadioReference CSV works)\n- Analog NBFM with noise squelch and audio\n- Spectrum view, frequency correction (ppm), gain, bias tee\n- Runs in the background as a foreground service\n\n### Not in this build\n- **No P25 voice audio.** There is no IMBE vocoder yet.\n- No following of voice grants onto traffic channels: one tuner, one channel\n- No Phase 2, DMR or other protocols; no E4000/FC0012/FC0013 tuners, Airspy or HackRF\n\n### Install\nSideload `SDRNova-T25-0.1.0.apk` on Android 8.0 or newer. Plug the dongle in through a USB OTG adapter, accept the USB prompt, set the control channel frequency on the Setup tab, then press Start.\n\nThis APK is signed with a development key, not a release key. A future build signed with the release key won't install over it, so uninstall this one first.\n\nSHA-256: `C2924D99A77679CA9EFC29616E92DB3750636D67139AB15462E76CF9F86EC9F1`\n\nBuild instructions: [docs/BUILD.md](https://github.com/foulfoxhacks/SDRNova-T25/blob/main/docs/BUILD.md)",
+          "assets": [
+            {
+              "name": "SDRNova-T25-0.1.0.apk",
+              "size": 6554558,
+              "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/download/v0.1.0/SDRNova-T25-0.1.0.apk",
+              "sha256": "c2924d99a77679ca9efc29616e92db3750636d67139ab15462e76cf9f86ec9f1",
+              "sha256InNotes": true
+            }
+          ]
+        }
+      ],
+      "goodFirstIssues": [],
+      "helpWanted": []
+    }
+  ]
+}

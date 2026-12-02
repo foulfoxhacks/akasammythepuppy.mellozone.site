@@ -1676,6 +1676,215 @@ td.nowrap:first-child {
   overflow-x: auto;
 }
 
+/* The project directory: search, filters and sorting above the cards. */
+.directory-tools {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .9rem 1rem;
+  align-items: end;
+  margin: 0 0 1.6rem;
+  padding: 1.1rem 1.2rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.directory-tools[hidden] {
+  display: none;
+}
+.directory-field {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  margin: 0;
+  min-width: 0;
+}
+.directory-search {
+  grid-column: 1 / -1;
+}
+.directory-sort {
+  grid-column: span 2;
+}
+.directory-field label {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 600;
+}
+.directory-field input,
+.directory-field select {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: .45rem .7rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: .7rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: .95rem;
+}
+.directory-field input:focus-visible,
+.directory-field select:focus-visible {
+  border-color: var(--ink);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.directory-count {
+  grid-column: 1 / span 4;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .8rem;
+}
+.directory-reset {
+  grid-column: 5 / -1;
+  margin: 0;
+  text-align: right;
+}
+.directory-empty[hidden] {
+  display: none;
+}
+.project-facts {
+  display: grid;
+  gap: .3rem;
+  margin: 0;
+  font-size: .85rem;
+}
+.project-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .5rem;
+}
+.project-facts dt {
+  color: var(--faint);
+  font-weight: 600;
+}
+.project-facts dt::after {
+  content: ":";
+}
+.project-facts dd {
+  margin: 0;
+  color: var(--muted);
+}
+.lifecycle-terms dt {
+  font-weight: 700;
+}
+
+/* GitHub releases: stable and pre-release marked apart, attached files with their checksums. */
+.release-list,
+.prose .release-list {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.prose .release-list > li {
+  margin: 0;
+  padding: 0;
+}
+.prose .release-list > li::before,
+.prose .release-list > li::marker {
+  content: none;
+}
+.release {
+  margin: 1rem 0 0;
+  padding: 1rem 1.2rem;
+  border: 1.5px solid var(--line);
+  border-left-width: .4rem;
+  border-radius: .9rem;
+  background: var(--surface);
+}
+.release-list .release {
+  margin: 0;
+}
+.release-stable {
+  border-left-color: var(--tone-4-fg);
+}
+.release-pre {
+  border-left-color: var(--tone-1-fg);
+  border-left-style: dashed;
+}
+.release-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .6rem;
+  margin: 0;
+  font-size: 1.2rem;
+}
+.release-name {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: .95rem;
+  font-weight: 500;
+}
+.release-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem .8rem;
+  margin: .45rem 0 .6rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.channel {
+  padding: .1rem .55rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+.channel-stable {
+  background: var(--tone-4-bg);
+  color: var(--tone-4-fg);
+}
+.channel-pre {
+  border: 1.5px dashed var(--tone-1-fg);
+  background: var(--tone-1-bg);
+  color: var(--tone-1-fg);
+}
+.release-none {
+  color: var(--muted);
+  font-size: .9rem;
+}
+table.assets {
+  width: 100%;
+  font-size: .85rem;
+}
+.assets-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: .8rem;
+}
+table.assets {
+  margin-top: .3rem;
+}
+.hash {
+  font-size: .72rem;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.hash-note {
+  color: var(--faint);
+  font-size: .75rem;
+}
+.release-notes {
+  margin-top: .6rem;
+}
+.release-notes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.release-notes .prose {
+  margin-top: .5rem;
+}
+.release-notes h5,
+.release-notes h6 {
+  margin: 1rem 0 .3rem;
+  font-size: 1rem;
+}
+
 /* The footer. */
 .footer {
   margin-top: clamp(5rem, 4rem + 4vw, 8rem);
@@ -1947,5 +2156,28 @@ td.nowrap:first-child {
   }
   * {
     box-shadow: none !important;
+  }
+}
+
+@media (max-width: 52rem) {
+  .directory-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .directory-count {
+    grid-column: 1 / 2;
+  }
+  .directory-reset {
+    grid-column: 2 / -1;
+  }
+}
+@media (max-width: 30rem) {
+  .directory-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .directory-sort,
+  .directory-count,
+  .directory-reset {
+    grid-column: 1 / -1;
+    text-align: left;
   }
 }

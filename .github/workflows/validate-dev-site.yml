@@ -12,6 +12,7 @@ on:
       - "astro/src/lib/**"
       - "astro/src/content/changelog/**"
       - "astro/public/robots.txt"
+      - "astro/public/.well-known/security.txt"
       - "astro/public/assets/images/**"
       - "astro/public/assets/fonts/**"
       - ".github/workflows/validate-dev-site.yml"
@@ -25,6 +26,7 @@ on:
       - "astro/src/lib/**"
       - "astro/src/content/changelog/**"
       - "astro/public/robots.txt"
+      - "astro/public/.well-known/security.txt"
       - "astro/public/assets/images/**"
       - "astro/public/assets/fonts/**"
       - ".github/workflows/validate-dev-site.yml"
@@ -68,6 +70,9 @@ jobs:
       - name: Validate Worker JavaScript
         run: node --check worker/src/worker.js && node --check worker/src/hosts.js && node --check worker/src/spotify.js
 
+      - name: GitHub sync tests (release, asset and checksum handling)
+        run: npm run test:tools
+
       - name: Worker tests (redirects, headers, caching, Spotify endpoint)
         run: npm run test:worker
 
@@ -93,4 +98,5 @@ jobs:
             dev/package-lock.json
             dev/wrangler.jsonc
             dev/src/data/github-repos.json
+            dev/src/data/github-projects.json
           if-no-files-found: warn

@@ -1,7 +1,40 @@
 {
-  "polledAt": "2026-11-16",
+  "polledAt": "2026-12-02",
   "source": "https://github.com/foulfoxhacks",
   "repos": [
+    {
+      "name": "MelloGram",
+      "url": "https://github.com/foulfoxhacks/MelloGram",
+      "description": "A customisable Telegram client for Windows, Linux and Android (iOS and macOS from the same code), written in Rust. MelloGram brings the client-mod experience popularised by Vencord — plugin manager, themes, QuickCSS, backup & restore — to Telegram, as a first-class client instead of a patch.",
+      "language": "Rust",
+      "homepage": "http://mellogram.foulfoxhacks.dev/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-02T12:08:37Z"
+    },
+    {
+      "name": "betteryts",
+      "url": "https://github.com/foulfoxhacks/betteryts",
+      "description": "BetterYTS by FoulFoxHacks — ad-free YouTube search API + front page with SponsorBlock, DeArrow, Return YouTube Dislike and VRChat redirects. Runs on Cloudflare Workers.",
+      "language": "JavaScript",
+      "homepage": "https://yts.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-02T11:09:52Z"
+    },
+    {
+      "name": "betteryts-music",
+      "url": "https://github.com/foulfoxhacks/betteryts-music",
+      "description": "BetterYTS Music by FoulFoxHacks: ad-free Android music app (Rust core + Kotlin/Compose) on the BetterYTS API.",
+      "language": "Kotlin",
+      "homepage": "https://yts.foulfoxhacks.dev/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-02T07:20:20Z"
+    },
     {
       "name": "vpm",
       "url": "https://github.com/foulfoxhacks/vpm",
@@ -11,29 +44,18 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-11-16T08:42:20Z"
+      "pushedAt": "2026-11-27T14:22:15Z"
     },
     {
-      "name": "betteryts-vrchat",
-      "url": "https://github.com/foulfoxhacks/betteryts-vrchat",
-      "description": "BetterYTS by FoulFoxHacks for VRChat: in-world ad-free YouTube search, ProTV adapter and Unity editor tools (VPM packages).",
-      "language": "C#",
-      "homepage": "https://vpm.foulfoxhacks.dev",
+      "name": "Ametherian-NodeJS",
+      "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS",
+      "description": "Ametherian is a new kind of Node library ecosystem: modular developer tools designed around clear interfaces, security-conscious defaults, and maintainable engineering.",
+      "language": "HTML",
+      "homepage": "https://ametherian.foulfoxhacks.dev/",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-11-16T06:03:14Z"
-    },
-    {
-      "name": "betteryts",
-      "url": "https://github.com/foulfoxhacks/betteryts",
-      "description": "BetterYTS by FoulFoxHacks — ad-free YouTube search API + front page with SponsorBlock, DeArrow, Return YouTube Dislike and VRChat redirects. Runs on Cloudflare Workers.",
-      "language": "TypeScript",
-      "homepage": "https://yts.foulfoxhacks.dev",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-11-16T06:01:02Z"
+      "pushedAt": "2026-11-27T09:16:41Z"
     },
     {
       "name": "mellozone-android",
@@ -44,29 +66,18 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-11-11T23:50:47Z"
+      "pushedAt": "2026-11-26T11:34:42Z"
     },
     {
-      "name": "motorola_lineageos_mona_a16",
-      "url": "https://github.com/foulfoxhacks/motorola_lineageos_mona_a16",
-      "description": "A full Lineage OS port for Motorola G 5G devices as a public secondary repository.",
-      "language": "PowerShell",
-      "homepage": "",
-      "fork": false,
+      "name": "cargo-ndk",
+      "url": "https://github.com/foulfoxhacks/cargo-ndk",
+      "description": "Compile Rust projects with the Android NDK without hassle",
+      "language": "Rust",
+      "homepage": "https://lib.rs/crates/cargo-ndk",
+      "fork": true,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-11-11T01:10:02Z"
-    },
-    {
-      "name": "SDRNova-T25",
-      "url": "https://github.com/foulfoxhacks/SDRNova-T25",
-      "description": "An Android Built Trunking Scanner App for Android - Because SDRTrunk didn't exist in APK form!",
-      "language": "Kotlin",
-      "homepage": "https://sdrnova.foulfoxhacks.dev",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-11-03T14:25:02Z"
+      "pushedAt": "2026-11-26T11:32:47Z"
     },
     {
       "name": "social-poller",
@@ -77,7 +88,40 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-09-11T00:24:27Z"
+      "pushedAt": "2026-11-25T08:05:44Z"
+    },
+    {
+      "name": "BetterYTS-Ecosystem",
+      "url": "https://github.com/foulfoxhacks/BetterYTS-Ecosystem",
+      "description": "Proposed feature and implementation and release notice, public facing repo for indexing/visibility notice and proof.  [CODE ISNT HOSTED HERE, ITS IN ITS RESPECTIVE RELEASE REPOS]",
+      "language": "",
+      "homepage": "https://yts.foulfoxhacks.dev/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-11-22T21:18:34Z"
+    },
+    {
+      "name": "SDRNova-T25",
+      "url": "https://github.com/foulfoxhacks/SDRNova-T25",
+      "description": "An Android Built Trunking Scanner App for Android - Because SDRTrunk didn't exist in APK form!",
+      "language": "Kotlin",
+      "homepage": "https://sdrnova.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-11-21T22:10:38Z"
+    },
+    {
+      "name": "betteryts-vrchat",
+      "url": "https://github.com/foulfoxhacks/betteryts-vrchat",
+      "description": "BetterYTS by FoulFoxHacks for VRChat: in-world ad-free YouTube search, ProTV adapter and Unity editor tools (VPM packages).",
+      "language": "C#",
+      "homepage": "https://vpm.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-11-21T22:07:03Z"
     },
     {
       "name": "Temperature-Converter-But-Its-GAY",
@@ -133,17 +177,6 @@
       "archived": false,
       "stars": 1,
       "pushedAt": "2026-09-07T21:49:26Z"
-    },
-    {
-      "name": "PearConnect-Song-Requests",
-      "url": "https://github.com/foulfoxhacks/PearConnect-Song-Requests",
-      "description": "Local-first song requests for Pear Desktop with desktop/CLI workflows and streaming integrations.",
-      "language": "JavaScript",
-      "homepage": "https://pearconnect.mellozone.site/",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-09-07T21:49:13Z"
     },
     {
       "name": "SEO-INDEX-VariScripts",

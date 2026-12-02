@@ -8,6 +8,9 @@ import { getCollection } from 'astro:content';
 import { AUTHOR, CREATOR_SITE, PROJECT_REVIEW_DATE, SOCIAL_LINKS, projects } from './shared';
 import { entryModified, entryPath, published } from './content';
 import { ABOUT_UPDATED } from './about';
+import { GITHUB_POLLED, allReleases } from './directory';
+
+const releaseDates = (slug: string) => allReleases.filter(({ entry }) => entry.project.slug === slug).map(({ release }) => new Date(release.publishedAt));
 
 /** The creator site's Person, by the same @id, so both sites describe one person. */
 export const PERSON_ID = `${CREATOR_SITE}/#sammy`;
@@ -79,8 +82,10 @@ export async function indexableRoutes(): Promise<Route[]> {
   const routes: Route[] = [
     { path: '/', title: 'Home', lastmod: latest([reviewed, about, ...changeDates, ...postDates]) },
     { path: '/about/', title: 'About', lastmod: about },
-    { path: '/tools/', title: 'Projects', lastmod: reviewed },
-    ...projects.map((tool) => ({ path: `/tools/${tool.slug}/`, title: tool.name, lastmod: new Date(`${tool.reviewed}T12:00:00Z`) })),
+    { path: '/tools/', title: 'Projects', lastmod: latest([reviewed, ...allReleases.map(({ release }) => new Date(release.publishedAt))]) },
+    ...projects.map((tool) => ({ path: `/tools/${tool.slug}/`, title: tool.name, lastmod: latest([new Date(`${tool.reviewed}T12:00:00Z`), ...releaseDates(tool.slug)]) })),
+    { path: '/releases/', title: 'Releases', lastmod: latest([reviewed, ...allReleases.map(({ release }) => new Date(release.publishedAt))]) },
+    { path: '/contribute/', title: 'Contribute', lastmod: new Date(`${GITHUB_POLLED}T12:00:00Z`) },
     { path: '/case-studies/', title: 'Case studies', lastmod: latest(studies.map((study) => study.data.updated)) },
     ...studies.map((study) => ({ path: `/case-studies/${study.data.slug}/`, title: study.data.title, lastmod: study.data.updated })),
     { path: '/changelog/', title: 'Changelog', lastmod: latest(changeDates) },

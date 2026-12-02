@@ -24,10 +24,12 @@ interface Props {
   article?: { published: Date; modified: Date; section: string; tags: string[] };
   /** A plain Markdown version of this page for language-model readers. */
   alternateMarkdown?: string;
+  /** Atom feeds this page offers, as [title, path]. */
+  feeds?: ReadonlyArray<readonly [string, string]>;
   noindex?: boolean;
 }
 
-const { title, description, keywords = [], pageType = 'WebPage', breadcrumbs, graph = [], article, alternateMarkdown, noindex = false } = Astro.props;
+const { title, description, keywords = [], pageType = 'WebPage', breadcrumbs, graph = [], article, alternateMarkdown, feeds = [], noindex = false } = Astro.props;
 const canonical = absolute(Astro.url.pathname);
 const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
@@ -79,6 +81,7 @@ const structuredData = {
     <link href="/sitemap.xml" rel="sitemap" type="application/xml" />
     {alternateMarkdown && <link href={alternateMarkdown} rel="alternate" type="text/markdown" />}
     <link href="/rss.xml" rel="alternate" title={`${SITE_NAME} blog and changelog`} type="application/rss+xml" />
+    {feeds.map(([feedTitle, href]) => <link href={href} rel="alternate" title={feedTitle} type="application/atom+xml" />)}
     <link href={`${CREATOR_SITE}/`} rel="me" />
     <meta content="#fbfaf6" media="(prefers-color-scheme: light)" name="theme-color" />
     <meta content="#111216" media="(prefers-color-scheme: dark)" name="theme-color" />

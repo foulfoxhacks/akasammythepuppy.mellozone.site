@@ -1,0 +1,74 @@
+---
+// Where to start contributing: issues labelled good first issue or help wanted on each project's
+// repository, as GitHub reported them at the last poll, and each project's issue tracker and guides.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_NAME } from '../../lib/profile';
+import { SECURITY_CONTACT, SECURITY_TXT } from '../../lib/shared';
+import { formatDate, isoDay } from '../../lib/content';
+import { toolPath } from '../../lib/tools';
+import { GITHUB_POLLED, directory } from '../../lib/directory';
+
+const polled = formatDate(new Date(`${GITHUB_POLLED}T12:00:00Z`));
+const open = directory.filter((entry) => entry.repo.available);
+const labelled = open.flatMap((entry) => {
+  const first = entry.repo.goodFirstIssues ?? [];
+  const help = (entry.repo.helpWanted ?? []).filter((item) => !first.some((other) => other.number === item.number));
+  return [...first, ...help].map((issue) => ({ entry, issue }));
+});
+const securityEmail = SECURITY_CONTACT.replace(/^mailto:/, '');
+---
+
+<BaseLayout
+  breadcrumbs={[['Projects', '/tools/'], ['Contribute', '/contribute/']]}
+  description="How to contribute to Sammy's open-source projects: good first issues and help-wanted issues from GitHub, issue trackers, guides and security reporting."
+  keywords={['contribute', 'good first issue', 'help wanted', 'open source', 'issue tracker']}
+  pageType="CollectionPage"
+  title={`Contribute to the projects | ${SITE_NAME}`}
+>
+  <div class="col">
+    <p class="eyebrow">Projects</p>
+    <h1 class="title">Contribute</h1>
+    <p class="standfirst">Starting points from each project's GitHub repository, as of {polled}.</p>
+
+    <section aria-labelledby="first" class="part">
+      <h2 id="first">Good first issues and help wanted</h2>
+      {
+        labelled.length ? (
+          <ul>
+            {labelled.map(({ entry, issue }) => (
+              <li>
+                <a href={toolPath(entry.project.slug)}>{entry.project.name}</a>: <a href={issue.url} rel="noopener">#{issue.number} {issue.title}</a> ({issue.labels.join(', ')}, opened <time datetime={isoDay(new Date(issue.createdAt))}>{formatDate(new Date(issue.createdAt), 'short')}</time>)
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>No open issue in these repositories was labelled good first issue or help wanted as of {polled}. The issue trackers below list everything that is open.</p>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="trackers" class="part wide">
+      <h2 id="trackers">Issue trackers and guides</h2>
+      <div class="table-scroll">
+        <table class="stack">
+          <thead><tr><th scope="col">Project</th><th scope="col">Issues</th><th scope="col">Contributing guide</th><th scope="col">Code of conduct</th></tr></thead>
+          <tbody>
+            {directory.map((entry) => (
+              <tr>
+                <th scope="row"><a href={toolPath(entry.project.slug)}>{entry.project.name}</a></th>
+                <td>{entry.repo.issuesUrl ? <a href={entry.repo.issuesUrl} rel="noopener">Issue tracker</a> : entry.repo.available ? 'Issues are turned off' : 'Repository not public'}</td>
+                <td>{entry.repo.contributing ? <a href={entry.repo.contributing} rel="noopener">Guide</a> : 'None published'}</td>
+                <td>{entry.repo.codeOfConduct ? <a href={entry.repo.codeOfConduct} rel="noopener">Code of conduct</a> : 'None published'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="security" class="part">
+      <h2 id="security">Security problems</h2>
+      <p>Report a vulnerability privately to <a href={SECURITY_CONTACT}>{securityEmail}</a>, the contact in <a href={SECURITY_TXT} rel="noopener">security.txt</a>, rather than in a public issue, unless the project's page links its own security policy.</p>
+    </section>
+  </div>
+</BaseLayout>

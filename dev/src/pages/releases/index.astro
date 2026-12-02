@@ -1,0 +1,66 @@
+---
+// Every project's GitHub releases on one page, newest first, stable and pre-release marked apart.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReleaseEntry from '../../components/ReleaseEntry.astro';
+import { SITE_NAME } from '../../lib/profile';
+import { absolute } from '../../lib/seo';
+import { formatDate } from '../../lib/content';
+import { toolPath } from '../../lib/tools';
+import { GITHUB_POLLED, SITE_RELEASE_FEED, allReleases, directory, releaseAnchor, releaseFeedPath } from '../../lib/directory';
+
+const polled = formatDate(new Date(`${GITHUB_POLLED}T12:00:00Z`));
+const withFeeds = directory.filter((entry) => entry.repo.available);
+const withoutRepo = directory.filter((entry) => !entry.repo.available);
+const listNode = {
+  '@type': 'ItemList',
+  '@id': `${absolute('/releases/')}#releases`,
+  name: `${SITE_NAME} releases`,
+  itemListOrder: 'https://schema.org/ItemListOrderDescending',
+  numberOfItems: allReleases.length,
+  itemListElement: allReleases.map(({ entry, release }, index) => ({ '@type': 'ListItem', position: index + 1, url: absolute(`${toolPath(entry.project.slug)}#${releaseAnchor(release)}`), name: `${entry.project.name} ${release.tag}` }))
+};
+---
+
+<BaseLayout
+  breadcrumbs={[['Projects', '/tools/'], ['Releases', '/releases/']]}
+  description="Every GitHub release of Sammy's projects, newest first: stable and pre-release builds, attached files with SHA-256 checksums, and release notes."
+  feeds={[[`${SITE_NAME} releases`, SITE_RELEASE_FEED]]}
+  graph={[listNode]}
+  keywords={['releases', 'release notes', 'downloads', 'checksums', 'pre-release', 'open source']}
+  pageType="CollectionPage"
+  title={`Releases from every project | ${SITE_NAME}`}
+>
+  <div class="col">
+    <p class="eyebrow">Projects</p>
+    <h1 class="title">Releases</h1>
+    <aside class="note"><p><a href={SITE_RELEASE_FEED}>Atom feed</a> of every release; each project also has its own.</p></aside>
+    <p class="standfirst">Every release as GitHub publishes it, last polled {polled}. GitHub marks a pre-release as not ready for production; a stable release carries no such mark.</p>
+    <p>Each SHA-256 is the digest GitHub records for the uploaded file. Only files attached to a release are listed.</p>
+
+    <section aria-labelledby="all" class="part">
+      <h2 id="all">All releases</h2>
+      {
+        allReleases.length ? (
+          <ol class="release-list">
+            {allReleases.map(({ entry, release }) => (
+              <li>
+                <ReleaseEntry project={{ name: entry.project.name, href: `${toolPath(entry.project.slug)}#${releaseAnchor(release)}` }} release={release} />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>No releases were published on GitHub as of {polled}.</p>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="feeds" class="part">
+      <h2 id="feeds">Release feeds</h2>
+      <ul>
+        <li><a href={SITE_RELEASE_FEED}>Every project</a></li>
+        {withFeeds.map((entry) => <li><a href={releaseFeedPath(entry.project.slug)}>{entry.project.name}</a></li>)}
+      </ul>
+      {withoutRepo.length > 0 && <p>No feed for {withoutRepo.map((entry) => entry.project.name).join(', ')}: GitHub did not answer publicly for {withoutRepo.length === 1 ? 'its repository' : 'their repositories'} on {polled}.</p>}
+    </section>
+  </div>
+</BaseLayout>

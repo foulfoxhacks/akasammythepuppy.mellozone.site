@@ -11,14 +11,16 @@ interface Props {
   tone: string;
   /** The filter category slug, for the home page's filter bar. */
   category?: string;
+  /** data-* attributes for the project directory's search, filters and sorting. */
+  data?: Record<string, string>;
 }
 
-const { tool, tone, category } = Astro.props;
+const { tool, tone, category, data = {} } = Astro.props;
 const website = 'website' in tool ? (tool.website as string) : '';
 const websiteLabel = 'websiteLabel' in tool ? (tool.websiteLabel as string) : '';
 ---
 
-<li class="project" data-category={category}>
+<li class="project" data-category={category} {...data}>
   <a aria-hidden="true" class="project-shot" href={toolPath(tool.slug)} tabindex="-1">
     <ProjectImage alt={tool.mediaAlt} sizes="(min-width: 64rem) 34rem, (min-width: 44rem) 50vw, 100vw" src={tool.image} title={tool.name} />
   </a>
@@ -27,6 +29,7 @@ const websiteLabel = 'websiteLabel' in tool ? (tool.websiteLabel as string) : ''
     <h3><a href={toolPath(tool.slug)}>{tool.name}</a></h3>
     <p>{tool.summary}</p>
     <ul aria-label="Written in" class="chips">{tool.languages.map((language) => <li>{language}</li>)}</ul>
+    <slot />
     <p class="project-actions">
       <a class="btn btn-small" href={toolPath(tool.slug)}>Details</a>
       <a class="btn btn-small btn-ghost" href={tool.repository} rel="noopener">GitHub</a>

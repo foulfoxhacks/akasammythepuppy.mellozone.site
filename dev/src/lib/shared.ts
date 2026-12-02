@@ -8,6 +8,12 @@ export { projects, sourceLink, PROJECT_REVIEW_DATE, type Project } from '../../.
 export { SOCIAL_LINKS, type SocialLink } from '../../../astro/src/lib/social-links';
 export { AUTHOR, SITE as CREATOR_SITE, COMMUNITY_SITE, DISCORD_INVITE, LOGO } from '../../../astro/src/lib/site-chrome';
 
+import securityTxt from '../../../astro/public/.well-known/security.txt?raw';
+
+/** The security contact the creator site publishes in its security.txt (RFC 9116). */
+export const SECURITY_CONTACT = securityTxt.match(/^Contact:\s*(\S+)/m)?.[1] ?? '';
+export const SECURITY_TXT = 'https://akasammythepuppy.me/.well-known/security.txt';
+
 export interface EngineeringNote {
   title: string;
   summary: string;

@@ -49,6 +49,10 @@ creator site's tools use, pinned to the v0.1.0-build.5 release tarballs. The fil
 `polledAt`, the weekly workflow commits it with the repository list, and `npm run check:freshness`
 holds both files to their 10-day budget.
 
+The weekly refresh runs on schedule again, Mondays at 06:17 UTC. Its schedule had been switched off
+since November 26 while GitHub Actions billing blocked runs; with billing fixed it was turned back
+on the same day as this release, and one run was started by hand to record a fresh `polledAt`.
+
 Release notes are rendered by a small Markdown renderer that escapes everything first, so raw HTML
 in a release body stays text, and images become links because the CSP serves no images from GitHub.
 

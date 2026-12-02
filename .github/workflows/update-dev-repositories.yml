@@ -6,10 +6,10 @@ name: Update foulfoxhacks.dev repository list
 # and it fails when the list is older than its budget.
 on:
   workflow_dispatch:
-  # Schedule disabled 2026-11-26: GitHub Actions billing blocks private-repo runs.
-  # Restore by uncommenting the next lines once billing works.
-  # schedule:
-    # - cron: "17 6 * * 1"
+  # Weekly, Mondays 06:17 UTC, inside check:freshness's 10-day budget; one missed run fails it.
+  # Paused 2026-11-26 to 2026-12-02 while GitHub Actions billing blocked runs.
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: write

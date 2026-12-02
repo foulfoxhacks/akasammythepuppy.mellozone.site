@@ -1,5 +1,25 @@
 # Screaming Frog follow-up regression log
 
+## ws advisory in the build tools — 2026-12-02
+
+- **Failure:** `Validate Astro Cloudflare Worker` (and `Validate admin console`) failed on every push
+  since 2026-12-01 at `npm audit --omit=dev --audit-level=high`: GHSA-37g9-w4hg-h9qr (memory
+  exhaustion via unanswered pings) in `ws`. Copies: 8.21.0 at the top (Miniflare under Wrangler,
+  counted as production because Wrangler is an optional peer of `@sentry/cloudflare`), 8.22.0 under
+  `puppeteer-core`, 7.5.13 under `lighthouse`; in `admin/`, 8.21.0 and 8.22.0.
+- **Fix:** npm `overrides` that keep each major: `ws` 8.23.1 at the top, and under `lighthouse`
+  7.5.14, with `puppeteer-core` (a dependency of `lighthouse`) held back to 8.23.1. A first attempt
+  with only `lighthouse: {ws: 7.5.14}` also pulled `puppeteer-core`'s copy down to 7.5.14, below its
+  `^8.22.0` range; the nested override fixes that. `admin/` pins `ws` 8.23.1. Ametherian has no
+  WebSocket package, so nothing of Sammy's own could replace `ws`, and the audit reports nothing
+  else.
+- **Release sequence:** `npm audit` 0 vulnerabilities (full and `--omit=dev`) in `astro/` and
+  `admin/`; test:delivery 262 pass; build; test:worker 335 pass; test:built 2,514 pass;
+  `tools/audit.py` passed (122 pages); test:browser and test:a11y (responsive, text fit, themes) 0
+  failures against a local preview. test:lighthouse ran through the patched tools against the
+  preview: 46 pages measured (performance 90–100, median 100; accessibility, best practices and SEO
+  100) before the run was stopped to free the build.
+
 ## Page flow, the updates and trust batch — 2026-12-01
 
 - **Scope:** the shared ending and `site-flow.min.css` on `/blog/`, `/changelog/`, `/now/`,

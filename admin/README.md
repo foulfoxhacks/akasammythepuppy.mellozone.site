@@ -102,6 +102,10 @@ caller and drops every `x-admin-*` header a browser sends. A bearer token create
 
 ## Working on it
 
+Records → Projects updates summaries, status and owner lifecycle decisions for existing project
+records. Both public sites use the same file at build time. Projects and Releases share its
+version, so a stale project form cannot overwrite a release edit.
+
 ```bash
 npm ci
 npm run test:unit      # libraries against node:sqlite with the site's real schema

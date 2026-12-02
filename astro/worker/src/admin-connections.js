@@ -749,7 +749,7 @@ async function saveEntry(env, session, body) {
 
 // ---------------------------------------------------------------------------- core records
 
-// Identity, accounts, milestones and releases (records.js): JSON files read and committed with the
+// Identity, accounts, milestones, projects and releases (records.js): JSON files read and committed with the
 // GitHub key in this session, like posts. The console renders the forms; every check that decides
 // what is committed runs here.
 
@@ -806,6 +806,7 @@ async function saveRecord(env, session, body) {
   if (!isKind(kind)) return [{error: 'bad_kind', text: 'There are no records of that kind.'}, 400];
   if (action !== 'save' && action !== 'delete') return [{error: 'bad_action', text: 'That action wasn’t recognised.'}, 400];
   if (kind === 'identity' && action === 'delete') return [{error: 'bad_action', text: 'The identity record can’t be deleted.'}, 400];
+  if (KINDS[kind].editOnly && (action !== 'save' || !id)) return [{error: 'bad_action', text: 'Only existing projects can be edited here.'}, 400];
   if (action === 'delete' && !id) return [{error: 'bad_action', text: 'Choose what to delete.'}, 400];
   const token = await sessionGithubToken(env, session);
   if (!token) return [{error: 'no_token', text: 'This session can’t save records yet. Sign out and sign in again with GitHub.'}, 403];
@@ -1051,7 +1052,7 @@ export async function backendRequest(request, env) {
   if (path === '/content/history' && !isPost) return json(...await historyOfEntry(env, session, url.searchParams.get('file') ?? ''));
   if (path === '/content/version' && !isPost) return json(...await versionOfEntry(env, session, url.searchParams.get('file') ?? '', url.searchParams.get('sha') ?? ''));
   if (path === '/content/save' && isPost) return json(...await saveEntry(env, session, body));
-  // The core records: identity, accounts, milestones and releases.
+  // The core records: identity, accounts, milestones, projects and releases.
   if (path === '/records/open' && !isPost) return json(...await openRecords(env, session, url.searchParams.get('kind') ?? ''));
   if (path === '/records/save' && isPost) return json(...await saveRecord(env, session, body));
   if (path === '/import/feeds' && !isPost) return json({feeds: await savedFeeds(env)});

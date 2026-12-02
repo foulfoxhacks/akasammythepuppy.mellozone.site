@@ -1,0 +1,43 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '../../../../layouts/Admin.astro';
+import { backendJson } from '../../../../lib/backend.js';
+import { when } from '../../../../lib/format.js';
+import { getIntegration } from '../../../../../../astro/worker/src/integration-registry.js';
+
+let instance;
+let error;
+try {
+  instance = await env.SITE_DB.prepare('SELECT provider,label,created_at FROM connection_instances WHERE id=?').bind(Astro.params.id).first();
+  if (!instance) {
+    Astro.response.status = 404;
+    error = 'No connection instance has this ID.';
+  }
+} catch {
+  Astro.response.status = 503;
+  error = 'Connection instance storage is unavailable.';
+}
+const provider = getIntegration(instance?.provider);
+let grant;
+if (provider) {
+  try {
+    const data = await backendJson(env, Astro.request, '/connections');
+    grant = data.platforms.find((item) => item.id === provider.id);
+  } catch { /* Leave the status unknown when the site Worker cannot answer. */ }
+}
+---
+<Admin title="Connection detail" section="/admin/connections" crumbs={[{label:'Catalogue',href:'/admin/connections/instances'},{label:'Connection detail'}]}>
+  <h1>{instance?.label ?? 'Connection detail'}</h1>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {instance && <section class="panel"><h2>Reserved instance</h2>
+    <p>{provider?.name ?? instance.provider} · Not connected</p>
+    <p>Created {when(instance.created_at)}. This label has no credentials attached.</p>
+  </section>}
+  {provider && <section class="panel spaced"><h2>Existing platform connection</h2>
+    <p>Provider grant status: <strong>{grant?.state ?? 'Unknown'}</strong>.</p>
+    {grant?.detail && <p>{grant.detail}</p>}
+    {grant?.failure && <p>Last failed attempt: {when(grant.failure.at)} ({grant.failure.step}).</p>}
+    <p>Authentication: {provider.auth}. Requested scopes: {provider.scopes.join(', ') || 'None listed'}.</p>
+    <a href={'/admin/connections#platform-'+provider.id}>Manage {provider.name} authorization</a>
+  </section>}
+</Admin>

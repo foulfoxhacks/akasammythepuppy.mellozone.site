@@ -29,6 +29,9 @@ export const can = (identity, needed) => Boolean(identity) && allows(ROLES[ident
  * not listed is refused. `token` routes check their own bearer token instead of a session.
  */
 export const ROUTES = [
+  {pattern: /^\/admin\/connections\/instances\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/?$/, GET: 'settings:read:all'},
+  {pattern: /^\/admin\/connections\/instances\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'connections.instance.create'},
+  {pattern: /^\/admin\/content\/taxonomy\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/guestbook\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'guestbook.moderate'},
   {pattern: /^\/admin\/settings\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'settings.update'},
@@ -41,7 +44,7 @@ export const ROUTES = [
   {pattern: /^\/admin\/content\/save\/?$/, POST: 'content:publish:all', action: 'content.save'},
   {pattern: /^\/admin\/content\/import\/?$/, GET: 'content:read:all', POST: 'content:create:all', action: 'content.import'},
   {pattern: /^\/admin\/records\/?$/, GET: 'content:read:all'},
-  {pattern: /^\/admin\/records\/(identity|accounts|milestones|releases)\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'records.save'},
+  {pattern: /^\/admin\/records\/(identity|accounts|milestones|projects|releases|taxonomy)\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'records.save'},
   {pattern: /^\/admin\/reports\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'reports.update'},
   {pattern: /^\/admin\/connections\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'connections.update'},
   {pattern: /^\/admin\/keys\/?$/, GET: 'settings:manage:all', POST: 'settings:manage:all', action: 'keys.update'},

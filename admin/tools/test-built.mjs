@@ -73,7 +73,8 @@ const platformFixtures = () => [
   { id: 'twitch', label: 'Twitch', scopes: ['moderator:read:followers'], why: 'Short-lived.', proven: true, confirm: null, authorizeOrigin: 'https://id.twitch.tv', state: 'connected', detail: 'Account akasammythepuppy.', failure: null },
   { id: 'kick', label: 'Kick', scopes: ['user:read'], why: 'Viewers only.', proven: false, confirm: 'Check the authorize URL.', authorizeOrigin: 'javascript:alert(1)', state: 'missing', detail: 'Never connected here.', failure: null }
 ];
-const OPENED = { title: 'I’m Back!', searchTitle: '', summary: 'A short summary.', description: '', date: '2026-11-04', updated: '', slug: 'back-to-streaming', draft: false, keywords: 'streaming\nfurry\nVRChat', body: '## Hi\n\n<script>alert(1)</script>\n' };
+const OPENED = { category: 'added-since-console-build', title: 'I’m Back!', searchTitle: '', summary: 'A short summary.', description: '', date: '2026-11-04', updated: '', slug: 'back-to-streaming', draft: false, keywords: 'streaming\nfurry\nVRChat', body: '## Hi\n\n<script>alert(1)</script>\n' };
+const PROJECT = { slug: 'example', name: 'Example project', category: 'Tools', status: 'Released', reviewed: '2026-12-02', summary: 'This fixture is a sample project for the project editor tests.', statusDetail: 'Released and available.' };
 // A post's history and two versions of it, as the backend's /content/history and /content/version answer.
 const HISTORY = [
   { sha: 'b'.repeat(40), date: '2026-11-10T15:00:00Z', message: 'Edit blog post “I’m Back!” from the admin panel', author: 'Sammy', login: 'foulfoxhacks' },
@@ -121,6 +122,11 @@ async function site(request) {
     });
   }
   if (route === 'GET /report') return answer({ report: data.report });
+  if (route === 'GET /records/open' && url.searchParams.get('kind') === 'projects') return answer({ data: [PROJECT], sha: 'sha-current', path: 'astro/src/data/projects.json', projects: [], history: [] });
+  if (route === 'POST /records/save' && body.kind === 'projects') {
+    if (body.sha !== 'sha-current') return answer({ error: 'conflict', text: 'The project changed. Reload the page.' }, 409);
+    return answer({ ok: true, id: PROJECT.slug, title: PROJECT.name, message: 'Saved the project.' });
+  }
   if (route === 'GET /guestbook') return answer({ entries: data.entries });
   if (route === 'POST /guestbook/approve' || route === 'POST /guestbook/delete') {
     const index = data.entries.findIndex((entry) => entry.id === body.id);
@@ -635,6 +641,8 @@ test('editing opens a post from GitHub with its text escaped, and says plainly w
   assert.doesNotMatch(html, /<script>alert/);
   assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/blog\/back-to-streaming\/">View the live page<\/a>/);
   assert.match(html, /Address: \/blog\/back-to-streaming\//);
+  assert.match(html, /Existing editorial category preserved/);
+  assert.doesNotMatch(html, /name="category"/);
   const down = await get('/admin/content/edit?file=blog/2026-11-05-github-down.md');
   assert.equal(down.status, 502);
   const downHtml = await down.text();
@@ -1037,4 +1045,65 @@ test('Notifications lists what needs Sammy, escaped, with only console links, an
   notices = [];
   assert.match(await (await get('/admin/notifications')).text(), /Nothing needs you/);
   notices = noticeFixtures();
+});
+
+test('project edits require CSRF, preserve the stale revision on conflict, and audit successful saves', async () => {
+  const path = '/admin/records/projects';
+  const edit = `${path}?item=example`;
+  assert.equal((await get(path, null)).status, 401);
+  const list = await (await get(path)).text();
+  assert.match(list, /Edit<span class="sr-only"> Example project<\/span>/);
+  assert.doesNotMatch(list, /Delete and commit|Add a project/);
+  const editor = await (await get(edit)).text();
+  assert.match(editor, /for="record-summary"/);
+  assert.match(editor, /Use GitHub activity/);
+  const form = { do: 'save', id: PROJECT.slug, summary: PROJECT.summary, status: 'Paused', statusDetail: 'Paused this week.', lifecycle: 'paused', sha: 'sha-current' };
+  assert.equal((await post(path, form)).status, 403);
+  const stale = await post(path, {...form, sha: 'sha-stale', _csrf: ME().csrf});
+  assert.equal(stale.status, 409);
+  const conflict = await stale.text();
+  assert.match(conflict, /name="sha" value="sha-stale"/);
+  assert.match(conflict, /Discard edits and load the current record/);
+  const saved = await post(path, {...form, _csrf: ME().csrf});
+  assert.equal(saved.status, 303);
+  const audit = (await db.prepare("SELECT target FROM audit_log WHERE action = 'records.update'").all()).results;
+  assert.deepEqual(audit, [{ target: 'projects/example' }]);
+});
+
+test('the integration catalogue distinguishes metadata from grants and accepts separate labels', async () => {
+  const route = '/admin/connections/instances';
+  assert.equal((await get(route, null)).status, 401);
+  assert.equal((await post(route, {provider:'twitch', label:'One'})).status, 403);
+  const add = (provider, label) => post(route, {_csrf:ME().csrf, provider, label});
+  assert.equal((await add('not-a-provider','One')).status, 400);
+  assert.equal((await add('twitch','One')).status, 303);
+  assert.equal((await add('twitch','Two')).status, 303);
+  assert.equal((await add('twitch','one')).status, 409);
+  const html = await (await get(route)).text();
+  assert.match(html, /Not connected/);
+  const filtered = await (await get(route + '?category=streaming&status=planned')).text();
+  assert.match(filtered, /No providers match these filters/);
+  assert.doesNotMatch(filtered, /View Twitch grant/);
+  const {id} = await db.prepare("SELECT id FROM connection_instances WHERE provider='twitch' AND label='One'").first();
+  assert.ok(html.includes(route + '/' + id));
+  assert.equal((await get(route + '/' + id, null)).status,401);
+  const detail = await get(route + '/' + id);
+  assert.equal(detail.status,200);
+  assert.match(await detail.text(), /Existing platform connection[\s\S]*Manage Twitch authorization/);
+  assert.equal((await get(route + '/00000000-0000-4000-8000-000000000000')).status,404);
+  assert.equal((await db.prepare("SELECT count(*) AS n FROM audit_log WHERE action='connections.instance.create'").first()).n, 2);
+});
+
+test('taxonomy separates the collections and links to the uncategorized review queue', async () => {
+  const path = '/admin/content/taxonomy';
+  assert.equal((await get(path, null)).status,401);
+  const page = await get(path);
+  assert.equal(page.status,200);
+  const html = await page.text();
+  assert.match(html,/Blog categories/);
+  assert.match(html,/Changelog categories/);
+  assert.match(html,/collection=changelog&amp;category=security/);
+  assert.match(html,/Review uncategorized entries/);
+  assert.match(await (await get('/admin/content?category=%3Anone')).text(),/back-to-streaming/);
+  assert.match(await (await get('/admin/content?category=security')).text(),/Nothing matches these filters/);
 });

@@ -11,6 +11,10 @@ on:
     paths:
       - "admin/**"
       - "astro/tools/site-db.sql"
+      - "astro/migrations/**"
+      - "astro/src/data/taxonomy.json"
+      - "astro/worker/src/records.js"
+      - "astro/worker/src/integration-registry.js"
       - "astro/worker/src/site-settings.js"
       - "astro/worker/src/admin-console.js"
       - "astro/worker/src/entries.js"
@@ -22,6 +26,10 @@ on:
     paths:
       - "admin/**"
       - "astro/tools/site-db.sql"
+      - "astro/migrations/**"
+      - "astro/src/data/taxonomy.json"
+      - "astro/worker/src/records.js"
+      - "astro/worker/src/integration-registry.js"
       - "astro/worker/src/site-settings.js"
       - "astro/worker/src/admin-console.js"
       - "astro/worker/src/entries.js"

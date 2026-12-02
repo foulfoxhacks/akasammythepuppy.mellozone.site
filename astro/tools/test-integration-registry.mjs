@@ -101,3 +101,15 @@ test('the registry agrees with the connections and keys the site actually has', 
     if (provider.credentialGroup) assert.ok(groups.has(provider.credentialGroup), `${provider.id} names a missing credential group ${provider.credentialGroup}`);
   }
 });
+
+test('versioned manifests bound provider input and keep planned abilities inactive', () => {
+  const provider = getIntegration('facebook');
+  assert.equal(provider.version, 1);
+  assert.equal(integrationCapability('facebook','page_publishing').direction,'write');
+  assert.throws(() => validateIntegrationDefinition({...provider,version: 0}), /version/);
+  assert.throws(() => validateIntegrationDefinition({...provider,scopes:['read','read']}), /scopes/);
+  assert.throws(() => validateIntegrationDefinition({...provider,capabilities: Array(65).fill({})}), /capabilities/);
+  for (const change of [{direction:'execute'}, {state:'supported'}]) {
+    assert.throws(() => validateIntegrationDefinition({...provider,capabilities:[{...provider.capabilities[0],...change}]}), /capability/);
+  }
+});

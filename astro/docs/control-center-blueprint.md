@@ -35,14 +35,14 @@ Source of truth for each kind of record, as of this audit:
 | --- | --- | --- |
 | Identity | `astro/src/data/identity.json` (new), edited at `/admin/records/identity`. Press keeps its own approved copy of the bios until it reads them from here. | build (done) |
 | SocialAccount | `astro/src/data/accounts.json` (new), edited at `/admin/records/accounts`; rendered at `/accounts/` | build (done) |
-| Project | `astro/src/data/projects.json` (AGENTS.md rule 19), rendered by `/projects/` here and `/tools/<slug>/` on `dev/` | keep |
-| Repository | Fields on each project (`repository`, `commit`, `reviewed`); no sync | improve later (Phase 4) |
+| Project | `astro/src/data/projects.json` (AGENTS.md rule 19), rendered by `/projects/` here and `/tools/<slug>/` on `dev/`. Existing summaries, status and owner lifecycle decisions are editable at `/admin/records/projects`. | improve (part done) |
+| Repository | Pinned review fields on each project (`repository`, `commit`, `reviewed`); the developer site also consumes a separately timestamped GitHub snapshot. | keep |
 | Release | `releases` on each project in `projects.json` (new), edited at `/admin/records/releases`; rendered on `/timeline/` | build (done) |
 | Content | `astro/src/content/{blog,changelog}/*.md`, edited in the console's Content editor | keep |
 | MediaAsset | Files in `astro/public/assets/`; no metadata records | defer (see 6.4) |
 | Milestone | `astro/src/data/milestones.json` (new), edited at `/admin/records/milestones`; rendered at `/timeline/` | build (done) |
 | Integration | KV `ADMIN_GRANTS` (sealed), Connections and Keys pages, `astro/worker/src/integration-registry.js` | keep |
-| MetricSnapshot | The social poller (`social-poller/`), media kit snapshot `astro/public/assets/data/media-kit.json` with `polledAt`/`sampledAt` per value | keep |
+| MetricSnapshot | The creator Worker collects the media kit snapshot, with `polledAt`/`sampledAt` for coverage. The build includes the fallback at `astro/public/assets/data/media-kit.json`. | keep |
 | AuditEvent | D1 `audit_log`, written by the console middleware (`admin/src/middleware.js`) and the site Worker | keep |
 | Extension | None | defer (6.9) |
 
@@ -64,13 +64,13 @@ D1 would need a build-time export step and its own history. No migration was nee
 
 ## 5. Developer website
 
-`dev/` (foulfoxhacks.dev) is its own session's area and was not changed here.
+`dev/` (foulfoxhacks.dev) builds from the same project records and keeps its own GitHub snapshots.
 
 | Section | What exists | Mark |
 | --- | --- | --- |
 | 5.1 Landing page | `dev/src/pages/index.astro` | keep |
-| 5.2 Project directory | `/projects/` here (the bridge) and `dev/` tool pages, from `projects.json` | keep; lifecycle field: improve (the `status` text is free-form today) |
-| 5.3 Project detail pages | `dev/src/pages/tools/` | keep; show `releases` there: improve (dev session) |
+| 5.2 Project directory | `/projects/` here (the bridge); `/tools/` on `dev/` has search, filters and sorting. Both use `projects.json`. The developer site uses lifecycle decisions set in the console or infers states from GitHub activity. | keep |
+| 5.3 Project detail pages | `dev/src/pages/tools/` renders the reviewed guides and GitHub release history. | keep |
 | 5.4 Releases and changelogs | Two sources since 2 December 2026: `dev/` syncs GitHub releases weekly into `dev/src/data/github-projects.json` (assets, SHA-256, Atom feeds), and the console's hand-edited `releases` in `projects.json` feed the creator timeline, each required to link to the project's own GitHub release page | improve: make one authoritative. Suggested: the timeline reads the synced releases, and the console's release record keeps only human notes and visibility keyed by project and version |
 | 5.5 Developer portal and API | Public read-only feeds and `/api/social-poller/*` | defer: "API keys or OAuth clients only if a real external integration use case exists" |
 
@@ -83,7 +83,7 @@ D1 would need a build-time export step and its own history. No migration was nee
 | 6.3 Content Manager | Content library with filters, editor, scheduling (`publishAt`), drafts, history and compare (`admin/src/pages/admin/content*`), feed import | keep | Timeline entries now have their own manager (Records) |
 | 6.4 Media Library | Files in the repository; build-time resizing | defer | Needs R2 and a metadata record; the blueprint lists it under Build first, so it is the next large piece after records |
 | 6.5 Social Manager | Social feed page (`admin/src/pages/admin/social.astro`), Connections (scopes, grant state, forget), Keys | keep | Canonical account records now exist (Records → Accounts). Multi-platform publishing: defer (section 13) |
-| 6.6 Project Manager | Projects edited in `projects.json` by hand; releases now edited in the console | improve (part done) | Edit the rest of a project record from the console |
+| 6.6 Project Manager | Records → Projects edits summaries, status and owner lifecycle decisions through the same GitHub commit workflow as Records → Releases. | improve (part done) | Adding or retiring a project still needs a reviewed guide, image and route changes. Repository and source evidence remain curated in Git. |
 | 6.7 Timeline Manager | Records → Milestones | build (done) | |
 | 6.8 Theme Studio | Dark, light and high-contrast themes derived at build time (`astro/tools/derive-theme-css.mjs`) | defer | Blueprint section 13 and Phase 5 |
 | 6.9 Extension Manager | None | defer | "Arbitrary third-party code extensions" is on the defer list |
@@ -122,7 +122,7 @@ infrastructure, one giant portal) is touched: no account is marked verified unti
 
 | # | Criterion | State |
 | --- | --- | --- |
-| 1 | Both sites maintained through the Control Center | Creator site: posts, changelog, records, redirects, settings. `dev/` reads the same project records. Page copy is still edited in the repository. |
+| 1 | Both sites maintained through the Control Center | Creator site: posts, changelog, records, redirects, settings. Project summaries and status on both sites come from records the console edits. Other guide fields and page copy are still edited in the repository. |
 | 2 | Records have clear ownership and visibility | Identity, accounts, milestones (public or hidden) and releases: yes. Media: not yet. |
 | 3 | Social links canonical, reviewed, labelled | `/accounts/` labels every account; review dates are recorded per account as Sammy verifies them. |
 | 4 | Project pages show status and link to repositories | Yes (`dev/` tool pages, `/projects/`). |
@@ -132,8 +132,17 @@ infrastructure, one giant portal) is touched: no account is marked verified unti
 | 8 | MFA, RBAC, audit, secret handling | RBAC, audit and sealed secrets: yes. MFA: delegated to the sign-in provider. |
 | 9 | Sitemap, robots, canonical, structured data, feeds validate | Yes, by `test:built`, `tools/audit.py` and the indexing-surface snapshot. |
 | 10 | Responsive, keyboard, screen-reader, reduced-motion | `test:a11y`, `test:browser`. |
-| 11 | Backups restorable, rollback documented | Backup and export page; Deploys rollback. A restore drill is not recorded. |
+| 11 | Backups restorable, rollback documented | Backup and export page; Deploys rollback. A local D1 export and restore preserved a synthetic setting, audit event and schema index. Production recovery and KV restore remain unverified. |
 | 12 | Content and media exportable | Content is Markdown and JSON in git; settings and form data export from Backup. |
+
+## Remaining release decisions
+
+| Risk | Next check or decision |
+| --- | --- |
+| A project edit changes a shared file outside the developer site's build root. | Verify the Cloudflare Workers Builds watch paths include `astro/src/data/projects.json` for both public sites. Check both builds at the same revision before declaring an edit published. |
+| An editor could need to review or roll back a project change independently from a site deployment. | Decide how draft and approval state should work for shared records. Keep reviewed slugs and source evidence stable. Use Git history for the current editor. |
+| Provider sign-in, backup export and a deployment rollback cover different parts of recovery. | Decide whether to require a separate console factor. Extend the local D1 drill into a recovery rehearsal that also covers protected KV and repository state. |
+| Release notes and availability are currently published from different sources. | Use GitHub for artifact availability and integrity metadata before combining the creator timeline and developer feeds. Give editorial notes an explicit approval state. |
 
 ## What Sammy needs to look at
 

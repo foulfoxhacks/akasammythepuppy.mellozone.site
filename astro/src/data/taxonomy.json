@@ -1,0 +1,87 @@
+[
+  {
+    "id": "creator-updates",
+    "collection": "blog",
+    "label": "Creator Updates"
+  },
+  {
+    "id": "streaming-gaming",
+    "collection": "blog",
+    "label": "Streaming & Gaming"
+  },
+  {
+    "id": "vrchat-avatars",
+    "collection": "blog",
+    "label": "VRChat & Avatars"
+  },
+  {
+    "id": "creative-work",
+    "collection": "blog",
+    "label": "Creative Work"
+  },
+  {
+    "id": "music-media",
+    "collection": "blog",
+    "label": "Music & Media"
+  },
+  {
+    "id": "development-software",
+    "collection": "blog",
+    "label": "Development & Software"
+  },
+  {
+    "id": "community-events",
+    "collection": "blog",
+    "label": "Community & Events"
+  },
+  {
+    "id": "personal-stories",
+    "collection": "blog",
+    "label": "Personal Stories"
+  },
+  {
+    "id": "new-feature",
+    "collection": "changelog",
+    "label": "New Feature"
+  },
+  {
+    "id": "improvement",
+    "collection": "changelog",
+    "label": "Improvement"
+  },
+  {
+    "id": "fix",
+    "collection": "changelog",
+    "label": "Fix"
+  },
+  {
+    "id": "security",
+    "collection": "changelog",
+    "label": "Security"
+  },
+  {
+    "id": "performance",
+    "collection": "changelog",
+    "label": "Performance"
+  },
+  {
+    "id": "documentation",
+    "collection": "changelog",
+    "label": "Documentation"
+  },
+  {
+    "id": "infrastructure",
+    "collection": "changelog",
+    "label": "Infrastructure"
+  },
+  {
+    "id": "content-seo",
+    "collection": "changelog",
+    "label": "Content & SEO"
+  },
+  {
+    "id": "maintenance",
+    "collection": "changelog",
+    "label": "Maintenance"
+  }
+]

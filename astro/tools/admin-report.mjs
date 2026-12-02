@@ -77,6 +77,7 @@ async function entries(collection, listed) {
       draft: data.draft === true,
       // A scheduled draft's time, as stored (worker/src/entries.js); the library shows it.
       publishAt: data.draft === true && typeof data.publishAt === 'string' ? data.publishAt : null,
+      category: data.category ?? null,
       keywords: Array.isArray(data.keywords) ? data.keywords : [],
       words: body.split(/\s+/).filter((word) => /\w/.test(word)).length,
       notes

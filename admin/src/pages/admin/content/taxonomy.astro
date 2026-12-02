@@ -1,0 +1,19 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import { backendJson } from '../../../lib/backend.js';
+import { categoriesFor } from '../../../../../astro/worker/src/entries.js';
+const data = await backendJson(env, Astro.request, '/report').catch(() => null);
+---
+<Admin title="Editorial taxonomy" crumbs={[{label:'Content', href:'/admin/content'}, {label:'Taxonomy'}]}>
+  <h1>Editorial taxonomy</h1>
+  <p><a href="/admin/records/taxonomy">Manage category labels</a> · <a href="/admin/content?category=%3Anone">Review uncategorized entries</a></p>
+  {!data?.report?.content && <p role="status">Category usage is unavailable until a build report is available.</p>}
+  {['blog','changelog'].map((collection) => <section class="panel spaced">
+    <h2>{collection === 'blog' ? 'Blog categories' : 'Changelog categories'}</h2>
+    <ul class="rows">{categoriesFor(collection).map((item) => <li>
+      <a href={`/admin/content?collection=${collection}&category=${item.id}`}>{item.label}</a>
+      {data?.report?.content?.[collection] && <small>{data.report.content[collection].filter((entry) => entry.category === item.id).length} entries in last build</small>}
+    </li>)}</ul>
+  </section>)}
+</Admin>

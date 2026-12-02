@@ -1,5 +1,5 @@
 // The site's core records (docs/control-center-blueprint.md): Sammy's identity, his official
-// accounts, the milestones on the public timeline and each project's releases.
+// accounts, the milestones on the public timeline, and projects and their releases.
 //
 // They are JSON files in the repository, so the static build renders them into HTML (AGENTS.md
 // rule 8) and every change is a commit with its own history, exactly like a post. The console edits
@@ -11,9 +11,11 @@
 // It imports nothing, so the Worker, the console and the Astro build can all load it.
 
 export const RECORD_FILES = {
+  taxonomy: 'astro/src/data/taxonomy.json',
   identity: 'astro/src/data/identity.json',
   accounts: 'astro/src/data/accounts.json',
   milestones: 'astro/src/data/milestones.json',
+  projects: 'astro/src/data/projects.json',
   releases: 'astro/src/data/projects.json'
 };
 
@@ -62,6 +64,13 @@ export const RELEASE_CHANNELS = [
   {id: 'stable', label: 'Stable'},
   {id: 'prerelease', label: 'Pre-release'}
 ];
+// The other lifecycle stages on the developer site are inferred from GitHub.
+const PROJECT_LIFECYCLE_OVERRIDES = [
+  {id: 'idea', label: 'Idea'},
+  {id: 'planning', label: 'Planning'},
+  {id: 'paused', label: 'Paused'},
+  {id: 'discontinued', label: 'Discontinued'}
+];
 
 const labelOf = (list, id) => list.find((item) => item.id === id)?.label ?? id;
 export const accountStatusLabel = (id) => labelOf(ACCOUNT_STATUSES, id);
@@ -79,6 +88,14 @@ const ids = (list) => list.map((item) => item.id);
  * value a line). `new` fields are asked for only when an item is added.
  */
 export const KINDS = {
+  taxonomy: {
+    label: 'Categories', singular: 'category', keepItems: true,
+    intro: 'Manage editorial categories. The ID and collection stay fixed so existing entries keep their category.',
+    fields: [
+      {name: 'collection', label: 'Collection', type: 'choice', required: true, new: true, options: [{id: 'blog', label: 'Blog'}, {id: 'changelog', label: 'Changelog'}]},
+      {name: 'label', label: 'Label', type: 'text', required: true, max: 80}
+    ]
+  },
   identity: {
     label: 'Identity',
     singular: 'identity',
@@ -121,6 +138,18 @@ export const KINDS = {
       {name: 'evidence', label: 'Evidence', type: 'link', required: true, max: 300, help: 'Where this is shown: a page on this site, like /about/, or an https address.'},
       {name: 'project', label: 'Project', type: 'project', help: 'Optional. The project this is about.'},
       {name: 'visibility', label: 'Visibility', type: 'choice', required: true, options: VISIBILITIES}
+    ]
+  },
+  projects: {
+    label: 'Projects',
+    singular: 'project',
+    editOnly: true,
+    intro: 'Update the public summary, status and lifecycle of an existing project. The source evidence and guide stay with the reviewed project record.',
+    fields: [
+      {name: 'summary', label: 'Summary', type: 'text', required: true, min: 50, max: 170, help: 'Also used as the description for the developer site’s project page.'},
+      {name: 'status', label: 'Status', type: 'text', required: true, max: 100},
+      {name: 'statusDetail', label: 'Status details', type: 'textarea', required: true, max: 1000},
+      {name: 'lifecycle', label: 'Lifecycle', type: 'choice', options: PROJECT_LIFECYCLE_OVERRIDES, empty: 'Use GitHub activity'}
     ]
   },
   releases: {
@@ -191,6 +220,8 @@ export function readRecordForm(kind, get, {isNew = false, projects = [], today =
       item = field.type === 'textarea' ? paragraphs(raw) : oneLine(raw);
       if (!item) {
         if (field.required) errors[field.name] = `${field.label} is needed.`;
+      } else if (field.min && item.length < field.min) {
+        errors[field.name] = `At least ${field.min} characters; this is ${item.length}.`;
       } else if (field.max && item.length > field.max) {
         errors[field.name] = `Up to ${field.max} characters; this is ${item.length}.`;
       } else if (field.type === 'url' && !isHttps(item)) {
@@ -233,9 +264,11 @@ export function readRecordForm(kind, get, {isNew = false, projects = [], today =
 
 /** The items of a kind as a flat list: each with `id` and `title`, and releases with `project`. */
 export function itemsOf(kind, data) {
+  if (kind === 'taxonomy') return data.map((item) => ({...item, title: item.label}));
   if (kind === 'identity') return [];
   if (kind === 'accounts') return data.map((item) => ({...item, title: `${item.platform} · ${item.handle}`}));
   if (kind === 'milestones') return data.map((item) => ({...item}));
+  if (kind === 'projects') return data.map((item) => ({...item, id: item.slug, title: item.name}));
   return data.flatMap((project) => (project.releases ?? []).map((release) => ({
     ...release,
     project: project.slug,
@@ -262,6 +295,32 @@ export function applyRecordChange(kind, data, {action, id = '', value = null}) {
       else next[key] = item;
     }
     return {data: next, id: 'identity', title: value.canonicalName};
+  }
+
+  if (kind === 'taxonomy') {
+    if (action !== 'save') return {error: 'Categories cannot be removed while entries may use them.'};
+    const old = id ? data.find((item) => item.id === id) : null;
+    if (id && !old) return {error: 'Category no longer exists.'};
+    const collection = old?.collection ?? value.collection;
+    if (data.some((item) => item.id !== id && item.collection === collection && item.label.toLowerCase() === value.label.toLowerCase())) {
+      return {errors: {label: 'That collection already has a category with this label.'}};
+    }
+    const key = old?.id ?? slugify(value.label);
+    if (!key || key === 'new' || (!old && data.some((item) => item.id === key))) return {errors: {label: 'Choose a label with a unique slug.'}};
+    const item = {...old, id: key, collection, label: value.label};
+    return {data: old ? data.map((entry) => entry.id === key ? item : entry) : [...data, item], id: key, title: item.label};
+  }
+
+  if (kind === 'projects') {
+    if (action !== 'save' || !id) return {error: 'Only existing projects can be edited here.'};
+    const index = data.findIndex((project) => project.slug === id);
+    if (index === -1) return {error: 'That project is no longer in the records.'};
+    const next = {...data[index]};
+    for (const {name} of KINDS.projects.fields) {
+      if (value[name] === null) delete next[name];
+      else if (Object.hasOwn(value, name)) next[name] = value[name];
+    }
+    return {data: data.map((project, at) => at === index ? next : project), id, title: next.name};
   }
 
   if (kind === 'releases') {
@@ -360,12 +419,30 @@ function valueEnd(text, start) {
 
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+/** Replace only changed project objects in the shared array, without touching adjacent records. */
+function serializeProjects(data, previous) {
+  const original = JSON.parse(previous);
+  let cursor = previous.indexOf('[') + 1;
+  let text = '';
+  for (const [index, project] of data.entries()) {
+    const start = previous.indexOf('{', cursor);
+    const end = start < 0 ? -1 : valueEnd(previous, start);
+    if (end === -1) return formatRecords(data);
+    text += previous.slice(cursor, start) + (sameJson(original[index], project)
+      ? previous.slice(start, end)
+      : formatRecords(project).trimEnd().replace(/\n/g, '\n  '));
+    cursor = end;
+  }
+  text = previous.slice(0, previous.indexOf('[') + 1) + text + previous.slice(cursor);
+  return sameJson(JSON.parse(text), data) ? text : formatRecords(data);
+}
+
 /**
- * The text of a record file after a change. For the projects file, each project's "releases" array
- * is rewritten in place in `previous`; a project without one gets it as its last key. Anything that
- * can't be placed that way, or any other kind, is written whole by formatRecords.
+ * The text of a record file after a change. Project edits replace the changed project object;
+ * release edits replace only its "releases" array. Other kinds use formatRecords for the whole file.
  */
 export function serializeRecords(kind, data, previous = '') {
+  if (kind === 'projects' && previous) return serializeProjects(data, previous);
   if (kind !== 'releases' || !previous) return formatRecords(data);
   let text = previous;
   for (const project of data) {
@@ -413,6 +490,19 @@ export function recordProblems(kind, data, {projects = []} = {}) {
     return problems;
   }
   if (!Array.isArray(data)) return [`The ${kind} record must be a list.`];
+  if (kind === 'projects') {
+    const seen = new Set();
+    for (const project of data) {
+      if (!project?.slug || slugify(project.slug) !== project.slug || seen.has(project.slug)) {
+        problems.push('A project has a missing, invalid or duplicate slug.');
+        continue;
+      }
+      seen.add(project.slug);
+      const {errors} = readRecordForm(kind, asForm(project));
+      for (const [field, text] of Object.entries(errors ?? {})) problems.push(`${project.slug} ${field}: ${text}`);
+    }
+    return problems;
+  }
   if (kind === 'releases') {
     for (const project of data) {
       for (const release of project.releases ?? []) {
@@ -430,7 +520,7 @@ export function recordProblems(kind, data, {projects = []} = {}) {
     if (!item?.id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id)) problems.push(`${kind}: an item has no usable id (${JSON.stringify(item?.id)}).`);
     if (seen.has(item?.id)) problems.push(`${kind}: the id ${item.id} is used twice.`);
     seen.add(item?.id);
-    const {errors} = readRecordForm(kind, asForm(item), {projects});
+    const {errors} = readRecordForm(kind, asForm(item), {projects, isNew: kind === 'taxonomy'});
     for (const [field, text] of Object.entries(errors ?? {})) problems.push(`${kind} ${item?.id}: ${field}: ${text}`);
   }
   return problems;

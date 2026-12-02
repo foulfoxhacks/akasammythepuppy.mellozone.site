@@ -10,6 +10,7 @@ import { backendJson } from '../../lib/backend.js';
 import { day, plural, when } from '../../lib/format.js';
 import { COLLECTION_LABELS, STATUSES, entryStatus, filterLibrary, filtering, readFilters } from '../../lib/library.js';
 
+import { categoriesFor } from '../../../../astro/worker/src/entries.js';
 const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
 const REPOSITORY = 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site';
 // The editor comes back here with what it did. Only its own sentences are shown, so a link can't
@@ -53,6 +54,7 @@ const now = Date.now();
       <p class="sub">Every blog post and changelog entry, with what search results show for it. Publishing commits the post to GitHub as you, and the site rebuilds in about two minutes.</p>
     </div>
     <div class="actions">
+      <a class="button ghost" href="/admin/content/taxonomy">Taxonomy</a>
       <a class="button" href="/admin/content/new?collection=blog">New blog post</a>
       <a class="button ghost" href="/admin/content/new?collection=changelog">New changelog entry</a>
       <a class="button ghost" href="/admin/content/import">Import from a feed</a>
@@ -78,6 +80,13 @@ const now = Date.now();
           <select name="collection">
             <option value="">Blog and changelog</option>
             {Object.entries(COLLECTION_LABELS).map(([value, label]) => <option value={value} selected={filters.collection === value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Category
+          <select name="category">
+            <option value="">Any category</option>
+            <option value=":none" selected={filters.category === ':none'}>Needs categorization</option>
+            {Object.entries(COLLECTION_LABELS).map(([key, label]) => <optgroup label={label}>{categoriesFor(key).map((item) => <option value={item.id} selected={filters.category === item.id}>{item.label}</option>)}</optgroup>)}
           </select>
         </label>
         <label>Status

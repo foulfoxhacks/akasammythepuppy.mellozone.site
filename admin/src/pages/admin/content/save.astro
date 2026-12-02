@@ -8,13 +8,13 @@ import Editor from '../../../components/Editor.astro';
 import { backendAnswer, backendJson } from '../../../lib/backend.js';
 import { COLLECTIONS } from '../../../../../astro/worker/src/entries.js';
 
-const FIELDS = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'publishAt', 'keywords', 'body', 'source', 'permission'];
+const FIELDS = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'publishAt', 'keywords', 'category', 'body', 'source', 'permission'];
 const form = await Astro.request.formData();
 const text = (name) => String(form.get(name) ?? '');
 const collection = text('collection');
 const file = text('file');
 const sha = text('sha');
-const fields = Object.fromEntries(FIELDS.map((name) => [name, text(name)]));
+const fields = Object.fromEntries(FIELDS.filter((name) => name !== 'category' || form.has(name)).map((name) => [name, text(name)]));
 if (!Object.hasOwn(COLLECTIONS, collection)) {
   Astro.locals.audit = false;
   return Astro.redirect('/admin/content', 303);

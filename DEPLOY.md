@@ -18,8 +18,18 @@ site's `/changelog` and, when something failed on the way, `astro/REGRESSION-LOG
 | `dev/` | `foulfoxhacks-dev` | Root directory `dev/` (see [`dev/README.md`](dev/README.md)) | `validate-dev-site.yml` |
 | `retro-static/` | `akasammythepuppy-retro-static` | Root directory `/retro-static`, build `npm run check`, deploy `npx wrangler deploy` | `validate-retro-static.yml` |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:069b1907ac2eb18c4928c00db837797739269400ea72542d9bf188f1f4299510 -->
+
 Each project can also be deployed from a machine with `npm run deploy` (creator site, dev site,
 retro site) or `npx wrangler deploy` (admin console), from its folder.
+
+The creator and console builds both bundle `astro/src/data/taxonomy.json`. Include that file in **both** Workers Builds watch lists. Include `astro/worker/src/entries.js`, `records.js` and `integration-registry.js` from the same directory in the admin watch list as well. An editor's category addition appears in the publishing form after the console rebuilds; the creator Worker must also rebuild before it can accept the new category.
+
+Apply migration `0002_connection_instances.sql` using the D1 procedure below before enabling the catalogue. To roll back the UI, restore the previous Worker versions and retain the additive table. It contains owner-defined labels; dropping it would discard those labels.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## What Workers Builds does not do
 

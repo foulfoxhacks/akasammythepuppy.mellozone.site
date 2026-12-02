@@ -6,9 +6,14 @@ import { KINDS, RECORD_FILES } from '../../../../astro/worker/src/records.js';
 
 // Where each record reaches the public site.
 const SHOWN = {
+  taxonomy: [{label: 'Category usage', href: '/admin/content/taxonomy'}],
   identity: [{ label: 'Accounts', href: 'https://akasammythepuppy.me/accounts/' }],
   accounts: [{ label: 'Accounts', href: 'https://akasammythepuppy.me/accounts/' }],
   milestones: [{ label: 'Timeline', href: 'https://akasammythepuppy.me/timeline/' }],
+  projects: [
+    { label: 'Creator projects', href: 'https://akasammythepuppy.me/projects/' },
+    { label: 'FoulFoxHacks projects', href: 'https://foulfoxhacks.dev/tools/' }
+  ],
   releases: [{ label: 'Timeline', href: 'https://akasammythepuppy.me/timeline/' }]
 };
 ---
@@ -16,7 +21,7 @@ const SHOWN = {
   <div class="page-head">
     <div>
       <h1>Records</h1>
-      <p class="sub">The facts the site is built from: who Sammy is, where to find him, what happened when, and what each project has released. Each record is a file in the repository, so a change here is a commit with its own history, and the site rebuilds in about two minutes.</p>
+      <p class="sub">Manage identity, accounts, milestones, projects and releases for the public sites. Each save creates a commit in the repository, and the sites rebuild from those records.</p>
     </div>
   </div>
   <ul class="rows spaced">

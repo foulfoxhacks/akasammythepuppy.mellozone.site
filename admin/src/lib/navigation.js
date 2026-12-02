@@ -63,6 +63,7 @@ export function paletteEntries(identity) {
     {kind: 'action', label: 'New milestone', hint: 'Records', href: '/admin/records/milestones?item=new#record-form'},
     {kind: 'action', label: 'New release', hint: 'Records', href: '/admin/records/releases?item=new#record-form'},
     {kind: 'action', label: 'New account', hint: 'Records', href: '/admin/records/accounts?item=new#record-form'},
+    {kind: 'action', label: 'Manage projects', hint: 'Records', href: '/admin/records/projects'},
     {kind: 'action', label: 'Edit identity and bios', hint: 'Records', href: '/admin/records/identity'},
     {kind: 'action', label: 'Switch to light theme', hint: 'Appearance', theme: 'light'},
     {kind: 'action', label: 'Switch to dark theme', hint: 'Appearance', theme: 'dark'},

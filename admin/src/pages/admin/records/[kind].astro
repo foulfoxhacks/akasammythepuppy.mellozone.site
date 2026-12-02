@@ -85,7 +85,7 @@ const groupLabel = (id) => ACCOUNT_GROUPS.find((group) => group.id === id)?.labe
 const lifecycleLabel = (id) => KINDS.projects.fields.find((field) => field.name === 'lifecycle').options.find((option) => option.id === id)?.label ?? 'From GitHub activity';
 const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ? `Edit “${editing.title}”` : `Add a ${definition?.singular}`;
 ---
-<Admin title={opened ? definition.label : problem.title} section="/admin/records" crumbs={[{ label: 'Content' }, { label: 'Records', href: '/admin/records' }, { label: definition?.label ?? 'Not found' }]}>
+<Admin title={opened ? definition.label : problem.title} section={kind === 'projects' ? '/admin/records/projects' : kind === 'taxonomy' ? '/admin/content/taxonomy' : '/admin/records'} crumbs={[{ label: 'Content' }, { label: 'Records', href: '/admin/records' }, { label: definition?.label ?? 'Not found' }]}>
   {!opened ? (
     <>
       <div class="page-head"><div><h1>{problem.title}</h1></div></div>

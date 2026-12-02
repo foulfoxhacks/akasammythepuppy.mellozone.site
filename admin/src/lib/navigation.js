@@ -14,7 +14,9 @@ export const GROUPS = [
   ]},
   {label: 'Content', items: [
     {href: '/admin/content', label: 'Posts and changelog', permission: 'content:read:all', keys: 'g c'},
-    {href: '/admin/records', label: 'Records', permission: 'content:read:all', keys: 'g r'}
+    {href: '/admin/records', label: 'Records', permission: 'content:read:all', keys: 'g r'},
+    {href: '/admin/records/projects', label: 'Project manager', permission: 'content:read:all'},
+    {href: '/admin/content/taxonomy', label: 'Editorial taxonomy', permission: 'content:read:all'}
   ]},
   {label: 'Engagement', items: [
     {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:read:all', count: 'guestbook', counted: 'waiting'},
@@ -38,6 +40,7 @@ export const GROUPS = [
     {href: '/admin/maintenance', label: 'Maintenance', permission: 'settings:read:all'},
     {href: '/admin/flags', label: 'Feature flags', permission: 'settings:read:all'},
     {href: '/admin/connections', label: 'Connections', permission: 'settings:read:all'},
+    {href: '/admin/connections/instances', label: 'Integration catalogue', permission: 'settings:read:all'},
     {href: '/admin/keys', label: 'Keys', permission: 'settings:manage:all'}
   ]}
 ];
@@ -63,7 +66,6 @@ export function paletteEntries(identity) {
     {kind: 'action', label: 'New milestone', hint: 'Records', href: '/admin/records/milestones?item=new#record-form'},
     {kind: 'action', label: 'New release', hint: 'Records', href: '/admin/records/releases?item=new#record-form'},
     {kind: 'action', label: 'New account', hint: 'Records', href: '/admin/records/accounts?item=new#record-form'},
-    {kind: 'action', label: 'Manage projects', hint: 'Records', href: '/admin/records/projects'},
     {kind: 'action', label: 'Edit identity and bios', hint: 'Records', href: '/admin/records/identity'},
     {kind: 'action', label: 'Switch to light theme', hint: 'Appearance', theme: 'light'},
     {kind: 'action', label: 'Switch to dark theme', hint: 'Appearance', theme: 'dark'},

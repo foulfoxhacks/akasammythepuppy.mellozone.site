@@ -3227,4 +3227,12 @@ Categories are optional on existing entries. The record editor retains each cate
 collection on rename, and refuses deletion. An older editor submission that omits the category
 preserves it. New tests cover cross-collection rejection, clearing a category, private catalogue
 access, duplicate labels and audited instance creation. The local D1 migration applied once; a
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:de11c6c29571d04a5735736edbdf5c693ad49640bc3b86304b5ade2e05c98237 -->
+
 second run reported no outstanding migrations. No production migration or grant change was made.
+
+Project Manager, Editorial taxonomy and Integration catalogue are linked in the sidebar, mobile menu and command palette. The 26 console unit tests and 59 built tests passed. In the shared Chromium preview at 390 px, opening the mobile menu with Enter exposed all three links and marked only the active catalogue link as current.
+
+<!-- /coderabbit-ai-generated:v1 -->

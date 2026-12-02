@@ -41,7 +41,7 @@ const category = wanted('category', categories);
 const status = wanted('status', statuses);
 const visible = listIntegrations({category, status});
 ---
-<Admin title="Integration catalogue" section="/admin/connections" crumbs={[{label:'Connections',href:'/admin/connections'},{label:'Catalogue'}]}>
+<Admin title="Integration catalogue" section="/admin/connections/instances" crumbs={[{label:'Connections',href:'/admin/connections'},{label:'Catalogue'}]}>
   <h1>Integration catalogue</h1>
   {error && <p class="notice bad" role="alert">{error}</p>}
   <section class="panel"><h2>Connection instances</h2>

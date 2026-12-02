@@ -26,7 +26,7 @@ if (provider) {
   } catch { /* Leave the status unknown when the site Worker cannot answer. */ }
 }
 ---
-<Admin title="Connection detail" section="/admin/connections" crumbs={[{label:'Catalogue',href:'/admin/connections/instances'},{label:'Connection detail'}]}>
+<Admin title="Connection detail" section="/admin/connections/instances" crumbs={[{label:'Catalogue',href:'/admin/connections/instances'},{label:'Connection detail'}]}>
   <h1>{instance?.label ?? 'Connection detail'}</h1>
   {error && <p class="notice bad" role="alert">{error}</p>}
   {instance && <section class="panel"><h2>Reserved instance</h2>

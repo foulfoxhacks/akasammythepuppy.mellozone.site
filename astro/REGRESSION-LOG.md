@@ -1,5 +1,33 @@
 # Screaming Frog follow-up regression log
 
+## Core records, /accounts/ and /timeline/ — 2026-12-02
+
+- **Scope:** identity, accounts and milestones as JSON in `src/data/`, releases as a `releases`
+  array on each project in `projects.json`; the console's Records pages edit them by committing
+  through the GitHub App (`/records/open`, `/records/save` on the site backend; `CONSOLE_PATHS`
+  gains `/admin/records`). Public `/accounts/` and `/timeline/` render from the same files. Seeded
+  only from facts already on `/connect/`, `/about/`, `press.html` and the project pages. Phase 0
+  map in `docs/control-center-blueprint.md`.
+- **Found on the way:** `projects.json` is hand-formatted, so a plain `JSON.stringify` rewrite
+  changed every line; `serializeRecords` now rewrites only each project's `releases` array and
+  falls back to full formatting only if the result would parse differently. `test-records.mjs`
+  checks the round trip byte for byte.
+- **Layout fixes from the screenshots (1440/768/375):** the three-item status key left one item
+  stranded in a two-column grid (now three columns when the count divides by three), and the
+  records sections used the larger default section padding (now the page-flow ceiling). Full-page
+  Chrome captures draw `background-clip: text` headings blank on these pages and on `/connect/`;
+  computed styles are correct and a viewport capture shows them, so it is a capture quirk.
+- **Console deploy:** rule 29 asks for the console to be deployed by hand before this push. From
+  the agent's shell, wrangler read an older sign-in (`AppData\Roaming\xdg.config\.wrangler`,
+  expired 2026-10-24) and could not renew it, because the connection to `dash.cloudflare.com` was
+  reset (ECONNRESET from curl and Node). The valid sign-in is in `~\.wrangler`. Sammy deployed the
+  console by hand from his own terminal (`npm run build`, `npx wrangler deploy` in `admin/`) before
+  the push.
+- **Release sequence:** test:delivery 263 pass; build ok; test:worker 353 pass; test:built 2575
+  pass; audit.py passed (127 canonical pages); test:browser 0 failures on every route
+  including `/accounts/` and `/timeline/`; admin test:unit 26 pass, build ok, test:built 56 pass,
+  `wrangler deploy --dry-run` ok; `dev/` test:worker 17, build ok, test:built 129.
+
 ## check:feeds expected the old /work/ feed layout — 2026-12-02
 
 - **Failure:** with the dependency audit passing again (`c0aa8d5`), `Validate Astro Cloudflare

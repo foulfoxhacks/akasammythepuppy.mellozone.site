@@ -71,7 +71,7 @@ D1 would need a build-time export step and its own history. No migration was nee
 | 5.1 Landing page | `dev/src/pages/index.astro` | keep |
 | 5.2 Project directory | `/projects/` here (the bridge) and `dev/` tool pages, from `projects.json` | keep; lifecycle field: improve (the `status` text is free-form today) |
 | 5.3 Project detail pages | `dev/src/pages/tools/` | keep; show `releases` there: improve (dev session) |
-| 5.4 Releases and changelogs | Release records now exist (`releases` in `projects.json`), each required to link to the project's own GitHub release page | improve: GitHub release sync (Phase 4) |
+| 5.4 Releases and changelogs | Two sources since 2 December 2026: `dev/` syncs GitHub releases weekly into `dev/src/data/github-projects.json` (assets, SHA-256, Atom feeds), and the console's hand-edited `releases` in `projects.json` feed the creator timeline, each required to link to the project's own GitHub release page | improve: make one authoritative. Suggested: the timeline reads the synced releases, and the console's release record keeps only human notes and visibility keyed by project and version |
 | 5.5 Developer portal and API | Public read-only feeds and `/api/social-poller/*` | defer: "API keys or OAuth clients only if a real external integration use case exists" |
 
 ## 6. Control Center (the admin console)

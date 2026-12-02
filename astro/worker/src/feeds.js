@@ -8,11 +8,13 @@
 
 import { FEED_VALIDATORS } from '../../src/lib/feed-render.js';
 import { latestLive } from './live-status.js';
+import { countersEnabled } from './public-counters.js';
 
 export const FEEDS = {
   social: { key: 'feed:social', packaged: '/assets/data/social-feed.json', maxAge: 60 },
   community: { key: 'feed:community', packaged: '/assets/data/mellozone-blog.json', maxAge: 300 },
-  // `latest` reads a fresher source than KV, and comes first when the binding is there.
+  // `latest` reads a fresher source than KV (the live check itself), and comes first when the
+  // public counters are on (PUBLIC_COUNTERS in wrangler.jsonc, or a test's COUNTER_FETCH).
   live: { key: 'feed:live', packaged: '/assets/data/live-status.json', maxAge: 30, latest: latestLive }
 };
 
@@ -35,9 +37,9 @@ const logRejected = (name, error) => console.log(JSON.stringify({
 async function readNewest(env, name) {
   const feed = FEEDS[name];
   const validate = FEED_VALIDATORS[name];
-  if (feed.latest && env.SOCIAL_POLLER) {
+  if (feed.latest && countersEnabled(env)) {
     try {
-      return { snapshot: validate(await feed.latest(env)), source: 'social-poller' };
+      return { snapshot: validate(await feed.latest(env)), source: 'live-check' };
     } catch (error) {
       logRejected(name, error);
     }

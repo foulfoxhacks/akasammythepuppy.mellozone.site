@@ -28,7 +28,7 @@ test('every feed has either a budget or a written exemption', async () => {
 
 test('the media kit exemptions match what durableSnapshot actually strips', async () => {
   const budgets = await readBudgets();
-  const source = await read('tools/poll-media-kit.mjs');
+  const source = await read('src/data/media-kit-collect.mjs');
   const stripped = [...source.matchAll(/copy\.platforms\.([a-z]+)\s*=\s*\{checkedAt:null/g)].map((match) => match[1]);
   assert.deepEqual(Object.keys(budgets.feeds.mediaKit.exempt).sort(), [...new Set(stripped)].sort(),
     'A platform is exempt from the media-kit freshness check only because its figures are deliberately removed before they reach Git. If durableSnapshot changes, this exemption list has to change with it.');

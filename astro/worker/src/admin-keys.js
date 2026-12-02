@@ -53,6 +53,15 @@ export const KEY_GROUPS = [
     ]
   },
   {
+    id: 'platform-stats',
+    title: 'Platform stats',
+    intro: 'Lets the media kit and its content panels read YouTube’s public channel and video totals, every hour on the site’s own clock. In Google Cloud, enable the YouTube Data API v3, create an API key restricted to that API, and paste it here. Instagram, TikTok, Twitch and Kick use the connections on the Connections page instead.',
+    console: 'https://console.cloud.google.com/apis/credentials',
+    fields: [
+      {name: 'YOUTUBE_API_KEY', label: 'YouTube Data API key', secret: true, pattern: /^AIza[0-9A-Za-z_-]{35}$/, hint: '39 characters starting AIza, shown on the Credentials page.'}
+    ]
+  },
+  {
     id: 'cloudflare',
     title: 'Deploys',
     intro: 'Lets the Deploys page show what each Worker is running, start a build, roll back to an earlier version and purge the cache. In the Cloudflare dashboard, under My Profile, API Tokens, create a token of your own (Workers Builds refuses account-owned tokens) with these permissions: Account, Workers Scripts, Edit; Account, Workers Builds Configuration, Edit; Zone, Cache Purge, Purge, for akasammythepuppy.me only. Then paste it here with the account and zone IDs.',

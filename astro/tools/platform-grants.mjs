@@ -16,7 +16,7 @@ export function grantEndpoint(env = process.env) {
   const token = env.ADMIN_POLLER_TOKEN;
   if (!origin || !token) return null;
   const url = new URL(`/admin/api/grant/`, origin);
-  // Pinned the same way publish-social-poller.mjs pins its destination: a mistyped or injected
+  // Pinned to known hosts: a mistyped or injected
   // origin must not become somewhere this token is sent.
   if (url.protocol !== 'https:' || url.username || url.password || !ALLOWED_HOSTS.has(url.hostname)) {
     throw new Error('ADMIN_GRANT_ENDPOINT must be https://akasammythepuppy.me');

@@ -17,7 +17,7 @@
     },
     "mediaKit": {
       "file": "assets/data/media-kit.json",
-      "schedule": "hourly, in the social feed workflow",
+      "schedule": "every other hour on the site clock (worker/src/social-metrics.js), committed through the GitHub App about once a day",
       "maxPollAgeHours": 30,
       "note": "requireCurrentMetric names the audience-defining metric each platform panel is built around. A platform whose credentials are configured but whose core counter is an older snapshot is a collector that has stopped working, which is invisible on the page itself because the panel simply shows the previous number with an older date.",
       "requireCurrentMetric": {
@@ -47,7 +47,7 @@
         }
       },
       "exempt": {
-        "youtube": "tools/poll-media-kit.mjs durableSnapshot() deliberately strips YouTube statistics before they reach Git, so the committed snapshot always reports them as unavailable.",
+        "youtube": "src/data/media-kit-collect.mjs durableSnapshot() deliberately strips YouTube statistics before they reach Git, so the committed snapshot always reports them as unavailable.",
         "x": "The same function strips third-party X counters, which must not have immutable public Git copies."
       }
     },
@@ -60,7 +60,7 @@
     "live": {
       "file": "assets/data/live-status.json",
       "schedule": "every ten minutes (.github/workflows/update-live-status.yml)",
-      "exempt": "This file records a broadcast state, not a refresh: tools/update-live-status.mjs writes it only when the live state actually changes, and a daily liveness bump would commit a no-op change and re-notify search engines every day. Its freshness is covered by the health step in its own workflow. Live pages and the header badge read a fresher answer from the social-poller Worker (worker/src/live-status.js), which carries polledAt, and the site stops saying Sammy is live once polledAt is ten minutes old."
+      "exempt": "This file records a broadcast state, not a refresh: tools/update-live-status.mjs writes it only when the live state actually changes, and a daily liveness bump would commit a no-op change and re-notify search engines every day. Its freshness is covered by the health step in its own workflow. Live pages and the header badge read a fresher answer from DecAPI's public viewer count, asked by the site Worker itself (worker/src/live-status.js, public-counters.js), which carries polledAt, and the site stops saying Sammy is live once polledAt is ten minutes old."
     }
   }
 }

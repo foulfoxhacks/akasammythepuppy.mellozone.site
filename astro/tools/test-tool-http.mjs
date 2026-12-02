@@ -9,7 +9,7 @@ import { toolFetch, siteFetch, isLocalPreview, useFetchForTests } from './lib/ht
 const root = path.resolve(import.meta.dirname);
 // Tools that call outside services. Each must go through toolFetch, never the global fetch.
 export const MIGRATED = ['submit-indexnow.mjs', 'notify-live-indexing.mjs', 'poll-social-feed.mjs', 'poll-mellozone-blog.mjs',
-  'search-console-watch.mjs', 'google-service-account.mjs', 'sync-published-media-kit.mjs', 'capture-project-media.mjs', 'publish-social-poller.mjs',
+  'search-console-watch.mjs', 'google-service-account.mjs', 'capture-project-media.mjs',
   'update-live-status.mjs', 'update-schema-vocabulary.mjs'];
 
 // Tools that check the site itself, in production or on the local preview. They use siteFetch(base).

@@ -1,7 +1,7 @@
 import { withSentry } from '@sentry/cloudflare';
 import { sentryOptions } from './sentry.js';
 import { contentSecurityPolicyFor } from './content-security-policy.js';
-import { socialPoller, platformContent } from './social-poller.js';
+import { mediaKit, platformContent } from './social-metrics.js';
 import { BACKEND_HOST, adminRequest, backendRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
 import { mergePlans, serveFeedPage } from './feed-pages.js';
@@ -350,7 +350,7 @@ export default withSentry(sentryOptions, {
       return handleMetaCapi(request, env);
     }
     if (url.pathname === '/api/social-poller/media-kit') {
-      return socialPoller(request, env);
+      return mediaKit(request, env);
     }
     const contentRoute=url.pathname.match(/^\/api\/social-poller\/content\/([a-z]+)$/);
     if(contentRoute)return platformContent(request,env,contentRoute[1]);

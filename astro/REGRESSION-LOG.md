@@ -1,5 +1,34 @@
 # Screaming Frog follow-up regression log
 
+## Social stats move into the site Worker — 2026-12-02
+
+- **Scope:** every read the site made over the `SOCIAL_POLLER` binding now happens in the site
+  Worker, and the binding is gone from `wrangler.jsonc`. `worker/src/social-metrics.js` adds the
+  hourly `social-metrics` site-clock job (account totals on even UTC hours through
+  `tools/media-kit-collectors.mjs`, content samples on odd hours through
+  `tools/content-collectors.mjs`, both with ametherian-http's edge client as their fetch), stores
+  them in FEEDS KV (`social:media-kit`, `social:content`), and commits `durableSnapshot()` to
+  `public/assets/data/media-kit.json` with `polledAt` through the GitHub App when the committed copy
+  is 20 hours old. `worker/src/public-counters.js` reads DecAPI (Twitch followers and viewers) and
+  FxEmbed (X) on demand with a 60-second cache, gated by `PUBLIC_COUNTERS=on`. The merge functions
+  moved from `tools/poll-media-kit.mjs` to `src/data/media-kit-collect.mjs` so the Worker can use
+  them. The Keys page gained a Platform stats group (`YOUTUBE_API_KEY`). The workflow's poller
+  publish steps and `poll-platform-content.mjs`, `publish-social-poller.mjs` and
+  `sync-published-media-kit.mjs` were removed; its (still disabled) schedule is now daily.
+- **Why the job alternates:** a Workers Free invocation may make 50 outbound requests, and the
+  site-clock alarm can run this job in the same tick as the social feed and the console's jobs.
+  Totals take about 22 requests and content about 13, so each half runs alone.
+- **Found on the way:** `test-feed-freshness.mjs` read `durableSnapshot()` from
+  `tools/poll-media-kit.mjs` by text; it failed once the function moved, and now reads
+  `src/data/media-kit-collect.mjs`. `check-media-kit-coverage.mjs` expected
+  `x-metrics-source: social-poller`; it now expects `site`.
+- **Not done, waiting on Sammy:** the metric-history schema and the copy from the production
+  `social-poller-history` database (the media kit's history charts still embed Stratus Social),
+  and deleting the social-poller and Stratus Social Workers, their domain, KV and D1.
+- **Release sequence:** test:delivery 262 pass; build; test:worker 342 pass; test:built 2,538 pass;
+  `tools/audit.py` passed (124 pages); `wrangler deploy --dry-run` lists `PUBLIC_COUNTERS` and no
+  `SOCIAL_POLLER`; against a local preview, test:browser 0 failures (live badge 58, site floaters 66, live watch 34 checks among them) and test:a11y 0 failures across 412 responsive checks, text fits on 202 routes, light and high contrast pass on 202 routes. On that preview `/api/social-poller/media-kit` answered 200 with `x-metrics-source: site` (the site clock had already collected into local KV), `/api/social-poller/content/bluesky` 200, and `/api/feeds/live` 200 with `x-feed-source: live-check`.
+
 ## ws advisory in the build tools — 2026-12-02
 
 - **Failure:** `Validate Astro Cloudflare Worker` (and `Validate admin console`) failed on every push

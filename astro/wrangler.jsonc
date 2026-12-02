@@ -17,7 +17,7 @@
   "keep_vars": true,
   // SELF lets a large go-live alert hand slices of its send to fresh invocations of this Worker.
   // ADMIN is the admin console's Worker (../admin): it must be deployed before this one.
-  "services": [{"binding": "SOCIAL_POLLER", "service": "social-poller"}, {"binding": "SELF", "service": "akasammythepuppy-creator-astro"}, {"binding": "ADMIN", "service": "akasammythepuppy-admin"}],
+  "services": [{"binding": "SELF", "service": "akasammythepuppy-creator-astro"}, {"binding": "ADMIN", "service": "akasammythepuppy-admin"}],
   // The deployed version's id and time, shown on the admin overview.
   "version_metadata": {"binding": "CF_VERSION_METADATA"},
   "kv_namespaces": [
@@ -76,6 +76,9 @@
     "INSTAGRAM_API_VERSION": "v26.0",
     // A DSN only says where reports go; it is public by design. `npm run preview` blanks it.
     "SENTRY_DSN": "https://8190afe61b40972b2b266656e6b9eb20@o4510801594679296.ingest.us.sentry.io/4510801596514304",
-    "SENTRY_TRACES_SAMPLE_RATE": "0.1"
+    "SENTRY_TRACES_SAMPLE_RATE": "0.1",
+    // Twitch and X public counters, read by worker/src/public-counters.js for live status and the
+    // media kit. Off in tests, which supply COUNTER_FETCH instead.
+    "PUBLIC_COUNTERS": "on"
   }
 }

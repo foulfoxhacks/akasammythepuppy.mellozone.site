@@ -1,9 +1,10 @@
 // Whether Sammy is live right now, on Twitch, TikTok or both.
 //
-// Twitch comes from social-poller, which asks for the viewer count every five minutes, so this
-// needs no credentials and no cron trigger of its own. That matters: the account is at the free
-// plan's limit of five cron triggers, and GitHub runs update-live-status.yml hours late, so a
-// stream can fall between its runs.
+// Twitch comes from DecAPI's public viewer count, read by this Worker (public-counters.js) and
+// shared by every visitor of a Cloudflare location for a minute, so it needs no credentials, no
+// cron trigger and no KV write. That matters: the account is at the free plan's limit of five cron
+// triggers, and GitHub runs update-live-status.yml hours late, so a stream can fall between its
+// runs. (It used to come from the social-poller Worker over the SOCIAL_POLLER binding.)
 //
 // TikTok has no official API, so worker/src/tiktok-live.js reads its public live-room endpoint.
 // The two checks run together and are kept apart in the answer: a TikTok check that is blocked or
@@ -14,16 +15,13 @@
 // offline, and the count can trail the start of a stream by a few minutes.
 
 import { LIVE_FRESH_MS } from '../../src/lib/feed-render.js';
+import { countersEnabled, twitchCounters } from './public-counters.js';
 import { tiktokLive } from './tiktok-live.js';
 
 const CHANNEL = 'akasammythepuppy';
-// The fixed service URL cannot be selected by a visitor.
-const PROFILE = `https://social-poller.internal/v1/profiles/twitch/${CHANNEL}`;
-// One answer serves every visitor for a minute, so page views cannot become poller traffic.
+// One answer serves every visitor for a minute, so page views cannot become upstream traffic.
 const CACHE_KEY = 'https://akasammythepuppy.me/__cache/live-status';
 const CACHE_SECONDS = 60;
-// The home page waits on this, and it has a working fallback, so it should give up quickly.
-const TIMEOUT_MS = 1500;
 
 /** The Twitch half of the snapshot. Throws if the count cannot be trusted. */
 export function snapshotOf(profile, now = Date.now()) {
@@ -62,9 +60,7 @@ export function combinedSnapshot(twitch, tiktok, now = Date.now()) {
 }
 
 async function twitchSnapshot(env) {
-  const response = await env.SOCIAL_POLLER.fetch(new Request(PROFILE, { signal: AbortSignal.timeout(TIMEOUT_MS) }));
-  if (!response.ok) throw Error(`live: social-poller ${response.status}`);
-  return snapshotOf(await response.json());
+  return snapshotOf(await twitchCounters(env));
 }
 
 export async function latestLive(env, now = Date.now()) {

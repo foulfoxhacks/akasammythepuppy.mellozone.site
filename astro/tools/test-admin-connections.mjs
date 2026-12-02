@@ -588,9 +588,8 @@ function siteDb({pending = 0, approved = 0, boops = 0} = {}) {
   };
 }
 
-const poller = (viewers) => ({
-  fetch: async () => new Response(JSON.stringify({metrics: {viewers: {current: true, value: viewers, observedAt: new Date().toISOString()}}}), {headers: {'content-type': 'application/json'}})
-});
+// Stands in for DecAPI's Twitch counters (public-counters.js).
+const counters = (viewers) => async () => new Response(String(viewers), {headers: {'content-type': 'text/plain'}});
 
 test('every signed-in page is the console’s now, the content pages included', async () => {
   const admin = consoleBinding();
@@ -605,7 +604,7 @@ test('every signed-in page is the console’s now, the content pages included', 
 });
 
 test('the backend’s overview reports each part on its own, so one failed read is only that part', async () => {
-  const env = stubEnv({SOCIAL_POLLER: {fetch: async () => { throw new Error('down'); }}});
+  const env = stubEnv({COUNTER_FETCH: async () => { throw new Error('down'); }});
   const {session} = await signIn(env);
   const response = await backendGet('/overview', {env, cookie: session});
   assert.equal(response.status, 200);
@@ -622,7 +621,7 @@ test('the backend’s overview and counts carry what waits, the live reading and
   const env = stubEnv({
     SITE_DB: siteDb({pending: 2, approved: 5, boops: 1041}),
     REPORTS: {list: async () => ({keys: [{name: 'report:1'}]})},
-    SOCIAL_POLLER: poller(3),
+    COUNTER_FETCH: counters(3),
     CF_VERSION_METADATA: {id: 'abcdef1234567890', tag: '', timestamp: '2026-11-09T15:00:00.000Z'}
   });
   const {session} = await signIn(env);

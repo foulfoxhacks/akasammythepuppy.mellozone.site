@@ -3,10 +3,13 @@
 `/media-kit/` is static, indexable HTML with a dated build-time fallback from
 `public/assets/data/media-kit.json`. While visible it checks the fixed
 `/api/social-poller/media-kit` relay every five minutes; this is not continuous
-real-time access to every platform. The hourly `update-social-feed.yml` workflow
-collects, validates and publishes aggregates. YouTube totals use only the ignored
-`.astro/media-kit-live.json` publisher payload, not immutable Git snapshots.
-GitHub scheduling and upstream caches can introduce delays.
+real-time access to every platform. The site Worker collects the aggregates itself
+(`worker/src/social-metrics.js`, the `social-metrics` job on the site clock, every other hour)
+and keeps the full snapshot in the FEEDS KV namespace; Twitch and X public counters are added
+when the relay is read (`worker/src/public-counters.js`). Once a day the durable part is committed
+to `public/assets/data/media-kit.json` with its `polledAt`. YouTube totals and third-party X
+counts stay out of Git. `update-social-feed.yml` is only a slow daily fallback, off while GitHub
+Actions billing is blocked. Upstream caches can introduce delays.
 
 ## Connections
 
@@ -18,7 +21,7 @@ GitHub scheduling and upstream caches can introduce delays.
 | TikTok | Followers, following, public video total, lifetime likes, sampled video averages | `user.info.profile` for username, `user.info.stats` for totals, `video.list` for samples; the app must have the scopes and the user must reauthorize them. Refresh alone cannot expand an existing grant. |
 | Twitch | Snapshot live viewers; optional follower total | Existing app client ID/secret; optional **user** `TWITCH_ACCESS_TOKEN` for followers |
 | YouTube | Public subscribers (rounded/hidden as reported), videos, views | Optional restricted `YOUTUBE_API_KEY` with Data API enabled |
-| X | Followers, following, posts | Enrolled creator's scheduled FxEmbed public counters in Social Poller; optional official adapter requires both `X_BEARER_TOKEN` and explicit `X_ENABLE_PAID_READS=true` spending authorization. Paid reads are not enabled. |
+| X | Followers, following, posts | Enrolled creator's FxEmbed public counters, read by the site Worker when the relay is read; optional official adapter requires both `X_BEARER_TOKEN` and explicit `X_ENABLE_PAID_READS=true` spending authorization. Paid reads are not enabled. |
 
 Store credentials in GitHub Actions secrets, never public JSON, source, URLs pasted
 into issues, or a browser bundle. Do not purchase API plans automatically. User
@@ -120,7 +123,7 @@ changes and measured QA results also belong in `REGRESSION-LOG.md`.
 - [X user lookup](https://docs.x.com/x-api/users/lookup/quickstart/user-lookup)
 ## Platform content samples
 
-`poll-platform-content.mjs` runs after the validated scheduled build. It reads refreshed server-side tokens, fetches at most 20 recent records per configured provider and posts allowlisted fields to `/v1/import/content`. No raw API bodies, post samples or credentials enter Git. Failed sources remain unavailable or dated, never synthetic.
+The site Worker collects these itself (`worker/src/social-metrics.js`, the `social-metrics` job on the site clock, every other hour), using `content-collectors.mjs` with the connections saved in the console and the YouTube key on the Keys page. It fetches at most 20 recent records per configured provider and keeps the allowlisted fields in the FEEDS KV namespace for a day. No raw API bodies, post samples or credentials enter Git. Failed sources remain unavailable or dated, never synthetic; a source that loses its access is withdrawn at once.
 
 The creator relay `/api/social-poller/content/{platform}` is read-only and bound to the existing official account list. Expanded panels automatically request cached samples within 160px of the viewport, with a manual fallback. Refreshes run on a one-minute check, no more often than every five minutes while near the viewport, open and visible. No visitor triggers collection. Sorting is sample-relative; observed gains require two compatible snapshots, not an extrapolated trend. The all-records mode includes missing dates/metrics; the 20-record limit reveals the entire collected sample. Counts of available fields describe coverage, never estimated values. Instagram uses likes/comments; TikTok adds views/shares; YouTube raw views/likes/comments only; X/Bluesky expose available interactions; GitHub stars/forks are separate; Kick covers the current broadcast only. Reddit net score is not likes. Facebook is a personal profile; Page endpoints are not used.
 

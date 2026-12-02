@@ -25,7 +25,7 @@ try{
  page.on('response',response=>{const platform=new URL(response.url()).pathname.match(/^\/api\/social-poller\/content\/([^/]+)$/)?.[1];if(platform)responses.set(platform,response);});
  const relay=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/social-poller/media-kit');
  const html=await page.goto(base+'/media-kit/',{waitUntil:'networkidle'});assert.equal(html.status(),200);
- const api=await relay;assert.equal(api.status(),200);assert.equal(api.headers()['x-metrics-source'],'social-poller','Must verify live ingestion, not only the saved fallback');
+ const api=await relay;assert.equal(api.status(),200);assert.equal(api.headers()['x-metrics-source'],'site','Must verify the site job's collection, not only the saved fallback');
  const snapshot=await api.json();
  await page.waitForFunction(()=>document.querySelector('[data-refresh-note]').textContent.startsWith('Published snapshot checked'));
  assert.equal(await page.locator('[data-platform="linkedin"]').count(),0);

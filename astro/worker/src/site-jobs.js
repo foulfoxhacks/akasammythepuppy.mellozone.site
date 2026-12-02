@@ -12,6 +12,8 @@
 //   each page once per lastmod, from every page sitemap robots.txt lists (every language).
 // - social-feed, every hour: refreshes the home page's social feed (social-feed.js) and commits it
 //   through the GitHub App when posts change, or once a day to keep its polledAt current.
+// - social-metrics, every hour: the media kit's account totals (even UTC hours) and the platform
+//   content samples (odd hours) into KV, with the media kit committed once a day (social-metrics.js).
 // - security-watch, every 6 hours: checks every installed package version against OSV, NVD and
 //   CISA's KEV catalog (security-watch.js) and stores the report the console's Security page shows.
 //
@@ -23,6 +25,7 @@ import { appConfigured, graphql, repositoryFullName } from './github-app.js';
 import { sendToIndexNow, sitemapPages } from './indexnow.js';
 import { EVIDENCE, commitMessage, evidenceText, publishEntry, scheduleEntry } from './scheduled-publishing.js';
 import { refreshSocialFeed } from './social-feed.js';
+import { refreshSocialMetrics } from './social-metrics.js';
 import { runSecurityWatch } from './security-watch.js';
 
 const INDEX_KEY = 'jobs:publish:index';
@@ -169,6 +172,7 @@ export const SITE_JOBS = [
   {name: 'publish-scheduled', everyMinutes: 5, run: publishScheduled},
   {name: 'indexnow', everyMinutes: 60, run: indexNowChanged},
   {name: 'social-feed', everyMinutes: 60, run: (env, now) => refreshSocialFeed(env, now)},
+  {name: 'social-metrics', everyMinutes: 60, run: (env, now) => refreshSocialMetrics(env, now)},
   {name: 'security-watch', everyMinutes: 360, run: (env, now) => runSecurityWatch(env, now)}
 ];
 

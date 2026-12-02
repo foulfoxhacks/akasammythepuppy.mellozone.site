@@ -2,10 +2,12 @@ name: Update social feed
 
 on:
   workflow_dispatch:
-  # Schedule disabled 2026-11-26: GitHub Actions billing blocks private-repo runs.
-  # Restore by uncommenting the next lines once billing works.
+  # The site's own clock is the main refresher now: worker/src/social-feed.js (the feed) and
+  # worker/src/social-metrics.js (the media kit and content samples), every hour. This workflow is
+  # the slow daily fallback Sammy chose on 2026-11-24. Its schedule stays off while GitHub Actions
+  # billing blocks private-repo runs (since 2026-11-26); uncomment it once billing works.
   # schedule:
-    # - cron: "17 * * * *"
+    # - cron: "17 6 * * *"
 
 permissions:
   contents: write
@@ -92,19 +94,8 @@ jobs:
           python3 tools/audit.py
           git add public/sitemap.xml
 
-      - name: Publish sanitized aggregates to Social Poller
-        id: publish_aggregates
-        # Not allowed to block the Git commit: the site must keep its own refreshed data even
-        # when the Social Poller Worker is unreachable. The outcome is enforced at the end of
-        # the job instead, so a publisher that has been failing for weeks cannot look green.
-        continue-on-error: true
-        env:
-          SOCIAL_POLLER_IMPORT_TOKEN: ${{ secrets.SOCIAL_POLLER_IMPORT_TOKEN }}
-          SOCIAL_POLLER_URL: ${{ vars.SOCIAL_POLLER_URL }}
-        run: node astro/tools/publish-social-poller.mjs
-
       - name: Commit feed only when it changed
-        # Content samples live in expiring Worker storage, not this Git commit.
+        # Content samples live in the site Worker's expiring storage, not this Git commit.
         shell: bash
         run: |
           git add -A astro/public/assets/data/social-feed.json astro/public/assets/data/social-token-state.enc.json astro/public/assets/social-cache astro/src/content/changelog/2026-09-05-rendering-resilience-and-static-social-feeds.md
@@ -149,47 +140,3 @@ jobs:
           path: astro/.astro/feed-checks/social.json
           include-hidden-files: true
           retention-days: 7
-
-      - name: Refresh bounded platform content samples
-        id: publish_content
-        if: ${{ !cancelled() && steps.validate_release.outcome == 'success' }}
-        # Same reasoning as the aggregate publisher: it must not block the commit, and it must
-        # not be able to fail silently either.
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          SOCIAL_POLLER_IMPORT_TOKEN: ${{ secrets.SOCIAL_POLLER_IMPORT_TOKEN }}
-          SOCIAL_POLLER_URL: ${{ vars.SOCIAL_POLLER_URL }}
-          SOCIAL_FEED_STATE_KEY: ${{ secrets.SOCIAL_FEED_STATE_KEY }}
-          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
-          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
-          INSTAGRAM_API_VERSION: ${{ vars.INSTAGRAM_API_VERSION }}
-          INSTAGRAM_AUTH_MODE: ${{ vars.INSTAGRAM_AUTH_MODE }}
-          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
-          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
-          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
-          TWITCH_ACCESS_TOKEN: ${{ secrets.TWITCH_ACCESS_TOKEN }}
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-          KICK_CLIENT_ID: ${{ secrets.KICK_CLIENT_ID }}
-          KICK_CLIENT_SECRET: ${{ secrets.KICK_CLIENT_SECRET }}
-          KICK_ACCESS_TOKEN: ${{ secrets.KICK_ACCESS_TOKEN }}
-          REDDIT_ACCESS_TOKEN: ${{ secrets.REDDIT_ACCESS_TOKEN }}
-          ADMIN_GRANT_ENDPOINT: ${{ vars.ADMIN_GRANT_ENDPOINT }}
-          ADMIN_POLLER_TOKEN: ${{ secrets.ADMIN_POLLER_TOKEN }}
-        run: node astro/tools/poll-platform-content.mjs
-
-      - name: Fail when Social Poller ingestion did not happen
-        # The two publisher steps are continue-on-error so an unreachable Worker cannot stop the
-        # site's own refresh. Both outcomes are checked here instead, so ingestion that has been
-        # broken for weeks shows up as a failed run rather than a green one with a grey step.
-        if: ${{ !cancelled() }}
-        run: |
-          failed=""
-          [ "${{ steps.publish_aggregates.outcome }}" = "failure" ] && failed="$failed aggregate-metrics"
-          [ "${{ steps.publish_content.outcome }}" = "failure" ] && failed="$failed content-samples"
-          if [ -n "$failed" ]; then
-            echo "Social Poller ingestion failed for:$failed" >&2
-            echo "The site's own data refreshed and committed; the /media-kit/ panels will serve the saved fallback until ingestion succeeds." >&2
-            exit 1
-          fi
-          echo "Social Poller ingestion succeeded for both aggregates and content samples."

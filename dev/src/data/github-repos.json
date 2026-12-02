@@ -3,6 +3,17 @@
   "source": "https://github.com/foulfoxhacks",
   "repos": [
     {
+      "name": "Ametherian-NodeJS",
+      "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS",
+      "description": "Ametherian is a new kind of Node library ecosystem: modular developer tools designed around clear interfaces, security-conscious defaults, and maintainable engineering.",
+      "language": "HTML",
+      "homepage": "https://ametherian.foulfoxhacks.dev/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-02T18:10:30Z"
+    },
+    {
       "name": "MelloGram",
       "url": "https://github.com/foulfoxhacks/MelloGram",
       "description": "A customisable Telegram client for Windows, Linux and Android (iOS and macOS from the same code), written in Rust. MelloGram brings the client-mod experience popularised by Vencord — plugin manager, themes, QuickCSS, backup & restore — to Telegram, as a first-class client instead of a patch.",
@@ -11,7 +22,7 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-02T12:08:37Z"
+      "pushedAt": "2026-12-02T12:49:30Z"
     },
     {
       "name": "betteryts",
@@ -45,17 +56,6 @@
       "archived": false,
       "stars": 0,
       "pushedAt": "2026-11-27T14:22:15Z"
-    },
-    {
-      "name": "Ametherian-NodeJS",
-      "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS",
-      "description": "Ametherian is a new kind of Node library ecosystem: modular developer tools designed around clear interfaces, security-conscious defaults, and maintainable engineering.",
-      "language": "HTML",
-      "homepage": "https://ametherian.foulfoxhacks.dev/",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-11-27T09:16:41Z"
     },
     {
       "name": "mellozone-android",

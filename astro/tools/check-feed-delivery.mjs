@@ -4,13 +4,16 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {FEEDS, PROJECT_ROOT, PUBLIC_ROOT, assetPath, digest} from './feed-contract.mjs';
 import {siteFetch} from './lib/http.mjs';
+import {SOCIAL_HOME_PLATFORMS} from '../src/lib/feed-render.js';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#39;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 export function visibleItems(name, data) {
   if (name === 'live') return [];
   assert.ok(Array.isArray(data.items) && data.items.length, `${name}: empty/missing feed`);
   return name === 'community' ? data.items.slice(0, 3)
-    : ['tiktok','instagram','bluesky','youtube'].flatMap(platform => data.items.filter(item => item.platform === platform).slice(0, 4));
+    // The page renders the newest post of each platform in SOCIAL_HOME_PLATFORMS (renderSocialHome),
+    // since the page-flow rework of 2026-12-01; it used to show four of each.
+    : SOCIAL_HOME_PLATFORMS.map(platform => data.items.find(item => item.platform === platform)).filter(Boolean);
 }
 export function verifyRendered(name, data, html) {
   if (name === 'live') {

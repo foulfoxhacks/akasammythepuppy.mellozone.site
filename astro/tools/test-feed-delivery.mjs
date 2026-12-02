@@ -22,7 +22,7 @@ test('An unchanged build cannot silently pass with fresh JSON but old HTML',()=>
 });
 test('Platform quotas match the initial HTML renderer',()=>{
   const items=['tiktok','instagram','bluesky','youtube'].flatMap(platform=>Array.from({length:8},(_,i)=>({platform,title:`${platform}${i}`})));
-  assert.equal(visibleItems('social',{items}).length,16);
+  assert.deepEqual(visibleItems('social',{items}).map(item=>item.title),['tiktok0','instagram0','bluesky0']);
   assert.throws(()=>visibleItems('social',{items:[]}));
 });
 test('Live-state JSON alone cannot hide an outdated public status label',()=>{

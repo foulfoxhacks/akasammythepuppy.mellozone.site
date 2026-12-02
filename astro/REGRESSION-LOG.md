@@ -1,5 +1,24 @@
 # Screaming Frog follow-up regression log
 
+## check:feeds expected the old /work/ feed layout — 2026-12-02
+
+- **Failure:** with the dependency audit passing again (`c0aa8d5`), `Validate Astro Cloudflare
+  Worker` got past it for the first time since 2026-12-01 and failed at `npm run check:feeds`:
+  "social: missing initial-HTML article" for the second TikTok post. The page-flow work batch
+  (`320c62e`, 2026-12-01) moved `/work/` to the shared social strip (`renderSocialHome`: the newest
+  post of each platform in `SOCIAL_HOME_PLATFORMS`), but `visibleItems()` in
+  `tools/check-feed-delivery.mjs` still expected four posts of each of four platforms. The audit
+  failure had hidden it.
+- **Fix:** `visibleItems('social')` now takes the newest post of each `SOCIAL_HOME_PLATFORMS`
+  platform, imported from the renderer, so the check follows the page. `test-feed-delivery.mjs`
+  asserts that selection.
+- **Verification:** test-feed-delivery 7 pass; `npm run check:feeds` passes on a fresh build
+  (social, community, live).
+- **Also unmasked, not fixed here:** `Validate admin console` fails at its library tests because
+  `admin/tools/test-unit.mjs` imports `astro/worker/src/report.js`, which needs
+  `@sentry/cloudflare`, and that workflow does not install `astro/` dependencies. Failing since
+  `870f32f` (2026-12-01); left to the admin console work.
+
 ## Social stats move into the site Worker — 2026-12-02
 
 - **Scope:** every read the site made over the `SOCIAL_POLLER` binding now happens in the site

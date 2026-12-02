@@ -3,8 +3,11 @@ import { LAYOUT_SAFETY_STYLE } from '../lib/layout-safety';
 import { DISPLAY_HEAD } from '../lib/display-preferences';
 import { renderSiteHeader, renderSiteFooter, SITE, AUTHOR } from '../lib/site-chrome';
 import { renderPageNext } from '../lib/page-flow';
-interface Props { title: string; description: string; keywords: string[]; path: string; name: string; entity: any; project?: any; mediaKit?: boolean; }
-const { title, description, keywords, path, entity, project, mediaKit = false } = Astro.props;
+// `records` is a page built from the core records (src/data/*.json, worker/src/records.js): its
+// stylesheet, share image and breadcrumb come from here instead of the projects defaults.
+interface Records { stylesheet: string; image: string; bodyClass: string; }
+interface Props { title: string; description: string; keywords: string[]; path: string; name: string; entity: any; project?: any; mediaKit?: boolean; records?: Records; }
+const { title, description, keywords, path, name, entity, project, mediaKit = false, records } = Astro.props;
 const canonical = SITE + path;
 // The hub is published in every language, and tools/i18n.mjs writes its language links.
 const translated = path === '/projects/';
@@ -12,12 +15,12 @@ const translated = path === '/projects/';
 // project pages do not.
 const pageNext = !project ? renderPageNext(path) : '';
 const robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
-const image = SITE + (project?.image || (mediaKit ? '/assets/images/social/card-v9-media-kit.jpg' : '/assets/images/social/card-v9-projects.jpg'));
+const image = SITE + (project?.image || records?.image || (mediaKit ? '/assets/images/social/card-v9-media-kit.jpg' : '/assets/images/social/card-v9-projects.jpg'));
 const imageWidth = project?.imageWidth || 1200;
 const imageHeight = project?.imageHeight || 630;
 const imageAlt = project?.mediaAlt || 'Sammy The Femboy Puppy creator page preview';
 const imageType = image.endsWith('.webp') ? 'image/webp' : image.endsWith('.png') ? 'image/png' : 'image/jpeg';
-const crumbs = [{name:'Home',item:SITE+'/'},{name:mediaKit?'Media kit':'Projects',item:SITE+(mediaKit?'/media-kit/':'/projects/')}];
+const crumbs = [{name:'Home',item:SITE+'/'},records?{name,item:canonical}:{name:mediaKit?'Media kit':'Projects',item:SITE+(mediaKit?'/media-kit/':'/projects/')}];
 if(project) crumbs.push({name:project.name,item:canonical});
 const schema = {'@context':'https://schema.org','@graph':[
   {'@type':'WebSite','@id':SITE+'/#website',url:SITE+'/',name:AUTHOR,publisher:{'@id':SITE+'/#sammy'}},
@@ -37,17 +40,17 @@ const schema = {'@context':'https://schema.org','@graph':[
 <meta property="og:type" content="website"/><meta property="og:site_name" content={AUTHOR}/><meta property="og:locale" content="en_US"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/><meta property="og:image" content={image}/><meta property="og:image:secure_url" content={image}/><meta property="og:image:type" content={imageType}/><meta property="og:image:width" content={imageWidth}/><meta property="og:image:height" content={imageHeight}/><meta property="og:image:alt" content={imageAlt}/>
 <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:site" content="@akasammythepup"/><meta name="twitter:creator" content="@akasammythepup"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={image}/><meta name="twitter:image:alt" content={imageAlt}/>
 <link rel="image_src" href={image}/><link rel="icon" href="/assets/images/favicon-v9.png" type="image/png"/><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon-v9.png"/><link rel="manifest" href="/site.webmanifest"/>
-<link rel="stylesheet" href="/assets/css/site-v18.min.css?v=20260831-6"/><link rel="stylesheet" href={mediaKit?'/assets/css/media-kit.css':'/assets/css/projects-v1.css'}/>{pageNext && <link rel="stylesheet" href="/assets/css/site-flow.min.css?v=20261118-1"/>}<Fragment set:html={LAYOUT_SAFETY_STYLE}/><Fragment set:html={DISPLAY_HEAD}/>
+<link rel="stylesheet" href="/assets/css/site-v18.min.css?v=20260831-6"/>{!records && <link rel="stylesheet" href={mediaKit?'/assets/css/media-kit.css':'/assets/css/projects-v1.css'}/>}{pageNext && <link rel="stylesheet" href="/assets/css/site-flow.min.css?v=20261118-1"/>}{records && <link rel="stylesheet" href={records.stylesheet}/>}<Fragment set:html={LAYOUT_SAFETY_STYLE}/><Fragment set:html={DISPLAY_HEAD}/>
 <style is:inline>.js .reveal:not(.reveal-pending){opacity:1;transform:none}</style>
 <script is:inline>document.documentElement.classList.add('js');</script><script is:inline defer src="/assets/js/site-v18.min.js?v=20260905-2"></script>
 <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')}></script>
-</head><body class={mediaKit?'inner-page media-kit-page':'inner-page projects-page'} itemscope itemtype={project?'https://schema.org/WebPage':'https://schema.org/CollectionPage'} itemid={`${canonical}#page`}>
+</head><body class={records?`inner-page ${records.bodyClass}`:mediaKit?'inner-page media-kit-page':'inner-page projects-page'} itemscope itemtype={project?'https://schema.org/WebPage':'https://schema.org/CollectionPage'} itemid={`${canonical}#page`}>
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<Fragment set:html={renderSiteHeader({ activePath: mediaKit ? '/media-kit/' : '/projects/', currentKind: project ? 'location' : 'page' })} />
-<main class={mediaKit?'mk-shell':'project-shell'} id="main-content" itemprop="mainContentOfPage" tabindex="-1">
+<Fragment set:html={renderSiteHeader({ activePath: records ? path : mediaKit ? '/media-kit/' : '/projects/', currentKind: project ? 'location' : 'page' })} />
+<main class={records?'records-shell':mediaKit?'mk-shell':'project-shell'} id="main-content" itemprop="mainContentOfPage" tabindex="-1">
 <nav class="breadcrumbs" aria-label="Breadcrumb">{crumbs.map((crumb,index)=><Fragment>{index>0&&<span aria-hidden="true">/</span>}{index===crumbs.length-1?<span aria-current="page">{crumb.name}</span>:<a href={new URL(crumb.item).pathname}>{crumb.name}</a>}</Fragment>)}</nav>
 <slot/>
 <Fragment set:html={pageNext} />
 </main>
-<Fragment set:html={renderSiteFooter(project ? { sectionPath: '/projects/' } : { activePath: mediaKit ? '/media-kit/' : '/projects/' })} />
+<Fragment set:html={renderSiteFooter(project ? { sectionPath: '/projects/' } : { activePath: records ? path : mediaKit ? '/media-kit/' : '/projects/' })} />
 </body></html>

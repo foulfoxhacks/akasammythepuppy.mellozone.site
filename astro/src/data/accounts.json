@@ -1,0 +1,191 @@
+[
+  {
+    "id": "twitch-akasammythepuppy",
+    "platform": "Twitch",
+    "handle": "@akasammythepuppy",
+    "url": "https://www.twitch.tv/akasammythepuppy",
+    "purpose": "Primary live-stream home for VRChat, gaming, and community nights.",
+    "group": "watch",
+    "status": "official"
+  },
+  {
+    "id": "kick-akasammythepuppy",
+    "platform": "Kick",
+    "handle": "@akasammythepuppy",
+    "url": "https://kick.com/akasammythepuppy",
+    "purpose": "Alternate live channel and another place to catch a broadcast.",
+    "group": "watch",
+    "status": "official"
+  },
+  {
+    "id": "youtube-akasammythepuppy",
+    "platform": "YouTube",
+    "handle": "@akasammythepuppy",
+    "url": "https://www.youtube.com/@akasammythepuppy",
+    "purpose": "Longer videos, music, edits, and experiments that deserve more than thirty seconds.",
+    "group": "watch",
+    "status": "official"
+  },
+  {
+    "id": "tiktok-akasammythepuppy",
+    "platform": "TikTok",
+    "handle": "@akasammythepuppy",
+    "url": "https://www.tiktok.com/@akasammythepuppy",
+    "purpose": "Primary short-form account for furry, VRChat, gaming, and creator content.",
+    "group": "post",
+    "status": "official"
+  },
+  {
+    "id": "tiktok-alphapupsammy",
+    "platform": "TikTok",
+    "handle": "@alphapupsammy",
+    "url": "https://www.tiktok.com/@alphapupsammy",
+    "purpose": "Secondary account for alternate posts and additional short-form experiments.",
+    "group": "post",
+    "status": "secondary"
+  },
+  {
+    "id": "instagram-akasammythepuppy",
+    "platform": "Instagram",
+    "handle": "@akasammythepuppy",
+    "url": "https://www.instagram.com/akasammythepuppy",
+    "purpose": "Photography, creator updates, VRChat images, and visual posts.",
+    "group": "post",
+    "status": "official"
+  },
+  {
+    "id": "bluesky-akasammythepuppy-me",
+    "platform": "Bluesky",
+    "handle": "@akasammythepuppy.me",
+    "url": "https://bsky.app/profile/akasammythepuppy.me",
+    "group": "elsewhere",
+    "status": "official"
+  },
+  {
+    "id": "x-akasammythepup",
+    "platform": "X",
+    "handle": "@akasammythepup",
+    "url": "https://x.com/akasammythepup",
+    "group": "elsewhere",
+    "status": "official"
+  },
+  {
+    "id": "reddit-u-luvzfurrz01998",
+    "platform": "Reddit",
+    "handle": "u/LuvzFurrz01998",
+    "url": "https://www.reddit.com/user/LuvzFurrz01998/",
+    "group": "elsewhere",
+    "status": "official"
+  },
+  {
+    "id": "facebook-akasammythepuppy",
+    "platform": "Facebook",
+    "handle": "AKASammyThePuppy",
+    "url": "https://www.facebook.com/akasammythepuppy",
+    "group": "elsewhere",
+    "status": "official"
+  },
+  {
+    "id": "vrchat-personal-profile",
+    "platform": "VRChat",
+    "handle": "Personal profile",
+    "url": "https://vrchat.com/home/user/usr_bd9e07ff-9706-42ca-9715-1cb5a76e3c72",
+    "group": "elsewhere",
+    "status": "official"
+  },
+  {
+    "id": "steam-akasammythepuppy",
+    "platform": "Steam",
+    "handle": "AKASammyThePuppy",
+    "url": "https://steamcommunity.com/id/akasammythepuppy/",
+    "group": "elsewhere",
+    "status": "official"
+  },
+  {
+    "id": "playstation-itscutiesammyowo",
+    "platform": "PlayStation",
+    "handle": "itscutiesammyowo",
+    "url": "https://profile.playstation.com/itscutiesammyowo",
+    "group": "elsewhere",
+    "status": "official"
+  },
+  {
+    "id": "ko-fi-ko-fi-com-akasammythepuppy",
+    "platform": "Ko-fi",
+    "handle": "ko-fi.com/akasammythepuppy",
+    "url": "https://ko-fi.com/akasammythepuppy",
+    "group": "elsewhere",
+    "status": "official"
+  },
+  {
+    "id": "retro-site-the-foxxo-den",
+    "platform": "Retro site",
+    "handle": "The Foxxo Den",
+    "url": "https://retro.akasammythepuppy.me/",
+    "group": "elsewhere",
+    "status": "official"
+  },
+  {
+    "id": "linkedin-foulfoxhacks",
+    "platform": "LinkedIn",
+    "handle": "foulfoxhacks",
+    "url": "https://www.linkedin.com/in/foulfoxhacks/",
+    "purpose": "Creator, developer, community builder, and maintainer of public software and community infrastructure.",
+    "group": "professional",
+    "status": "official"
+  },
+  {
+    "id": "github-foulfoxhacks",
+    "platform": "GitHub",
+    "handle": "foulfoxhacks",
+    "url": "https://github.com/foulfoxhacks",
+    "purpose": "SEO tooling, Unity integrations, streaming utilities, community infrastructure, and the projects that started with “why am I doing this manually?”",
+    "group": "build",
+    "status": "official"
+  },
+  {
+    "id": "spotify-spotify",
+    "platform": "Spotify",
+    "handle": "Spotify",
+    "url": "https://open.spotify.com/user/2z4kruowiuhpf3w0vvhmhdpoz",
+    "purpose": "Music, playlists, and the less practical side of the creative pile.",
+    "group": "listen",
+    "status": "official"
+  },
+  {
+    "id": "website-mellozone-site",
+    "platform": "Website",
+    "handle": "mellozone.site",
+    "url": "https://mellozone.site/",
+    "purpose": "Resources, articles, standards, events, and the public home.",
+    "group": "community",
+    "status": "community"
+  },
+  {
+    "id": "discord-mello-zone",
+    "platform": "Discord",
+    "handle": "Mello Zone",
+    "url": "https://discord.com/invite/BUvasrwDWP",
+    "purpose": "The primary community hub.",
+    "group": "community",
+    "status": "community"
+  },
+  {
+    "id": "telegram-mellozonefurrycommunity",
+    "platform": "Telegram",
+    "handle": "mellozonefurrycommunity",
+    "url": "https://t.me/mellozonefurrycommunity",
+    "purpose": "A second social route into the community.",
+    "group": "community",
+    "status": "community"
+  },
+  {
+    "id": "vrchat-group-mello-5355",
+    "platform": "VRChat group",
+    "handle": "MELLO.5355",
+    "url": "https://vrc.group/MELLO.5355",
+    "purpose": "MELLO.5355 · meetups, community nights, and group instances.",
+    "group": "community",
+    "status": "community"
+  }
+]

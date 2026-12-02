@@ -1,0 +1,59 @@
+---
+// The official account directory (blueprint 4.2), built from the identity and account records
+// (src/data/identity.json, src/data/accounts.json) that the admin console edits. Every name,
+// handle and purpose on this page comes from those records; the status lines come from
+// worker/src/records.js. /connect/ stays the page that routes people; this is the checkable list.
+import ProjectDocument from '../components/ProjectDocument.astro';
+import identity from '../data/identity.json';
+import accounts from '../data/accounts.json';
+import { ACCOUNT_GROUPS, ACCOUNT_STATUSES, formatRecordDate, methodLabel } from '../../worker/src/records.js';
+
+const SITE = 'https://akasammythepuppy.me';
+const groups = ACCOUNT_GROUPS.map((group) => ({ ...group, accounts: accounts.filter((account) => account.group === group.id) })).filter((group) => group.accounts.length);
+const statuses = ACCOUNT_STATUSES.filter((status) => accounts.some((account) => account.status === status.id));
+// rel="me" only for accounts that are Sammy's own; community routes and unconfirmed accounts are not.
+const own = (status: string) => status === 'official' || status === 'secondary';
+const verifiedCount = accounts.filter((account) => account.verified).length;
+const title = 'Official Accounts | Sammy The Femboy Puppy';
+const description = `Every official account of ${identity.canonicalName} (${identity.handle}): platform, handle, purpose, status and when each was last verified.`;
+const entity = { '@type': 'ItemList', '@id': `${SITE}/accounts/#accounts`, name: `${identity.canonicalName} official accounts`, itemListElement: accounts.map((account, index) => ({ '@type': 'ListItem', position: index + 1, name: `${account.platform} ${account.handle}`, url: account.url })) };
+---
+<ProjectDocument path="/accounts/" name="Accounts" {title} {description} keywords={[identity.canonicalName, identity.handle, 'official accounts', 'verified profiles', 'account directory']} {entity} records={{ stylesheet: '/assets/css/flow-records.min.css', image: '/assets/images/social/card-v9-connect.jpg', bodyClass: 'records-page' }}>
+  <header class="records-head flow-shell">
+    <p class="flow-eyebrow">{identity.handle}</p>
+    <h1 itemprop="name">Official accounts</h1>
+    {identity.descriptors && <p class="records-lede">{identity.descriptors}</p>}
+    <dl class="records-facts">
+      <div><dt>Published name</dt><dd>{identity.canonicalName}</dd></div>
+      <div><dt>Creator handle</dt><dd>{identity.handle}</dd></div>
+      {identity.aliases?.length > 0 && <div><dt>Also known as</dt><dd>{identity.aliases.join(' · ')}</dd></div>}
+    </dl>
+    <p class="records-note">If an account claiming to be me is missing from this page and is not linked by an official Mello Zone property, verify it before trusting it.</p>
+  </header>
+
+  <section class="flow-section" aria-labelledby="status-key-title">
+    <div class="flow-shell">
+      <div class="flow-section-head"><p class="flow-eyebrow">{accounts.length} accounts · {verifiedCount} with a recorded verification</p><h2 id="status-key-title">Status</h2></div>
+      <dl class="records-key" data-cols={statuses.length % 3 === 0 ? 3 : 2}>
+        {statuses.map((status) => <div><dt><span class="records-status" data-status={status.id}>{status.label}</span></dt><dd>{status.line}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  {groups.map((group) => (
+    <section class="flow-section" aria-labelledby={`accounts-${group.id}`} id={group.id}>
+      <div class="flow-shell">
+        <div class="flow-section-head"><h2 id={`accounts-${group.id}`}>{group.label}</h2></div>
+        <ul class="records-list">
+          {group.accounts.map((account) => (
+            <li class="records-row">
+              <p class="records-platform">{account.platform}</p>
+              <p class="records-main"><a href={account.url} rel={own(account.status) ? 'me' : undefined}>{account.handle} <span aria-hidden="true">↗</span></a>{account.purpose && <span>{account.purpose}</span>}</p>
+              <p class="records-meta"><span class="records-status" data-status={account.status}>{ACCOUNT_STATUSES.find((status) => status.id === account.status)?.label}</span><span>{account.verified ? <>Verified <time datetime={account.verified}>{formatRecordDate(account.verified)}</time> · {methodLabel(account.method)}</> : 'Verification not recorded'}</span></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</ProjectDocument>

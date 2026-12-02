@@ -1792,3 +1792,88 @@ test('the security backend answers only a session, and shows no report before th
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {report: null});
 });
+
+// ---------------------------------------------------------------------------- core records
+
+const DATA = 'https://api.github.com/repositories/1269481614/contents/astro/src/data/';
+// GitHub for the record files: their contents by name, and an empty commit history.
+function recordsStub(files) {
+  const store = new Map(Object.entries(files).map(([name, text]) => [name, {sha: 'sha-1', text}]));
+  const calls = [];
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    calls.push({url, method: init.method || 'GET', auth: new Headers(init.headers).get('authorization'), body: init.body ? JSON.parse(bodyText(init.body)) : null});
+    if (url.includes('/commits?')) return Response.json([]);
+    if (!url.startsWith(DATA)) throw new Error(`unexpected upstream call: ${url}`);
+    const name = url.slice(DATA.length).split('?')[0];
+    const found = store.get(name);
+    if ((init.method || 'GET') === 'GET') return found ? Response.json({sha: found.sha, content: b64(found.text)}) : new Response('{}', {status: 404});
+    const body = JSON.parse(bodyText(init.body));
+    if (body.sha !== found.sha) return new Response('{"message":"conflict"}', {status: 409});
+    store.set(name, {sha: 'sha-2', text: unb64(body.content)});
+    return Response.json({commit: {sha: 'c0ffee', html_url: 'https://github.com/commit'}});
+  };
+  return {store, calls, restore: () => { globalThis.fetch = previous; }};
+}
+const RECORD_FIXTURES = {
+  'milestones.json': '[]\n',
+  'projects.json': '[\n  {\n    "slug": "tikcord",\n    "name": "TikCord Presence",\n    "repository": "https://github.com/foulfoxhacks/TikCord-Presence",\n    "languages": ["JavaScript"],\n    "releases": []\n  }\n]\n'
+};
+
+test('records open from GitHub with the session’s key, and only for a session', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = recordsStub(RECORD_FIXTURES);
+  try {
+    const response = await backendGet('/records/open?kind=milestones', {env, cookie: session});
+    assert.equal(response.status, 200);
+    const opened = await response.json();
+    assert.deepEqual(opened.data, []);
+    assert.equal(opened.sha, 'sha-1');
+    assert.deepEqual(opened.projects, [{slug: 'tikcord', name: 'TikCord Presence', repository: 'https://github.com/foulfoxhacks/TikCord-Presence'}]);
+    assert.ok(github.calls.every((call) => call.auth === 'Bearer gh-token'));
+    assert.equal((await backendGet('/records/open?kind=milestones', {env})).status, 401);
+    assert.equal((await backendGet('/records/open?kind=secrets', {env, cookie: session})).status, 404);
+  } finally { github.restore(); }
+});
+
+test('a milestone is checked and committed; a stale version or a bad field commits nothing', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = recordsStub(RECORD_FIXTURES);
+  try {
+    const fields = {date: '2026-11', precision: 'month', title: 'A <b>launch</b>', description: 'It launched.', category: 'launch', evidence: '/changelog/', project: 'tikcord', visibility: 'public'};
+    const bad = await backendPost('/records/save', {kind: 'milestones', action: 'save', sha: 'sha-1', fields: {...fields, precision: 'day'}}, {env, cookie: session});
+    assert.equal(bad.status, 400);
+    assert.match((await bad.json()).errors.date, /YYYY-MM-DD/);
+    const saved = await backendPost('/records/save', {kind: 'milestones', action: 'save', sha: 'sha-1', fields}, {env, cookie: session});
+    assert.equal(saved.status, 200);
+    const answer = await saved.json();
+    assert.equal(answer.id, '2026-11-a-b-launch-b');
+    const put = github.calls.find((call) => call.method === 'PUT');
+    assert.equal(put.url, `${DATA}milestones.json`);
+    assert.equal(put.body.message, 'Add milestone “A <b>launch</b>” from the admin panel');
+    assert.equal(put.body.sha, 'sha-1');
+    assert.equal(JSON.parse(github.store.get('milestones.json').text)[0].project, 'tikcord');
+    const stale = await backendPost('/records/save', {kind: 'milestones', action: 'save', sha: 'sha-1', fields}, {env, cookie: session});
+    assert.equal(stale.status, 409, 'the file changed since it was read');
+    assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 1);
+  } finally { github.restore(); }
+});
+
+test('a release is added to its project in projects.json and nothing else in the file moves', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = recordsStub(RECORD_FIXTURES);
+  try {
+    const fields = {project: 'tikcord', version: 'v1.0.2', channel: 'stable', date: '2026-11-20', url: 'https://github.com/foulfoxhacks/TikCord-Presence/releases/tag/v1.0.2', notes: ''};
+    const saved = await backendPost('/records/save', {kind: 'releases', action: 'save', sha: 'sha-1', fields}, {env, cookie: session});
+    assert.equal(saved.status, 200);
+    const text = github.store.get('projects.json').text;
+    assert.match(text, /"languages": \["JavaScript"\],\n {4}"releases": \[\n {6}\{\n {8}"version": "v1.0.2",/);
+    const removed = await backendPost('/records/save', {kind: 'releases', action: 'delete', id: 'tikcord@v1.0.2', sha: 'sha-2', fields: {}}, {env, cookie: session});
+    assert.equal(removed.status, 200);
+    assert.equal(github.store.get('projects.json').text, RECORD_FIXTURES['projects.json']);
+  } finally { github.restore(); }
+});

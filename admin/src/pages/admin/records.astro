@@ -1,0 +1,40 @@
+---
+// The core records (astro/worker/src/records.js): what each one is, and where it shows on the site.
+// Nothing is read from GitHub here; each kind's own page opens its file.
+import Admin from '../../layouts/Admin.astro';
+import { KINDS, RECORD_FILES } from '../../../../astro/worker/src/records.js';
+
+// Where each record reaches the public site.
+const SHOWN = {
+  identity: [{ label: 'Accounts', href: 'https://akasammythepuppy.me/accounts/' }],
+  accounts: [{ label: 'Accounts', href: 'https://akasammythepuppy.me/accounts/' }],
+  milestones: [{ label: 'Timeline', href: 'https://akasammythepuppy.me/timeline/' }],
+  releases: [{ label: 'Timeline', href: 'https://akasammythepuppy.me/timeline/' }]
+};
+---
+<Admin title="Records" crumbs={[{ label: 'Content' }, { label: 'Records' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Records</h1>
+      <p class="sub">The facts the site is built from: who Sammy is, where to find him, what happened when, and what each project has released. Each record is a file in the repository, so a change here is a commit with its own history, and the site rebuilds in about two minutes.</p>
+    </div>
+  </div>
+  <ul class="rows spaced">
+    {Object.entries(KINDS).map(([kind, definition]) => (
+      <li>
+        <span>
+          <a href={`/admin/records/${kind}`}><strong>{definition.label}</strong></a>
+          <small class="measure">{definition.intro}</small>
+        </span>
+        <span>
+          <code>{RECORD_FILES[kind]}</code>
+          <small class="measure">On the site: {SHOWN[kind].map((place, index) => <>{index > 0 && ', '}<a href={place.href}>{place.label}</a></>)}</small>
+        </span>
+      </li>
+    ))}
+  </ul>
+  <section class="panel spaced" aria-labelledby="records-why">
+    <h2 id="records-why">Saving needs a GitHub sign-in</h2>
+    <p class="sub">Records are read and committed with the GitHub key from your sign-in, like posts. A Discord or Google sign-in can see this page but not open the records.</p>
+  </section>
+</Admin>

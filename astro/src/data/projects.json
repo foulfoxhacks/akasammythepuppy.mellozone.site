@@ -33,7 +33,8 @@
     "mediaAlt": "SEO-INDEX VariScripts hosted diagnostic workbench",
     "mediaCaption": "The public hosted workbench, captured September 7, 2026. This is the evidence-review interface, not a measured audit result.",
     "mediaSource": "https://webtools.mellozone.site/docs/",
-    "related": ["rank-math-nextjs"]
+    "related": ["rank-math-nextjs"],
+    "releases": []
   },
   {
     "slug": "pearconnect",
@@ -69,7 +70,16 @@
     "mediaAlt": "PearConnect desktop console with connection and queue controls",
     "mediaCaption": "Desktop overview supplied in the PearConnect repository. This is a repository screenshot, not a claim that a live player session was tested for this page.",
     "mediaSource": "https://github.com/foulfoxhacks/PearConnect-Song-Requests/blob/c4495128591010fe1c9fab4ba9b2534e5f35eb0d/docs/images/desktop-overview.png",
-    "related": ["tikcord"]
+    "related": ["tikcord"],
+    "releases": [
+      {
+        "version": "v0.3.0-beta.5",
+        "channel": "prerelease",
+        "date": "2026-09-06",
+        "url": "https://github.com/foulfoxhacks/PearConnect-Song-Requests/releases/tag/v0.3.0-beta.5",
+        "notes": "The reviewed beta adds live-player queue overlays, portrait layouts, separate social tickers and desktop Discord Rich Presence."
+      }
+    ]
   },
   {
     "slug": "tikcord",
@@ -103,7 +113,16 @@
     "mediaAlt": "TikCord example TikTok LIVE activity card in Discord",
     "mediaCaption": "The activity preview supplied in TikCord's README. Displayed stream details are part of the example image, not current live status.",
     "mediaSource": "https://github.com/foulfoxhacks/TikCord-Presence/blob/649571fe187d39b1fed15953a490fe49899f7365/docs/preview.png",
-    "related": ["pearconnect", "unitycord"]
+    "related": ["pearconnect", "unitycord"],
+    "releases": [
+      {
+        "version": "v1.0.1",
+        "channel": "stable",
+        "date": "2026-05-13",
+        "url": "https://github.com/foulfoxhacks/TikCord-Presence/releases/tag/v1.0.1",
+        "notes": "v1.0.1 fixes reconnect handling after TikTok disconnects, adds package metadata and cleans up README encoding."
+      }
+    ]
   },
   {
     "slug": "unitycord",
@@ -137,7 +156,15 @@
     "mediaAlt": "Unity and VCC editor signals pass through UnityCord and the Game SDK to Discord desktop",
     "mediaCaption": "Source-based integration diagram created September 7, 2026. This is not a Unity or Discord runtime screenshot; no live Discord status or account configuration was changed to create it.",
     "mediaSource": "https://github.com/foulfoxhacks/UnityCord-Presence/tree/14521a889bf55de79cbc4127f42fee689e0e7b60",
-    "related": ["tikcord"]
+    "related": ["tikcord"],
+    "releases": [
+      {
+        "version": "release",
+        "channel": "stable",
+        "date": "2026-05-02",
+        "url": "https://github.com/foulfoxhacks/UnityCord-Presence/releases/tag/release"
+      }
+    ]
   },
   {
     "slug": "rank-math-nextjs",
@@ -170,7 +197,8 @@
     "mediaAlt": "Rank Math for Next.js local module dashboard with account services disconnected",
     "mediaCaption": "Actual local dashboard captured from the reviewed source on September 7, 2026, with account services disconnected. Module controls are the application's default development state, not proof of connected providers or measured SEO results.",
     "mediaSource": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS/tree/7a3fdacdf3ca0875307218b9ad8882e03c39e6cf",
-    "related": ["seo-index-variscripts"]
+    "related": ["seo-index-variscripts"],
+    "releases": []
   },
   {
     "slug": "sdrnova-t25",
@@ -246,6 +274,15 @@
     "mediaCaption": "Source-based diagram created November 3, 2026 from the reviewed revision. This is not a screenshot of the app, and no radio system was received for this page.",
     "mediaSource": "https://github.com/foulfoxhacks/SDRNova-T25/tree/44ad46d3e75db284c5e214e2338b1cae7a6d8392",
     "related": [],
-    "imageDate": "20261103"
+    "imageDate": "20261103",
+    "releases": [
+      {
+        "version": "v0.4.2",
+        "channel": "prerelease",
+        "date": "2026-11-03",
+        "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/tag/v0.4.2",
+        "notes": "v0.4.2 built a RadioReference key into the app."
+      }
+    ]
   }
 ]

@@ -13,7 +13,8 @@ export const GROUPS = [
     {href: '/admin/activity', label: 'Activity', permission: 'audit:read:all'}
   ]},
   {label: 'Content', items: [
-    {href: '/admin/content', label: 'Posts and changelog', permission: 'content:read:all', keys: 'g c'}
+    {href: '/admin/content', label: 'Posts and changelog', permission: 'content:read:all', keys: 'g c'},
+    {href: '/admin/records', label: 'Records', permission: 'content:read:all', keys: 'g r'}
   ]},
   {label: 'Engagement', items: [
     {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:read:all', count: 'guestbook', counted: 'waiting'},
@@ -59,6 +60,10 @@ export function paletteEntries(identity) {
   const actions = [
     {kind: 'action', label: 'New blog post', hint: 'Content', href: '/admin/content/new?collection=blog'},
     {kind: 'action', label: 'New changelog entry', hint: 'Content', href: '/admin/content/new?collection=changelog'},
+    {kind: 'action', label: 'New milestone', hint: 'Records', href: '/admin/records/milestones?item=new#record-form'},
+    {kind: 'action', label: 'New release', hint: 'Records', href: '/admin/records/releases?item=new#record-form'},
+    {kind: 'action', label: 'New account', hint: 'Records', href: '/admin/records/accounts?item=new#record-form'},
+    {kind: 'action', label: 'Edit identity and bios', hint: 'Records', href: '/admin/records/identity'},
     {kind: 'action', label: 'Switch to light theme', hint: 'Appearance', theme: 'light'},
     {kind: 'action', label: 'Switch to dark theme', hint: 'Appearance', theme: 'dark'},
     {kind: 'action', label: 'Follow the system theme', hint: 'Appearance', theme: 'system'},

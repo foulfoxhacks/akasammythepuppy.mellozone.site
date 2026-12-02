@@ -55,11 +55,21 @@ const projects = JSON.parse(await fs.readFile(path.join(ROOT,'src/data/projects.
 const caseStudies = [{slug:'furry-con-archives',reviewed:'2026-09-12'}];
 const fallbackDate = '2026-09-05';
 const projectLastmod = [...projects.map((project)=>project.reviewed),...caseStudies.map((study)=>study.reviewed)].sort().at(-1);
+// The record pages (src/pages/accounts.astro, src/pages/timeline.astro) change when their records
+// do: the accounts when one is verified, the timeline with its newest dated entry. They were first
+// published on 2 December 2026.
+const RECORDS_PUBLISHED = '2026-12-02';
+const readData = async (name) => JSON.parse(await fs.readFile(path.join(ROOT, 'src/data', name), 'utf8'));
+const accountsLastmod = [RECORDS_PUBLISHED, ...(await readData('accounts.json')).map((account) => account.verified).filter(Boolean)].sort().at(-1);
+const timelineDays = [...(await readData('milestones.json')).filter((item) => item.visibility === 'public' && item.precision === 'day').map((item) => item.date), ...projects.flatMap((project) => (project.releases ?? []).map((release) => release.date))];
+const timelineLastmod = [RECORDS_PUBLISHED, ...timelineDays].sort().at(-1);
 const routes = [
   { loc: `${SITE}/blog/`, lastmod: entries.find((entry) => entry.section === 'blog')?.updated || fallbackDate, changefreq: 'weekly', priority: '0.75' },
   { loc: `${SITE}/changelog/`, lastmod: entries.find((entry) => entry.section === 'changelog')?.updated || fallbackDate, changefreq: 'monthly', priority: '0.70' },
   { loc: `${SITE}/media-kit/`, lastmod: JSON.parse(await fs.readFile(path.join(ROOT,'public/assets/data/media-kit.json'),'utf8')).generatedAt.slice(0,10), changefreq:'daily', priority:'0.75' },
   { loc: `${SITE}/projects/`, lastmod: projectLastmod, changefreq: 'monthly', priority: '0.80' },
+  { loc: `${SITE}/accounts/`, lastmod: accountsLastmod, changefreq: 'monthly', priority: '0.70' },
+  { loc: `${SITE}/timeline/`, lastmod: timelineLastmod, changefreq: 'monthly', priority: '0.65' },
   ...entries.map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' }))
 ];
 let sitemap = await fs.readFile(SITEMAP, 'utf8');

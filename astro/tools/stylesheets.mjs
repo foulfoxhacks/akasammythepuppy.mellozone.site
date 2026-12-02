@@ -34,7 +34,9 @@ const ORDER = [
   { name: 'flow-work', generated: true },
   { name: 'flow-community', generated: true },
   { name: 'flow-updates', generated: true },
-  { name: 'flow-trust', generated: true }
+  { name: 'flow-trust', generated: true },
+  // Pages built from the core records: /accounts/ and /timeline/.
+  { name: 'flow-records', generated: true }
 ];
 
 const sourceOf = ({ name, generated }) => (generated ? `src/styles/${name}.css` : `public/assets/css/${name}.css`);

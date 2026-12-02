@@ -5,6 +5,7 @@
 // the site's old hostname, which the release checks forbid anywhere in astro/.
 
 import { createFetch } from '@foulfoxhacks/ametherian-http/edge';
+import { RECORD_FILES } from './records.js';
 
 export const REPOSITORY_ID = 1269481614;
 export const BRANCH = 'main';
@@ -116,6 +117,49 @@ export async function entryHistory(token, file) {
   if (!Array.isArray(list)) return problem(502);
   const commits = list.filter((item) => COMMIT_SHA.test(item?.sha ?? '')).map((item) => commitSummary(item.sha, item.commit, item.author?.login));
   return {commits, more: list.length >= HISTORY_LIMIT};
+}
+
+// ---------------------------------------------------------------------------- record files
+//
+// The core records (records.js) are JSON files at fixed paths. Only those paths can be read or
+// written here, by the same calls and with the same refusals as posts.
+
+const isRecordPath = (repoPath) => Object.values(RECORD_FILES).includes(repoPath);
+
+/** A record file's text and blob sha, or an error. A record file always exists. */
+export async function readRecordFile(token, repoPath) {
+  if (!isRecordPath(repoPath)) return {error: 'bad_file', text: 'That isn’t a record file.'};
+  const response = await call(`${API}/${repoPath}?ref=${BRANCH}`, {headers: headers(token)});
+  if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached. Try again in a minute.'};
+  if (!response.ok) return problem(response.status);
+  const data = await response.json();
+  return {sha: data.sha, text: fromBase64(data.content ?? '')};
+}
+
+/** Commits a record file's new text over the version read at `sha`. */
+export async function writeRecordFile(token, repoPath, text, {sha, message}) {
+  if (!isRecordPath(repoPath)) return {error: 'bad_file', text: 'That isn’t a record file.'};
+  const response = await call(`${API}/${repoPath}`, {
+    method: 'PUT',
+    headers: {...headers(token), 'content-type': 'application/json'},
+    body: JSON.stringify({message, content: toBase64(text), branch: BRANCH, sha})
+  });
+  if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached, so nothing was saved. Try again in a minute.'};
+  if (!response.ok) return problem(response.status);
+  const data = await response.json();
+  return {commit: data.commit?.sha ?? null, url: data.commit?.html_url ?? null};
+}
+
+/** The commits on main that changed a record file, newest first, as entryHistory gives them. */
+export async function recordHistory(token, repoPath) {
+  if (!isRecordPath(repoPath)) return {error: 'bad_file', text: 'That isn’t a record file.'};
+  const query = new URLSearchParams({path: repoPath, sha: BRANCH, per_page: '10'});
+  const response = await call(`${REPOSITORY_API}/commits?${query}`, {headers: headers(token)});
+  if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached. Try again in a minute.'};
+  if (!response.ok) return problem(response.status);
+  const list = await response.json().catch(() => null);
+  if (!Array.isArray(list)) return problem(502);
+  return {commits: list.filter((item) => COMMIT_SHA.test(item?.sha ?? '')).map((item) => commitSummary(item.sha, item.commit, item.author?.login))};
 }
 
 /** One commit's date, message and author, from the git commit alone (not the files it changed). */

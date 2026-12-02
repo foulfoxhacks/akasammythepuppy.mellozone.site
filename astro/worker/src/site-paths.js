@@ -9,6 +9,9 @@ export const SITE_ORIGIN = 'https://akasammythepuppy.me';
 
 export const INDEXABLE_PATHS = new Set(['/', '/about/', '/work/', '/community/', '/schedule/', '/live/', '/connect/', '/press/', '/privacy/', '/terms/', '/blog/', '/changelog/', '/projects/']);
 INDEXABLE_PATHS.add('/media-kit/');
+// Built from the core records (worker/src/records.js).
+INDEXABLE_PATHS.add('/accounts/');
+INDEXABLE_PATHS.add('/timeline/');
 for (const path of ['/trust/', '/stream-rules/', '/conduct/', '/mellozone/safety/', '/do-not-share/', '/report/', '/trust/gdpr/', '/trust/responsible-ai/', '/trust/coppa/', '/now/', '/avatars/', '/buttons/', '/guestbook/']) INDEXABLE_PATHS.add(path);
 
 export function isIndexablePath(pathname) {

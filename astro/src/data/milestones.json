@@ -1,0 +1,32 @@
+[
+  {
+    "id": "2024-08-learning-community-from-the-inside",
+    "date": "2024-08",
+    "precision": "month",
+    "title": "Learning community from the inside",
+    "description": "By August 2024, I was no longer only participating in furry communities. I became a moderator and station manager with Furry Refuge.",
+    "category": "community",
+    "evidence": "/about/",
+    "visibility": "public"
+  },
+  {
+    "id": "2023-12-23-the-date-i-remember",
+    "date": "2023-12-23",
+    "precision": "day",
+    "title": "The date I remember",
+    "description": "The date I personally consider the real beginning of my furry journey.",
+    "category": "story",
+    "evidence": "/about/",
+    "visibility": "public"
+  },
+  {
+    "id": "2023-05-a-new-world",
+    "date": "2023-05",
+    "precision": "month",
+    "title": "A new world",
+    "description": "In May 2023, I met the friend who first introduced me to the furry fandom.",
+    "category": "story",
+    "evidence": "/about/",
+    "visibility": "public"
+  }
+]

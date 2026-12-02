@@ -40,6 +40,8 @@ export const ROUTES = [
   {pattern: /^\/admin\/content\/(history|diff)\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/content\/save\/?$/, POST: 'content:publish:all', action: 'content.save'},
   {pattern: /^\/admin\/content\/import\/?$/, GET: 'content:read:all', POST: 'content:create:all', action: 'content.import'},
+  {pattern: /^\/admin\/records\/?$/, GET: 'content:read:all'},
+  {pattern: /^\/admin\/records\/(identity|accounts|milestones|releases)\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'records.save'},
   {pattern: /^\/admin\/reports\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'reports.update'},
   {pattern: /^\/admin\/connections\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'connections.update'},
   {pattern: /^\/admin\/keys\/?$/, GET: 'settings:manage:all', POST: 'settings:manage:all', action: 'keys.update'},

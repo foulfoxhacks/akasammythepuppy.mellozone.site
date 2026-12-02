@@ -1,0 +1,56 @@
+---
+// The creator timeline (blueprint 4.5), built from the milestone records (src/data/milestones.json)
+// and every project's releases (src/data/projects.json), both edited in the admin console. Hidden
+// milestones are left out here. Each entry's words are the record's own; the date is shown at the
+// precision the record gives it, and each links to the evidence behind it.
+import ProjectDocument from '../components/ProjectDocument.astro';
+import identity from '../data/identity.json';
+import milestones from '../data/milestones.json';
+import projects from '../data/projects.json';
+import { DESTINATIONS } from '../lib/page-flow';
+import { categoryLabel, channelLabel, formatRecordDate, timelineEntries } from '../../worker/src/records.js';
+
+const SITE = 'https://akasammythepuppy.me';
+const entries = timelineEntries(milestones, projects);
+const years = [...new Set(entries.map((entry) => entry.date.slice(0, 4)))];
+const releases = entries.filter((entry) => entry.category === 'release').length;
+// Where the evidence is: a page of this site by its own title, or another site by its name.
+const source = (evidence: string) => {
+  if (evidence.startsWith('/')) return { href: evidence, label: DESTINATIONS[evidence.split('#')[0]]?.title ?? evidence, external: false };
+  return { href: evidence, label: new URL(evidence).hostname.replace(/^www\./, ''), external: true };
+};
+const title = 'Timeline | Sammy The Femboy Puppy';
+const description = `Milestones and releases of ${identity.canonicalName} (${identity.handle}), newest first, each dated and linked to its source.`;
+const entity = { '@type': 'ItemList', '@id': `${SITE}/timeline/#milestones`, name: `${identity.canonicalName} timeline`, itemListOrder: 'https://schema.org/ItemListOrderDescending', itemListElement: entries.map((entry, index) => ({ '@type': 'ListItem', position: index + 1, name: entry.title, url: entry.evidence.startsWith('/') ? SITE + entry.evidence : entry.evidence })) };
+---
+<ProjectDocument path="/timeline/" name="Timeline" {title} {description} keywords={[identity.canonicalName, identity.handle, 'timeline', 'milestones', 'project releases']} {entity} records={{ stylesheet: '/assets/css/flow-records.min.css', image: '/assets/images/social/card-v9-about.jpg', bodyClass: 'records-page' }}>
+  <header class="records-head flow-shell">
+    <p class="flow-eyebrow">{identity.canonicalName}</p>
+    <h1 itemprop="name">Timeline</h1>
+    <p class="records-lede">{entries.length - releases} milestones and {releases} project releases, newest first.</p>
+    <nav aria-label="Years" class="records-years">{years.map((year) => <a href={`#year-${year}`}>{year}</a>)}</nav>
+  </header>
+
+  {years.map((year) => (
+    <section class="flow-section" aria-labelledby={`year-${year}`}>
+      <div class="flow-shell">
+        <div class="flow-section-head"><h2 id={`year-${year}`}>{year}</h2></div>
+        <ol class="records-list">
+          {entries.filter((entry) => entry.date.startsWith(year)).map((entry) => {
+            const link = source(entry.evidence);
+            return (
+              <li class="records-row" id={entry.id}>
+                <p class="records-platform"><time datetime={entry.date}>{formatRecordDate(entry.date, entry.precision)}</time></p>
+                <div class="records-main">
+                  <h3>{entry.title}</h3>
+                  {entry.description && <p>{entry.description}</p>}
+                </div>
+                <p class="records-meta"><span class="records-status" data-status={entry.category}>{categoryLabel(entry.category)}</span>{entry.channel === 'prerelease' && <span>{channelLabel(entry.channel)}</span>}{entry.project && <span>{entry.project}</span>}<a href={link.href}>Source: {link.label}{link.external && <span aria-hidden="true"> ↗</span>}</a></p>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  ))}
+</ProjectDocument>

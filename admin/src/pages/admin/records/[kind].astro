@@ -1,0 +1,218 @@
+---
+// One kind of core record (astro/worker/src/records.js): its items, a form to add or change one,
+// and the file's recent commits. The file is read and committed through the site Worker with the
+// GitHub key in this session (backend /records/open and /records/save); the form is built from the
+// same field list the Worker checks against, and everything it shows is escaped by Astro.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendAnswer } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { ACCOUNT_GROUPS, KINDS, accountStatusLabel, categoryLabel, channelLabel, formatRecordDate, isKind, itemsOf, methodLabel } from '../../../../../astro/worker/src/records.js';
+
+const REPOSITORY = 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site';
+const kind = Astro.params.kind ?? '';
+const identity = Astro.locals.identity;
+const known = isKind(kind);
+const definition = known ? KINDS[kind] : null;
+
+let message = Astro.url.searchParams.get('message');
+let error = null;
+let errors = null;
+let typed = null;
+let chosen = Astro.url.searchParams.get('item') ?? '';
+
+if (known && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const id = String(form.get('id') ?? '');
+  const sha = String(form.get('sha') ?? '');
+  const fields = Object.fromEntries(definition.fields.map((field) => [field.name, String(form.get(field.name) ?? '')]));
+  const { status, data } = await backendAnswer(env, Astro.request, '/records/save', { method: 'POST', body: { kind, action, id, sha, fields } });
+  if (status === 200 && data?.ok) {
+    // What changed, by kind, id and title; never the record's text.
+    const verb = data.action === 'delete' ? 'delete' : data.isNew ? 'create' : 'update';
+    Astro.locals.audit = { action: `records.${verb}`, target: `${kind}/${data.id}`, detail: { kind, title: data.title } };
+    return Astro.redirect(`/admin/records/${kind}?message=${encodeURIComponent(data.message)}`, 303);
+  }
+  Astro.locals.audit = false;
+  Astro.response.status = status === 503 || !data ? 502 : status;
+  errors = data?.errors ?? null;
+  error = errors ? 'Nothing was saved. Fix what’s marked below.' : data?.text ?? 'The site Worker couldn’t be reached, so nothing was saved. Try again in a minute.';
+  if (action === 'save') {
+    typed = fields;
+    chosen = id || 'new';
+  }
+  message = null;
+}
+
+const { status, data } = known
+  ? await backendAnswer(env, Astro.request, `/records/open?kind=${kind}`)
+  : { status: 404, data: { title: 'Not found', text: 'There are no records of that kind.' } };
+const opened = status === 200 && data?.data !== undefined;
+if (!opened && Astro.response.status < 400) Astro.response.status = status === 503 || !data ? 502 : status;
+const problem = opened ? null : {
+  title: data?.title ?? 'Can’t open the records',
+  text: data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'
+};
+
+const items = opened ? itemsOf(kind, data.data) : [];
+const projects = opened ? data.projects : [];
+const single = Boolean(definition?.single);
+const editing = single ? data?.data ?? null : chosen && chosen !== 'new' ? items.find((item) => item.id === chosen) ?? null : null;
+const showForm = opened && (single || chosen === 'new' || Boolean(editing));
+const isNew = !single && !editing;
+if (opened && chosen && chosen !== 'new' && !single && !editing && !error) error = `That ${definition.singular} isn’t in the records any more. It may have been changed in another tab.`;
+
+// The form's values: as typed after a refusal, the item being edited, or a new item's defaults.
+const DEFAULTS = { status: 'official', group: 'elsewhere', precision: 'day', visibility: 'public', category: 'story', channel: 'stable' };
+const valueOf = (field) => {
+  if (typed) return typed[field.name] ?? '';
+  const current = editing?.[field.name];
+  if (Array.isArray(current)) return current.join('\n');
+  if (current !== undefined && current !== null) return String(current);
+  return editing ? '' : DEFAULTS[field.name] ?? '';
+};
+const fields = definition ? definition.fields.filter((field) => !(field.new && !isNew)) : [];
+const inputType = (field) => (field.type === 'url' ? 'url' : field.type === 'date' ? 'date' : 'text');
+const fieldId = (field) => `record-${field.name}`;
+const describedBy = (field) => [field.help ? `${fieldId(field)}-help` : null, errors?.[field.name] ? `${fieldId(field)}-error` : null].filter(Boolean).join(' ') || undefined;
+const editHref = (id) => `/admin/records/${kind}?item=${encodeURIComponent(id)}#record-form`;
+const groupLabel = (id) => ACCOUNT_GROUPS.find((group) => group.id === id)?.label ?? id;
+const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ? `Edit “${editing.title}”` : `Add a ${definition?.singular}`;
+---
+<Admin title={opened ? definition.label : problem.title} section="/admin/records" crumbs={[{ label: 'Content' }, { label: 'Records', href: '/admin/records' }, { label: definition?.label ?? 'Not found' }]}>
+  {!opened ? (
+    <>
+      <div class="page-head"><div><h1>{problem.title}</h1></div></div>
+      <p class="notice bad" role="alert">{problem.text}</p>
+      <p><a href="/admin/records">Back to Records</a></p>
+    </>
+  ) : (
+    <>
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Records</p>
+          <h1>{definition.label}</h1>
+          <p class="sub">{definition.intro} Saved to <code>{data.path}</code> on GitHub.</p>
+        </div>
+        {!single && !showForm && <div class="actions"><a class="button" href={`/admin/records/${kind}?item=new#record-form`}>Add a {definition.singular}</a></div>}
+      </div>
+      {error && <p class="notice bad" role="alert">{error}</p>}
+      {message && <p class="notice" role="status">{message}</p>}
+
+      {showForm && (
+        <section class="panel" aria-labelledby="record-form-title" id="record-form">
+          <h2 id="record-form-title">{formTitle}</h2>
+          {kind === 'milestones' && <p class="sub">Hidden milestones stay in the repository, which is private, and are left off the site.</p>}
+          <form method="post" class="stack">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="save" />
+            <input type="hidden" name="sha" value={data.sha} />
+            {!single && editing && <input type="hidden" name="id" value={editing.id} />}
+            {kind === 'releases' && editing && <p>Project: <strong>{editing.projectName}</strong></p>}
+            {fields.map((field) => (
+              <div class:list={['field', { 'has-error': Boolean(errors?.[field.name]) }]}>
+                <label for={fieldId(field)}>{field.label}{!field.required && <small> (optional)</small>}</label>
+                {field.type === 'textarea' || field.type === 'lines' ? (
+                  <textarea id={fieldId(field)} name={field.name} rows={field.type === 'lines' ? 4 : field.max > 1000 ? 12 : 4} required={field.required} maxlength={field.type === 'lines' ? undefined : field.max} aria-invalid={errors?.[field.name] ? 'true' : undefined} aria-describedby={describedBy(field)}>{valueOf(field)}</textarea>
+                ) : field.type === 'choice' ? (
+                  <select id={fieldId(field)} name={field.name} aria-invalid={errors?.[field.name] ? 'true' : undefined} aria-describedby={describedBy(field)}>
+                    {!field.required && <option value="" selected={valueOf(field) === ''}>{field.empty ?? 'None'}</option>}
+                    {field.options.map((option) => <option value={option.id} selected={valueOf(field) === option.id}>{option.label}</option>)}
+                  </select>
+                ) : field.type === 'project' ? (
+                  <select id={fieldId(field)} name={field.name} required={field.required} aria-invalid={errors?.[field.name] ? 'true' : undefined} aria-describedby={describedBy(field)}>
+                    {!field.required && <option value="" selected={valueOf(field) === ''}>None</option>}
+                    {projects.map((project) => <option value={project.slug} selected={valueOf(field) === project.slug}>{project.name}</option>)}
+                  </select>
+                ) : (
+                  <input id={fieldId(field)} type={inputType(field)} name={field.name} value={valueOf(field)} required={field.required} maxlength={field.max} aria-invalid={errors?.[field.name] ? 'true' : undefined} aria-describedby={describedBy(field)} />
+                )}
+                {field.help && <small id={`${fieldId(field)}-help`}>{field.help}</small>}
+                {errors?.[field.name] && <small class="field-error" id={`${fieldId(field)}-error`}>{errors[field.name]}</small>}
+              </div>
+            ))}
+            <div class="actions">
+              <button type="submit">{single || editing ? 'Save and commit' : `Add ${definition.singular}`}</button>
+              {!single && <a class="button ghost" href={`/admin/records/${kind}`}>Cancel</a>}
+            </div>
+          </form>
+        </section>
+      )}
+
+      {!single && (
+        <section aria-labelledby="record-list-title" class="spaced">
+          <h2 id="record-list-title" class="section-title">{items.length} {items.length === 1 ? definition.singular : definition.label.toLowerCase()}</h2>
+          {items.length === 0 ? (
+            <State kind="empty" title={`No ${definition.label.toLowerCase()} yet`}><p>Add the first one above.</p></State>
+          ) : (
+            <div class="table-wrap">
+              <table>
+                {kind === 'accounts' && <thead><tr><th scope="col">Account</th><th scope="col">Group</th><th scope="col">Status</th><th scope="col">Last verified</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
+                {kind === 'milestones' && <thead><tr><th scope="col">Date</th><th scope="col">Milestone</th><th scope="col">Category</th><th scope="col">Visibility</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
+                {kind === 'releases' && <thead><tr><th scope="col">Release</th><th scope="col">Channel</th><th scope="col">Published</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
+                <tbody>
+                  {items.map((item) => (
+                    <tr>
+                      {kind === 'accounts' && <>
+                        <td data-label="Account"><strong>{item.platform}</strong> <code>{item.handle}</code><small class="measure">{item.url}</small></td>
+                        <td data-label="Group">{groupLabel(item.group)}</td>
+                        <td data-label="Status"><span class:list={['tag', { ok: item.status === 'official', bad: item.status === 'unverified' }]}>{accountStatusLabel(item.status)}</span></td>
+                        <td data-label="Last verified">{item.verified ? <>{formatRecordDate(item.verified)}<small class="measure">{methodLabel(item.method)}</small></> : 'Not recorded'}</td>
+                      </>}
+                      {kind === 'milestones' && <>
+                        <td data-label="Date">{formatRecordDate(item.date, item.precision)}</td>
+                        <td data-label="Milestone"><strong>{item.title}</strong><small class="measure">Evidence: <code>{item.evidence}</code></small></td>
+                        <td data-label="Category">{categoryLabel(item.category)}</td>
+                        <td data-label="Visibility">{item.visibility === 'public' ? <span class="tag ok">On the site</span> : <span class="tag">Hidden</span>}</td>
+                      </>}
+                      {kind === 'releases' && <>
+                        <td data-label="Release"><strong>{item.projectName}</strong> <code>{item.version}</code><small class="measure">{item.url}</small></td>
+                        <td data-label="Channel">{item.channel === 'stable' ? <span class="tag ok">{channelLabel(item.channel)}</span> : <span class="tag">{channelLabel(item.channel)}</span>}</td>
+                        <td data-label="Published">{formatRecordDate(item.date)}</td>
+                      </>}
+                      <td data-label="Actions">
+                        <div class="actions">
+                          <a class="button ghost" href={editHref(item.id)}>Edit<span class="sr-only"> {item.title}</span></a>
+                          <details class="confirm">
+                            <summary>Delete<span class="sr-only"> {item.title}</span></summary>
+                            <form method="post">
+                              <input type="hidden" name="_csrf" value={identity.csrf} />
+                              <input type="hidden" name="do" value="delete" />
+                              <input type="hidden" name="sha" value={data.sha} />
+                              <input type="hidden" name="id" value={item.id} />
+                              <button class="danger" type="submit">Delete and commit</button>
+                            </form>
+                          </details>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      <section class="panel spaced" aria-labelledby="record-history-title">
+        <h2 id="record-history-title">Recent changes</h2>
+        {data.history === null ? (
+          <p class="sub">GitHub didn’t list this file’s commits just now.</p>
+        ) : data.history.length === 0 ? (
+          <p class="sub">No commits yet.</p>
+        ) : (
+          <ul class="rows spaced">
+            {data.history.map((commit) => (
+              <li>
+                <span><a href={`${REPOSITORY}/commit/${commit.sha}`}>{commit.message || 'No message'}</a></span>
+                <span><small class="measure">{when(commit.date)}{commit.author && ` · ${commit.author}`}</small></span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  )}
+</Admin>

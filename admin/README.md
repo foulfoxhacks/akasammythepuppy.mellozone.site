@@ -52,6 +52,8 @@ browser ──https──▶ akasammythepuppy-creator-astro (public Worker, stat
   `/connections/forget`, `/keys/save`, `/keys/clear`, `/alerts/secret`, `/alerts/setup`,
   `/alerts/stop`, `/alerts/send`; for the editor `GET /content/access`, `/content/entry?file=`,
   `/import/feeds` and `POST /content/save`, `/import/read`, `/import/item`, `/import/forget`; for the
+  Records pages `GET /records/open?kind=` and `POST /records/save`, which read and commit the core
+  record files (`astro/worker/src/records.js`) the same way; for the
   Redirects page `GET /structure/probe?path=`, which says what the built site answers at a path. The
   editor's reads and commits use the GitHub key sealed in the session, so they have to happen there.
   `backendAnswer` (`src/lib/backend.js`) returns the status with the answer, for pages that show the

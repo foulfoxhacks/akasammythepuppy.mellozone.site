@@ -76,7 +76,12 @@ const routeMap=new Map([
   ['src/page-source/buttons.html','/buttons/'],
   ['src/page-source/guestbook.html','/guestbook/'],
   ['src/pages/media-kit.astro','/media-kit/'],
-  ['src/pages/projects/index.astro','/projects/']
+  ['src/pages/projects/index.astro','/projects/'],
+  ['src/pages/accounts.astro','/accounts/'],
+  ['src/data/accounts.json','/accounts/'],
+  ['src/data/identity.json','/accounts/'],
+  ['src/pages/timeline.astro','/timeline/'],
+  ['src/data/milestones.json','/timeline/']
 ]);
 
 const sitemapUrls=sitemapCanonicalUrls();

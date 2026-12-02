@@ -39,7 +39,8 @@ import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscr
 import { downloadHeaders, fullBackup, guestbookCsv, reportsCsv, settingsBackup } from './admin-backup.js';
 import { fetchFeed, htmlToMarkdown, importedEntry } from './feed-import.js';
 import { COLLECTIONS, describePublishAt, entryFields, frontmatter, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
-import { COMMIT_SHA, ENTRY_FILE, INSTALL_URL, commitDetails, entryHistory, readEntry, writeEntry } from './github-content.js';
+import { COMMIT_SHA, ENTRY_FILE, INSTALL_URL, commitDetails, entryHistory, readEntry, readRecordFile, recordHistory, writeEntry, writeRecordFile } from './github-content.js';
+import { KINDS, RECORD_FILES, applyRecordChange, isKind, readRecordForm, recordProblems, serializeRecords } from './records.js';
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
 import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
 import { probePath } from './redirects.js';
@@ -746,6 +747,104 @@ async function saveEntry(env, session, body) {
   return [{ok: true, file: target, draft: value.draft, scheduled: value.publishAt || null, title: value.title, isNew, message: done}, 200];
 }
 
+// ---------------------------------------------------------------------------- core records
+
+// Identity, accounts, milestones and releases (records.js): JSON files read and committed with the
+// GitHub key in this session, like posts. The console renders the forms; every check that decides
+// what is committed runs here.
+
+const parseRecords = (text) => {
+  try {
+    return {data: JSON.parse(text)};
+  } catch {
+    return {error: true};
+  }
+};
+
+/** The project slugs and names, for the milestone and release forms. */
+async function recordProjects(token, kind, data) {
+  if (kind === 'releases') return {list: data};
+  if (kind !== 'milestones') return {list: []};
+  const file = await readRecordFile(token, RECORD_FILES.releases);
+  if (file.error) return file;
+  const parsed = parseRecords(file.text);
+  return parsed.error ? {error: 'bad_json', text: `${RECORD_FILES.releases} on GitHub isn’t valid JSON.`} : {list: parsed.data};
+}
+
+async function openRecords(env, session, kind) {
+  if (!isKind(kind)) return [{error: 'bad_kind', title: 'Not found', text: 'There are no records of that kind.'}, 404];
+  const {token, refusal} = await readingToken(env, session, 'edit the records');
+  if (refusal) return refusal;
+  const repoPath = RECORD_FILES[kind];
+  const [file, history] = await Promise.all([readRecordFile(token, repoPath), recordHistory(token, repoPath)]);
+  if (file.error) return [{error: file.error, title: 'Can’t open the records', text: file.text}, 502];
+  const parsed = parseRecords(file.text);
+  if (parsed.error) return [{error: 'bad_json', title: 'The record file can’t be read', text: `${repoPath} on GitHub isn’t valid JSON. Fix it in the repository, then reload this page.`}, 502];
+  const projects = await recordProjects(token, kind, parsed.data);
+  if (projects.error) return [{error: projects.error, title: 'Can’t open the records', text: projects.text}, 502];
+  return [{
+    kind,
+    path: repoPath,
+    sha: file.sha,
+    data: parsed.data,
+    projects: projects.list.map((project) => ({slug: project.slug, name: project.name, repository: project.repository})),
+    history: history.error ? null : history.commits
+  }, 200];
+}
+
+/**
+ * Checks and commits one change to a record file: `save` (a new item when `id` is empty) or
+ * `delete`. `sha` is the file's version when the console read it, so a change made since is never
+ * overwritten. A refusal names the field to fix.
+ */
+async function saveRecord(env, session, body) {
+  const kind = String(body.kind ?? '');
+  const action = String(body.action ?? '');
+  const id = String(body.id ?? '');
+  const sha = String(body.sha ?? '');
+  const fields = body.fields && typeof body.fields === 'object' ? body.fields : {};
+  if (!isKind(kind)) return [{error: 'bad_kind', text: 'There are no records of that kind.'}, 400];
+  if (action !== 'save' && action !== 'delete') return [{error: 'bad_action', text: 'That action wasn’t recognised.'}, 400];
+  if (kind === 'identity' && action === 'delete') return [{error: 'bad_action', text: 'The identity record can’t be deleted.'}, 400];
+  if (action === 'delete' && !id) return [{error: 'bad_action', text: 'Choose what to delete.'}, 400];
+  const token = await sessionGithubToken(env, session);
+  if (!token) return [{error: 'no_token', text: 'This session can’t save records yet. Sign out and sign in again with GitHub.'}, 403];
+
+  const repoPath = RECORD_FILES[kind];
+  const current = await readRecordFile(token, repoPath);
+  if (current.error) return [{error: current.error, text: current.text}, 502];
+  if (current.sha !== sha) return [{error: 'conflict', text: 'The records changed on GitHub since you opened them, so nothing was saved. Reload the page to get the latest version, then make your change again.'}, 409];
+  const parsed = parseRecords(current.text);
+  if (parsed.error) return [{error: 'bad_json', text: `${repoPath} on GitHub isn’t valid JSON, so nothing was saved.`}, 502];
+  const projects = await recordProjects(token, kind, parsed.data);
+  if (projects.error) return [{error: projects.error, text: projects.text}, 502];
+  const slugs = projects.list.map((project) => project.slug);
+
+  const isNew = kind !== 'identity' && !id;
+  let value = null;
+  if (action === 'save') {
+    const get = (name) => (typeof fields[name] === 'string' ? fields[name] : null);
+    const read = readRecordForm(kind, get, {isNew, projects: slugs, today: today()});
+    if (read.errors) return [{errors: read.errors}, 400];
+    value = read.value;
+  }
+  const result = applyRecordChange(kind, parsed.data, {action, id, value});
+  if (result.errors) return [{errors: result.errors}, 400];
+  if (result.error) return [{error: 'gone', text: result.error}, 409];
+  const problems = recordProblems(kind, result.data, {projects: slugs});
+  if (problems.length) return [{error: 'invalid', text: `Nothing was saved, because the file would not pass the site’s checks: ${problems[0]}`}, 400];
+
+  const singular = KINDS[kind].singular;
+  const verb = action === 'delete' ? 'Remove' : isNew ? 'Add' : 'Edit';
+  const message = `${verb} ${singular} “${result.title}” from the admin panel`;
+  const written = await writeRecordFile(token, repoPath, serializeRecords(kind, result.data, current.text), {sha, message});
+  if (written.error) return [{error: written.error, text: written.text}, written.error === 'conflict' ? 409 : 502];
+  const done = action === 'delete'
+    ? `Removed the ${singular} “${result.title}”.`
+    : `${isNew ? 'Added' : 'Saved'} the ${singular} “${result.title}”.`;
+  return [{ok: true, kind, action, id: result.id, title: result.title, isNew, message: `${done} The site rebuilds in about two minutes.`}, 200];
+}
+
 // ---------------------------------------------------------------------------- blog import
 
 const MAX_SAVED_FEEDS = 20;
@@ -952,6 +1051,9 @@ export async function backendRequest(request, env) {
   if (path === '/content/history' && !isPost) return json(...await historyOfEntry(env, session, url.searchParams.get('file') ?? ''));
   if (path === '/content/version' && !isPost) return json(...await versionOfEntry(env, session, url.searchParams.get('file') ?? '', url.searchParams.get('sha') ?? ''));
   if (path === '/content/save' && isPost) return json(...await saveEntry(env, session, body));
+  // The core records: identity, accounts, milestones and releases.
+  if (path === '/records/open' && !isPost) return json(...await openRecords(env, session, url.searchParams.get('kind') ?? ''));
+  if (path === '/records/save' && isPost) return json(...await saveRecord(env, session, body));
   if (path === '/import/feeds' && !isPost) return json({feeds: await savedFeeds(env)});
   if (path === '/import/read' && isPost) return json(...await readFeedForConsole(env, body));
   if (path === '/import/item' && isPost) return json(...await feedItemForConsole(env, body));

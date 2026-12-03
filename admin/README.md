@@ -110,15 +110,15 @@ rebuilt from the deployed sources and contains no authoritative records.
 
 ## Internal job events
 
-The creator Worker's site clock writes a minimal, private \`system.job.failed\` event and the job's
+The creator Worker's site clock writes a minimal, private `system.job.failed` event and the job's
 status in one D1 batch after a site job fails. The deterministic event ID uses the claimed run
-time, while \`occurred_at\` is the time the failure was observed. The event contains only the job
+time, while `occurred_at` is the time the failure was observed. The event contains only the job
 name and claimed run time, not its error text. If the ledger cannot be written, the runner keeps
 the job status and says the event was not recorded. The owner can inspect events at
-\`/admin/events\`; there are no destinations, subscriptions, retries or outbound delivery yet.
+`/admin/events`; there are no destinations, subscriptions, retries or outbound delivery yet.
 Events are not automatically removed. The page warns when 1,000 internal events accumulate.
 
-Apply migration \`0004_automation_events.sql\` before release. This also adds a newly forwarded
+Apply migration `0004_automation_events.sql` before release. This also adds a newly forwarded
 console route; follow the admin-first order in DEPLOY.md. The job's own status remains the existing
 source of truth, and the ledger is separate from the audit log.
 

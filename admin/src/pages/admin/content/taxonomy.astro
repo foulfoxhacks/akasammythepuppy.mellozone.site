@@ -2,18 +2,25 @@
 import { env } from 'cloudflare:workers';
 import Admin from '../../../layouts/Admin.astro';
 import { backendJson } from '../../../lib/backend.js';
+import { filterQuery } from '../../../lib/library.js';
 import { categoriesFor } from '../../../../../astro/worker/src/entries.js';
+const contentHref = (filters) => '/admin/content' + filterQuery(filters);
 const data = await backendJson(env, Astro.request, '/report').catch(() => null);
 ---
 <Admin title="Editorial taxonomy" crumbs={[{label:'Content', href:'/admin/content'}, {label:'Taxonomy'}]}>
   <h1>Editorial taxonomy</h1>
   <p><a href="/admin/records/taxonomy">Manage category labels</a> · <a href="/admin/content?category=%3Anone">Review uncategorized entries</a></p>
   {!data?.report?.content && <p role="status">Category usage is unavailable until a build report is available.</p>}
-  {['blog','changelog'].map((collection) => <section class="panel spaced">
+  {['blog','changelog'].map((collection) => {
+    const entries = data?.report?.content?.[collection];
+    const uncategorized = entries?.filter((entry) => !entry.category).length;
+    return <section class="panel spaced">
     <h2>{collection === 'blog' ? 'Blog categories' : 'Changelog categories'}</h2>
+    <p><a href={contentHref({collection, category:':none'})}>Review uncategorized {collection === 'blog' ? 'blog posts' : 'changelog entries'}</a>{uncategorized !== undefined && ` · ${uncategorized} in last build`}</p>
     <ul class="rows">{categoriesFor(collection).map((item) => <li>
-      <a href={`/admin/content?collection=${collection}&category=${item.id}`}>{item.label}</a>
-      {data?.report?.content?.[collection] && <small>{data.report.content[collection].filter((entry) => entry.category === item.id).length} entries in last build</small>}
+      <a href={contentHref({collection, category:item.id})}>{item.label}</a>
+      <small>{entries && `${entries.filter((entry) => entry.category === item.id).length} in last build · `}<a href={`/admin/records/taxonomy?item=${encodeURIComponent(item.id)}#record-form`}>Edit<span class="sr-only"> {item.label}</span></a></small>
     </li>)}</ul>
-  </section>)}
+    </section>
+  })}
 </Admin>

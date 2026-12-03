@@ -8,7 +8,7 @@ import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
 import { backendJson } from '../../lib/backend.js';
 import { day, plural, when } from '../../lib/format.js';
-import { COLLECTION_LABELS, STATUSES, entryStatus, filterLibrary, filtering, readFilters } from '../../lib/library.js';
+import { COLLECTION_LABELS, STATUSES, entryStatus, filterLibrary, filterQuery, readFilters } from '../../lib/library.js';
 
 import { categoriesFor } from '../../../../astro/worker/src/entries.js';
 const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
@@ -25,41 +25,52 @@ let failed = false;
 try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; }
 const blog = report?.content?.blog ?? [];
 const changelog = report?.content?.changelog ?? [];
-const all = [...blog, ...changelog];
-const drafts = all.filter((entry) => entry.draft).length;
+const filters = readFilters(Astro.url.searchParams);
+const collection = filters.collection;
+const scope = { collection };
+const collectionHref = (options = {}) => '/admin/content' + filterQuery({ ...scope, ...options });
+const title = COLLECTION_LABELS[collection] ?? 'Content';
+const collectionOptions = Object.entries(COLLECTION_LABELS).filter(([key]) => !collection || key === collection);
+const all = collection === 'blog' ? blog : collection === 'changelog' ? changelog : [...blog, ...changelog];
+const drafts = all.filter((entry) => entryStatus(entry) === 'draft').length;
 const scheduled = all.filter((entry) => entryStatus(entry) === 'scheduled').length;
 const notes = all.filter((entry) => entry.notes?.length).length;
+const uncategorized = all.filter((entry) => !entry.category).length;
 const tiles = [
-  ['Blog posts', blog.length, plural(blog.filter((entry) => entry.live).length, 'published post')],
-  ['Changelog', changelog.length, 'entries, newest first'],
-  ['Drafts', drafts, scheduled ? `${scheduled.toLocaleString('en-US')} scheduled to go live` : drafts ? 'not on the site yet' : 'nothing waiting'],
-  ['Need a look', notes, notes ? 'long search titles or descriptions' : 'nothing flagged', notes ? 'warn' : '']
+  ['Drafts', drafts, 'unscheduled', {status: 'draft'}],
+  ['Scheduled', scheduled, 'waiting to go live', {status: 'scheduled'}],
+  ['Uncategorized', uncategorized, 'without a category', {category: ':none'}],
+  ['Need a look', notes, 'with search metadata notes', {look: true}]
 ];
-
-const filters = readFilters(Astro.url.searchParams);
-const active = filtering(filters);
+const active = Boolean(filters.q || filters.status || filters.category || filters.look);
+const staleCategory = filters.category && filters.category !== ':none' &&
+  !collectionOptions.some(([key]) => categoriesFor(key).some((item) => item.id === filters.category));
 const shown = filterLibrary(report?.content, filters);
 const matching = shown.blog.length + shown.changelog.length;
 const tables = [['blog', 'Blog posts', blog], ['changelog', 'Changelog', changelog]]
   .map(([id, title, list]) => ({ id, title, total: list.length, list: shown[id] }))
-  .filter((table) => !active || table.list.length);
+  .filter((table) => (!collection || table.id === collection) && (!active || table.list.length));
 const editPath = (entry) => entry.file.replace(/^astro\/src\/content\//, '');
 const polledAt = report?.scheduler?.polledAt ?? null;
 const now = Date.now();
 ---
-<Admin title="Posts and changelog" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog' }]}>
+<Admin title={collection ? title : 'Posts and changelog'} section="/admin/content" crumbs={collection ? [{label:'Content', href:'/admin/content'}, {label:title}] : [{label:'Content'}]}>
   <div class="page-head">
     <div>
-      <h1>Content</h1>
-      <p class="sub">Every blog post and changelog entry, with what search results show for it. Publishing commits the post to GitHub as you, and the site rebuilds in about two minutes.</p>
+      <h1>{title}</h1>
+      <p class="sub">{collection === 'blog' ? 'Manage articles, drafts and publishing schedules.' : collection === 'changelog' ? 'Manage release notes and site updates.' : 'Manage blog posts and changelog entries from the last build.'} Publishing commits to GitHub as you.</p>
     </div>
     <div class="actions">
       <a class="button ghost" href="/admin/content/taxonomy">Taxonomy</a>
-      <a class="button" href="/admin/content/new?collection=blog">New blog post</a>
-      <a class="button ghost" href="/admin/content/new?collection=changelog">New changelog entry</a>
-      <a class="button ghost" href="/admin/content/import">Import from a feed</a>
+      {collection !== 'changelog' && <a class="button" href="/admin/content/new?collection=blog">New blog post</a>}
+      {collection !== 'blog' && <a class:list={['button', !collection && 'ghost']} href="/admin/content/new?collection=changelog">New changelog entry</a>}
+      {collection !== 'changelog' && <a class="button ghost" href="/admin/content/import">Import from a feed</a>}
     </div>
   </div>
+  <nav class="actions spaced" aria-label="Content collections">
+    {Object.entries({'': 'All content', ...COLLECTION_LABELS}).map(([id, label]) =>
+      <a class="filter" href={collectionHref({collection:id})} aria-current={collection === id ? 'page' : undefined}>{label}</a>)}
+  </nav>
   {message && <p class="notice" role="status">{message}</p>}
   {failed ? (
     <State kind="error" title="The content report couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
@@ -68,25 +79,21 @@ const now = Date.now();
   ) : (
     <>
       <div class="tiles">
-        {tiles.map(([label, value, note, tone]) => (
-          <div class="tile"><span class="tile-label">{label}</span><strong class:list={['stat', tone && `tone-${tone}`]}>{value.toLocaleString('en-US')}</strong><span class="sub">{note}</span></div>
+        {tiles.map(([label, value, note, target]) => (
+          <a class="tile" href={collectionHref(target)}><span class="tile-label">{label}</span><strong class="stat">{value.toLocaleString('en-US')}</strong><span class="sub">{note}</span></a>
         ))}
       </div>
       <form class="filters" method="get" role="search" aria-label="Filter posts and changelog entries">
         <label>Search
           <input type="search" name="q" value={filters.q} maxlength="100" placeholder="Title or address" />
         </label>
-        <label>Collection
-          <select name="collection">
-            <option value="">Blog and changelog</option>
-            {Object.entries(COLLECTION_LABELS).map(([value, label]) => <option value={value} selected={filters.collection === value}>{label}</option>)}
-          </select>
-        </label>
+        {collection && <input type="hidden" name="collection" value={collection}/>}
         <label>Category
           <select name="category">
             <option value="">Any category</option>
             <option value=":none" selected={filters.category === ':none'}>Needs categorization</option>
-            {Object.entries(COLLECTION_LABELS).map(([key, label]) => <optgroup label={label}>{categoriesFor(key).map((item) => <option value={item.id} selected={filters.category === item.id}>{item.label}</option>)}</optgroup>)}
+            {staleCategory && <option value={filters.category} selected>Unavailable in this view</option>}
+            {collectionOptions.map(([key, label]) => <optgroup label={label}>{categoriesFor(key).map((item) => <option value={item.id} selected={filters.category === item.id}>{item.label}</option>)}</optgroup>)}
           </select>
         </label>
         <label>Status
@@ -97,29 +104,31 @@ const now = Date.now();
         </label>
         <label class="check"><input type="checkbox" name="look" value="1" checked={filters.look} /> Needs a look</label>
         <button class="ghost" type="submit">Filter</button>
-        {active && <a class="button ghost" href="/admin/content">Clear filters</a>}
+        {active && <a class="button ghost" href={collectionHref()}>Clear filters</a>}
       </form>
       {(scheduled > 0 || filters.status === 'scheduled') && (
         <p class="notice">The site publishes scheduled posts itself every five minutes, once the GitHub App is set up on the Keys page (an hourly GitHub Actions job is the fallback). {polledAt ? `It last recorded a run on ${day(polledAt)}.` : 'It hasn’t recorded a run yet.'}</p>
       )}
       {active && matching === 0 ? (
-        <State kind="filtered" title="Nothing matches these filters"><p><a href="/admin/content">Show every post and entry</a></p></State>
+        <State kind="filtered" title="Nothing matches these filters"><p><a href={collectionHref()}>Clear filters</a></p></State>
       ) : tables.map(({ id, title, total, list }) => (
         <section class="spaced" aria-labelledby={`${id}-title`}>
           <h2 class="section-title" id={`${id}-title`}>{title} ({active ? `${list.length} of ${total}` : total})</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th scope="col">Title</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">In search</th><th scope="col">Edit</th></tr></thead>
+              <thead><tr><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">In search</th><th scope="col">Edit</th></tr></thead>
               <tbody>
                 {list.length ? list.map((entry) => {
                   const searchTitle = entry.searchTitle || entry.title;
                   const description = entry.description || entry.summary || '';
                   const status = entryStatus(entry);
+                  const category = categoriesFor(id).find((item) => item.id === entry.category);
                   const due = status === 'scheduled' && Date.parse(entry.publishAt) <= now;
                   const file = encodeURIComponent(editPath(entry));
                   return (
                     <tr>
                       <td data-label="Title">{entry.live ? <a href={SITE + entry.route}>{entry.title}</a> : entry.title}<span class="measure">{entry.route}</span></td>
+                      <td data-label="Category">{category ? <a href={collectionHref({collection:id, category:category.id})}>{category.label}</a> : entry.category ? 'Category unavailable' : <a href={collectionHref({collection:id, category:':none'})}>Uncategorized</a>}</td>
                       <td data-label="Date"><span class="measure">{entry.date ?? ''}{entry.updated && entry.updated !== entry.date && `, updated ${entry.updated}`}</span></td>
                       <td data-label="Status">
                         <span class:list={['tag', due ? 'warn' : TAGS[status]]}>{STATUSES[status]}</span>
@@ -132,7 +141,7 @@ const now = Date.now();
                       <td data-label="Edit"><a href={`/admin/content/edit?file=${file}`}>Edit</a> · <a href={`/admin/content/history?file=${file}`}>History</a> <span class="measure"><a href={`${REPOSITORY}/edit/main/${entry.file}`}>on GitHub</a></span></td>
                     </tr>
                   );
-                }) : <tr><td colspan="5">Nothing yet.</td></tr>}
+                }) : <tr><td colspan="6">Nothing yet.</td></tr>}
               </tbody>
             </table>
           </div>

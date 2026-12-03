@@ -3233,6 +3233,33 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 
 <!-- coderabbit-ai-generated-section:v1:de5d5fb7ffa4a0e3b054c03a4ae3b32a63438635e539002dd2e1b11c6c8605fc -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3aeed93550e2a5a377f118113704036f08174942d004a42cef4e9ce247d579ce -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:68c164ab52503498fa72a9ed9797aead1c362b10cc5320f09671dbacfe208b25 -->
+
+## Integration inventory and readiness — 2026-12-03
+
+The existing private connections response now reports a boolean OAuth application-credential
+readiness and an allowlisted set of scope names recorded on each grant. It omits unrequested
+scope strings from both the new list and the existing detail text. Offline backend tests cover
+missing credentials, encrypted grants, unknown scopes and token exclusion. The catalogue uses the
+existing keys endpoint only for settings managers and renders group titles and readiness, never
+key field values. The capability matrix can be filtered by direction and state. Planned and
+unverified entries do not become active capabilities.
+
+## Provider catalogue grant status — 2026-12-03
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+The catalogue uses the existing private connections response to report known provider grant
+states, unknown when unavailable, and an unverified endpoint warning. The built console test
+covers connected, missing and expired states, unavailable data, escaped details and anonymous
+access. Existing instance labels continue to describe unconnected reserved names.
+
 ## Editorial collection views — 2026-12-03
 
 Both collections now have separately bookmarked views and scoped category and review links. An

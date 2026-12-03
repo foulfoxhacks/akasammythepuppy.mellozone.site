@@ -12,9 +12,9 @@ let count = null;
 let failed = false;
 try {
   count = (await env.SITE_DB.prepare("SELECT COUNT(*) AS n FROM automation_event_outbox WHERE visibility = 'internal'").first())?.n ?? null;
-  const result = await env.SITE_DB.prepare(\`SELECT rowid AS seq, event_type, occurred_at, event_json
+  const result = await env.SITE_DB.prepare(`SELECT rowid AS seq, event_type, occurred_at, event_json
     FROM automation_event_outbox WHERE visibility = 'internal'
-    AND (? IS NULL OR rowid < ?) ORDER BY rowid DESC LIMIT 51\`).bind(before, before).all();
+    AND (? IS NULL OR rowid < ?) ORDER BY rowid DESC LIMIT 51`).bind(before, before).all();
   rows = result.results.slice(0, 50);
   if (result.results.length > 50) next = rows.at(-1).seq;
 } catch {
@@ -45,7 +45,7 @@ const jobName = (json) => {
       </table></div>
       <nav class="pager" aria-label="Event pages">
         {before ? <a class="button ghost" href="/admin/events">Newest</a> : <span />}
-        {next && <a class="button ghost" href={\`/admin/events?before=\${next}\`}>Older</a>}
+        {next && <a class="button ghost" href={`/admin/events?before=${next}`}>Older</a>}
       </nav>
     </>}
 </Admin>

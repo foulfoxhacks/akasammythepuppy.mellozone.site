@@ -189,6 +189,39 @@ integration workflows remain to be built.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:31f31911e617a77fc9eb5fa7409fff014c5d4801885ed750c16be8f9df278cb8 -->
+
+### 2026-12-03 — Internal job failure outbox foundation
+
+The existing SiteClock records \`system.job.failed\` after a site job fails. A D1 batch stores
+the job status and a deterministic internal event together. The event contains only the job name
+and claimed run time; its occurrence time is when failure was observed. If the ledger write
+fails, the job status remains visible and says the event was missed. The private Internal events
+page lists these records with keyset pagination. It does not process or transmit them.
+
+Touched in this slice: \`astro/migrations/0004_automation_events.sql\`,
+\`astro/tools/site-db.sql\`, \`astro/worker/src/automation-events.js\`,
+\`astro/worker/src/site-jobs.js\`, \`astro/worker/src/admin-console.js\`,
+\`astro/tools/test-site-jobs.mjs\`, \`admin/src/pages/admin/events.astro\`,
+\`admin/src/lib/navigation.js\`, \`admin/src/lib/permissions.js\`, \`admin/tools/test-built.mjs\`,
+\`.github/workflows/validate-admin.yml\`, \`admin/README.md\`,
+\`astro/src/content/changelog/2026-12-03-internal-job-events.md\`, \`astro/public/sitemap.xml\`,
+\`astro/REGRESSION-LOG.md\`, and this ledger. The previously pending provider inventory is also
+included in the publisher patch.
+
+Local SQLite and D1 tests cover additive migration, actual batch rollback, duplicate event IDs,
+failure versus success boundaries, missing-ledger fallback, authorization and pagination.
+Admin unit/build/built/dry-run, creator delivery/build/worker/built/audit/dry-run, developer
+build/built, local migrations and synthetic cloud Chromium preview passed.
+
+No destination, subscription, dispatch, retries or automatic event cleanup exists yet. The page
+warns when the ledger grows; do not connect internal events to external destinations. Future
+delivery must enforce payload minimization, safe destination checks, signing, limits and
+idempotency. The production database migration has not been applied; the new forwarded route
+requires the documented console-first release order.
+
 ## Planned milestones
 
 <!-- /coderabbit-ai-generated:v1 -->

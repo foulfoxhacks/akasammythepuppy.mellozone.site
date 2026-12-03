@@ -85,6 +85,8 @@ test('permissions follow resource:action:scope, with absence as denial', () => {
 
 test('every console route is mapped, and anything else is refused', () => {
   assert.equal(requirementFor('/admin/activity', 'GET'), 'audit:read:all');
+  assert.equal(requirementFor('/admin/events', 'GET'), 'settings:read:all');
+  assert.equal(requirementFor('/admin/events', 'POST'), null, 'internal event history is read only');
   assert.equal(requirementFor('/admin/activity', 'HEAD'), 'audit:read:all');
   assert.equal(requirementFor('/admin/activity', 'POST'), null, 'no write on a read-only page');
   assert.equal(requirementFor('/admin/sessions', 'POST'), 'users:manage:all');
@@ -102,7 +104,7 @@ test('every console page is one the site Worker forwards, and the other way roun
   // The site Worker sends a signed-in request here only when CONSOLE_PATHS matches it; a console page
   // it doesn't forward would be unreachable, and a forwarded path the console doesn't map is a 404.
   const pages = ['/admin', '/admin/', '/admin/guestbook', '/admin/settings', '/admin/seo', '/admin/backup', '/admin/backup/all.json',
-    '/admin/backup/reports.csv', '/admin/activity', '/admin/sessions', '/admin/system', '/admin/api/console/preferences',
+    '/admin/backup/reports.csv', '/admin/activity', '/admin/events', '/admin/sessions', '/admin/system', '/admin/api/console/preferences',
     '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts', '/admin/social', '/admin/security',
     '/admin/content', '/admin/content/new', '/admin/content/edit', '/admin/content/save', '/admin/content/import',
     '/admin/redirects', '/admin/maintenance', '/admin/flags',
@@ -142,6 +144,7 @@ test('the sidebar has the spec\'s groups, and each page is a mapped console rout
   assert.equal(visibleGroups({ role: 'nobody' }).length, 0, 'a group with nothing visible is left out');
   const entries = paletteEntries(owner);
   assert.ok(entries.some((entry) => entry.href === '/admin/system'));
+  assert.ok(entries.some((entry) => entry.href === '/admin/events'));
   assert.ok(entries.some((entry) => entry.theme === 'dark'));
   assert.ok(entries.some((entry) => entry.signOut));
 });

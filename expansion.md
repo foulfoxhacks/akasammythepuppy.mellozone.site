@@ -148,6 +148,8 @@ showed grant missing, the label not connected, and planned providers unchanged. 
 horizontal overflow or automated WCAG A/AA findings. Individual credentials, grant scope controls,
 redacted test histories and per-instance account authorization remain open.
 
+<!-- /coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:d33a94a56915ead19351429cfaa289b916e9061aad0bd970f42b0887f2aa6c44 -->

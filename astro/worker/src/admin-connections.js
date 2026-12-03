@@ -312,7 +312,7 @@ async function writeGrant(env, platform, grant) {
   await env.ADMIN_GRANTS.put(grantKey(platform), await seal(env, grant));
 }
 
-function grantState(grant, now = Date.now()) {
+function grantState(grant, now = Date.now(), allowedScopes = []) {
   if (!grant) return {state: 'missing', detail: 'Never connected here.'};
   if (grant.broken) return {state: 'unreadable', detail: 'Stored grant could not be decrypted. ADMIN_GRANT_KEY has probably changed; reconnect.'};
   const expires = Date.parse(grant.expiresAt || '');
@@ -322,7 +322,8 @@ function grantState(grant, now = Date.now()) {
     return {state: 'expiring', detail: `Refresh credential expires ${grant.refreshExpiresAt.slice(0, 10)}.`};
   }
   if (!grant.refreshToken && Number.isFinite(expires) && expires <= now) return {state: 'expired', detail: 'The access token has lapsed and there is nothing to refresh it with.'};
-  return {state: 'connected', detail: `Account ${grant.identity}. Scopes ${(grant.scopes || []).join(', ')}.`};
+  const known = Array.isArray(grant.scopes) ? allowedScopes.filter((scope) => grant.scopes.includes(scope)) : [];
+  return {state: 'connected', detail: `Account ${grant.identity}. Requested scopes recorded: ${known.join(', ') || 'none'}.`};
 }
 
 
@@ -586,7 +587,20 @@ const settle = (work) => Promise.resolve().then(work).then((value) => ({ok: true
 async function connectionStates(env) {
   const states = {};
   for (const id of Object.keys(PLATFORMS)) {
-    states[id] = {...grantState(await readGrant(env, id)), failure: await readFailure(env, id)};
+    const definition = PLATFORMS[id];
+    const grant = await readGrant(env, id);
+    // Only declared scope names leave this Worker. A grant may have inherited requested scopes
+    // when the provider omitted them, so this is recorded metadata, not an upstream confirmation.
+    const recordedScopes = Array.isArray(grant?.scopes)
+      ? definition.scopes.filter((scope) => grant.scopes.includes(scope))
+      : null;
+    const required = [definition.clientIdVar, definition.clientSecretVar, ...(definition.configIdVar ? [definition.configIdVar] : [])];
+    states[id] = {
+      ...grantState(grant, Date.now(), definition.scopes),
+      credentialsConfigured: required.every((name) => Boolean(env[name])),
+      recordedScopes,
+      failure: await readFailure(env, id)
+    };
   }
   return states;
 }

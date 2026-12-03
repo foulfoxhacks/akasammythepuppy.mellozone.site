@@ -104,7 +104,27 @@ Apply migration `0003_admin_search.sql` before release. The creator Worker now f
 `/admin/search`; follow the admin-first ordering in DEPLOY.md when publishing. The index can be
 rebuilt from the deployed sources and contains no authoritative records.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c953eb656e3784c7e33ccc1b1315cd46301905ea095d2e3a2273e6da0ca6aa63 -->
+
+## Internal job events
+
+The creator Worker's site clock writes a minimal, private `system.job.failed` event and the job's
+status in one D1 batch after a site job fails. The deterministic event ID uses the claimed run
+time, while `occurred_at` is the time the failure was observed. The event contains only the job
+name and claimed run time, not its error text. If the ledger cannot be written, the runner keeps
+the job status and says the event was not recorded. The owner can inspect events at
+`/admin/events`; there are no destinations, subscriptions, retries or outbound delivery yet.
+Events are not automatically removed. The page warns when 1,000 internal events accumulate.
+
+Apply migration `0004_automation_events.sql` before release. This also adds a newly forwarded
+console route; follow the admin-first order in DEPLOY.md. The job's own status remains the existing
+source of truth, and the ledger is separate from the audit log.
+
 ## Scheduled work without new cron triggers
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

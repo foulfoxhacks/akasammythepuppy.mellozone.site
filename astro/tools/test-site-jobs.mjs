@@ -9,6 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { appJwt, forgetTokenForTests, installationToken, privateKeyBytes, testApp } from '../worker/src/github-app.js';
 import { REPOSITORY_ID } from '../worker/src/github-content.js';
 import { SITE_JOBS, indexNowChanged, publishScheduled, runSiteJobs } from '../worker/src/site-jobs.js';
+import { enqueueEvent, jobFailure } from '../worker/src/automation-events.js';
 import { KEY_GROUPS, keyGroups } from '../worker/src/admin-keys.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -22,6 +23,18 @@ function d1() {
   db.exec(schema);
   return {
     raw: db,
+    async batch(statements) {
+      db.exec('BEGIN');
+      try {
+        const results = [];
+        for (const statement of statements) results.push(await statement.run());
+        db.exec('COMMIT');
+        return results;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
     prepare(sql) {
       const statement = db.prepare(sql);
       let args = [];
@@ -251,3 +264,65 @@ test('the Keys page offers a .pem file and a Test button for the App only', asyn
   assert.equal(app.fields.find((field) => field.name === 'GITHUB_APP_PRIVATE_KEY').file, '.pem');
   assert.ok(groups.filter((group) => group.id !== 'github-app').every((group) => !group.testable));
 });
+
+test('failed jobs create one private, minimal event only after failure; repeat events keep their identity', async () => {
+  const db = d1();
+  const time = Date.parse('2026-12-03T10:00:00.000Z');
+  let during;
+  const jobs = [
+    {name:'failed-job', everyMinutes:5, run:async () => {
+      during = db.raw.prepare('SELECT COUNT(*) AS n FROM automation_event_outbox').get().n;
+      throw new Error('synthetic-private-token');
+    }},
+    {name:'healthy-job', everyMinutes:5, run:async () => 'ok'}
+  ];
+  const result = await runSiteJobs({SITE_DB:db}, {jobs, now:time, clock:() => time+2000});
+  assert.equal(during,0, 'event exists only once the job has failed');
+  assert.deepEqual(result.map(({status}) => status), ['failed','ok']);
+  const events = db.raw.prepare('SELECT * FROM automation_event_outbox').all();
+  assert.equal(events.length,1);
+  assert.equal(events[0].event_type,'system.job.failed');
+  assert.equal(events[0].visibility,'internal');
+  assert.equal(events[0].status,'pending');
+  assert.equal(events[0].occurred_at, '2026-12-03T10:00:02.000Z');
+  assert.deepEqual(JSON.parse(events[0].event_json), {job:'failed-job',runAt:'2026-12-03T10:00:00.000Z'});
+  assert.doesNotMatch(JSON.stringify(events), /synthetic-private-token/);
+  const event = jobFailure('failed-job',new Date(time).toISOString());
+  assert.equal(events[0].id,event.id);
+  await enqueueEvent(db,event).run();
+  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM automation_event_outbox').get().n,1);
+  assert.throws(() => enqueueEvent(db,{...event,data:{...event.data,token:'secret'}}), /Invalid internal event/);
+  assert.throws(() => jobFailure('../unsafe', event.occurredAt), /Invalid job/);
+  db.raw.close();
+});
+
+test('a missing event ledger preserves job status and lets the next job run', async () => {
+  const db = d1();
+  db.raw.exec('DROP TABLE automation_event_outbox');
+  const jobs = [
+    {name:'failed-job',everyMinutes:5,run:async () => {throw new Error('broken');}},
+    {name:'healthy-job',everyMinutes:5,run:async () => 'ok'}
+  ];
+  const result = await runSiteJobs({SITE_DB:db},{jobs,now:Date.parse('2026-12-03T10:00:00Z')});
+  assert.deepEqual(result.map(({status})=>status),['failed','ok']);
+  assert.match(db.raw.prepare("SELECT last_detail FROM jobs WHERE name='failed-job'").get().last_detail, /^Event ledger unavailable; event not recorded\./);
+  assert.equal(db.raw.prepare("SELECT last_status FROM jobs WHERE name='healthy-job'").get().last_status,'ok');
+  db.raw.close();
+});
+
+test('the event migration is additive, idempotent, and matches the database snapshot', async () => {
+  const db = new DatabaseSync(':memory:');
+  const reference = new DatabaseSync(':memory:');
+  try {
+    db.exec(await fs.readFile(path.join(root, 'migrations/0001_creator_site_baseline.sql'), 'utf8'));
+    db.exec("UPDATE counters SET value=17 WHERE name='boops'");
+    const change = await fs.readFile(path.join(root, 'migrations/0004_automation_events.sql'), 'utf8');
+    db.exec(change);
+    db.exec(change);
+    reference.exec(schema);
+    const definition = "SELECT sql FROM sqlite_schema WHERE name='automation_event_outbox'";
+    assert.deepEqual(db.prepare(definition).get(), reference.prepare(definition).get());
+    assert.equal(db.prepare("SELECT value FROM counters WHERE name='boops'").get().value,17);
+  } finally { db.close(); reference.close(); }
+});
+

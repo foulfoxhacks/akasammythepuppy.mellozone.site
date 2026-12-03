@@ -11,6 +11,7 @@ export const GROUPS = [
     {href: '/admin/', label: 'Dashboard', permission: 'content:read:all', keys: 'g d'},
     {href: '/admin/notifications', label: 'Notifications', permission: 'settings:read:all', count: 'notifications', counted: 'need attention', keys: 'g n'},
     {href: '/admin/search', label: 'Global search', permission: 'content:read:all'},
+    {href: '/admin/events', label: 'Internal events', permission: 'settings:read:all'},
     {href: '/admin/activity', label: 'Activity', permission: 'audit:read:all'}
   ]},
   {label: 'Content', items: [

@@ -21,6 +21,7 @@
 // System page shows what's missing without an alarm retrying it.
 
 import { rebuildAdminSearch } from './admin-search-index.js';
+import { enqueueEvent, jobFailure } from './automation-events.js';
 import { COLLECTIONS } from './entries.js';
 import { appConfigured, graphql, repositoryFullName } from './github-app.js';
 import { sendToIndexNow, sitemapPages } from './indexnow.js';
@@ -189,7 +190,7 @@ async function recordAudit(env, action, target, detail) {
 }
 
 /** Runs every site job that is due. Returns what ran. Never throws for one job's failure. */
-export async function runSiteJobs(env, {now = Date.now(), jobs = SITE_JOBS} = {}) {
+export async function runSiteJobs(env, {now = Date.now(), jobs = SITE_JOBS, clock = () => Date.now()} = {}) {
   const db = env.SITE_DB;
   if (!db) return [];
   const at = new Date(now).toISOString();
@@ -208,7 +209,20 @@ export async function runSiteJobs(env, {now = Date.now(), jobs = SITE_JOBS} = {}
       status = 'failed';
       detail = String(error?.message ?? error).slice(0, 200);
     }
-    await db.prepare('UPDATE jobs SET last_run_at = ?, last_status = ?, last_detail = ? WHERE name = ?').bind(at, status, detail, job.name).run();
+    const update = (line) => db.prepare('UPDATE jobs SET last_run_at = ?, last_status = ?, last_detail = ? WHERE name = ?').bind(at, status, line, job.name);
+    if (status === 'failed') {
+      try {
+        // D1 batches execute atomically: the recorded failure and its event succeed together.
+        await db.batch([update(detail), enqueueEvent(db, jobFailure(job.name, at, new Date(clock()).toISOString()))]);
+      } catch {
+        // Keep the original job-status contract if the optional ledger is unavailable or full.
+        // Surface the lost event without putting an exception or job payload into a log.
+        detail = `Event ledger unavailable; event not recorded. ${detail ?? ''}`.slice(0, 200);
+        await update(detail).run();
+      }
+    } else {
+      await update(detail).run();
+    }
     ran.push({name: job.name, status, detail});
   }
   return ran;

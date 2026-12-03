@@ -11,6 +11,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { encodeIdentity } from '../src/lib/identity.js';
+import { enqueueEvent, jobFailure } from '../../astro/worker/src/automation-events.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
@@ -1189,3 +1190,49 @@ test('global search is private, read only, and filters FTS results by record typ
   assert.doesNotMatch(html, /Preview release/);
   assert.match(await (await get(route + '?q=%22*%22')).text(), /at least one letter or number/);
 });
+
+test('the internal event ledger requires an owner session and renders only minimal job metadata', async () => {
+  const route = '/admin/events';
+  assert.equal((await get(route, null)).status, 401);
+  assert.equal((await post(route, {_csrf:ME().csrf})).status, 405);
+  assert.match(await (await get(route)).text(), /No events recorded/);
+  await db.prepare(`INSERT INTO automation_event_outbox(id,event_type,event_version,occurred_at,event_json,visibility,status,available_at,correlation_id,created_at)
+    VALUES (?,?,?,?,?,'internal','pending',?,?,?)`).bind('fixture-event','system.job.failed',1,'2026-12-03T10:00:00.000Z',JSON.stringify({job:'sync-test',secret:'synthetic-private-token'}),'2026-12-03T10:00:00.000Z','fixture-event','2026-12-03T10:00:00.000Z').run();
+  const page = await get(route);
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get('cache-control'), 'private, no-store');
+  const html = await page.text();
+  assert.match(html, /Job failed/);
+  assert.match(html, /sync-test/);
+  assert.doesNotMatch(html, /synthetic-private-token/);
+});
+
+test('event history pages by stable row ID and malformed cursors stay on the newest page', async () => {
+  const stamp = '2026-12-03T11:00:00.000Z';
+  const inserts = Array.from({length: 52}, (_, n) => db.prepare(`INSERT INTO automation_event_outbox(id,event_type,event_version,occurred_at,event_json,visibility,status,available_at,correlation_id,created_at)
+    VALUES (?,?,1,?,?,'internal','pending',?,?,?)`).bind(`page-event-${n}`, 'system.job.failed', stamp, JSON.stringify({job:`test-${n}`}),stamp,`page-event-${n}`,stamp));
+  await db.batch(inserts);
+  const first = await (await get('/admin/events')).text();
+  const next = first.match(/href="(\/admin\/events\?before=\d+)">Older/);
+  assert.ok(next);
+  assert.match(first, /test-51/);
+  assert.doesNotMatch(first, /test-0</);
+  const older = await (await get(next[1])).text();
+  assert.match(older, /test-0/);
+  assert.doesNotMatch(older, /test-51/);
+  assert.match(await (await get('/admin/events?before=invalid')).text(), /test-51/);
+});
+
+test('D1 batches preserve the job outcome and event atomically and deduplicate the event', async () => {
+  const event = jobFailure('atomic-fixture','2026-12-03T11:00:00.000Z');
+  await db.prepare("INSERT INTO jobs(name,every_minutes,next_run_at) VALUES ('atomic-fixture',5,'2026-12-03T11:05:00.000Z')").run();
+  const update = (status) => db.prepare("UPDATE jobs SET last_status=? WHERE name='atomic-fixture'").bind(status);
+  await assert.rejects(db.batch([update('failed'), enqueueEvent(db,event), db.prepare('INSERT INTO nonexistent_test_table(x) VALUES (1)')]));
+  assert.equal((await db.prepare("SELECT last_status FROM jobs WHERE name='atomic-fixture'").first()).last_status, null);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM automation_event_outbox WHERE id=?').bind(event.id).first()).n,0);
+  await db.batch([update('failed'), enqueueEvent(db,event)]);
+  await db.batch([update('failed'), enqueueEvent(db,event)]);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM automation_event_outbox WHERE id=?').bind(event.id).first()).n,1);
+  assert.equal((await db.prepare("SELECT last_status FROM jobs WHERE name='atomic-fixture'").first()).last_status,'failed');
+});
+

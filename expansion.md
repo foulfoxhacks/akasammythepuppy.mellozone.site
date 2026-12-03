@@ -195,20 +195,20 @@ integration workflows remain to be built.
 
 ### 2026-12-03 — Internal job failure outbox foundation
 
-The existing SiteClock records \`system.job.failed\` after a site job fails. A D1 batch stores
+The existing SiteClock records `system.job.failed` after a site job fails. A D1 batch stores
 the job status and a deterministic internal event together. The event contains only the job name
 and claimed run time; its occurrence time is when failure was observed. If the ledger write
 fails, the job status remains visible and says the event was missed. The private Internal events
 page lists these records with keyset pagination. It does not process or transmit them.
 
-Touched in this slice: \`astro/migrations/0004_automation_events.sql\`,
-\`astro/tools/site-db.sql\`, \`astro/worker/src/automation-events.js\`,
-\`astro/worker/src/site-jobs.js\`, \`astro/worker/src/admin-console.js\`,
-\`astro/tools/test-site-jobs.mjs\`, \`admin/src/pages/admin/events.astro\`,
-\`admin/src/lib/navigation.js\`, \`admin/src/lib/permissions.js\`, \`admin/tools/test-built.mjs\`,
-\`.github/workflows/validate-admin.yml\`, \`admin/README.md\`,
-\`astro/src/content/changelog/2026-12-03-internal-job-events.md\`, \`astro/public/sitemap.xml\`,
-\`astro/REGRESSION-LOG.md\`, and this ledger. The previously pending provider inventory is also
+Touched in this slice: `astro/migrations/0004_automation_events.sql`,
+`astro/tools/site-db.sql`, `astro/worker/src/automation-events.js`,
+`astro/worker/src/site-jobs.js`, `astro/worker/src/admin-console.js`,
+`astro/tools/test-site-jobs.mjs`, `admin/src/pages/admin/events.astro`,
+`admin/src/lib/navigation.js`, `admin/src/lib/permissions.js`, `admin/tools/test-built.mjs`,
+`.github/workflows/validate-admin.yml`, `admin/README.md`,
+`astro/src/content/changelog/2026-12-03-internal-job-events.md`, `astro/public/sitemap.xml`,
+`astro/REGRESSION-LOG.md`, and this ledger. The previously pending provider inventory is also
 included in the publisher patch.
 
 Local SQLite and D1 tests cover additive migration, actual batch rollback, duplicate event IDs,

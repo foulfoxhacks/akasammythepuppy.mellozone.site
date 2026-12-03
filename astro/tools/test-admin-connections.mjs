@@ -1877,3 +1877,45 @@ test('a release is added to its project in projects.json and nothing else in the
     assert.equal(github.store.get('projects.json').text, RECORD_FIXTURES['projects.json']);
   } finally { github.restore(); }
 });
+
+test('a project edit uses the shared file version and cannot change its route or source', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const fixture = JSON.parse(RECORD_FIXTURES['projects.json']);
+  const github = recordsStub({'projects.json': JSON.stringify(fixture)});
+  const send = (body, cookie = session) => backendPost('/records/save', {kind: 'projects', sha: 'sha-1', action: 'save', id: 'tikcord', ...body}, {env, cookie});
+  try {
+    const fields = {summary: 'A reviewed summary with enough text for the developer page metadata.', status: 'Paused', statusDetail: 'Maintenance is paused.', lifecycle: 'paused', slug: 'renamed', repository: 'https://example.com'};
+    assert.equal((await send({fields}, '')).status, 401);
+    assert.equal((await send({fields, id: ''})).status, 400);
+    assert.equal((await send({action: 'delete'})).status, 400);
+    assert.equal((await send({fields, sha: 'stale'})).status, 409);
+    assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0);
+
+    const opened = await backendGet('/records/open?kind=projects', {env, cookie: session});
+    assert.deepEqual((await opened.json()).data, fixture);
+    const saved = await send({fields});
+    assert.equal(saved.status, 200);
+    assert.equal((await saved.json()).isNew, false);
+    const {summary, status, statusDetail, lifecycle} = fields;
+    assert.deepEqual(JSON.parse(github.store.get('projects.json').text), [{...fixture[0], summary, status, statusDetail, lifecycle}]);
+  } finally { github.restore(); }
+});
+
+test('taxonomy mutations use the reviewed Git file and preserve IDs on rename', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = recordsStub({'taxonomy.json':'[]'});
+  const change = (fields, extra = {}) => backendPost('/records/save', {
+    kind:'taxonomy', action:'save', sha:'sha-1', fields, ...extra
+  }, {env,cookie:session});
+  try {
+    assert.equal((await change({collection:'blog',label:'New'})).status,400);
+    assert.equal((await change({collection:'blog',label:'Stories'})).status,200);
+    assert.equal((await change({label:'Renamed'},{id:'stories'})).status,409);
+    assert.equal((await change({label:'New stories'},{id:'stories',sha:'sha-2'})).status,200);
+    assert.deepEqual(JSON.parse(github.store.get('taxonomy.json').text),[{id:'stories',collection:'blog',label:'New stories'}]);
+    assert.equal((await change({},{id:'stories',sha:'sha-2',action:'delete'})).status,409);
+    assert.equal(github.calls.filter((call) => call.method === 'PUT').length,2);
+  } finally { github.restore(); }
+});

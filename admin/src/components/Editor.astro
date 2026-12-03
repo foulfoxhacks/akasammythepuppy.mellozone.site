@@ -2,7 +2,7 @@
 // The post editor, for a new post, an existing one, or one imported from a feed. Publishing posts it
 // to /admin/content/save, which hands it to the site Worker: the same checks the build and release
 // audit apply (astro/worker/src/entries.js), then a commit to GitHub made as Sammy.
-import { COLLECTIONS, LIMITS } from '../../../astro/worker/src/entries.js';
+import { categoriesFor, COLLECTIONS, LIMITS } from '../../../astro/worker/src/entries.js';
 
 interface Props {
   collection: string;
@@ -19,6 +19,9 @@ interface Props {
 const { collection, file = '', sha = '', entry, errors = null, error = null, access, live = null, csrf, site } = Astro.props;
 const kind = COLLECTIONS[collection];
 const isNew = !file;
+const categories = categoriesFor(collection);
+const keepCategory = !isNew && ((entry.category && !categories.some((item) => item.id === entry.category))
+  || ((error || errors) && !Object.hasOwn(entry, 'category')));
 const problems = errors ? Object.values(errors) : [];
 const install = typeof access.installUrl === 'string' && /^https:\/\//.test(access.installUrl) ? access.installUrl : null;
 const address = entry.slug || file.replace(/^[a-z]+\/\d{4}-\d{2}-\d{2}-|\.md$/g, '');
@@ -53,6 +56,16 @@ const described = (name, hint) => [hint ? `${name}-hint` : '', errors?.[name] ? 
         <label for="title">Title</label>
         <input id="title" name="title" type="text" maxlength={LIMITS.title} value={entry.title ?? ''} required aria-describedby={described('title')} aria-invalid={errors?.title ? 'true' : undefined} />
         {errors?.title && <small class="field-error" id="title-error">{errors.title}</small>}
+      </div>
+      <div class="field">
+        {keepCategory ? <p>Existing editorial category preserved. Reopen the editor after the latest build to change it.</p> : <>
+        <label for="category">Editorial category</label>
+        <select id="category" name="category" aria-invalid={errors?.category ? 'true' : undefined} aria-describedby={errors?.category ? 'category-error' : undefined}>
+          <option value="">Needs categorization</option>
+          {categories.map((category) => <option value={category.id} selected={entry.category === category.id}>{category.label}</option>)}
+        </select>
+        {errors?.category && <small id="category-error" class="field-error">{errors.category}</small>}
+        </>}
       </div>
       <div class:list={['field', { 'has-error': errors?.summary }]}>
         <label for="summary">Summary</label>

@@ -75,6 +75,7 @@ const tiles = [
           <li><span>Drafts</span><span>{drafts ? plural(drafts, 'draft') : 'None waiting'}</span></li>
         </ul>
       ) : <p class="sub">The build’s content report couldn’t be read just now.</p>}
+      <p><a href="/admin/content?category=%3Anone">Review uncategorized entries</a> · <a href="/admin/records/projects">Manage projects</a></p>
       <p class="actions"><a class="button" href="/admin/content/new?collection=blog">New blog post</a> <a class="button ghost" href="/admin/content/new?collection=changelog">New changelog entry</a></p>
     </section>
 
@@ -85,7 +86,7 @@ const tiles = [
           {Object.entries(data.connections).map(([, connection]) => <li><span>{connection.label}</span><span class:list={['tag', connection.state === 'connected' ? 'ok' : 'warn']}>{connection.state}</span></li>)}
         </ul>
       ) : <p class="sub">Couldn’t be read just now.</p>}
-      <p><a href="/admin/connections">Manage connections</a></p>
+      <p><a href="/admin/connections">Manage connections</a> · <a href="/admin/connections/instances">Browse integrations</a></p>
     </section>
 
     <section class="panel" aria-labelledby="site-title">

@@ -20,6 +20,7 @@ let message = Astro.url.searchParams.get('message');
 let error = null;
 let errors = null;
 let typed = null;
+let typedSha = null;
 let chosen = Astro.url.searchParams.get('item') ?? '';
 
 if (known && Astro.request.method === 'POST') {
@@ -41,6 +42,7 @@ if (known && Astro.request.method === 'POST') {
   error = errors ? 'Nothing was saved. Fix what’s marked below.' : data?.text ?? 'The site Worker couldn’t be reached, so nothing was saved. Try again in a minute.';
   if (action === 'save') {
     typed = fields;
+    typedSha = sha;
     chosen = id || 'new';
   }
   message = null;
@@ -59,8 +61,9 @@ const problem = opened ? null : {
 const items = opened ? itemsOf(kind, data.data) : [];
 const projects = opened ? data.projects : [];
 const single = Boolean(definition?.single);
+const editOnly = Boolean(definition?.editOnly);
 const editing = single ? data?.data ?? null : chosen && chosen !== 'new' ? items.find((item) => item.id === chosen) ?? null : null;
-const showForm = opened && (single || chosen === 'new' || Boolean(editing));
+const showForm = opened && (single || Boolean(editing) || (!editOnly && chosen === 'new'));
 const isNew = !single && !editing;
 if (opened && chosen && chosen !== 'new' && !single && !editing && !error) error = `That ${definition.singular} isn’t in the records any more. It may have been changed in another tab.`;
 
@@ -79,9 +82,10 @@ const fieldId = (field) => `record-${field.name}`;
 const describedBy = (field) => [field.help ? `${fieldId(field)}-help` : null, errors?.[field.name] ? `${fieldId(field)}-error` : null].filter(Boolean).join(' ') || undefined;
 const editHref = (id) => `/admin/records/${kind}?item=${encodeURIComponent(id)}#record-form`;
 const groupLabel = (id) => ACCOUNT_GROUPS.find((group) => group.id === id)?.label ?? id;
+const lifecycleLabel = (id) => KINDS.projects.fields.find((field) => field.name === 'lifecycle').options.find((option) => option.id === id)?.label ?? 'From GitHub activity';
 const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ? `Edit “${editing.title}”` : `Add a ${definition?.singular}`;
 ---
-<Admin title={opened ? definition.label : problem.title} section="/admin/records" crumbs={[{ label: 'Content' }, { label: 'Records', href: '/admin/records' }, { label: definition?.label ?? 'Not found' }]}>
+<Admin title={opened ? definition.label : problem.title} section={kind === 'projects' ? '/admin/records/projects' : kind === 'taxonomy' ? '/admin/content/taxonomy' : '/admin/records'} crumbs={[{ label: 'Content' }, { label: 'Records', href: '/admin/records' }, { label: definition?.label ?? 'Not found' }]}>
   {!opened ? (
     <>
       <div class="page-head"><div><h1>{problem.title}</h1></div></div>
@@ -96,7 +100,7 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
           <h1>{definition.label}</h1>
           <p class="sub">{definition.intro} Saved to <code>{data.path}</code> on GitHub.</p>
         </div>
-        {!single && !showForm && <div class="actions"><a class="button" href={`/admin/records/${kind}?item=new#record-form`}>Add a {definition.singular}</a></div>}
+        {!single && !editOnly && !showForm && <div class="actions"><a class="button" href={`/admin/records/${kind}?item=new#record-form`}>Add a {definition.singular}</a></div>}
       </div>
       {error && <p class="notice bad" role="alert">{error}</p>}
       {message && <p class="notice" role="status">{message}</p>}
@@ -108,9 +112,10 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
           <form method="post" class="stack">
             <input type="hidden" name="_csrf" value={identity.csrf} />
             <input type="hidden" name="do" value="save" />
-            <input type="hidden" name="sha" value={data.sha} />
+            <input type="hidden" name="sha" value={typedSha ?? data.sha} />
             {!single && editing && <input type="hidden" name="id" value={editing.id} />}
             {kind === 'releases' && editing && <p>Project: <strong>{editing.projectName}</strong></p>}
+            {kind === 'projects' && editing && <p>Edits are published to both sites on their next builds. <a href={`https://foulfoxhacks.dev/tools/${encodeURIComponent(editing.id)}/`}>View current developer page</a>.</p>}
             {fields.map((field) => (
               <div class:list={['field', { 'has-error': Boolean(errors?.[field.name]) }]}>
                 <label for={fieldId(field)}>{field.label}{!field.required && <small> (optional)</small>}</label>
@@ -127,7 +132,7 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
                     {projects.map((project) => <option value={project.slug} selected={valueOf(field) === project.slug}>{project.name}</option>)}
                   </select>
                 ) : (
-                  <input id={fieldId(field)} type={inputType(field)} name={field.name} value={valueOf(field)} required={field.required} maxlength={field.max} aria-invalid={errors?.[field.name] ? 'true' : undefined} aria-describedby={describedBy(field)} />
+                  <input id={fieldId(field)} type={inputType(field)} name={field.name} value={valueOf(field)} required={field.required} minlength={field.min} maxlength={field.max} aria-invalid={errors?.[field.name] ? 'true' : undefined} aria-describedby={describedBy(field)} />
                 )}
                 {field.help && <small id={`${fieldId(field)}-help`}>{field.help}</small>}
                 {errors?.[field.name] && <small class="field-error" id={`${fieldId(field)}-error`}>{errors[field.name]}</small>}
@@ -136,6 +141,7 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
             <div class="actions">
               <button type="submit">{single || editing ? 'Save and commit' : `Add ${definition.singular}`}</button>
               {!single && <a class="button ghost" href={`/admin/records/${kind}`}>Cancel</a>}
+              {typedSha !== null && typedSha !== data.sha && editing && <a href={editHref(editing.id)}>Discard edits and load the current record</a>}
             </div>
           </form>
         </section>
@@ -145,12 +151,14 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
         <section aria-labelledby="record-list-title" class="spaced">
           <h2 id="record-list-title" class="section-title">{items.length} {items.length === 1 ? definition.singular : definition.label.toLowerCase()}</h2>
           {items.length === 0 ? (
-            <State kind="empty" title={`No ${definition.label.toLowerCase()} yet`}><p>Add the first one above.</p></State>
+            <State kind="empty" title={`No ${definition.label.toLowerCase()} yet`}><p>{editOnly ? 'There are no reviewed project records to edit.' : 'Add the first one above.'}</p></State>
           ) : (
             <div class="table-wrap">
               <table>
                 {kind === 'accounts' && <thead><tr><th scope="col">Account</th><th scope="col">Group</th><th scope="col">Status</th><th scope="col">Last verified</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
                 {kind === 'milestones' && <thead><tr><th scope="col">Date</th><th scope="col">Milestone</th><th scope="col">Category</th><th scope="col">Visibility</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
+                {kind === 'taxonomy' && <thead><tr><th scope="col">Category</th><th scope="col">Collection</th><th scope="col">Actions</th></tr></thead>}
+                {kind === 'projects' && <thead><tr><th scope="col">Project</th><th scope="col">Status</th><th scope="col">Lifecycle</th><th scope="col">Reviewed</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
                 {kind === 'releases' && <thead><tr><th scope="col">Release</th><th scope="col">Channel</th><th scope="col">Published</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
                 <tbody>
                   {items.map((item) => (
@@ -167,6 +175,13 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
                         <td data-label="Category">{categoryLabel(item.category)}</td>
                         <td data-label="Visibility">{item.visibility === 'public' ? <span class="tag ok">On the site</span> : <span class="tag">Hidden</span>}</td>
                       </>}
+                      {kind === 'taxonomy' && <><td data-label="Category">{item.label}<small class="measure">{item.id}</small></td><td data-label="Collection">{item.collection}</td></>}
+                      {kind === 'projects' && <>
+                        <td data-label="Project"><strong>{item.name}</strong><small class="measure">{item.category}</small></td>
+                        <td data-label="Status">{item.status}</td>
+                        <td data-label="Lifecycle">{lifecycleLabel(item.lifecycle)}</td>
+                        <td data-label="Reviewed"><time datetime={item.reviewed}>{formatRecordDate(item.reviewed)}</time></td>
+                      </>}
                       {kind === 'releases' && <>
                         <td data-label="Release"><strong>{item.projectName}</strong> <code>{item.version}</code><small class="measure">{item.url}</small></td>
                         <td data-label="Channel">{item.channel === 'stable' ? <span class="tag ok">{channelLabel(item.channel)}</span> : <span class="tag">{channelLabel(item.channel)}</span>}</td>
@@ -175,7 +190,7 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
                       <td data-label="Actions">
                         <div class="actions">
                           <a class="button ghost" href={editHref(item.id)}>Edit<span class="sr-only"> {item.title}</span></a>
-                          <details class="confirm">
+                          {!editOnly && !definition.keepItems && <details class="confirm">
                             <summary>Delete<span class="sr-only"> {item.title}</span></summary>
                             <form method="post">
                               <input type="hidden" name="_csrf" value={identity.csrf} />
@@ -184,7 +199,7 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
                               <input type="hidden" name="id" value={item.id} />
                               <button class="danger" type="submit">Delete and commit</button>
                             </form>
-                          </details>
+                          </details>}
                         </div>
                       </td>
                     </tr>

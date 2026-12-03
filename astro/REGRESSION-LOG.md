@@ -1,5 +1,22 @@
 # Screaming Frog follow-up regression log
 
+## Shared Project Manager — 2026-12-02
+
+- **Scope:** Records → Projects edits the summary, status and owner lifecycle for an existing
+  project. The same Git file feeds the creator project directory and FoulFoxHacks guides. Saves
+  preserve the project slug, source evidence and releases. The console keeps the submitted file
+  version after an error so a retry cannot overwrite a more recent change.
+- **Checks:** creator delivery, Worker and built tests, the project guide checks, feed delivery,
+  and the release audit passed. Developer Worker, build, GitHub sync tests and built checks passed.
+  All three Wrangler dry runs passed. Local creator revalidation ran 1,924 HTTP checks with zero
+  failures. The browser sweep passed across 128 routes; mobile, tablet and print passed 420 checks.
+- **Console test fix:** the first built suite failed when the Activity test found an audit row
+  from the new fixture. The rerun passed all 57 tests after moving the project save test after
+  the empty Activity check. Cloud Chromium also verified a save using in-memory sample records.
+- **Publishing and recovery drills:** both sites rebuilt from an isolated sample project edit.
+  The developer page displayed the selected lifecycle and kept its release history. A local D1
+  export restored a synthetic setting, audit event and schema index to a separate instance.
+
 ## Core records, /accounts/ and /timeline/ — 2026-12-02
 
 - **Scope:** identity, accounts and milestones as JSON in `src/data/`, releases as a `releases`
@@ -3203,3 +3220,19 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 - **Additional hardening:** the provider and capability schemas now use strict property allowlists (rather than a blacklist of known-dangerous names), reject duplicate provider IDs, and accept URL-shaped OAuth scope identifiers without allowing whitespace or arbitrary scope payloads.
 
 - **Release-safety correction:** repository DEPLOY.md says Cloudflare Workers Builds deploys the creator Worker on pushes to main. No manual Wrangler deployment or remote migration was run, but the commits may have triggered automatic production builds/deployment. The Cloudflare deployment outcome is not available through the current GitHub connection and remains unverified; the changelog and expansion.md now state this accurately.
+
+## Editorial categories and connection labels — 2026-12-02
+
+Categories are optional on existing entries. The record editor retains each category's ID and
+collection on rename, and refuses deletion. An older editor submission that omits the category
+preserves it. New tests cover cross-collection rejection, clearing a category, private catalogue
+access, duplicate labels and audited instance creation. The local D1 migration applied once; a
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:de11c6c29571d04a5735736edbdf5c693ad49640bc3b86304b5ade2e05c98237 -->
+
+second run reported no outstanding migrations. No production migration or grant change was made.
+
+Project Manager, Editorial taxonomy and Integration catalogue are linked in the sidebar, mobile menu and command palette. The 26 console unit tests and 59 built tests passed. In the shared Chromium preview at 390 px, opening the mobile menu with Enter exposed all three links and marked only the active catalogue link as current.
+
+<!-- /coderabbit-ai-generated:v1 -->

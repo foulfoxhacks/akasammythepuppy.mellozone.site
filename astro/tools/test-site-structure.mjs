@@ -579,3 +579,25 @@ test('a saved flag is read back through the settings table', async () => {
   assert.equal(flagOn(await readSettings(env), 'example'), true);
   assert.deepEqual((await readSettings(env)).maintenance, DEFAULTS.maintenance, 'maintenance defaults to off');
 });
+
+test('upgrading a populated creator database twice preserves labels and the existing site data', async () => {
+  const db = new DatabaseSync(':memory:');
+  const reference = new DatabaseSync(':memory:');
+  try {
+    db.exec(await fs.readFile(path.join(root, 'migrations/0001_creator_site_baseline.sql'), 'utf8'));
+    db.exec("UPDATE counters SET value=12 WHERE name='boops'");
+    const upgrade = await fs.readFile(path.join(root, 'migrations/0002_connection_instances.sql'), 'utf8');
+    db.exec(upgrade);
+    db.prepare('INSERT INTO connection_instances VALUES (?,?,?,?)').run('fixture', 'twitch', 'Channel', '2026-12-02T00:00:00Z');
+    db.exec(upgrade);
+    assert.equal(db.prepare("SELECT value FROM counters WHERE name='boops'").get().value, 12);
+    assert.equal(db.prepare("SELECT label FROM connection_instances WHERE id='fixture'").get().label, 'Channel');
+    assert.throws(() => db.prepare('INSERT INTO connection_instances VALUES (?,?,?,?)').run('another','twitch','channel','2026-12-03'), /UNIQUE/);
+    reference.exec(schema);
+    const definition = "SELECT sql FROM sqlite_schema WHERE name='connection_instances'";
+    assert.deepEqual(db.prepare(definition).get(), reference.prepare(definition).get());
+  } finally {
+    db.close();
+    reference.close();
+  }
+});

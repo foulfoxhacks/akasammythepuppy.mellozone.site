@@ -12,6 +12,10 @@
 // that time has passed by removing both lines (site-jobs.js, scheduled-publishing.js), with
 // tools/publish-scheduled.mjs in GitHub Actions as an hourly fallback. Only a draft may carry publishAt (src/content.config.ts and tools/audit_schedule.py).
 
+import taxonomy from '../../src/data/taxonomy.json' with { type: 'json' };
+export const categoriesFor = (collection) => taxonomy.filter((item) => item.collection === collection);
+export const categoryFor = (collection, id) => categoriesFor(collection).find((item) => item.id === id);
+
 export const COLLECTIONS = {blog: 'Blog post', changelog: 'Changelog entry'};
 export const LIMITS = {title: 200, searchTitle: 60, summary: 500, description: 160, keyword: 60, slug: 80, body: 200_000};
 const EDITED = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'publishAt', 'keywords'];
@@ -130,6 +134,7 @@ export function entryFields(text) {
   const {data, body} = frontmatter(text);
   const day = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? '').slice(0, 10));
   return {
+    ...(data.category ? {category: String(data.category)} : {}),
     title: String(data.title ?? ''),
     searchTitle: String(data.searchTitle ?? ''),
     summary: String(data.summary ?? ''),
@@ -180,6 +185,12 @@ export function readEntryForm(form, {collection, isNew, now = Date.now()}) {
     publishAt: ''
   };
   const errors = {};
+  const category = get('category');
+  if (category) {
+    if (!categoryFor(collection, category)) errors.category = 'Choose a category from this collection.';
+    else value.category = category;
+  }
+  if (!category && form.get('category') != null) value.category = '';
   const publishAt = get('publishAt').trim();
   if (publishAt) {
     const stamp = publishAtFromLocal(publishAt);
@@ -229,8 +240,9 @@ export function serializeEntry(value, previous = '') {
   if (value.slug) lines.push(`slug: ${value.slug}`);
   if (value.draft) lines.push('draft: true');
   if (value.draft && value.publishAt) lines.push(`publishAt: ${quote(value.publishAt)}`);
+  if (value.category) lines.push(`category: ${quote(value.category)}`);
   lines.push('keywords:', ...value.keywords.map((keyword) => `  - ${quote(keyword)}`));
-  for (const [key, original] of raw) if (!EDITED.includes(key)) lines.push(...original);
+  for (const [key, original] of raw) if (!EDITED.includes(key) && !(key === 'category' && Object.hasOwn(value, 'category'))) lines.push(...original);
   return `---\n${lines.join('\n')}\n---\n\n${value.body}`;
 }
 

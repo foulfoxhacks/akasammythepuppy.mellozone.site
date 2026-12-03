@@ -14,7 +14,9 @@ export const GROUPS = [
   ]},
   {label: 'Content', items: [
     {href: '/admin/content', label: 'Posts and changelog', permission: 'content:read:all', keys: 'g c'},
-    {href: '/admin/records', label: 'Records', permission: 'content:read:all', keys: 'g r'}
+    {href: '/admin/records', label: 'Records', permission: 'content:read:all', keys: 'g r'},
+    {href: '/admin/records/projects', label: 'Project manager', permission: 'content:read:all'},
+    {href: '/admin/content/taxonomy', label: 'Editorial taxonomy', permission: 'content:read:all'}
   ]},
   {label: 'Engagement', items: [
     {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:read:all', count: 'guestbook', counted: 'waiting'},
@@ -38,6 +40,7 @@ export const GROUPS = [
     {href: '/admin/maintenance', label: 'Maintenance', permission: 'settings:read:all'},
     {href: '/admin/flags', label: 'Feature flags', permission: 'settings:read:all'},
     {href: '/admin/connections', label: 'Connections', permission: 'settings:read:all'},
+    {href: '/admin/connections/instances', label: 'Integration catalogue', permission: 'settings:read:all'},
     {href: '/admin/keys', label: 'Keys', permission: 'settings:manage:all'}
   ]}
 ];

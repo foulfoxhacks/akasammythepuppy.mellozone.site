@@ -37,6 +37,27 @@ test('a release is saved into its project without reformatting the rest of proje
   for (const project of JSON.parse(text)) assert.deepEqual({...project, releases: undefined}, {...data.releases.find((item) => item.slug === project.slug), releases: undefined});
 });
 
+test('the project editor updates the public fields without changing source evidence or releases', () => {
+  const original = data.projects.find((project) => project.slug === 'tikcord');
+  const fields = {summary: 'A reviewed summary with enough text for the developer page metadata.', status: 'Paused', statusDetail: 'Maintenance is paused.', lifecycle: 'paused', repository: 'https://example.com'};
+  const {value, errors} = readRecordForm('projects', form(fields));
+  assert.equal(errors, null);
+  const result = applyRecordChange('projects', data.projects, {action: 'save', id: original.slug, value});
+  const updated = {...original, ...value};
+  const text = serializeRecords('projects', result.data, files.projects);
+  assert.deepEqual(JSON.parse(text), data.projects.map((project) => project.slug === original.slug ? updated : project));
+  assert.equal(updated.repository, original.repository);
+  const nextSlug = '"slug": "unitycord"';
+  assert.equal(text.slice(text.indexOf(nextSlug)), files.projects.slice(files.projects.indexOf(nextSlug)));
+  assert.deepEqual(recordProblems('releases', result.data), []);
+
+  const inferred = readRecordForm('projects', form({...fields, lifecycle: ''}));
+  const reset = applyRecordChange('projects', result.data, {action: 'save', id: original.slug, value: inferred.value});
+  assert.ok(!Object.hasOwn(reset.data.find((project) => project.slug === original.slug), 'lifecycle'));
+  assert.match(readRecordForm('projects', form({...fields, lifecycle: 'archived'})).errors.lifecycle, /options/);
+  assert.match(readRecordForm('projects', form({...fields, summary: 'Too short'})).errors.summary, /50 characters/);
+});
+
 test('a release must be on the project’s own repository, and a version is listed once', () => {
   const base = {project: 'tikcord', version: 'v9', channel: 'stable', date: '2026-11-20'};
   const elsewhere = readRecordForm('releases', form({...base, url: 'https://example.com/releases/v9'}), {isNew: true, projects: slugs});
@@ -88,4 +109,26 @@ test('the timeline lists public milestones and every release, newest first, neve
   assert.equal(formatRecordDate('2023-12-23', 'day'), 'December 23, 2023');
   assert.equal(formatRecordDate('2023-05', 'month'), 'May 2023');
   assert.equal(formatRecordDate('2023', 'year'), '2023');
+});
+
+test('category labels can change without changing references or moving existing entries', () => {
+  const item = {id:'fix',label:'Fix',collection:'changelog'};
+  const updated = applyRecordChange('taxonomy',[item],{id:'fix',action:'save',value:{label:'Bug fixes',collection:'blog'}});
+  assert.deepEqual(updated.data,[{...item,label:'Bug fixes'}]);
+  assert.ok(applyRecordChange('taxonomy',[item],{id:'fix',action:'delete'}).error);
+  assert.ok(applyRecordChange('taxonomy',[item],{action:'save',value:{label:'Fix',collection:'blog'}}).errors);
+});
+
+test('editorial categories are collection-specific and an older client preserves the assignment', async () => {
+  const {readEntryForm,serializeEntry,entryFields} = await import('../worker/src/entries.js');
+  const fields = new URLSearchParams({title:'Update', summary:'Test summary', body:'Body text.', date:'2026-12-02', keywords:'one,two,three',category:'fix'});
+  const read = (collection) => readEntryForm(fields,{collection,isNew:true});
+  assert.match(read('blog').errors.category,/collection/);
+  const value = read('changelog').value;
+  const file = serializeEntry(value);
+  assert.equal(entryFields(file).category,'fix');
+  fields.delete('category');
+  assert.equal(entryFields(serializeEntry(read('changelog').value,file)).category,'fix');
+  fields.set('category','');
+  assert.ok(!entryFields(serializeEntry(read('changelog').value,file)).category);
 });

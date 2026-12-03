@@ -1,0 +1,70 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import { listIntegrations, getIntegration } from '../../../../../astro/worker/src/integration-registry.js';
+let error = '';
+let instances = [];
+let available = false;
+try {
+  if (Astro.request.method === 'POST') {
+    Astro.locals.audit = false;
+    const form = await Astro.request.formData();
+    const provider = getIntegration(form.get('provider'));
+    const label = String(form.get('label') ?? '').trim();
+    if (!provider || provider.status !== 'implemented' || !label || label.length > 80 || /[\u0000-\u001f]/.test(label)) {
+      error = 'Choose an implemented provider and enter a label of 1 to 80 characters.';
+      Astro.response.status = 400;
+    } else {
+      const id = crypto.randomUUID();
+      const result = await env.SITE_DB.prepare(`INSERT INTO connection_instances(id,provider,label,created_at)
+        SELECT ?,?,?,? WHERE (SELECT count(*) FROM connection_instances WHERE created_at > ?) < 10
+        ON CONFLICT DO NOTHING`).bind(id, provider.id, label, new Date().toISOString(), new Date(Date.now()-60000).toISOString()).run();
+      if (result.meta.changes) {
+        Astro.locals.audit = {action:'connections.instance.create', target:id, detail:{provider:provider.id}};
+        return Astro.redirect('/admin/connections/instances',303);
+      }
+      error = 'That label already exists for the provider, or too many instances were added this minute.';
+      Astro.response.status = 409;
+    }
+  }
+  instances = (await env.SITE_DB.prepare('SELECT id,provider,label FROM connection_instances ORDER BY provider,label').all()).results;
+  available = true;
+} catch {
+  error = 'Connection instance storage is unavailable.';
+  Astro.response.status = 503;
+}
+const providers = listIntegrations();
+const categories = [...new Set(providers.map((provider) => provider.category))].sort();
+const statuses = [...new Set(providers.map((provider) => provider.status))].sort();
+const wanted = (name, options) => options.includes(Astro.url.searchParams.get(name)) ? Astro.url.searchParams.get(name) : '';
+const category = wanted('category', categories);
+const status = wanted('status', statuses);
+const visible = listIntegrations({category, status});
+---
+<Admin title="Integration catalogue" section="/admin/connections/instances" crumbs={[{label:'Connections',href:'/admin/connections'},{label:'Catalogue'}]}>
+  <h1>Integration catalogue</h1>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  <section class="panel"><h2>Connection instances</h2>
+    <p>Labels reserve a place for a connection. Manage authorized accounts on the <a href="/admin/connections">platform connections page</a>.</p>
+    {available && (instances.length ? <ul>{instances.map((item) => <li>{getIntegration(item.provider)?.name} · <a href={`/admin/connections/instances/${item.id}`}>{item.label}</a> · Not connected</li>)}</ul> : <p>No instances yet.</p>)}
+    {available && <form class="stack" method="post">
+      <input type="hidden" name="_csrf" value={Astro.locals.identity.csrf}/>
+      <label>Provider <select name="provider">{providers.filter((provider) => provider.status === 'implemented').map((provider) => <option value={provider.id}>{provider.name}</option>)}</select></label>
+      <label>Instance label <input name="label" maxlength="80" required/></label>
+      <button type="submit">Add instance label</button>
+    </form>}
+  </section>
+  <section class="panel spaced"><h2>Providers and capabilities</h2>
+    <form class="filters" method="get" role="search" aria-label="Filter integration providers">
+      <label>Category <select name="category"><option value="">Any category</option>{categories.map((c) => <option value={c} selected={category === c}>{c}</option>)}</select></label>
+      <label>Availability <select name="status"><option value="">Any availability</option>{statuses.map((s) => <option value={s} selected={status === s}>{s}</option>)}</select></label>
+      <button class="ghost" type="submit">Filter providers</button>{(category || status) && <a href="/admin/connections/instances">Clear</a>}
+    </form>
+    <p>{visible.length ? `${visible.length} providers in this view.` : 'No providers match these filters.'}</p>
+    {visible.map((provider) => <details><summary>{provider.name} · {provider.status}</summary>
+      <p>Manifest version {provider.version}. Authentication: {provider.auth}. Requested scopes: {provider.scopes?.join(', ') || 'None listed'}.</p>
+      <ul>{provider.capabilities.map((capability) => <li>{capability.id} · {capability.direction} · {capability.state}{capability.requirement && ` · ${capability.requirement}`}</li>)}</ul>
+      {provider.status === 'implemented' && <p><a href={'/admin/connections#platform-'+provider.id}>View {provider.name} grant and diagnostics</a></p>}
+    </details>)}
+  </section>
+</Admin>

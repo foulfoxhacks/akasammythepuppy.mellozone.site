@@ -13,7 +13,10 @@ const DESCRIPTION_MAX = 160;
 // written without quotes arrives as a Date and is checked as its ISO string.
 const PUBLISH_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
 
-const entrySchema = z.object({
+import { categoryFor } from '../worker/src/entries.js';
+
+const entrySchema = (collection: string) => z.object({
+  category: z.string().refine((id) => Boolean(categoryFor(collection, id)), 'Unknown category for this collection').optional(),
   title: z.string().min(1),
   searchTitle: z.string().min(1).max(SEARCH_TITLE_MAX).optional(),
   summary: z.string().min(1),
@@ -51,14 +54,14 @@ const entrySchema = z.object({
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
-  schema: entrySchema
+  schema: entrySchema('blog')
 });
 
 // Changelog entries are written here, so each one must fit search results; blog posts keep the
 // title and summary Sammy wrote.
 const changelog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/changelog' }),
-  schema: entrySchema.superRefine((data, context) => {
+  schema: entrySchema('changelog').superRefine((data, context) => {
     if (!data.searchTitle && data.title.length > SEARCH_TITLE_MAX) {
       context.addIssue({ code: 'custom', message: `a title over ${SEARCH_TITLE_MAX} characters needs a searchTitle` });
     }

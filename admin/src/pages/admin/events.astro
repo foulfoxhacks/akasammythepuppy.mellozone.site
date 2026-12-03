@@ -1,0 +1,51 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { when } from '../../lib/format.js';
+
+const beforeText = Astro.url.searchParams.get('before') ?? '';
+const before = /^[1-9][0-9]{0,14}$/.test(beforeText) ? Number(beforeText) : null;
+let rows = [];
+let next = null;
+let count = null;
+let failed = false;
+try {
+  count = (await env.SITE_DB.prepare("SELECT COUNT(*) AS n FROM automation_event_outbox WHERE visibility = 'internal'").first())?.n ?? null;
+  const result = await env.SITE_DB.prepare(\`SELECT rowid AS seq, event_type, occurred_at, event_json
+    FROM automation_event_outbox WHERE visibility = 'internal'
+    AND (? IS NULL OR rowid < ?) ORDER BY rowid DESC LIMIT 51\`).bind(before, before).all();
+  rows = result.results.slice(0, 50);
+  if (result.results.length > 50) next = rows.at(-1).seq;
+} catch {
+  failed = true;
+  Astro.response.status = 503;
+}
+const jobName = (json) => {
+  try {
+    const value = JSON.parse(json);
+    return typeof value.job === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.job) && value.job.length <= 64 ? value.job : 'Unknown job';
+  } catch { return 'Unknown job'; }
+};
+---
+<Admin title="Internal events" crumbs={[{label:'Internal events'}]}>
+  <h1>Internal events</h1>
+  <p>Site job failures are recorded here after they happen. These events remain private; no delivery destinations are configured.</p>
+  {!failed && count >= 1000 && <p class="notice" role="status">The ledger contains {count.toLocaleString('en-US')} internal events. There is no automatic cleanup yet.</p>}
+  {failed ? <State kind="error" title="The event ledger couldn’t be read" requestId={Astro.locals.requestId}><p>Check the database migration and reload.</p></State>
+    : !rows.length ? <State kind="empty" title="No events recorded"><p>Failures recorded by the site clock will appear here.</p></State>
+    : <>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">Job</th></tr></thead>
+        <tbody>{rows.map((row) => <tr>
+          <td data-label="When"><time datetime={row.occurred_at}>{when(row.occurred_at)}</time></td>
+          <td data-label="Event">{row.event_type === 'system.job.failed' ? 'Job failed' : 'Unknown event'}</td>
+          <td data-label="Job"><code>{jobName(row.event_json)}</code></td>
+        </tr>)}</tbody>
+      </table></div>
+      <nav class="pager" aria-label="Event pages">
+        {before ? <a class="button ghost" href="/admin/events">Newest</a> : <span />}
+        {next && <a class="button ghost" href={\`/admin/events?before=\${next}\`}>Older</a>}
+      </nav>
+    </>}
+</Admin>

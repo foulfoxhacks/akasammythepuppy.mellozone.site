@@ -1,0 +1,49 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import { can } from '../../lib/permissions.js';
+import { when } from '../../lib/format.js';
+import { SEARCH_KINDS, searchAdmin, searchExpression, searchState } from '../../../../astro/worker/src/admin-search-store.js';
+
+const availableKinds = Object.entries(SEARCH_KINDS).filter(([kind]) =>
+  can(Astro.locals.identity, kind === 'integration' ? 'settings:read:all' : 'content:read:all'));
+const query = (Astro.url.searchParams.get('q') ?? '').slice(0,160).trim();
+const requested = Astro.url.searchParams.get('kind');
+const selected = availableKinds.some(([kind]) => kind === requested) ? requested : '';
+const kinds = selected ? [selected] : availableKinds.map(([kind]) => kind);
+let state = null;
+let failed = false;
+let results = [];
+try {
+  state = await searchState(env.SITE_DB);
+  if (state && query) results = await searchAdmin(env.SITE_DB, query, kinds);
+} catch {
+  failed = true;
+  Astro.response.status = 503;
+}
+---
+<Admin title="Global search" crumbs={[{label:'Global search'}]}>
+  <h1>Global search</h1>
+  <p>Search titles, summaries and tags from the last indexed build, plus editorial records and supported or planned providers.</p>
+  <form class="filters" method="get" role="search">
+    <label>Search terms <input type="search" name="q" value={query} maxlength="160" required /></label>
+    <label>Record type <select name="kind">
+      <option value="">All available types</option>
+      {availableKinds.map(([kind, label]) => <option value={kind} selected={selected === kind}>{label}</option>)}
+    </select></label>
+    <button type="submit">Search</button>
+  </form>
+  {failed ? <p role="status">The search index is unavailable. Check the admin search job on <a href="/admin/system">System</a>.</p>
+    : !state ? <p role="status">The search index is waiting for its first scheduled refresh.</p>
+    : <>
+      <p class="sub">Index last changed <time datetime={state.indexed_at}>{when(state.indexed_at)}</time>. It refreshes after a build when the site clock checks for changes.</p>
+      {query && <section aria-labelledby="search-results">
+        <h2 id="search-results">Search results</h2>
+        <p role="status">{!searchExpression(query) ? 'Enter at least one letter or number.' : results.length === 40 ? 'Showing the first 40 matches. Use more specific terms to narrow your results.' : results.length === 1 ? '1 match.' : `${results.length} matches.`}</p>
+        {results.length > 0 && <ul class="rows">{results.map((row) => <li>
+          <div><a href={row.href}>{row.title}</a>{row.summary && <p class="sub">{row.summary}</p>}</div>
+          <span class="tag">{SEARCH_KINDS[row.kind]}</span>
+        </li>)}</ul>}
+      </section>}
+    </>}
+</Admin>

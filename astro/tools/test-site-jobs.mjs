@@ -305,7 +305,7 @@ test('a missing event ledger preserves job status and lets the next job run', as
   ];
   const result = await runSiteJobs({SITE_DB:db},{jobs,now:Date.parse('2026-12-03T10:00:00Z')});
   assert.deepEqual(result.map(({status})=>status),['failed','ok']);
-  assert.match(db.raw.prepare("SELECT last_detail FROM jobs WHERE name='failed-job'").get().last_detail, /^Event ledger unavailable; event not recorded\\./);
+  assert.match(db.raw.prepare("SELECT last_detail FROM jobs WHERE name='failed-job'").get().last_detail, /^Event ledger unavailable; event not recorded\./);
   assert.equal(db.raw.prepare("SELECT last_status FROM jobs WHERE name='healthy-job'").get().last_status,'ok');
   db.raw.close();
 });

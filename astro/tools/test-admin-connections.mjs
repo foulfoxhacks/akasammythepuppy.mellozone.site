@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import worker from '../worker/src/worker.js';
 import { PLATFORMS } from '../worker/src/admin-connections.js';
+import { seal } from '../worker/src/sealed.js';
 
 const SITE = 'https://akasammythepuppy.me';
 const POLLER_TOKEN = 'p'.repeat(48);
@@ -394,7 +395,29 @@ test('a verified grant is stored encrypted and shows as connected', async () => 
   const tiktok = JSON.parse(listed).platforms.find((item) => item.id === 'tiktok');
   assert.equal(tiktok.state, 'connected');
   assert.ok(tiktok.scopes.includes('user.info.stats'));
+  assert.equal(tiktok.credentialsConfigured, true);
+  assert.deepEqual(tiktok.recordedScopes, PLATFORMS.tiktok.scopes);
+  const twitch = JSON.parse(listed).platforms.find((item) => item.id === 'twitch');
+  assert.equal(twitch.credentialsConfigured, true);
+  assert.equal(twitch.recordedScopes, null);
+  assert.doesNotMatch(listed, /tt-secret|tw-secret|tt-key|tw-id/);
   assert.equal(tiktok.authorizeOrigin, 'https://www.tiktok.com', 'the console names it in form-action');
+});
+
+test('connection readiness is a boolean and recorded scopes are filtered to the declared provider scopes', async () => {
+  const env = stubEnv({TWITCH_CLIENT_SECRET: ''});
+  const {session} = await signIn(env);
+  const twitch = await platformOf(env, session, 'twitch');
+  assert.equal(twitch.credentialsConfigured, false);
+  assert.equal(twitch.recordedScopes, null);
+  await env.ADMIN_GRANTS.put('grant:twitch', await seal(env, {accessToken:'synthetic-secret-token', identity:'akasammythepuppy', scopes:['moderator:read:followers','synthetic-secret-token']}));
+  const response = await backendGet('/connections', {env, cookie:session});
+  const text = await response.text();
+  assert.doesNotMatch(text, /synthetic-secret-token/);
+  const connected = JSON.parse(text).platforms.find((item) => item.id === 'twitch');
+  assert.deepEqual(connected.recordedScopes, ['moderator:read:followers']);
+  assert.match(connected.detail, /moderator:read:followers/);
+  assert.equal((await backendGet('/connections', {env})).status, 401);
 });
 
 test('the poller route requires its own token and never hands back the refresh token', async () => {

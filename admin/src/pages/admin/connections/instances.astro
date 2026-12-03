@@ -1,6 +1,9 @@
 ---
 import { env } from 'cloudflare:workers';
 import Admin from '../../../layouts/Admin.astro';
+import { backendJson } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { can } from '../../../lib/permissions.js';
 import { listIntegrations, getIntegration } from '../../../../../astro/worker/src/integration-registry.js';
 let error = '';
 let instances = [];
@@ -33,13 +36,45 @@ try {
   error = 'Connection instance storage is unavailable.';
   Astro.response.status = 503;
 }
+// The creator Worker returns grant state and redacted diagnostics through the existing private binding.
+let grants = null;
+try {
+  const answer = await backendJson(env, Astro.request, '/connections');
+  if (Array.isArray(answer.platforms)) grants = answer.platforms;
+} catch { /* Keep the catalogue usable when the provider status cannot be read. */ }
+const safeStates = new Set(['connected', 'expiring', 'expired', 'unreadable', 'missing']);
+const grantFor = (provider) => grants?.find((item) => item.id === provider.id);
+const stateFor = (provider) => {
+  const state = grantFor(provider)?.state;
+  return safeStates.has(state) ? state : 'unknown';
+};
+const canManageKeys = can(Astro.locals.identity, 'settings:manage:all');
+let keyGroups = null;
+if (canManageKeys) {
+  try {
+    const answer = await backendJson(env, Astro.request, '/keys');
+    if (Array.isArray(answer.groups)) keyGroups = answer.groups
+      .filter((group) => typeof group.id === 'string' && /^[a-z][a-z0-9-]{0,31}$/.test(group.id))
+      .map(({id, title, ready}) => ({id, title, ready: ready === true}));
+  } catch { /* Credential status is independently unavailable. */ }
+}
 const providers = listIntegrations();
 const categories = [...new Set(providers.map((provider) => provider.category))].sort();
 const statuses = [...new Set(providers.map((provider) => provider.status))].sort();
 const wanted = (name, options) => options.includes(Astro.url.searchParams.get(name)) ? Astro.url.searchParams.get(name) : '';
 const category = wanted('category', categories);
 const status = wanted('status', statuses);
-const visible = listIntegrations({category, status});
+const directions = [...new Set(providers.flatMap((provider) => provider.capabilities.map((item) => item.direction)))].sort();
+const capabilityStates = [...new Set(providers.flatMap((provider) => provider.capabilities.map((item) => item.state)))].sort();
+const direction = wanted('direction', directions);
+const capabilityState = wanted('capability', capabilityStates);
+const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const visible = listIntegrations({category, status}).filter((provider) => {
+  const nameMatches = !query || `${provider.name} ${provider.id}`.toLowerCase().includes(query.toLowerCase());
+  const capabilityMatches = (!direction && !capabilityState) || provider.capabilities.some((item) =>
+    (!direction || item.direction === direction) && (!capabilityState || item.state === capabilityState));
+  return nameMatches && capabilityMatches;
+});
 ---
 <Admin title="Integration catalogue" section="/admin/connections/instances" crumbs={[{label:'Connections',href:'/admin/connections'},{label:'Catalogue'}]}>
   <h1>Integration catalogue</h1>
@@ -54,17 +89,38 @@ const visible = listIntegrations({category, status});
       <button type="submit">Add instance label</button>
     </form>}
   </section>
+  {canManageKeys && <section class="panel spaced"><h2>Credential groups</h2>
+    <p>Existing keys for console services. Secret values stay protected.</p>
+    {keyGroups === null ? <p role="status">Credential group status is unavailable.</p>
+      : keyGroups.length === 0 ? <p>No credential groups are configured.</p>
+      : <ul class="rows">{keyGroups.map((group) => <li><a href={`/admin/keys#keys-${group.id}`}>{group.title}</a><span>{group.ready ? 'Configured' : 'Incomplete'}</span></li>)}</ul>}
+  </section>}
   <section class="panel spaced"><h2>Providers and capabilities</h2>
     <form class="filters" method="get" role="search" aria-label="Filter integration providers">
+      <label>Provider <input type="search" name="q" value={query} maxlength="80" /></label>
       <label>Category <select name="category"><option value="">Any category</option>{categories.map((c) => <option value={c} selected={category === c}>{c}</option>)}</select></label>
       <label>Availability <select name="status"><option value="">Any availability</option>{statuses.map((s) => <option value={s} selected={status === s}>{s}</option>)}</select></label>
-      <button class="ghost" type="submit">Filter providers</button>{(category || status) && <a href="/admin/connections/instances">Clear</a>}
+      <label>Capability direction <select name="direction"><option value="">Any direction</option>{directions.map((item) => <option value={item} selected={direction === item}>{item}</option>)}</select></label>
+      <label>Capability state <select name="capability"><option value="">Any state</option>{capabilityStates.map((item) => <option value={item} selected={capabilityState === item}>{item}</option>)}</select></label>
+      <button class="ghost" type="submit">Filter providers</button>{(category || status || query || direction || capabilityState) && <a href="/admin/connections/instances">Clear</a>}
     </form>
-    <p>{visible.length ? `${visible.length} providers in this view.` : 'No providers match these filters.'}</p>
-    {visible.map((provider) => <details id={`provider-${provider.id}`}><summary>{provider.name} · {provider.status}</summary>
+    {!grants && <p class="notice" role="status">Provider grant status is unavailable. Reload this page to try again.</p>}
+    <p>{visible.length ? `${visible.length} ${visible.length === 1 ? 'provider' : 'providers'} in this view.` : 'No providers match these filters.'}</p>
+    {visible.map((provider) => <details id={`provider-${provider.id}`}><summary>{provider.name} · {provider.status}{provider.status === 'implemented' && ` · grant ${stateFor(provider)}`}</summary>
       <p>Manifest version {provider.version}. Authentication: {provider.auth}. Requested scopes: {provider.scopes?.join(', ') || 'None listed'}.</p>
-      <ul>{provider.capabilities.map((capability) => <li>{capability.id} · {capability.direction} · {capability.state}{capability.requirement && ` · ${capability.requirement}`}</li>)}</ul>
-      {provider.status === 'implemented' && <p><a href={'/admin/connections#platform-'+provider.id}>View {provider.name} grant and diagnostics</a></p>}
+      {provider.capabilities.length ? <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Capability</th><th scope="col">Direction</th><th scope="col">State</th><th scope="col">Requirement</th></tr></thead>
+        <tbody>{provider.capabilities.map((capability) => <tr><td data-label="Capability">{capability.id}</td><td data-label="Direction">{capability.direction}</td><td data-label="State">{capability.state}</td><td data-label="Requirement">{capability.requirement || 'Not specified'}</td></tr>)}</tbody>
+      </table></div> : <p>No capabilities are listed yet.</p>}
+      {provider.status === 'implemented' && <>
+        <p>Existing platform grant: <strong>{stateFor(provider)}</strong>.</p>
+        <p>OAuth application credentials: {grantFor(provider)?.credentialsConfigured === true ? 'Configured on the site Worker' : grantFor(provider)?.credentialsConfigured === false ? 'Incomplete on the site Worker' : 'Unknown'}.</p>
+        {Array.isArray(grantFor(provider)?.recordedScopes) ? <p>Scopes recorded with the grant: {grantFor(provider).recordedScopes.join(', ') || 'None recorded'}. Providers may omit scope details; reconnect or check the provider to confirm.</p> : <p>Grant scopes: unknown.</p>}
+        {grantFor(provider)?.detail && <p>{grantFor(provider).detail}</p>}
+        {grantFor(provider)?.failure && <p>Last connection attempt failed {when(grantFor(provider).failure.at)} at {grantFor(provider).failure.step}.</p>}
+        {grantFor(provider)?.proven === false && <p>Provider endpoints remain unverified.</p>}
+        <p><a href={'/admin/connections#platform-'+provider.id}>Manage {provider.name} connection and diagnostics</a></p>
+      </>}
     </details>)}
   </section>
 </Admin>

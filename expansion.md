@@ -125,6 +125,70 @@ Tags, series, public archives, structured release metadata, editorial approval a
 credential/capability integration remain open. No new routes, production migrations or publishing
 actions were used.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7c7b3117e95afd5a2e04fdb7f52a023a6d309474e23eecd9c7977ddc4a398047 -->
+
+### 2026-12-03 — Provider catalogue grant status
+
+The integration catalogue reads the existing private `/connections` backend and shows each
+implemented provider's grant state, available account and scope detail, last failed attempt time
+and step, and whether endpoints remain unverified. A missing backend or missing provider row is
+shown as unknown. Reserved labels remain explicitly separate from platform grants. The catalogue
+links back to the existing Connections screen for management. Planned providers remain planned.
+
+Touched: `admin/src/pages/admin/connections/instances.astro`, `admin/tools/test-built.mjs`,
+`astro/src/content/changelog/2026-12-03-provider-catalogue-status.md`, `astro/public/sitemap.xml`,
+`astro/REGRESSION-LOG.md` and this ledger. No new routes, provider requests, credentials, or
+database schema changes.
+
+Verification: admin production dependency audit, 26 unit tests, build, 62 built tests, and Wrangler
+dry run passed. The browser fixture used a synthetic Twitch grant state with a reserved label; it
+showed grant missing, the label not connected, and planned providers unchanged. At 390px it had no
+horizontal overflow or automated WCAG A/AA findings. Individual credentials, grant scope controls,
+redacted test histories and per-instance account authorization remain open.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d33a94a56915ead19351429cfaa289b916e9061aad0bd970f42b0887f2aa6c44 -->
+
+### 2026-12-03 — Integration inventory and readiness
+
+The catalogue now has a capability matrix with filters by direction and state, provider search,
+and a read-only inventory of existing key groups for users with settings management permission.
+Existing OAuth provider rows show whether required application credentials are set on the site
+Worker and the scopes recorded in the sealed grant. The response uses boolean readiness and
+only requested scope names. It does not send credentials, extra provider-supplied scope strings,
+raw tokens, or key fields to the browser. Providers may omit scope information, so recorded scope
+names are identified as metadata and never treated as proof that a capability is currently usable.
+The Connection detail text now omits non-requested scope names, avoiding untrusted extra strings.
+OAuth request, grant storage, refresh and scheduled collection behavior remain unchanged.
+
+Touched in this follow-up: `astro/worker/src/admin-connections.js`,
+`astro/tools/test-admin-connections.mjs`, `admin/src/pages/admin/connections/instances.astro`,
+`admin/tools/test-built.mjs`, `astro/src/content/changelog/2026-12-03-provider-catalogue-status.md`,
+`astro/REGRESSION-LOG.md` and this ledger. The previous pending provider status patch remains
+unpublished. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f6f71b0f529d0336516bce91cc4fabe8c3d18274ad18ee9981392c856686cf31 -->
+
+Local verification: 26 admin unit tests and 62 built tests passed, including an isolated checkout
+with only the admin dependencies installed. Admin build, dependency audit and Wrangler dry run
+passed. Creator delivery (263), Worker (362) and built tests (2,635), creator build, release audit
+(132 canonical pages), developer build and built tests (129) passed. Cloud Chromium at 390px
+showed a synthetic connected provider, credentials readiness and the planned write capability
+filter; automated axe returned no WCAG A/AA violations. Full public browser/accessibility
+sweeps and hosted checks remain outstanding.
+
+Capability toggles, provider-specific tests, individual account grants, and actual
+integration workflows remain to be built.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Planned milestones
 
 <!-- /coderabbit-ai-generated:v1 -->

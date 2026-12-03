@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T18:35:56.140Z",
+  "generatedAt": "2026-12-03T14:44:17.721Z",
   "platforms": {
     "instagram": {
       "checkedAt": null,
@@ -164,43 +164,43 @@
       }
     },
     "tiktok": {
-      "checkedAt": "2026-12-02T18:35:56.140Z",
+      "checkedAt": "2026-12-03T14:44:17.721Z",
       "metrics": {
         "followers": {
-          "value": 7894,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "value": 7895,
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "following": {
-          "value": 2664,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "value": 2665,
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "posts": {
           "value": 106,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "likes": {
-          "value": 21783,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "value": 21791,
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "averageViews": {
-          "value": 328.4,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "value": 335.3,
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true,
           "sampleSize": 12
         },
         "averageLikes": {
-          "value": 27.7,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "value": 28.3,
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true,
           "sampleSize": 12
         },
         "averageComments": {
           "value": 1.5,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true,
           "sampleSize": 12
         }
@@ -227,36 +227,36 @@
       }
     },
     "twitch": {
-      "checkedAt": "2026-12-02T18:35:56.140Z",
+      "checkedAt": "2026-12-03T14:44:17.721Z",
       "metrics": {
         "followers": {
           "value": 26,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "viewers": {
           "value": 0,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         }
       }
     },
     "bluesky": {
-      "checkedAt": "2026-12-02T18:35:56.140Z",
+      "checkedAt": "2026-12-03T14:44:17.721Z",
       "metrics": {
         "followers": {
           "value": 90,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "posts": {
           "value": 201,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "following": {
           "value": 113,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         }
       }
@@ -282,32 +282,32 @@
       }
     },
     "github": {
-      "checkedAt": "2026-12-02T18:35:56.140Z",
+      "checkedAt": "2026-12-03T14:44:17.721Z",
       "metrics": {
         "followers": {
           "value": 4,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "repositories": {
-          "value": 18,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "value": 19,
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "following": {
           "value": 11,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         },
         "stars": {
           "value": 4,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         }
       }
     },
     "kick": {
-      "checkedAt": "2026-12-02T18:35:56.140Z",
+      "checkedAt": "2026-12-03T14:44:17.721Z",
       "metrics": {
         "followers": {
           "value": null,
@@ -316,11 +316,11 @@
         },
         "viewers": {
           "value": 0,
-          "sampledAt": "2026-12-02T18:35:56.140Z",
+          "sampledAt": "2026-12-03T14:44:17.721Z",
           "current": true
         }
       }
     }
   },
-  "polledAt": "2026-12-02"
+  "polledAt": "2026-12-03"
 }

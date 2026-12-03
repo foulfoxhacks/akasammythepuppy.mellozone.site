@@ -3260,6 +3260,8 @@ states, unknown when unavailable, and an unverified endpoint warning. The built 
 covers connected, missing and expired states, unavailable data, escaped details and anonymous
 access. Existing instance labels continue to describe unconnected reserved names.
 
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Editorial collection views — 2026-12-03
 
 Both collections now have separately bookmarked views and scoped category and review links. An

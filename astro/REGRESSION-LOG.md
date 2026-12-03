@@ -3221,7 +3221,24 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 
 - **Release-safety correction:** repository DEPLOY.md says Cloudflare Workers Builds deploys the creator Worker on pushes to main. No manual Wrangler deployment or remote migration was run, but the commits may have triggered automatic production builds/deployment. The Cloudflare deployment outcome is not available through the current GitHub connection and remains unverified; the changelog and expansion.md now state this accurately.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dc09c4e99c1554d596beac157a9563c3440cf316a1604455cac3e387fc30a730 -->
+
+## Admin validation on a clean install — 2026-12-03
+
+The admin validation workflow failed in the library tests because the social feed Worker imported
+the creator site's Sentry package, which is absent when only the console dependencies are installed.
+The failure was reproduced from an archive of the merge commit with only `admin/npm ci`.
+
+The post key pattern now lives in a dependency-free module shared by the console and feed Worker.
+The original Worker export remains available. The admin validation workflow also watches the new
+shared module. In the clean checkout, all 26 admin unit tests and 59 built tests passed, as did the
+build, production dependency audit and Wrangler dry run. The creator Worker suite passed 360 tests.
+
 ## Editorial categories and connection labels — 2026-12-02
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Categories are optional on existing entries. The record editor retains each category's ID and
 collection on rename, and refuses deletion. An older editor submission that omits the category

@@ -17,6 +17,8 @@
 // The choices below mirror tools/poll-social-feed.mjs (resolveSource, selectFeedItems), so a
 // platform that answers with nothing, or fails, keeps its cached posts instead of vanishing.
 
+import { ITEM_KEY } from './social-feed-key.js';
+export { ITEM_KEY } from './social-feed-key.js';
 import { usableGrant } from './admin-connections.js';
 import { appConfigured, graphql, repositoryFullName } from './github-app.js';
 
@@ -426,7 +428,6 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
 const JOB = 'social-feed';
 export const REFRESH_GAP_MS = 60000;
 const HIDDEN_LIMIT = 200;
-export const ITEM_KEY = /^(tiktok|instagram|bluesky|youtube):[\w:./@-]{1,280}$/;
 
 async function jobRow(env) {
   return await env.SITE_DB?.prepare('SELECT last_run_at, last_status, last_detail, next_run_at FROM jobs WHERE name = ?').bind(JOB).first().catch(() => null) ?? null;

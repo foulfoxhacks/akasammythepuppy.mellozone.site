@@ -22,7 +22,7 @@ import { KEY_GROUPS } from '../../astro/worker/src/admin-keys.js';
 import { KEY_GROUP_NAME } from '../src/lib/keys.js';
 import { SOCIAL_ITEM_KEY } from '../src/lib/social.js';
 import { findingSeverity, severityCounts } from '../src/lib/security.js';
-import { ITEM_KEY } from '../../astro/worker/src/social-feed.js';
+import { ITEM_KEY } from '../../astro/worker/src/social-feed-key.js';
 
 const schema = await fs.readFile(new URL('../../astro/tools/site-db.sql', import.meta.url), 'utf8');
 
@@ -368,7 +368,7 @@ test('the Keys page accepts the name of every group of keys the site Worker has'
 });
 
 test('the Social feed page and the site Worker agree on what a post key looks like', () => {
-  assert.equal(SOCIAL_ITEM_KEY.source, ITEM_KEY.source);
+  assert.equal(SOCIAL_ITEM_KEY, ITEM_KEY);
   assert.match('bluesky:at://did:plc:abc/app.bsky.feed.post/3k', SOCIAL_ITEM_KEY);
   assert.match('tiktok:7708908369247046942', SOCIAL_ITEM_KEY);
   for (const odd of ['x:1', 'tiktok:', 'tiktok:<script>', `tiktok:${'a'.repeat(300)}`]) assert.doesNotMatch(odd, SOCIAL_ITEM_KEY);

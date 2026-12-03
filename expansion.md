@@ -131,15 +131,15 @@ actions were used.
 
 ### 2026-12-03 — Provider catalogue grant status
 
-The integration catalogue reads the existing private \`/connections\` backend and shows each
+The integration catalogue reads the existing private `/connections` backend and shows each
 implemented provider's grant state, available account and scope detail, last failed attempt time
 and step, and whether endpoints remain unverified. A missing backend or missing provider row is
 shown as unknown. Reserved labels remain explicitly separate from platform grants. The catalogue
 links back to the existing Connections screen for management. Planned providers remain planned.
 
-Touched: \`admin/src/pages/admin/connections/instances.astro\`, \`admin/tools/test-built.mjs\`,
-\`astro/src/content/changelog/2026-12-03-provider-catalogue-status.md\`, \`astro/public/sitemap.xml\`,
-\`astro/REGRESSION-LOG.md\` and this ledger. No new routes, provider requests, credentials, or
+Touched: `admin/src/pages/admin/connections/instances.astro`, `admin/tools/test-built.mjs`,
+`astro/src/content/changelog/2026-12-03-provider-catalogue-status.md`, `astro/public/sitemap.xml`,
+`astro/REGRESSION-LOG.md` and this ledger. No new routes, provider requests, credentials, or
 database schema changes.
 
 Verification: admin production dependency audit, 26 unit tests, build, 62 built tests, and Wrangler
@@ -164,10 +164,10 @@ names are identified as metadata and never treated as proof that a capability is
 The Connection detail text now omits non-requested scope names, avoiding untrusted extra strings.
 OAuth request, grant storage, refresh and scheduled collection behavior remain unchanged.
 
-Touched in this follow-up: \`astro/worker/src/admin-connections.js\`,
-\`astro/tools/test-admin-connections.mjs\`, \`admin/src/pages/admin/connections/instances.astro\`,
-\`admin/tools/test-built.mjs\`, \`astro/src/content/changelog/2026-12-03-provider-catalogue-status.md\`,
-\`astro/REGRESSION-LOG.md\` and this ledger. The previous pending provider status patch remains
+Touched in this follow-up: `astro/worker/src/admin-connections.js`,
+`astro/tools/test-admin-connections.mjs`, `admin/src/pages/admin/connections/instances.astro`,
+`admin/tools/test-built.mjs`, `astro/src/content/changelog/2026-12-03-provider-catalogue-status.md`,
+`astro/REGRESSION-LOG.md` and this ledger. The previous pending provider status patch remains
 unpublished.
 
 Local verification: 26 admin unit tests and 62 built tests passed, including an isolated checkout

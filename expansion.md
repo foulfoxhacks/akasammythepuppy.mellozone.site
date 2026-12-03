@@ -168,7 +168,9 @@ Touched in this follow-up: `astro/worker/src/admin-connections.js`,
 `astro/tools/test-admin-connections.mjs`, `admin/src/pages/admin/connections/instances.astro`,
 `admin/tools/test-built.mjs`, `astro/src/content/changelog/2026-12-03-provider-catalogue-status.md`,
 `astro/REGRESSION-LOG.md` and this ledger. The previous pending provider status patch remains
-unpublished.
+unpublished. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f6f71b0f529d0336516bce91cc4fabe8c3d18274ad18ee9981392c856686cf31 -->
 
 Local verification: 26 admin unit tests and 62 built tests passed, including an isolated checkout
 with only the admin dependencies installed. Admin build, dependency audit and Wrangler dry run

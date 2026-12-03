@@ -145,6 +145,10 @@ async function site(request) {
   }
   if (route === 'POST /reports/test') return answer({ ok: true, emailed: false });
   if (route === 'GET /connections') return answer({ platforms });
+  if (route === 'GET /keys') return answer({groups: [
+    {id:'platform-stats', title:'Platform stats', ready:true, fields:[{value:'synthetic-private-value', ending:'test-secret-ending'}]},
+    {id:'discord', title:'Discord sign-in', ready:false, fields:[]}
+  ]});
   if (route === 'GET /deploys') return answer(deploys);
   if (route === 'GET /deploys/log') return answer({ build: url.searchParams.get('build'), lines: [{ at: '2026-11-30T10:00:00.000Z', text: 'Installing <b>deps</b>' }], truncated: false });
   if (route === 'POST /deploys/build') return answer({ worker: body.worker, label: 'foulfoxhacks.dev', reason: body.reason, build: { id: '00000008-0000-4000-8000-000000000000' } });
@@ -1083,7 +1087,7 @@ test('the integration catalogue distinguishes metadata from grants and accepts s
   assert.match(html, /Not connected/);
   const filtered = await (await get(route + '?category=streaming&status=planned')).text();
   assert.match(filtered, /No providers match these filters/);
-  assert.doesNotMatch(filtered, /View Twitch grant/);
+  assert.doesNotMatch(filtered, /Manage Twitch connection/);
   const {id} = await db.prepare("SELECT id FROM connection_instances WHERE provider='twitch' AND label='One'").first();
   assert.ok(html.includes(route + '/' + id));
   assert.equal((await get(route + '/' + id, null)).status,401);
@@ -1092,6 +1096,47 @@ test('the integration catalogue distinguishes metadata from grants and accepts s
   assert.match(await detail.text(), /Existing platform connection[\s\S]*Manage Twitch authorization/);
   assert.equal((await get(route + '/00000000-0000-4000-8000-000000000000')).status,404);
   assert.equal((await db.prepare("SELECT count(*) AS n FROM audit_log WHERE action='connections.instance.create'").first()).n, 2);
+});
+
+test('the provider catalogue shows existing grant status without implying reserved labels are authorized', async () => {
+  platforms = platformFixtures();
+  platforms[1].detail = 'Account <script>alert(1)</script>.';
+  platforms[1].credentialsConfigured = true;
+  platforms[1].recordedScopes = ['moderator:read:followers'];
+  platforms[2].credentialsConfigured = false;
+  const response = await get('/admin/connections/instances');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /Twitch · implemented · grant connected/);
+  assert.match(html, /<th scope="col">Capability<\/th>/);
+  const write = await (await get('/admin/connections/instances?direction=write&capability=planned')).text();
+  assert.match(write, /Facebook Pages · planned/);
+  assert.doesNotMatch(write, /Twitch · implemented/);
+  const search = await (await get('/admin/connections/instances?q=twit')).text();
+  assert.match(search, /Twitch · implemented/);
+  assert.doesNotMatch(search, /TikTok · implemented/);
+  assert.match(html, /Kick · implemented · grant missing/);
+  assert.match(html, /Provider endpoints remain unverified/);
+  assert.match(html, /TikTok · implemented · grant expired/);
+  assert.match(html, /Last connection attempt failed/);
+  assert.match(html, /OAuth application credentials: Configured on the site Worker/);
+  assert.match(html, /OAuth application credentials: Incomplete on the site Worker/);
+  assert.match(html, /Scopes recorded with the grant: moderator:read:followers/);
+  assert.match(html, /Provider.*omit scope details/);
+  assert.match(html, /Platform stats<\/a><span>Configured/);
+  assert.match(html, /Discord sign-in<\/a><span>Incomplete/);
+  assert.doesNotMatch(html, /synthetic-private-value|test-secret-ending/);
+  assert.match(html, /Account &lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>alert\(1\)<\/script>|tiktok:.*access.token|Bearer /i);
+  assert.equal((await get('/admin/connections/instances', null)).status, 401);
+  platforms = [];
+  const unavailable = await (await get('/admin/connections/instances')).text();
+  assert.match(unavailable, /Twitch · implemented · grant unknown/);
+  platforms = null;
+  const failed = await (await get('/admin/connections/instances')).text();
+  assert.match(failed, /Provider grant status is unavailable/);
+  assert.match(failed, /Twitch · implemented · grant unknown/);
+  platforms = platformFixtures();
 });
 
 test('taxonomy separates the collections and links to the uncategorized review queue', async () => {

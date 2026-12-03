@@ -20,6 +20,7 @@
 // A job that isn't set up (no GitHub App yet) says so in its result rather than failing, so the
 // System page shows what's missing without an alarm retrying it.
 
+import { rebuildAdminSearch } from './admin-search-index.js';
 import { COLLECTIONS } from './entries.js';
 import { appConfigured, graphql, repositoryFullName } from './github-app.js';
 import { sendToIndexNow, sitemapPages } from './indexnow.js';
@@ -173,6 +174,7 @@ export const SITE_JOBS = [
   {name: 'indexnow', everyMinutes: 60, run: indexNowChanged},
   {name: 'social-feed', everyMinutes: 60, run: (env, now) => refreshSocialFeed(env, now)},
   {name: 'social-metrics', everyMinutes: 60, run: (env, now) => refreshSocialMetrics(env, now)},
+  {name: 'admin-search', everyMinutes: 30, run: rebuildAdminSearch},
   {name: 'security-watch', everyMinutes: 360, run: (env, now) => runSecurityWatch(env, now)}
 ];
 

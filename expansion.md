@@ -57,7 +57,49 @@
 | 2026-11-27 | Provider-management specification | provider-management.md | The blueprint's next deliverable: registry fields (connection, adapter), credential schema additions (expires, rotation), computed lifecycle states incl. degraded, capability permission rule, testProvider contract (≤5 requests, scrubbed details, integration_checks table), Integrations page behaviour, routes and permissions, order of work, open questions. | Document only; grounded in existing modules. | Proposed, awaiting Sammy |
 | 2026-11-27 | Known issue | astro/tools/convert-feed-images.mjs | A local build converts the site clock's committed JPEG previews to WebP in public/, leaving working-tree changes. Harmless in Workers Builds; locally, discard them (git checkout -- astro/public/assets) rather than committing. | Observed while committing ab9fc43; reverted in 8b756f0. | Follow-up |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6631cb3bf1a49f664f07860a082c2bb812442709f6197c3a8000d8c020cfc9ba -->
+
+### 2026-12-03 — Foundation reconciliation and Global search
+
+Base: `ed955c0109931eb40baaa097a2a3d3681c8d964e` (merged PR #15). Editorial categories,
+project editing, connection labels, and a private provider catalogue are already present.
+GitHub reported the admin validation and the creator, admin and developer Workers Builds
+successful on that base. The catalogue lists provider metadata; reserved labels do not represent
+connected accounts. Production migration state and authenticated admin functionality remain
+unverified by this audit.
+
+| Audit area | Status after this patch |
+| --- | --- |
+| Ledger vs. current implementation | Reconciled for the foundation slice and related releases |
+| Global D1 FTS5 search | Implemented for Blog, Changelog, taxonomy, identity, accounts, projects, releases, milestones and provider metadata; deeper audit/notification and operational search remains open |
+| Editorial taxonomy and separate Blog/Changelog management | Existing category records, assignment, usage, and collection filters retained; distinct editorial workflows, archives, tags, series and review still open |
+| Provider registry and credential integration | Existing registry, keys and OAuth grants retained; per-instance grants, capability controls and redacted diagnostics still open |
+| Later phases | Webhooks, rules, retries, search intelligence, unified metric history, Community News, R2 media, and MFA/recovery expansion remain open |
+
+Files touched by this slice:
+
+- Search index and scheduler: `astro/worker/src/admin-search-index.js`, `admin-search-store.js`, `site-jobs.js` in the same directory; `astro/migrations/0003_admin_search.sql`, `astro/tools/site-db.sql`.
+- Route, console and capability links: `astro/worker/src/admin-console.js`, `admin/src/pages/admin/search.astro`, `admin/src/lib/permissions.js`, `admin/src/lib/navigation.js`, `admin/src/pages/admin/connections/instances.astro`.
+- Checks: `astro/tools/test-admin-search.mjs`, `astro/package.json`, `admin/tools/test-built.mjs`, `.github/workflows/validate-admin.yml`.
+- Release notes and handoff: `admin/README.md`, `astro/REGRESSION-LOG.md`, `astro/src/content/changelog/2026-12-03-admin-global-search.md`, `astro/public/sitemap.xml`, `expansion.md`.
+
+Local verification: admin production audit, 26 unit tests, build, 60 built tests and Wrangler dry run
+passed. Creator delivery (263), build, Worker tests (361), built-site tests (2,611), release audit
+(130 canonical pages) and dry run passed. Developer build and 129 built tests passed. Wrangler
+applied local D1 migrations; a second run had nothing pending. The shared Chromium Preview used
+local D1 and synthetic editorial metadata to check record-type filtering and layout at 390px.
+Full public browser and accessibility sweeps were not repeated for the new changelog entry.
+
+Next: complete the remaining editorial foundation and provider credential/capability integration
+before beginning event delivery. Before any release, verify the previous D1 migration and apply
+`0003_admin_search.sql` with the documented approval and deploy the console before the creator Worker
+changes which path it forwards. No remote writes, production migrations or publishing were performed.
+
 ## Planned milestones
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### M1 — Integration foundation
 - [x] Declarative provider registry and capability contracts (verified 2026-11-27, 7 tests).

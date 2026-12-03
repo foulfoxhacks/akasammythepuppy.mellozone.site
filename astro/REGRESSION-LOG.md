@@ -3225,7 +3225,25 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 
 <!-- coderabbit-ai-generated-section:v1:dc09c4e99c1554d596beac157a9563c3440cf316a1604455cac3e387fc30a730 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:12402bbb80da3b8f9b681e3d7612a245c34612f17aa7d6aa4a0b1515e2b7d886 -->
+
+## Private global search — 2026-12-03
+
+The SiteClock now refreshes a private D1 FTS5 index built from the creator build report, shared
+Git records and the declarative provider catalogue. The console checks the requested record types
+against the user's permissions and returns only fixed console links. The refresh keeps the prior
+snapshot if a read or batch fails and skips rewriting identical documents.
+
+The SQLite tests cover a populated migration, a prefix search with diacritics, literal query
+syntax, refresh idempotency, rollback and removal. The built console tests cover private read
+access, method refusal, type filtering and HTML escaping. The local Wrangler migration applied
+successfully and a second run was a no-op. The cloud Chromium preview confirmed filtering on mobile.
+
 ## Admin validation on a clean install — 2026-12-03
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The admin validation workflow failed in the library tests because the social feed Worker imported
 the creator site's Sentry package, which is absent when only the console dependencies are installed.

@@ -1107,3 +1107,21 @@ test('taxonomy separates the collections and links to the uncategorized review q
   assert.match(await (await get('/admin/content?category=%3Anone')).text(),/back-to-streaming/);
   assert.match(await (await get('/admin/content?category=security')).text(),/Nothing matches these filters/);
 });
+
+test('global search is private, read only, and filters FTS results by record type', async () => {
+  const route = '/admin/search';
+  assert.equal((await get(route, null)).status, 401);
+  assert.equal((await post(route, {_csrf: ME().csrf})).status, 405);
+  assert.match(await (await get(route)).text(), /waiting for its first scheduled refresh/);
+  await db.prepare("INSERT INTO admin_search_state VALUES (1,'fixture','2026-12-03T00:00:00Z')").run();
+  await db.prepare('INSERT INTO admin_search(kind,href,title,summary) VALUES (?,?,?,?),(?,?,?,?)')
+    .bind('blog','/admin/content/edit?file=blog%2F2026-12-03-sample.md','<b>Preview</b> story','Sample',
+      'changelog','/admin/content/edit?file=changelog%2F2026-12-03-sample.md','Preview release','Sample').run();
+  const response = await get(route + '?q=previ&kind=blog');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  const html = await response.text();
+  assert.match(html, /&lt;b&gt;Preview&lt;\/b&gt; story/);
+  assert.doesNotMatch(html, /Preview release/);
+  assert.match(await (await get(route + '?q=%22*%22')).text(), /at least one letter or number/);
+});

@@ -61,7 +61,7 @@ const visible = listIntegrations({category, status});
       <button class="ghost" type="submit">Filter providers</button>{(category || status) && <a href="/admin/connections/instances">Clear</a>}
     </form>
     <p>{visible.length ? `${visible.length} providers in this view.` : 'No providers match these filters.'}</p>
-    {visible.map((provider) => <details><summary>{provider.name} · {provider.status}</summary>
+    {visible.map((provider) => <details id={`provider-${provider.id}`}><summary>{provider.name} · {provider.status}</summary>
       <p>Manifest version {provider.version}. Authentication: {provider.auth}. Requested scopes: {provider.scopes?.join(', ') || 'None listed'}.</p>
       <ul>{provider.capabilities.map((capability) => <li>{capability.id} · {capability.direction} · {capability.state}{capability.requirement && ` · ${capability.requirement}`}</li>)}</ul>
       {provider.status === 'implemented' && <p><a href={'/admin/connections#platform-'+provider.id}>View {provider.name} grant and diagnostics</a></p>}

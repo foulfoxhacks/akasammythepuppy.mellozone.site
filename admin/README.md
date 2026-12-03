@@ -87,7 +87,26 @@ browser ──https──▶ akasammythepuppy-creator-astro (public Worker, stat
   the public pages unchanged. Local runs of both Workers need `--local-protocol https`, because
   Wrangler ignores `--route` overrides when given two configs.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:82ec81eb921a3cd00792a71902aabd67a82f842533da5360826aa3dc649b5d2f -->
+
+## Global search
+
+Open **Global search** from the Overview navigation or the command palette. The site clock checks the
+deployed build report and bundled records every 30 minutes. It rebuilds the D1 FTS5 snapshot only
+when the documents change, and the System page shows the state of the `admin-search` job. Searches
+are read only; the index contains metadata, including titles and summaries of drafts, and never
+credential values, article bodies, report contents, or visitor details. The page labels results
+with their type and shows the last time the indexed data changed. It is not a live GitHub search.
+
+Apply migration `0003_admin_search.sql` before release. The creator Worker now forwards
+`/admin/search`; follow the admin-first ordering in DEPLOY.md when publishing. The index can be
+rebuilt from the deployed sources and contains no authoritative records.
+
 ## Scheduled work without new cron triggers
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 One endpoint, `POST /admin/api/cron/tick`, runs whatever is due from a `jobs` table in D1: scheduled
 publishing, link checks, nightly rebuild requests, retention purges. It records each run (`polledAt`,

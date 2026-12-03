@@ -3241,6 +3241,20 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 
 <!-- coderabbit-ai-generated-section:v1:68c164ab52503498fa72a9ed9797aead1c362b10cc5320f09671dbacfe208b25 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48bacd0e42fd7dfad193cb6cf2ca0923da884e5e76476cf92488c81b4cfe0c4f -->
+
+## Internal job failure outbox — 2026-12-03
+
+The site runner and internal event ledger record a job failure in an atomic D1 batch. The event
+only stores job name and claimed run time, excluding error text. SQLite and local D1 fixtures
+covered idempotence, batch rollback, missing-ledger fallback, migration compatibility, owner
+access and pagination. A synthetic mobile preview displayed a sample event without horizontal
+overflow. Delivery and retention are unfinished.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Integration inventory and readiness — 2026-12-03
 
 The existing private connections response now reports a boolean OAuth application-credential

@@ -1196,8 +1196,8 @@ test('the internal event ledger requires an owner session and renders only minim
   assert.equal((await get(route, null)).status, 401);
   assert.equal((await post(route, {_csrf:ME().csrf})).status, 405);
   assert.match(await (await get(route)).text(), /No events recorded/);
-  await db.prepare(\`INSERT INTO automation_event_outbox(id,event_type,event_version,occurred_at,event_json,visibility,status,available_at,correlation_id,created_at)
-    VALUES (?,?,?,?,?,'internal','pending',?,?,?)\`).bind('fixture-event','system.job.failed',1,'2026-12-03T10:00:00.000Z',JSON.stringify({job:'sync-test',secret:'synthetic-private-token'}),'2026-12-03T10:00:00.000Z','fixture-event','2026-12-03T10:00:00.000Z').run();
+  await db.prepare(`INSERT INTO automation_event_outbox(id,event_type,event_version,occurred_at,event_json,visibility,status,available_at,correlation_id,created_at)
+    VALUES (?,?,?,?,?,'internal','pending',?,?,?)`).bind('fixture-event','system.job.failed',1,'2026-12-03T10:00:00.000Z',JSON.stringify({job:'sync-test',secret:'synthetic-private-token'}),'2026-12-03T10:00:00.000Z','fixture-event','2026-12-03T10:00:00.000Z').run();
   const page = await get(route);
   assert.equal(page.status, 200);
   assert.equal(page.headers.get('cache-control'), 'private, no-store');
@@ -1209,11 +1209,11 @@ test('the internal event ledger requires an owner session and renders only minim
 
 test('event history pages by stable row ID and malformed cursors stay on the newest page', async () => {
   const stamp = '2026-12-03T11:00:00.000Z';
-  const inserts = Array.from({length: 52}, (_, n) => db.prepare(\`INSERT INTO automation_event_outbox(id,event_type,event_version,occurred_at,event_json,visibility,status,available_at,correlation_id,created_at)
-    VALUES (?,?,1,?,?,'internal','pending',?,?,?)\`).bind(\`page-event-\${n}\`, 'system.job.failed', stamp, JSON.stringify({job:\`test-\${n}\`}),stamp,\`page-event-\${n}\`,stamp));
+  const inserts = Array.from({length: 52}, (_, n) => db.prepare(`INSERT INTO automation_event_outbox(id,event_type,event_version,occurred_at,event_json,visibility,status,available_at,correlation_id,created_at)
+    VALUES (?,?,1,?,?,'internal','pending',?,?,?)`).bind(`page-event-${n}`, 'system.job.failed', stamp, JSON.stringify({job:`test-${n}`}),stamp,`page-event-${n}`,stamp));
   await db.batch(inserts);
   const first = await (await get('/admin/events')).text();
-  const next = first.match(/href="(\\/admin\\/events\\?before=\\d+)">Older/);
+  const next = first.match(/href="(\/admin\/events\?before=\d+)">Older/);
   assert.ok(next);
   assert.match(first, /test-51/);
   assert.doesNotMatch(first, /test-0</);

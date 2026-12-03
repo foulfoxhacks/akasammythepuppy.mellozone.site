@@ -56,7 +56,7 @@ const fixtures = () => ({
     content: {
       blog: [{ file: 'astro/src/content/blog/2026-11-04-back-to-streaming.md', route: '/blog/back-to-streaming/', live: true, title: 'A post <b>bold</b>', searchTitle: '', summary: 'A summary.', description: '', date: '2026-11-04', updated: '2026-11-10', draft: false, keywords: ['streaming', 'furry', 'VRChat'], words: 400, notes: [] }],
       changelog: [
-        { file: 'astro/src/content/changelog/2026-11-09-an-entry.md', route: '/changelog/an-entry/', live: true, title: 'An entry', searchTitle: 'x'.repeat(61), summary: 'S.', description: 'D.', date: '2026-11-09', updated: null, draft: false, keywords: ['admin'], words: 120, notes: ['Search title is 61 characters'] },
+        { file: 'astro/src/content/changelog/2026-11-09-an-entry.md', route: '/changelog/an-entry/', live: true, title: 'An entry', category: 'fix', searchTitle: 'x'.repeat(61), summary: 'S.', description: 'D.', date: '2026-11-09', updated: null, draft: false, keywords: ['admin'], words: 120, notes: ['Search title is 61 characters'] },
         { file: 'astro/src/content/changelog/2026-11-12-unfinished.md', route: '/changelog/unfinished/', live: false, title: 'Unfinished', searchTitle: '', summary: 'S.', description: '', date: '2026-11-12', updated: null, draft: true, keywords: ['a', 'b', 'c'], words: 10, notes: [] }
       ]
     }
@@ -871,7 +871,7 @@ test('the library shows a scheduled post with its time, and when the publisher l
   data = withScheduled();
   const html = await (await get('/admin/content')).text();
   assert.match(html, /<span class="tag soon">Scheduled<\/span><span class="measure">Goes live <time datetime="2030-11-20T09:00:00-05:00">Nov 20, 2030, 9:00\sAM<\/time><\/span>/);
-  assert.match(html, /<span class="sub">1 scheduled to go live<\/span>/, 'the Drafts tile counts the scheduled one');
+  assert.match(html, /href="\/admin\/content\?status=scheduled"><span class="tile-label">Scheduled<\/span><strong class="stat">1<\/strong>/, 'the Scheduled tile counts the pending entry');
   assert.match(html, /The site publishes scheduled posts itself every five minutes, once the GitHub App is set up on the Keys page \(an hourly GitHub Actions job is the fallback\)\. It last recorded a run on Nov 12, 2026\./);
   assert.match(html, /<a href="\/admin\/content\/history\?file=blog%2F2026-11-04-back-to-streaming\.md">History<\/a>/);
   const scheduledMessage = 'Scheduled “Fall schedule” for Nov 20, 2030, 9:00 AM New York time. It stays a draft until then.';
@@ -895,7 +895,7 @@ test('library filters live in the query string, narrow the tables, and say when 
   const search = await (await get('/admin/content?q=UNFINISHED&collection=changelog')).text();
   assert.match(search, /Changelog \(1 of 2\)/);
   assert.match(search, /\/changelog\/unfinished\//);
-  assert.match(search, /<option value="changelog" selected>Changelog<\/option>/);
+  assert.match(search, /href="\/admin\/content\?collection=changelog" aria-current="page">Changelog<\/a>/);
   const none = await get(`/admin/content?q=${encodeURIComponent('"><script>x')}`);
   assert.equal(none.status, 200);
   const empty = await none.text();
@@ -1104,8 +1104,27 @@ test('taxonomy separates the collections and links to the uncategorized review q
   assert.match(html,/Changelog categories/);
   assert.match(html,/collection=changelog&amp;category=security/);
   assert.match(html,/Review uncategorized entries/);
+  assert.match(html,/collection=blog&amp;category=%3Anone[^>]*>Review uncategorized blog posts/);
+  assert.match(html,/taxonomy\?item=security#record-form/);
   assert.match(await (await get('/admin/content?category=%3Anone')).text(),/back-to-streaming/);
   assert.match(await (await get('/admin/content?category=security')).text(),/Nothing matches these filters/);
+});
+
+test('the publishing views keep review links, categories and results in the selected collection', async () => {
+  data = fixtures();
+  const blog = await (await get('/admin/content?collection=blog')).text();
+  assert.match(blog, /<h1>Blog posts<\/h1>/);
+  assert.match(blog, /name="collection" value="blog"/);
+  assert.match(blog, /collection=blog&amp;status=draft[^>]*><span class="tile-label">Drafts/);
+  assert.doesNotMatch(blog, /<option value="fix"|>New changelog entry<|changelog\/an-entry/);
+  const changes = await (await get('/admin/content?collection=changelog&category=fix')).text();
+  assert.match(changes, /<h1>Changelog<\/h1>/);
+  assert.match(changes, /collection=changelog[^>]*>Clear filters/);
+  assert.match(changes, /data-label="Category"><a[^>]*>Fix<\/a>/);
+  assert.doesNotMatch(changes, />New blog post<|>Import from a feed<|back-to-streaming|>Unfinished</);
+  const empty = await (await get('/admin/content?collection=blog&status=scheduled')).text();
+  assert.match(empty, /Nothing matches these filters/);
+  assert.match(empty, /collection=blog[^>]*>Clear filters/);
 });
 
 test('global search is private, read only, and filters FTS results by record type', async () => {

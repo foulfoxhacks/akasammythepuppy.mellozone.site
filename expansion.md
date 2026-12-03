@@ -97,7 +97,37 @@ before beginning event delivery. Before any release, verify the previous D1 migr
 `0003_admin_search.sql` with the documented approval and deploy the console before the creator Worker
 changes which path it forwards. No remote writes, production migrations or publishing were performed.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:74ccc9816bf7653bd26f90409d69a0f6016964885c078c63655a31909a3e6413 -->
+
+### 2026-12-03 — Editorial collection views
+
+Baseline: PR #16 merged Global Search at `c72c10c4f3c803595ead2a4094e1bcd5113a43eb`.
+The Content Library keeps its combined view and adds distinct Blog and Changelog views on the
+existing read route. Each view limits categories and review queues to that collection. The
+taxonomy page now shows uncategorized counts from the build report, links to each review queue,
+and links directly to category editing. The existing editor, permissions, and publishing path
+remain the source of truth.
+
+Touched: `admin/src/pages/admin/content.astro`, `admin/src/pages/admin/content/taxonomy.astro`,
+`admin/tools/test-built.mjs`, `astro/src/content/changelog/2026-12-03-editorial-collection-views.md`,
+`astro/public/sitemap.xml`, `astro/REGRESSION-LOG.md`, and this ledger.
+
+Local validation: production dependency audit, admin unit tests (26), build, built tests (61) and
+Wrangler dry run passed. Creator delivery (263), build, built tests (2,623), release audit (131
+canonical pages), developer build and built tests (129) passed. Shared Chromium checked separate
+collections and taxonomy links with synthetic data; axe found no WCAG A/AA issues on the Blog
+and taxonomy views at 390px. Full public browser and accessibility sweeps were not rerun for the
+added changelog note.
+
+Tags, series, public archives, structured release metadata, editorial approval and the provider
+credential/capability integration remain open. No new routes, production migrations or publishing
+actions were used.
+
 ## Planned milestones
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

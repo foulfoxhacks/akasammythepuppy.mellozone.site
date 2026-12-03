@@ -3229,7 +3229,22 @@ press-page request and grounded in the existing About, Work, and Connect pages.
 
 <!-- coderabbit-ai-generated-section:v1:12402bbb80da3b8f9b681e3d7612a245c34612f17aa7d6aa4a0b1515e2b7d886 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:de5d5fb7ffa4a0e3b054c03a4ae3b32a63438635e539002dd2e1b11c6c8605fc -->
+
+## Editorial collection views — 2026-12-03
+
+Both collections now have separately bookmarked views and scoped category and review links. An
+initial built test run failed two presentation assertions: one expected the removed collection
+dropdown and one expected scheduled entries under the Drafts tile. Updated the assertions for
+the selected link and the dedicated scheduled count. The existing scheduler time, fallback, edit
+links, and query behavior remain tested. All 61 built console tests passed on the next run.
+The shared cloud preview showed the expected records and taxonomy links at 390px.
+
 ## Private global search — 2026-12-03
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The SiteClock now refreshes a private D1 FTS5 index built from the creator build report, shared
 Git records and the declarative provider catalogue. The console checks the requested record types

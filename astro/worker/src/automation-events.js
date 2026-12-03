@@ -10,7 +10,7 @@ const iso = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d
 export function jobFailure(job, runAt, occurredAt = runAt) {
   if (typeof job !== 'string' || job.length > 64 || !JOB_NAME.test(job)) throw new TypeError('Invalid job name.');
   if (!iso(runAt) || !iso(occurredAt)) throw new TypeError('Invalid event timestamp.');
-  const id = \`job-failed:\${job}:\${runAt}\`;
+  const id = `job-failed:${job}:${runAt}`;
   return {id, type: EVENT_TYPES.JOB_FAILED, version: EVENT_VERSION, occurredAt, data: {job, runAt}, visibility: 'internal'};
 }
 
@@ -18,9 +18,9 @@ export function jobFailure(job, runAt, occurredAt = runAt) {
 export function enqueueEvent(db, event) {
   const expected = jobFailure(event?.data?.job, event?.data?.runAt, event?.occurredAt);
   if (event.id !== expected.id || event.type !== expected.type || event.version !== expected.version || event.visibility !== 'internal' || Object.keys(event.data).length !== 2) throw new TypeError('Invalid internal event.');
-  return db.prepare(\`INSERT INTO automation_event_outbox
+  return db.prepare(`INSERT INTO automation_event_outbox
     (id, event_type, event_version, occurred_at, event_json, visibility, status, available_at, correlation_id, created_at)
     VALUES (?, ?, ?, ?, ?, 'internal', 'pending', ?, ?, ?)
-    ON CONFLICT(id) DO NOTHING\`).bind(event.id, event.type, event.version, event.occurredAt,
+    ON CONFLICT(id) DO NOTHING`).bind(event.id, event.type, event.version, event.occurredAt,
       JSON.stringify(expected.data), event.occurredAt, event.id, event.occurredAt);
 }

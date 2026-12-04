@@ -155,7 +155,7 @@ ${refresh ? '<meta http-equiv="refresh" content="60">' : ''}
 <main id="main" class="wrap">${crumbHtml}${body}</main>
 <footer class="foot"><div class="wrap">
 <p>Checks run from Cloudflare’s network on the site’s own clock. A service with no recent check is shown as unknown, never as up. <a href="${BASE}/methodology/">How this page works</a>.</p>
-<p>If this page itself is down, the latest word is on <a href="/connect/">Sammy’s other channels</a> and <a href="https://mellozone.site/">Mello Zone</a>. Back to <a href="/">akasammythepuppy.me</a>.</p>
+<p>This page runs on the same servers as the site. If it is down too, the latest word is on <a href="https://bsky.app/profile/akasammythepuppy.me" rel="me">Bluesky</a>, which is hosted independently, and on <a href="https://mellozone.site/">Mello Zone</a> and <a href="/connect/">Sammy’s other channels</a>. Back to <a href="/">akasammythepuppy.me</a>.</p>
 </div></footer></body></html>`;
 }
 
@@ -275,6 +275,14 @@ async function servicePage(db, id, now) {
 <section class="banner tone-${h(STATE[state].tone === 'info' ? 'unknown' : STATE[state].tone)}"><span class="dot" aria-hidden="true">${STATE[state].icon}</span><div><strong>${h(STATE[state].label)}</strong>
 <p>${monitor.since && state !== 'unknown' ? `Since ${timeTag(monitor.since)}. ` : ''}${isStale(monitor, now) ? 'No check within its expected interval, so the state is unknown.' : `Valid until ${timeTag(validUntil(monitor), {eastern: false})}.`}</p></div></section>
 ${monitor.description ? `<p>${h(monitor.description)}</p>` : ''}
+${(() => {
+  // A dependency is named only when it is public too; its state explains an outage here.
+  const parent = monitor.depends_on ? monitors.find((item) => item.id === monitor.depends_on) : null;
+  if (!parent) return '';
+  const parentState = monitorState(parent, windows, now);
+  return `<p>Depends on <a href="${BASE}/services/${h(parent.id)}/">${h(parent.name)}</a>, which is ${h(STATE[parentState].label.toLowerCase())}.${parentState === 'down' && state === 'down' ? ' This outage is most likely caused by it.' : ''}</p>`;
+})()}
+${monitor.environment !== 'production' ? `<p class="muted">This is a ${h(monitor.environment)} service, not the one visitors use.</p>` : ''}
 <h2>What is checked</h2>
 <p>${h(whatIsChecked(monitor))} Checked every ${monitor.interval_minutes >= 60 ? `${monitor.interval_minutes / 60} ${monitor.interval_minutes === 60 ? 'hour' : 'hours'}` : `${monitor.interval_minutes} minutes`} from Cloudflare’s network; ${monitor.fail_threshold} failed ${monitor.fail_threshold === 1 ? 'check opens' : 'checks in a row open'} an incident. When it fails, the impact is: ${h(impactLabel(monitor.impact).toLowerCase())}.</p>
 <h2>Uptime</h2>

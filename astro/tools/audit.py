@@ -45,6 +45,9 @@ BASE = "https://akasammythepuppy.me"
 WORKER_CONTENT_LINKS = {f"/api/social-poller/content/{platform}" for platform in (
     "instagram", "tiktok", "youtube", "twitch", "bluesky", "x", "github", "facebook", "kick", "reddit"
 )}
+# The status pages the Worker renders from D1 (worker/src/status-pages.js), each requested by the
+# public-routes test in tools/test-status-monitor.mjs. Exact paths only.
+WORKER_STATUS_LINKS = {"/status/", "/status/incidents/", "/status/maintenance/", "/status/methodology/"}
 ROBOTS = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 ROUTES = {
     "index.html": "/",
@@ -529,7 +532,7 @@ for relative, route in ROUTES.items():
             errors.append(f"{relative}: official profile link {index} lacks XFN rel=me")
         if href.startswith(("http://", "https://", "mailto:", "tel:")):
             continue
-        if href in WORKER_CONTENT_LINKS:
+        if href in WORKER_CONTENT_LINKS or href in WORKER_STATUS_LINKS:
             continue
         if href.startswith("#"):
             if href[1:] not in parser.ids:

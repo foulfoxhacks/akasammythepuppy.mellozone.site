@@ -1,5 +1,9 @@
 # Screaming Frog follow-up regression log
 
+## Admin SEO view filters — 2026-12-04
+
+The translations filter inferred language from absence in the root sitemap. It now uses the shared locale route inventory. Unknown filter names fall back to all pages. Both regression cases passed locally with Node 24 (`admin/tools/test-seo-views.mjs`).
+
 ## Shared Project Manager — 2026-12-02
 
 - **Scope:** Records → Projects edits the summary, status and owner lifecycle for an existing

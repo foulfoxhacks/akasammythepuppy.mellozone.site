@@ -1,5 +1,24 @@
 # Screaming Frog follow-up regression log
 
+## Social preview over the 300 KB audit limit — 2026-12-04
+
+- **Failure:** from `104a44f` ("Update latest social content") the `Validate Astro Cloudflare
+  Worker` workflow failed on `main`, and every PR with it: `tools/audit.py` reported
+  `social-feed.json item 2: cached preview exceeds 300 KB`. The site clock commits Bluesky's
+  1000×1000 WebP as served (405,530 bytes). The prebuild step re-encoded it to 960px at
+  quality 80, but nothing checked the size and the result was still 312,060 bytes. A sized WebP of
+  960px or less, over 300 KB, would not have been re-encoded at all.
+- **Fix:** `tools/image-cache.mjs` encodes to a byte budget (`MAX_PREVIEW_BYTES`, 300,000). It
+  lowers quality in steps of 10 down to 50, then shrinks the image by 20% at a time down to a
+  320px short edge, and throws if the image still does not fit. `tools/convert-feed-images.mjs`
+  also re-encodes any cached file over the budget. It drops an image that cannot fit
+  (`image: null`), so the deploy continues without that picture. The oversized file was replaced
+  with `bluesky-ac0a2176574e839a10.webp` (250,144 bytes, 960×960).
+- **Checks:** `tools/test-social-feed-job.mjs` covers re-encoding and dropping oversized sized
+  WebPs, and checks that a noisy 1000px photo encodes under the budget. `npm run test:delivery`
+  (263 passed), `npm run build`, `npm run test:worker`, `npm run test:built` and
+  `python tools/audit.py` all passed.
+
 ## Shared Project Manager — 2026-12-02
 
 - **Scope:** Records → Projects edits the summary, status and owner lifecycle for an existing

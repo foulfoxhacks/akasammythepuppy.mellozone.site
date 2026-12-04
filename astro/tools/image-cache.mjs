@@ -18,32 +18,41 @@ export async function imageMetadata(file) {
   };
 }
 
-export async function optimizeImageBuffer(buffer, options = {}) {
-  const maxWidth = Number(options.maxWidth) || 960;
-  const maxHeight = Number(options.maxHeight) || 960;
-  const quality = Number(options.quality) || 80;
-  const pipeline = sharp(buffer, {
+// The release audit (tools/audit.py) refuses a cached preview over 300 KB. A busy photo can still
+// be larger at 960px and quality 80, so the encoder steps quality down, then the size, until the
+// file fits, and throws when even the smallest try doesn't: callers then drop the image.
+export const MAX_PREVIEW_BYTES = 300_000;
+const MIN_QUALITY = 50;
+const MIN_EDGE = 320;
+
+async function encode(buffer, width, height, quality) {
+  const { data, info } = await sharp(buffer, {
     animated: false,
     failOn: 'error',
     limitInputPixels: MAX_INPUT_PIXELS
   })
     .rotate()
-    .resize({
-      width: maxWidth,
-      height: maxHeight,
-      fit: 'inside',
-      withoutEnlargement: true
-    })
-    .webp({
-      quality,
-      alphaQuality: 90,
-      effort: 4,
-      smartSubsample: true
-    });
-
-  const { data, info } = await pipeline.toBuffer({ resolveWithObject: true });
+    .resize({ width, height, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality, alphaQuality: 90, effort: 4, smartSubsample: true })
+    .toBuffer({ resolveWithObject: true });
   if (!info.width || !info.height) throw new Error('optimized image has no dimensions');
   return { data, width: info.width, height: info.height };
+}
+
+export async function optimizeImageBuffer(buffer, options = {}) {
+  let width = Number(options.maxWidth) || 960;
+  let height = Number(options.maxHeight) || 960;
+  let quality = Number(options.quality) || 80;
+  const maxBytes = options.maxBytes === Infinity ? Infinity : Number(options.maxBytes) || MAX_PREVIEW_BYTES;
+  for (;;) {
+    const result = await encode(buffer, width, height, quality);
+    if (result.data.length <= maxBytes) return result;
+    if (quality > MIN_QUALITY) quality = Math.max(MIN_QUALITY, quality - 10);
+    else if (Math.min(result.width, result.height) > MIN_EDGE) {
+      width = Math.max(1, Math.round(result.width * 0.8));
+      height = Math.max(1, Math.round(result.height * 0.8));
+    } else throw new Error(`optimized image is ${result.data.length} bytes, over the ${maxBytes}-byte budget`);
+  }
 }
 
 export async function writeOptimizedCacheImage(buffer, options) {

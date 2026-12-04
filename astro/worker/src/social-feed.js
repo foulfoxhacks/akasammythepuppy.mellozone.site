@@ -9,9 +9,11 @@
 //
 // - TikTok and Instagram use the connections saved in the console (usableGrant), refreshed there.
 // - Bluesky uses its public AppView API; YouTube its public channel feed.
-// - Preview images are committed as the platform serves them; the build's optimize-cached-images
-//   step turns them into WebP. A run downloads at most MAX_DOWNLOADS images, each at most
-//   MAX_IMAGE_BYTES, so it fits a Workers Free invocation; the rest follow on later runs.
+// - Preview images are committed as the platform serves them; the build's convert-feed-images
+//   step (tools/convert-feed-images.mjs) turns them into WebP and re-encodes any file over the
+//   audit's 300 KB preview limit, even a sized WebP, or drops it. A run downloads at most
+//   MAX_DOWNLOADS images, each at most MAX_IMAGE_BYTES, so it fits a Workers Free invocation; the
+//   rest follow on later runs.
 // - A post on the hide list (KV `social:hidden`, managed in the console) never reaches the feed.
 //
 // The choices below mirror tools/poll-social-feed.mjs (resolveSource, selectFeedItems), so a

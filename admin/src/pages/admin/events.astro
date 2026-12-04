@@ -30,7 +30,7 @@ const jobName = (json) => {
 ---
 <Admin title="Internal events" crumbs={[{label:'Internal events'}]}>
   <h1>Internal events</h1>
-  <p>Site job failures are recorded here after they happen. These events remain private; no delivery destinations are configured.</p>
+  <p>Site job failures are recorded here after they happen. They stay private, and are sent on to any <a href="/admin/webhooks">webhook channel</a> subscribed to “A scheduled site job fails”.</p>
   {!failed && count >= 1000 && <p class="notice" role="status">The ledger contains {count.toLocaleString('en-US')} internal events. There is no automatic cleanup yet.</p>}
   {failed ? <State kind="error" title="The event ledger couldn’t be read" requestId={Astro.locals.requestId}><p>Check the database migration and reload.</p></State>
     : !rows.length ? <State kind="empty" title="No events recorded"><p>Failures recorded by the site clock will appear here.</p></State>

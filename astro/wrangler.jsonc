@@ -12,6 +12,11 @@
     {
       "pattern": "akasammythepuppy.me",
       "custom_domain": true
+    },
+    // Only ever answers a 301 to https://akasammythepuppy.me/status/ (worker/src/status-pages.js).
+    {
+      "pattern": "status.akasammythepuppy.me",
+      "custom_domain": true
     }
   ],
   "keep_vars": true,

@@ -1,0 +1,320 @@
+---
+// One monitor: add it, change what and how often it checks, check it now, pause it, give a heartbeat
+// monitor its token (shown once; only its hash is kept), or delete it with its history. Below the
+// form: its recent checks, response times and the last 90 days. The checks are status-monitor.js.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../../layouts/Admin.astro';
+import State from '../../../../components/State.astro';
+import { backendJson } from '../../../../lib/backend.js';
+import { when } from '../../../../lib/format.js';
+import { STATE_LABELS, consoleState, every, latencyPoints, pct, sparkBars } from '../../../../lib/status-ui.js';
+import { DEFAULT_INTERVAL, DNS_TYPES, IMPACTS, INTERVALS, KINDS, LIMITS, SITE, checkMonitor, dailyHistories, deleteMonitor, getMonitor, latencyPercentiles, listMonitors, newHeartbeatToken, recentChecks, retireMonitor, runMonitorNow, runProbe, saveMonitor, setMonitorEnabled, windowStats } from '../../../../../../astro/worker/src/status-monitor.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+const creating = Astro.params.id === 'new';
+let monitor = null;
+let message = null;
+let error = null;
+let errorField = null;
+let typed = null;
+let token = null;
+let preview = null;
+
+try { monitor = creating ? null : await getMonitor(db, Astro.params.id); }
+catch { return Astro.redirect('/admin/status', 303); }
+if (!creating && !monitor) {
+  Astro.response.status = 404;
+}
+
+const FIELDS = ['id', 'name', 'service_group', 'description', 'kind', 'target', 'method', 'expect_status', 'keyword', 'keyword_mode', 'json_path', 'json_expect', 'dns_type', 'timeout_ms', 'interval_minutes', 'degraded_ms', 'fail_threshold', 'recover_threshold', 'impact', 'heartbeat_grace_minutes', 'sort_order'];
+
+if (Astro.request.method === 'POST' && (creating || monitor)) {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    if (action === 'save' || action === 'preview') {
+      const fields = { ...Object.fromEntries(FIELDS.map((key) => [key, String(form.get(key) ?? '')])), enabled: form.get('enabled') === '1', public: form.get('public') === '1' };
+      const existing = await listMonitors(db);
+      const result = checkMonitor(fields, { existing, id: creating ? null : monitor.id });
+      if (result.error) {
+        error = result.error;
+        errorField = result.field;
+        typed = fields;
+        Astro.response.status = 400;
+      } else if (action === 'preview') {
+        // The same probe the clock runs, on what is typed, without saving or recording anything.
+        typed = fields;
+        if (result.value.kind === 'heartbeat') message = 'A heartbeat has nothing to fetch: it waits for your job to call in.';
+        else preview = await runProbe({ ...result.value, last_heartbeat_at: null });
+        Astro.locals.audit = false;
+      } else {
+        await saveMonitor(db, result.value, { creating });
+        Astro.locals.audit = { action: creating ? 'status.monitor.create' : 'status.monitor.update', target: result.value.id, detail: { kind: result.value.kind, interval: result.value.interval_minutes, enabled: result.value.enabled } };
+        if (creating) return Astro.redirect(`/admin/status/monitors/${result.value.id}?saved=1`, 303);
+        message = 'Saved. The new settings are checked within a minute.';
+      }
+    } else if (creating) {
+      error = 'Save the monitor first.';
+    } else if (action === 'run') {
+      const result = await runMonitorNow(env, monitor.id);
+      await backendJson(env, Astro.request, '/notify/flush', { method: 'POST', body: {} }).catch(() => null);
+      message = `Checked now: ${result.check.outcome}${result.check.reason ? ` (${result.check.reason})` : ''}${result.check.latencyMs !== null ? ` in ${result.check.latencyMs} ms` : ''}.`;
+      Astro.locals.audit = { action: 'status.monitor.run', target: monitor.id, detail: { outcome: result.check.outcome } };
+    } else if (action === 'pause' || action === 'resume') {
+      await setMonitorEnabled(db, monitor.id, action === 'resume');
+      message = action === 'resume' ? 'Resumed. It is checked within a minute.' : 'Paused. Visitors see it as unknown until it is resumed.';
+      Astro.locals.audit = { action: `status.monitor.${action}`, target: monitor.id };
+    } else if (action === 'retire' || action === 'restore') {
+      await retireMonitor(db, monitor.id, { restore: action === 'restore' });
+      message = action === 'retire' ? 'Retired. It is no longer checked or shown publicly; its checks and incidents are kept.' : 'Restored, paused. Resume it to start checking again.';
+      Astro.locals.audit = { action: `status.monitor.${action}`, target: monitor.id };
+    } else if (action === 'token' && monitor.kind === 'heartbeat') {
+      token = await newHeartbeatToken(db, monitor.id);
+      message = monitor.heartbeat_token_sha256 ? 'A new token is made. The old one no longer works.' : 'The token is made.';
+      Astro.locals.audit = { action: 'status.monitor.token', target: monitor.id };
+    } else if (action === 'delete') {
+      if (String(form.get('confirm') ?? '').trim() !== monitor.id) {
+        error = `Type ${monitor.id} to delete this monitor.`;
+        Astro.response.status = 400;
+      } else {
+        await deleteMonitor(db, monitor.id);
+        Astro.locals.audit = { action: 'status.monitor.delete', target: monitor.id };
+        return Astro.redirect('/admin/status', 303);
+      }
+    } else {
+      error = 'That change wasn’t recognised.';
+      Astro.response.status = 400;
+    }
+  } catch (failure) {
+    console.error(JSON.stringify({ message: 'monitor action failed', action, error: String(failure?.message ?? failure) }));
+    error = 'That couldn’t be done just now. Try again in a minute.';
+    Astro.response.status = 500;
+  }
+  if (!creating) monitor = await getMonitor(db, monitor.id);
+}
+if (Astro.url.searchParams.get('saved') === '1' && !message) message = 'Added. Its first check runs within a minute.';
+
+const now = Date.now();
+const kindParam = Astro.url.searchParams.get('kind');
+const blank = { id: '', name: '', service_group: 'Websites', description: '', kind: KINDS.some((kind) => kind.id === kindParam) ? kindParam : 'http', target: 'https://', method: 'GET', expect_status: '200-299', keyword: '', keyword_mode: 'contains', json_path: '', json_expect: '', dns_type: 'A', timeout_ms: 8000, interval_minutes: DEFAULT_INTERVAL, degraded_ms: 0, fail_threshold: 2, recover_threshold: 2, impact: 'major', heartbeat_grace_minutes: 10, sort_order: 100, enabled: true, public: true };
+const source = creating && Astro.url.searchParams.get('from') ? await getMonitor(db, Astro.url.searchParams.get('from')).catch(() => null) : null;
+const copy = source ? { ...source, id: '', name: `${source.name} (copy)`, enabled: false, public: Boolean(source.public) } : null;
+const value = typed ?? copy ?? (monitor ? { ...monitor, enabled: Boolean(monitor.enabled), public: Boolean(monitor.public) } : blank);
+const v = (key) => String(value[key] ?? '');
+const invalid = (field) => (errorField === field ? 'true' : undefined);
+
+let checks = [];
+let days = [];
+let percentiles = null;
+if (monitor) {
+  const histories = await dailyHistories(db, 90, now);
+  [checks, percentiles] = await Promise.all([recentChecks(db, monitor.id, 60), latencyPercentiles(db, monitor.id, 24, now)]);
+  days = histories(monitor.id);
+}
+const windows = monitor ? [1, 7, 30, 90].map((count) => ({ count, stats: windowStats(days, { days: count, createdAt: monitor.created_at, now }) })) : [];
+const chart = latencyPoints(checks);
+const state = monitor ? consoleState(monitor, now) : null;
+const heartbeatUrl = monitor ? `${SITE}/api/status/heartbeat/${monitor.id}` : '';
+const title = creating ? 'Add a monitor' : monitor ? monitor.name : 'Monitor not found';
+---
+<Admin title={title} crumbs={[{ label: 'Status and alerts' }, { label: 'Status monitors', href: '/admin/status' }, { label: title }]}>
+  {!creating && !monitor ? (
+    <State kind="empty" title="That monitor isn’t here"><p>It may have been deleted. <a href="/admin/status">Back to the monitors</a>.</p></State>
+  ) : (
+    <>
+      <div class="page-head">
+        <div>
+          <h1>{title}</h1>
+          {monitor && <p class="sub"><span class:list={['state', state]}>{STATE_LABELS[state]}</span> · {every(monitor.interval_minutes)} · public page <a href={`/status/services/${monitor.id}/`}>/status/services/{monitor.id}/</a></p>}
+          {creating && <p class="sub">A check the site’s clock runs on a schedule from Cloudflare’s network. Results feed the public status page, its uptime figures, automatic incidents and alerts.</p>}
+        </div>
+        {monitor && (
+          <div class="actions">
+            <form method="post">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <button type="submit" name="do" value="run">Check now</button>
+            </form>
+            <form method="post">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <button class="ghost" type="submit" name="do" value={monitor.enabled ? 'pause' : 'resume'} disabled={Boolean(monitor.retired_at)}>{monitor.enabled ? 'Pause' : 'Resume'}</button>
+            </form>
+            <a class="button ghost" href={`/admin/status/monitors/new?from=${monitor.id}`}>Duplicate</a>
+          </div>
+        )}
+      </div>
+      {error && <p class="notice bad" role="alert">{error}</p>}
+      {message && <p class="notice" role="status">{message}</p>}
+      {preview && (
+        <p class:list={['notice', preview.outcome === 'down' ? 'bad' : preview.outcome === 'degraded' ? 'warn' : null]} role="status">
+          Test request sent to the address, not saved or recorded: <strong>{preview.outcome}</strong>{preview.reason ? ` · ${preview.reason}` : ''}{preview.latencyMs !== null ? ` · ${preview.latencyMs} ms` : ''}.
+        </p>
+      )}
+      {copy && <p class="notice" role="status">A copy of {source.name}. Give it its own address name; it starts paused.</p>}
+      {monitor?.retired_at && <p class="notice warn" role="status">Retired {when(monitor.retired_at)}. It isn’t checked or shown publicly. Its history and incidents are kept.</p>}
+
+      {token && (
+        <section class="panel" aria-labelledby="token-title">
+          <h2 id="token-title">The heartbeat token</h2>
+          <p class="notice warn">Copy it now. Only a hash of it is kept, so it can’t be shown again; make a new one if it is lost.</p>
+          <p class="mono">{token}</p>
+          <p>Have the job call this when it finishes (at least every {monitor.interval_minutes} minutes, with {monitor.heartbeat_grace_minutes} minutes’ grace):</p>
+          <pre class="log">{`curl -fsS -X POST -H "Authorization: Bearer ${token}" ${heartbeatUrl}\n\n# Report a failed run straight away:\ncurl -fsS -X POST -H "Authorization: Bearer ${token}" "${heartbeatUrl}?status=fail"\n\n# Optional: a number that grows with every run, so a replayed call is refused:\ncurl -fsS -X POST -H "Authorization: Bearer ${token}" "${heartbeatUrl}?seq=$(date +%s)"`}</pre>
+        </section>
+      )}
+
+      {monitor && (
+        <section class="panel" aria-labelledby="numbers-title">
+          <h2 id="numbers-title">How it has done</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Window</th><th scope="col">Uptime</th><th scope="col">Downtime</th><th scope="col">Checked</th><th scope="col">Average response</th></tr></thead>
+              <tbody>
+                {windows.map(({ count, stats }) => (
+                  <tr>
+                    <td data-label="Window">{count === 1 ? '24 hours' : `${count} days`}</td>
+                    <td data-label="Uptime">{pct(stats.ratio, 3)}</td>
+                    <td data-label="Downtime">{stats.down ? `${stats.down.toLocaleString('en-US')} min` : '—'}</td>
+                    <td data-label="Checked">{Math.round(stats.coverage * 100)}%{!stats.sufficient && stats.known > 0 ? <small> (too little to publish a figure)</small> : null}</td>
+                    <td data-label="Average response">{stats.latency !== null ? `${stats.latency} ms` : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3>Last 90 days</h3>
+          <svg class="spark" viewBox="0 0 540 22" preserveAspectRatio="none" role="img" aria-label="Each of the last 90 days: green up, amber degraded, red down, grey no data">
+            {sparkBars(days, 540).map((bar) => <rect x={bar.x} y="0" width={bar.width} height="22" class={bar.tone}><title>{bar.title}</title></rect>)}
+          </svg>
+          <h3>Response time, recent checks</h3>
+          {percentiles?.count ? <p class="sub">Last 24 hours: median {percentiles.p50} ms · 95th percentile {percentiles.p95} ms · slowest {percentiles.max} ms ({percentiles.count} checks).</p> : <p class="sub">No timed checks in the last 24 hours.</p>}
+          {chart && (
+            <svg class="line-chart" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label={`Response times of the last ${checks.length} checks, up to ${chart.top} ms`}>
+              <line x1="10" y1="140" x2="590" y2="140" />
+              <line x1="10" y1="15" x2="590" y2="15" />
+              <text x="12" y="12">{chart.top} ms</text>
+              <polyline points={chart.line} />
+              {chart.downs.map((point) => <circle class="down" cx={point.x} cy={point.y} r="3" />)}
+            </svg>
+          )}
+          <h3>Recent checks</h3>
+          {checks.length === 0 ? <p class="sub">Not checked yet. The first check runs within a minute of saving, or press Check now.</p> : (
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">When</th><th scope="col">Result</th><th scope="col">Why</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">From</th></tr></thead>
+                <tbody>
+                  {checks.slice(0, 25).map((check) => (
+                    <tr>
+                      <td data-label="When">{when(check.checked_at)}</td>
+                      <td data-label="Result"><span class:list={['state', check.outcome]}>{STATE_LABELS[check.outcome]}</span></td>
+                      <td data-label="Why">{check.reason || '—'}</td>
+                      <td data-label="Status">{check.status_code ?? '—'}</td>
+                      <td data-label="Time">{check.latency_ms !== null ? `${check.latency_ms} ms` : '—'}</td>
+                      <td data-label="From">{check.source}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      <section class="panel" aria-labelledby="settings-title">
+        <h2 id="settings-title">{creating ? 'What to check' : 'Settings'}</h2>
+        <form method="post" class="stack" novalidate>
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <fieldset>
+            <legend>About it</legend>
+            <div class="two-col">
+              <label class="field" for="m-name"><span>Name visitors see</span><input id="m-name" name="name" type="text" required maxlength={LIMITS.name} value={v('name')} aria-invalid={invalid('name')} /></label>
+              {creating ? (
+                <label class="field" for="m-id"><span>Address name</span><input id="m-id" name="id" type="text" required maxlength={LIMITS.id} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={v('id')} aria-invalid={invalid('id')} autocomplete="off" /><small>/status/services/<em>this</em>/. Can’t be changed later.</small></label>
+              ) : (
+                <div class="field"><span>Address name</span><p class="mono">{monitor.id}</p></div>
+              )}
+              <label class="field" for="m-group"><span>Group</span><input id="m-group" name="service_group" type="text" maxlength={LIMITS.group} value={v('service_group')} list="m-groups" /><datalist id="m-groups"><option value="Websites" /><option value="Projects" /><option value="Game servers" /><option value="APIs" /><option value="Monitoring" /></datalist></label>
+              <label class="field" for="m-sort"><span>Order in its group</span><input id="m-sort" name="sort_order" type="number" min="0" max="999" value={v('sort_order')} /></label>
+            </div>
+            <label class="field" for="m-description"><span>Description <small>(shown on its public page)</small></span><input id="m-description" name="description" type="text" maxlength={LIMITS.description} value={v('description')} /></label>
+            <label class="check"><input type="checkbox" name="enabled" value="1" checked={value.enabled} /> Checking is on</label>
+            <label class="check"><input type="checkbox" name="public" value="1" checked={value.public} /> Show it on the public status page</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>The check</legend>
+            <div class="field" role="radiogroup" aria-labelledby="m-kind-label">
+              <span id="m-kind-label">Kind</span>
+              {KINDS.map((kind) => <label class="check"><input type="radio" name="kind" value={kind.id} checked={v('kind') === kind.id} /> <strong>{kind.label}</strong> <small>{kind.help}</small></label>)}
+            </div>
+            <label class="field" for="m-target"><span>Address, or DNS name</span><input id="m-target" name="target" type="text" maxlength={LIMITS.target} value={v('target')} aria-invalid={invalid('target')} autocomplete="off" spellcheck="false" /><small>A public https:// address for HTTP, keyword and JSON checks; a host name like <span class="mono">_minecraft._tcp.mc.example.com</span> for DNS. Not needed for a heartbeat.</small></label>
+            <div class="two-col">
+              <label class="field" for="m-status"><span>Expected HTTP status</span><input id="m-status" name="expect_status" type="text" maxlength="40" value={v('expect_status')} aria-invalid={invalid('expect_status')} /><small>200, 200-299, 2xx or 200,301</small></label>
+              <label class="field" for="m-method"><span>Method <small>(HTTP only)</small></span><select id="m-method" name="method"><option value="GET" selected={v('method') === 'GET'}>GET</option><option value="HEAD" selected={v('method') === 'HEAD'}>HEAD</option></select></label>
+              <label class="field" for="m-keyword"><span>Keyword <small>(keyword checks)</small></span><input id="m-keyword" name="keyword" type="text" maxlength={LIMITS.keyword} value={v('keyword')} aria-invalid={invalid('keyword')} /></label>
+              <label class="field" for="m-keyword-mode"><span>The page must</span><select id="m-keyword-mode" name="keyword_mode"><option value="contains" selected={v('keyword_mode') === 'contains'}>contain it</option><option value="absent" selected={v('keyword_mode') === 'absent'}>not contain it</option></select></label>
+              <label class="field" for="m-json-path"><span>JSON path <small>(JSON checks)</small></span><input id="m-json-path" name="json_path" type="text" maxlength={LIMITS.jsonPath} value={v('json_path')} aria-invalid={invalid('json_path')} placeholder="status or data.items.0.ok" /></label>
+              <label class="field" for="m-json-expect"><span>Expected value <small>(blank: present and not false)</small></span><input id="m-json-expect" name="json_expect" type="text" maxlength={LIMITS.jsonExpect} value={v('json_expect')} /></label>
+              <label class="field" for="m-dns"><span>DNS record type</span><select id="m-dns" name="dns_type">{DNS_TYPES.map((type) => <option value={type} selected={v('dns_type') === type}>{type}</option>)}</select></label>
+              <label class="field" for="m-grace"><span>Heartbeat grace, minutes</span><input id="m-grace" name="heartbeat_grace_minutes" type="number" min="1" max="1440" value={v('heartbeat_grace_minutes')} /></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Schedule and alerting</legend>
+            <div class="two-col">
+              <label class="field" for="m-interval"><span>Check</span><select id="m-interval" name="interval_minutes">{INTERVALS.map((minutes) => <option value={minutes} selected={Number(v('interval_minutes')) === minutes}>{every(minutes)}{minutes === DEFAULT_INTERVAL ? ' (default)' : ''}</option>)}</select></label>
+              <label class="field" for="m-timeout"><span>Give up after, ms</span><input id="m-timeout" name="timeout_ms" type="number" min="1000" max="10000" step="500" value={v('timeout_ms')} /></label>
+              <label class="field" for="m-slow"><span>Degraded when slower than, ms <small>(0: never)</small></span><input id="m-slow" name="degraded_ms" type="number" min="0" max="10000" step="100" value={v('degraded_ms')} /></label>
+              <label class="field" for="m-impact"><span>When it is down</span><select id="m-impact" name="impact">{IMPACTS.map((impact) => <option value={impact.id} selected={v('impact') === impact.id}>{impact.label}: {impact.help}</option>)}</select></label>
+              <label class="field" for="m-fail"><span>Failed checks in a row before it is down</span><input id="m-fail" name="fail_threshold" type="number" min="1" max="5" value={v('fail_threshold')} /></label>
+              <label class="field" for="m-recover"><span>Good checks in a row before it is back</span><input id="m-recover" name="recover_threshold" type="number" min="1" max="5" value={v('recover_threshold')} /></label>
+            </div>
+            <p class="sub">A failure is confirmed by a second check a minute later before the monitor counts as down, so one dropped request never opens an incident.</p>
+          </fieldset>
+          <div class="actions">
+            <button type="submit" name="do" value="save">{creating ? 'Add the monitor' : 'Save'}</button>
+            <button class="ghost" type="submit" name="do" value="preview">Test without saving</button>
+            <a class="button ghost" href="/admin/status">Cancel</a>
+          </div>
+          <p class="sub">“Test without saving” sends one real request to the address now and shows the result here. Nothing is recorded and no alert is sent.</p>
+        </form>
+      </section>
+
+      {monitor && monitor.kind === 'heartbeat' && (
+        <section class="panel" aria-labelledby="heartbeat-title">
+          <h2 id="heartbeat-title">Heartbeat</h2>
+          <dl class="kv">
+            <dt>Address</dt><dd class="mono">{heartbeatUrl}</dd>
+            <dt>Token</dt><dd>{monitor.heartbeat_token_sha256 ? 'Set (only its hash is kept)' : 'None yet: calls are refused until one is made'}</dd>
+            <dt>Last call</dt><dd>{monitor.last_heartbeat_at ? when(monitor.last_heartbeat_at) : 'Never'}{monitor.last_heartbeat_seq !== null && monitor.last_heartbeat_seq !== undefined ? ` · sequence ${monitor.last_heartbeat_seq}` : ''}</dd>
+          </dl>
+          <form method="post" class="actions spaced">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <button class={monitor.heartbeat_token_sha256 ? 'ghost' : undefined} type="submit" name="do" value="token">{monitor.heartbeat_token_sha256 ? 'Replace the token' : 'Make a token'}</button>
+          </form>
+        </section>
+      )}
+
+      {monitor && (
+        <section class="panel" aria-labelledby="delete-title">
+          <h2 id="delete-title">Retire or delete</h2>
+          <form method="post" class="actions">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <button class="ghost" type="submit" name="do" value={monitor.retired_at ? 'restore' : 'retire'}>{monitor.retired_at ? 'Restore it' : 'Retire it (keeps its history)'}</button>
+          </form>
+          <details class="confirm">
+            <summary>Delete this monitor and its history</summary>
+            <form method="post" class="stack">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="do" value="delete" />
+              <p>Its checks and daily figures go with it. Incidents that named it stay, as the public record. Pausing it keeps everything.</p>
+              <label class="field" for="m-confirm"><span>Type <span class="mono">{monitor.id}</span> to confirm</span><input id="m-confirm" name="confirm" type="text" required autocomplete="off" /></label>
+              <div class="actions"><button class="danger" type="submit">Delete it</button></div>
+            </form>
+          </details>
+        </section>
+      )}
+    </>
+  )}
+</Admin>

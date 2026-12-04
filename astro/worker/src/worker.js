@@ -16,6 +16,8 @@ import { alertsRequest } from './live-alerts.js';
 import { eventsubRequest } from './twitch-eventsub.js';
 import { hasMarketingConsent } from './consent.js';
 import { SiteClock, startClock } from './site-clock.js';
+import { statusHostRedirect, statusRequest } from './status-pages.js';
+import { HOOK_PATH, githubHookRequest } from './github-webhook.js';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
@@ -302,6 +304,9 @@ export default withSentry(sentryOptions, {
     startClock(env, ctx);
     // The admin console's calls for data behind this Worker's secrets (admin-connections.js).
     if (url.hostname === BACKEND_HOST) return backendRequest(request, env);
+    // status.akasammythepuppy.me only ever redirects to the status pages here (status-pages.js).
+    const statusHost = statusHostRedirect(url);
+    if (statusHost) return statusHost;
     const isLocalHost = url.hostname === 'localhost' ||
       url.hostname === '127.0.0.1' ||
       url.hostname === '[::1]';
@@ -344,6 +349,19 @@ export default withSentry(sentryOptions, {
     }
     if (url.pathname === '/api/guestbook') {
       return guestbookRequest(request, env);
+    }
+    // GitHub webhooks into the notification channels (github-webhook.js).
+    if (url.pathname === HOOK_PATH) {
+      return githubHookRequest(request, env);
+    }
+    // The status pages, their feeds and API, and heartbeat intake (status-pages.js), from D1.
+    const status = await statusRequest(request, env, url);
+    if (status) {
+      const served = applyPageHeaders(status, url.pathname);
+      // A status response that says it isn't for indexing (a paged archive) keeps saying so.
+      const robots = status.headers.get('x-robots-tag');
+      if (robots) served.headers.set('X-Robots-Tag', robots);
+      return served;
     }
 
     if (url.pathname === '/api/meta/events') {

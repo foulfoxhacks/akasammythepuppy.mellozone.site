@@ -16,7 +16,9 @@ export const JOBS = [
   // Run by the creator site's Worker, which holds the keys they need (astro/worker/src/site-jobs.js).
   // Listed here so the System page shows them; the tick skips them.
   {name: 'publish-scheduled', label: 'Publish scheduled posts whose time has passed', everyMinutes: 5, site: true},
-  {name: 'indexnow', label: 'Send newly changed pages to IndexNow', everyMinutes: 60, site: true}
+  {name: 'indexnow', label: 'Send newly changed pages to IndexNow', everyMinutes: 60, site: true},
+  {name: 'status-monitors', label: 'Run due status checks, timed messages and webhook deliveries', everyMinutes: 1, site: true},
+  {name: 'status-retention', label: 'Remove status checks after 14 days and deliveries after 30', everyMinutes: 24 * 60, site: true}
 ];
 
 // The scheduler is "quiet" when the last tick is older than this, and the System page says so.

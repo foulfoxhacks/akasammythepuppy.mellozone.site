@@ -1,0 +1,168 @@
+---
+// Timed messages: a message or a status digest sent by the site's clock once, every few minutes or
+// hours, daily or on chosen weekdays, at Eastern time (daylight saving is followed: a daily 09:00
+// stays at 09:00). "Run now" sends one immediately without moving the schedule; Preview sends nothing.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendJson } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { formatMessage, listChannels, parseJson, queueEvent } from '../../../../../astro/worker/src/notify-events.js';
+import { REPEATS, WEEKDAYS, checkSchedule, deleteSchedule, listSchedules, saveSchedule, scheduleEvent, setScheduleEnabled, toLocalInput } from '../../../../../astro/worker/src/notify-schedules.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let error = null;
+let typed = null;
+let preview = null;
+let editId = Number(Astro.url.searchParams.get('edit')) || null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const id = Number(form.get('id')) || null;
+  try {
+    const [channels, schedules] = await Promise.all([listChannels(db), listSchedules(db)]);
+    const row = id ? schedules.find((item) => item.id === id) : null;
+    if (id && !row) { error = 'That timed message no longer exists.'; Astro.response.status = 404; }
+    else if (action === 'save' || action === 'preview') {
+      const fields = { name: form.get('name'), channel_ids: form.getAll('channel_ids').map(String), content: form.get('content'), body: form.get('body'), repeat: form.get('repeat'), run_at: form.get('run_at'), every_minutes: form.get('every_minutes'), at_time: form.get('at_time'), weekdays: form.getAll('weekdays').map(String), enabled: form.get('enabled') === '1' };
+      const result = checkSchedule(fields, { channelIds: channels.map((channel) => channel.id) });
+      if (result.error) { error = result.error; typed = fields; editId = id; Astro.response.status = 400; }
+      else if (action === 'preview') {
+        typed = fields; editId = id;
+        const event = await scheduleEvent(db, { ...result.value, id: id ?? 0 }, Date.now(), { manual: true });
+        const first = channels.find((channel) => channel.id === JSON.parse(result.value.channel_ids)[0]);
+        preview = { channel: first, next: result.value.next_run_at, body: JSON.stringify(formatMessage(first, event), null, 2) };
+        Astro.locals.audit = false;
+      } else {
+        const saved = await saveSchedule(db, result.value, { id });
+        message = `${id ? 'Saved' : 'Added'}. ${result.value.enabled ? `It next runs ${when(result.value.next_run_at)}.` : 'It is off until turned on.'}`;
+        Astro.locals.audit = { action: id ? 'webhooks.schedule.update' : 'webhooks.schedule.create', target: String(saved), detail: { name: result.value.name, repeat: result.value.repeat, content: result.value.content } };
+        editId = null;
+      }
+    } else if (action === 'run' && row) {
+      const event = await scheduleEvent(db, row, Date.now(), { manual: true });
+      const ids = parseJson(row.channel_ids, []).filter((channelId) => channels.some((channel) => channel.id === channelId && channel.enabled));
+      await queueEvent(db, event, { only: ids });
+      const result = await backendJson(env, Astro.request, '/notify/flush', { method: 'POST', body: { ids: ids.map((channelId) => `${event.id}>${channelId}`) } }).catch(() => null);
+      message = `Sent “${row.name}” now to ${result?.counts?.sent ?? 0} of ${ids.length} ${ids.length === 1 ? 'channel' : 'channels'}. Its schedule is unchanged.`;
+      Astro.locals.audit = { action: 'webhooks.schedule.run', target: String(row.id), detail: { name: row.name } };
+    } else if ((action === 'enable' || action === 'disable') && row) {
+      await setScheduleEnabled(db, row.id, action === 'enable');
+      message = action === 'enable' ? `“${row.name}” is on.` : `“${row.name}” is off.`;
+      Astro.locals.audit = { action: `webhooks.schedule.${action}`, target: String(row.id) };
+    } else if (action === 'delete' && row) {
+      await deleteSchedule(db, row.id);
+      message = `Deleted “${row.name}”.`;
+      Astro.locals.audit = { action: 'webhooks.schedule.delete', target: String(row.id), detail: { name: row.name } };
+    } else { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
+  } catch (failure) {
+    console.error(JSON.stringify({ message: 'schedule action failed', action, error: String(failure?.message ?? failure) }));
+    error = 'That couldn’t be done just now. Try again in a minute.';
+    Astro.response.status = 500;
+  }
+}
+
+let channels = [];
+let schedules = [];
+let missing = false;
+try { [channels, schedules] = await Promise.all([listChannels(db), listSchedules(db)]); } catch { missing = true; }
+const names = new Map(channels.map((channel) => [channel.id, channel.name]));
+const editing = editId ? schedules.find((item) => item.id === editId) : null;
+const value = typed ? { ...typed, run_at: String(typed.run_at ?? '') }
+  : editing ? { name: editing.name, channel_ids: parseJson(editing.channel_ids, []), content: editing.content, body: editing.body, repeat: editing.repeat, run_at: toLocalInput(editing.next_run_at), every_minutes: editing.every_minutes || 60, at_time: editing.at_time || '09:00', weekdays: parseJson(editing.weekdays, []).map(String), enabled: Boolean(editing.enabled) }
+  : { name: '', channel_ids: [], content: 'message', body: '', repeat: 'daily', run_at: toLocalInput(Date.now() + 3600000), every_minutes: 60, at_time: '09:00', weekdays: [], enabled: true };
+const describe = (row) => row.repeat === 'once' ? 'Once' : row.repeat === 'interval' ? `Every ${row.every_minutes} min` : row.repeat === 'daily' ? `Daily at ${row.at_time}` : `${parseJson(row.weekdays, []).map((day) => WEEKDAYS[day]).join(', ')} at ${row.at_time}`;
+---
+<Admin title="Timed messages" crumbs={[{ label: 'Status and alerts' }, { label: 'Webhooks and messages', href: '/admin/webhooks' }, { label: 'Timed messages' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Timed messages</h1>
+      <p class="sub">Messages and status digests the site’s clock sends on a schedule, in Eastern time. A digest lists every monitor’s state and today’s uptime. Each send is a delivery like any other, in the <a href="/admin/webhooks#deliveries">log</a>.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {missing ? (
+    <State kind="empty" title="The notification tables aren’t there yet"><p>Apply migration <code>0005_status_monitoring.sql</code> first.</p></State>
+  ) : channels.length === 0 ? (
+    <State kind="empty" title="Add a channel first"><p>Timed messages go to channels. <a href="/admin/webhooks/channels/new">Add a channel</a>.</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="list-title">
+        <h2 id="list-title">Scheduled</h2>
+        {schedules.length === 0 ? <p class="sub">None yet.</p> : (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Message</th><th scope="col">When</th><th scope="col">To</th><th scope="col">Next / last</th><th scope="col">Actions</th></tr></thead>
+              <tbody>
+                {schedules.map((row) => (
+                  <tr>
+                    <td data-label="Message"><strong>{row.name}</strong> {row.enabled ? null : <span class="tag warn">off</span>}<br /><small>{row.content === 'status-digest' ? 'Status digest' : String(row.body).slice(0, 80)}</small></td>
+                    <td data-label="When">{describe(row)}</td>
+                    <td data-label="To">{parseJson(row.channel_ids, []).map((id) => names.get(id) ?? `${id} (deleted)`).join(', ')}</td>
+                    <td data-label="Next / last">{row.enabled && row.next_run_at ? when(row.next_run_at) : '—'}<br /><small>{row.last_run_at ? `last ${when(row.last_run_at)}` : 'not sent yet'}</small></td>
+                    <td data-label="Actions">
+                      <form method="post" class="actions">
+                        <input type="hidden" name="_csrf" value={identity.csrf} />
+                        <input type="hidden" name="id" value={row.id} />
+                        <button class="ghost" type="submit" name="do" value="run">Run now</button>
+                        <a class="button ghost" href={`/admin/webhooks/schedules?edit=${row.id}`}>Change</a>
+                        <button class="ghost" type="submit" name="do" value={row.enabled ? 'disable' : 'enable'}>{row.enabled ? 'Turn off' : 'Turn on'}</button>
+                        <button class="ghost danger" type="submit" name="do" value="delete">Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">{editing ? `Change “${editing.name}”` : 'New timed message'}</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          {editing && <input type="hidden" name="id" value={editing.id} />}
+          <label class="field" for="t-name"><span>Name</span><input id="t-name" name="name" type="text" required maxlength="80" value={value.name} placeholder="Morning status digest" /></label>
+          <fieldset>
+            <legend>To</legend>
+            <div class="checkbox-grid">{channels.map((channel) => <label class="check"><input type="checkbox" name="channel_ids" value={channel.id} checked={value.channel_ids.includes(channel.id)} /> {channel.name}{channel.enabled ? '' : ' (paused)'}</label>)}</div>
+          </fieldset>
+          <fieldset>
+            <legend>What</legend>
+            <label class="check"><input type="radio" name="content" value="message" checked={value.content !== 'status-digest'} /> A message</label>
+            <label class="check"><input type="radio" name="content" value="status-digest" checked={value.content === 'status-digest'} /> A status digest <small>(the text below, if any, is put above it)</small></label>
+            <label class="field" for="t-body"><span>Text</span><textarea id="t-body" name="body" rows="3" maxlength="1800">{value.body}</textarea></label>
+          </fieldset>
+          <fieldset>
+            <legend>When (Eastern time)</legend>
+            {REPEATS.map((repeat) => <label class="check"><input type="radio" name="repeat" value={repeat.id} checked={value.repeat === repeat.id} /> {repeat.label}</label>)}
+            <div class="two-col">
+              <label class="field" for="t-run-at"><span>Once: on</span><input id="t-run-at" name="run_at" type="datetime-local" value={value.run_at} /></label>
+              <label class="field" for="t-every"><span>Every few: minutes apart</span><input id="t-every" name="every_minutes" type="number" min="5" max="10080" value={value.every_minutes} /></label>
+              <label class="field" for="t-at"><span>Daily or weekdays: at</span><input id="t-at" name="at_time" type="time" value={value.at_time} /></label>
+            </div>
+            <div class="checkbox-grid">{WEEKDAYS.map((day, index) => <label class="check"><input type="checkbox" name="weekdays" value={index} checked={value.weekdays.includes(String(index))} /> {day}</label>)}</div>
+          </fieldset>
+          <label class="check"><input type="checkbox" name="enabled" value="1" checked={value.enabled} /> On</label>
+          <div class="actions">
+            <button type="submit" name="do" value="save">{editing ? 'Save' : 'Add it'}</button>
+            <button class="ghost" type="submit" name="do" value="preview">Preview (sends nothing)</button>
+            {editing && <a class="button ghost" href="/admin/webhooks/schedules">Cancel editing</a>}
+          </div>
+        </form>
+        {preview && (
+          <>
+            <h3>{preview.channel.name} would receive (next run {when(preview.next)})</h3>
+            <pre class="log">{preview.body}</pre>
+          </>
+        )}
+      </section>
+    </>
+  )}
+</Admin>

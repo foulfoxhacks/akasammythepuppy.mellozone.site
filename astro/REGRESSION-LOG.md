@@ -1,5 +1,31 @@
 # Screaming Frog follow-up regression log
 
+## Status monitoring, incidents and alerts — 2026-12-04
+
+- **Scope:** migration 0005 (additive), public `/status/` pages, feeds, JSON, badges and the
+  `status.akasammythepuppy.me` redirect; checks run by the `status-monitors` site job on SiteClock;
+  console pages under `/admin/status` and `/admin/webhooks`; Discord, Slack and signed webhook
+  delivery with an outbox; timed messages; the GitHub webhook at `/api/hooks/github`. Failed site
+  jobs (`system.job.failed`) now reach subscribed channels instead of only the Internal events page.
+- **Checks:** `astro/tools/test-status-monitor.mjs` (23 tests, in `test:worker`) covers target
+  rules, the state machine, one-minute confirmation and its time accounting, a repeated alarm
+  recording nothing twice, maintenance suppression, heartbeats, stale data shown as unknown,
+  retirement, channel filters and quiet hours, Discord/Slack/webhook formats, signing, backoff,
+  replay, delivery uncertainty on timeout, address redaction, stored templates, GitHub signature,
+  deduplication and private-repository scoping, timed messages, and every public route. Five new
+  admin built tests drive the real console routes in Miniflare: CSRF refusal, seed, check now,
+  pause and filters, add/preview/edit/duplicate/retire/delete, incidents with a promised update
+  and resolution, maintenance in Eastern time, a stale sign-in refused for a webhook address, a
+  preview that queues nothing, a manual send, replay, timed message run now, and the GitHub secret
+  behind a recent sign-in.
+- **Results:** creator delivery 263, Worker 388 and built 2,647 tests passed; release audit passed
+  (133 pages); admin unit 26 and built 70 tests passed; both Wrangler dry runs passed.
+- **Test fixes:** the admin unit and built tests listed the sidebar groups and now include
+  "Status and alerts". The first built run failed in setup because `outboundService` was passed to
+  Miniflare after option conversion; it now goes through `convertV4MiniflareOptions`.
+- **Not verified here:** a staging run against real destinations, the migration applied to a copy
+  of the production database, and the end-to-end demonstration in the blueprint (Stage 2 onward).
+
 ## Admin SEO view filters — 2026-12-04
 
 The translations filter inferred language from absence in the root sitemap. It now uses the shared locale route inventory. Unknown filter names fall back to all pages. Both regression cases passed locally with Node 24 (`admin/tools/test-seo-views.mjs`).

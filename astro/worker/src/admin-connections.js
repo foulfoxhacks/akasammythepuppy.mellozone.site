@@ -24,6 +24,9 @@
 // are proven against Sammy's own apps or still need confirming in that platform's dashboard, and
 // a wrong value fails visibly on the page rather than silently.
 
+import { clearChannelSecret, deliverDue, saveChannelSecret, testChannel } from './notify-delivery.js';
+import { clearHookSecret, createHookSecret, hookInfo } from './github-webhook.js';
+import { statusCounts } from './status-monitor.js';
 import { base64url, encoder, fromBase64url, seal, unseal } from './sealed.js';
 import { PLACES, TOPICS, countReports, deleteReport, listAllReports, listReports, sendTestReport } from './report.js';
 import { approveEntry, countEntries, deleteEntry, listAllEntries, listEntries } from './guestbook.js';
@@ -935,7 +938,7 @@ export async function backendRequest(request, env) {
   if (path === '/overview' && !isPost) return json(await overviewData(env));
   if (path === '/counts' && !isPost) {
     const counts = await tabCounts(env);
-    return json({...counts, notifications: urgentCount(await localNotifications(env, {counts}))});
+    return json({...counts, ...(env.SITE_DB ? await statusCounts(env.SITE_DB) : {}), notifications: urgentCount(await localNotifications(env, {counts}))});
   }
   // The notification centre (admin-notifications.js): everything that needs Sammy, worst first.
   if (path === '/notifications' && !isPost) return json({items: await allNotifications(env, {counts: await tabCounts(env)})});
@@ -1031,6 +1034,34 @@ export async function backendRequest(request, env) {
   if (path === '/deploys/purge' && isPost) {
     if (body.everything === true && !freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
     return deployAnswer(() => purgeCache(env, {urls: body.urls, everything: body.everything === true}));
+  }
+
+  // Notification channels (notify-delivery.js): their sealed addresses, a test, sending what's
+  // queued now, and the GitHub webhook's secret (github-webhook.js). Saving an address or making a
+  // secret is a key change, so it needs a sign-in from the last 15 minutes.
+  if (path === '/notify/secret' && isPost) {
+    if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
+    const result = await saveChannelSecret(env, String(body.id ?? ''), {url: body.url ? String(body.url) : null, rotate: body.rotate === true});
+    return json(result, result.status ?? (result.error ? 400 : 200));
+  }
+  if (path === '/notify/clear' && isPost) return json(await clearChannelSecret(env, String(body.id ?? '')));
+  if (path === '/notify/test' && isPost) {
+    const result = await testChannel(env, String(body.id ?? ''));
+    return json(result, result.error === 'unknown_channel' ? 404 : 200);
+  }
+  if (path === '/notify/flush' && isPost) {
+    const ids = Array.isArray(body.ids) ? body.ids.map(String).slice(0, 20) : null;
+    return json({counts: await deliverDue(env, {ids, limit: ids?.length || 10})});
+  }
+  if (path === '/github-hook' && !isPost) return json(await hookInfo(env));
+  if (path === '/github-hook/secret' && isPost) {
+    if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
+    return json({...(await hookInfo(env)), secret: await createHookSecret(env)});
+  }
+  if (path === '/github-hook/clear' && isPost) {
+    if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
+    await clearHookSecret(env);
+    return json(await hookInfo(env));
   }
 
   // The social feed (social-feed.js): its state, a refresh now, and the hide list.

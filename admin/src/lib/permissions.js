@@ -61,6 +61,16 @@ export const ROUTES = [
   {pattern: /^\/admin\/redirects\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'redirects.update'},
   {pattern: /^\/admin\/maintenance\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'maintenance.update'},
   {pattern: /^\/admin\/flags\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'flags.update'},
+  // Status monitoring, incidents, maintenance, notification channels, timed messages and GitHub.
+  {pattern: /^\/admin\/status\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'status.run'},
+  {pattern: /^\/admin\/status\/monitors\/(new|[a-z0-9]+(?:-[a-z0-9]+)*)\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'status.monitor'},
+  {pattern: /^\/admin\/status\/incidents\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'status.incident.create'},
+  {pattern: /^\/admin\/status\/incidents\/[1-9][0-9]{0,9}\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'status.incident.update'},
+  {pattern: /^\/admin\/status\/maintenance\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'status.maintenance'},
+  {pattern: /^\/admin\/webhooks\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'webhooks.send'},
+  {pattern: /^\/admin\/webhooks\/channels\/(new|[a-z0-9]+(?:-[a-z0-9]+)*)\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'webhooks.channel'},
+  {pattern: /^\/admin\/webhooks\/schedules\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'webhooks.schedule'},
+  {pattern: /^\/admin\/webhooks\/github\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'webhooks.github'},
   {pattern: /^\/admin\/api\/console\/preferences\/?$/, POST: 'api:update:own', action: 'preferences.update'},
   {pattern: /^\/admin\/api\/cron\/tick\/?$/, POST: 'token', action: 'cron.tick'}
 ];

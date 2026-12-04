@@ -415,6 +415,8 @@ test('the dashboard reads the site Worker\'s overview and report, with the cooki
   assert.match(html, /<strong class="stat tone-ok">Live<\/strong>/);
   assert.match(html, /<span>Drafts<\/span><span>1 draft<\/span>/);
   assert.match(html, /<code>01234567<\/code>/);
+  assert.match(html, /<h2 id="attention-title">Needs attention/, 'what needs Sammy is listed first');
+  assert.match(html, /Twitch is expired<\/span><a class="button ghost small" href="\/admin\/connections">Reconnect<\/a>/, 'each item links to where it is dealt with');
   assert.match(html, /Guestbook<span class="count">2<span class="sr-only"> waiting<\/span><\/span>/, 'the sidebar counts what is waiting');
   assert.doesNotMatch(html, /<img src=x/, 'what the site Worker sends is escaped');
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);

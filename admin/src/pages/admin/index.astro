@@ -1,19 +1,27 @@
 ---
-// The dashboard (spec §7): what needs Sammy today, at a glance. Each part is read on its own, so one
-// that fails shows a dash and the rest of the page still loads (spec §7.4).
+// The dashboard (spec §7): what needs Sammy today, at a glance. A greeting with quick actions, then
+// a "needs attention" list ordered by urgency, the key numbers, and two columns: the services and
+// recent activity on the left, the site, connections and content on the right. Each part is read on
+// its own, so one that fails shows a dash and the rest of the page still loads (spec §7.4).
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import { backendJson } from '../../lib/backend.js';
 import { listAudit } from '../../lib/audit.js';
 import { TICK_FRESH_MS, lastTick } from '../../lib/jobs.js';
 import { clock, dayLine, greeting, known, plural, todo, when } from '../../lib/format.js';
+import { STATE_LABELS, consoleState } from '../../lib/status-ui.js';
+import { listIncidents, listMonitors, statusCounts } from '../../../../astro/worker/src/status-monitor.js';
 
 const settle = (work) => Promise.resolve().then(work).then((value) => ({ ok: true, value }), () => ({ ok: false }));
-const [overview, report, activity, tick] = await Promise.all([
+const now = Date.now();
+const [overview, report, activity, tick, monitorRows, incidentRows, statusFigures] = await Promise.all([
   settle(() => backendJson(env, Astro.request, '/overview')),
   settle(() => backendJson(env, Astro.request, '/report')),
-  settle(() => listAudit(env.SITE_DB, { limit: 6 })),
-  settle(() => lastTick(env.SITE_DB))
+  settle(() => listAudit(env.SITE_DB, { limit: 8 })),
+  settle(() => lastTick(env.SITE_DB)),
+  settle(() => listMonitors(env.SITE_DB)),
+  settle(() => listIncidents(env.SITE_DB, { open: true, limit: 5 })),
+  settle(() => statusCounts(env.SITE_DB, now))
 ]);
 const data = overview.ok ? overview.value : { connections: {} };
 const content = report.ok ? report.value.report?.content : null;
@@ -21,82 +29,139 @@ const twitch = known(data.live) ? data.live.value.twitch : null;
 const version = data.version ?? null;
 const drafts = content ? [...content.blog, ...content.changelog].filter((entry) => entry.draft).length : null;
 const tickFresh = tick.ok && tick.value && Date.now() - Date.parse(tick.value.polled_at) < TICK_FRESH_MS;
+
+// Services, worst first, so a problem is the first thing in the list.
+const RANK = { down: 0, degraded: 1, unknown: 2, up: 3, paused: 4 };
+const monitors = monitorRows.ok ? monitorRows.value.map((monitor) => ({ ...monitor, shown: consoleState(monitor, now) })).sort((a, b) => RANK[a.shown] - RANK[b.shown]) : null;
+const active = monitors?.filter((monitor) => monitor.shown !== 'paused') ?? [];
+const up = active.filter((monitor) => monitor.shown === 'up').length;
+const down = active.filter((monitor) => monitor.shown === 'down');
+const degraded = active.filter((monitor) => monitor.shown === 'degraded');
+const incidents = incidentRows.ok ? incidentRows.value : [];
+const dead = statusFigures.ok ? statusFigures.value.deliveriesDead ?? 0 : 0;
+const healthTone = !monitors ? '' : down.length || incidents.length ? 'bad' : degraded.length ? 'warn' : active.length ? 'ok' : '';
+
+// What needs Sammy, most urgent first. Each item says what and links to where it's dealt with.
+const attention = [];
+for (const incident of incidents) attention.push({ tone: 'bad', text: `Open incident: ${incident.title}`, href: `/admin/status/incidents/${incident.id}`, action: 'Update' });
+if (down.length) attention.push({ tone: 'bad', text: `${plural(down.length, 'service is', 'services are')} down: ${down.map((monitor) => monitor.name).join(', ')}`, href: '/admin/status?show=down', action: 'Check' });
+if (degraded.length) attention.push({ tone: 'warn', text: `${plural(degraded.length, 'service is', 'services are')} slow or degraded`, href: '/admin/status?show=degraded', action: 'Check' });
+if (dead) attention.push({ tone: 'warn', text: `${plural(dead, 'alert', 'alerts')} couldn’t be delivered in the last day`, href: '/admin/webhooks?status=dead', action: 'Review' });
+if (known(data.guestbook) && data.guestbook.value.pending) attention.push({ tone: 'warn', text: `${plural(data.guestbook.value.pending, 'guestbook message is', 'guestbook messages are')} waiting`, href: '/admin/guestbook', action: 'Moderate' });
+for (const connection of Object.values(data.connections ?? {}).filter((connection) => connection.state !== 'connected')) attention.push({ tone: 'warn', text: `${connection.label} is ${connection.state}`, href: '/admin/connections', action: 'Reconnect' });
+if (known(data.reports) && data.reports.value) attention.push({ tone: 'info', text: `${plural(data.reports.value, 'report is', 'reports are')} stored`, href: '/admin/reports', action: 'Read' });
+if (tick.ok && tick.value && !tickFresh) attention.push({ tone: 'warn', text: 'The site’s scheduler has gone quiet', href: '/admin/system', action: 'Look' });
+if (drafts) attention.push({ tone: 'info', text: `${plural(drafts, 'draft is', 'drafts are')} unpublished`, href: '/admin/content', action: 'Finish' });
+
 const tiles = [
+  monitors
+    ? { href: '/admin/status', label: 'Services', value: active.length ? `${up}/${active.length}` : '–', note: active.length ? (incidents.length ? `${plural(incidents.length, 'open incident')}` : 'up, no open incidents') : 'No monitors yet', tone: healthTone }
+    : { href: '/admin/status', label: 'Services', value: '–', note: 'Couldn’t be read just now' },
   known(data.guestbook)
     ? { href: '/admin/guestbook', label: 'Guestbook', value: data.guestbook.value.pending, note: `${data.guestbook.value.pending === 1 ? 'message' : 'messages'} waiting · ${data.guestbook.value.approved} public`, tone: data.guestbook.value.pending ? 'warn' : '' }
     : { href: '/admin/guestbook', label: 'Guestbook', value: '–', note: 'Couldn’t be read just now' },
   known(data.reports)
     ? { href: '/admin/reports', label: 'Reports', value: data.reports.value, note: 'stored, each kept 12 months', tone: data.reports.value ? 'warn' : '' }
     : { href: '/admin/reports', label: 'Reports', value: '–', note: 'Couldn’t be read just now' },
-  known(data.boops)
-    ? { label: 'Boops', value: data.boops.value.toLocaleString('en-US'), note: 'on the now page, all time' }
-    : { label: 'Boops', value: '–', note: 'Couldn’t be read just now' },
   // About Twitch only: a TikTok answer alone can't fill it in.
   twitch
     ? { href: 'https://www.twitch.tv/akasammythepuppy', label: 'Twitch', value: twitch.live ? 'Live' : 'Offline', note: `checked ${clock(twitch.polledAt)}`, tone: twitch.live ? 'ok' : '' }
-    : { href: 'https://www.twitch.tv/akasammythepuppy', label: 'Twitch', value: '–', note: 'No fresh reading from the poller' }
+    : { href: 'https://www.twitch.tv/akasammythepuppy', label: 'Twitch', value: '–', note: 'No fresh reading from the poller' },
+  known(data.boops)
+    ? { label: 'Boops', value: data.boops.value.toLocaleString('en-US'), note: 'on the now page, all time' }
+    : { label: 'Boops', value: '–', note: 'Couldn’t be read just now' }
 ];
 ---
 <Admin title="Dashboard" crumbs={[{ label: 'Dashboard' }]}>
-  <section class="dash-hero" aria-labelledby="dash-title">
-    <div>
+  <section class="dash-head" aria-labelledby="dash-title">
+    <img src="/assets/images/sammy-art-480.webp" alt="" width="64" height="64" />
+    <div class="dash-head-text">
       <p class="sub">{dayLine()}</p>
       <h1 id="dash-title">{greeting()}, Sammy</h1>
       <p class="lead">{overview.ok ? todo(data) : 'Some of the site couldn’t be read just now, so this summary may be missing things.'}</p>
     </div>
-    <img src="/assets/images/sammy-art-480.webp" alt="" width="120" height="120" />
+    <nav class="dash-quick actions" aria-label="Quick actions">
+      <a class="button" href="/admin/content/new?collection=blog">New post</a>
+      <a class="button ghost" href="/admin/status">Status</a>
+      <a class="button ghost" href="/admin/webhooks">Send a message</a>
+    </nav>
+  </section>
+
+  <section class="panel attention" aria-labelledby="attention-title">
+    <h2 id="attention-title">Needs attention {attention.length > 0 && <span class="count-pill">{attention.length}</span>}</h2>
+    {attention.length ? (
+      <ul class="attention-list">
+        {attention.map((item) => (
+          <li class={`tone-line ${item.tone}`}><span class="dot" aria-hidden="true"></span><span class="attention-text">{item.text}</span><a class="button ghost small" href={item.href}>{item.action}</a></li>
+        ))}
+      </ul>
+    ) : <p class="sub all-clear">All clear. Nothing is waiting on you.</p>}
   </section>
 
   <h2 class="section-title">At a glance</h2>
-  <div class="tiles">
+  <div class="tiles tiles-5">
     {tiles.map((tile) => {
       const inner = <><span class="tile-label">{tile.label}</span><strong class:list={['stat', tile.tone && `tone-${tile.tone}`]}>{tile.value}</strong><span class="sub">{tile.note}</span></>;
       return tile.href ? <a class="tile" href={tile.href}>{inner}</a> : <div class="tile">{inner}</div>;
     })}
   </div>
 
-  <div class="grid grid-2">
-    <section class="panel" aria-labelledby="activity-title">
-      <h2 id="activity-title">Recent activity</h2>
-      {activity.ok && activity.value.rows.length ? (
-        <ul class="rows">
-          {activity.value.rows.map((row) => <li><span><code>{row.action}</code> {row.target}</span><span class="sub">{when(row.at)}</span></li>)}
-        </ul>
-      ) : <p class="sub">{activity.ok ? 'Nothing recorded yet.' : 'Couldn’t be read just now.'}</p>}
-      <p><a href="/admin/activity">All activity</a></p>
-    </section>
+  <div class="dash-columns">
+    <div class="dash-main">
+      <section class="panel" aria-labelledby="services-title">
+        <div class="panel-head"><h2 id="services-title">Services</h2><a href="/admin/status">All monitors</a></div>
+        {monitors === null ? <p class="sub">Couldn’t be read just now.</p> : monitors.length ? (
+          <ul class="rows services">
+            {monitors.slice(0, 8).map((monitor) => (
+              <li><span><a href={`/admin/status/monitors/${encodeURIComponent(monitor.id)}`}>{monitor.name}</a> <span class="sub">{monitor.service_group}</span></span><span class:list={['state', monitor.shown]}>{STATE_LABELS[monitor.shown]}</span></li>
+            ))}
+          </ul>
+        ) : <p class="sub">No monitors yet. <a href="/admin/status">Add the suggested ones</a> to start checking the site.</p>}
+        {monitors && monitors.length > 8 && <p class="sub">And {monitors.length - 8} more.</p>}
+      </section>
 
-    <section class="panel" aria-labelledby="content-title">
-      <h2 id="content-title">Content</h2>
-      {content ? (
-        <ul class="rows">
-          <li><span>Blog posts</span><span>{content.blog.length}</span></li>
-          <li><span>Changelog entries</span><span>{content.changelog.length}</span></li>
-          <li><span>Drafts</span><span>{drafts ? plural(drafts, 'draft') : 'None waiting'}</span></li>
-        </ul>
-      ) : <p class="sub">The build’s content report couldn’t be read just now.</p>}
-      <p><a href="/admin/content?category=%3Anone">Review uncategorized entries</a> · <a href="/admin/records/projects">Manage projects</a></p>
-      <p class="actions"><a class="button" href="/admin/content/new?collection=blog">New blog post</a> <a class="button ghost" href="/admin/content/new?collection=changelog">New changelog entry</a></p>
-    </section>
+      <section class="panel" aria-labelledby="activity-title">
+        <div class="panel-head"><h2 id="activity-title">Recent activity</h2><a href="/admin/activity">All activity</a></div>
+        {activity.ok && activity.value.rows.length ? (
+          <ul class="rows">
+            {activity.value.rows.map((row) => <li><span><code>{row.action}</code> {row.target}</span><span class="sub">{when(row.at)}</span></li>)}
+          </ul>
+        ) : <p class="sub">{activity.ok ? 'Nothing recorded yet.' : 'Couldn’t be read just now.'}</p>}
+      </section>
+    </div>
 
-    <section class="panel" aria-labelledby="connections-title">
-      <h2 id="connections-title">Platform connections</h2>
-      {Object.keys(data.connections ?? {}).length ? (
+    <aside class="dash-side" aria-label="The site">
+      <section class="panel" aria-labelledby="site-title">
+        <div class="panel-head"><h2 id="site-title">The site</h2><a href="/admin/system">System</a></div>
         <ul class="rows">
-          {Object.entries(data.connections).map(([, connection]) => <li><span>{connection.label}</span><span class:list={['tag', connection.state === 'connected' ? 'ok' : 'warn']}>{connection.state}</span></li>)}
+          <li><span>Deployed</span><span>{version?.timestamp ? when(version.timestamp) : 'Not reported'}</span></li>
+          <li><span>Version</span><span>{version?.id ? <code>{String(version.id).slice(0, 8)}</code> : 'Not reported'}</span></li>
+          <li><span>Scheduler</span><span>{tick.ok && tick.value ? (tickFresh ? `Running, last tick ${clock(tick.value.polled_at)}` : 'Quiet') : 'Not set up'}</span></li>
         </ul>
-      ) : <p class="sub">Couldn’t be read just now.</p>}
-      <p><a href="/admin/connections">Manage connections</a> · <a href="/admin/connections/instances">Browse integrations</a></p>
-    </section>
+        <p class="sub"><a href="https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site/actions">Builds on GitHub</a></p>
+      </section>
 
-    <section class="panel" aria-labelledby="site-title">
-      <h2 id="site-title">The site</h2>
-      <ul class="rows">
-        <li><span>Deployed</span><span>{version?.timestamp ? when(version.timestamp) : 'Not reported'}</span></li>
-        <li><span>Version</span><span>{version?.id ? <code>{String(version.id).slice(0, 8)}</code> : 'Not reported'}</span></li>
-        <li><span>Scheduler</span><span>{tick.ok && tick.value ? (tickFresh ? `Running, last tick ${clock(tick.value.polled_at)}` : 'Quiet') : 'Not set up'}</span></li>
-      </ul>
-      <p><a href="/admin/system">System</a> · <a href="https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site/actions">Builds on GitHub</a></p>
-    </section>
+      <section class="panel" aria-labelledby="connections-title">
+        <div class="panel-head"><h2 id="connections-title">Connections</h2><a href="/admin/connections">Manage</a></div>
+        {Object.keys(data.connections ?? {}).length ? (
+          <ul class="rows">
+            {Object.entries(data.connections).map(([, connection]) => <li><span>{connection.label}</span><span class:list={['tag', connection.state === 'connected' ? 'ok' : 'warn']}>{connection.state}</span></li>)}
+          </ul>
+        ) : <p class="sub">Couldn’t be read just now.</p>}
+        <p class="sub"><a href="/admin/connections/instances">Browse integrations</a></p>
+      </section>
+
+      <section class="panel" aria-labelledby="content-title">
+        <div class="panel-head"><h2 id="content-title">Content</h2><a href="/admin/content">Open</a></div>
+        {content ? (
+          <ul class="rows">
+            <li><span>Blog posts</span><span>{content.blog.length}</span></li>
+            <li><span>Changelog entries</span><span>{content.changelog.length}</span></li>
+            <li><span>Drafts</span><span>{drafts ? plural(drafts, 'draft') : 'None waiting'}</span></li>
+          </ul>
+        ) : <p class="sub">The build’s content report couldn’t be read just now.</p>}
+        <p class="sub"><a href="/admin/content?category=%3Anone">Review uncategorized entries</a> · <a href="/admin/records/projects">Manage projects</a> · <a href="/admin/content/new?collection=changelog">New changelog entry</a></p>
+      </section>
+    </aside>
   </div>
 </Admin>

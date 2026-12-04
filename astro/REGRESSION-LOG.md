@@ -26,9 +26,11 @@
 - **Follow-up (same day):** monitors gained owner, environment and a dependency (checked for
   loops; a public service page names a public dependency and says when an outage most likely comes
   from it). The engine panel shows the day's workload against the Workers Free limits. The status
-  footer links Bluesky, which is hosted independently of the site. A new test builds a database
-  from migrations 0001 to 0004 with rows in `guestbook`, `jobs` and `automation_event_outbox`,
-  applies 0005 twice and finds those rows unchanged and 11 tables added. Main (with PR #21) was
+  footer links Bluesky, which is hosted independently of the site. The three columns are in a new
+  migration, `0006_status_monitor_ownership.sql`, because 0005 was already merged to main. A new
+  test builds a database from migrations 0001 to 0004 with rows in `guestbook`, `jobs` and
+  `automation_event_outbox`, applies 0005 twice and then 0006, finds those rows unchanged and 11
+  tables added, and checks the status tables' columns against `tools/site-db.sql`. Main (with PR #21) was
   merged into the branch; the only conflict was this log, where both entries were kept.
 - **Release audit:** the audit checks each internal link against the build, and the changelog
   entry links `/status/` and `/status/methodology/`, which the Worker renders. `tools/audit.py` now

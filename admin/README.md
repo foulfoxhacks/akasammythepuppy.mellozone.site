@@ -171,7 +171,8 @@ How it runs:
   refused, redirects are followed by hand (at most three, each checked), bodies are read up to
   64 KB, and every check has a timeout of at most ten seconds.
 
-Apply migration `0005_status_monitoring.sql` before release; it only adds tables. The console's
+Apply migrations `0005_status_monitoring.sql` and `0006_status_monitor_ownership.sql` before
+release; they only add tables and columns. The console's
 new routes are forwarded by the creator Worker (`CONSOLE_PATHS`), so deploy the console first.
 
 ## Scheduled work without new cron triggers

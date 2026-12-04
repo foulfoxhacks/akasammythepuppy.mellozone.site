@@ -27,8 +27,8 @@ retro site) or `npx wrangler deploy` (admin console), from its folder.
 
 The creator and console builds both bundle `astro/src/data/taxonomy.json`. Include that file in **both** Workers Builds watch lists. Include `astro/worker/src/entries.js`, `records.js` and `integration-registry.js` from the same directory in the admin watch list as well. An editor's category addition appears in the publishing form after the console rebuilds; the creator Worker must also rebuild before it can accept the new category.
 
-Status monitoring and alerts (migration `0005_status_monitoring.sql`, additive): apply the
-migration with the D1 procedure below, then deploy the admin console, then push the creator site
+Status monitoring and alerts (migrations `0005_status_monitoring.sql` and
+`0006_status_monitor_ownership.sql`, both additive): apply both with the D1 procedure below, then deploy the admin console, then push the creator site
 (it forwards the new `/admin/status` and `/admin/webhooks` routes, serves `/status/` and adds the
 `status.akasammythepuppy.me` custom domain, which redirects to `/status/`). Add
 `astro/worker/src/status-monitor.js`, `notify-events.js`, `notify-schedules.js` and

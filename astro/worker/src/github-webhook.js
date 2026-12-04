@@ -182,6 +182,18 @@ export async function githubHookRequest(request, env, {now = Date.now()} = {}) {
     if (isPrivate) {
       const {results} = await env.SITE_DB.prepare('SELECT * FROM notify_channels WHERE enabled = 1').all();
       only = (results ?? []).filter((channel) => channelWants(channel, event) && parseJson(channel.repos, []).includes(repo)).map((channel) => channel.id);
+      // An alert rule that names this repository sends to its channels too (and one that matches
+      // every repository does not: a private repository is never sent anywhere by default).
+      try {
+        const rules = (await env.SITE_DB.prepare('SELECT * FROM notify_rules WHERE enabled = 1').all()).results ?? [];
+        const enabled = new Set((results ?? []).map((channel) => channel.id));
+        for (const rule of rules) {
+          if (channelWants(rule, event) && parseJson(rule.repos, []).includes(repo)) only.push(...parseJson(rule.channel_ids, []).filter((id) => enabled.has(id)));
+        }
+        only = [...new Set(only)];
+      } catch {
+        // Before migration 0007 there are no rules.
+      }
     }
     queued = only && only.length === 0 ? 0 : await queueEvent(env.SITE_DB, event, {now, only});
     await env.SITE_DB.prepare('UPDATE github_deliveries SET queued = ? WHERE id = ?').bind(queued, delivery).run();

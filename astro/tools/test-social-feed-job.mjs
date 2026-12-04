@@ -376,3 +376,13 @@ test('new images get their sizes, and an image committed without them is fetched
   const kept = decode(failing.commits[0].fileChanges.additions.find((change) => change.path === FEED_PATH));
   assert.equal(kept.items[0].image, '/assets/social-cache/tiktok-unsized.jpg', 'a failed re-fetch keeps the image it had');
 });
+
+test('shortened text never cuts an emoji in half', async () => {
+  const {normalizeText} = await import('../worker/src/social-feed.js');
+  const {normalizeText: pollerText} = await import('./poll-social-feed.mjs');
+  for (const cut of [normalizeText, pollerText]) {
+    const short = cut('SYSTEM OVERLOAD 💗💗 Instant Lap Puppy', 18);
+    assert.equal(short, 'SYSTEM OVERLOAD 💗…');
+    assert.doesNotMatch(short, /[\uD800-\uDBFF](?![\uDC00-\uDFFF])/, 'no lone half of an emoji');
+  }
+});

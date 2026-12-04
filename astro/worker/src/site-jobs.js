@@ -232,6 +232,11 @@ export async function runSiteJobs(env, {now = Date.now(), jobs = SITE_JOBS, cloc
     } else {
       await update(detail).run();
     }
+    // A job that failed, or found its tables not there yet, tries again in 15 minutes rather than
+    // waiting out its whole interval (a day, for the daily jobs).
+    if ((status === 'failed' || /^Waiting for migration/.test(detail ?? '')) && job.everyMinutes > 15) {
+      await db.prepare('UPDATE jobs SET next_run_at = ? WHERE name = ?').bind(new Date(now + 15 * 60000).toISOString(), job.name).run();
+    }
     ran.push({name: job.name, status, detail});
   }
   return ran;

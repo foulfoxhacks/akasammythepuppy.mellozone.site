@@ -46,9 +46,12 @@ const LABELS = {tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', yo
 
 export const itemKey = (item) => `${item.platform}:${item.id || item.url}`;
 
+// Cut by whole characters (code points), never between the two halves of an emoji, which would leave
+// a broken character before the ellipsis.
 export function normalizeText(value, max = 400) {
   const text = String(value || '').replace(/\s+/g, ' ').trim();
-  return text.length <= max ? text : `${text.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
+  const chars = Array.from(text);
+  return chars.length <= max ? text : `${chars.slice(0, Math.max(1, max - 1)).join('').trimEnd()}…`;
 }
 
 function titleFromText(value, fallback, max = 95) {

@@ -197,10 +197,12 @@ async function fetchJson(url, options = {}, timeoutMs = 20000) {
   return body;
 }
 
-function normalizeText(value, max = 400) {
+// Whole characters (code points) only, so an emoji is never cut in half (worker/src/social-feed.js).
+export function normalizeText(value, max = 400) {
   const text = String(value || '').replace(/\s+/g, ' ').trim();
-  if (text.length <= max) return text;
-  return `${text.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
+  const chars = Array.from(text);
+  if (chars.length <= max) return text;
+  return `${chars.slice(0, Math.max(1, max - 1)).join('').trimEnd()}…`;
 }
 
 function decodeXml(value = '') {

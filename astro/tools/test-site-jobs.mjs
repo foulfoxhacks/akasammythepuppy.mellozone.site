@@ -326,3 +326,19 @@ test('the event migration is additive, idempotent, and matches the database snap
   } finally { db.close(); reference.close(); }
 });
 
+
+test('a daily job that fails, or finds its tables missing, tries again in 15 minutes, not a day later', async () => {
+  const env = {SITE_DB: d1()};
+  const now = Date.parse('2026-12-04T15:00:00Z');
+  let reply = 'Waiting for migration 0007_seo_history_and_alert_rules.sql.';
+  const jobs = [{name: 'daily', everyMinutes: 24 * 60, run: async () => { if (reply === 'boom') throw new Error('boom'); return reply; }}];
+  await runSiteJobs(env, {jobs, now});
+  const due = () => env.SITE_DB.raw.prepare('SELECT next_run_at FROM jobs WHERE name = ?').get('daily').next_run_at;
+  assert.equal(due(), '2026-12-04T15:15:00.000Z');
+  reply = 'boom';
+  await runSiteJobs(env, {jobs, now: now + 15 * 60000});
+  assert.equal(due(), '2026-12-04T15:30:00.000Z', 'a failure retries soon too');
+  reply = 'Recorded.';
+  await runSiteJobs(env, {jobs, now: now + 30 * 60000});
+  assert.equal(due(), '2026-12-05T15:30:00.000Z', 'a success waits its full interval');
+});

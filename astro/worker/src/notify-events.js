@@ -194,7 +194,7 @@ export function templateFor(channel, type) {
   return templates[type] ?? templates[`${type.split('.')[0]}.*`] ?? templates['*'] ?? '';
 }
 
-const truncate = (text, length) => (String(text ?? '').length > length ? `${String(text).slice(0, length - 1)}…` : String(text ?? ''));
+const truncate = (text, length) => { const chars = Array.from(String(text ?? '')); return chars.length > length ? `${chars.slice(0, length - 1).join('')}…` : chars.join(''); };
 
 /** Who a Discord message may ping: only what the channel's mention names. */
 function discordMentions(mention) {

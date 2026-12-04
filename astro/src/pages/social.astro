@@ -45,7 +45,7 @@ const entity = { '@type': 'ItemList', '@id': `${SITE}/social/#posts`, name: `${i
               <p class="records-platform"><time datetime={item.published}>{day(item.published)}</time></p>
               <div class="records-main">
                 <h3><a href={item.url}>{item.title}</a></h3>
-                {item.text && item.text !== item.title && <p>{item.text}</p>}
+                {item.text && item.text !== item.title && !(item.title.endsWith('…') && item.text.startsWith(item.title.slice(0, -1).replace(/[\uD800-\uDBFF]$/, '').trimEnd())) && <p>{item.text}</p>}
               </div>
               <p class="records-meta"><span>{item.kind}</span><a href={item.url}>Open on {group.label}<span aria-hidden="true"> ↗</span></a></p>
             </li>

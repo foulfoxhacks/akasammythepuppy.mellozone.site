@@ -628,3 +628,19 @@ test('alert rules send matching events to their channels on top of each channelâ
   assert.equal(await queueEvent(db, event('e7', 'monitor.down'), {now: NOW}), 1);
   assert.ok(isConsolePath('/admin/webhooks/rules'), 'the site Worker forwards the rules page to the console');
 });
+
+test('a private repository reaches a channel through an alert rule that names it, and never through a rule for every repository', async () => {
+  const {saveRule, checkRule} = await import('../worker/src/notify-rules.js');
+  const env = environment();
+  env.SITE_DB.raw.exec(await fs.readFile(path.join(root, 'migrations/0007_seo_history_and_alert_rules.sql'), 'utf8'));
+  for (const id of ['named', 'everything']) await saveChannel(env.SITE_DB, checkChannel({id, name: id, kind: 'discord', events: ['incident.*'], enabled: '1'}).value, {creating: true});
+  await saveRule(env.SITE_DB, checkRule({name: 'Secret repo', events: 'github.*', repos: 'foulfoxhacks/secret', channel_ids: 'named', enabled: '1'}, {channelIds: ['named', 'everything']}).value);
+  await saveRule(env.SITE_DB, checkRule({name: 'All repos', events: 'github.*', channel_ids: 'everything', enabled: '1'}, {channelIds: ['named', 'everything']}).value);
+  const secret = await createHookSecret(env);
+  const payload = JSON.stringify({ref: 'refs/heads/main', pusher: {name: 'x'}, sender: {login: 'x'}, repository: {full_name: 'foulfoxhacks/secret', private: true, html_url: 'https://github.com/foulfoxhacks/secret'},
+    commits: [{id: 'abcdef1234567', message: 'Private work', author: {username: 'x'}}]});
+  const signature = `sha256=${createHmac('sha256', secret).update(payload).digest('hex')}`;
+  const request = new Request('https://akasammythepuppy.me/api/hooks/github', {method: 'POST', body: payload, headers: {'content-type': 'application/json', 'x-github-event': 'push', 'x-github-delivery': 'private-1', 'x-hub-signature-256': signature}});
+  assert.equal((await (await githubHookRequest(request, env, {now: NOW})).json()).queued, 1);
+  assert.deepEqual(env.SITE_DB.raw.prepare('SELECT channel_id FROM notify_outbox').all().map((row) => row.channel_id), ['named']);
+});

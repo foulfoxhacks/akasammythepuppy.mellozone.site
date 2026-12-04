@@ -470,7 +470,7 @@ test('Settings saves through the site\'s own checks, keeps what was typed on an 
 
 test('SEO shows the build\'s report with filters and sends IndexNow through the site Worker', async () => {
   const html = await (await get('/admin/seo')).text();
-  assert.match(html, /measured from build <code>abc1234<\/code>/);
+  assert.match(html, /Page checks from build <code>abc1234<\/code> on /);
   assert.match(html, /Need a look \(1\)/);
   assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/about\/">\/about\/<\/a>/);
   const issues = await (await get('/admin/seo?show=issues')).text();

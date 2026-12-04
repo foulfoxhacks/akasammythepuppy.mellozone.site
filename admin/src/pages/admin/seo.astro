@@ -5,6 +5,7 @@ import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
 import { backendJson } from '../../lib/backend.js';
+import { VIEWS, reportView } from '../../lib/seo-views.js';
 import { when } from '../../lib/format.js';
 
 const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
@@ -17,13 +18,6 @@ const SEARCH_TOOLS = [
   ['sitemap.xml', `${SITE}/sitemap.xml`],
   ['llms.txt', `${SITE}/llms.txt`]
 ];
-const VIEWS = {
-  all: ['All pages', () => true],
-  issues: ['Need a look', (item) => item.issues.length > 0],
-  sitemap: ['In the sitemap', (item) => item.listed],
-  translations: ['Translations', (item) => !item.listed]
-};
-
 const identity = Astro.locals.identity;
 let message = null;
 let error = null;
@@ -41,7 +35,7 @@ let report = null;
 let failed = false;
 try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; }
 const show = Astro.url.searchParams.get('show');
-const view = VIEWS[show] ? show : 'all';
+const view = reportView(show);
 const pages = report?.pages ?? [];
 const flagged = pages.filter(VIEWS.issues[1]).length;
 const listed = pages.filter(VIEWS.sitemap[1]).length;
@@ -57,8 +51,8 @@ const largestBucket = scores ? Math.max(1, ...KINDS.flatMap(([kind]) => scores[k
 const BAR = 200;
 const tiles = [
   ['Pages checked', pages.length, 'every built page'],
-  ['In the sitemap', listed, 'English pages search engines are given'],
-  ['Translations', pages.length - listed, 'linked from their English pages'],
+  ['In the root sitemap', listed, 'of the pages checked in this build'],
+  ['Outside the root sitemap', pages.length - listed, 'of the pages checked in this build'],
   ['Need a look', flagged, flagged ? 'see the flags below' : 'nothing flagged', flagged ? 'warn' : '']
 ];
 ---
@@ -66,7 +60,7 @@ const tiles = [
   <div class="page-head">
     <div>
       <h1>SEO</h1>
-      {report && <p class="sub">Every page as search engines see it, measured from build <code>{report.build}</code> on {when(report.generatedAt)}. Titles over {report.limits.title} characters and descriptions outside {report.limits.descriptionMin} to {report.limits.descriptionMax} are flagged.</p>}
+      {report && <p class="sub">Page checks from build <code>{report.build}</code> on {when(report.generatedAt)}. Titles over {report.limits.title} characters and descriptions outside {report.limits.descriptionMin} to {report.limits.descriptionMax} are flagged.</p>}
     </div>
   </div>
   {error && <p class="notice bad" role="alert">{error}</p>}
@@ -85,7 +79,7 @@ const tiles = [
       </div>
       {scores && (
         <section class="panel" aria-labelledby="scores-title">
-          <h2 id="scores-title">Scores</h2>
+          <h2 id="scores-title">SEO, GEO and AEO readiness</h2>
           <p class="sub">Each score is the share of weighted checks a page’s built HTML passes, averaged over every page. They measure this site against published guidance; they are not a ranking any search engine computes.</p>
           <div class="grid">
             {KINDS.map(([kind, label, about]) => scores[kind] && (
@@ -127,6 +121,7 @@ const tiles = [
         </section>
         <section class="panel" aria-labelledby="tools-title">
           <h2 id="tools-title">Search tools</h2>
+          <p>The build report measures page readiness and sitemap membership. Use Search Console to inspect indexing and search performance.</p>
           <ul class="links">{SEARCH_TOOLS.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
         </section>
         <section class="panel" aria-labelledby="rules-title">

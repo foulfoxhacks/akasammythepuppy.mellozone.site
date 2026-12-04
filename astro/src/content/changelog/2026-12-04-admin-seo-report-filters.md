@@ -8,6 +8,8 @@ slug: admin-seo-report-filters
 keywords:
   - SEO
   - admin console
+  - sitemap
+  - translations
 ---
 
 The SEO page identifies translated pages from the site’s language registry. Pages outside the root sitemap have their own filter, since translated URLs can appear in language-specific sitemaps. The readiness panel describes the last build. Search Console remains the place to inspect Google indexing and search performance.

@@ -10,6 +10,10 @@ The translations filter inferred language from absence in the root sitemap. It n
   matches the rendered “Page checks from build <code>…</code> on” line and keeps its checks of the
   build id, the issue filter and the authenticated IndexNow call.
 - **Rerun locally:** admin unit (28) and built (65) tests passed after `npm run build`.
+- **Second CI run at 029d066:** the release audit found two keywords on the changelog entry (3 to
+  12 are needed); it now has four. The same audit also flags a 405 KB Bluesky preview committed to
+  main by the automated social update (104a44f). That file is not part of this change and fails
+  main's own Astro check too. The local release audit passed (134 pages) after a rebuild.
 
 ## Shared Project Manager — 2026-12-02
 

@@ -339,7 +339,7 @@ test('the public pages answer in HTML, JSON, Atom, iCal and SVG, and the subdoma
   assert.equal((await get('/status/services/private-thing/')).status, 404);
   assert.equal((await get('/status/services/site-home')).status, 301);
   const incident = await get(`/status/incidents/${slug}/`);
-  assert.match(await incident.text(), /Ongoing since/);
+  assert.match(await incident.text(), /Ongoing<\/strong> since/);
   const summary = await get('/status/api/v1/summary.json');
   const data = await summary.json();
   assert.equal(data.services.length, 1);

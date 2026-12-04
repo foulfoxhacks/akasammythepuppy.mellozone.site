@@ -32,11 +32,11 @@ export const escapeHtml = (value) => String(value ?? '').replaceAll('&', '&amp;'
 const h = escapeHtml;
 
 const STATE = {
-  up: {label: 'Operational', icon: '✓', tone: 'ok'},
-  degraded: {label: 'Degraded performance', icon: '!', tone: 'warn'},
-  down: {label: 'Outage', icon: '✕', tone: 'bad'},
-  unknown: {label: 'Unknown', icon: '?', tone: 'unknown'},
-  maintenance: {label: 'Under maintenance', icon: '⚙', tone: 'info'}
+  up: {label: 'Operational', phrase: 'is operational', icon: '✓', tone: 'ok'},
+  degraded: {label: 'Degraded performance', phrase: 'is degraded', icon: '!', tone: 'warn'},
+  down: {label: 'Outage', phrase: 'has an outage', icon: '✕', tone: 'bad'},
+  unknown: {label: 'Unknown', phrase: 'has no recent result', icon: '?', tone: 'unknown'},
+  maintenance: {label: 'Under maintenance', phrase: 'is under maintenance', icon: '⚙', tone: 'info'}
 };
 const INCIDENT_STATE = {investigating: 'Investigating', identified: 'Identified', monitoring: 'Monitoring', resolved: 'Resolved'};
 const impactLabel = (id) => IMPACTS.find((impact) => impact.id === id)?.label ?? id;
@@ -65,9 +65,9 @@ const ago = (value, now) => {
 const hostOf = (target) => { try { return new URL(target).host; } catch { return target; } };
 
 const CSS = `
-:root{color-scheme:dark;--bg:#120f0c;--surface:#1b1814;--surface-2:#231f1a;--ink:#f7f3ea;--muted:#b9b2a6;--line:#39332c;--accent:#efba65;--ok:#3fb950;--warn:#e3a33b;--bad:#f0605a;--info:#58a6ff;--unknown:#6e6a63;--radius:12px}
-@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f8f5ef;--surface:#fffdf9;--surface-2:#f1ece3;--ink:#1d1813;--muted:#5f564b;--line:#ddd4c7;--accent:#9a5b0f;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--info:#0969da;--unknown:#8c8478}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{color-scheme:dark;--on-tone:#14110d;--bg:#120f0c;--surface:#1b1814;--surface-2:#231f1a;--ink:#f7f3ea;--muted:#b9b2a6;--line:#39332c;--accent:#efba65;--ok:#3fb950;--warn:#e3a33b;--bad:#f0605a;--info:#58a6ff;--unknown:#6e6a63;--radius:12px}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--on-tone:#fff;--bg:#f8f5ef;--surface:#fffdf9;--surface-2:#f1ece3;--ink:#1d1813;--muted:#5f564b;--line:#ddd4c7;--accent:#9a5b0f;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--info:#0969da;--unknown:#8c8478}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 a{color:var(--accent)}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
 .skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--surface);padding:.5rem 1rem;z-index:2}
 .wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
@@ -77,14 +77,14 @@ header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:
 .brand img{width:36px;height:36px;border-radius:50%}.brand small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
 nav.status-nav ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:0;padding:0;list-style:none}nav.status-nav a{color:var(--muted);text-decoration:none;font-size:.92rem}
 nav.status-nav a[aria-current=page],nav.status-nav a:hover{color:var(--ink);text-decoration:underline}
-main{padding-block:1.75rem 3rem}h1{font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin:0 0 .4rem}h2{font-size:1.15rem;margin:2rem 0 .75rem}
+main.wrap{padding-block:1.5rem 3rem}h1{font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin:0 0 .4rem}h2{font-size:1.15rem;margin:2rem 0 .75rem}
 .lead{color:var(--muted);margin:0 0 1.25rem;max-width:48rem}.muted{color:var(--muted)}
 .crumbs{font-size:.85rem;color:var(--muted);margin:0 0 .75rem;padding:0;list-style:none;display:flex;gap:.4rem;flex-wrap:wrap}.crumbs li+li::before{content:"›";margin-right:.4rem}
 .banner{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.25rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);margin:0 0 1.25rem}
-.banner .dot{flex:none;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;font-weight:800;color:#fff}
+.banner .dot{flex:none;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;font-weight:800;color:var(--on-tone)}
 .banner strong{display:block;font-size:1.2rem}.banner p{margin:.1rem 0 0;color:var(--muted);font-size:.9rem}
 .tone-ok .dot,.pill.ok,.bar.ok{background:var(--ok)}.tone-warn .dot,.tone-degraded .dot,.pill.warn,.bar.warn{background:var(--warn)}.tone-bad .dot,.tone-down .dot,.tone-partial .dot,.pill.bad,.bar.bad{background:var(--bad)}
-.tone-unknown .dot,.pill.unknown,.bar.unknown{background:var(--unknown)}.pill.info,.bar.info{background:var(--info)}.tone-partial .dot{background:var(--warn)}
+.tone-unknown .dot,.pill.unknown,.bar.unknown{background:var(--unknown)}.tone-unknown .dot,.pill.unknown{color:#fff}.pill.info,.bar.info{background:var(--info)}.tone-partial .dot{background:var(--warn)}
 .tone-ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.tone-down,.tone-bad{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}.tone-partial,.tone-degraded{border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}
 .card{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:1rem 1.15rem;margin:0 0 1rem}
 .card h3{margin:0 0 .25rem;font-size:1.02rem}.card.incident{border-left:4px solid var(--bad)}.card.incident.minor{border-left-color:var(--warn)}.card.maint{border-left:4px solid var(--info)}
@@ -93,21 +93,21 @@ main{padding-block:1.75rem 3rem}h1{font-size:clamp(1.5rem,3vw,2rem);line-height:
 .service{padding:.85rem 1.1rem;border-bottom:1px solid var(--line)}.service:last-child{border-bottom:0}
 .service-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;align-items:baseline}
 .service-head a{color:var(--ink);font-weight:600;text-decoration:none}.service-head a:hover{text-decoration:underline}
-.pill{display:inline-flex;align-items:center;gap:.35rem;padding:.1rem .55rem;border-radius:999px;color:#fff;font-size:.8rem;font-weight:600;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:.35rem;padding:.1rem .55rem;border-radius:999px;color:var(--on-tone);font-size:.8rem;font-weight:600;white-space:nowrap}
 .bars{display:block;width:100%;height:34px;margin:.55rem 0 .2rem}.bar.empty{fill:var(--line)}.bar{rx:1.5px}rect.bar.ok{fill:var(--ok)}rect.bar.warn{fill:var(--warn)}rect.bar.bad{fill:var(--bad)}rect.bar.info{fill:var(--info)}rect.bar.empty{fill:var(--line)}
 .bars-legend{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.75rem;margin:0 0 1rem}
-.stat{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:.75rem .9rem}.stat b{display:block;font-size:1.35rem}.stat span{font-size:.8rem;color:var(--muted)}
+.stat{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:.75rem .9rem}.stat b{display:block;font-size:1.25rem;line-height:1.3}.stat span{font-size:.8rem;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
 .timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}.timeline li{position:relative;padding:0 0 1.1rem 1.1rem}
 .timeline li::before{content:"";position:absolute;left:-7px;top:.35rem;width:12px;height:12px;border-radius:50%;background:var(--accent)}
-.timeline .when{font-size:.85rem;color:var(--muted)}.timeline .state{font-weight:700}
+.timeline li.s-investigating::before{background:var(--bad)}.timeline li.s-identified::before{background:var(--warn)}.timeline li.s-monitoring::before{background:var(--info)}.timeline li.s-resolved::before{background:var(--ok)}.timeline .when{font-size:.85rem;color:var(--muted)}.timeline .state{font-weight:700}
 .subscribe{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:0;padding:0;list-style:none}
 footer.foot{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding-block:1.25rem 2rem}footer.foot p{margin:.3rem 0}
 details summary{cursor:pointer;color:var(--accent)}.pager{display:flex;justify-content:space-between;margin-top:1rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media (max-width:40rem){.bars{height:28px}}
+@media (max-width:40rem){.bars{height:28px}nav.status-nav ul{gap:.2rem .8rem}.banner{padding:.9rem 1rem}}
 `.replace(/\n/g, '');
 
 const NAV = [
@@ -223,6 +223,9 @@ async function overviewPage(db, now) {
     if (!groups.has(monitor.service_group)) groups.set(monitor.service_group, []);
     groups.get(monitor.service_group).push(monitor);
   }
+  // Groups follow their services' sort order (the lowest in each), then name.
+  const firstSort = (list) => Math.min(...list.map((monitor) => monitor.sort_order ?? 100));
+  const orderedGroups = new Map([...groups].sort(([a, x], [b, y]) => firstSort(x) - firstSort(y) || a.localeCompare(b)));
   const operational = monitors.filter((monitor) => shownState(monitor, now) === 'up').length;
   const answer = monitors.length
     ? `As of ${UTC.format(new Date(now))} UTC, ${operational} of ${monitors.length} monitored ${monitors.length === 1 ? 'service is' : 'services are'} operational${head.down.length ? `, ${head.down.length} ${head.down.length === 1 ? 'has' : 'have'} an outage` : ''}${head.degraded.length ? `, ${head.degraded.length} ${head.degraded.length === 1 ? 'is' : 'are'} degraded` : ''}${head.unknown.length ? ` and ${head.unknown.length} ${head.unknown.length === 1 ? 'has' : 'have'} no recent check` : ''}.`
@@ -235,7 +238,7 @@ ${open.length ? `<h2>Open incidents</h2>${open.map((incident) => incidentCard(in
 ${active.length ? `<h2>Maintenance in progress</h2>${active.map((window) => maintenanceCard(window, monitors, now)).join('')}` : ''}
 ${upcoming.length ? `<h2>Planned maintenance</h2>${upcoming.map((window) => maintenanceCard(window, monitors, now)).join('')}` : ''}
 <h2>Services</h2>
-${groups.size ? [...groups].map(([group, items]) => `<section class="group" aria-labelledby="group-${h(group.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}"><h3 id="group-${h(group.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}">${h(group)}</h3>${items.map((monitor) => serviceRow(monitor, histories(monitor.id), active, now)).join('')}</section>`).join('') : '<p class="card">Nothing is monitored here yet.</p>'}
+${orderedGroups.size ? [...orderedGroups].map(([group, items]) => `<section class="group" aria-labelledby="group-${h(group.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}"><h3 id="group-${h(group.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}">${h(group)}</h3>${items.map((monitor) => serviceRow(monitor, histories(monitor.id), active, now)).join('')}</section>`).join('') : '<p class="card">Nothing is monitored here yet.</p>'}
 <p><a href="${BASE}/incidents/">Incident history</a> · <a href="${BASE}/maintenance/">Maintenance</a> · <a href="${BASE}/methodology/">How uptime is measured</a></p>
 <h2 id="subscribe">Subscribe to updates</h2>
 <ul class="subscribe"><li><a href="${BASE}/feed.atom">Atom feed of incidents and maintenance</a></li><li><a href="${BASE}/maintenance.ics">Maintenance calendar (iCal)</a></li><li><a href="${BASE}/api/v1/summary.json">JSON API</a></li></ul>
@@ -268,7 +271,7 @@ async function servicePage(db, id, now) {
   const related = incidents.filter((incident) => parseList(incident.monitor_ids).includes(id)).slice(0, 10);
   const windowsStats = [1, 7, 30, 90].map((days) => windowStats(history, {days, createdAt: monitor.created_at, now}));
   const latest = checks[0];
-  const answer = `${monitor.name} is ${STATE[state].label.toLowerCase()} as of ${UTC.format(new Date(now))} UTC.${latest ? ` Its latest check, ${ago(latest.checked_at, now)}, ${latest.outcome === 'down' ? 'failed' : 'passed'}: ${latest.reason}.` : ' It has not been checked yet.'}`;
+  const answer = `${monitor.name} ${STATE[state].phrase} as of ${UTC.format(new Date(now))} UTC.${latest ? ` Its latest check, ${ago(latest.checked_at, now)}, ${latest.outcome === 'down' ? 'failed' : 'passed'}: ${latest.reason}.` : ' It has not been checked yet.'}`;
   const days30 = windowsStats[2];
   const body = `<h1>${h(monitor.name)} status</h1>
 <p class="lead">${h(answer)}</p>
@@ -280,7 +283,7 @@ ${(() => {
   const parent = monitor.depends_on ? monitors.find((item) => item.id === monitor.depends_on) : null;
   if (!parent) return '';
   const parentState = monitorState(parent, windows, now);
-  return `<p>Depends on <a href="${BASE}/services/${h(parent.id)}/">${h(parent.name)}</a>, which is ${h(STATE[parentState].label.toLowerCase())}.${parentState === 'down' && state === 'down' ? ' This outage is most likely caused by it.' : ''}</p>`;
+  return `<p>Depends on <a href="${BASE}/services/${h(parent.id)}/">${h(parent.name)}</a>, which ${h(STATE[parentState].phrase)}.${parentState === 'down' && state === 'down' ? ' This outage is most likely caused by it.' : ''}</p>`;
 })()}
 ${monitor.environment !== 'production' ? `<p class="muted">This is a ${h(monitor.environment)} service, not the one visitors use.</p>` : ''}
 <h2>What is checked</h2>
@@ -330,15 +333,15 @@ async function incidentPage(db, slug, now) {
   const resolved = Boolean(incident.resolved_at);
   const lasted = resolved ? Math.round((Date.parse(incident.resolved_at) - Date.parse(incident.started_at)) / 60000) : null;
   const answer = resolved
-    ? `Resolved on ${UTC.format(new Date(incident.resolved_at))} UTC after ${lasted >= 60 ? `${Math.floor(lasted / 60)} h ${lasted % 60} min` : `${lasted} min`}. ${affected.length ? `Affected: ${affected.map((monitor) => monitor.name).join(', ')}.` : ''}`
-    : `Ongoing since ${UTC.format(new Date(incident.started_at))} UTC (${INCIDENT_STATE[incident.state].toLowerCase()}). ${affected.length ? `Affected: ${affected.map((monitor) => monitor.name).join(', ')}.` : ''}`;
+    ? `on ${UTC.format(new Date(incident.resolved_at))} UTC after ${lasted >= 60 ? `${Math.floor(lasted / 60)} h ${lasted % 60} min` : `${lasted} min`}. ${affected.length ? `Affected: ${affected.map((monitor) => monitor.name).join(', ')}.` : ''}`
+    : `since ${UTC.format(new Date(incident.started_at))} UTC (${INCIDENT_STATE[incident.state].toLowerCase()}). ${affected.length ? `Affected: ${affected.map((monitor) => monitor.name).join(', ')}.` : ''}`;
   const body = `<h1>${h(incident.title)}</h1>
-<p class="lead"><strong>${resolved ? 'Resolved' : 'Ongoing'}.</strong> ${h(answer)}</p>
+<p class="lead"><strong>${resolved ? 'Resolved' : 'Ongoing'}</strong> ${h(answer)}</p>
 <div class="stats"><div class="stat"><b>${h(impactLabel(incident.impact))}</b><span>Impact</span></div><div class="stat"><b>${h(INCIDENT_STATE[incident.state])}</b><span>Status</span></div>
 <div class="stat"><b>${timeTag(incident.started_at, {eastern: false})}</b><span>Began</span></div><div class="stat"><b>${resolved ? timeTag(incident.resolved_at, {eastern: false}) : '—'}</b><span>Resolved</span></div></div>
 ${affected.length ? `<p>Affected services: ${affected.map((monitor) => `<a href="${BASE}/services/${h(monitor.id)}/">${h(monitor.name)}</a>`).join(', ')}.</p>` : ''}
 ${!resolved && incident.next_update_at ? `<p class="card">Next update expected by ${timeTag(incident.next_update_at)}.</p>` : ''}
-<h2>Timeline</h2><ol class="timeline" reversed>${updates.map((update) => `<li><div class="when">${timeTag(update.at)}</div><div><span class="state">${h(INCIDENT_STATE[update.state] ?? update.state)}</span> · ${h(update.body)}</div></li>`).join('')}</ol>
+<h2>Timeline</h2><ol class="timeline" reversed>${updates.map((update) => `<li class="s-${h(update.state)}"><div class="when">${timeTag(update.at)}</div><div><span class="state">${h(INCIDENT_STATE[update.state] ?? update.state)}</span> · ${h(update.body)}</div></li>`).join('')}</ol>
 ${incident.postmortem ? `<h2>What happened and what changes</h2><div class="card">${h(incident.postmortem).replace(/\n{2,}/g, '</p><p>').replace(/^/, '<p>').replace(/$/, '</p>').replace(/\n/g, '<br>')}</div>` : ''}
 <p><a href="${BASE}/incidents/">All incidents</a> · <a href="${BASE}/">Current status</a></p>`;
   const article = {'@type': 'Article', '@id': `${SITE}${BASE}/incidents/${incident.slug}/#incident`, headline: incident.title, datePublished: incident.started_at, dateModified: incident.updated_at,

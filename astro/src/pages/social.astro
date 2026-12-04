@@ -1,0 +1,58 @@
+---
+// The social archive: every post in the packaged social snapshot (public/assets/data/social-feed.json),
+// grouped by platform, each with how the poller (tools/poll-social-feed.mjs) last reached it. The
+// connection line uses only what the snapshot records for each source — ok, configured, count —
+// and its polledAt day; it does not record which YouTube path answered, so that line says so.
+import ProjectDocument from '../components/ProjectDocument.astro';
+import identity from '../data/identity.json';
+import feed from '../../public/assets/data/social-feed.json';
+import { SOCIAL_PLATFORMS, platformLabels, platformUrls } from '../lib/feed-render.js';
+import { socialConnection } from '../lib/social-archive.js';
+
+const SITE = 'https://akasammythepuppy.me';
+const items = [...feed.items].sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+const groups = SOCIAL_PLATFORMS.map((platform) => ({
+  platform,
+  label: platformLabels[platform],
+  profile: platformUrls[platform],
+  connection: socialConnection(platform, feed.sources?.[platform], feed.polledAt),
+  items: items.filter((item) => item.platform === platform)
+})).filter((group) => group.connection);
+const day = (value: string) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+const title = 'Social archive | Sammy The Femboy Puppy';
+const description = `Recent posts by ${identity.canonicalName} on TikTok, Instagram, Bluesky and YouTube, grouped by platform, with when each platform was last synced.`;
+const entity = { '@type': 'ItemList', '@id': `${SITE}/social/#posts`, name: `${identity.canonicalName} social archive`, itemListOrder: 'https://schema.org/ItemListOrderDescending', itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.title, url: item.url })) };
+---
+<ProjectDocument path="/social/" name="Social archive" {title} {description} keywords={[identity.canonicalName, identity.handle, 'social archive', 'TikTok', 'Bluesky', 'YouTube', 'Instagram']} {entity} records={{ stylesheet: '/assets/css/flow-records.min.css', image: '/assets/images/social/card-v9-about.jpg', bodyClass: 'records-page' }}>
+  <header class="records-head flow-shell">
+    <p class="flow-eyebrow">{identity.canonicalName}</p>
+    <h1 itemprop="name">Social archive</h1>
+    <p class="records-lede">{items.length} recent posts across {groups.length} platforms, newest first. The poller last checked them on <time datetime={feed.polledAt}>{day(`${feed.polledAt}T12:00:00Z`)}</time>.</p>
+    <nav aria-label="Platforms" class="records-years">{groups.map((group) => <a href={`#${group.platform}`}>{group.label}</a>)}</nav>
+  </header>
+
+  {groups.map((group) => (
+    <section class="flow-section" aria-labelledby={group.platform}>
+      <div class="flow-shell">
+        <div class="flow-section-head"><h2 id={group.platform}>{group.label}</h2></div>
+        <p class="records-note" data-social-connection={group.platform}>
+          <span class="records-status" data-status={group.connection.status}>{group.connection.state}</span>
+          {' '}Connected via {group.connection.via}. {group.connection.detail}
+        </p>
+        <ol class="records-list">
+          {group.items.map((item) => (
+            <li class="records-row">
+              <p class="records-platform"><time datetime={item.published}>{day(item.published)}</time></p>
+              <div class="records-main">
+                <h3><a href={item.url}>{item.title}</a></h3>
+                {item.text && item.text !== item.title && <p>{item.text}</p>}
+              </div>
+              <p class="records-meta"><span>{item.kind}</span><a href={item.url}>Open on {group.label}<span aria-hidden="true"> ↗</span></a></p>
+            </li>
+          ))}
+        </ol>
+        <p class="records-note"><a href={group.profile}>All posts on {group.label}<span aria-hidden="true"> ↗</span></a></p>
+      </div>
+    </section>
+  ))}
+</ProjectDocument>

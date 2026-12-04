@@ -80,6 +80,7 @@ ROUTES["media-kit/index.html"] = "/media-kit/"
 ROUTES["projects/index.html"] = "/projects/"
 ROUTES["accounts/index.html"] = "/accounts/"
 ROUTES["timeline/index.html"] = "/timeline/"
+ROUTES["social/index.html"] = "/social/"
 for section in ("blog", "changelog"):
     section_root = DIST / section
     if section_root.exists():

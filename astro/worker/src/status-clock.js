@@ -16,7 +16,10 @@ export async function runStatusClock(env, now = Date.now(), {fetchImpl = fetch} 
   const announced = await maintenanceEvents(db, now);
   const timed = await runSchedules(db, now);
   const jobs = await drainAutomationEvents(env, now);
-  const delivered = await deliverDue(env, {now, fetchImpl});
+  // Checks record their results, and queue alerts, at the time they finish (runDueMonitors'
+  // clock), which is later than the tick's start. Delivering as of the later of the two sends what
+  // this tick queued now instead of a tick later, whichever clock the caller passed.
+  const delivered = await deliverDue(env, {now: Math.max(now, Date.now()), fetchImpl});
   const parts = [];
   const ran = checks.filter((check) => !check.skipped);
   if (ran.length) parts.push(`${ran.length} ${ran.length === 1 ? 'check' : 'checks'} (${ran.map((check) => `${check.id} ${check.outcome}`).join(', ')})`);

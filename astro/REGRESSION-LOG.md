@@ -1,5 +1,22 @@
 # Screaming Frog follow-up regression log
 
+## Main after #23 and #24: hostname scan and status clock — 2026-12-04
+
+- **Failure:** at `d86a6b0`, both `Validate Astro Cloudflare Worker` and `Google Search Discovery`
+  stopped at the stale-hostname scan: `Old production hostname remains in the Astro project`. The
+  status-monitoring webhook test used this repository's full name (owner and the old hostname) as
+  fixture data, and the scan exempts it only inside a `github.com/` link. The fixture now uses
+  `foulfoxhacks/MelloGram`, which the same file already uses.
+- **Failure behind it:** after 15:00 UTC, `test:worker` failed on `one turn of the status clock
+  runs checks and delivers what they queued` (`deliveries: 1 sent` missing). It passed earlier in
+  the day. `runDueMonitors` queues alerts at the real time a check finishes, but `runStatusClock`
+  delivered only what was due by the tick's start, the test's fixed `NOW`. Once the real clock
+  passed `NOW`, the alert was never due. In production, a fresh alert waited a tick for the same
+  reason. `runStatusClock` now delivers as of the later of the two times.
+- **Checks:** the hostname scan finds nothing. `test-status-monitor.mjs` passes 25 of 25.
+  `npm run test:delivery`, `npm run build`, `npm run test:worker`, `npm run test:built` and
+  `python tools/audit.py` all passed.
+
 ## Social preview over the 300 KB audit limit — 2026-12-04
 
 - **Failure:** from `104a44f` ("Update latest social content") the `Validate Astro Cloudflare

@@ -37,6 +37,7 @@ import { escapeHtml, page } from './admin-ui.js';
 import { readSettings, saveSetting } from './site-settings.js';
 import { SIGN_IN, changeKeys, finishSignIn, keyGroups, readyProviders, signInUrl } from './admin-keys.js';
 import { submitChanged } from './indexnow.js';
+import { readReport } from './seo-history.js';
 import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
 import { downloadHeaders, fullBackup, guestbookCsv, reportsCsv, settingsBackup } from './admin-backup.js';
@@ -623,16 +624,6 @@ async function overviewData(env) {
 // ---------------------------------------------------------------------------- content, SEO, settings
 
 /** The build's SEO and content report (tools/admin-report.mjs), or null when this build has none. */
-async function readReport(env) {
-  try {
-    const response = await env.ASSETS.fetch(new Request('https://akasammythepuppy.me/admin/report.json'));
-    if (!response.ok) return null;
-    const report = await response.json();
-    return Array.isArray(report?.pages) && report.content ? report : null;
-  } catch {
-    return null;
-  }
-}
 
 // ---------------------------------------------------------------------------- post editor
 

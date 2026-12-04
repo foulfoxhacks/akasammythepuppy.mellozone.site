@@ -7,6 +7,8 @@ import State from '../../components/State.astro';
 import { backendJson } from '../../lib/backend.js';
 import { VIEWS, reportView } from '../../lib/seo-views.js';
 import { when } from '../../lib/format.js';
+import { seriesPoints } from '../../lib/status-ui.js';
+import { SEO_HISTORY_DAYS, SEO_METRICS, seoHistory } from '../../../../astro/worker/src/seo-history.js';
 
 const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
 const SEARCH_TOOLS = [
@@ -34,6 +36,9 @@ if (Astro.request.method === 'POST') {
 let report = null;
 let failed = false;
 try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; }
+// One row a day from the site's seo-history job, kept 400 days; empty until migration 0007 is applied.
+const history = await seoHistory(env.SITE_DB);
+const trends = SEO_METRICS.map(([key, label]) => [key, label, seriesPoints(history, key, { top: ['seo', 'geo', 'aeo'].includes(key) ? 100 : null })]).filter(([, , points]) => points);
 const show = Astro.url.searchParams.get('show');
 const view = reportView(show);
 const pages = report?.pages ?? [];
@@ -77,6 +82,25 @@ const tiles = [
           <div class="tile"><span class="tile-label">{label}</span><strong class:list={['stat', tone && `tone-${tone}`]}>{value.toLocaleString('en-US')}</strong><span class="sub">{note}</span></div>
         ))}
       </div>
+      <section class="panel" aria-labelledby="history-title">
+        <h2 id="history-title">History</h2>
+        {trends.length ? (
+          <>
+            <p class="sub">One snapshot a day from {history[0].day} to {history.at(-1).day}, kept {SEO_HISTORY_DAYS} days.</p>
+            <ul class="rows">
+              {trends.map(([key, label, points]) => (
+                <li>
+                  <span>{label}</span>
+                  <span>
+                    <strong>{points.last.value}</strong> <span class="sub">({points.first.day}: {points.first.value})</span>
+                    <svg class="spark line-chart" role="img" aria-label={`${label} from ${points.first.value} to ${points.last.value}`} viewBox="0 0 200 40" preserveAspectRatio="none"><polyline points={points.line} /></svg>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : <p class="sub">No snapshots yet. The site’s seo-history job stores one a day once migration 0007 is applied.</p>}
+      </section>
       {scores && (
         <section class="panel" aria-labelledby="scores-title">
           <h2 id="scores-title">SEO, GEO and AEO readiness</h2>

@@ -26,6 +26,21 @@
 - **Not verified here:** a staging run against real destinations, the migration applied to a copy
   of the production database, and the end-to-end demonstration in the blueprint (Stage 2 onward).
 
+## Admin SEO view filters — 2026-12-04
+
+The translations filter inferred language from absence in the root sitemap. It now uses the shared locale route inventory. Unknown filter names fall back to all pages. Both regression cases passed locally with Node 24 (`admin/tools/test-seo-views.mjs`).
+
+- **CI at fdfbf89:** two workflows failed. The Astro build rejected the changelog entry because its
+  title is over 60 characters and had no `searchTitle`; it now has “Admin SEO filters and sitemap
+  coverage”. The admin built test still expected the old “measured from build” wording; it now
+  matches the rendered “Page checks from build <code>…</code> on” line and keeps its checks of the
+  build id, the issue filter and the authenticated IndexNow call.
+- **Rerun locally:** admin unit (28) and built (65) tests passed after `npm run build`.
+- **Second CI run at 029d066:** the release audit found two keywords on the changelog entry (3 to
+  12 are needed); it now has four. The same audit also flags a 405 KB Bluesky preview committed to
+  main by the automated social update (104a44f). That file is not part of this change and fails
+  main's own Astro check too. The local release audit passed (134 pages) after a rebuild.
+
 ## Shared Project Manager — 2026-12-02
 
 - **Scope:** Records → Projects edits the summary, status and owner lifecycle for an existing

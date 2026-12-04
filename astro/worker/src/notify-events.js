@@ -85,6 +85,17 @@ export function channelWants(channel, event) {
   return true;
 }
 
+/**
+ * The channels the enabled alert rules (notify_rules, migration 0007) send an event to. A rule
+ * filters events, monitors and repositories exactly as a channel does. Before migration 0007 is
+ * applied there are no rules, and channels work on their own filters as before.
+ */
+export async function ruleChannels(db, event) {
+  let rules = [];
+  try { rules = (await db.prepare('SELECT * FROM notify_rules WHERE enabled = 1').all()).results ?? []; } catch { return new Set(); }
+  return new Set(rules.filter((rule) => channelWants(rule, event)).flatMap((rule) => parseJson(rule.channel_ids, [])));
+}
+
 // ---------------------------------------------------------------------------- quiet hours
 
 const zoneParts = (date) => Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: TIME_ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short'})
@@ -118,8 +129,10 @@ export function availableAt(channel, event, now) {
 export async function queueEvent(db, event, {now = Date.now(), only = null} = {}) {
   if (!db || !event?.id || !event?.type) return 0;
   const {results} = await db.prepare('SELECT * FROM notify_channels WHERE enabled = 1').all();
-  // A message sent to chosen channels goes to them whatever they subscribe to.
-  const channels = (results ?? []).filter((channel) => (only ? only.includes(channel.id) : channelWants(channel, event)));
+  // A message sent to chosen channels goes to them whatever they subscribe to. Otherwise a channel
+  // receives what its own filters want, and what an alert rule that names it wants.
+  const ruled = only ? new Set() : await ruleChannels(db, event);
+  const channels = (results ?? []).filter((channel) => (only ? only.includes(channel.id) : channelWants(channel, event) || ruled.has(channel.id)));
   let queued = 0;
   for (const channel of channels) {
     // The template is stored with each delivery, so the log shows (and a retry sends) the wording

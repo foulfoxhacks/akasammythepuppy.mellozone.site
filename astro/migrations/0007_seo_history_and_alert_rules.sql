@@ -11,3 +11,18 @@ CREATE TABLE IF NOT EXISTS seo_snapshots (
   aeo INTEGER,
   recorded_at TEXT NOT NULL
 );
+
+-- Alert rules: an event that matches a rule's events, monitors and repositories (the same filters a
+-- channel has, worker/src/notify-rules.js) is queued to the rule's channels as well, whatever those
+-- channels subscribe to. A channel's own filters keep working unchanged.
+CREATE TABLE IF NOT EXISTS notify_rules (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  events TEXT NOT NULL DEFAULT '[]',
+  monitors TEXT NOT NULL DEFAULT '[]',
+  repos TEXT NOT NULL DEFAULT '[]',
+  channel_ids TEXT NOT NULL DEFAULT '[]',
+  enabled INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);

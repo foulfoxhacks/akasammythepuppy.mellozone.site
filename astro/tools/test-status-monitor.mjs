@@ -536,7 +536,7 @@ test('a dependency must exist, can’t be itself and can’t loop; the budget st
 // ---------------------------------------------------------------------------- migration 0007
 
 const MIGRATION_0007 = '0007_seo_history_and_alert_rules.sql';
-const TABLES_0007 = ['seo_snapshots'];
+const TABLES_0007 = ['seo_snapshots', 'notify_rules'];
 
 test('migration 0007 upgrades a database built from 0001 to 0006, twice over, and matches the snapshot', async () => {
   const folder = path.join(root, 'migrations');
@@ -571,4 +571,42 @@ test('the seo-history job stores one snapshot a day from the build report and ke
   const old = {SITE_DB: {prepare: () => ({bind: () => ({run: async () => { throw new Error('D1_ERROR: no such table: seo_snapshots'); }, all: async () => { throw new Error('no such table'); }})})}, ASSETS: env.ASSETS};
   assert.match(await recordSeoSnapshot(old, NOW), /Waiting for migration 0007/);
   assert.deepEqual(await seoHistory(old.SITE_DB), []);
+});
+
+test('alert rules send matching events to their channels on top of each channel’s own filters', async () => {
+  const { checkRule, deleteRule, listRules, saveRule, setRuleEnabled } = await import('../worker/src/notify-rules.js');
+  const { isConsolePath } = await import('../worker/src/admin-console.js');
+  const env = environment();
+  const db = env.SITE_DB;
+  const channel = (id, events) => saveChannel(db, checkChannel({id, name: id, kind: 'webhook', events, enabled: '1'}).value, {creating: true, now: NOW});
+  await channel('ops', ['monitor.*']);
+  await channel('quiet', ['github.release']);
+  const event = (id, type, extra = {}) => ({id, type, title: id, monitors: ['site-home'], ...extra});
+  const queued = async () => (await db.prepare('SELECT id FROM notify_outbox ORDER BY id').all()).results.map((row) => row.id);
+
+  // Without rules, channels work on their own filters exactly as before.
+  assert.equal(await queueEvent(db, event('e1', 'monitor.down'), {now: NOW}), 1);
+  assert.deepEqual(await queued(), ['e1>ops']);
+
+  assert.equal(checkRule({name: 'x', events: [], channel_ids: ['quiet']}, {channelIds: ['quiet']}).field, 'events');
+  assert.equal(checkRule({name: 'x', events: ['monitor.down'], channel_ids: ['gone']}, {channelIds: ['quiet']}).field, 'channel_ids');
+  assert.equal(checkRule({name: 'x', events: ['monitor.down'], repos: 'not a repo', channel_ids: ['quiet']}, {channelIds: ['quiet']}).field, 'repos');
+  const rule = checkRule({name: 'Outages everywhere', events: ['monitor.down'], monitors: ['site-home', 'unknown'], channel_ids: ['quiet', 'gone'], enabled: '1'}, {channelIds: ['ops', 'quiet'], monitorIds: ['site-home']});
+  assert.deepEqual([rule.value.monitors, rule.value.channel_ids], ['["site-home"]', '["quiet"]']);
+  const id = await saveRule(db, rule.value, {now: NOW});
+
+  assert.equal(await queueEvent(db, event('e2', 'monitor.down'), {now: NOW}), 2, 'the rule adds a channel that does not subscribe');
+  assert.equal(await queueEvent(db, event('e3', 'monitor.down', {monitors: ['other']}), {now: NOW}), 1, 'a rule for one monitor ignores the others');
+  assert.equal(await queueEvent(db, event('e4', 'monitor.up'), {now: NOW}), 1, 'a rule for one event ignores the others');
+  assert.equal(await queueEvent(db, event('e5', 'message.custom'), {now: NOW, only: ['ops']}), 1, 'a message to chosen channels ignores rules');
+  await setRuleEnabled(db, id, false, NOW);
+  assert.equal(await queueEvent(db, event('e6', 'monitor.down'), {now: NOW}), 1, 'a rule that is off sends nothing');
+  assert.deepEqual(await queued(), ['e1>ops', 'e2>ops', 'e2>quiet', 'e3>ops', 'e4>ops', 'e5>ops', 'e6>ops']);
+  await deleteRule(db, id);
+  assert.deepEqual(await listRules(db), []);
+
+  // Before migration 0007, queueEvent works without the rules table.
+  env.SITE_DB.raw.exec('DROP TABLE notify_rules');
+  assert.equal(await queueEvent(db, event('e7', 'monitor.down'), {now: NOW}), 1);
+  assert.ok(isConsolePath('/admin/webhooks/rules'), 'the site Worker forwards the rules page to the console');
 });

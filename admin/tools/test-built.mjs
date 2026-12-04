@@ -1388,3 +1388,21 @@ test('SEO draws a sparkline per metric from the daily snapshots, and says when t
   assert.doesNotMatch(html, /GEO score from/, 'a metric with no numbers draws no line');
   assert.equal((html.match(/<svg class="spark line-chart"/g) ?? []).length, 4);
 });
+
+test('Alert rules are added, listed, turned off and deleted, each audited, and refuse a rule with no channel', async () => {
+  const refused = await post('/admin/webhooks/rules', { do: 'save', name: 'Nowhere', events: 'monitor.down', _csrf: ME().csrf });
+  assert.equal(refused.status, 400);
+  assert.match(await refused.text(), /Choose at least one channel to send to\./);
+  const added = await (await post('/admin/webhooks/rules', { do: 'save', name: 'Outages to Discord', events: 'monitor.down', repos: 'foulfoxhacks/betteryts', channel_ids: 'discord-alerts', enabled: '1', _csrf: ME().csrf })).text();
+  assert.match(added, /Added “Outages to Discord”\./);
+  const rule = await db.prepare(`SELECT * FROM notify_rules WHERE name = 'Outages to Discord'`).first();
+  assert.deepEqual([rule.events, rule.repos, rule.channel_ids, rule.enabled], ['["monitor.down"]', '["foulfoxhacks/betteryts"]', '["discord-alerts"]', 1]);
+  const list = await (await get('/admin/webhooks/rules')).text();
+  assert.match(list, /<strong>Outages to Discord<\/strong>/);
+  assert.match(list, /name="_csrf"/);
+  assert.match(await (await get(`/admin/webhooks/rules?edit=${rule.id}`)).text(), /Change “Outages to Discord”/);
+  assert.match(await (await post('/admin/webhooks/rules', { do: 'disable', id: String(rule.id), _csrf: ME().csrf })).text(), /is off\./);
+  assert.match(await (await post('/admin/webhooks/rules', { do: 'delete', id: String(rule.id), _csrf: ME().csrf })).text(), /Deleted “Outages to Discord”\./);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'webhooks.rule.%' ORDER BY id`).all()).results.map((row) => row.action);
+  assert.deepEqual(audit, ['webhooks.rule.create', 'webhooks.rule.disable', 'webhooks.rule.delete']);
+});

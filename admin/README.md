@@ -137,6 +137,7 @@ logic in shared modules in `astro/worker/src/` that the console imports at build
 | `/admin/webhooks` | Channels, a message sent now (with a preview that sends nothing), the delivery log with filters and replay. |
 | `/admin/webhooks/channels/new`, `/<id>` | A Discord, Slack or signed JSON channel: events, monitors, repositories, templates, mention, quiet hours; preview, send a test, rotate the signing secret, pause, delete. |
 | `/admin/webhooks/schedules` | Timed messages and status digests: once, every N minutes, daily or on weekdays; run now; preview. |
+| `/admin/webhooks/rules` | Alert rules: events, monitors and repositories matched to channels, on top of each channel's own filters. |
 | `/admin/webhooks/github` | The GitHub webhook's secret (shown once), setup steps, receiving channels, and what GitHub sent. |
 
 How it runs:

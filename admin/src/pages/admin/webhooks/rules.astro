@@ -1,0 +1,158 @@
+---
+// Alert rules: which events go to which channels, kept apart from the channels themselves. An event
+// that matches a rule's events, monitors and repositories is queued to the rule's channels as well
+// as to every channel whose own filters want it (astro/worker/src/notify-rules.js). Nothing is sent
+// from this page.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { EVENT_GROUPS, listChannels, parseJson } from '../../../../../astro/worker/src/notify-events.js';
+import { checkRule, deleteRule, listRules, saveRule, setRuleEnabled } from '../../../../../astro/worker/src/notify-rules.js';
+import { listMonitors } from '../../../../../astro/worker/src/status-monitor.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let error = null;
+let typed = null;
+let editId = Number(Astro.url.searchParams.get('edit')) || null;
+
+const load = async () => {
+  const [channels, rules] = await Promise.all([listChannels(db), listRules(db)]);
+  return { channels, rules, monitors: await listMonitors(db).catch(() => []) };
+};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const id = Number(form.get('id')) || null;
+  try {
+    const { channels, rules, monitors } = await load();
+    const row = id ? rules.find((item) => item.id === id) : null;
+    if (id && !row) { error = 'That rule no longer exists.'; Astro.response.status = 404; }
+    else if (action === 'save') {
+      const fields = { name: form.get('name'), events: form.getAll('events').map(String), monitors: form.getAll('monitors').map(String), repos: form.get('repos'), channel_ids: form.getAll('channel_ids').map(String), enabled: form.get('enabled') === '1' };
+      const result = checkRule(fields, { channelIds: channels.map((channel) => channel.id), monitorIds: monitors.map((monitor) => monitor.id) });
+      if (result.error) { error = result.error; typed = fields; editId = id; Astro.response.status = 400; }
+      else {
+        const saved = await saveRule(db, result.value, { id });
+        message = `${id ? 'Saved' : 'Added'} “${result.value.name}”.${result.value.enabled ? '' : ' It is off until turned on.'}`;
+        Astro.locals.audit = { action: id ? 'webhooks.rule.update' : 'webhooks.rule.create', target: String(saved), detail: { name: result.value.name, events: JSON.parse(result.value.events), channels: JSON.parse(result.value.channel_ids) } };
+        editId = null;
+      }
+    } else if ((action === 'enable' || action === 'disable') && row) {
+      await setRuleEnabled(db, row.id, action === 'enable');
+      message = action === 'enable' ? `“${row.name}” is on.` : `“${row.name}” is off.`;
+      Astro.locals.audit = { action: `webhooks.rule.${action}`, target: String(row.id) };
+    } else if (action === 'delete' && row) {
+      await deleteRule(db, row.id);
+      message = `Deleted “${row.name}”.`;
+      Astro.locals.audit = { action: 'webhooks.rule.delete', target: String(row.id), detail: { name: row.name } };
+    } else { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
+  } catch (failure) {
+    console.error(JSON.stringify({ message: 'rule action failed', action, error: String(failure?.message ?? failure) }));
+    error = 'That couldn’t be done just now. Try again in a minute.';
+    Astro.response.status = 500;
+  }
+}
+
+let channels = [];
+let rules = [];
+let monitors = [];
+let missing = false;
+try { ({ channels, rules, monitors } = await load()); } catch { missing = true; }
+const names = new Map(channels.map((channel) => [channel.id, channel.name]));
+const labels = new Map(EVENT_GROUPS.flatMap((group) => group.events.map((event) => [event.type, event.label])));
+const editing = editId ? rules.find((item) => item.id === editId) : null;
+const value = typed ? { ...typed, repos: String(typed.repos ?? '') }
+  : editing ? { name: editing.name, events: parseJson(editing.events, []), monitors: parseJson(editing.monitors, []), repos: parseJson(editing.repos, []).join(', '), channel_ids: parseJson(editing.channel_ids, []), enabled: Boolean(editing.enabled) }
+  : { name: '', events: [], monitors: [], repos: '', channel_ids: [], enabled: true };
+const prefixesOf = (types) => [...new Set(types.map((type) => type.split('.')[0]))];
+const list = (values, all) => (values.length ? values.join(', ') : all);
+---
+<Admin title="Alert rules" crumbs={[{ label: 'Status and alerts' }, { label: 'Webhooks and messages', href: '/admin/webhooks' }, { label: 'Alert rules' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Alert rules</h1>
+      <p class="sub">A rule sends the events it matches to the channels it names, as well as to every channel whose own filters want them. Channel filters keep working as before. Each send is a delivery like any other, in the <a href="/admin/webhooks#deliveries">log</a>.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {missing ? (
+    <State kind="empty" title="The rules table isn’t there yet"><p>Apply migration <code>0007_seo_history_and_alert_rules.sql</code> first.</p></State>
+  ) : channels.length === 0 ? (
+    <State kind="empty" title="Add a channel first"><p>Rules send to channels. <a href="/admin/webhooks/channels/new">Add a channel</a>.</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="list-title">
+        <h2 id="list-title">Rules</h2>
+        {rules.length === 0 ? <p class="sub">None yet.</p> : (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Rule</th><th scope="col">Events</th><th scope="col">Only for</th><th scope="col">To</th><th scope="col">Actions</th></tr></thead>
+              <tbody>
+                {rules.map((row) => (
+                  <tr>
+                    <td data-label="Rule"><strong>{row.name}</strong> {row.enabled ? null : <span class="tag warn">off</span>}</td>
+                    <td data-label="Events">{parseJson(row.events, []).map((type) => labels.get(type) ?? type).join(', ')}</td>
+                    <td data-label="Only for">{list(parseJson(row.monitors, []), 'All monitors')}<br /><small>{list(parseJson(row.repos, []), 'All repositories')}</small></td>
+                    <td data-label="To">{parseJson(row.channel_ids, []).map((id) => names.get(id) ?? `${id} (deleted)`).join(', ')}</td>
+                    <td data-label="Actions">
+                      <form method="post" class="actions">
+                        <input type="hidden" name="_csrf" value={identity.csrf} />
+                        <input type="hidden" name="id" value={row.id} />
+                        <a class="button ghost" href={`/admin/webhooks/rules?edit=${row.id}`}>Change</a>
+                        <button class="ghost" type="submit" name="do" value={row.enabled ? 'disable' : 'enable'}>{row.enabled ? 'Turn off' : 'Turn on'}</button>
+                        <button class="ghost danger" type="submit" name="do" value="delete">Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">{editing ? `Change “${editing.name}”` : 'New rule'}</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          {editing && <input type="hidden" name="id" value={editing.id} />}
+          <label class="field" for="r-name"><span>Name</span><input id="r-name" name="name" type="text" required maxlength="60" value={value.name} placeholder="Outages to Discord" /></label>
+          <fieldset>
+            <legend>Events it matches</legend>
+            {EVENT_GROUPS.map((group) => (
+              <div class="stack">
+                <h3>{group.label}</h3>
+                {prefixesOf(group.events.map((event) => event.type)).map((prefix) => <label class="check"><input type="checkbox" name="events" value={`${prefix}.*`} checked={value.events.includes(`${prefix}.*`)} /> <strong>All of them</strong> <small class="mono">{prefix}.*</small></label>)}
+                <div class="checkbox-grid">{group.events.map((event) => <label class="check"><input type="checkbox" name="events" value={event.type} checked={value.events.includes(event.type)} /> {event.label}</label>)}</div>
+              </div>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>Only for</legend>
+            {monitors.length > 0 && (
+              <>
+                <p class="sub">Monitors (none ticked: all of them)</p>
+                <div class="checkbox-grid">{monitors.map((monitor) => <label class="check"><input type="checkbox" name="monitors" value={monitor.id} checked={value.monitors.includes(monitor.id)} /> {monitor.name}</label>)}</div>
+              </>
+            )}
+            <label class="field" for="r-repos"><span>GitHub repositories <small>(empty: all)</small></span><input id="r-repos" name="repos" type="text" maxlength="2000" value={value.repos} placeholder="foulfoxhacks/betteryts" /></label>
+          </fieldset>
+          <fieldset>
+            <legend>Send to</legend>
+            <div class="checkbox-grid">{channels.map((channel) => <label class="check"><input type="checkbox" name="channel_ids" value={channel.id} checked={value.channel_ids.includes(channel.id)} /> {channel.name}{channel.enabled ? '' : ' (paused)'}</label>)}</div>
+          </fieldset>
+          <label class="check"><input type="checkbox" name="enabled" value="1" checked={value.enabled} /> On</label>
+          <div class="actions">
+            <button type="submit" name="do" value="save">{editing ? 'Save' : 'Add it'}</button>
+            {editing && <a class="button ghost" href="/admin/webhooks/rules">Cancel editing</a>}
+          </div>
+        </form>
+      </section>
+    </>
+  )}
+</Admin>

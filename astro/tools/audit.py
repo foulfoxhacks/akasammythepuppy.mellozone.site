@@ -45,14 +45,9 @@ BASE = "https://akasammythepuppy.me"
 WORKER_CONTENT_LINKS = {f"/api/social-poller/content/{platform}" for platform in (
     "instagram", "tiktok", "youtube", "twitch", "bluesky", "x", "github", "facebook", "kick", "reddit"
 )}
-# The status pages are drawn by the Worker on request, so they are not in dist/. Links to them are
-# checked against the Worker's own route pattern (STATUS_PAGE in worker/src/site-paths.js), read
-# here so the two can't drift apart.
-_status_source = (SOURCE / "worker" / "src" / "site-paths.js").read_text(encoding="utf-8")
-_status_match = re.search(r"export const STATUS_PAGE = /(.+)/;", _status_source)
-if not _status_match:
-    raise SystemExit("audit: STATUS_PAGE not found in worker/src/site-paths.js")
-WORKER_PAGE = re.compile(_status_match.group(1))
+# The status pages the Worker renders from D1 (worker/src/status-pages.js), each requested by the
+# public-routes test in tools/test-status-monitor.mjs. Exact paths only.
+WORKER_STATUS_LINKS = {"/status/", "/status/incidents/", "/status/maintenance/", "/status/methodology/"}
 ROBOTS = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 ROUTES = {
     "index.html": "/",
@@ -537,7 +532,7 @@ for relative, route in ROUTES.items():
             errors.append(f"{relative}: official profile link {index} lacks XFN rel=me")
         if href.startswith(("http://", "https://", "mailto:", "tel:")):
             continue
-        if href in WORKER_CONTENT_LINKS or WORKER_PAGE.fullmatch(href.split("#", 1)[0]):
+        if href in WORKER_CONTENT_LINKS or href in WORKER_STATUS_LINKS:
             continue
         if href.startswith("#"):
             if href[1:] not in parser.ids:

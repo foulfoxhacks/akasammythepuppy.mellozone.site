@@ -1269,6 +1269,7 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.match(paused, /Mello Zone/);
   assert.doesNotMatch(paused, /The Foxxo Den/);
   assert.match(paused, /Checking engine/);
+  assert.match(paused, /Scheduled probes per day/);
   const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'status.monitor.%' ORDER BY id`).all()).results.map((row) => row.action);
   assert.deepEqual(audit, ['status.monitor.seed', 'status.monitor.run', 'status.monitor.pause']);
 });
@@ -1290,6 +1291,7 @@ test('A monitor is added, tested without saving, edited, retired and deleted thr
   const page = await (await get('/admin/status/monitors/radio-api?saved=1')).text();
   assert.match(page, /Added\. Its first check runs within a minute\./);
   assert.match(page, /value="120" selected/);
+  assert.match(page, /<label class="field" for="m-depends"><span>Depends on<\/span>/);
   await post('/admin/status/monitors/radio-api', { ...fields, interval_minutes: '360', do: 'save' });
   assert.equal((await db.prepare(`SELECT interval_minutes, revision FROM status_monitors WHERE id = 'radio-api'`).first()).interval_minutes, 360);
   const copy = await (await get('/admin/status/monitors/new?from=radio-api')).text();

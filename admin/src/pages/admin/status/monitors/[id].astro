@@ -8,7 +8,7 @@ import State from '../../../../components/State.astro';
 import { backendJson } from '../../../../lib/backend.js';
 import { when } from '../../../../lib/format.js';
 import { STATE_LABELS, consoleState, every, latencyPoints, pct, sparkBars } from '../../../../lib/status-ui.js';
-import { DEFAULT_INTERVAL, DNS_TYPES, IMPACTS, INTERVALS, KINDS, LIMITS, SITE, checkMonitor, dailyHistories, deleteMonitor, getMonitor, latencyPercentiles, listMonitors, newHeartbeatToken, recentChecks, retireMonitor, runMonitorNow, runProbe, saveMonitor, setMonitorEnabled, windowStats } from '../../../../../../astro/worker/src/status-monitor.js';
+import { DEFAULT_INTERVAL, DNS_TYPES, ENVIRONMENTS, IMPACTS, INTERVALS, KINDS, LIMITS, SITE, checkMonitor, dailyHistories, deleteMonitor, getMonitor, latencyPercentiles, listMonitors, newHeartbeatToken, recentChecks, retireMonitor, runMonitorNow, runProbe, saveMonitor, setMonitorEnabled, windowStats } from '../../../../../../astro/worker/src/status-monitor.js';
 
 const identity = Astro.locals.identity;
 const db = env.SITE_DB;
@@ -27,7 +27,7 @@ if (!creating && !monitor) {
   Astro.response.status = 404;
 }
 
-const FIELDS = ['id', 'name', 'service_group', 'description', 'kind', 'target', 'method', 'expect_status', 'keyword', 'keyword_mode', 'json_path', 'json_expect', 'dns_type', 'timeout_ms', 'interval_minutes', 'degraded_ms', 'fail_threshold', 'recover_threshold', 'impact', 'heartbeat_grace_minutes', 'sort_order'];
+const FIELDS = ['id', 'name', 'service_group', 'description', 'owner', 'environment', 'depends_on', 'kind', 'target', 'method', 'expect_status', 'keyword', 'keyword_mode', 'json_path', 'json_expect', 'dns_type', 'timeout_ms', 'interval_minutes', 'degraded_ms', 'fail_threshold', 'recover_threshold', 'impact', 'heartbeat_grace_minutes', 'sort_order'];
 
 if (Astro.request.method === 'POST' && (creating || monitor)) {
   const form = await Astro.request.formData();
@@ -97,13 +97,14 @@ if (Astro.url.searchParams.get('saved') === '1' && !message) message = 'Added. I
 
 const now = Date.now();
 const kindParam = Astro.url.searchParams.get('kind');
-const blank = { id: '', name: '', service_group: 'Websites', description: '', kind: KINDS.some((kind) => kind.id === kindParam) ? kindParam : 'http', target: 'https://', method: 'GET', expect_status: '200-299', keyword: '', keyword_mode: 'contains', json_path: '', json_expect: '', dns_type: 'A', timeout_ms: 8000, interval_minutes: DEFAULT_INTERVAL, degraded_ms: 0, fail_threshold: 2, recover_threshold: 2, impact: 'major', heartbeat_grace_minutes: 10, sort_order: 100, enabled: true, public: true };
+const blank = { id: '', name: '', service_group: 'Websites', description: '', owner: 'Sammy', environment: 'production', depends_on: '', kind: KINDS.some((kind) => kind.id === kindParam) ? kindParam : 'http', target: 'https://', method: 'GET', expect_status: '200-299', keyword: '', keyword_mode: 'contains', json_path: '', json_expect: '', dns_type: 'A', timeout_ms: 8000, interval_minutes: DEFAULT_INTERVAL, degraded_ms: 0, fail_threshold: 2, recover_threshold: 2, impact: 'major', heartbeat_grace_minutes: 10, sort_order: 100, enabled: true, public: true };
 const source = creating && Astro.url.searchParams.get('from') ? await getMonitor(db, Astro.url.searchParams.get('from')).catch(() => null) : null;
 const copy = source ? { ...source, id: '', name: `${source.name} (copy)`, enabled: false, public: Boolean(source.public) } : null;
 const value = typed ?? copy ?? (monitor ? { ...monitor, enabled: Boolean(monitor.enabled), public: Boolean(monitor.public) } : blank);
 const v = (key) => String(value[key] ?? '');
 const invalid = (field) => (errorField === field ? 'true' : undefined);
 
+const others = (await listMonitors(db).catch(() => [])).filter((item) => item.id !== monitor?.id);
 let checks = [];
 let days = [];
 let percentiles = null;
@@ -235,6 +236,11 @@ const title = creating ? 'Add a monitor' : monitor ? monitor.name : 'Monitor not
               )}
               <label class="field" for="m-group"><span>Group</span><input id="m-group" name="service_group" type="text" maxlength={LIMITS.group} value={v('service_group')} list="m-groups" /><datalist id="m-groups"><option value="Websites" /><option value="Projects" /><option value="Game servers" /><option value="APIs" /><option value="Monitoring" /></datalist></label>
               <label class="field" for="m-sort"><span>Order in its group</span><input id="m-sort" name="sort_order" type="number" min="0" max="999" value={v('sort_order')} /></label>
+            </div>
+            <div class="two-col">
+              <label class="field" for="m-owner"><span>Owner</span><input id="m-owner" name="owner" type="text" maxlength="60" value={v('owner')} /><small>Who fixes it. Shown only here.</small></label>
+              <label class="field" for="m-env"><span>Environment</span><select id="m-env" name="environment">{ENVIRONMENTS.map((name) => <option value={name} selected={v('environment') === name}>{name}</option>)}</select></label>
+              <label class="field" for="m-depends"><span>Depends on</span><select id="m-depends" name="depends_on" aria-invalid={invalid('depends_on')}><option value="">Nothing monitored</option>{others.map((item) => <option value={item.id} selected={v('depends_on') === item.id}>{item.name}</option>)}</select><small>When both are down, its page says the outage most likely comes from there.</small></label>
             </div>
             <label class="field" for="m-description"><span>Description <small>(shown on its public page)</small></span><input id="m-description" name="description" type="text" maxlength={LIMITS.description} value={v('description')} /></label>
             <label class="check"><input type="checkbox" name="enabled" value="1" checked={value.enabled} /> Checking is on</label>

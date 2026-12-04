@@ -170,6 +170,24 @@ const uptimeTitle = (stats) => (stats.ratio === null ? 'No checks yet' : `${pct(
             <dt>Waiting for confirmation</dt><dd>{health.confirming ? `${health.confirming} (a failure or recovery is re-checked a minute later)` : 'None'}</dd>
             <dt>Messages not yet sent</dt><dd>{health.pendingDeliveries}{health.oldestPending ? ` · oldest queued ${when(health.oldestPending)}` : ''} · <a href="/admin/webhooks#deliveries">deliveries</a></dd>
           </dl>
+          {health.budget && (
+            <div class="table-wrap">
+              <table>
+                <caption class="sub">Workload, last 24 hours or as scheduled ({health.enabled} monitors on; {health.confirmationsToday} confirmation and {health.manualToday} manual checks today)</caption>
+                <thead><tr><th scope="col">Measure</th><th scope="col">Amount</th><th scope="col">Limit</th><th scope="col">Share</th></tr></thead>
+                <tbody>
+                  {health.budget.map((line) => (
+                    <tr>
+                      <td data-label="Measure">{line.label}<br /><small>{line.note}</small></td>
+                      <td data-label="Amount">{line.used.toLocaleString('en-US')}</td>
+                      <td data-label="Limit">{line.limit.toLocaleString('en-US')}</td>
+                      <td data-label="Share"><span class:list={[line.share > 0.5 ? 'tone-bad' : line.share > 0.2 ? 'tone-warn' : null]}>{(line.share * 100).toFixed(line.share < 0.01 ? 2 : 1)}%</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <p class="sub">The site’s clock turns every minute and runs at most four due checks per turn, two at a time, so other site jobs stay on time. A check is a single request from Cloudflare’s network: at a two-hour interval an outage can start up to two hours before it is first seen.</p>
         </section>
       )}
@@ -205,6 +223,7 @@ const uptimeTitle = (stats) => (stats.ratio === null ? 'No checks yet' : `${pct(
                     <td data-label="Monitor">
                       <a href={`/admin/status/monitors/${monitor.id}`}><strong>{monitor.name}</strong></a>
                       {!monitor.public && <span class="tag warn">private</span>}
+                      {monitor.environment && monitor.environment !== 'production' && <span class="tag">{monitor.environment}</span>}
                       <br /><small>{kindLabel(monitor.kind)} · <span class="mono">{targetLabel(monitor)}</span></small>
                     </td>
                     <td data-label="State">

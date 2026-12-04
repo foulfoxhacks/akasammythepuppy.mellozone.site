@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import {
   acceptHeartbeat, checkMaintenance, checkMonitor, checkTarget, createIncident, getIncident, getMonitor, hostProblem, incidentUpdates, isStale, listIncidents,
   newHeartbeatToken, nextState, overall, runDueMonitors, runMonitorNow, runProbe, saveMaintenance, saveMonitor, statusMatcher, valueAt, windowStats, dailyHistories,
-  engineHealth, retireMonitor, setIncidentFollowUp, addIncidentUpdate, listMonitors
+  engineHealth, workloadBudget, retireMonitor, setIncidentFollowUp, addIncidentUpdate, listMonitors
 } from '../worker/src/status-monitor.js';
 import { availableAt, channelWants, checkChannel, sampleEvent, checkDestination, formatMessage, queueEvent, renderTemplate, replayDelivery, saveChannel } from '../worker/src/notify-events.js';
 import { checkSchedule, fromLocalInput, nextRun, runSchedules, saveSchedule, toLocalInput } from '../worker/src/notify-schedules.js';
@@ -278,10 +278,10 @@ test('job-failure events finally reach the channels subscribed to them', async (
 
 test('GitHub deliveries are verified, summarised once and queued', async () => {
   const env = environment();
-  await saveChannel(env.SITE_DB, checkChannel({id: 'gh', name: 'GitHub', kind: 'discord', events: ['github.*'], repos: 'foulfoxhacks/akasammythepuppy.mellozone.site', enabled: '1'}).value, {creating: true});
+  await saveChannel(env.SITE_DB, checkChannel({id: 'gh', name: 'GitHub', kind: 'discord', events: ['github.*'], repos: 'foulfoxhacks/MelloGram', enabled: '1'}).value, {creating: true});
   const secret = await createHookSecret(env);
   const payload = JSON.stringify({ref: 'refs/heads/main', compare: 'https://github.com/x/compare', pusher: {name: 'foulfoxhacks'}, sender: {login: 'foulfoxhacks'},
-    repository: {full_name: 'foulfoxhacks/akasammythepuppy.mellozone.site', html_url: 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site'},
+    repository: {full_name: 'foulfoxhacks/MelloGram', html_url: 'https://github.com/foulfoxhacks/MelloGram'},
     commits: [{id: 'abcdef1234567', message: 'Add status pages\n\nLong body', author: {username: 'foulfoxhacks'}}]});
   const signature = `sha256=${createHmac('sha256', secret).update(payload).digest('hex')}`;
   const request = (sig) => new Request('https://akasammythepuppy.me/api/hooks/github', {method: 'POST', body: payload, headers: {'content-type': 'application/json', 'x-github-event': 'push', 'x-github-delivery': '72d3162e-cc78-11e3-81ab-4c9367dc0958', 'x-hub-signature-256': sig}});
@@ -292,7 +292,7 @@ test('GitHub deliveries are verified, summarised once and queued', async () => {
   assert.equal((await (await githubHookRequest(request(signature), env, {now: NOW})).json()).duplicate, true);
   const queued = JSON.parse(env.SITE_DB.raw.prepare('SELECT payload FROM notify_outbox').get().payload);
   assert.equal(queued.type, 'github.push');
-  assert.match(queued.title, /pushed 1 commit to foulfoxhacks\/akasammythepuppy\.mellozone\.site:main/);
+  assert.match(queued.title, /pushed 1 commit to foulfoxhacks\/MelloGram:main/);
   assert.equal(await validSignature(secret, new TextEncoder().encode(payload), signature), true);
   assert.equal(summarize('pull_request', {action: 'labeled'}), null);
   assert.equal(summarize('pull_request', {action: 'closed', pull_request: {number: 3, title: 'T', merged: true}}).fields.action, 'merged');
@@ -358,6 +358,12 @@ test('the public pages answer in HTML, JSON, Atom, iCal and SVG, and the subdoma
   assert.equal(redirect.headers.get('location'), 'https://akasammythepuppy.me/status/services/site-home/?x=1');
   assert.equal(statusHostRedirect(new URL('https://status.akasammythepuppy.me/')).headers.get('location'), 'https://akasammythepuppy.me/status/');
   assert.equal(statusHostRedirect(new URL('https://akasammythepuppy.me/status/')), null);
+  // The exact pages tools/audit.py lets the site link to (WORKER_STATUS_LINKS) all answer with HTML.
+  for (const pathname of ['/status/', '/status/incidents/', '/status/maintenance/', '/status/methodology/']) {
+    const page = await get(pathname);
+    assert.equal(page.status, 200, pathname);
+    assert.match(page.headers.get('content-type'), /^text\/html/, pathname);
+  }
   assert.equal(await statusRequest(new Request('https://akasammythepuppy.me/about/'), env, new URL('https://akasammythepuppy.me/about/')), null);
   for (const pathname of ['/status/', '/status/incidents/', '/status/services/site-home/', `/status/incidents/${slug}/`]) assert.ok(isIndexablePath(pathname), pathname);
   for (const pathname of ['/status/feed.atom', '/status/badge/site-home', '/status/api/v1/summary.json']) assert.equal(isIndexablePath(pathname), false, pathname);
@@ -481,4 +487,48 @@ test('a timeout is reported as uncertain, addresses never reach the log, and the
   assert.equal(stored.template, 'Old: {{monitor}}');
   assert.match(JSON.stringify(formatMessage(channel, stored)), /Old: OpenRadio Network/);
   assert.equal(sampleEvent('github.release').fields.repo, 'foulfoxhacks/betteryts');
+});
+
+test('migrations 0005 and 0006 upgrade a database built from 0001 to 0004, keep its rows, and match the snapshot', async () => {
+  const db = new DatabaseSync(':memory:');
+  const folder = path.join(root, 'migrations');
+  const files = (await fs.readdir(folder)).filter((file) => /^\d{4}_.*\.sql$/.test(file)).sort();
+  const read = (file) => fs.readFile(path.join(folder, file), 'utf8');
+  const at = files.indexOf('0005_status_monitoring.sql');
+  assert.deepEqual(files.slice(at), ['0005_status_monitoring.sql', '0006_status_monitor_ownership.sql']);
+  for (const file of files.slice(0, at)) db.exec(await read(file));
+  db.prepare(`INSERT INTO guestbook (id, name, message, created_at, status) VALUES ('g1', 'Fennec', 'Hi', '2026-11-01T00:00:00Z', 'approved')`).run();
+  db.prepare(`INSERT INTO jobs (name, every_minutes, next_run_at, last_status) VALUES ('social-feed', 60, '2026-12-04T15:00:00Z', 'ok')`).run();
+  db.prepare(`INSERT INTO automation_event_outbox (id, event_type, event_version, occurred_at, event_json, visibility, status, available_at, correlation_id, created_at)
+    VALUES ('e1', 'system.job.failed', 1, '2026-12-04T14:00:00Z', '{}', 'internal', 'pending', '2026-12-04T14:00:00Z', 'c1', '2026-12-04T14:00:00Z')`).run();
+  const rows = (table) => db.prepare(`SELECT * FROM ${table}`).all();
+  const snapshot = ['guestbook', 'jobs', 'automation_event_outbox'].map(rows);
+  const tablesBefore = db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().length;
+  db.exec(migration);
+  db.exec(migration);
+  // A monitor saved under 0005 alone keeps working once 0006 adds its columns.
+  db.prepare(`INSERT INTO status_monitors (id, name, kind, next_due_at, created_at, updated_at) VALUES ('m', 'M', 'http', 'x', 'x', 'x')`).run();
+  db.exec(await read('0006_status_monitor_ownership.sql'));
+  assert.deepEqual(['guestbook', 'jobs', 'automation_event_outbox'].map(rows), snapshot, 'existing rows are untouched');
+  assert.equal(db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().length - tablesBefore, 11);
+  const monitor = db.prepare('SELECT * FROM status_monitors').get();
+  assert.deepEqual([monitor.interval_minutes, monitor.environment, monitor.owner, monitor.depends_on], [120, 'production', '', '']);
+  const columns = (database, table) => database.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name).sort();
+  const reference = new DatabaseSync(':memory:');
+  reference.exec(schema);
+  for (const table of ['status_monitors', 'status_checks', 'status_incidents', 'github_deliveries', 'notify_outbox']) {
+    assert.deepEqual(columns(db, table), columns(reference, table), `${table} matches tools/site-db.sql`);
+  }
+});
+
+test('a dependency must exist, can’t be itself and can’t loop; the budget stays within the free limits', () => {
+  const existing = [{id: 'api', depends_on: ''}, {id: 'web', depends_on: 'api'}];
+  const base = {name: 'X', kind: 'http', target: 'https://akasammythepuppy.me/'};
+  assert.equal(checkMonitor({...base, id: 'fresh', depends_on: 'missing'}, {existing}).field, 'depends_on');
+  assert.equal(checkMonitor({...base, depends_on: 'api'}, {existing, id: 'api'}).error, 'A monitor can’t depend on itself.');
+  assert.match(checkMonitor({...base, depends_on: 'web'}, {existing, id: 'api'}).error, /loop/);
+  assert.equal(checkMonitor({...base, id: 'fresh', depends_on: 'web', environment: 'staging', owner: 'Sammy'}, {existing}).value.environment, 'staging');
+  const twenty = workloadBudget({plannedProbes: 20 * 12, checksToday: 260, deliveriesToday: 30});
+  assert.equal(twenty[0].used, 240, '20 monitors every two hours make 240 probes a day');
+  assert.ok(twenty.every((line) => line.share < 0.1));
 });

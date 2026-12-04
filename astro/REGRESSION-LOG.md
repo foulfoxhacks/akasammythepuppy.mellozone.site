@@ -1,5 +1,22 @@
 # Screaming Frog follow-up regression log
 
+## Main after #23 and #24: hostname scan and status clock — 2026-12-04
+
+- **Failure:** at `d86a6b0`, both `Validate Astro Cloudflare Worker` and `Google Search Discovery`
+  stopped at the stale-hostname scan: `Old production hostname remains in the Astro project`. The
+  status-monitoring webhook test used this repository's full name (owner and the old hostname) as
+  fixture data, and the scan exempts it only inside a `github.com/` link. The fixture now uses
+  `foulfoxhacks/MelloGram`, which the same file already uses.
+- **Failure behind it:** after 15:00 UTC, `test:worker` failed on `one turn of the status clock
+  runs checks and delivers what they queued` (`deliveries: 1 sent` missing). It passed earlier in
+  the day. `runDueMonitors` queues alerts at the real time a check finishes, but `runStatusClock`
+  delivered only what was due by the tick's start, the test's fixed `NOW`. Once the real clock
+  passed `NOW`, the alert was never due. In production, a fresh alert waited a tick for the same
+  reason. `runStatusClock` now delivers as of the later of the two times.
+- **Checks:** the hostname scan finds nothing. `test-status-monitor.mjs` passes 25 of 25.
+  `npm run test:delivery`, `npm run build`, `npm run test:worker`, `npm run test:built` and
+  `python tools/audit.py` all passed.
+
 ## Social preview over the 300 KB audit limit — 2026-12-04
 
 - **Failure:** from `104a44f` ("Update latest social content") the `Validate Astro Cloudflare
@@ -18,19 +35,6 @@
   WebPs, and checks that a noisy 1000px photo encodes under the budget. `npm run test:delivery`
   (263 passed), `npm run build`, `npm run test:worker`, `npm run test:built` and
   `python tools/audit.py` all passed.
-- **Second failure after merging `07f5515`:** with #22 merged, the audit also failed on
-  `changelog/status-page-and-alerts`: `link target missing /status/` and `/status/methodology/`.
-  The Worker draws those pages on request, so they are never in `dist/`. `main`'s own Validate
-  run failed on this too. The audit now accepts an internal link when it matches the Worker's own
-  route pattern, `STATUS_PAGE` in `worker/src/site-paths.js`. It reads that pattern from the file,
-  so the two can't drift apart. It still rejects a made-up path such as `/status/nope/`.
-- **Third failure, from the clock:** after 15:00 UTC, `test:worker` failed on
-  `one turn of the status clock runs checks and delivers what they queued` (`deliveries: 1 sent`
-  missing). It passed earlier in the day. `runDueMonitors` records results and queues alerts at
-  the real time a check finishes. `runStatusClock` then delivered only what was due by the tick's
-  start (the test's fixed `NOW`). Once the real clock passed `NOW`, the alert was never due. In
-  production, an alert waited a tick, about a minute, for the same reason. `runStatusClock` now
-  delivers as of the later of the two times. `test-status-monitor.mjs` passes 23 of 23.
 ## Status monitoring, incidents and alerts — 2026-12-04
 
 - **Scope:** migration 0005 (additive), public `/status/` pages, feeds, JSON, badges and the
@@ -38,7 +42,7 @@
   console pages under `/admin/status` and `/admin/webhooks`; Discord, Slack and signed webhook
   delivery with an outbox; timed messages; the GitHub webhook at `/api/hooks/github`. Failed site
   jobs (`system.job.failed`) now reach subscribed channels instead of only the Internal events page.
-- **Checks:** `astro/tools/test-status-monitor.mjs` (23 tests, in `test:worker`) covers target
+- **Checks:** `astro/tools/test-status-monitor.mjs` (25 tests, in `test:worker`) covers target
   rules, the state machine, one-minute confirmation and its time accounting, a repeated alarm
   recording nothing twice, maintenance suppression, heartbeats, stale data shown as unknown,
   retirement, channel filters and quiet hours, Discord/Slack/webhook formats, signing, backoff,
@@ -54,6 +58,21 @@
 - **Test fixes:** the admin unit and built tests listed the sidebar groups and now include
   "Status and alerts". The first built run failed in setup because `outboundService` was passed to
   Miniflare after option conversion; it now goes through `convertV4MiniflareOptions`.
+- **Follow-up (same day):** monitors gained owner, environment and a dependency (checked for
+  loops; a public service page names a public dependency and says when an outage most likely comes
+  from it). The engine panel shows the day's workload against the Workers Free limits. The status
+  footer links Bluesky, which is hosted independently of the site. The three columns are in a new
+  migration, `0006_status_monitor_ownership.sql`, because 0005 was already merged to main. A new
+  test builds a database from migrations 0001 to 0004 with rows in `guestbook`, `jobs` and
+  `automation_event_outbox`, applies 0005 twice and then 0006, finds those rows unchanged and 11
+  tables added, and checks the status tables' columns against `tools/site-db.sql`. Main (with PR #21) was
+  merged into the branch; the only conflict was this log, where both entries were kept.
+- **Release audit:** the audit checks each internal link against the build, and the changelog
+  entry links `/status/` and `/status/methodology/`, which the Worker renders. `tools/audit.py` now
+  allows exactly four Worker status paths (`WORKER_STATUS_LINKS`), and the status test requests each
+  of them. After the merge, creator delivery 263, Worker 390 and built 2,671 tests passed; admin unit
+  28 and built 70 passed; both dry runs passed. The audit's only remaining finding is the 405 KB
+  Bluesky preview committed to main in 104a44f, fixed separately.
 - **Not verified here:** a staging run against real destinations, the migration applied to a copy
   of the production database, and the end-to-end demonstration in the blueprint (Stage 2 onward).
 

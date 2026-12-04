@@ -1,5 +1,6 @@
 ---
 title: "Admin SEO filters distinguish translations and root sitemap coverage"
+searchTitle: "Admin SEO filters and sitemap coverage"
 summary: "The SEO report has separate views for translated pages and pages outside the root sitemap. Unknown filter names open the full list."
 description: "The creator console now distinguishes language routes from root sitemap membership when reviewing a build’s search readiness."
 date: 2026-12-04

@@ -176,6 +176,20 @@ Apply migrations `0005_status_monitoring.sql` and `0006_status_monitor_ownership
 release; they only add tables and columns. The console's
 new routes are forwarded by the creator Worker (`CONSOLE_PATHS`), so deploy the console first.
 
+Migration `0007_seo_history_and_alert_rules.sql` adds `seo_snapshots` (the SEO page's daily
+history) and `notify_rules` (alert rules). Until it is applied, the SEO page shows no history and
+channels work on their own filters alone.
+
+### Demo
+
+`node tools/demo-status-e2e.mjs`, from `astro/`, runs the status system end to end on this machine:
+it creates a fresh local D1 in a temporary folder (`wrangler d1 migrations apply --local`), takes
+its bindings from wrangler's local runtime, adds a monitor whose site answers 503 and a signed
+webhook channel, and runs the status clock until the incident opens and its alert reaches a stub
+webhook, then lets the site recover until the incident is resolved, printing each turn. Every
+request goes to an in-process stub; any other address is refused, so it never reaches production
+or sends a real notification. It deletes the temporary folder when it finishes.
+
 ## Scheduled work without new cron triggers
 
 <!-- /coderabbit-ai-generated:v1 -->

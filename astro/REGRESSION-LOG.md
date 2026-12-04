@@ -18,6 +18,19 @@
   WebPs, and checks that a noisy 1000px photo encodes under the budget. `npm run test:delivery`
   (263 passed), `npm run build`, `npm run test:worker`, `npm run test:built` and
   `python tools/audit.py` all passed.
+- **Second failure after merging `07f5515`:** with #22 merged, the audit also failed on
+  `changelog/status-page-and-alerts`: `link target missing /status/` and `/status/methodology/`.
+  The Worker draws those pages on request, so they are never in `dist/`. `main`'s own Validate
+  run failed on this too. The audit now accepts an internal link when it matches the Worker's own
+  route pattern, `STATUS_PAGE` in `worker/src/site-paths.js`. It reads that pattern from the file,
+  so the two can't drift apart. It still rejects a made-up path such as `/status/nope/`.
+- **Third failure, from the clock:** after 15:00 UTC, `test:worker` failed on
+  `one turn of the status clock runs checks and delivers what they queued` (`deliveries: 1 sent`
+  missing). It passed earlier in the day. `runDueMonitors` records results and queues alerts at
+  the real time a check finishes. `runStatusClock` then delivered only what was due by the tick's
+  start (the test's fixed `NOW`). Once the real clock passed `NOW`, the alert was never due. In
+  production, an alert waited a tick, about a minute, for the same reason. `runStatusClock` now
+  delivers as of the later of the two times. `test-status-monitor.mjs` passes 23 of 23.
 ## Status monitoring, incidents and alerts — 2026-12-04
 
 - **Scope:** migration 0005 (additive), public `/status/` pages, feeds, JSON, badges and the

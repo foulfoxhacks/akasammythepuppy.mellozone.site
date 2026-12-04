@@ -14,7 +14,9 @@ import {
   CACHE_DIR, FEED_PATH, FETCHERS, HIDDEN_KEY, MAX_DOWNLOADS, MAX_IMAGE_BYTES, blueskyItems, imageSize, imageType, instagramItems,
   refreshNow, refreshSocialFeed, resolveSource, selectFeedItems, setHidden, socialStatus, tiktokItems, youtubeItems
 } from '../worker/src/social-feed.js';
-import { convertFeedImages, needsConversion } from './convert-feed-images.mjs';
+import { convertFeedImages, needsConversion, MAX_PREVIEW_BYTES } from './convert-feed-images.mjs';
+import { MAX_PREVIEW_BYTES as ENCODER_BUDGET, optimizeImageBuffer } from './image-cache.mjs';
+import sharp from 'sharp';
 
 const {privateKey} = generateKeyPairSync('rsa', {modulusLength: 2048});
 const PEM = privateKey.export({type: 'pkcs1', format: 'pem'});
@@ -235,18 +237,61 @@ test('the build converts committed images to WebP, and writes nothing when there
     await fs.writeFile(path.join(options.directory, `${options.filenamePrefix}-c.webp`), 'webp');
     return {image: `${options.publicPrefix}${options.filenamePrefix}-c.webp`, imageWidth: 960, imageHeight: 540};
   }});
-  assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 2, kept: 0});
+  assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 2, kept: 0, dropped: 0});
   const written = JSON.parse(await fs.readFile(feed, 'utf8'));
   assert.deepEqual(written.items[0], {platform: 'tiktok', image: '/assets/social-cache/tiktok-c.webp', imageWidth: 960, imageHeight: 540});
   assert.deepEqual(written.items[2], {platform: 'bluesky', image: '/assets/social-cache/bluesky-c.webp', imageWidth: 960, imageHeight: 540}, 'an oversized WebP is resized too');
   await assert.rejects(fs.access(path.join(directory, 'tiktok-a.jpg')), 'the original is removed');
   await assert.rejects(fs.access(path.join(directory, 'bluesky-oversize.webp')), 'and so is the oversized one');
   const stat = await fs.stat(feed);
-  assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 0, kept: 0});
+  assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 0, kept: 0, dropped: 0});
   assert.equal((await fs.stat(feed)).mtimeMs, stat.mtimeMs, 'untouched the second time');
   written.items[0].image = '/assets/social-cache/tiktok-d.png';
   await fs.writeFile(feed, JSON.stringify(written));
-  assert.deepEqual(await convertFeedImages({feed, directory, load: async () => { throw new Error('no sharp'); }}), {converted: 0, kept: 1}, 'without sharp the original stays');
+  assert.deepEqual(await convertFeedImages({feed, directory, load: async () => { throw new Error('no sharp'); }}), {converted: 0, kept: 1, dropped: 0}, 'without sharp the original stays');
+});
+
+test('a cached preview over 300 KB is encoded again even as a sized WebP, and dropped if it cannot fit', async () => {
+  assert.equal(MAX_PREVIEW_BYTES, 300_000, 'the release audit refuses previews over 300 KB');
+  assert.equal(ENCODER_BUDGET, MAX_PREVIEW_BYTES);
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'feed-images-cap-'));
+  const feed = path.join(directory, 'social-feed.json');
+  const items = [
+    {platform: 'bluesky', image: '/assets/social-cache/bluesky-big.webp', imageWidth: 900, imageHeight: 900},
+    {platform: 'bluesky', image: '/assets/social-cache/bluesky-huge.webp', imageWidth: 900, imageHeight: 900},
+    {platform: 'bluesky', image: '/assets/social-cache/bluesky-small.webp', imageWidth: 900, imageHeight: 900}
+  ];
+  assert.deepEqual(items.map(needsConversion), [false, false, false], 'sized WebPs pass on their dimensions alone');
+  await fs.writeFile(feed, JSON.stringify({items}));
+  await fs.writeFile(path.join(directory, 'bluesky-big.webp'), Buffer.alloc(MAX_PREVIEW_BYTES + 1));
+  await fs.writeFile(path.join(directory, 'bluesky-huge.webp'), Buffer.alloc(MAX_PREVIEW_BYTES + 2));
+  await fs.writeFile(path.join(directory, 'bluesky-small.webp'), Buffer.alloc(MAX_PREVIEW_BYTES));
+  const budgets = [];
+  const load = async () => ({writeOptimizedCacheImage: async (buffer, options) => {
+    budgets.push(options.maxBytes);
+    if (buffer.length > MAX_PREVIEW_BYTES + 1) throw new Error('over the budget');
+    await fs.writeFile(path.join(options.directory, 'bluesky-fit.webp'), 'webp');
+    return {image: `${options.publicPrefix}bluesky-fit.webp`, imageWidth: 768, imageHeight: 768};
+  }});
+  assert.deepEqual(await convertFeedImages({feed, directory, load}), {converted: 1, kept: 0, dropped: 1});
+  assert.deepEqual(budgets, [MAX_PREVIEW_BYTES, MAX_PREVIEW_BYTES]);
+  const written = JSON.parse(await fs.readFile(feed, 'utf8')).items;
+  assert.deepEqual(written[0], {platform: 'bluesky', image: '/assets/social-cache/bluesky-fit.webp', imageWidth: 768, imageHeight: 768});
+  assert.deepEqual(written[1], {platform: 'bluesky', image: null, imageWidth: null, imageHeight: null}, 'no picture rather than a failed deploy');
+  assert.equal(written[2].image, '/assets/social-cache/bluesky-small.webp', 'a file at the limit is left alone');
+  await assert.rejects(fs.access(path.join(directory, 'bluesky-big.webp')));
+  await assert.rejects(fs.access(path.join(directory, 'bluesky-huge.webp')));
+});
+
+test('the encoder keeps a noisy photo under the preview budget, and throws when it cannot', async () => {
+  const noise = Buffer.alloc(1000 * 1000 * 3);
+  for (let index = 0; index < noise.length; index += 1) noise[index] = (index * 2654435761) >>> 24;
+  const source = await sharp(noise, {raw: {width: 1000, height: 1000, channels: 3}}).webp({quality: 95}).toBuffer();
+  assert.ok(source.length > MAX_PREVIEW_BYTES, 'the fixture starts over the budget');
+  const result = await optimizeImageBuffer(source, {maxWidth: 960, maxHeight: 960, quality: 80});
+  assert.ok(result.data.length <= MAX_PREVIEW_BYTES, `${result.data.length} bytes`);
+  assert.ok(result.width <= 960 && result.height <= 960);
+  await assert.rejects(optimizeImageBuffer(source, {maxBytes: 100}), /over the 100-byte budget/);
 });
 
 function d1() {

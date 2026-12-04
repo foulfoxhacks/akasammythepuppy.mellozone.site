@@ -12,11 +12,16 @@ export async function runStatusClock(env, now = Date.now(), {fetchImpl = fetch} 
   const db = env.SITE_DB;
   let count;
   try { count = await db.prepare('SELECT COUNT(*) AS n FROM status_monitors').first(); } catch { return 'Waiting for migration 0005_status_monitoring.sql.'; }
-  const checks = await runDueMonitors(env, {now, fetchImpl});
+  // One clock for the whole turn: the tick's time plus what has elapsed since it began. Alerts a
+  // check queues are stamped with it, so the delivery pass below (run at the turn's end) sends them
+  // this turn instead of a minute later.
+  const started = Date.now();
+  const clock = () => now + (Date.now() - started);
+  const checks = await runDueMonitors(env, {now, fetchImpl, clock});
   const announced = await maintenanceEvents(db, now);
   const timed = await runSchedules(db, now);
   const jobs = await drainAutomationEvents(env, now);
-  const delivered = await deliverDue(env, {now, fetchImpl});
+  const delivered = await deliverDue(env, {now: clock(), fetchImpl});
   const parts = [];
   const ran = checks.filter((check) => !check.skipped);
   if (ran.length) parts.push(`${ran.length} ${ran.length === 1 ? 'check' : 'checks'} (${ran.map((check) => `${check.id} ${check.outcome}`).join(', ')})`);

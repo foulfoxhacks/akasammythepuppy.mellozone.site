@@ -533,6 +533,24 @@ test('a dependency must exist, can’t be itself and can’t loop; the budget st
   assert.ok(twenty.every((line) => line.share < 0.1));
 });
 
+test('deleting a monitor closes the automatic incident it opened alone and detaches it from shared ones', async () => {
+  const {deleteMonitor} = await import('../worker/src/status-monitor.js');
+  const env = environment();
+  await addMonitor(env, {fail_threshold: '1'});
+  await runDueMonitors(env, {now: NOW, fetchImpl: async () => response(500)});
+  const [opened] = await listIncidents(env.SITE_DB, {open: true});
+  assert.ok(opened?.automatic, 'the failure opened an automatic incident');
+  const shared = await createIncident(env.SITE_DB, {title: 'Two things down', monitorIds: ['site-home', 'other'], body: 'Looking.', author: 'sammy', now: NOW, notify: false});
+  await deleteMonitor(env.SITE_DB, 'site-home', NOW + 60000);
+  const closed = await getIncident(env.SITE_DB, opened.id);
+  assert.ok(closed.resolved_at, 'the incident is resolved');
+  assert.ok((await incidentUpdates(env.SITE_DB, opened.id)).some((update) => update.state === 'resolved' && /monitor behind this incident was removed/.test(update.body)));
+  const kept = await getIncident(env.SITE_DB, shared.id);
+  assert.equal(kept.resolved_at, null);
+  assert.deepEqual(JSON.parse(kept.monitor_ids), ['other']);
+  assert.equal((await listIncidents(env.SITE_DB, {open: true})).length, 1);
+});
+
 // ---------------------------------------------------------------------------- migration 0007
 
 const MIGRATION_0007 = '0007_seo_history_and_alert_rules.sql';

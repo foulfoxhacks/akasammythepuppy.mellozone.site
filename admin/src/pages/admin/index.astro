@@ -11,17 +11,25 @@ import { TICK_FRESH_MS, lastTick } from '../../lib/jobs.js';
 import { clock, dayLine, greeting, known, plural, todo, when } from '../../lib/format.js';
 import { STATE_LABELS, consoleState } from '../../lib/status-ui.js';
 import { listIncidents, listMonitors, statusCounts } from '../../../../astro/worker/src/status-monitor.js';
+import { seoHistory } from '../../../../astro/worker/src/seo-history.js';
+import TrendChart from '../../components/TrendChart.astro';
 
 const settle = (work) => Promise.resolve().then(work).then((value) => ({ ok: true, value }), () => ({ ok: false }));
 const now = Date.now();
-const [overview, report, activity, tick, monitorRows, incidentRows, statusFigures] = await Promise.all([
+const [overview, report, activity, tick, monitorRows, incidentRows, statusFigures, seoRows, uptimeRows] = await Promise.all([
   settle(() => backendJson(env, Astro.request, '/overview')),
   settle(() => backendJson(env, Astro.request, '/report')),
   settle(() => listAudit(env.SITE_DB, { limit: 8 })),
   settle(() => lastTick(env.SITE_DB)),
   settle(() => listMonitors(env.SITE_DB)),
   settle(() => listIncidents(env.SITE_DB, { open: true, limit: 5 })),
-  settle(() => statusCounts(env.SITE_DB, now))
+  settle(() => statusCounts(env.SITE_DB, now)),
+  settle(() => seoHistory(env.SITE_DB, 30)),
+  // Availability across every monitor, a day at a time: the share of monitored minutes that were up
+  // or degraded (degraded still answers), the way the status page counts it.
+  settle(async () => (await env.SITE_DB.prepare(`SELECT day, SUM(up_minutes) AS up, SUM(degraded_minutes) AS degraded, SUM(down_minutes) AS down,
+      SUM(latency_sum) AS latency_sum, SUM(latency_count) AS latency_count FROM status_daily WHERE day >= ? GROUP BY day ORDER BY day`)
+    .bind(new Date(now - 29 * 86400000).toISOString().slice(0, 10)).all()).results ?? [])
 ]);
 const data = overview.ok ? overview.value : { connections: {} };
 const content = report.ok ? report.value.report?.content : null;
@@ -52,6 +60,17 @@ for (const connection of Object.values(data.connections ?? {}).filter((connectio
 if (known(data.reports) && data.reports.value) attention.push({ tone: 'info', text: `${plural(data.reports.value, 'report is', 'reports are')} stored`, href: '/admin/reports', action: 'Read' });
 if (tick.ok && tick.value && !tickFresh) attention.push({ tone: 'warn', text: 'The site’s scheduler has gone quiet', href: '/admin/system', action: 'Look' });
 if (drafts) attention.push({ tone: 'info', text: `${plural(drafts, 'draft is', 'drafts are')} unpublished`, href: '/admin/content', action: 'Finish' });
+
+// Site health charts: readiness scores and availability over the last 30 days.
+const seoDays = seoRows.ok ? seoRows.value : [];
+const readiness = [['seo', 'SEO'], ['geo', 'GEO'], ['aeo', 'AEO']].map(([key, label]) => ({ label, points: seoDays.map((row) => ({ x: row.day, y: Number.isFinite(row[key]) ? row[key] : null })) }));
+const uptimeDays = uptimeRows.ok ? uptimeRows.value : [];
+const availability = [{ label: 'Available', points: uptimeDays.map((row) => { const total = row.up + row.degraded + row.down; return { x: row.day, y: total ? Math.round(((row.up + row.degraded) / total) * 1000) / 10 : null }; }) }];
+// Availability sits near 100%, so its axis starts at the round 5% below the worst day (never above
+// 95%), or every dip would flatten into the top of the chart.
+const availabilityValues = availability[0].points.map((point) => point.y).filter((value) => value !== null);
+const availabilityFloor = availabilityValues.length ? Math.max(0, Math.min(95, Math.floor(Math.min(...availabilityValues) / 5) * 5)) : 0;
+const latency = [{ label: 'Average response', points: uptimeDays.map((row) => ({ x: row.day, y: row.latency_count ? Math.round(row.latency_sum / row.latency_count) : null })) }];
 
 const tiles = [
   monitors
@@ -106,6 +125,18 @@ const tiles = [
     })}
   </div>
 
+  <h2 class="section-title">Site health, last 30 days</h2>
+  <div class="chart-pair">
+    <section class="panel" aria-labelledby="readiness-title">
+      <div class="panel-head"><h2 id="readiness-title">SEO, GEO and AEO readiness</h2><a href="/admin/seo">SEO</a></div>
+      {seoRows.ok ? <TrendChart title="SEO, GEO and AEO readiness by day" series={readiness} yMax={100} compact empty="The daily snapshot draws a line from the second day." /> : <p class="sub">Couldn’t be read just now.</p>}
+    </section>
+    <section class="panel" aria-labelledby="uptime-title">
+      <div class="panel-head"><h2 id="uptime-title">Availability</h2><a href="/admin/status">Status</a></div>
+      {uptimeRows.ok ? <TrendChart title="Share of monitored time services were available, by day" series={availability} yMin={availabilityFloor} yMax={100} unit="%" compact empty="Fills in as the monitors run each day." /> : <p class="sub">Couldn’t be read just now.</p>}
+    </section>
+  </div>
+
   <div class="dash-columns">
     <div class="dash-main">
       <section class="panel" aria-labelledby="services-title">
@@ -118,6 +149,12 @@ const tiles = [
           </ul>
         ) : <p class="sub">No monitors yet. <a href="/admin/status">Add the suggested ones</a> to start checking the site.</p>}
         {monitors && monitors.length > 8 && <p class="sub">And {monitors.length - 8} more.</p>}
+        {uptimeRows.ok && latency[0].points.some((point) => point.y !== null) && (
+          <>
+            <h3 class="chart-sub">Average response time, last 30 days</h3>
+            <TrendChart title="Average response time across services, by day" series={latency} unit=" ms" compact />
+          </>
+        )}
       </section>
 
       <section class="panel" aria-labelledby="activity-title">

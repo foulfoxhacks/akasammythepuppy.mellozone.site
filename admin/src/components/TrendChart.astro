@@ -1,0 +1,100 @@
+---
+// A daily trend as a server-rendered SVG line chart (no script, so it passes the console's script
+// policy). Up to three series share one y-axis; the colours are the validated categorical slots in
+// fixed order (--series-1..3 in admin.css). Every series is named twice over: in the legend with its
+// latest value, and by a direct label at the line's end, so identity never rests on colour. Hovering
+// a day shows a crosshair, the points and a readout; the same numbers are in the table view.
+interface Point { x: string; y: number | null }
+interface Series { label: string; /** A shorter name for the label at the line's end. */ short?: string; points: Point[] }
+interface Props {
+  title: string;
+  series: Series[];
+  /** Fixed top of the y-axis (100 for scores and percentages); omitted, a round number above the data. */
+  yMax?: number;
+  /** Fixed bottom; omitted, 0. */
+  yMin?: number;
+  unit?: string;
+  compact?: boolean;
+  /** Shown when there are fewer than two days to draw a line through. */
+  empty?: string;
+}
+const { title, series, yMax, yMin = 0, unit = '', compact = false, empty = 'A line appears once there are two days of readings.' } = Astro.props;
+const W = 520;
+const H = compact ? 160 : 220;
+const M = { top: 12, right: 84, bottom: 26, left: 44 };
+const plotW = W - M.left - M.right;
+const plotH = H - M.top - M.bottom;
+const days = [...new Set(series.flatMap((one) => one.points.filter((point) => point.y !== null).map((point) => point.x)))].sort();
+const values = series.flatMap((one) => one.points.map((point) => point.y).filter((y) => y !== null && Number.isFinite(y)));
+// Gridlines a round step apart (1, 2 or 5 times a power of ten), about four of them, and a top that
+// is a whole number of steps above the largest value.
+// With a fixed top, the step must divide the range exactly, so the top gridline is the top.
+const niceStep = (rough, range = null) => {
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const steps = [1, 2, 2.5, 5, 10, 20].map((step) => step * power).filter((step) => step >= rough);
+  return steps.find((step) => range === null || Math.abs(range / step - Math.round(range / step)) < 1e-9) ?? steps[0];
+};
+const tickStep = niceStep(((yMax ?? Math.max(...values, 1)) - yMin) / 4 || 1, yMax === undefined ? null : yMax - yMin);
+const top = yMax ?? yMin + Math.max(1, Math.ceil((Math.max(...values, 1) - yMin) / tickStep)) * tickStep;
+const ticks = Array.from({ length: Math.round((top - yMin) / tickStep) + 1 }, (_, index) => yMin + tickStep * index);
+const x = (index) => M.left + (days.length < 2 ? plotW : (plotW * index) / (days.length - 1));
+const y = (value) => M.top + plotH - ((value - yMin) / (top - yMin || 1)) * plotH;
+const label = (value) => `${Number.isInteger(value) ? value : value.toFixed(1)}${unit}`;
+const tickLabel = (value) => `${Number.isInteger(value) ? value : Number(value.toFixed(1))}${unit}`;
+const dayText = (day, long = false) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(long ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+const at = (one, day) => one.points.find((point) => point.x === day)?.y ?? null;
+const lines = series.map((one, index) => {
+  const pts = days.map((day, dayIndex) => [dayIndex, at(one, day)]).filter(([, value]) => value !== null);
+  const last = pts.at(-1);
+  return { ...one, slot: index + 1, path: pts.map(([dayIndex, value]) => `${x(dayIndex).toFixed(1)},${y(value).toFixed(1)}`).join(' '), last: last ? { cx: x(last[0]), cy: y(last[1]), value: last[1] } : null };
+});
+// End labels pushed apart so they never overlap (at least 22 units between baselines, room for the larger phone text).
+const placed = lines.filter((line) => line.last).map((line) => ({ line, ly: line.last.cy })).sort((a, b) => a.ly - b.ly);
+for (let index = 1; index < placed.length; index++) placed[index].ly = Math.max(placed[index].ly, placed[index - 1].ly + 22);
+const overflow = placed.length ? placed.at(-1).ly - (M.top + plotH) : 0;
+if (overflow > 0) for (const item of placed) item.ly -= overflow;
+const xLabels = days.length ? [...new Set([0, Math.floor((days.length - 1) / 2), days.length - 1])].filter((index) => days.length > 2 || index !== Math.floor((days.length - 1) / 2) || index === 0) : [];
+const step = days.length > 1 ? plotW / (days.length - 1) : plotW;
+const id = `tc-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+<figure class:list={['trend-chart', { compact }]} aria-labelledby={`${id}-title`}>
+  <figcaption id={`${id}-title`} class="sr-only">{title}</figcaption>
+  {series.length > 1 && (
+    <ul class="tc-legend" aria-hidden="true">
+      {lines.map((line) => <li><span class={`tc-swatch s${line.slot}`}></span>{line.label}{line.last && <strong>{label(line.last.value)}</strong>}</li>)}
+    </ul>
+  )}
+  {days.length === 0 ? <p class="sub tc-empty">{empty}</p> : (
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-title ${id}-desc`} preserveAspectRatio="xMidYMid meet">
+      <desc id={`${id}-desc`}>{lines.filter((line) => line.last).map((line) => `${line.label} ${label(line.last.value)} on ${dayText(days.at(-1), true)}`).join('; ')}{days.length > 1 ? `, over ${days.length} days from ${dayText(days[0], true)}.` : '.'}</desc>
+      {ticks.map((tick) => (
+        <g class="tc-grid">
+          <line x1={M.left} x2={M.left + plotW} y1={y(tick)} y2={y(tick)} />
+          <text x={M.left - 8} y={y(tick) + 4} text-anchor="end">{tickLabel(tick)}</text>
+        </g>
+      ))}
+      {xLabels.map((index) => <text class="tc-x" x={x(index)} y={H - 6} text-anchor={days.length < 2 ? 'end' : index === 0 ? 'start' : index === days.length - 1 ? 'end' : 'middle'}>{dayText(days[index])}</text>)}
+      {lines.map((line) => line.path.includes(' ') && <polyline class={`tc-line s${line.slot}`} points={line.path} />)}
+      {lines.map((line) => line.last && <circle class={`tc-end s${line.slot}`} cx={line.last.cx} cy={line.last.cy} r="4" />)}
+      {placed.map(({ line, ly }) => <text class="tc-label" x={line.last.cx + 10} y={ly + 4}>{series.length > 1 && <tspan class="tc-name">{`${line.short ?? line.label} `}</tspan>}<tspan class="tc-value">{label(line.last.value)}</tspan></text>)}
+      {days.map((day, index) => (
+        <g class="tc-col">
+          <title>{`${dayText(day, true)}: ${lines.map((line) => `${line.label} ${at(line, day) === null ? 'no reading' : label(at(line, day))}`).join(', ')}`}</title>
+          <rect x={Math.max(M.left, x(index) - step / 2)} y={M.top} width={Math.max(8, Math.min(step, x(index) + step / 2 - Math.max(M.left, x(index) - step / 2)))} height={plotH} />
+          <line class="tc-cross" x1={x(index)} x2={x(index)} y1={M.top} y2={M.top + plotH} />
+          {lines.map((line) => at(line, day) !== null && <circle class={`tc-dot s${line.slot}`} cx={x(index)} cy={y(at(line, day))} r="4" />)}
+        </g>
+      ))}
+    </svg>
+  )}
+  {days.length === 1 && <p class="sub tc-empty">{empty}</p>}
+  {days.length > 0 && (
+    <details class="tc-table">
+      <summary>Show as a table</summary>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Day</th>{series.map((one) => <th scope="col">{one.label}</th>)}</tr></thead>
+        <tbody>{[...days].reverse().map((day) => <tr><th scope="row">{dayText(day, true)}</th>{series.map((one) => <td>{at(one, day) === null ? '–' : label(at(one, day))}</td>)}</tr>)}</tbody>
+      </table></div>
+    </details>
+  )}
+</figure>

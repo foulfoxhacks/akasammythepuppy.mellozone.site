@@ -400,3 +400,55 @@ legend { padding: 0 .35rem; font-weight: 600; }
   .tiles-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tiles-5 > :first-child { grid-column: 1 / -1; }
 }
+
+/* Trend charts (components/TrendChart.astro). Series colours are the validated categorical slots,
+   stepped for each surface: light on --surface #fffdf9, dark on #1b1814 (dataviz palette, slots 1-3,
+   all-pairs CVD-safe). Text stays in text inks; the coloured swatch or line carries identity. */
+:root { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; } }
+:root[data-theme="light"] { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }
+.trend-chart { margin: 0; }
+.trend-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tc-legend { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; margin: 0 0 .5rem; padding: 0; list-style: none; font-size: .88rem; color: var(--muted); }
+.tc-legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.tc-legend strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tc-swatch { width: .9rem; height: .2rem; border-radius: 2px; }
+.tc-swatch.s1, .tc-line.s1, .tc-end.s1, .tc-dot.s1 { --c: var(--series-1); }
+.tc-swatch.s2, .tc-line.s2, .tc-end.s2, .tc-dot.s2 { --c: var(--series-2); }
+.tc-swatch.s3, .tc-line.s3, .tc-end.s3, .tc-dot.s3 { --c: var(--series-3); }
+.tc-swatch { background: var(--c); }
+.tc-grid line { stroke: var(--line); stroke-width: 1; }
+.tc-grid text, .tc-x { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tc-line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tc-end, .tc-dot { fill: var(--c); stroke: var(--surface); stroke-width: 2; }
+.tc-label { fill: var(--muted); font-size: 13px; }
+.tc-label .tc-value { fill: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tc-col rect { fill: transparent; }
+.tc-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; }
+.tc-dot { opacity: 0; }
+.tc-col:hover .tc-cross, .tc-col:hover .tc-dot { opacity: 1; }
+.tc-empty { margin: .25rem 0 0; font-size: .88rem; }
+.tc-table { margin-top: .5rem; font-size: .88rem; }
+.tc-table summary { cursor: pointer; color: var(--muted); }
+.tc-table table { margin-top: .5rem; }
+.tc-table td { font-variant-numeric: tabular-nums; }
+.score-tiles { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1rem; }
+.score-tile { display: grid; gap: .15rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.score-tile .score { font-size: 2.2rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.score-tile .score small { font-size: 1rem; color: var(--muted); font-weight: 600; }
+.delta { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.delta.up { color: var(--ok); } .delta.down { color: var(--bad); }
+.meter { display: block; width: 100%; height: .4rem; margin: .35rem 0 .2rem; }
+.meter-track { fill: var(--surface-2); } .meter-fill { fill: var(--muted); }
+.meter.ok .meter-fill { fill: var(--ok); } .meter.warn .meter-fill { fill: var(--warn); } .meter.bad .meter-fill { fill: var(--bad); }
+.chart-pair { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; margin-bottom: 1rem; }
+.chart-pair > .panel { margin: 0; }
+@media (max-width: 64rem) { .chart-pair, .score-tiles { grid-template-columns: minmax(0, 1fr); } }
+.chart-sub { margin: 1rem 0 .35rem; font-size: .95rem; color: var(--muted); }
+/* On a phone the chart is drawn at about half size, so its text is set larger to stay readable, and
+   the end labels show values only (the legend above names each line). */
+@media (max-width: 48rem) {
+  .tc-grid text, .tc-x { font-size: 20px; }
+  .tc-label { font-size: 21px; }
+  .tc-label .tc-name { display: none; }
+}

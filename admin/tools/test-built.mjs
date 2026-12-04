@@ -1377,7 +1377,7 @@ test('Timed messages run now without moving their schedule, and the GitHub secre
   assert.match(await (await post('/admin/webhooks/github', { do: 'secret', _csrf: ME().csrf })).text(), /gh-secret-0123456789abcdef0123456789abbeef/);
 });
 
-test('SEO draws a sparkline per metric from the daily snapshots, and says when there are none', async () => {
+test('SEO charts readiness and pages from the daily snapshots, with a table view, and says when there are none', async () => {
   await db.prepare('DELETE FROM seo_snapshots').run();
   assert.match(await (await get('/admin/seo')).text(), /No snapshots yet\./);
   for (const [day, pages, flagged, seo] of [['2026-12-01', 210, 3, 88], ['2026-12-02', 212, 1, 90], ['2026-12-03', 215, 0, 92]]) {
@@ -1385,10 +1385,13 @@ test('SEO draws a sparkline per metric from the daily snapshots, and says when t
   }
   const html = await (await get('/admin/seo')).text();
   assert.match(html, /One snapshot a day from 2026-12-01 to 2026-12-03, kept 400 days\./);
-  assert.match(html, /aria-label="Pages checked from 210 to 215"/);
-  assert.match(html, /aria-label="SEO score from 88 to 92"/);
-  assert.doesNotMatch(html, /GEO score from/, 'a metric with no numbers draws no line');
-  assert.equal((html.match(/<svg class="spark line-chart"/g) ?? []).length, 4);
+  assert.equal((html.match(/<figure class="trend-chart"/g) ?? []).length, 2, 'readiness and pages each get a chart');
+  assert.match(html, /<desc[^>]*>SEO 92 on Dec 3, 2026, over 3 days from Dec 1, 2026\.<\/desc>/, 'the chart describes itself to screen readers');
+  assert.match(html, /<polyline class="tc-line s1"/);
+  assert.equal((html.match(/<polyline class="tc-line s2"/g) ?? []).length, 1, 'GEO, with no numbers, draws no line (the one is the sitemap series)');
+  assert.match(html, /<title>Dec 3, 2026: SEO 92, GEO no reading, AEO no reading<\/title>/, 'hovering a day reads out every series');
+  assert.match(html, /<th scope="row">Dec 1, 2026<\/th><td>210<\/td><td>200<\/td><td>3<\/td>/, 'the table view has every number');
+  assert.doesNotMatch(html, / style="/, 'nothing needs an inline style the policy would block');
 });
 
 test('Alert rules are added, listed, turned off and deleted, each audited, and refuse a rule with no channel', async () => {

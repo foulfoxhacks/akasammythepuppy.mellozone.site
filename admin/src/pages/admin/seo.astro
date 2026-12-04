@@ -7,7 +7,7 @@ import State from '../../components/State.astro';
 import { backendJson } from '../../lib/backend.js';
 import { VIEWS, reportView } from '../../lib/seo-views.js';
 import { when } from '../../lib/format.js';
-import { seriesPoints } from '../../lib/status-ui.js';
+import TrendChart from '../../components/TrendChart.astro';
 import { SEO_HISTORY_DAYS, SEO_METRICS, seoHistory } from '../../../../astro/worker/src/seo-history.js';
 
 const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
@@ -38,7 +38,14 @@ let failed = false;
 try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; }
 // One row a day from the site's seo-history job, kept 400 days; empty until migration 0007 is applied.
 const history = await seoHistory(env.SITE_DB);
-const trends = SEO_METRICS.map(([key, label]) => [key, label, seriesPoints(history, key, { top: ['seo', 'geo', 'aeo'].includes(key) ? 100 : null })]).filter(([, , points]) => points);
+// Each metric as a chart series: one point a day.
+const metric = (key) => SEO_METRICS.find(([name]) => name === key)?.[1] ?? key;
+const seriesOf = (key, label = metric(key)) => ({ label, points: history.map((row) => ({ x: row.day, y: Number.isFinite(row[key]) ? row[key] : null })) });
+const readiness = [seriesOf('seo', 'SEO'), seriesOf('geo', 'GEO'), seriesOf('aeo', 'AEO')];
+const coverage = [{ ...seriesOf('pages'), short: 'Pages' }, { ...seriesOf('listed'), short: 'Sitemap' }, { ...seriesOf('flagged'), short: 'Flagged' }];
+// The change in a score against the snapshot about a week earlier (or the first, if newer).
+const weekAgo = history.length > 1 ? history[Math.max(0, history.length - 8)] : null;
+const change = (key, now) => (weekAgo && Number.isFinite(weekAgo[key]) && Number.isFinite(now) ? now - weekAgo[key] : null);
 const show = Astro.url.searchParams.get('show');
 const view = reportView(show);
 const pages = report?.pages ?? [];
@@ -77,33 +84,48 @@ const tiles = [
     <State kind="empty" title="No report yet"><p>The build writes it at the end of every deploy, so it will be here after the next one.</p></State>
   ) : (
     <>
+      {scores && (
+        <div class="score-tiles">
+          {KINDS.map(([kind, label, about]) => scores[kind] && (
+            <div class="score-tile">
+              <span class="tile-label">{label} readiness</span>
+              <span class:list={['score', `tone-${tone(scores[kind].average)}`]}>{scores[kind].average}<small>/100</small></span>
+              <svg class:list={['meter', tone(scores[kind].average)]} viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="meter-track" width="100" height="4" rx="2" /><rect class="meter-fill" width={Math.max(0, Math.min(100, scores[kind].average))} height="4" rx="2" /></svg>
+              {change(kind, scores[kind].average) !== null && (
+                <span class:list={['delta', change(kind, scores[kind].average) > 0 ? 'up' : change(kind, scores[kind].average) < 0 ? 'down' : '']}>
+                  {change(kind, scores[kind].average) > 0 ? '▲ +' : change(kind, scores[kind].average) < 0 ? '▼ ' : '● '}{change(kind, scores[kind].average)} since {weekAgo.day}
+                </span>
+              )}
+              <span class="sub">{about}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div class="chart-pair">
+        <section class="panel" aria-labelledby="readiness-title">
+          <div class="panel-head"><h2 id="readiness-title">Readiness over time</h2></div>
+          {history.length ? (
+            <>
+              <p class="sub">One snapshot a day from {history[0].day} to {history.at(-1).day}, kept {SEO_HISTORY_DAYS} days.</p>
+              <TrendChart title="SEO, GEO and AEO readiness by day" series={readiness} yMax={100} />
+            </>
+          ) : <p class="sub">No snapshots yet. The site’s seo-history job stores one a day once migration 0007 is applied.</p>}
+        </section>
+        <section class="panel" aria-labelledby="coverage-title">
+          <div class="panel-head"><h2 id="coverage-title">Pages over time</h2></div>
+          {history.length ? <TrendChart title="Pages checked, in the root sitemap and needing a look, by day" series={coverage} /> : <p class="sub">Fills in with the daily snapshots.</p>}
+        </section>
+      </div>
+
       <div class="tiles">
         {tiles.map(([label, value, note, tone]) => (
           <div class="tile"><span class="tile-label">{label}</span><strong class:list={['stat', tone && `tone-${tone}`]}>{value.toLocaleString('en-US')}</strong><span class="sub">{note}</span></div>
         ))}
       </div>
-      <section class="panel" aria-labelledby="history-title">
-        <h2 id="history-title">History</h2>
-        {trends.length ? (
-          <>
-            <p class="sub">One snapshot a day from {history[0].day} to {history.at(-1).day}, kept {SEO_HISTORY_DAYS} days.</p>
-            <ul class="rows">
-              {trends.map(([key, label, points]) => (
-                <li>
-                  <span>{label}</span>
-                  <span>
-                    <strong>{points.last.value}</strong> <span class="sub">({points.first.day}: {points.first.value})</span>
-                    <svg class="spark line-chart" role="img" aria-label={`${label} from ${points.first.value} to ${points.last.value}`} viewBox="0 0 200 40" preserveAspectRatio="none"><polyline points={points.line} /></svg>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : <p class="sub">No snapshots yet. The site’s seo-history job stores one a day once migration 0007 is applied.</p>}
-      </section>
       {scores && (
         <section class="panel" aria-labelledby="scores-title">
-          <h2 id="scores-title">SEO, GEO and AEO readiness</h2>
+          <h2 id="scores-title">How pages score</h2>
           <p class="sub">Each score is the share of weighted checks a page’s built HTML passes, averaged over every page. They measure this site against published guidance; they are not a ranking any search engine computes.</p>
           <div class="grid">
             {KINDS.map(([kind, label, about]) => scores[kind] && (

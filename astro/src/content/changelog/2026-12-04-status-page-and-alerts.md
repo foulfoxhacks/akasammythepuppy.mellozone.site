@@ -1,6 +1,6 @@
 ---
 title: "A status page, incident history and alerts"
-summary: "akasammythepuppy.me/status/ shows whether each site and project answers, with uptime, incidents and planned maintenance. Sammy gets alerts in Discord, Slack or a signed webhook."
+summary: "The new status page shows whether each site and project answers, with uptime, incidents and planned maintenance. Sammy gets alerts in Discord, Slack or a signed webhook."
 description: "A public status page for Sammy’s sites and projects, with uptime history, incidents, maintenance windows, feeds and alerts run from the admin console."
 date: 2026-12-04
 slug: status-page-and-alerts

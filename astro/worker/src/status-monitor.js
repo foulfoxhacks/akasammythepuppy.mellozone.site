@@ -35,6 +35,7 @@ export const IMPACTS = [
   {id: 'partial', label: 'Partial outage', help: 'Some of the service works.'},
   {id: 'minor', label: 'Degraded', help: 'An optional feature, or slowness.'}
 ];
+export const ENVIRONMENTS = ['production', 'staging', 'preview'];
 export const INTERVALS = [1, 5, 10, 15, 30, 60, 120, 180, 360, 720, 1440];
 export const DEFAULT_INTERVAL = 120;
 export const INCIDENT_STATES = ['investigating', 'identified', 'monitoring', 'resolved'];
@@ -137,6 +138,19 @@ export function checkMonitor(fields, {existing = [], id = null} = {}) {
   if (!value.name) return fail('name', 'Give it a name visitors will recognise.');
   value.service_group = clean(fields.service_group, LIMITS.group) || 'Services';
   value.description = clean(fields.description, LIMITS.description);
+  value.owner = clean(fields.owner, 60);
+  value.environment = ENVIRONMENTS.includes(String(fields.environment)) ? String(fields.environment) : 'production';
+  value.depends_on = clean(fields.depends_on, LIMITS.id).toLowerCase();
+  if (value.depends_on) {
+    if (value.depends_on === value.id) return fail('depends_on', 'A monitor can’t depend on itself.');
+    if (!existing.some((monitor) => monitor.id === value.depends_on)) return fail('depends_on', `There is no monitor called ${value.depends_on}.`);
+    // Follow the chain so two monitors can't depend on each other.
+    const seen = new Set([value.id]);
+    for (let next = value.depends_on; next; next = existing.find((monitor) => monitor.id === next)?.depends_on) {
+      if (seen.has(next)) return fail('depends_on', 'That would make a loop of dependencies.');
+      seen.add(next);
+    }
+  }
   value.kind = String(fields.kind ?? '');
   if (!KIND_IDS.includes(value.kind)) return fail('kind', 'Choose what kind of check this is.');
   value.method = fields.method === 'HEAD' && value.kind === 'http' ? 'HEAD' : 'GET';
@@ -173,7 +187,7 @@ export function checkMonitor(fields, {existing = [], id = null} = {}) {
   return {value};
 }
 
-const MONITOR_COLUMNS = ['name', 'service_group', 'description', 'kind', 'target', 'method', 'expect_status', 'keyword', 'keyword_mode', 'json_path', 'json_expect', 'dns_type', 'timeout_ms', 'interval_minutes', 'degraded_ms', 'fail_threshold', 'recover_threshold', 'impact', 'heartbeat_grace_minutes', 'enabled', 'public', 'sort_order'];
+const MONITOR_COLUMNS = ['name', 'service_group', 'description', 'owner', 'environment', 'depends_on', 'kind', 'target', 'method', 'expect_status', 'keyword', 'keyword_mode', 'json_path', 'json_expect', 'dns_type', 'timeout_ms', 'interval_minutes', 'degraded_ms', 'fail_threshold', 'recover_threshold', 'impact', 'heartbeat_grace_minutes', 'enabled', 'public', 'sort_order'];
 const STATE_COLUMNS = 's.state, s.since, s.last_checked_at, s.last_outcome, s.last_reason, s.last_status_code, s.last_latency_ms, s.consecutive_failures, s.consecutive_successes, s.open_incident_id, s.last_heartbeat_at, s.last_heartbeat_seq';
 
 export async function listMonitors(db, {publicOnly = false, retired = false} = {}) {
@@ -883,9 +897,34 @@ export async function engineHealth(db, now = Date.now()) {
         AND ((s.consecutive_failures > 0 AND s.state <> 'down') OR (s.state = 'down' AND s.consecutive_successes > 0))) AS confirming,
       (SELECT COUNT(*) FROM notify_outbox WHERE status = 'pending') AS pendingDeliveries,
       (SELECT MIN(created_at) FROM notify_outbox WHERE status = 'pending') AS oldestPending,
-      (SELECT COUNT(*) FROM status_checks WHERE checked_at >= ?) AS checksToday`)
-    .bind(iso(now), late, late, iso(now - 86400000)).first().catch(() => null);
+      (SELECT COUNT(*) FROM status_checks WHERE checked_at >= ?) AS checksToday,
+      (SELECT COUNT(*) FROM status_checks WHERE checked_at >= ? AND source = 'confirmation') AS confirmationsToday,
+      (SELECT COUNT(*) FROM status_checks WHERE checked_at >= ? AND source = 'manual') AS manualToday,
+      (SELECT COUNT(*) FROM notify_outbox WHERE created_at >= ?) AS deliveriesToday,
+      (SELECT COALESCE(SUM(1440.0 / interval_minutes), 0) FROM status_monitors WHERE enabled = 1 AND retired_at IS NULL AND kind <> 'heartbeat') AS plannedProbes,
+      (SELECT COUNT(*) FROM status_monitors WHERE enabled = 1 AND retired_at IS NULL) AS enabled`)
+    .bind(iso(now), late, late, ...Array(4).fill(iso(now - 86400000))).first().catch(() => null);
   if (!row) return null;
   const tickAge = row.lastTick ? now - Date.parse(row.lastTick) : null;
-  return {...row, tickAge, clockLate: tickAge === null || tickAge > 5 * 60000};
+  return {...row, tickAge, clockLate: tickAge === null || tickAge > 5 * 60000, budget: workloadBudget(row)};
+}
+
+/**
+ * A day's workload against the Workers Free limits, from the last 24 hours and the schedule. Writes
+ * per check: the claim, the check row, the daily total and the state (four); a delivery: its row and
+ * one or two updates (three). Per clock turn at most four probes and eight deliveries are made, well
+ * under the 50 subrequests a Worker invocation may make.
+ */
+export function workloadBudget(row) {
+  const probes = Math.round(row.plannedProbes ?? 0);
+  const checks = Math.max(row.checksToday ?? 0, probes);
+  const writes = checks * 4 + (row.deliveriesToday ?? 0) * 3 + 1440;
+  const reads = checks * 6 + (row.deliveriesToday ?? 0) * 3 + 1440 * 3;
+  const line = (label, used, limit, note) => ({label, used, limit, share: used / limit, note});
+  return [
+    line('Scheduled probes per day', probes, 1440 * 4, 'At most four per minute-long clock turn'),
+    line('D1 rows written per day (status work)', writes, 100000, 'Workers Free: 100,000 a day, shared with the rest of the site'),
+    line('D1 rows read per day (status work, estimate)', reads, 5000000, 'Workers Free: 5 million a day; public page views add to this'),
+    line('Messages queued in the last 24 hours', row.deliveriesToday ?? 0, 8 * 1440, 'At most eight sent per clock turn')
+  ];
 }

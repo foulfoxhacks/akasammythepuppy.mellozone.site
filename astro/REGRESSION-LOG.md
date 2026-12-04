@@ -7,7 +7,7 @@
   console pages under `/admin/status` and `/admin/webhooks`; Discord, Slack and signed webhook
   delivery with an outbox; timed messages; the GitHub webhook at `/api/hooks/github`. Failed site
   jobs (`system.job.failed`) now reach subscribed channels instead of only the Internal events page.
-- **Checks:** `astro/tools/test-status-monitor.mjs` (23 tests, in `test:worker`) covers target
+- **Checks:** `astro/tools/test-status-monitor.mjs` (25 tests, in `test:worker`) covers target
   rules, the state machine, one-minute confirmation and its time accounting, a repeated alarm
   recording nothing twice, maintenance suppression, heartbeats, stale data shown as unknown,
   retirement, channel filters and quiet hours, Discord/Slack/webhook formats, signing, backoff,
@@ -23,6 +23,19 @@
 - **Test fixes:** the admin unit and built tests listed the sidebar groups and now include
   "Status and alerts". The first built run failed in setup because `outboundService` was passed to
   Miniflare after option conversion; it now goes through `convertV4MiniflareOptions`.
+- **Follow-up (same day):** monitors gained owner, environment and a dependency (checked for
+  loops; a public service page names a public dependency and says when an outage most likely comes
+  from it). The engine panel shows the day's workload against the Workers Free limits. The status
+  footer links Bluesky, which is hosted independently of the site. A new test builds a database
+  from migrations 0001 to 0004 with rows in `guestbook`, `jobs` and `automation_event_outbox`,
+  applies 0005 twice and finds those rows unchanged and 11 tables added. Main (with PR #21) was
+  merged into the branch; the only conflict was this log, where both entries were kept.
+- **Release audit:** the audit checks each internal link against the build, and the changelog
+  entry links `/status/` and `/status/methodology/`, which the Worker renders. `tools/audit.py` now
+  allows exactly four Worker status paths (`WORKER_STATUS_LINKS`), and the status test requests each
+  of them. After the merge, creator delivery 263, Worker 390 and built 2,671 tests passed; admin unit
+  28 and built 70 passed; both dry runs passed. The audit's only remaining finding is the 405 KB
+  Bluesky preview committed to main in 104a44f, fixed separately.
 - **Not verified here:** a staging run against real destinations, the migration applied to a copy
   of the production database, and the end-to-end demonstration in the blueprint (Stage 2 onward).
 

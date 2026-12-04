@@ -130,8 +130,8 @@ logic in shared modules in `astro/worker/src/` that the console imports at build
 
 | Route | What it does |
 |---|---|
-| `/admin/status` | Monitors by group with state, uptime (24 h, 7 d, 30 d), 30-day bars, response time, last and next check; filters in the address (`?show=down`, `degraded`, `stale`, `overdue`, `paused`, `retired`); check one or all now; pause; the checking engine's health (last clock turn, overdue checks, confirmations waiting, unsent messages). |
-| `/admin/status/monitors/new`, `/<id>` | Add, edit, test without saving, duplicate, check now, pause, retire (keeps history) or delete; heartbeat token (shown once, hash kept); recent checks, 90-day bars, latency chart and percentiles. |
+| `/admin/status` | Monitors by group with state, uptime (24 h, 7 d, 30 d), 30-day bars, response time, last and next check; filters in the address (`?show=down`, `degraded`, `stale`, `overdue`, `paused`, `retired`); check one or all now; pause; the checking engine's health (last clock turn, overdue checks, confirmations waiting, unsent messages) and the day's workload against the Workers Free limits (probes, D1 writes and reads, messages). |
+| `/admin/status/monitors/new`, `/<id>` | Add, edit, test without saving, duplicate, check now, pause, retire (keeps history) or delete; owner, environment and the monitor it depends on (no loops); heartbeat token (shown once, hash kept); recent checks, 90-day bars, latency chart and percentiles. |
 | `/admin/status/incidents`, `/<id>` | Open an incident by hand; acknowledge, post updates, promise the next update, resolve, edit, mark a duplicate, write the post-incident note, delete. |
 | `/admin/status/maintenance` | Plan, change, end or cancel windows (Eastern time). Checks keep running; no incidents or alerts. |
 | `/admin/webhooks` | Channels, a message sent now (with a preview that sends nothing), the delivery log with filters and replay. |

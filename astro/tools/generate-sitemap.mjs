@@ -70,6 +70,8 @@ const routes = [
   { loc: `${SITE}/projects/`, lastmod: projectLastmod, changefreq: 'monthly', priority: '0.80' },
   { loc: `${SITE}/accounts/`, lastmod: accountsLastmod, changefreq: 'monthly', priority: '0.70' },
   { loc: `${SITE}/timeline/`, lastmod: timelineLastmod, changefreq: 'monthly', priority: '0.65' },
+  // The social archive changes with the social snapshot, which the poller commits on every change.
+  { loc: `${SITE}/social/`, lastmod: JSON.parse(await fs.readFile(path.join(ROOT,'public/assets/data/social-feed.json'),'utf8')).generatedAt.slice(0,10), changefreq: 'daily', priority: '0.60' },
   ...entries.map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' }))
 ];
 let sitemap = await fs.readFile(SITEMAP, 'utf8');

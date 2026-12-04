@@ -22,8 +22,8 @@ export const SOCIAL_PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube'];
 export const SOCIAL_HOME_PLATFORMS = ['tiktok', 'instagram', 'bluesky'];
 export const SOCIAL_GROUP_LIMIT = 4;
 
-const platformLabels = { tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' };
-const platformUrls = {
+export const platformLabels = { tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' };
+export const platformUrls = {
   tiktok: 'https://www.tiktok.com/@akasammythepuppy',
   instagram: 'https://www.instagram.com/akasammythepuppy',
   bluesky: 'https://bsky.app/profile/akasammythepuppy.me',

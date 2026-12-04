@@ -18,7 +18,9 @@ const JOB_LABELS = {
   'audit-retention': 'Removing old activity entries',
   'session-retention': 'Removing old session records',
   'security-watch': 'The security watch',
-  'social-feed': 'Refreshing the social feed'
+  'social-feed': 'Refreshing the social feed',
+  'status-monitors': 'The status monitors and notifications',
+  'status-retention': 'Pruning old status history'
 };
 const jobLabel = (name) => JOB_LABELS[name] ?? String(name);
 const text = (value, length = 200) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, length);
@@ -57,6 +59,16 @@ export async function localNotifications(env, {now = Date.now(), counts = {}} = 
       items.push({id: 'security-stale', tone: 'warn', title: 'The security watch hasn’t run for over a day', detail: 'It should run every six hours on the site’s clock.', href: '/admin/security', at: report.checkedAt});
     }
   }
+  // Status monitors that are down, and notifications that couldn't be delivered (status-monitor.js,
+  // notify-delivery.js). Missing tables (before migration 0005) are simply skipped.
+  const down = await rows(env, `SELECT m.id, m.name, s.since, s.last_reason FROM status_monitors m JOIN status_state s ON s.monitor_id = m.id WHERE m.enabled = 1 AND s.state = 'down' ORDER BY s.since`);
+  for (const monitor of down ?? []) {
+    items.push({id: `monitor-${monitor.id}`, tone: 'bad', title: `${monitor.name} is down`, detail: text(monitor.last_reason), href: `/admin/status/monitors/${monitor.id}`, at: monitor.since});
+  }
+  const slow = await rows(env, `SELECT COUNT(*) AS n FROM status_monitors m JOIN status_state s ON s.monitor_id = m.id WHERE m.enabled = 1 AND s.state = 'degraded'`);
+  if (slow?.[0]?.n) items.push({id: 'monitors-degraded', tone: 'warn', title: `${slow[0].n} ${slow[0].n === 1 ? 'monitor is' : 'monitors are'} slow`, detail: 'Response times are above their objective.', href: '/admin/status'});
+  const dead = await rows(env, `SELECT COUNT(*) AS n, MAX(created_at) AS at FROM notify_outbox WHERE status = 'dead' AND created_at >= ?`, new Date(now - 86400000).toISOString());
+  if (dead?.[0]?.n) items.push({id: 'notify-dead', tone: 'warn', title: `${dead[0].n} ${dead[0].n === 1 ? 'notification' : 'notifications'} couldn’t be delivered today`, detail: 'See why, fix the channel and replay them.', href: '/admin/webhooks?status=dead#deliveries', at: dead[0].at});
   if (counts.guestbook > 0) items.push({id: 'guestbook', tone: 'info', title: `${counts.guestbook} guestbook ${counts.guestbook === 1 ? 'message' : 'messages'} waiting`, detail: 'Approve or delete them.', href: '/admin/guestbook'});
   if (counts.reports > 0) items.push({id: 'reports', tone: 'info', title: `${counts.reports} ${counts.reports === 1 ? 'report' : 'reports'} stored`, detail: 'Read and act on them, then delete them.', href: '/admin/reports'});
   return sort(items);

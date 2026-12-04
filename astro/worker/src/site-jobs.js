@@ -16,6 +16,9 @@
 //   content samples (odd hours) into KV, with the media kit committed once a day (social-metrics.js).
 // - security-watch, every 6 hours: checks every installed package version against OSV, NVD and
 //   CISA's KEV catalog (security-watch.js) and stores the report the console's Security page shows.
+// - status-monitors, every minute: runs the status monitors that are due (each on its own interval,
+//   two hours unless changed), announces maintenance, sends timed messages and job-failure alerts,
+//   and delivers queued notifications (status-clock.js). status-retention, daily, prunes them.
 //
 // A job that isn't set up (no GitHub App yet) says so in its result rather than failing, so the
 // System page shows what's missing without an alarm retrying it.
@@ -29,6 +32,7 @@ import { EVIDENCE, commitMessage, evidenceText, publishEntry, scheduleEntry } fr
 import { refreshSocialFeed } from './social-feed.js';
 import { refreshSocialMetrics } from './social-metrics.js';
 import { runSecurityWatch } from './security-watch.js';
+import { runStatusClock, statusRetention } from './status-clock.js';
 
 const INDEX_KEY = 'jobs:publish:index';
 const SENT_KEY = 'jobs:indexnow:sent';
@@ -176,7 +180,9 @@ export const SITE_JOBS = [
   {name: 'social-feed', everyMinutes: 60, run: (env, now) => refreshSocialFeed(env, now)},
   {name: 'social-metrics', everyMinutes: 60, run: (env, now) => refreshSocialMetrics(env, now)},
   {name: 'admin-search', everyMinutes: 30, run: rebuildAdminSearch},
-  {name: 'security-watch', everyMinutes: 360, run: (env, now) => runSecurityWatch(env, now)}
+  {name: 'security-watch', everyMinutes: 360, run: (env, now) => runSecurityWatch(env, now)},
+  {name: 'status-monitors', everyMinutes: 1, run: (env, now) => runStatusClock(env, now)},
+  {name: 'status-retention', everyMinutes: 24 * 60, run: (env, now) => statusRetention(env, now)}
 ];
 
 async function recordAudit(env, action, target, detail) {

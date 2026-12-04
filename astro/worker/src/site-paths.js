@@ -14,7 +14,13 @@ INDEXABLE_PATHS.add('/accounts/');
 INDEXABLE_PATHS.add('/timeline/');
 for (const path of ['/trust/', '/stream-rules/', '/conduct/', '/mellozone/safety/', '/do-not-share/', '/report/', '/trust/gdpr/', '/trust/responsible-ai/', '/trust/coppa/', '/now/', '/avatars/', '/buttons/', '/guestbook/']) INDEXABLE_PATHS.add(path);
 
+// The status pages (worker/src/status-pages.js), rendered by the Worker from D1 rather than built.
+// The overview, archive, maintenance and methodology pages, each service and each incident are
+// indexable; feeds, JSON, badges and paged archives are not.
+export const STATUS_PAGE = /^\/status\/(?:|incidents\/|maintenance\/|methodology\/|services\/[a-z0-9]+(?:-[a-z0-9]+)*\/|incidents\/[a-z0-9-]{8,90}\/)$/;
+
 export function isIndexablePath(pathname) {
+  if (STATUS_PAGE.test(pathname)) return true;
   // A translated page is indexable only once its language is marked indexed: until someone fluent
   // has read it, it is served noindex (src/i18n/locales.mjs).
   const translated = localeOfPath(pathname);

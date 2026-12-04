@@ -1,0 +1,204 @@
+---
+// Webhooks and messages: where notifications go (Discord, Slack or a signed JSON webhook), what was
+// sent and what failed, a message written and sent now, and a preview that sends nothing. Addresses
+// are sealed in the site Worker and never reach this page; it asks that Worker to send. Every event
+// is stored before it is sent, one delivery per event per channel, retried with backoff.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+import { CHANNEL_KINDS, MAX_ATTEMPTS, deliveryCounts, formatMessage, listChannels, listDeliveries, parseJson, queueEvent, replayDelivery } from '../../../../astro/worker/src/notify-events.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let error = null;
+let previews = null;
+let typed = null;
+const SEVERITIES = [{ id: 'info', label: 'Information' }, { id: 'ok', label: 'Good news' }, { id: 'warn', label: 'Warning' }, { id: 'bad', label: 'Problem' }];
+const flush = (ids) => backendJson(env, Astro.request, '/notify/flush', { method: 'POST', body: ids ? { ids } : {} });
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    if (action === 'send' || action === 'preview') {
+      const channels = await listChannels(db);
+      const chosen = form.getAll('channels').map(String).filter((id) => channels.some((channel) => channel.id === id && channel.enabled));
+      typed = { channels: chosen, title: String(form.get('title') ?? '').trim().slice(0, 200), text: String(form.get('text') ?? '').trim().slice(0, 1800), url: String(form.get('url') ?? '').trim(), severity: SEVERITIES.some((item) => item.id === form.get('severity')) ? String(form.get('severity')) : 'info' };
+      if (typed.url && !/^https:\/\/\S+$/.test(typed.url)) { error = 'The link has to be an https:// address.'; }
+      else if (!typed.text && !typed.title) { error = 'Write the message.'; }
+      else if (!chosen.length) { error = 'Choose at least one channel that is turned on.'; }
+      else {
+        const event = { id: `manual:${crypto.randomUUID()}`, type: 'message.manual', severity: typed.severity, title: typed.title, text: typed.text, url: typed.url || undefined, at: new Date().toISOString(), fields: { actor: identity.login } };
+        if (action === 'preview') {
+          previews = channels.filter((channel) => chosen.includes(channel.id)).map((channel) => ({ channel, body: JSON.stringify(formatMessage(channel, event), null, 2) }));
+          message = 'Preview only: nothing was sent.';
+          Astro.locals.audit = false;
+        } else {
+          await queueEvent(db, event, { only: chosen });
+          const result = await flush(chosen.map((id) => `${event.id}>${id}`)).catch(() => null);
+          const counts = result?.counts ?? {};
+          message = `Sent to ${counts.sent ?? 0} of ${chosen.length} ${chosen.length === 1 ? 'channel' : 'channels'}.${counts.retry ? ` ${counts.retry} will be retried.` : ''}${counts.dead ? ` ${counts.dead} failed; see the log below.` : ''}${result ? '' : ' The site Worker didn’t answer; the clock sends it within a minute.'}`;
+          Astro.locals.audit = { action: 'webhooks.send', target: chosen.join(','), detail: { severity: typed.severity, title: typed.title, length: typed.text.length } };
+          typed = null;
+        }
+      }
+      if (error) Astro.response.status = 400;
+    } else if (action === 'replay') {
+      const id = String(form.get('id') ?? '');
+      if (await replayDelivery(db, id)) {
+        const result = await flush([id]).catch(() => null);
+        message = result?.counts?.sent ? 'Sent again.' : 'Queued again. It is retried with backoff; its result shows below.';
+        Astro.locals.audit = { action: 'webhooks.replay', target: id };
+      } else { error = 'That delivery no longer exists.'; Astro.response.status = 404; }
+    } else if (action === 'flush') {
+      const result = await flush(null);
+      const counts = result.counts ?? {};
+      message = Object.keys(counts).length ? `Sent what was due: ${Object.entries(counts).map(([key, count]) => `${count} ${key}`).join(', ')}.` : 'Nothing was due.';
+      Astro.locals.audit = { action: 'webhooks.flush', target: 'outbox', detail: counts };
+    } else { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
+  } catch (failure) {
+    console.error(JSON.stringify({ message: 'webhooks action failed', action, error: String(failure?.message ?? failure) }));
+    error = 'That couldn’t be done just now. Try again in a minute.';
+    Astro.response.status = 500;
+  }
+}
+
+const STATUSES = ['pending', 'sent', 'dead', 'skipped'];
+const statusFilter = STATUSES.includes(Astro.url.searchParams.get('status') ?? '') ? Astro.url.searchParams.get('status') : null;
+const channelFilter = Astro.url.searchParams.get('channel');
+let channels = [];
+let deliveries = [];
+let counts = {};
+let missing = false;
+try {
+  [channels, deliveries, counts] = await Promise.all([listChannels(db), listDeliveries(db, { status: statusFilter, channel: channelFilter, limit: 60 }), deliveryCounts(db, new Date(Date.now() - 7 * 86400000).toISOString())]);
+} catch { missing = true; }
+const names = new Map(channels.map((channel) => [channel.id, channel.name]));
+const kindLabel = (id) => CHANNEL_KINDS.find((kind) => kind.id === id)?.label ?? id;
+const titleOf = (row) => { const event = parseJson(row.payload, {}); return event.title || String(event.text ?? '').slice(0, 80) || row.event_type; };
+const tone = { sent: 'ok', pending: 'warn', dead: 'bad', skipped: '' };
+const value = typed ?? { channels: [], title: '', text: '', url: '', severity: 'info' };
+const filterHref = (status) => `/admin/webhooks?${new URLSearchParams({ ...(status ? { status } : {}), ...(channelFilter ? { channel: channelFilter } : {}) })}#deliveries`;
+---
+<Admin title="Webhooks and messages" crumbs={[{ label: 'Status and alerts' }, { label: 'Webhooks and messages' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Webhooks and messages</h1>
+      <p class="sub">Channels receive the events they subscribe to: monitors, incidents, maintenance, failed site jobs, <a href="/admin/webhooks/github">GitHub</a>, <a href="/admin/webhooks/schedules">timed messages</a> and messages written here. Each channel has its own wording, mention and quiet hours.</p>
+    </div>
+    <div class="actions"><a class="button" href="/admin/webhooks/channels/new">Add a channel</a></div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {missing ? (
+    <State kind="empty" title="The notification tables aren’t there yet"><p>Apply migration <code>0005_status_monitoring.sql</code> first. See <a href="/admin/status">Status monitors</a>.</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="channels-title">
+        <h2 id="channels-title">Channels</h2>
+        {channels.length === 0 ? (
+          <State kind="empty" title="No channels yet"><p>Add a Discord or Slack webhook, or any https address that accepts signed JSON. <a href="/admin/webhooks/channels/new">Add a channel</a>.</p></State>
+        ) : (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Channel</th><th scope="col">Sends to</th><th scope="col">Events</th><th scope="col">Last delivery</th></tr></thead>
+              <tbody>
+                {channels.map((channel) => {
+                  const events = parseJson(channel.events, []);
+                  return (
+                    <tr>
+                      <td data-label="Channel"><a href={`/admin/webhooks/channels/${channel.id}`}><strong>{channel.name}</strong></a> {channel.enabled ? null : <span class="tag warn">paused</span>}<br /><small>{kindLabel(channel.kind)}</small></td>
+                      <td data-label="Sends to">{channel.has_secret ? <span class="mono">{channel.target_hint}</span> : <span class="tag bad">no address saved</span>}</td>
+                      <td data-label="Events">{events.length ? <small>{events.join(', ')}</small> : <small>Only messages sent to it by name</small>}{channel.quiet_start ? <><br /><small>Quiet {channel.quiet_start}–{channel.quiet_end} Eastern</small></> : null}</td>
+                      <td data-label="Last delivery">{channel.last_delivery_at ? <>{when(channel.last_delivery_at)}<br /><small>{channel.last_delivery_status}</small></> : '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {channels.length > 0 && (
+        <section class="panel" aria-labelledby="send-title" id="send">
+          <h2 id="send-title">Send a message now</h2>
+          <form method="post" class="stack">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <fieldset>
+              <legend>To</legend>
+              <div class="checkbox-grid">{channels.map((channel) => <label class="check"><input type="checkbox" name="channels" value={channel.id} checked={value.channels.includes(channel.id)} disabled={!channel.enabled || !channel.has_secret} /> {channel.name}{!channel.enabled ? ' (paused)' : !channel.has_secret ? ' (no address)' : ''}</label>)}</div>
+            </fieldset>
+            <div class="two-col">
+              <label class="field" for="s-title"><span>Heading <small>(optional)</small></span><input id="s-title" name="title" type="text" maxlength="200" value={value.title} /></label>
+              <label class="field" for="s-severity"><span>Kind</span><select id="s-severity" name="severity">{SEVERITIES.map((item) => <option value={item.id} selected={value.severity === item.id}>{item.label}</option>)}</select></label>
+            </div>
+            <label class="field" for="s-text"><span>Message</span><textarea id="s-text" name="text" rows="4" maxlength="1800">{value.text}</textarea><small>Each channel’s mention is added in front. Its template for “message.manual”, if any, is used.</small></label>
+            <label class="field" for="s-url"><span>Link <small>(optional)</small></span><input id="s-url" name="url" type="url" maxlength="500" value={value.url} placeholder="https://akasammythepuppy.me/live/" /></label>
+            <div class="actions">
+              <button class="ghost" type="submit" name="do" value="preview">Preview (sends nothing)</button>
+              <button type="submit" name="do" value="send">Send now</button>
+            </div>
+          </form>
+          {previews && previews.map((item) => (
+            <>
+              <h3>{item.channel.name} <small>({kindLabel(item.channel.kind)})</small> would receive</h3>
+              <pre class="log">{item.body}</pre>
+            </>
+          ))}
+        </section>
+      )}
+
+      <section class="panel" aria-labelledby="log-title" id="deliveries">
+        <div class="toolbar">
+          <h2 id="log-title">Deliveries</h2>
+          <form method="post">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <button class="ghost" type="submit" name="do" value="flush">Send what is due now</button>
+          </form>
+        </div>
+        <p class="sub">Last 7 days: {STATUSES.map((status) => `${counts[status] ?? 0} ${status}`).join(' · ')}. A failed delivery is retried up to {MAX_ATTEMPTS} times with growing waits (honouring the destination’s Retry-After), then kept here as dead. Replaying one sends to that channel only.</p>
+        <nav class="filters" aria-label="Show deliveries">
+          <a class="filter" href={filterHref(null)} aria-current={!statusFilter ? 'page' : undefined}>All</a>
+          {STATUSES.map((status) => <a class="filter" href={filterHref(status)} aria-current={statusFilter === status ? 'page' : undefined}>{status}</a>)}
+          {channelFilter && <a class="filter" href={`/admin/webhooks${statusFilter ? `?status=${statusFilter}` : ''}#deliveries`}>Channel: {names.get(channelFilter) ?? channelFilter} ✕</a>}
+        </nav>
+        {deliveries.length === 0 ? <p class="sub">Nothing here.</p> : (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Event</th><th scope="col">Channel</th><th scope="col">Result</th><th scope="col">Tries</th><th scope="col">When</th><th scope="col">Replay</th></tr></thead>
+              <tbody>
+                {deliveries.map((row) => (
+                  <tr>
+                    <td data-label="Event">{titleOf(row)}<br /><small class="mono">{row.event_type}</small></td>
+                    <td data-label="Channel"><a href={`/admin/webhooks?channel=${encodeURIComponent(row.channel_id)}#deliveries`}>{names.get(row.channel_id) ?? row.channel_id}</a></td>
+                    <td data-label="Result">
+                      <span class:list={['tag', tone[row.status]]}>{row.status === 'pending' && /^Delivery uncertain/.test(row.last_error ?? '') ? 'uncertain' : row.status}</span>
+                      {row.last_status_code ? <small> HTTP {row.last_status_code}</small> : null}
+                      {row.last_error && row.status !== 'sent' ? <><br /><small>{row.last_error}</small></> : null}
+                    </td>
+                    <td data-label="Tries">{row.attempts}</td>
+                    <td data-label="When">{when(row.created_at)}{row.sent_at ? <><br /><small>sent {when(row.sent_at)}</small></> : row.status === 'pending' ? <><br /><small>next try {when(row.next_attempt_at)}</small></> : null}</td>
+                    <td data-label="Replay">
+                      {row.status === 'pending' ? '—' : (
+                        <form method="post">
+                          <input type="hidden" name="_csrf" value={identity.csrf} />
+                          <input type="hidden" name="id" value={row.id} />
+                          <button class="ghost" type="submit" name="do" value="replay">{row.status === 'sent' ? 'Send again' : 'Retry'}</button>
+                        </form>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  )}
+</Admin>

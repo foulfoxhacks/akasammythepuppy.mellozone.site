@@ -26,6 +26,14 @@ export const GROUPS = [
     {href: '/admin/alerts', label: 'Live alerts', permission: 'settings:read:all'},
     {href: '/admin/social', label: 'Social feed', permission: 'settings:read:all'}
   ]},
+  {label: 'Status and alerts', items: [
+    {href: '/admin/status', label: 'Status monitors', permission: 'settings:read:all', count: 'monitorsDown', counted: 'down', keys: 'g u'},
+    {href: '/admin/status/incidents', label: 'Incidents', permission: 'settings:read:all', count: 'incidentsOpen', counted: 'open'},
+    {href: '/admin/status/maintenance', label: 'Maintenance windows', permission: 'settings:read:all'},
+    {href: '/admin/webhooks', label: 'Webhooks and messages', permission: 'settings:read:all', count: 'deliveriesDead', counted: 'failed', keys: 'g w'},
+    {href: '/admin/webhooks/schedules', label: 'Timed messages', permission: 'settings:read:all'},
+    {href: '/admin/webhooks/github', label: 'GitHub webhook', permission: 'settings:read:all'}
+  ]},
   {label: 'Site', items: [
     {href: '/admin/settings', label: 'Settings', permission: 'settings:read:all'},
     {href: '/admin/redirects', label: 'Redirects', permission: 'settings:read:all'},
@@ -69,6 +77,12 @@ export function paletteEntries(identity) {
     {kind: 'action', label: 'New release', hint: 'Records', href: '/admin/records/releases?item=new#record-form'},
     {kind: 'action', label: 'New account', hint: 'Records', href: '/admin/records/accounts?item=new#record-form'},
     {kind: 'action', label: 'Edit identity and bios', hint: 'Records', href: '/admin/records/identity'},
+    {kind: 'action', label: 'New status monitor', hint: 'Status', href: '/admin/status/monitors/new'},
+    {kind: 'action', label: 'Report an incident', hint: 'Status', href: '/admin/status/incidents#incident-form'},
+    {kind: 'action', label: 'Plan maintenance', hint: 'Status', href: '/admin/status/maintenance#maintenance-form'},
+    {kind: 'action', label: 'Send a message to a channel', hint: 'Webhooks', href: '/admin/webhooks#send'},
+    {kind: 'action', label: 'New webhook channel', hint: 'Webhooks', href: '/admin/webhooks/channels/new'},
+    {kind: 'action', label: 'Open the public status page', hint: 'Status', href: '/status/'},
     {kind: 'action', label: 'Switch to light theme', hint: 'Appearance', theme: 'light'},
     {kind: 'action', label: 'Switch to dark theme', hint: 'Appearance', theme: 'dark'},
     {kind: 'action', label: 'Follow the system theme', hint: 'Appearance', theme: 'system'},

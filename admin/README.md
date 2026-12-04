@@ -115,12 +115,64 @@ status in one D1 batch after a site job fails. The deterministic event ID uses t
 time, while `occurred_at` is the time the failure was observed. The event contains only the job
 name and claimed run time, not its error text. If the ledger cannot be written, the runner keeps
 the job status and says the event was not recorded. The owner can inspect events at
-`/admin/events`; there are no destinations, subscriptions, retries or outbound delivery yet.
+`/admin/events`. Since migration 0005 these events are also sent to the webhook channels that
+subscribe to `system.job.failed` (see Status and alerts, below).
 Events are not automatically removed. The page warns when 1,000 internal events accumulate.
 
 Apply migration `0004_automation_events.sql` before release. This also adds a newly forwarded
 console route; follow the admin-first order in DEPLOY.md. The job's own status remains the existing
 source of truth, and the ledger is separate from the audit log.
+
+## Status and alerts
+
+Pages under `/admin/status` and `/admin/webhooks` (sidebar group "Status and alerts"), with the
+logic in shared modules in `astro/worker/src/` that the console imports at build time:
+
+| Route | What it does |
+|---|---|
+| `/admin/status` | Monitors by group with state, uptime (24 h, 7 d, 30 d), 30-day bars, response time, last and next check; filters in the address (`?show=down`, `degraded`, `stale`, `overdue`, `paused`, `retired`); check one or all now; pause; the checking engine's health (last clock turn, overdue checks, confirmations waiting, unsent messages). |
+| `/admin/status/monitors/new`, `/<id>` | Add, edit, test without saving, duplicate, check now, pause, retire (keeps history) or delete; heartbeat token (shown once, hash kept); recent checks, 90-day bars, latency chart and percentiles. |
+| `/admin/status/incidents`, `/<id>` | Open an incident by hand; acknowledge, post updates, promise the next update, resolve, edit, mark a duplicate, write the post-incident note, delete. |
+| `/admin/status/maintenance` | Plan, change, end or cancel windows (Eastern time). Checks keep running; no incidents or alerts. |
+| `/admin/webhooks` | Channels, a message sent now (with a preview that sends nothing), the delivery log with filters and replay. |
+| `/admin/webhooks/channels/new`, `/<id>` | A Discord, Slack or signed JSON channel: events, monitors, repositories, templates, mention, quiet hours; preview, send a test, rotate the signing secret, pause, delete. |
+| `/admin/webhooks/schedules` | Timed messages and status digests: once, every N minutes, daily or on weekdays; run now; preview. |
+| `/admin/webhooks/github` | The GitHub webhook's secret (shown once), setup steps, receiving channels, and what GitHub sent. |
+
+How it runs:
+
+- **One clock.** The site Worker's `SiteClock` alarm runs the `status-monitors` site job every
+  minute (`status-clock.js`): due checks (at most four per turn, two at a time), maintenance
+  announcements, timed messages, job-failure events, then the delivery outbox. A visit to a status
+  page never starts a check. The default interval is two hours.
+- **Claims and confirmations.** A due check is claimed by moving `next_due_at` with a conditional
+  update, and its slot is unique per monitor, so a repeated alarm records nothing twice. Missed
+  slots are skipped, not replayed. A failure (or, while down, a success) that isn't confirmed yet
+  is checked again a minute later and recorded as `confirmation`, so a two-check threshold confirms
+  an outage in minutes and counts only that minute. Manual checks have their own slot and leave the
+  schedule alone.
+- **Figures.** Uptime is time-weighted: each scheduled check stands for its interval (a
+  confirmation for the time since the failure), degraded counts as available, maintenance time is
+  kept, and a window below 95% coverage is reported as insufficient. Percentiles use the last day's
+  successful checks only. A monitor with no check within twice its interval is shown as unknown.
+- **Secrets.** Webhook addresses and signing secrets are sealed in `ADMIN_GRANTS` by the site
+  Worker (`notify:<id>`); D1 keeps a hint. Saving one, rotating a secret and the GitHub secret need
+  a sign-in from the last 15 minutes. The console asks the site Worker to send (`/notify/flush`,
+  `/notify/test`) and never sees an address after it is typed. Errors in the log are redacted.
+- **Deliveries.** Every event is stored before it is sent, one row per event and channel (the key
+  is `event id>channel`), with the template that applied. Retries back off from 30 s to 6 h and
+  honour Retry-After, up to eight attempts; a 4xx other than 408, 425 or 429 is final. A timeout is marked *delivery
+  uncertain* and retried under the same `x-status-delivery` id. Replaying one row sends to that
+  channel only. Problems ignore quiet hours; other messages wait for them to end.
+- **GitHub.** `POST /api/hooks/github` checks `X-Hub-Signature-256` over the raw body (at most
+  2 MB), counts a redelivery instead of resending it, and sends events from a private repository
+  only to channels that list it by name.
+- **Probes.** Public `http(s)` hosts only: private, reserved and internal names and addresses are
+  refused, redirects are followed by hand (at most three, each checked), bodies are read up to
+  64 KB, and every check has a timeout of at most ten seconds.
+
+Apply migration `0005_status_monitoring.sql` before release; it only adds tables. The console's
+new routes are forwarded by the creator Worker (`CONSOLE_PATHS`), so deploy the console first.
 
 ## Scheduled work without new cron triggers
 

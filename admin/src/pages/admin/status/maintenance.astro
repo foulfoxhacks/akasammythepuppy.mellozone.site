@@ -1,0 +1,133 @@
+---
+// Maintenance windows: planned work, shown on the status page and its calendar. While a window is
+// active its monitors are still checked and recorded, but a failure opens no incident and sends no
+// alert. Subscribed channels hear when a window is planned, starts and ends. Times are Eastern.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { when } from '../../../lib/format.js';
+import { LIMITS, cancelMaintenance, checkMaintenance, listMaintenance, listMonitors, parseList, saveMaintenance } from '../../../../../astro/worker/src/status-monitor.js';
+import { fromLocalInput, toLocalInput } from '../../../../../astro/worker/src/notify-schedules.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let error = null;
+let typed = null;
+let editId = Number(Astro.url.searchParams.get('edit')) || null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const id = Number(form.get('id')) || null;
+  try {
+    if (action === 'save') {
+      const fields = { title: form.get('title'), body: form.get('body'), monitor_ids: form.getAll('monitor_ids').map(String), starts_local: String(form.get('starts_at') ?? ''), ends_local: String(form.get('ends_at') ?? '') };
+      const starts = fromLocalInput(fields.starts_local);
+      const ends = fromLocalInput(fields.ends_local);
+      const result = checkMaintenance({ ...fields, starts_at: Number.isFinite(starts) ? new Date(starts).toISOString() : '', ends_at: Number.isFinite(ends) ? new Date(ends).toISOString() : '' });
+      if (result.error) { error = result.error; typed = fields; editId = id; Astro.response.status = 400; }
+      else {
+        const saved = await saveMaintenance(db, result.value, { id });
+        message = id ? 'Saved. Subscribers hear about the new times.' : 'Planned. It is on the status page and its calendar, and subscribers have been told.';
+        Astro.locals.audit = { action: id ? 'status.maintenance.update' : 'status.maintenance.create', target: String(saved), detail: { title: result.value.title, starts: result.value.starts_at, ends: result.value.ends_at } };
+        editId = null;
+      }
+    } else if (action === 'cancel' && id) {
+      await cancelMaintenance(db, id);
+      message = 'Cancelled. Alerts for its services are on again.';
+      Astro.locals.audit = { action: 'status.maintenance.cancel', target: String(id) };
+    } else { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
+  } catch (failure) {
+    console.error(JSON.stringify({ message: 'maintenance action failed', error: String(failure?.message ?? failure) }));
+    error = 'That couldn’t be saved just now. Try again in a minute.';
+    Astro.response.status = 500;
+  }
+}
+
+let windows = [];
+let monitors = [];
+let missing = false;
+try { [windows, monitors] = await Promise.all([listMaintenance(db, { limit: 60 }), listMonitors(db)]); } catch { missing = true; }
+const now = Date.now();
+const phase = (row) => row.cancelled_at ? 'cancelled' : Date.parse(row.ends_at) <= now ? 'done' : Date.parse(row.starts_at) <= now ? 'active' : 'planned';
+const tone = { active: 'warn', planned: 'ok', done: '', cancelled: '' };
+const names = new Map(monitors.map((monitor) => [monitor.id, monitor.name]));
+const covers = (row) => { const ids = parseList(row.monitor_ids); return ids.length ? ids.map((value) => names.get(value) ?? value).join(', ') : 'Every service'; };
+const editing = editId ? windows.find((row) => row.id === editId) : null;
+const value = typed ?? (editing ? { title: editing.title, body: editing.body, monitor_ids: parseList(editing.monitor_ids), starts_local: toLocalInput(editing.starts_at), ends_local: toLocalInput(editing.ends_at) }
+  : { title: '', body: '', monitor_ids: [], starts_local: toLocalInput(now + 86400000), ends_local: toLocalInput(now + 86400000 + 3600000) });
+---
+<Admin title="Maintenance windows" crumbs={[{ label: 'Status and alerts' }, { label: 'Maintenance windows' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Maintenance windows</h1>
+      <p class="sub">Planned work, shown on the <a href="/status/maintenance/">status page</a> and in its <a href="/status/maintenance.ics">calendar</a>. Checks keep running during a window so the record stays complete, but failures open no incident and send no alert. This is separate from the site-wide <a href="/admin/maintenance">maintenance mode</a>.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {missing ? (
+    <State kind="empty" title="The status tables aren’t there yet"><p>Apply migration <code>0005_status_monitoring.sql</code> first.</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">{editing ? `Change “${editing.title}”` : 'Plan a window'}</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="save" />
+          {editing && <input type="hidden" name="id" value={editing.id} />}
+          <label class="field" for="w-title"><span>Title</span><input id="w-title" name="title" type="text" required maxlength={LIMITS.title} value={value.title} placeholder="Moving the radio directory to a new database" /></label>
+          <div class="two-col">
+            <label class="field" for="w-start"><span>Starts (Eastern)</span><input id="w-start" name="starts_at" type="datetime-local" required value={value.starts_local} /></label>
+            <label class="field" for="w-end"><span>Ends (Eastern)</span><input id="w-end" name="ends_at" type="datetime-local" required value={value.ends_local} /></label>
+          </div>
+          <label class="field" for="w-body"><span>What visitors should expect</span><textarea id="w-body" name="body" rows="3" maxlength={LIMITS.body}>{value.body}</textarea></label>
+          {monitors.length > 0 && (
+            <fieldset>
+              <legend>Services covered <small>(none ticked: every service)</small></legend>
+              <div class="checkbox-grid">{monitors.map((monitor) => <label class="check"><input type="checkbox" name="monitor_ids" value={monitor.id} checked={value.monitor_ids.includes(monitor.id)} /> {monitor.name}</label>)}</div>
+            </fieldset>
+          )}
+          <div class="actions"><button type="submit">{editing ? 'Save' : 'Plan it'}</button>{editing && <a class="button ghost" href="/admin/status/maintenance">Cancel editing</a>}</div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="list-title">
+        <h2 id="list-title">Windows</h2>
+        {windows.length === 0 ? <p class="sub">None planned yet.</p> : (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Window</th><th scope="col">When</th><th scope="col">Covers</th><th scope="col">Actions</th></tr></thead>
+              <tbody>
+                {windows.map((row) => {
+                  const state = phase(row);
+                  return (
+                    <tr>
+                      <td data-label="Window"><strong>{row.title}</strong> <span class:list={['tag', tone[state]]}>{state}</span></td>
+                      <td data-label="When">{when(row.starts_at)}<br /><small>to {when(row.ends_at)}</small></td>
+                      <td data-label="Covers">{covers(row)}</td>
+                      <td data-label="Actions">
+                        {(state === 'planned' || state === 'active') ? (
+                          <div class="actions">
+                            <a class="button ghost" href={`/admin/status/maintenance?edit=${row.id}`}>Change</a>
+                            <form method="post">
+                              <input type="hidden" name="_csrf" value={identity.csrf} />
+                              <input type="hidden" name="id" value={row.id} />
+                              <button class="ghost" type="submit" name="do" value="cancel">{state === 'active' ? 'End now' : 'Cancel'}</button>
+                            </form>
+                          </div>
+                        ) : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  )}
+</Admin>

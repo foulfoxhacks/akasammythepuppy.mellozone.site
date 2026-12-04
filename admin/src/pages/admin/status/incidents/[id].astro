@@ -1,0 +1,157 @@
+---
+// One incident: its timeline, a new update (which can change its state, acknowledge it or resolve
+// it), the promise of the next update, what it says about itself, its write-up afterwards, a link
+// to the incident it duplicates, and deletion. Updates on public incidents alert the subscribed
+// channels through the site Worker.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../../layouts/Admin.astro';
+import State from '../../../../components/State.astro';
+import { backendJson } from '../../../../lib/backend.js';
+import { when } from '../../../../lib/format.js';
+import { IMPACTS, INCIDENT_STATES, LIMITS, addIncidentUpdate, deleteIncident, duration, editIncident, getIncident, incidentUpdates, listIncidents, listMonitors, setIncidentFollowUp } from '../../../../../../astro/worker/src/status-monitor.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+const id = Number(Astro.params.id);
+let incident = Number.isInteger(id) && id > 0 ? await getIncident(db, id).catch(() => null) : null;
+let message = Astro.url.searchParams.get('created') === '1' ? 'Opened. It is on the status page now, and subscribed channels have been sent it.' : null;
+let error = null;
+if (!incident) Astro.response.status = 404;
+const flush = () => backendJson(env, Astro.request, '/notify/flush', { method: 'POST', body: {} }).catch(() => null);
+
+if (incident && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const next = Number(form.get('next_update_minutes')) || 0;
+  if (action === 'update' || action === 'acknowledge') {
+    const state = action === 'acknowledge' ? (incident.state === 'investigating' ? 'identified' : incident.state) : String(form.get('state') ?? '');
+    const body = action === 'acknowledge' ? `Sammy is looking into this.` : String(form.get('body') ?? '').trim();
+    if (!INCIDENT_STATES.includes(state) || !body) { error = 'Choose a state and write the update.'; Astro.response.status = 400; }
+    else {
+      await addIncidentUpdate(db, incident.id, { state, body, author: identity.login });
+      if (state !== 'resolved') await setIncidentFollowUp(db, incident.id, { nextUpdateAt: next > 0 ? Date.now() + next * 60000 : null, duplicateOf: incident.duplicate_of });
+      await flush();
+      message = state === 'resolved' ? 'Resolved and posted.' : 'Update posted.';
+      Astro.locals.audit = { action: state === 'resolved' ? 'status.incident.resolve' : 'status.incident.update', target: String(incident.id), detail: { state } };
+    }
+  } else if (action === 'edit') {
+    const title = String(form.get('title') ?? '').trim();
+    const impact = String(form.get('impact') ?? '');
+    if (!title || !IMPACTS.some((item) => item.id === impact)) { error = 'Give it a title and an impact.'; Astro.response.status = 400; }
+    else {
+      const known = new Set((await listMonitors(db)).map((monitor) => monitor.id));
+      await editIncident(db, incident.id, { title, impact, isPublic: form.get('public') === '1', postmortem: String(form.get('postmortem') ?? ''), monitorIds: form.getAll('monitor_ids').map(String).filter((value) => known.has(value)) });
+      const duplicateOf = Number(form.get('duplicate_of')) || null;
+      await setIncidentFollowUp(db, incident.id, { nextUpdateAt: incident.next_update_at ? Date.parse(incident.next_update_at) : null, duplicateOf });
+      message = 'Saved. The timeline is unchanged.';
+      Astro.locals.audit = { action: 'status.incident.edit', target: String(incident.id), detail: { title, impact, duplicateOf } };
+    }
+  } else if (action === 'delete') {
+    if (String(form.get('confirm') ?? '').trim() !== 'delete') { error = 'Type delete to remove this incident.'; Astro.response.status = 400; }
+    else {
+      await deleteIncident(db, incident.id);
+      Astro.locals.audit = { action: 'status.incident.delete', target: String(incident.id), detail: { title: incident.title } };
+      return Astro.redirect('/admin/status/incidents', 303);
+    }
+  } else { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
+  incident = await getIncident(db, incident.id);
+}
+
+const [updates, monitors, others] = incident ? await Promise.all([incidentUpdates(db, incident.id), listMonitors(db), listIncidents(db, { limit: 40 })]) : [[], [], []];
+const affected = incident ? JSON.parse(incident.monitor_ids || '[]') : [];
+const now = Date.now();
+const nextStates = INCIDENT_STATES;
+const title = incident?.title ?? 'Incident not found';
+---
+<Admin title={title} crumbs={[{ label: 'Status and alerts' }, { label: 'Incidents', href: '/admin/status/incidents' }, { label: title }]}>
+  {!incident ? (
+    <State kind="empty" title="That incident isn’t here"><p>It may have been deleted. <a href="/admin/status/incidents">Back to incidents</a>.</p></State>
+  ) : (
+    <>
+      <div class="page-head">
+        <div>
+          <h1>{incident.title}</h1>
+          <p class="sub">
+            <span class:list={['tag', incident.resolved_at ? 'ok' : incident.impact === 'minor' ? 'warn' : 'bad']}>{incident.state}</span>
+            {' '}{IMPACTS.find((item) => item.id === incident.impact)?.label} · started {when(incident.started_at)}
+            {incident.resolved_at ? ` · resolved after ${duration(Date.parse(incident.resolved_at) - Date.parse(incident.started_at))}` : ` · open for ${duration(now - Date.parse(incident.started_at))}`}
+            {incident.public ? <> · <a href={`/status/incidents/${incident.slug}/`}>public page</a></> : ' · private'}
+          </p>
+          {incident.automatic ? <p class="sub">Opened by the monitors{incident.acknowledged_at ? `, acknowledged ${when(incident.acknowledged_at)}` : ', not acknowledged yet'}.</p> : null}
+          {incident.next_update_at && !incident.resolved_at ? <p class:list={['sub', Date.parse(incident.next_update_at) < now && 'tone-bad']}>Next update promised by {when(incident.next_update_at)}{Date.parse(incident.next_update_at) < now ? ', which has passed' : ''}.</p> : null}
+          {incident.duplicate_of ? <p class="sub">Duplicate of <a href={`/admin/status/incidents/${incident.duplicate_of}`}>incident {incident.duplicate_of}</a>.</p> : null}
+        </div>
+        {!incident.resolved_at && !incident.acknowledged_at && (
+          <form method="post" class="actions">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <button type="submit" name="do" value="acknowledge">Acknowledge</button>
+          </form>
+        )}
+      </div>
+      {error && <p class="notice bad" role="alert">{error}</p>}
+      {message && <p class="notice" role="status">{message}</p>}
+
+      <section class="panel" aria-labelledby="update-title">
+        <h2 id="update-title">{incident.resolved_at ? 'Add a note or reopen' : 'Post an update'}</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="update" />
+          <div class="two-col">
+            <label class="field" for="u-state"><span>State</span><select id="u-state" name="state">{nextStates.map((state) => <option value={state} selected={state === incident.state}>{state}</option>)}</select></label>
+            <label class="field" for="u-next"><span>Next update in</span><select id="u-next" name="next_update_minutes">{[[0, 'no promise'], [30, '30 minutes'], [60, '1 hour'], [120, '2 hours'], [240, '4 hours'], [1440, '1 day']].map(([minutes, label]) => <option value={minutes} selected={minutes === 60}>{label}</option>)}</select></label>
+          </div>
+          <label class="field" for="u-body"><span>Update</span><textarea id="u-body" name="body" rows="4" required maxlength={LIMITS.body}></textarea><small>Choosing “resolved” closes it; say what fixed it.</small></label>
+          <div class="actions"><button type="submit">Post the update</button></div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="timeline-title">
+        <h2 id="timeline-title">Timeline</h2>
+        <ol class="timeline-admin">
+          {updates.map((update) => (
+            <li>
+              <strong>{update.state}</strong> · {when(update.at)} · <small>{update.author === 'status-clock' ? 'the monitors' : update.author}</small>
+              <p>{update.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="edit-title">
+        <h2 id="edit-title">Details and write-up</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="edit" />
+          <label class="field" for="e-title"><span>Title</span><input id="e-title" name="title" type="text" required maxlength={LIMITS.title} value={incident.title} /></label>
+          <div class="two-col">
+            <label class="field" for="e-impact"><span>Impact</span><select id="e-impact" name="impact">{IMPACTS.map((item) => <option value={item.id} selected={incident.impact === item.id}>{item.label}</option>)}</select></label>
+            <label class="field" for="e-dup"><span>Duplicate of</span><select id="e-dup" name="duplicate_of"><option value="">Not a duplicate</option>{others.filter((other) => other.id !== incident.id).map((other) => <option value={other.id} selected={incident.duplicate_of === other.id}>{other.title} ({when(other.started_at)})</option>)}</select></label>
+          </div>
+          {monitors.length > 0 && (
+            <fieldset>
+              <legend>Affected services</legend>
+              <div class="checkbox-grid">{monitors.map((monitor) => <label class="check"><input type="checkbox" name="monitor_ids" value={monitor.id} checked={affected.includes(monitor.id)} /> {monitor.name}</label>)}</div>
+            </fieldset>
+          )}
+          <label class="field" for="e-pm"><span>Write-up after it is resolved <small>(shown on the public page)</small></span><textarea id="e-pm" name="postmortem" rows="6" maxlength="8000">{incident.postmortem}</textarea><small>What happened, why, how it was fixed and what changes to stop it happening again.</small></label>
+          <label class="check"><input type="checkbox" name="public" value="1" checked={Boolean(incident.public)} /> Shown on the public status page</label>
+          <div class="actions"><button type="submit">Save</button></div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="delete-title">
+        <h2 id="delete-title">Delete</h2>
+        <details class="confirm">
+          <summary>Delete this incident</summary>
+          <form method="post" class="stack">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="delete" />
+            <p>Removes it and its timeline from the status page and feeds. For one opened by mistake; a real incident is better kept, resolved, as the record.</p>
+            <label class="field" for="d-confirm"><span>Type <span class="mono">delete</span> to confirm</span><input id="d-confirm" name="confirm" type="text" required autocomplete="off" /></label>
+            <div class="actions"><button class="danger" type="submit">Delete it</button></div>
+          </form>
+        </details>
+      </section>
+    </>
+  )}
+</Admin>

@@ -103,6 +103,11 @@ const calls = [];
 // What the built site answers at a path, for the Redirects page's checks (GET /structure/probe).
 const BUILT = new Map([['/new-page/', { status: 200 }], ['/other-page/', { status: 200 }], ['/built-page/', { status: 200 }], ['/about/', { status: 200 }], ['/moved-on/', { status: 308, location: '/elsewhere/' }]]);
 const probed = [];
+const flushed = [];
+let hookMade = false;
+// What a monitored address answers when the console checks it (the Worker's outbound fetches).
+let probeStatus = 200;
+const probe = async (request) => new WorkerResponse(probeStatus === 200 ? '<h1>Sammy</h1>' : 'down', { status: probeStatus, headers: { 'content-type': 'text/html' } });
 const answer = (body, status = 200) => new WorkerResponse(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 async function site(request) {
   const url = new URL(request.url);
@@ -212,6 +217,14 @@ async function site(request) {
   if (route === 'GET /backup/reports.csv') {
     return new WorkerResponse('handle,receivedAt\r\nr1,2026-11-12\r\n', { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="reports.csv"', 'x-internal': 'leak' } });
   }
+  // Notifications and the GitHub hook (astro/worker/src/notify-delivery.js, github-webhook.js).
+  // Saving an address needs a recent sign-in there too; this stand-in trusts the console's check.
+  if (route === 'POST /notify/flush') { flushed.push(body.ids ?? null); return answer({ counts: body.ids?.length ? { sent: body.ids.length } : {} }); }
+  if (route === 'POST /notify/test') return answer({ ok: true, status: 'sent', code: 204 });
+  if (route === 'POST /notify/secret') return answer({ ok: true, hint: 'discord.com · webhook …wxyz', signingSecret: body.rotate ? 'whsec-new-0123456789abcdef' : null });
+  if (route === 'POST /notify/clear') return answer({ ok: true });
+  if (route === 'GET /github-hook') return answer({ configured: hookMade, createdAt: hookMade ? '2026-12-04T15:00:00Z' : null, suffix: hookMade ? 'beef' : null, url: `${SITE}/api/hooks/github` });
+  if (route === 'POST /github-hook/secret') { hookMade = true; return answer({ configured: true, suffix: 'beef', url: `${SITE}/api/hooks/github`, secret: 'gh-secret-0123456789abcdef0123456789abbeef' }); }
   if (route === 'GET /structure/probe') {
     const target = url.searchParams.get('path');
     probed.push(target);
@@ -247,6 +260,7 @@ before(async () => {
     kvNamespaces: ['ADMIN_GRANTS'],
     // The console's static files, as the ASSETS binding would serve them in production.
     serviceBindings: { ASSETS: assets, SITE: site },
+    outboundService: probe,
     bindings: { SITE_ORIGIN: SITE, ADMIN_ENVIRONMENT: 'test' }
   });
   mf = new Miniflare({ ...options, logRequests: false });
@@ -291,7 +305,7 @@ test('the shell renders the spec\'s groups, the theme on the server, and a hashe
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<html lang="en" data-theme="light">/);
-  for (const group of ['Overview', 'Content', 'Engagement', 'Site', 'People', 'System']) assert.ok(html.includes(`>${group}</p>`), group);
+  for (const group of ['Overview', 'Content', 'Engagement', 'Status and alerts', 'Site', 'People', 'System']) assert.ok(html.includes(`>${group}</p>`), group);
   assert.match(html, /<a href="\/admin\/activity" aria-current="page">Activity<\/a>/);
   const policies = response.headers.get('content-security-policy');
   const policy = policies.split(', ').find((part) => part.includes('script-src'));
@@ -470,7 +484,7 @@ test('Settings saves through the site\'s own checks, keeps what was typed on an 
 
 test('SEO shows the build\'s report with filters and sends IndexNow through the site Worker', async () => {
   const html = await (await get('/admin/seo')).text();
-  assert.match(html, /measured from build <code>abc1234<\/code>/);
+  assert.match(html, /Page checks from build <code>abc1234<\/code> on /);
   assert.match(html, /Need a look \(1\)/);
   assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/about\/">\/about\/<\/a>/);
   const issues = await (await get('/admin/seo?show=issues')).text();
@@ -1236,3 +1250,125 @@ test('D1 batches preserve the job outcome and event atomically and deduplicate t
   assert.equal((await db.prepare("SELECT last_status FROM jobs WHERE name='atomic-fixture'").first()).last_status,'failed');
 });
 
+
+test('Status monitors: add the suggested ones, check one now, pause it and filter by state', async () => {
+  assert.match(await (await get('/admin/status')).text(), /No monitors yet/);
+  assert.equal((await post('/admin/status', { do: 'seed' })).status, 403, 'a write without the CSRF token is refused');
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM status_monitors').first()).n, 0);
+  assert.match(await (await post('/admin/status', { do: 'seed', _csrf: ME().csrf })).text(), /Added 10 suggested monitors/);
+  probeStatus = 200;
+  flushed.length = 0;
+  const ran = await (await post('/admin/status', { do: 'run', id: 'creator-site', _csrf: ME().csrf })).text();
+  assert.match(ran, /Checked creator-site: up/);
+  assert.equal(flushed.length, 1, 'alerts are handed to the site Worker to send');
+  const check = await db.prepare(`SELECT source, outcome FROM status_checks WHERE monitor_id = 'creator-site'`).first();
+  assert.deepEqual([check.source, check.outcome], ['manual', 'up']);
+  await post('/admin/status', { do: 'pause', id: 'mello-zone', _csrf: ME().csrf });
+  const paused = await (await get('/admin/status?show=paused')).text();
+  assert.match(paused, /aria-current="page">Paused \(1\)/);
+  assert.match(paused, /Mello Zone/);
+  assert.doesNotMatch(paused, /The Foxxo Den/);
+  assert.match(paused, /Checking engine/);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'status.monitor.%' ORDER BY id`).all()).results.map((row) => row.action);
+  assert.deepEqual(audit, ['status.monitor.seed', 'status.monitor.run', 'status.monitor.pause']);
+});
+
+test('A monitor is added, tested without saving, edited, retired and deleted through its page', async () => {
+  const refused = await post('/admin/status/monitors/new', { do: 'save', id: 'Bad Id', name: 'X', kind: 'http', target: 'https://akasammythepuppy.me/', _csrf: ME().csrf });
+  assert.equal(refused.status, 400);
+  assert.match(await refused.text(), /short address name/);
+  const local = await post('/admin/status/monitors/new', { do: 'save', id: 'router', name: 'Router', kind: 'http', target: 'http://192.168.1.1/', _csrf: ME().csrf });
+  assert.match(await local.text(), /192\.168\.1\.1 is a private or reserved address/);
+  const fields = { id: 'radio-api', name: 'Radio API', service_group: 'APIs', kind: 'keyword', target: 'https://openradio.foulfoxhacks.dev/', keyword: 'Sammy', keyword_mode: 'contains', expect_status: '200-299', interval_minutes: '120', timeout_ms: '8000', fail_threshold: '2', recover_threshold: '2', impact: 'partial', enabled: '1', public: '1', _csrf: ME().csrf };
+  probeStatus = 503;
+  const preview = await (await post('/admin/status/monitors/new', { ...fields, do: 'preview' })).text();
+  assert.match(preview, /Test request sent to the address, not saved or recorded: <strong>down<\/strong>/);
+  assert.equal(await db.prepare(`SELECT id FROM status_monitors WHERE id = 'radio-api'`).first(), null, 'a preview saves nothing');
+  const created = await post('/admin/status/monitors/new', { ...fields, do: 'save' });
+  assert.equal(created.status, 303);
+  assert.equal(created.headers.get('location'), '/admin/status/monitors/radio-api?saved=1');
+  const page = await (await get('/admin/status/monitors/radio-api?saved=1')).text();
+  assert.match(page, /Added\. Its first check runs within a minute\./);
+  assert.match(page, /value="120" selected/);
+  await post('/admin/status/monitors/radio-api', { ...fields, interval_minutes: '360', do: 'save' });
+  assert.equal((await db.prepare(`SELECT interval_minutes, revision FROM status_monitors WHERE id = 'radio-api'`).first()).interval_minutes, 360);
+  const copy = await (await get('/admin/status/monitors/new?from=radio-api')).text();
+  assert.match(copy, /value="Radio API \(copy\)"/);
+  assert.match(await (await post('/admin/status/monitors/radio-api', { do: 'retire', _csrf: ME().csrf })).text(), /Retired\./);
+  assert.match(await (await get('/admin/status?show=retired')).text(), /Radio API/);
+  assert.doesNotMatch(await (await get('/admin/status')).text(), /Radio API/);
+  assert.equal((await post('/admin/status/monitors/radio-api', { do: 'delete', confirm: 'nope', _csrf: ME().csrf })).status, 400);
+  const deleted = await post('/admin/status/monitors/radio-api', { do: 'delete', confirm: 'radio-api', _csrf: ME().csrf });
+  assert.equal(deleted.status, 303);
+  assert.equal((await get('/admin/status/monitors/radio-api')).status, 404);
+  probeStatus = 200;
+});
+
+test('Incidents are opened, updated with a promised next update, resolved, and maintenance is planned', async () => {
+  const opened = await post('/admin/status/incidents', { do: 'create', title: 'Guestbook posts aren’t saving', impact: 'partial', state: 'investigating', body: 'Looking into it.', public: '1', monitor_ids: 'creator-site', next_update_minutes: '60', _csrf: ME().csrf });
+  assert.equal(opened.status, 303);
+  const id = opened.headers.get('location').match(/incidents\/(\d+)\?created=1$/)[1];
+  const row = await db.prepare('SELECT * FROM status_incidents WHERE id = ?').bind(Number(id)).first();
+  assert.ok(row.next_update_at);
+  assert.equal(row.monitor_ids, '["creator-site"]');
+  assert.equal((await db.prepare(`SELECT COUNT(*) AS n FROM notify_outbox`).first()).n, 0, 'no channel subscribes yet');
+  assert.match(await (await get(`/admin/status/incidents/${id}`)).text(), /Next update promised by/);
+  const resolved = await (await post(`/admin/status/incidents/${id}`, { do: 'update', state: 'resolved', body: 'Fixed by a rollback.', next_update_minutes: '0', _csrf: ME().csrf })).text();
+  assert.match(resolved, /Resolved and posted\./);
+  const after = await db.prepare('SELECT resolved_at, next_update_at, acknowledged_at FROM status_incidents WHERE id = ?').bind(Number(id)).first();
+  assert.ok(after.resolved_at && after.acknowledged_at);
+  assert.equal(after.next_update_at, null);
+  assert.match(await (await get('/admin/status/incidents')).text(), /Guestbook posts aren’t saving/);
+  assert.equal((await get('/admin/status/incidents/999999')).status, 404);
+  const planned = await (await post('/admin/status/maintenance', { do: 'save', title: 'Database move', starts_at: '2030-01-05T09:00', ends_at: '2030-01-05T10:00', body: 'Short pause.', _csrf: ME().csrf })).text();
+  assert.match(planned, /Planned\./);
+  const window = await db.prepare(`SELECT starts_at FROM status_maintenance WHERE title = 'Database move'`).first();
+  assert.equal(window.starts_at, '2030-01-05T14:00:00.000Z', 'typed in Eastern time');
+});
+
+test('Webhook channels: a stale sign-in can’t save an address, a preview sends nothing, a message and a replay go through the site Worker', async () => {
+  const stale = { ...ME(), authAt: now() - 3600 };
+  const fields = { do: 'save', id: 'discord-alerts', name: 'Discord alerts', kind: 'discord', address: 'https://discord.com/api/webhooks/123456789012/abcdefghijklmnopqrstuvwxyz', events: 'monitor.*', enabled: '1', _csrf: ME().csrf };
+  const refused = await post('/admin/webhooks/channels/new', fields, stale);
+  assert.equal(refused.status, 403);
+  assert.doesNotMatch(await refused.text(), /abcdefghijklmnopqrstuvwxyz/, 'the typed address is never echoed back');
+  assert.equal(await db.prepare(`SELECT id FROM notify_channels WHERE id = 'discord-alerts'`).first(), null);
+  calls.length = 0;
+  const created = await post('/admin/webhooks/channels/new', fields);
+  assert.equal(created.status, 303);
+  assert.deepEqual(calls.find((call) => call.path === '/notify/secret').body, { id: 'discord-alerts', url: fields.address });
+  const preview = await (await post('/admin/webhooks/channels/discord-alerts', { ...fields, address: '', do: 'preview', preview_type: 'monitor.down', mention: '<@&123456789012345678>' })).text();
+  assert.match(preview, /OpenRadio Network is down/);
+  assert.match(preview, /allowed_mentions/);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM notify_outbox').first()).n, 0, 'a preview queues nothing');
+  await db.prepare(`UPDATE notify_channels SET has_secret = 1, target_hint = 'discord.com · webhook …wxyz' WHERE id = 'discord-alerts'`).run();
+  assert.match(await (await post('/admin/webhooks/channels/discord-alerts', { do: 'test', _csrf: ME().csrf })).text(), /A test message was sent/);
+  flushed.length = 0;
+  const sent = await (await post('/admin/webhooks', { do: 'send', channels: 'discord-alerts', title: 'Live soon', text: 'Stream in 30 minutes', severity: 'info', _csrf: ME().csrf })).text();
+  assert.match(sent, /Sent to 1 of 1 channel\./);
+  const delivery = await db.prepare(`SELECT id, status, payload FROM notify_outbox WHERE event_type = 'message.manual'`).first();
+  assert.deepEqual(flushed[0], [delivery.id]);
+  assert.equal(JSON.parse(delivery.payload).fields.actor, 'foulfoxhacks');
+  await db.prepare(`UPDATE notify_outbox SET status = 'dead', last_error = 'HTTP 404' WHERE id = ?`).bind(delivery.id).run();
+  const log = await (await get('/admin/webhooks?status=dead')).text();
+  assert.match(log, /HTTP 404/);
+  assert.match(await (await post('/admin/webhooks', { do: 'replay', id: delivery.id, _csrf: ME().csrf })).text(), /Sent again\./);
+  assert.equal((await db.prepare('SELECT status, attempts FROM notify_outbox WHERE id = ?').bind(delivery.id).first()).status, 'pending');
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'webhooks.%' ORDER BY id`).all()).results.map((row) => row.action);
+  assert.deepEqual(audit, ['webhooks.channel.create', 'webhooks.channel.test', 'webhooks.send', 'webhooks.replay']);
+});
+
+test('Timed messages run now without moving their schedule, and the GitHub secret needs a recent sign-in', async () => {
+  const added = await (await post('/admin/webhooks/schedules', { do: 'save', name: 'Morning digest', channel_ids: 'discord-alerts', content: 'status-digest', body: '', repeat: 'daily', at_time: '09:00', enabled: '1', _csrf: ME().csrf })).text();
+  assert.match(added, /Added\. It next runs/);
+  const schedule = await db.prepare(`SELECT id, next_run_at FROM notify_schedules WHERE name = 'Morning digest'`).first();
+  assert.match(await (await post('/admin/webhooks/schedules', { do: 'run', id: String(schedule.id), _csrf: ME().csrf })).text(), /Sent “Morning digest” now to 1 of 1 channel/);
+  assert.equal((await db.prepare('SELECT next_run_at FROM notify_schedules WHERE id = ?').bind(schedule.id).first()).next_run_at, schedule.next_run_at);
+  assert.ok(await db.prepare(`SELECT id FROM notify_outbox WHERE event_type = 'status.digest'`).first());
+  const page = await (await get('/admin/webhooks/github')).text();
+  assert.match(page, /https:\/\/akasammythepuppy\.me\/api\/hooks\/github/);
+  const stale = await post('/admin/webhooks/github', { do: 'secret', _csrf: ME().csrf }, { ...ME(), authAt: now() - 3600 });
+  assert.equal(stale.status, 303);
+  assert.match(stale.headers.get('location'), /^\/admin\/reauth\?next=/);
+  assert.match(await (await post('/admin/webhooks/github', { do: 'secret', _csrf: ME().csrf })).text(), /gh-secret-0123456789abcdef0123456789abbeef/);
+});

@@ -1,0 +1,264 @@
+---
+// Status monitors: every monitor's state, uptime and latency, and what the site clock checks next.
+// Checks run in the site Worker's clock (astro/worker/src/status-clock.js) when each monitor is due,
+// every two hours by default; this page can run one, or all, now. A check run here is recorded like
+// any other and its alerts are sent through the site Worker, which holds the webhook addresses.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+import { STATE_LABELS, SUGGESTED_MONITORS, consoleState, every, kindLabel, pct, sparkBars, targetLabel } from '../../lib/status-ui.js';
+import { activeMaintenance, checkMonitor, dailyHistories, duration, engineHealth, listIncidents, listMonitors, overall, runMonitorNow, saveMonitor, setMonitorEnabled, upcomingMaintenance, windowStats } from '../../../../astro/worker/src/status-monitor.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let error = null;
+
+// Sends what the checks queued (alerts) through the site Worker; a failure only delays them.
+const flush = () => backendJson(env, Astro.request, '/notify/flush', { method: 'POST', body: {} }).catch(() => null);
+
+async function inBatches(items, size, work) {
+  const results = [];
+  for (let index = 0; index < items.length; index += size) results.push(...await Promise.all(items.slice(index, index + size).map(work)));
+  return results;
+}
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const id = String(form.get('id') ?? '');
+  try {
+    if (action === 'run') {
+      const result = await runMonitorNow(env, id);
+      if (result.error) { error = 'That monitor no longer exists.'; Astro.response.status = 404; }
+      else {
+        await flush();
+        message = `Checked ${id}: ${result.check.outcome}${result.check.reason ? ` (${result.check.reason})` : ''}${result.check.latencyMs !== null ? ` in ${result.check.latencyMs} ms` : ''}.`;
+        Astro.locals.audit = { action: 'status.monitor.run', target: id, detail: { outcome: result.check.outcome } };
+      }
+    } else if (action === 'run-all') {
+      const monitors = (await listMonitors(db)).filter((monitor) => monitor.enabled);
+      const results = await inBatches(monitors, 4, (monitor) => runMonitorNow(env, monitor.id));
+      await flush();
+      const failing = results.filter((result) => result.check?.outcome === 'down').length;
+      message = `Checked ${monitors.length} ${monitors.length === 1 ? 'monitor' : 'monitors'} now: ${failing ? `${failing} failing` : 'all answering'}.`;
+      Astro.locals.audit = { action: 'status.monitor.run_all', target: 'monitors', detail: { count: monitors.length, failing } };
+    } else if (action === 'pause' || action === 'resume') {
+      await setMonitorEnabled(db, id, action === 'resume');
+      message = action === 'resume' ? `${id} is checked again, starting within a minute.` : `${id} is paused. It shows as unknown on the status page until resumed.`;
+      Astro.locals.audit = { action: `status.monitor.${action}`, target: id };
+    } else if (action === 'seed') {
+      const existing = await listMonitors(db);
+      let added = 0;
+      for (const suggestion of SUGGESTED_MONITORS) {
+        if (existing.some((monitor) => monitor.id === suggestion.id)) continue;
+        const checked = checkMonitor({ enabled: '1', public: '1', ...suggestion }, { existing });
+        if (checked.error) continue;
+        await saveMonitor(db, checked.value, { creating: true });
+        added += 1;
+      }
+      message = added ? `Added ${added} suggested ${added === 1 ? 'monitor' : 'monitors'}. Their first checks run within a minute.` : 'The suggested monitors are all here already.';
+      Astro.locals.audit = { action: 'status.monitor.seed', target: 'monitors', detail: { added } };
+    } else {
+      error = 'That change wasn’t recognised.';
+      Astro.response.status = 400;
+    }
+  } catch (failure) {
+    console.error(JSON.stringify({ message: 'status action failed', action, error: String(failure?.message ?? failure) }));
+    error = 'That couldn’t be done just now. Try again in a minute.';
+    Astro.response.status = 500;
+  }
+}
+
+const now = Date.now();
+let monitors = [];
+let history = () => [];
+let openIncidents = [];
+let active = [];
+let upcoming = [];
+let health = null;
+let missing = false;
+let unreadable = false;
+try {
+  [monitors, history, openIncidents, active, upcoming, health] = await Promise.all([listMonitors(db, { retired: Astro.url.searchParams.get('show') === 'retired' }), dailyHistories(db, 30, now), listIncidents(db, { open: true, limit: 10 }), activeMaintenance(db, now), upcomingMaintenance(db, now, 14), engineHealth(db, now)]);
+} catch (failure) {
+  if (/no such table/i.test(String(failure?.message))) missing = true; else unreadable = true;
+}
+
+const summary = overall(monitors, now);
+const rows = monitors.map((monitor) => {
+  const days = history(monitor.id);
+  return { monitor, state: consoleState(monitor, now), days, day: windowStats(days, { days: 1, createdAt: monitor.created_at, now }), week: windowStats(days, { days: 7, createdAt: monitor.created_at, now }), month: windowStats(days, { days: 30, createdAt: monitor.created_at, now }) };
+});
+// Filters kept in the address, so a filtered view can be bookmarked or shared with yourself.
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'down', label: 'Down', test: (row) => row.state === 'down' },
+  { id: 'degraded', label: 'Degraded', test: (row) => row.state === 'degraded' },
+  { id: 'stale', label: 'No recent check', test: (row) => row.state === 'unknown' && row.monitor.enabled },
+  { id: 'overdue', label: 'Overdue', test: (row) => row.monitor.enabled && Date.parse(row.monitor.next_due_at) < now - 5 * 60000 },
+  { id: 'paused', label: 'Paused', test: (row) => !row.monitor.enabled },
+  { id: 'retired', label: 'Retired' }
+];
+const show = FILTERS.find((filter) => filter.id === Astro.url.searchParams.get('show')) ?? FILTERS[0];
+const shown = show.test ? rows.filter(show.test) : rows;
+const groups = [...new Set(shown.map((row) => row.monitor.service_group))].map((name) => ({ name, rows: shown.filter((row) => row.monitor.service_group === name) }));
+const known = rows.filter((row) => row.month.ratio !== null);
+const fleet = known.length ? known.reduce((sum, row) => sum + row.month.up, 0) / Math.max(1, known.reduce((sum, row) => sum + row.month.known, 0)) : null;
+const filterCount = (filter) => (filter.test ? rows.filter(filter.test).length : null);
+const counts = { up: rows.filter((row) => row.state === 'up').length, down: rows.filter((row) => row.state === 'down').length, degraded: rows.filter((row) => row.state === 'degraded').length, enabled: rows.filter((row) => row.monitor.enabled).length };
+const toneTag = { ok: 'ok', down: 'bad', partial: 'bad', degraded: 'warn', unknown: 'warn' };
+const uptimeTitle = (stats) => (stats.ratio === null ? 'No checks yet' : `${pct(stats.ratio, 3)} over ${stats.known.toLocaleString('en-US')} checked minutes${stats.sufficient ? '' : ` (only ${Math.round(stats.coverage * 100)}% of the window was checked)`}`);
+---
+<Admin title="Status monitors" crumbs={[{ label: 'Status and alerts' }, { label: 'Status monitors' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Status monitors</h1>
+      <p class="sub">What the public <a href="/status/">status page</a> shows. The site’s clock checks each monitor when it is due (every two hours unless set otherwise), records the result, opens and resolves incidents by itself, and sends alerts to the <a href="/admin/webhooks">webhook channels</a> that want them.</p>
+    </div>
+    <div class="actions">
+      <a class="button" href="/admin/status/monitors/new">Add a monitor</a>
+      {monitors.length > 0 && (
+        <form method="post">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="run-all" />
+          <button class="ghost" type="submit">Check everything now</button>
+        </form>
+      )}
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {missing ? (
+    <State kind="empty" title="The status tables aren’t there yet"><p>Apply <code>astro/migrations/0005_status_monitoring.sql</code> to the <code>creator-site</code> database, then reload: <code>npx wrangler d1 migrations apply creator-site --remote</code> from <code>astro/</code>.</p></State>
+  ) : unreadable ? (
+    <State kind="error" title="The monitors couldn’t be read" requestId={Astro.locals.requestId}><p>The database didn’t answer. Reload the page in a minute.</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="overall-title">
+        <h2 id="overall-title"><span class:list={['tag', toneTag[summary.tone] ?? 'warn']}>{summary.tone === 'ok' ? 'Operational' : summary.tone === 'unknown' ? 'Unknown' : 'Attention'}</span> {summary.label}</h2>
+        <div class="tiles">
+          {[
+            { label: 'Up', value: `${counts.up}/${counts.enabled}`, note: 'enabled monitors', tone: counts.up === counts.enabled ? 'ok' : null },
+            { label: 'Down or degraded', value: `${counts.down} · ${counts.degraded}`, note: 'right now', tone: counts.down ? 'bad' : counts.degraded ? 'warn' : null },
+            { label: 'Uptime, 30 days', value: pct(fleet), note: 'time-weighted, all monitors' },
+            { label: 'Incidents', value: String(openIncidents.length), note: active.length ? `open · ${active.length} in maintenance` : `open · ${upcoming.length} maintenance planned`, tone: openIncidents.length ? 'bad' : null, href: '/admin/status/incidents' }
+          ].map((tile) => {
+            const inner = <><span class="tile-label">{tile.label}</span><strong class:list={['stat', tile.tone && `tone-${tile.tone}`]}>{tile.value}</strong><span class="sub">{tile.note}</span></>;
+            return tile.href ? <a class="tile" href={tile.href}>{inner}</a> : <div class="tile">{inner}</div>;
+          })}
+        </div>
+        {openIncidents.length > 0 && (
+          <ul class="rows">
+            {openIncidents.map((incident) => (
+              <li><a href={`/admin/status/incidents/${incident.id}`}>{incident.title}</a> <span class="tag bad">{incident.state}</span> <small>since {when(incident.started_at)}{incident.automatic ? ' · opened by the monitors' : ''}</small></li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {health && (
+        <section class="panel" aria-labelledby="engine-title">
+          <h2 id="engine-title">Checking engine {health.clockLate ? <span class="tag bad">clock late</span> : <span class="tag ok">running</span>}</h2>
+          <dl class="kv">
+            <dt>Last clock turn</dt><dd>{health.lastTick ? `${when(health.lastTick)} (${duration(health.tickAge)} ago)` : 'None recorded yet'}{health.lastDetail ? <><br /><small>{health.lastDetail}</small></> : null}</dd>
+            <dt>Last check recorded</dt><dd>{health.lastCheck ? when(health.lastCheck) : 'None yet'} · {health.checksToday} in the last 24 hours</dd>
+            <dt>Due now</dt><dd>{health.due} {health.overdue > 0 && <span class="tag warn">{health.overdue} overdue since {when(health.oldestOverdue)}</span>}</dd>
+            <dt>Waiting for confirmation</dt><dd>{health.confirming ? `${health.confirming} (a failure or recovery is re-checked a minute later)` : 'None'}</dd>
+            <dt>Messages not yet sent</dt><dd>{health.pendingDeliveries}{health.oldestPending ? ` · oldest queued ${when(health.oldestPending)}` : ''} · <a href="/admin/webhooks#deliveries">deliveries</a></dd>
+          </dl>
+          <p class="sub">The site’s clock turns every minute and runs at most four due checks per turn, two at a time, so other site jobs stay on time. A check is a single request from Cloudflare’s network: at a two-hour interval an outage can start up to two hours before it is first seen.</p>
+        </section>
+      )}
+
+      <nav class="filters" aria-label="Show monitors">
+        {FILTERS.map((filter) => {
+          const count = filterCount(filter);
+          return <a class="filter" href={filter.id === 'all' ? '/admin/status' : `/admin/status?show=${filter.id}`} aria-current={show.id === filter.id ? 'page' : undefined}>{filter.label}{count !== null ? ` (${count})` : ''}</a>;
+        })}
+      </nav>
+      {show.id !== 'all' && shown.length === 0 && monitors.length > 0 && <p class="sub">No monitors match “{show.label}”.</p>}
+      {show.id === 'retired' && monitors.length === 0 && <p class="sub">No retired monitors. Retiring one keeps its history and incidents; it is done from the monitor’s own page.</p>}
+
+      {monitors.length === 0 && show.id !== 'retired' ? (
+        <State kind="empty" title="No monitors yet">
+          <p>Add one by hand, or start from the services the status blueprint lists: the five websites, the project apps, the Minecraft server’s address and this page’s own API.</p>
+          <form method="post" class="actions">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="seed" />
+            <button type="submit">Add the suggested monitors</button>
+            <a class="button ghost" href="/admin/status/monitors/new">Add one by hand</a>
+          </form>
+        </State>
+      ) : groups.map((group) => (
+        <section class="panel" aria-labelledby={`group-${group.name}`}>
+          <h2 id={`group-${group.name}`}>{group.name}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Monitor</th><th scope="col">State</th><th scope="col">Uptime 24 h / 7 d / 30 d</th><th scope="col">Response</th><th scope="col">Checks</th><th scope="col">Actions</th></tr></thead>
+              <tbody>
+                {group.rows.map(({ monitor, state, days, day, week, month }) => (
+                  <tr>
+                    <td data-label="Monitor">
+                      <a href={`/admin/status/monitors/${monitor.id}`}><strong>{monitor.name}</strong></a>
+                      {!monitor.public && <span class="tag warn">private</span>}
+                      <br /><small>{kindLabel(monitor.kind)} · <span class="mono">{targetLabel(monitor)}</span></small>
+                    </td>
+                    <td data-label="State">
+                      <span class:list={['state', state]}>{STATE_LABELS[state]}</span>
+                      {monitor.since && monitor.enabled ? <br /> : null}
+                      {monitor.since && monitor.enabled ? <small>since {when(monitor.since)}</small> : null}
+                      {state === 'down' && monitor.last_reason ? <><br /><small>{monitor.last_reason}</small></> : null}
+                      {monitor.open_incident_id ? <><br /><a href={`/admin/status/incidents/${monitor.open_incident_id}`}>Open incident</a></> : null}
+                      {monitor.consecutive_failures > 0 && state !== 'down' ? <><br /><span class="tag warn">failure not yet confirmed</span></> : null}
+                    </td>
+                    <td data-label="Uptime">
+                      <span title={uptimeTitle(day)}>{pct(day.ratio)}</span> / <span title={uptimeTitle(week)}>{pct(week.ratio)}</span> / <span title={uptimeTitle(month)}>{pct(month.ratio)}</span>
+                      <svg class="spark" viewBox="0 0 140 22" preserveAspectRatio="none" role="img" aria-label={`Last 30 days for ${monitor.name}`}>
+                        {sparkBars(days).map((bar) => <rect x={bar.x} y="0" width={bar.width} height="22" class={bar.tone}><title>{bar.title}</title></rect>)}
+                      </svg>
+                    </td>
+                    <td data-label="Response">{monitor.last_latency_ms !== null && monitor.last_latency_ms !== undefined ? `${monitor.last_latency_ms} ms` : '—'}{monitor.last_status_code ? <><br /><small>HTTP {monitor.last_status_code}</small></> : null}</td>
+                    <td data-label="Checks">
+                      <small>{every(monitor.interval_minutes)}</small><br />
+                      <small>Last {monitor.last_checked_at ? when(monitor.last_checked_at) : 'never'}</small><br />
+                      <small>{monitor.enabled ? `Next ${Date.parse(monitor.next_due_at) <= now ? 'within a minute' : when(monitor.next_due_at)}` : 'Paused'}</small>
+                    </td>
+                    <td data-label="Actions">
+                      <div class="actions">
+                        <form method="post">
+                          <input type="hidden" name="_csrf" value={identity.csrf} />
+                          <input type="hidden" name="id" value={monitor.id} />
+                          <button class="ghost" type="submit" name="do" value="run">Check now</button>
+                        </form>
+                        <form method="post">
+                          <input type="hidden" name="_csrf" value={identity.csrf} />
+                          <input type="hidden" name="id" value={monitor.id} />
+                          <button class="ghost" type="submit" name="do" value={monitor.enabled ? 'pause' : 'resume'}>{monitor.enabled ? 'Pause' : 'Resume'}</button>
+                        </form>
+                        <a class="button ghost" href={`/admin/status/monitors/${monitor.id}`}>Edit</a>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+
+      <section class="panel" aria-labelledby="public-title">
+        <h2 id="public-title">Public addresses</h2>
+        <ul class="rows">
+          <li><a href="/status/">akasammythepuppy.me/status/</a> <small>also at status.akasammythepuppy.me, which redirects here</small></li>
+          <li><a href="/status/api/v1/summary.json">/status/api/v1/summary.json</a> <small>machine-readable summary</small></li>
+          <li><a href="/status/feed.atom">/status/feed.atom</a> <small>incident feed</small> · <a href="/status/maintenance.ics">/status/maintenance.ics</a> <small>maintenance calendar</small></li>
+          <li><span class="mono">/status/badge/&lt;monitor&gt;</span> <small>an SVG badge for a README</small></li>
+        </ul>
+      </section>
+    </>
+  )}
+</Admin>

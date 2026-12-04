@@ -1,0 +1,133 @@
+---
+// The GitHub webhook: its own secret (sealed in the site Worker, shown once when made), the payload
+// address, setup steps, what GitHub sent lately and which channels receive it. GitHub events go
+// through the same delivery log as everything else; each channel chooses events and repositories.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendJson } from '../../../lib/backend.js';
+import { freshlySignedIn } from '../../../lib/identity.js';
+import { when } from '../../../lib/format.js';
+import { EVENT_GROUPS, listChannels, parseJson, subscribes } from '../../../../../astro/worker/src/notify-events.js';
+import { listGithubDeliveries } from '../../../../../astro/worker/src/github-webhook.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+const REAUTH = '/admin/reauth?next=%2Fadmin%2Fwebhooks%2Fgithub';
+let message = null;
+let error = null;
+let secret = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  if (!freshlySignedIn(identity)) return Astro.redirect(REAUTH, 303);
+  try {
+    if (action === 'secret') {
+      const result = await backendJson(env, Astro.request, '/github-hook/secret', { method: 'POST', body: {} });
+      secret = result.secret;
+      message = 'A new secret is in use. Paste it into GitHub now: deliveries signed with the old one are refused from this moment.';
+      Astro.locals.audit = { action: 'webhooks.github.secret', target: 'github' };
+    } else if (action === 'clear') {
+      await backendJson(env, Astro.request, '/github-hook/clear', { method: 'POST', body: {} });
+      message = 'The secret is erased. GitHub deliveries are refused until a new one is made.';
+      Astro.locals.audit = { action: 'webhooks.github.clear', target: 'github' };
+    } else { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
+  } catch (failure) {
+    if (failure.status === 403) return Astro.redirect(REAUTH, 303);
+    error = 'The site Worker didn’t answer. Try again in a minute.';
+    Astro.response.status = 502;
+  }
+}
+
+let info = null;
+try { info = await backendJson(env, Astro.request, '/github-hook'); } catch {}
+let deliveries = [];
+let channels = [];
+let missing = false;
+try { [deliveries, channels] = await Promise.all([listGithubDeliveries(db, 40), listChannels(db)]); } catch { missing = true; }
+const githubEvents = EVENT_GROUPS.flatMap((group) => group.events).filter((event) => event.type.startsWith('github.'));
+const receivers = channels.map((channel) => ({ channel, events: parseJson(channel.events, []), repos: parseJson(channel.repos, []) }))
+  .map((item) => ({ ...item, wants: githubEvents.filter((event) => subscribes(item.events, event.type)) })).filter((item) => item.wants.length);
+const outcome = (row) => row.queued > 0 ? { tone: 'ok', label: `sent to ${row.queued}` } : row.summary.startsWith('Not sent') ? { tone: '', label: 'nothing to report' } : { tone: 'warn', label: row.private ? 'private: no channel names it' : 'no channel wants it' };
+const url = info?.url ?? 'https://akasammythepuppy.me/api/hooks/github';
+---
+<Admin title="GitHub webhook" crumbs={[{ label: 'Status and alerts' }, { label: 'Webhooks and messages', href: '/admin/webhooks' }, { label: 'GitHub webhook' }]}>
+  <div class="page-head">
+    <div>
+      <h1>GitHub webhook</h1>
+      <p class="sub">GitHub sends events here, checked against their HMAC signature before anything is read. Each is summarised once (a redelivery is counted, not resent) and sent to the channels that want that kind of event from that repository.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {secret && (
+    <section class="panel" aria-labelledby="secret-title">
+      <h2 id="secret-title">The webhook secret</h2>
+      <p class="notice warn">Copy it now: it is shown this once and only kept sealed.</p>
+      <p class="mono">{secret}</p>
+    </section>
+  )}
+
+  <section class="panel" aria-labelledby="setup-title">
+    <h2 id="setup-title">Setup {info?.configured ? <span class="tag ok">secret set</span> : <span class="tag warn">no secret</span>}</h2>
+    <dl class="kv">
+      <dt>Payload URL</dt><dd class="mono">{url}</dd>
+      <dt>Content type</dt><dd class="mono">application/json</dd>
+      <dt>Secret</dt><dd>{info?.configured ? `Set ${when(info.createdAt)}, ending …${info.suffix}` : info ? 'Not made yet. Deliveries are refused until there is one.' : 'The site Worker didn’t answer.'}</dd>
+    </dl>
+    <ol>
+      <li>Make the secret below and copy it.</li>
+      <li>On GitHub, open the repository (or the organisation) → Settings → Webhooks → Add webhook.</li>
+      <li>Paste the payload URL and the secret, choose <em>application/json</em>, and pick the events to send (or “Send me everything”; uninteresting ones are dropped here).</li>
+      <li>GitHub sends a ping at once; it shows below. Then choose which <a href="/admin/webhooks">channels</a> receive which GitHub events and repositories.</li>
+    </ol>
+    <form method="post" class="actions">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <button type="submit" name="do" value="secret">{info?.configured ? 'Replace the secret' : 'Make the secret'}</button>
+      {info?.configured && <button class="ghost danger" type="submit" name="do" value="clear">Erase it and refuse deliveries</button>}
+    </form>
+    <p class="sub">Both need a sign-in from the last 15 minutes. Requests with a missing or wrong signature are answered 401 and not recorded, so a stranger can’t fill this log; GitHub’s own Recent Deliveries tab shows them.</p>
+  </section>
+
+  {missing ? (
+    <State kind="empty" title="The notification tables aren’t there yet"><p>Apply migration <code>0005_status_monitoring.sql</code> first.</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="receivers-title">
+        <h2 id="receivers-title">Channels receiving GitHub events</h2>
+        {receivers.length === 0 ? <p class="sub">None yet. Tick GitHub events on a <a href="/admin/webhooks">channel</a>.</p> : (
+          <ul class="rows">
+            {receivers.map((item) => <li><span><a href={`/admin/webhooks/channels/${item.channel.id}`}>{item.channel.name}</a>{item.channel.enabled ? '' : ' (paused)'} <small>· {item.wants.length === githubEvents.length ? 'every GitHub event' : item.wants.map((event) => event.type.slice(7)).join(', ')}</small></span><span>{item.repos.length ? item.repos.join(', ') : 'all public repositories'}</span></li>)}
+          </ul>
+        )}
+        <p class="sub">Events from a private repository go only to channels that list it by name.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="recent-title">
+        <h2 id="recent-title">Received lately</h2>
+        {deliveries.length === 0 ? <p class="sub">Nothing yet.</p> : (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Event</th><th scope="col">Repository</th><th scope="col">Summary</th><th scope="col">Outcome</th><th scope="col">Received</th></tr></thead>
+              <tbody>
+                {deliveries.map((row) => {
+                  const result = outcome(row);
+                  return (
+                    <tr>
+                      <td data-label="Event"><span class="mono">{row.event}{row.action ? `.${row.action}` : ''}</span></td>
+                      <td data-label="Repository">{row.repo || '—'}{row.private ? <span class="tag warn">private</span> : null}</td>
+                      <td data-label="Summary">{row.summary}</td>
+                      <td data-label="Outcome"><span class:list={['tag', result.tone]}>{result.label}</span>{row.redeliveries ? <><br /><small>redelivered {row.redeliveries}×, not resent</small></> : null}</td>
+                      <td data-label="Received">{when(row.received_at)}<br /><small class="mono">{row.id.slice(0, 8)}</small></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  )}
+</Admin>

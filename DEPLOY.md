@@ -27,6 +27,16 @@ retro site) or `npx wrangler deploy` (admin console), from its folder.
 
 The creator and console builds both bundle `astro/src/data/taxonomy.json`. Include that file in **both** Workers Builds watch lists. Include `astro/worker/src/entries.js`, `records.js` and `integration-registry.js` from the same directory in the admin watch list as well. An editor's category addition appears in the publishing form after the console rebuilds; the creator Worker must also rebuild before it can accept the new category.
 
+Status monitoring and alerts (migration `0005_status_monitoring.sql`, additive): apply the
+migration with the D1 procedure below, then deploy the admin console, then push the creator site
+(it forwards the new `/admin/status` and `/admin/webhooks` routes, serves `/status/` and adds the
+`status.akasammythepuppy.me` custom domain, which redirects to `/status/`). Add
+`astro/worker/src/status-monitor.js`, `notify-events.js`, `notify-schedules.js` and
+`github-webhook.js` to the admin Workers Builds watch list. Until the migration is applied the
+clock reports "Waiting for migration" and the console pages say what to do. To roll back, restore
+the previous Worker versions; the tables can stay (nothing else reads them). Their contents are
+monitors, history, incidents, channels and the delivery log; dropping them discards that record.
+
 Apply migration `0002_connection_instances.sql` using the D1 procedure below before enabling the catalogue. To roll back the UI, restore the previous Worker versions and retain the additive table. It contains owner-defined labels; dropping it would discard those labels.
 
 <!-- /coderabbit-ai-generated:v1 -->

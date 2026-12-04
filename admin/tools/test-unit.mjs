@@ -138,7 +138,7 @@ test('the dashboard greets by the time in Sammy’s time zone and sums up what i
 });
 
 test('the sidebar has the spec\'s groups, and each page is a mapped console route or a page the site Worker still serves', () => {
-  assert.deepEqual(GROUPS.map((group) => group.label), ['Overview', 'Content', 'Engagement', 'Site', 'People', 'System']);
+  assert.deepEqual(GROUPS.map((group) => group.label), ['Overview', 'Content', 'Engagement', 'Status and alerts', 'Site', 'People', 'System']);
   const owner = { role: 'owner' };
   assert.equal(visibleGroups(owner).length, GROUPS.length);
   assert.equal(visibleGroups({ role: 'nobody' }).length, 0, 'a group with nothing visible is left out');

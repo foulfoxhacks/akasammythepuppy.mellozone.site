@@ -1,0 +1,253 @@
+---
+// One notification channel: where it sends (sealed by the site Worker: this page never sees the
+// address after it is typed), which events it wants, for which monitors and repositories, its
+// wording per kind of event, who it mentions, and its quiet hours. Preview shows the exact request
+// body for a sample event and sends nothing; Send a test sends one marked test message.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../../layouts/Admin.astro';
+import State from '../../../../components/State.astro';
+import { backendJson } from '../../../../lib/backend.js';
+import { freshlySignedIn } from '../../../../lib/identity.js';
+import { when } from '../../../../lib/format.js';
+import { CHANNEL_KINDS, EVENT_GROUPS, EVENT_TYPES, TEMPLATE_VARIABLES, checkChannel, deleteChannel, formatMessage, getChannel, listChannels, listDeliveries, parseJson, sampleEvent, saveChannel, setChannelEnabled } from '../../../../../../astro/worker/src/notify-events.js';
+import { listMonitors } from '../../../../../../astro/worker/src/status-monitor.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+const creating = Astro.params.id === 'new';
+const here = `/admin/webhooks/channels/${creating ? 'new' : Astro.params.id}`;
+const reauth = (path) => `/admin/reauth?next=${encodeURIComponent(path)}`;
+let channel = creating ? null : await getChannel(db, Astro.params.id).catch(() => null);
+let message = Astro.url.searchParams.get('saved') === '1' ? 'Saved.' : null;
+let error = null;
+let typed = null;
+let shownSecret = null;
+let preview = null;
+if (!creating && !channel) Astro.response.status = 404;
+
+// The template boxes: one for everything, then one per kind of event.
+const PREFIX_LABELS = { monitor: 'Monitors', incident: 'Incidents', maintenance: 'Maintenance', system: 'Failed site jobs', message: 'Messages written or timed', status: 'Status digests', github: 'GitHub' };
+const prefixesOf = (types) => [...new Set(types.map((type) => type.split('.')[0]))];
+const TEMPLATE_KEYS = [{ key: '*', label: 'Every event (unless a more specific one is set)' }, ...prefixesOf(EVENT_TYPES).map((prefix) => ({ key: `${prefix}.*`, label: PREFIX_LABELS[prefix] ?? prefix }))];
+const fieldsOf = (form) => ({
+  id: form.get('id'), name: form.get('name'), kind: creating ? form.get('kind') : channel.kind, events: form.getAll('events').map(String), monitors: form.getAll('monitors').map(String), repos: form.get('repos'),
+  templates: Object.fromEntries(TEMPLATE_KEYS.map(({ key }) => [key, String(form.get(`template:${key}`) ?? '')])), username: form.get('username'), mention: form.get('mention'),
+  quiet_start: form.get('quiet_start'), quiet_end: form.get('quiet_end'), enabled: form.get('enabled') === '1'
+});
+
+if (Astro.request.method === 'POST' && (creating || channel)) {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    if (action === 'save' || action === 'preview') {
+      const fields = fieldsOf(form);
+      const address = String(form.get('address') ?? '').trim();
+      const monitorIds = (await listMonitors(db)).map((monitor) => monitor.id);
+      const result = checkChannel(fields, { existing: await listChannels(db), id: creating ? null : channel.id, monitorIds });
+      if (result.error) { error = result.error; typed = { ...fields, address: '' }; Astro.response.status = 400; }
+      else if (action === 'preview') {
+        typed = { ...fields, address: '' };
+        const type = EVENT_TYPES.includes(String(form.get('preview_type'))) ? String(form.get('preview_type')) : 'monitor.down';
+        preview = { type, body: JSON.stringify(formatMessage(result.value, sampleEvent(type)), null, 2) };
+        Astro.locals.audit = false;
+      } else if (address && !freshlySignedIn(identity)) {
+        // Saving an address is a key change: it needs a recent sign-in, checked again by the site Worker.
+        error = 'Saving a webhook address needs a sign-in from the last 15 minutes. Nothing was saved.';
+        typed = { ...fields, address: '' };
+        Astro.response.status = 403;
+      } else if (creating && !address) {
+        error = 'Give the address to send to.'; typed = { ...fields, address: '' }; Astro.response.status = 400;
+      } else {
+        await saveChannel(db, result.value, { creating });
+        let secretResult = null;
+        if (address) {
+          try { secretResult = await backendJson(env, Astro.request, '/notify/secret', { method: 'POST', body: { id: result.value.id, url: address } }); }
+          catch (failure) {
+            if (failure.status === 403) return Astro.redirect(reauth(`/admin/webhooks/channels/${result.value.id}`), 303);
+            error = `The channel is saved, but its address wasn’t: ${failure.status && failure.status < 500 ? failure.message : 'the site Worker didn’t answer'}.`;
+          }
+        }
+        Astro.locals.audit = { action: creating ? 'webhooks.channel.create' : 'webhooks.channel.update', target: result.value.id, detail: { kind: result.value.kind, events: JSON.parse(result.value.events), address: Boolean(address) } };
+        if (secretResult?.signingSecret) shownSecret = secretResult.signingSecret;
+        else if (creating && !error) return Astro.redirect(`/admin/webhooks/channels/${result.value.id}?saved=1`, 303);
+        channel = await getChannel(db, result.value.id);
+        if (!error) message = address ? `Saved. It sends to ${secretResult?.hint ?? 'the new address'}.` : 'Saved.';
+      }
+    } else if (creating) {
+      error = 'Save the channel first.';
+    } else if (action === 'test') {
+      const result = await backendJson(env, Astro.request, '/notify/test', { method: 'POST', body: { id: channel.id } });
+      if (result.ok) message = 'A test message was sent. It says it is a test.';
+      else { error = `The test wasn’t delivered: ${result.error ?? result.status}.`; }
+      Astro.locals.audit = { action: 'webhooks.channel.test', target: channel.id, detail: { ok: Boolean(result.ok) } };
+    } else if (action === 'rotate') {
+      if (!freshlySignedIn(identity)) return Astro.redirect(reauth(here), 303);
+      const result = await backendJson(env, Astro.request, '/notify/secret', { method: 'POST', body: { id: channel.id, rotate: true } });
+      shownSecret = result.signingSecret;
+      message = 'A new signing secret is in use from the next delivery.';
+      Astro.locals.audit = { action: 'webhooks.channel.rotate', target: channel.id };
+    } else if (action === 'pause' || action === 'resume') {
+      await setChannelEnabled(db, channel.id, action === 'resume');
+      message = action === 'resume' ? 'Resumed.' : 'Paused. Events for it are skipped until it is resumed.';
+      Astro.locals.audit = { action: `webhooks.channel.${action}`, target: channel.id };
+    } else if (action === 'delete') {
+      if (String(form.get('confirm') ?? '').trim() !== channel.id) { error = `Type ${channel.id} to delete this channel.`; Astro.response.status = 400; }
+      else {
+        await backendJson(env, Astro.request, '/notify/clear', { method: 'POST', body: { id: channel.id } }).catch(() => null);
+        await deleteChannel(db, channel.id);
+        Astro.locals.audit = { action: 'webhooks.channel.delete', target: channel.id };
+        return Astro.redirect('/admin/webhooks', 303);
+      }
+    } else { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
+  } catch (failure) {
+    if (failure?.status === 403 && failure.message === 'stale_sign_in') return Astro.redirect(reauth(here), 303);
+    console.error(JSON.stringify({ message: 'channel action failed', action, error: String(failure?.message ?? failure) }));
+    error = error ?? 'That couldn’t be done just now. Try again in a minute.';
+    Astro.response.status = 500;
+  }
+  if (!creating && channel) channel = await getChannel(db, channel.id);
+}
+
+const monitors = await listMonitors(db).catch(() => []);
+const recent = channel ? await listDeliveries(db, { channel: channel.id, limit: 10 }) : [];
+const saved = channel ? { ...channel, events: parseJson(channel.events, []), monitors: parseJson(channel.monitors, []), repos: parseJson(channel.repos, []).join(', '), templates: parseJson(channel.templates, {}), enabled: Boolean(channel.enabled) } : null;
+const value = typed ? { ...typed, repos: String(typed.repos ?? '') } : saved ?? { id: '', name: '', kind: Astro.url.searchParams.get('kind') ?? 'discord', events: ['monitor.down', 'monitor.up', 'incident.*', 'system.job.failed'], monitors: [], repos: '', templates: {}, username: '', mention: '', quiet_start: '', quiet_end: '', enabled: true };
+const title = creating ? 'Add a channel' : channel ? channel.name : 'Channel not found';
+const tone = { sent: 'ok', pending: 'warn', dead: 'bad', skipped: '' };
+---
+<Admin title={title} crumbs={[{ label: 'Status and alerts' }, { label: 'Webhooks and messages', href: '/admin/webhooks' }, { label: title }]}>
+  {!creating && !channel ? (
+    <State kind="empty" title="That channel isn’t here"><p>It may have been deleted. <a href="/admin/webhooks">Back to webhooks</a>.</p></State>
+  ) : (
+    <>
+      <div class="page-head">
+        <div>
+          <h1>{title}</h1>
+          {channel && <p class="sub">{CHANNEL_KINDS.find((kind) => kind.id === channel.kind)?.label} · {channel.has_secret ? <span class="mono">{channel.target_hint}</span> : 'no address saved'} · {channel.enabled ? 'on' : 'paused'}{channel.last_delivery_at ? ` · last delivery ${when(channel.last_delivery_at)}: ${channel.last_delivery_status}` : ''}</p>}
+        </div>
+        {channel && (
+          <form method="post" class="actions">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <button type="submit" name="do" value="test" disabled={!channel.has_secret}>Send a test</button>
+            <button class="ghost" type="submit" name="do" value={channel.enabled ? 'pause' : 'resume'}>{channel.enabled ? 'Pause' : 'Resume'}</button>
+          </form>
+        )}
+      </div>
+      {error && <p class="notice bad" role="alert">{error}</p>}
+      {message && <p class="notice" role="status">{message}</p>}
+      {shownSecret && (
+        <section class="panel" aria-labelledby="secret-title">
+          <h2 id="secret-title">Signing secret</h2>
+          <p class="notice warn">Copy it now: it is shown this once. Your receiver checks <span class="mono">x-status-signature: sha256=HMAC_SHA256(secret, x-status-timestamp + "." + body)</span> and should refuse timestamps more than five minutes old.</p>
+          <p class="mono">{shownSecret}</p>
+        </section>
+      )}
+
+      <form method="post" class="stack panel" aria-labelledby="form-title">
+        <h2 id="form-title">{creating ? 'Where and what' : 'Settings'}</h2>
+        <input type="hidden" name="_csrf" value={identity.csrf} />
+        <fieldset>
+          <legend>Destination</legend>
+          <div class="two-col">
+            <label class="field" for="c-name"><span>Name</span><input id="c-name" name="name" type="text" required maxlength="60" value={value.name} placeholder="Discord #alerts" /></label>
+            {creating ? (
+              <label class="field" for="c-id"><span>Short id</span><input id="c-id" name="id" type="text" required maxlength="40" pattern="[a-z0-9]+(-[a-z0-9]+)*" value={value.id} autocomplete="off" /><small>Can’t be changed later.</small></label>
+            ) : <div class="field"><span>Short id</span><p class="mono">{channel.id}</p></div>}
+          </div>
+          {creating ? (
+            <div class="field" role="radiogroup" aria-labelledby="c-kind-label">
+              <span id="c-kind-label">Kind</span>
+              {CHANNEL_KINDS.map((kind) => <label class="check"><input type="radio" name="kind" value={kind.id} checked={value.kind === kind.id} /> <strong>{kind.label}</strong> <small>{kind.hint}</small></label>)}
+            </div>
+          ) : null}
+          <label class="field" for="c-address"><span>{creating ? 'Webhook address' : 'Replace the webhook address'}</span><input id="c-address" name="address" type="password" autocomplete="off" spellcheck="false" maxlength="600" placeholder={creating ? 'https://discord.com/api/webhooks/…' : 'Leave empty to keep the current one'} /><small>It holds the channel’s token, so it is sealed by the site Worker as soon as it is saved and is never shown again, only a hint. Needs a sign-in from the last 15 minutes.</small></label>
+          <label class="check"><input type="checkbox" name="enabled" value="1" checked={value.enabled} /> On</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Events it receives</legend>
+          <p class="sub">Tick a whole group, or single events. Messages written on the Webhooks page and timed messages reach it when chosen there, whatever is ticked here.</p>
+          {EVENT_GROUPS.map((group) => (
+            <div class="stack">
+              <h3>{group.label}</h3>
+              {prefixesOf(group.events.map((event) => event.type)).map((prefix) => <label class="check"><input type="checkbox" name="events" value={`${prefix}.*`} checked={value.events.includes(`${prefix}.*`)} /> <strong>All {(PREFIX_LABELS[prefix] ?? prefix).toLowerCase()} events</strong> <small class="mono">{prefix}.*</small></label>)}
+              <div class="checkbox-grid">{group.events.map((event) => <label class="check"><input type="checkbox" name="events" value={event.type} checked={value.events.includes(event.type)} /> {event.label}</label>)}</div>
+            </div>
+          ))}
+        </fieldset>
+
+        <fieldset>
+          <legend>Only for</legend>
+          {monitors.length > 0 && (
+            <>
+              <p class="sub">Monitors (none ticked: all of them)</p>
+              <div class="checkbox-grid">{monitors.map((monitor) => <label class="check"><input type="checkbox" name="monitors" value={monitor.id} checked={value.monitors.includes(monitor.id)} /> {monitor.name}</label>)}</div>
+            </>
+          )}
+          <label class="field" for="c-repos"><span>GitHub repositories <small>(empty: all)</small></span><input id="c-repos" name="repos" type="text" maxlength="2000" value={value.repos} placeholder="foulfoxhacks/betteryts, foulfoxhacks/mellogram" /></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>How it reads</legend>
+          <div class="two-col">
+            <label class="field" for="c-mention"><span>Mention on problems and warnings</span><input id="c-mention" name="mention" type="text" maxlength="80" value={value.mention} placeholder="<@&123456789012345678>" /><small>A Discord role or user, @here or @everyone. Nothing else in a message can ping anyone.</small></label>
+            <label class="field" for="c-username"><span>Sender name <small>(Discord and Slack)</small></span><input id="c-username" name="username" type="text" maxlength="40" value={value.username} placeholder="Sammy’s status" /></label>
+            <label class="field" for="c-quiet-start"><span>Quiet from (Eastern)</span><input id="c-quiet-start" name="quiet_start" type="time" value={value.quiet_start} /></label>
+            <label class="field" for="c-quiet-end"><span>Quiet until</span><input id="c-quiet-end" name="quiet_end" type="time" value={value.quiet_end} /><small>Information and good news wait until the quiet hours end; problems are sent at once.</small></label>
+          </div>
+          <p class="sub">Templates replace the message text. Leave a box empty for the standard wording. Placeholders: {TEMPLATE_VARIABLES.map((name) => <code>{`{{${name}}}`}</code>).reduce((list, item) => [...list, list.length ? ' ' : '', item], [])}</p>
+          {TEMPLATE_KEYS.map(({ key, label }) => (
+            <label class="field" for={`t-${key}`}><span>{label} <small class="mono">{key}</small></span><textarea id={`t-${key}`} name={`template:${key}`} rows="2" maxlength="1500">{value.templates?.[key] ?? ''}</textarea></label>
+          ))}
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" name="do" value="save">{creating ? 'Add the channel' : 'Save'}</button>
+          <label class="sr-only" for="c-preview-type">Preview as</label>
+          <select id="c-preview-type" name="preview_type">{EVENT_TYPES.map((type) => <option value={type} selected={preview?.type === type}>{type}</option>)}</select>
+          <button class="ghost" type="submit" name="do" value="preview">Preview (sends nothing)</button>
+        </div>
+        {preview && (
+          <>
+            <h3>The request body for a sample <span class="mono">{preview.type}</span>, with these settings</h3>
+            <pre class="log">{preview.body}</pre>
+          </>
+        )}
+      </form>
+
+      {channel && (
+        <>
+          <section class="panel" aria-labelledby="recent-title">
+            <h2 id="recent-title">Recent deliveries</h2>
+            {recent.length === 0 ? <p class="sub">None yet.</p> : (
+              <ul class="rows">
+                {recent.map((row) => <li><span><span class:list={['tag', tone[row.status]]}>{row.status}</span> <span class="mono">{row.event_type}</span>{row.last_error && row.status !== 'sent' ? <small> · {row.last_error}</small> : null}</span><span>{when(row.created_at)}</span></li>)}
+              </ul>
+            )}
+            <p><a href={`/admin/webhooks?channel=${channel.id}#deliveries`}>All of its deliveries</a></p>
+          </section>
+
+          <section class="panel" aria-labelledby="danger-title">
+            <h2 id="danger-title">Secret and deletion</h2>
+            {channel.kind === 'webhook' && (
+              <form method="post" class="actions">
+                <input type="hidden" name="_csrf" value={identity.csrf} />
+                <button class="ghost" type="submit" name="do" value="rotate" disabled={!channel.has_secret}>Make a new signing secret</button>
+              </form>
+            )}
+            <details class="confirm spaced">
+              <summary>Delete this channel</summary>
+              <form method="post" class="stack">
+                <input type="hidden" name="_csrf" value={identity.csrf} />
+                <input type="hidden" name="do" value="delete" />
+                <p>Its sealed address is erased and anything still waiting for it is dropped. Past deliveries stay in the log for 30 days.</p>
+                <label class="field" for="c-confirm"><span>Type <span class="mono">{channel.id}</span> to confirm</span><input id="c-confirm" name="confirm" type="text" required autocomplete="off" /></label>
+                <div class="actions"><button class="danger" type="submit">Delete it</button></div>
+              </form>
+            </details>
+          </section>
+        </>
+      )}
+    </>
+  )}
+</Admin>

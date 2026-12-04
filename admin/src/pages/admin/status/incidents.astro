@@ -1,0 +1,131 @@
+---
+// Incidents: the ones the monitors opened by themselves and the ones written by hand, for problems
+// no check can see. Opening one here posts it on the public status page (unless kept private) and
+// alerts the channels subscribed to incident.created. Each incident's page holds its timeline.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendJson } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { IMPACTS, INCIDENT_STATES, LIMITS, createIncident, duration, listIncidents, listMonitors, setIncidentFollowUp } from '../../../../../astro/worker/src/status-monitor.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let error = null;
+let typed = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const fields = { title: String(form.get('title') ?? '').trim(), impact: String(form.get('impact') ?? 'major'), state: String(form.get('state') ?? 'investigating'), body: String(form.get('body') ?? '').trim(), isPublic: form.get('public') === '1', monitorIds: form.getAll('monitor_ids').map(String), next: Number(form.get('next_update_minutes')) || 0 };
+  if (form.get('do') !== 'create') { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
+  else if (!fields.title) { error = 'Give the incident a title visitors will understand.'; typed = fields; Astro.response.status = 400; }
+  else if (!fields.body) { error = 'Write the first update: what people will notice and what is being done.'; typed = fields; Astro.response.status = 400; }
+  else if (!IMPACTS.some((impact) => impact.id === fields.impact) || !INCIDENT_STATES.includes(fields.state)) { error = 'Choose an impact and a state.'; typed = fields; Astro.response.status = 400; }
+  else {
+    const known = new Set((await listMonitors(db)).map((monitor) => monitor.id));
+    const { id } = await createIncident(db, { title: fields.title, impact: fields.impact, state: fields.state, body: fields.body, author: identity.login, isPublic: fields.isPublic, monitorIds: fields.monitorIds.filter((value) => known.has(value)) });
+    if (fields.next > 0 && fields.state !== 'resolved') await setIncidentFollowUp(db, id, { nextUpdateAt: Date.now() + fields.next * 60000 });
+    await backendJson(env, Astro.request, '/notify/flush', { method: 'POST', body: {} }).catch(() => null);
+    Astro.locals.audit = { action: 'status.incident.create', target: String(id), detail: { title: fields.title, impact: fields.impact, public: fields.isPublic } };
+    return Astro.redirect(`/admin/status/incidents/${id}?created=1`, 303);
+  }
+}
+
+const before = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(Astro.url.searchParams.get('before') ?? '') ? Astro.url.searchParams.get('before') : null;
+let open = [];
+let past = [];
+let monitors = [];
+let missing = false;
+try {
+  [open, past, monitors] = await Promise.all([listIncidents(db, { open: true, limit: 50 }), listIncidents(db, { open: false, limit: 26, before }), listMonitors(db)]);
+} catch { missing = true; }
+const more = past.length > 25 ? past[24].started_at : null;
+past = past.slice(0, 25);
+const names = new Map(monitors.map((monitor) => [monitor.id, monitor.name]));
+const affected = (incident) => JSON.parse(incident.monitor_ids || '[]').map((id) => names.get(id) ?? id).join(', ') || 'No monitor named';
+const value = typed ?? { title: '', impact: 'major', state: 'investigating', body: '', isPublic: true, monitorIds: [], next: 60 };
+const now = Date.now();
+---
+<Admin title="Incidents" crumbs={[{ label: 'Status and alerts' }, { label: 'Incidents' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Incidents</h1>
+      <p class="sub">The monitors open an incident when a failure is confirmed and resolve it when checks pass again. Write one here for what checks can’t see. Public incidents appear at <a href="/status/incidents/">/status/incidents/</a>.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+
+  {missing ? (
+    <State kind="empty" title="The status tables aren’t there yet"><p>Apply migration <code>0005_status_monitoring.sql</code> first. See <a href="/admin/status">Status monitors</a>.</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="open-title">
+        <h2 id="open-title">Open ({open.length})</h2>
+        {open.length === 0 ? <p class="sub">Nothing is open.</p> : (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Incident</th><th scope="col">State</th><th scope="col">Affects</th><th scope="col">Open for</th><th scope="col">Next update</th></tr></thead>
+              <tbody>
+                {open.map((incident) => (
+                  <tr>
+                    <td data-label="Incident"><a href={`/admin/status/incidents/${incident.id}`}><strong>{incident.title}</strong></a>{!incident.public && <span class="tag warn">private</span>}{incident.automatic ? <><br /><small>Opened by the monitors{incident.acknowledged_at ? '' : ' · not acknowledged'}</small></> : null}</td>
+                    <td data-label="State"><span class:list={['tag', incident.impact === 'minor' ? 'warn' : 'bad']}>{incident.state}</span></td>
+                    <td data-label="Affects">{affected(incident)}</td>
+                    <td data-label="Open for">{duration(now - Date.parse(incident.started_at))}<br /><small>since {when(incident.started_at)}</small></td>
+                    <td data-label="Next update">{incident.next_update_at ? <span class:list={[Date.parse(incident.next_update_at) < now && 'tone-bad']}>{when(incident.next_update_at)}{Date.parse(incident.next_update_at) < now ? ' (overdue)' : ''}</span> : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section class="panel" aria-labelledby="new-title">
+        <h2 id="new-title">Open an incident</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="create" />
+          <label class="field" for="i-title"><span>Title</span><input id="i-title" name="title" type="text" required maxlength={LIMITS.title} value={value.title} placeholder="Guestbook posts aren’t saving" /></label>
+          <div class="two-col">
+            <label class="field" for="i-impact"><span>Impact</span><select id="i-impact" name="impact">{IMPACTS.map((impact) => <option value={impact.id} selected={value.impact === impact.id}>{impact.label}: {impact.help}</option>)}</select></label>
+            <label class="field" for="i-state"><span>State</span><select id="i-state" name="state">{INCIDENT_STATES.map((state) => <option value={state} selected={value.state === state}>{state}</option>)}</select></label>
+            <label class="field" for="i-next"><span>Promise the next update in</span><select id="i-next" name="next_update_minutes">{[[0, 'no promise'], [30, '30 minutes'], [60, '1 hour'], [120, '2 hours'], [240, '4 hours'], [1440, '1 day']].map(([minutes, label]) => <option value={minutes} selected={Number(value.next) === minutes}>{label}</option>)}</select></label>
+          </div>
+          <label class="field" for="i-body"><span>First update</span><textarea id="i-body" name="body" rows="4" required maxlength={LIMITS.body}>{value.body}</textarea><small>What people will notice, what is being done. Plain text.</small></label>
+          {monitors.length > 0 && (
+            <fieldset>
+              <legend>Affected services</legend>
+              <div class="checkbox-grid">{monitors.map((monitor) => <label class="check"><input type="checkbox" name="monitor_ids" value={monitor.id} checked={value.monitorIds.includes(monitor.id)} /> {monitor.name}</label>)}</div>
+            </fieldset>
+          )}
+          <label class="check"><input type="checkbox" name="public" value="1" checked={value.isPublic} /> Post it on the public status page and its feeds</label>
+          <div class="actions"><button type="submit">Open the incident</button></div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="past-title">
+        <h2 id="past-title">Resolved</h2>
+        {past.length === 0 ? <p class="sub">{before ? 'Nothing older.' : 'No resolved incidents yet.'}</p> : (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Incident</th><th scope="col">Impact</th><th scope="col">Affected</th><th scope="col">Started</th><th scope="col">Lasted</th></tr></thead>
+              <tbody>
+                {past.map((incident) => (
+                  <tr>
+                    <td data-label="Incident"><a href={`/admin/status/incidents/${incident.id}`}>{incident.title}</a>{!incident.public && <span class="tag warn">private</span>}{incident.duplicate_of ? <span class="tag">duplicate</span> : null}</td>
+                    <td data-label="Impact">{incident.impact}</td>
+                    <td data-label="Affected">{affected(incident)}</td>
+                    <td data-label="Started">{when(incident.started_at)}</td>
+                    <td data-label="Lasted">{incident.resolved_at ? duration(Date.parse(incident.resolved_at) - Date.parse(incident.started_at)) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p class="actions">{before && <a href="/admin/status/incidents">Newest</a>}{more && <a href={`/admin/status/incidents?before=${encodeURIComponent(more)}`}>Older</a>}</p>
+      </section>
+    </>
+  )}
+</Admin>

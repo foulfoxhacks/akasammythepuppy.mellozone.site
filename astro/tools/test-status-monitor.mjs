@@ -278,10 +278,10 @@ test('job-failure events finally reach the channels subscribed to them', async (
 
 test('GitHub deliveries are verified, summarised once and queued', async () => {
   const env = environment();
-  await saveChannel(env.SITE_DB, checkChannel({id: 'gh', name: 'GitHub', kind: 'discord', events: ['github.*'], repos: 'foulfoxhacks/example-repo', enabled: '1'}).value, {creating: true});
+  await saveChannel(env.SITE_DB, checkChannel({id: 'gh', name: 'GitHub', kind: 'discord', events: ['github.*'], repos: 'foulfoxhacks/MelloGram', enabled: '1'}).value, {creating: true});
   const secret = await createHookSecret(env);
   const payload = JSON.stringify({ref: 'refs/heads/main', compare: 'https://github.com/x/compare', pusher: {name: 'foulfoxhacks'}, sender: {login: 'foulfoxhacks'},
-    repository: {full_name: 'foulfoxhacks/example-repo', html_url: 'https://github.com/foulfoxhacks/example-repo'},
+    repository: {full_name: 'foulfoxhacks/MelloGram', html_url: 'https://github.com/foulfoxhacks/MelloGram'},
     commits: [{id: 'abcdef1234567', message: 'Add status pages\n\nLong body', author: {username: 'foulfoxhacks'}}]});
   const signature = `sha256=${createHmac('sha256', secret).update(payload).digest('hex')}`;
   const request = (sig) => new Request('https://akasammythepuppy.me/api/hooks/github', {method: 'POST', body: payload, headers: {'content-type': 'application/json', 'x-github-event': 'push', 'x-github-delivery': '72d3162e-cc78-11e3-81ab-4c9367dc0958', 'x-hub-signature-256': sig}});
@@ -292,7 +292,7 @@ test('GitHub deliveries are verified, summarised once and queued', async () => {
   assert.equal((await (await githubHookRequest(request(signature), env, {now: NOW})).json()).duplicate, true);
   const queued = JSON.parse(env.SITE_DB.raw.prepare('SELECT payload FROM notify_outbox').get().payload);
   assert.equal(queued.type, 'github.push');
-  assert.match(queued.title, /pushed 1 commit to foulfoxhacks\/example-repo:main/);
+  assert.match(queued.title, /pushed 1 commit to foulfoxhacks\/MelloGram:main/);
   assert.equal(await validSignature(secret, new TextEncoder().encode(payload), signature), true);
   assert.equal(summarize('pull_request', {action: 'labeled'}), null);
   assert.equal(summarize('pull_request', {action: 'closed', pull_request: {number: 3, title: 'T', merged: true}}).fields.action, 'merged');

@@ -233,7 +233,20 @@ export async function retireMonitor(db, id, {restore = false, now = Date.now()} 
 }
 
 /** Deletes a monitor and its own history. Incidents stay: they are the public record. */
-export async function deleteMonitor(db, id) {
+export async function deleteMonitor(db, id, now = Date.now()) {
+  // Open incidents can't outlive their monitor: one opened automatically for this monitor alone is
+  // resolved (so the public page and subscribers hear it closed), and others just drop it.
+  const {results: open} = await db.prepare('SELECT id, automatic, monitor_ids FROM status_incidents WHERE resolved_at IS NULL').all();
+  for (const incident of open ?? []) {
+    const ids = parseList(incident.monitor_ids);
+    if (!ids.includes(id)) continue;
+    const rest = ids.filter((other) => other !== id);
+    if (incident.automatic && !rest.length) {
+      await addIncidentUpdate(db, incident.id, {state: 'resolved', body: 'The monitor behind this incident was removed, so it was closed automatically.', author: 'status-clock', now});
+    } else {
+      await db.prepare('UPDATE status_incidents SET monitor_ids = ?, updated_at = ? WHERE id = ?').bind(JSON.stringify(rest), iso(now), incident.id).run();
+    }
+  }
   for (const table of ['status_checks', 'status_daily', 'status_state']) await db.prepare(`DELETE FROM ${table} WHERE monitor_id = ?`).bind(id).run();
   await db.prepare('DELETE FROM status_monitors WHERE id = ?').bind(id).run();
 }

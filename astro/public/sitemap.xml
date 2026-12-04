@@ -181,15 +181,17 @@
   <!-- GENERATED CONTENT ROUTES -->
   <url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-11-28</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>https://akasammythepuppy.me/media-kit/</loc><lastmod>2026-11-17</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>
+  <url><loc>https://akasammythepuppy.me/media-kit/</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/projects/</loc><lastmod>2026-11-03</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
   <url><loc>https://akasammythepuppy.me/accounts/</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
   <url><loc>https://akasammythepuppy.me/timeline/</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.60</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/grand-theft-fursuit-design/</loc><lastmod>2026-11-28</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/back-to-streaming/</loc><lastmod>2026-11-07</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/new-chapter-creating-and-growing/</loc><lastmod>2026-11-07</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/life-update-after-streaming/</loc><lastmod>2026-10-24</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/admin-seo-report-filters/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/social-archive-seo-history-alert-rules/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/social-preview-size-cap/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/status-alert-timing/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/status-page-and-alerts/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>

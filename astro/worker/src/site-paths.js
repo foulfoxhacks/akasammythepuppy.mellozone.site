@@ -12,6 +12,8 @@ INDEXABLE_PATHS.add('/media-kit/');
 // Built from the core records (worker/src/records.js).
 INDEXABLE_PATHS.add('/accounts/');
 INDEXABLE_PATHS.add('/timeline/');
+// The social archive (src/pages/social.astro), built from the packaged social snapshot.
+INDEXABLE_PATHS.add('/social/');
 for (const path of ['/trust/', '/stream-rules/', '/conduct/', '/mellozone/safety/', '/do-not-share/', '/report/', '/trust/gdpr/', '/trust/responsible-ai/', '/trust/coppa/', '/now/', '/avatars/', '/buttons/', '/guestbook/']) INDEXABLE_PATHS.add(path);
 
 // The status pages (worker/src/status-pages.js), rendered by the Worker from D1 rather than built.

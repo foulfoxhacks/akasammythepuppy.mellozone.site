@@ -19,6 +19,7 @@
 // - status-monitors, every minute: runs the status monitors that are due (each on its own interval,
 //   two hours unless changed), announces maintenance, sends timed messages and job-failure alerts,
 //   and delivers queued notifications (status-clock.js). status-retention, daily, prunes them.
+// - seo-history, daily: stores the day's SEO page numbers from the build report (seo-history.js).
 //
 // A job that isn't set up (no GitHub App yet) says so in its result rather than failing, so the
 // System page shows what's missing without an alarm retrying it.
@@ -32,6 +33,7 @@ import { EVIDENCE, commitMessage, evidenceText, publishEntry, scheduleEntry } fr
 import { refreshSocialFeed } from './social-feed.js';
 import { refreshSocialMetrics } from './social-metrics.js';
 import { runSecurityWatch } from './security-watch.js';
+import { recordSeoSnapshot } from './seo-history.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 
 const INDEX_KEY = 'jobs:publish:index';
@@ -182,7 +184,8 @@ export const SITE_JOBS = [
   {name: 'admin-search', everyMinutes: 30, run: rebuildAdminSearch},
   {name: 'security-watch', everyMinutes: 360, run: (env, now) => runSecurityWatch(env, now)},
   {name: 'status-monitors', everyMinutes: 1, run: (env, now) => runStatusClock(env, now)},
-  {name: 'status-retention', everyMinutes: 24 * 60, run: (env, now) => statusRetention(env, now)}
+  {name: 'status-retention', everyMinutes: 24 * 60, run: (env, now) => statusRetention(env, now)},
+  {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now)}
 ];
 
 async function recordAudit(env, action, target, detail) {

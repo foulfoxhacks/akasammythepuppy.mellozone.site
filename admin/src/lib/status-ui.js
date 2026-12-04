@@ -40,18 +40,42 @@ export function sparkBars(days, width = 140) {
 
 export const pct = (ratio, digits = 2) => (ratio === null || ratio === undefined ? '—' : `${(Math.floor(ratio * 10 ** (digits + 2)) / 10 ** digits).toFixed(digits)}%`);
 
+/**
+ * A line chart's x and y scales for `count` points up to `top`, in a box `width`×`height` with a
+ * 10-unit inset on the left, right and bottom and 15 on top. The latency chart and the SEO
+ * history sparklines share it.
+ */
+export function lineScale(count, top, width = 600, height = 150) {
+  return {
+    xs: (index) => (count < 2 ? width / 2 : (index / (count - 1)) * (width - 20) + 10).toFixed(1),
+    ys: (value) => (height - 10 - (value / (top || 1)) * (height - 25)).toFixed(1)
+  };
+}
+
 /** A latency line chart's points from recent checks (oldest first), in a 600×150 box. */
 export function latencyPoints(checks) {
   const points = checks.filter((check) => Number.isFinite(check.latency_ms)).slice().reverse();
   if (points.length < 2) return null;
   const max = Math.max(...points.map((check) => check.latency_ms), 1);
   const top = Math.ceil(max / 100) * 100;
-  const xs = (index) => ((index / (points.length - 1)) * 580 + 10).toFixed(1);
-  const ys = (value) => (140 - (value / top) * 125).toFixed(1);
+  const {xs, ys} = lineScale(points.length, top);
   return {
     top,
     line: points.map((check, index) => `${xs(index)},${ys(check.latency_ms)}`).join(' '),
     downs: points.map((check, index) => ({x: xs(index), y: ys(check.latency_ms), down: check.outcome === 'down'})).filter((point) => point.down)
+  };
+}
+
+/** A sparkline of one metric over daily rows (oldest first), in a 200×40 box; null without numbers. */
+export function seriesPoints(rows, key, {width = 200, height = 40, top = null} = {}) {
+  const points = rows.map((row, index) => ({index, day: row.day, value: row[key]})).filter((point) => Number.isFinite(point.value));
+  if (!points.length) return null;
+  const max = top ?? Math.max(...points.map((point) => point.value), 1);
+  const {xs, ys} = lineScale(rows.length, max, width, height);
+  return {
+    first: points[0], last: points.at(-1),
+    line: points.map((point) => `${xs(point.index)},${ys(point.value)}`).join(' '),
+    end: {x: xs(points.at(-1).index), y: ys(points.at(-1).value)}
   };
 }
 

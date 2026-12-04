@@ -1374,3 +1374,35 @@ test('Timed messages run now without moving their schedule, and the GitHub secre
   assert.match(stale.headers.get('location'), /^\/admin\/reauth\?next=/);
   assert.match(await (await post('/admin/webhooks/github', { do: 'secret', _csrf: ME().csrf })).text(), /gh-secret-0123456789abcdef0123456789abbeef/);
 });
+
+test('SEO draws a sparkline per metric from the daily snapshots, and says when there are none', async () => {
+  await db.prepare('DELETE FROM seo_snapshots').run();
+  assert.match(await (await get('/admin/seo')).text(), /No snapshots yet\./);
+  for (const [day, pages, flagged, seo] of [['2026-12-01', 210, 3, 88], ['2026-12-02', 212, 1, 90], ['2026-12-03', 215, 0, 92]]) {
+    await db.prepare('INSERT INTO seo_snapshots (day, build, pages, listed, flagged, seo, geo, aeo, recorded_at) VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, ?)').bind(day, 'b', pages, pages - 10, flagged, seo, `${day}T12:00:00Z`).run();
+  }
+  const html = await (await get('/admin/seo')).text();
+  assert.match(html, /One snapshot a day from 2026-12-01 to 2026-12-03, kept 400 days\./);
+  assert.match(html, /aria-label="Pages checked from 210 to 215"/);
+  assert.match(html, /aria-label="SEO score from 88 to 92"/);
+  assert.doesNotMatch(html, /GEO score from/, 'a metric with no numbers draws no line');
+  assert.equal((html.match(/<svg class="spark line-chart"/g) ?? []).length, 4);
+});
+
+test('Alert rules are added, listed, turned off and deleted, each audited, and refuse a rule with no channel', async () => {
+  const refused = await post('/admin/webhooks/rules', { do: 'save', name: 'Nowhere', events: 'monitor.down', _csrf: ME().csrf });
+  assert.equal(refused.status, 400);
+  assert.match(await refused.text(), /Choose at least one channel to send to\./);
+  const added = await (await post('/admin/webhooks/rules', { do: 'save', name: 'Outages to Discord', events: 'monitor.down', repos: 'foulfoxhacks/betteryts', channel_ids: 'discord-alerts', enabled: '1', _csrf: ME().csrf })).text();
+  assert.match(added, /Added “Outages to Discord”\./);
+  const rule = await db.prepare(`SELECT * FROM notify_rules WHERE name = 'Outages to Discord'`).first();
+  assert.deepEqual([rule.events, rule.repos, rule.channel_ids, rule.enabled], ['["monitor.down"]', '["foulfoxhacks/betteryts"]', '["discord-alerts"]', 1]);
+  const list = await (await get('/admin/webhooks/rules')).text();
+  assert.match(list, /<strong>Outages to Discord<\/strong>/);
+  assert.match(list, /name="_csrf"/);
+  assert.match(await (await get(`/admin/webhooks/rules?edit=${rule.id}`)).text(), /Change “Outages to Discord”/);
+  assert.match(await (await post('/admin/webhooks/rules', { do: 'disable', id: String(rule.id), _csrf: ME().csrf })).text(), /is off\./);
+  assert.match(await (await post('/admin/webhooks/rules', { do: 'delete', id: String(rule.id), _csrf: ME().csrf })).text(), /Deleted “Outages to Discord”\./);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'webhooks.rule.%' ORDER BY id`).all()).results.map((row) => row.action);
+  assert.deepEqual(audit, ['webhooks.rule.create', 'webhooks.rule.disable', 'webhooks.rule.delete']);
+});

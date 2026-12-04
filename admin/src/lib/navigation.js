@@ -32,6 +32,7 @@ export const GROUPS = [
     {href: '/admin/status/maintenance', label: 'Maintenance windows', permission: 'settings:read:all'},
     {href: '/admin/webhooks', label: 'Webhooks and messages', permission: 'settings:read:all', count: 'deliveriesDead', counted: 'failed', keys: 'g w'},
     {href: '/admin/webhooks/schedules', label: 'Timed messages', permission: 'settings:read:all'},
+    {href: '/admin/webhooks/rules', label: 'Alert rules', permission: 'settings:read:all'},
     {href: '/admin/webhooks/github', label: 'GitHub webhook', permission: 'settings:read:all'}
   ]},
   {label: 'Site', items: [

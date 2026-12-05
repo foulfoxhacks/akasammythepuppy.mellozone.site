@@ -11,6 +11,10 @@ to `public/assets/data/media-kit.json` with its `polledAt`. YouTube totals and t
 counts stay out of Git. `update-social-feed.yml` is only a slow daily fallback, off while GitHub
 Actions billing is blocked. Upstream caches can introduce delays.
 
+Each totals run also stores the freshly read numbers of that durable part in D1 (`social_daily`,
+migration 0008, `worker/src/social-history.js`): one reading per platform, number and day, kept
+400 days, for the console's Audience charts. Live viewer counts and sample likes are not kept.
+
 ## Connections
 
 | Platform | Data supported | Required configuration |

@@ -24,7 +24,8 @@ export const GROUPS = [
     {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:read:all', count: 'guestbook', counted: 'waiting'},
     {href: '/admin/reports', label: 'Reports', permission: 'forms:read:all', count: 'reports', counted: 'stored'},
     {href: '/admin/alerts', label: 'Live alerts', permission: 'settings:read:all'},
-    {href: '/admin/social', label: 'Social feed', permission: 'settings:read:all'}
+    {href: '/admin/social', label: 'Social feed', permission: 'settings:read:all'},
+    {href: '/admin/audience', label: 'Audience', permission: 'settings:read:all'}
   ]},
   {label: 'Status and alerts', items: [
     {href: '/admin/status', label: 'Status monitors', permission: 'settings:read:all', count: 'monitorsDown', counted: 'down', keys: 'g u'},

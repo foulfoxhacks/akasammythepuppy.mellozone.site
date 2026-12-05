@@ -559,7 +559,7 @@ const TABLES_0007 = ['seo_snapshots', 'notify_rules'];
 test('migration 0007 upgrades a database built from 0001 to 0006, twice over, and matches the snapshot', async () => {
   const folder = path.join(root, 'migrations');
   const files = (await fs.readdir(folder)).filter((file) => /^\d{4}_.*\.sql$/.test(file)).sort();
-  assert.equal(files.at(-1), MIGRATION_0007);
+  assert.ok(files.includes(MIGRATION_0007));
   const db = new DatabaseSync(':memory:');
   for (const file of files) db.exec(await fs.readFile(path.join(folder, file), 'utf8'));
   db.exec(await fs.readFile(path.join(folder, MIGRATION_0007), 'utf8'));
@@ -643,4 +643,44 @@ test('a private repository reaches a channel through an alert rule that names it
   const request = new Request('https://akasammythepuppy.me/api/hooks/github', {method: 'POST', body: payload, headers: {'content-type': 'application/json', 'x-github-event': 'push', 'x-github-delivery': 'private-1', 'x-hub-signature-256': signature}});
   assert.equal((await (await githubHookRequest(request, env, {now: NOW})).json()).queued, 1);
   assert.deepEqual(env.SITE_DB.raw.prepare('SELECT channel_id FROM notify_outbox').all().map((row) => row.channel_id), ['named']);
+});
+
+test('migration 0008 adds social_daily on top of 0001 to 0007, twice over, and matches the snapshot', async () => {
+  const folder = path.join(root, 'migrations');
+  const files = (await fs.readdir(folder)).filter((file) => /^\d{4}_.*\.sql$/.test(file)).sort();
+  assert.equal(files.at(-1), '0008_social_history.sql');
+  const db = new DatabaseSync(':memory:');
+  for (const file of files) db.exec(await fs.readFile(path.join(folder, file), 'utf8'));
+  db.exec(await fs.readFile(path.join(folder, files.at(-1)), 'utf8'));
+  const reference = new DatabaseSync(':memory:');
+  reference.exec(schema);
+  const columns = (database) => database.prepare('PRAGMA table_info(social_daily)').all().map((column) => `${column.name} ${column.type} ${column.notnull} ${column.pk}`).sort();
+  assert.deepEqual(columns(db), columns(reference));
+});
+
+test('social history keeps fresh durable readings, one per platform, metric and day, for 400 days', async () => {
+  const { recordSocialDay, socialHistory, socialReadings } = await import('../worker/src/social-history.js');
+  const at = '2026-12-04T10:00:00.000Z';
+  const snapshot = (followers, sampledAt = at) => ({platforms: {
+    tiktok: {metrics: {followers: {value: followers, sampledAt, current: true}, averageViews: {value: 347.4, sampledAt, current: true}}},
+    twitch: {metrics: {followers: {value: 29, sampledAt, current: true}, viewers: {value: 3, sampledAt, current: true}}},
+    instagram: {metrics: {followers: {value: 201, sampledAt: '2026-11-01T00:00:00.000Z', current: false}, posts: {value: -1, sampledAt, current: true}}},
+    youtube: {metrics: {followers: {value: null, sampledAt: null, current: false}}}
+  }});
+  assert.deepEqual(socialReadings(snapshot(7895)).map((row) => `${row.platform}.${row.metric}=${row.value}`),
+    ['tiktok.followers=7895', 'tiktok.averageViews=347.4', 'twitch.followers=29'], 'stale, empty, negative and live-viewer readings are left out');
+  const db = environment().SITE_DB;
+  db.raw.prepare(`INSERT INTO social_daily VALUES ('2025-10-01', 'tiktok', 'followers', 1, '2025-10-01T00:00:00.000Z')`).run();
+  assert.equal(await recordSocialDay(db, snapshot(7895), NOW), 'History: 3 readings.');
+  await recordSocialDay(db, snapshot(7900, '2026-12-04T12:00:00.000Z'), NOW);
+  await recordSocialDay(db, snapshot(7000, '2026-12-04T08:00:00.000Z'), NOW);
+  await recordSocialDay(db, snapshot(7910, '2026-12-05T00:00:00.000Z'), Date.parse('2026-12-05T00:00:00.000Z'));
+  const later = Date.parse('2026-12-05T01:00:00.000Z');
+  const rows = (await socialHistory(db, 400, later)).filter((row) => row.metric === 'followers' && row.platform === 'tiktok');
+  assert.deepEqual(rows.map((row) => [row.day, row.value]), [['2026-12-04', 7900], ['2026-12-05', 7910]], 'the newest reading of a day wins; the midnight run drops rows over 400 days old');
+  assert.equal((await socialHistory(db, 1, later)).length, 3);
+  const old = {prepare: () => ({bind: () => ({run: async () => { throw new Error('no such table: social_daily'); }, all: async () => { throw new Error('no such table'); }})}), batch: async () => { throw new Error('D1_ERROR: no such table: social_daily'); }};
+  assert.match(await recordSocialDay(old, snapshot(1), NOW), /waiting for migration 0008/);
+  assert.deepEqual(await socialHistory(old), []);
+  assert.equal(await recordSocialDay(undefined, snapshot(1), NOW), 'History: no database.');
 });

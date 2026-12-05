@@ -32,6 +32,7 @@ import { usableGrant } from './admin-connections.js';
 import { readKey } from './admin-keys.js';
 import { appConfigured, graphql, installationToken, repositoryFullName } from './github-app.js';
 import { countersEnabled, twitchCounters, xCounters } from './public-counters.js';
+import { recordSocialDay } from './social-history.js';
 
 export const MEDIA_KIT_KEY = 'social:media-kit';
 export const CONTENT_KEY = 'social:content';
@@ -260,8 +261,10 @@ export async function refreshMediaKit(env, now, {fetcher = platformFetch(), toke
   snapshot.polledAt = snapshot.generatedAt.slice(0, 10);
   await env.FEEDS.put(MEDIA_KIT_KEY, JSON.stringify(snapshot));
   const current = Object.values(snapshot.platforms).filter((platform) => Object.values(platform.metrics).some((metric) => metric.current)).length;
+  // The day's readings for the console's Audience charts (social-history.js); never fails the run.
+  const recorded = await recordSocialDay(env.SITE_DB, durableSnapshot(snapshot), now);
   const committed = await commitDaily(env, snapshot, now);
-  return `Totals: ${current}/${Object.keys(snapshot.platforms).length} platforms current${problems.length ? ` (${[...new Set(problems)].join(', ')})` : ''}. ${committed}`;
+  return `Totals: ${current}/${Object.keys(snapshot.platforms).length} platforms current${problems.length ? ` (${[...new Set(problems)].join(', ')})` : ''}. ${recorded} ${committed}`;
 }
 
 /** Collects the recent-post samples into KV. Returns a short line for the System page. */

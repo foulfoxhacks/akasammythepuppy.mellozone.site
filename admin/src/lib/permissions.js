@@ -50,6 +50,7 @@ export const ROUTES = [
   {pattern: /^\/admin\/keys\/?$/, GET: 'settings:manage:all', POST: 'settings:manage:all', action: 'keys.update'},
   {pattern: /^\/admin\/alerts\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'alerts.update'},
   {pattern: /^\/admin\/social\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'social.update'},
+  {pattern: /^\/admin\/audience\/?$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/security\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'security.run'},
   {pattern: /^\/admin\/deploys\/?$/, GET: 'deploys:read:all', POST: 'deploys:manage:all', action: 'deploys.change'},
   {pattern: /^\/admin\/notifications\/?$/, GET: 'settings:read:all'},

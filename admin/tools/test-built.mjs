@@ -1394,6 +1394,29 @@ test('SEO charts readiness and pages from the daily snapshots, with a table view
   assert.doesNotMatch(html, / style="/, 'nothing needs an inline style the policy would block');
 });
 
+test('Audience charts each platform’s followers from the daily readings, totals them, and says when there are none', async () => {
+  await db.prepare('DELETE FROM social_daily').run();
+  assert.match(await (await get('/admin/audience')).text(), /No readings yet/);
+  const dayOf = (back) => new Date(Date.now() - back * 86400000).toISOString().slice(0, 10);
+  for (const [back, tiktok, github] of [[2, 7800, 4], [1, 7850, 4], [0, 7895, 5]]) {
+    for (const [platform, metric, value] of [['tiktok', 'followers', tiktok], ['github', 'followers', github], ['github', 'stars', 4]]) {
+      await db.prepare('INSERT INTO social_daily (day, platform, metric, value, sampled_at) VALUES (?, ?, ?, ?, ?)').bind(dayOf(back), platform, metric, value, `${dayOf(back)}T10:00:00.000Z`).run();
+    }
+  }
+  await db.prepare('INSERT INTO social_daily (day, platform, metric, value, sampled_at) VALUES (?, ?, ?, ?, ?)').bind(dayOf(200), 'tiktok', 'followers', 1, 'x').run();
+  const html = await (await get('/admin/audience')).text();
+  assert.match(html, /<h1>Audience<\/h1>/);
+  assert.equal((html.match(/<figure class="trend-chart[ "]/g) ?? []).length, 2, 'one small chart per platform with followers');
+  assert.match(html, /Followers across platforms<\/span>\s*<strong class="stat">7,900<\/strong>/);
+  assert.match(html, /▲ \+96 since/, 'the total’s change over the range');
+  assert.match(html, /Growing fastest<\/span>\s*<strong class="stat">TikTok<\/strong>/);
+  assert.match(html, /<td data-label="Number">Public repository stars<\/td>/, 'every kept number is in the table');
+  assert.doesNotMatch(html, />1 <span class="sub">/, 'a reading outside the 90-day range is left out');
+  assert.match(html, /aria-current="page">90 days</);
+  assert.match(await (await get('/admin/audience?days=365')).text(), /aria-current="page">A year</);
+  assert.doesNotMatch(html, / style="/, 'nothing needs an inline style the policy would block');
+});
+
 test('Alert rules are added, listed, turned off and deleted, each audited, and refuse a rule with no channel', async () => {
   const refused = await post('/admin/webhooks/rules', { do: 'save', name: 'Nowhere', events: 'monitor.down', _csrf: ME().csrf });
   assert.equal(refused.status, 400);

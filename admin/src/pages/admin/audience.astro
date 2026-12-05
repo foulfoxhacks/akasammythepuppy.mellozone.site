@@ -1,0 +1,136 @@
+---
+// Audience: follower growth on each platform. The site's social-metrics job reads the account totals
+// every two hours and keeps one reading a day in D1 (astro/worker/src/social-history.js, migration
+// 0008), 400 days. Platforms differ in size by thousands, so each gets its own small chart rather
+// than one shared axis. Only freshly read numbers are stored: a platform that couldn't be read
+// leaves a gap, never a guess. YouTube statistics and third-party X counts are not kept.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import TrendChart from '../../components/TrendChart.astro';
+import { day as dayLabel } from '../../lib/format.js';
+import { KIT_PLATFORMS } from '../../../../astro/src/data/media-kit.mjs';
+import { SOCIAL_HISTORY_DAYS, socialHistory } from '../../../../astro/worker/src/social-history.js';
+
+const RANGES = [[30, '30 days'], [90, '90 days'], [365, 'A year']];
+const asked = Number(Astro.url.searchParams.get('days'));
+const days = RANGES.some(([value]) => value === asked) ? asked : 90;
+const rows = await socialHistory(env.SITE_DB, days);
+const number = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value);
+const signed = (value) => (value > 0 ? `▲ +${number(value)}` : value < 0 ? `▼ ${number(value)}` : '● 0');
+const direction = (value) => (value > 0 ? 'up' : value < 0 ? 'down' : '');
+
+// Readings grouped as platform → metric → [{day, value}], oldest first.
+const grouped = new Map();
+for (const row of rows) {
+  const metrics = grouped.get(row.platform) ?? new Map();
+  const list = metrics.get(row.metric) ?? [];
+  list.push({ x: row.day, y: row.value });
+  metrics.set(row.metric, list);
+  grouped.set(row.platform, metrics);
+}
+const allDays = [...new Set(rows.map((row) => row.day))].sort();
+const known = KIT_PLATFORMS.filter((platform) => grouped.has(platform.id));
+const labelOf = (platform, key) => platform.metrics.find((metric) => metric.key === key)?.label ?? key;
+const trend = (points) => (points.length ? { first: points[0], last: points.at(-1), change: points.at(-1).y - points[0].y } : null);
+
+const followerCards = known.filter((platform) => grouped.get(platform.id).has('followers')).map((platform) => {
+  const points = grouped.get(platform.id).get('followers');
+  return { platform, points, ...trend(points) };
+});
+// Combined total on the latest day every charted platform was read.
+const latestShared = [...allDays].reverse().find((day) => followerCards.every((card) => card.points.some((point) => point.x === day)));
+const firstShared = allDays.find((day) => followerCards.every((card) => card.points.some((point) => point.x === day)));
+const totalOn = (day) => followerCards.reduce((sum, card) => sum + (card.points.find((point) => point.x === day)?.y ?? 0), 0);
+const total = latestShared ? totalOn(latestShared) : null;
+const totalChange = latestShared && firstShared && firstShared !== latestShared ? total - totalOn(firstShared) : null;
+const fastest = [...followerCards].filter((card) => card.change > 0).sort((a, b) => b.change - a.change)[0] ?? null;
+// Each chart starts a little below its lowest reading, so growth shows, on a multiple of the
+// gridline step TrendChart will pick (the same 1, 2, 2.5, 5 ladder), so every gridline is round.
+const niceStep = (rough) => { const power = 10 ** Math.floor(Math.log10(rough)); return [1, 2, 2.5, 5, 10].map((step) => step * power).find((step) => step >= rough); };
+const floorOf = (points) => {
+  const values = points.map((point) => point.y);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const span = Math.max(high - low, 1, low * 0.05);
+  let floor = Math.max(0, low - span / 4);
+  for (let pass = 0; pass < 2; pass++) floor = Math.floor(floor / niceStep(Math.max(1, (high - floor) / 4))) * niceStep(Math.max(1, (high - floor) / 4));
+  return Math.max(0, floor);
+};
+const table = known.flatMap((platform) => [...grouped.get(platform.id)].map(([key, points]) => ({ platform, key, ...trend(points) })));
+---
+<Admin title="Audience" crumbs={[{ label: 'Engagement' }, { label: 'Audience' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Audience</h1>
+      <p class="sub">Follower growth on each platform. The site reads the account totals every two hours and keeps one reading a day for {SOCIAL_HISTORY_DAYS} days. A day a platform couldn’t be read is left empty.</p>
+    </div>
+  </div>
+  <nav class="filters" aria-label="Time range">
+    {RANGES.map(([value, label]) => <a class="filter" href={`/admin/audience?days=${value}`} aria-current={value === days ? 'page' : undefined}>{label}</a>)}
+  </nav>
+
+  {!rows.length ? (
+    <State kind="empty" title="No readings yet">
+      <p>The media kit refresh stores them from its next run on an even hour, once migration 0008 is applied. Charts draw a line from the second day.</p>
+    </State>
+  ) : (
+    <>
+      <div class="tiles">
+        <div class="tile">
+          <span class="tile-label">Followers across platforms</span>
+          <strong class="stat">{total === null ? '—' : number(total)}</strong>
+          {totalChange !== null ? <span class:list={['delta', direction(totalChange)]}>{signed(totalChange)} since {dayLabel(firstShared)}</span> : <span class="sub">{latestShared ? `on ${dayLabel(latestShared)}` : 'no day with every platform read'}</span>}
+        </div>
+        <div class="tile">
+          <span class="tile-label">Growing fastest</span>
+          <strong class="stat">{fastest ? fastest.platform.name : '—'}</strong>
+          <span class="sub">{fastest ? `+${number(fastest.change)} followers in this range` : 'no growth recorded in this range'}</span>
+        </div>
+        <div class="tile">
+          <span class="tile-label">Platforms tracked</span>
+          <strong class="stat">{followerCards.length}</strong>
+          <span class="sub">{known.map((platform) => platform.name).join(', ')}</span>
+        </div>
+        <div class="tile">
+          <span class="tile-label">Days recorded</span>
+          <strong class="stat">{allDays.length}</strong>
+          <span class="sub">{dayLabel(allDays[0])} to {dayLabel(allDays.at(-1))}</span>
+        </div>
+      </div>
+
+      <div class="chart-grid">
+        {followerCards.map((card) => (
+          <section class="panel" aria-labelledby={`audience-${card.platform.id}`}>
+            <div class="panel-head">
+              <h2 id={`audience-${card.platform.id}`}>{card.platform.name}</h2>
+              <span class:list={['delta', direction(card.change)]}>{signed(card.change)}</span>
+            </div>
+            <p class="chart-sub"><strong>{number(card.last.y)}</strong> {labelOf(card.platform, 'followers').toLowerCase()} on {dayLabel(card.last.x)}</p>
+            <TrendChart title={`${card.platform.name} ${labelOf(card.platform, 'followers').toLowerCase()} by day`} series={[{ label: labelOf(card.platform, 'followers'), points: card.points }]} yMin={floorOf(card.points)} compact />
+          </section>
+        ))}
+      </div>
+
+      <section class="panel" aria-labelledby="audience-all">
+        <h2 id="audience-all">Every number</h2>
+        <p class="sub">Each total the site keeps, from the first to the latest reading in this range.</p>
+        <div class="table-wrap"><table>
+          <caption class="sr-only">Account totals at the start and end of the range</caption>
+          <thead><tr><th scope="col">Platform</th><th scope="col">Number</th><th scope="col">First</th><th scope="col">Latest</th><th scope="col">Change</th></tr></thead>
+          <tbody>
+            {table.map((row) => (
+              <tr>
+                <td data-label="Platform">{row.platform.name}</td>
+                <td data-label="Number">{labelOf(row.platform, row.key)}</td>
+                <td data-label="First">{number(row.first.y)} <span class="sub">{dayLabel(row.first.x)}</span></td>
+                <td data-label="Latest">{number(row.last.y)} <span class="sub">{dayLabel(row.last.x)}</span></td>
+                <td data-label="Change"><span class:list={['delta', direction(row.change)]}>{signed(row.change)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+      </section>
+    </>
+  )}
+</Admin>

@@ -83,6 +83,19 @@ for (const locale of LOCALES) {
         assert.ok(ids.includes(itemid), `${locale.code}${route}: the ProfilePage microdata has no JSON-LD node to complete it`);
       }
 
+      if (route === '/projects/') {
+        const nodes = [...head.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
+          .flatMap(([, raw]) => { const doc = JSON.parse(raw); return doc['@graph'] ?? [doc]; });
+        const page = nodes.find(node => node['@id'] === itemid);
+        assert.equal(page?.breadcrumb?.['@id'], localUrl + '#breadcrumb');
+        const lists = nodes.filter(node => node['@id'] === page.breadcrumb['@id']);
+        assert.equal(lists.length, 1);
+        assert.equal(lists[0]['@type'], 'BreadcrumbList');
+        assert.deepEqual(lists[0].itemListElement.map(({ position, item }) => [position, item]), [
+          [1, SITE + localizedPath('/', locale)], [2, localUrl]
+        ]);
+      }
+
       // Links to translated pages stay in the language; the language list is the exception.
       const body = withoutLanguageLinks(html.split('</head>')[1]);
       for (const [, href] of body.matchAll(/\shref="([^"]+)"/g)) {

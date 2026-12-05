@@ -382,6 +382,9 @@ function translateJsonLd(json, catalog, route, locale) {
     if (isPage && (node.url === englishUrl || String(node['@id'] || '').startsWith(englishUrl))) {
       if (node.url === englishUrl) node.url = localUrl;
       if (node['@id']) node['@id'] = String(node['@id']).replace(englishUrl, localUrl);
+      if (node.breadcrumb?.['@id'] === englishUrl + '#breadcrumb') {
+        node.breadcrumb['@id'] = localUrl + '#breadcrumb';
+      }
       node.inLanguage = locale.lang;
       for (const key of ['name', 'description', 'headline']) if (node[key]) node[key] = translate(node[key]);
     }

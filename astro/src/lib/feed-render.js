@@ -94,13 +94,18 @@ const socialItems = (feed) => {
 };
 
 // The home page shows one card per source; the work page shows up to four per platform.
-export function renderSocialHome(feed) {
-  const items = socialItems(feed);
+// The home row's platforms: the home platforms first, then any other shown one, so the row stays
+// three wide when one is off or unlinked. check-feed-delivery.mjs checks the same list.
+export function socialHomePlatforms(feed) {
   const shown = shownPlatforms(feed);
-  // The home platforms first, then any other shown one, so the row stays three wide when one is off.
   return [...new Set([...SOCIAL_HOME_PLATFORMS, ...SOCIAL_PLATFORMS])]
     .filter((platform) => shown.includes(platform))
-    .slice(0, SOCIAL_HOME_PLATFORMS.length)
+    .slice(0, SOCIAL_HOME_PLATFORMS.length);
+}
+
+export function renderSocialHome(feed) {
+  const items = socialItems(feed);
+  return socialHomePlatforms(feed)
     .map((platform) => items.find((item) => item.platform === platform) || { platform, url: platformUrls[platform] })
     .map((item) => (item.title || item.text ? renderSocialCard(item) : renderSourceFallback(item.platform || '')))
     .join('');

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05T13:49:53.779Z",
+  "generatedAt": "2026-12-05T14:50:26.467Z",
   "polledAt": "2026-12-05",
   "itemCount": 16,
   "sources": {
@@ -137,10 +137,10 @@
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3hbxtqdac2a",
       "published": "2026-11-29T13:08:00.972Z",
       "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
+      "image": "/assets/social-cache/bluesky-23ca15764ebf7900cf.jpg",
+      "imageWidth": 720,
+      "imageHeight": 1280,
+      "imageAlt": "Bluesky preview: GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Pu…"
     },
     {
       "id": "JudhEEWhcBE",

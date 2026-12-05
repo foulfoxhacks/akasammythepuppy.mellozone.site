@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Localized project breadcrumbs and retro profile — 2026-12-05
+
+- The localized project directory referenced the English breadcrumb ID while defining a localized list. The new check reproduced this for all seven languages.
+- Retro About declared an empty microdata profile alongside JSON-LD without a main subject. The local profile check reproduced the missing Person.
+- The translation renderer now updates the page's reference. Retro About declares one profile with a named Person shared by the subject and author.
+- The i18n suite and the retro profile check passed together (14 tests). Search Console validation requires a subsequent deployment and recrawl.
+
 ## Main after #23 and #24: hostname scan and status clock — 2026-12-04
 
 - **Failure:** at `d86a6b0`, both `Validate Astro Cloudflare Worker` and `Google Search Discovery`

@@ -1,0 +1,30 @@
+---
+// The console's sections, for the sidebar and the phone menu. Each group is a <details>, so it opens
+// and closes without a script: Overview, the group holding the current page and any group with
+// something waiting start open; a closed group shows its waiting total on its heading.
+import { isCurrent } from '../lib/navigation.js';
+import { iconFor } from '../lib/icons.js';
+
+interface Props { groups: any[]; path: string; counts: Record<string, number>; prefix: string }
+const { groups, path, counts, prefix } = Astro.props;
+const badge = (item) => (item.count ? Number(counts[item.count]) || 0 : 0);
+const slug = (label) => label.toLowerCase().replace(/[^a-z]+/g, '-');
+---
+{groups.map((group, index) => {
+  const waiting = group.items.reduce((sum, item) => sum + badge(item), 0);
+  const open = index === 0 || waiting > 0 || group.items.some((item) => isCurrent(item.href, path));
+  return (
+    <details class="nav-section" open={open}>
+      <summary class="nav-group-label" id={`${prefix}-${slug(group.label)}`}>
+        <span>{group.label}</span>
+        {waiting > 0 && <span class="nav-waiting" aria-hidden="true">{waiting}</span>}
+        <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </summary>
+      <ul class="nav-group" aria-labelledby={`${prefix}-${slug(group.label)}`}>
+        {group.items.map((item) => (
+          <li><a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={iconFor(item.href)} /></svg>{item.label}{badge(item) > 0 && <span class="count">{badge(item)}<span class="sr-only"> {item.counted}</span></span>}</a></li>
+        ))}
+      </ul>
+    </details>
+  );
+})}

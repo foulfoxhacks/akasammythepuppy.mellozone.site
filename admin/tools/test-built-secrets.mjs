@@ -187,7 +187,7 @@ test('Keys renders each group with one h1, escapes what the site Worker sends, a
   const html = await response.text();
   assert.equal(h1s(html), 1);
   assert.match(html, /<h1>Keys<\/h1>/);
-  assert.match(html, /<a href="\/admin\/keys" aria-current="page">Keys<\/a>/);
+  assert.match(html, /<a href="\/admin\/keys" aria-current="page"><svg class="nav-icon"[^>]*>[^]*?<\/svg>Keys<\/a>/);
   assert.doesNotMatch(html, /<script>alert/, 'an intro can\'t run as HTML');
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.doesNotMatch(html, /href="javascript:/, 'a console link that isn\'t https is left out');
@@ -308,7 +308,7 @@ test('Live alerts renders the tiles and panels with one h1, and escapes Twitch\'
   const html = await response.text();
   assert.equal(h1s(html), 1);
   assert.match(html, /<h1>Live alerts<\/h1>/);
-  assert.match(html, /<a href="\/admin\/alerts" aria-current="page">Live alerts<\/a>/);
+  assert.match(html, /<a href="\/admin\/alerts" aria-current="page"><svg class="nav-icon"[^>]*>[^]*?<\/svg>Live alerts<\/a>/);
   assert.match(html, /<span class="tile-label">Devices<\/span><strong class="stat">1,234<\/strong><span class="sub">with alerts turned on<\/span>/);
   assert.match(html, /<span class="tile-label">Go-live events<\/span><strong class="stat tone-warn">&lt;script&gt;alert\(3\)&lt;\/script&gt;<\/strong><span class="sub">See Twitch<\/span>/);
   assert.doesNotMatch(html, /<script>alert/);

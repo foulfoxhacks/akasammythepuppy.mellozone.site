@@ -305,8 +305,8 @@ test('the shell renders the spec\'s groups, the theme on the server, and a hashe
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<html lang="en" data-theme="light">/);
-  for (const group of ['Overview', 'Content', 'Engagement', 'Status and alerts', 'Site', 'People', 'System']) assert.ok(html.includes(`>${group}</p>`), group);
-  assert.match(html, /<a href="\/admin\/activity" aria-current="page">Activity<\/a>/);
+  for (const group of ['Overview', 'Content', 'Engagement', 'Status and alerts', 'Site', 'People', 'System']) assert.ok(html.includes(`<span>${group}</span>`), group);
+  assert.match(html, /<a href="\/admin\/activity" aria-current="page"><svg class="nav-icon"[^>]*>[^]*?<\/svg>Activity<\/a>/);
   const policies = response.headers.get('content-security-policy');
   const policy = policies.split(', ').find((part) => part.includes('script-src'));
   assert.ok(policy, 'Astro sends the script and style policy');
@@ -643,7 +643,7 @@ test('a new post starts from today in New York, and a session that can\'t publis
   assert.match(html, new RegExp(`name="date" type="date" value="${today}"`));
   assert.match(html, /<form class="editor" method="post" action="\/admin\/content\/save">/);
   assert.match(html, /name="_csrf" value="csrf-token-0123456789ab"/);
-  assert.match(html, /<a href="\/admin\/content" aria-current="page">Posts and changelog<\/a>/, 'the sidebar marks Content');
+  assert.match(html, /<a href="\/admin\/content" aria-current="page"><svg class="nav-icon"[^>]*>[^]*?<\/svg>Posts and changelog<\/a>/, 'the sidebar marks Content');
   assert.match(await (await get('/admin/content/new?collection=pages')).text(), /<h1>New blog post<\/h1>/, 'an unknown kind is a blog post');
   access = { canPublish: false, signedInWith: 'Discord' };
   const discord = await (await get('/admin/content/new')).text();
@@ -743,7 +743,7 @@ test('Redirects adds one after the site Worker\'s checks and the built site\'s a
   const html = await empty.text();
   assert.match(html, /<h1>Redirects<\/h1>/);
   assert.match(html, /No redirects yet/);
-  assert.match(html, /<a href="\/admin\/redirects" aria-current="page">Redirects<\/a>/, 'in the sidebar, under Site');
+  assert.match(html, /<a href="\/admin\/redirects" aria-current="page"><svg class="nav-icon"[^>]*>[^]*?<\/svg>Redirects<\/a>/, 'in the sidebar, under Site');
   assert.match(html, /<input type="hidden" name="_csrf" value="csrf-token-0123456789ab">/);
   assert.match(html, /<code>\/projects\/tikcord\/<\/code>/, 'the redirects in the site\'s code are listed');
   const added = await post('/admin/redirects', { do: 'save', from: '/old-page', to: 'https://akasammythepuppy.me/new-page', status: '301', note: 'Moved <b>here</b>', enabled: '1', _csrf: ME().csrf });
@@ -826,7 +826,7 @@ test('Maintenance switches on with a message and an end time, shows on every con
   const first = await (await get('/admin/maintenance')).text();
   assert.match(first, /<h1>Maintenance mode<\/h1>/);
   assert.match(first, /<p class="stat">Off<\/p>/);
-  assert.match(first, /<a href="\/admin\/maintenance" aria-current="page">Maintenance<\/a>/, 'in the sidebar, under System');
+  assert.match(first, /<a href="\/admin\/maintenance" aria-current="page"><svg class="nav-icon"[^>]*>[^]*?<\/svg>Maintenance<\/a>/, 'in the sidebar, under System');
   const until = isoToEastern(new Date(Date.now() + 2 * 3600 * 1000).toISOString());
   const on = await post('/admin/maintenance', { on: '1', message: 'Back <soon>', until, _csrf: ME().csrf });
   assert.equal(on.status, 200);
@@ -863,7 +863,7 @@ test('Feature flags switches the example flag with an audit entry, and refuses a
   const first = await (await get('/admin/flags')).text();
   assert.match(first, /<h1>Feature flags<\/h1>/);
   assert.match(first, /Example flag <code>example<\/code> <span class="tag">Off<\/span>/);
-  assert.match(first, /<a href="\/admin\/flags" aria-current="page">Feature flags<\/a>/);
+  assert.match(first, /<a href="\/admin\/flags" aria-current="page"><svg class="nav-icon"[^>]*>[^]*?<\/svg>Feature flags<\/a>/);
   const on = await post('/admin/flags', { flag: 'example', on: '1', _csrf: ME().csrf });
   const html = await on.text();
   assert.match(html, /Example flag is on\. The site follows within about 15 seconds\./);
@@ -937,7 +937,7 @@ test('History lists a post\'s commits from GitHub, escaped, with a comparison li
   const html = await response.text();
   assert.equal(calls.find((call) => call.path === '/content/history').search, '?file=blog%2F2026-11-04-back-to-streaming.md');
   assert.match(html, /<h1>History of “I’m Back! &lt;b&gt;”<\/h1>/);
-  assert.match(html, /<a href="\/admin\/content" aria-current="page">Posts and changelog<\/a>/, 'the sidebar marks Content');
+  assert.match(html, /<a href="\/admin\/content" aria-current="page"><svg class="nav-icon"[^>]*>[^]*?<\/svg>Posts and changelog<\/a>/, 'the sidebar marks Content');
   assert.match(html, /<time datetime="2026-11-10T15:00:00Z">Nov 10, 2026, 10:00\sAM<\/time>/, 'times are New York time');
   assert.match(html, /<span class="tag ok">Current<\/span>/);
   assert.match(html, /<a href="\/admin\/content\/diff\?file=blog%2F2026-11-04-back-to-streaming\.md&amp;sha=a{40}">Compare with now<\/a>/);
@@ -1062,7 +1062,7 @@ test('Notifications lists what needs Sammy, escaped, with only console links, an
   assert.match(html, /<span class="tag bad">Needs action<\/span> <strong>Sending &lt;b&gt;pages&lt;\/b&gt; failed<\/strong>/);
   assert.match(html, /<a href="\/admin\/system">Go there<\/a>/);
   assert.doesNotMatch(html, /javascript:alert/, 'a link that isn’t a console page is never drawn');
-  assert.match(html, /href="\/admin\/notifications"[^>]*>Notifications<span class="count">2<span class="sr-only"> need attention<\/span><\/span>/, 'the badge leaves out information-only items');
+  assert.match(html, /href="\/admin\/notifications"[^>]*><svg class="nav-icon"[^>]*>[^]*?<\/svg>Notifications<span class="count">2<span class="sr-only"> need attention<\/span><\/span>/, 'the badge leaves out information-only items');
   notices = [];
   assert.match(await (await get('/admin/notifications')).text(), /Nothing needs you/);
   notices = noticeFixtures();

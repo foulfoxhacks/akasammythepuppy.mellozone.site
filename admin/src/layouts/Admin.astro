@@ -1,10 +1,12 @@
 ---
-// The console shell (spec §6.1): sidebar with the permission-filtered groups, top bar with the
-// breadcrumb, environment badge, command palette and account, and the page in the middle. The
+// The console shell (spec §6.1): sidebar with the permission-filtered groups (collapsible, with
+// icons) and the account at its foot, a slim top bar with the breadcrumb, environment badge and
+// command palette, and the page in the middle. On phones the sidebar becomes the Menu sheet. The
 // theme comes from the user's saved preference and is applied here, on the server.
 import '../styles/admin.css';
 import { env } from 'cloudflare:workers';
 import Palette from '../components/Palette.svelte';
+import NavSections from '../components/NavSections.astro';
 import { isCurrent, paletteEntries, visibleGroups } from '../lib/navigation.js';
 import { readSettings } from '../../../astro/worker/src/site-settings.js';
 import { easternWhen, maintenanceActive } from '../../../astro/worker/src/maintenance.js';
@@ -23,7 +25,6 @@ const groups = visibleGroups(identity);
 const path = section ?? Astro.url.pathname;
 const signedInWith = { github: 'GitHub', discord: 'Discord', google: 'Google' }[identity?.via] ?? identity?.via;
 const counts = Astro.locals.counts ?? {};
-const badge = (item) => (item.count ? Number(counts[item.count]) || 0 : 0);
 // Maintenance mode takes the public site down, so every console page says so while it's on. Read
 // here rather than in the middleware, after the page itself, so the page that switches it is current.
 let maintenance = null;
@@ -49,49 +50,39 @@ try {
           <span>Sammy’s console<small>akasammythepuppy.me</small></span>
         </a>
         <nav aria-label="Console sections" class="nav-groups">
-          {groups.map((group) => (
-            <div>
-              <p class="nav-group-label" id={`group-${group.label}`}>{group.label}</p>
-              <ul class="nav-group" aria-labelledby={`group-${group.label}`}>
-                {group.items.map((item) => (
-                  <li><a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>{item.label}{badge(item) > 0 && <span class="count">{badge(item)}<span class="sr-only"> {item.counted}</span></span>}</a></li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <NavSections groups={groups} path={path} counts={counts} prefix="group" />
         </nav>
-        <p class="sidebar-foot">Request <code>{Astro.locals.requestId?.slice(0, 8)}</code></p>
+        <div class="sidebar-foot">
+          <div class="account">
+            <span class="avatar" aria-hidden="true">S</span>
+            <span class="account-text">Signed in with {signedInWith}<small>Request <code>{Astro.locals.requestId?.slice(0, 8)}</code></small></span>
+          </div>
+          <form id="sign-out-form" class="inline" method="post" action="/admin/logout">
+            <button class="ghost small" type="submit">Sign out</button>
+          </form>
+        </div>
       </aside>
       <div class="main">
         <header class="topbar">
-          <nav aria-label="Breadcrumb">
+          <details class="nav-menu">
+            <summary aria-label="Menu"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16" /></svg><span>Menu</span></summary>
+            <nav aria-label="Console sections, menu">
+              <NavSections groups={groups} path={path} counts={counts} prefix="menu" />
+              <div class="menu-foot">
+                <span class="sub">Signed in with {signedInWith}</span>
+                <button class="ghost small" type="submit" form="sign-out-form">Sign out</button>
+              </div>
+            </nav>
+          </details>
+          <nav aria-label="Breadcrumb" class="crumbs-nav">
             <ol class="crumbs">
               <li><a href="/admin/">Console</a></li>
               {crumbs.map((crumb) => <li>{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}</li>)}
             </ol>
           </nav>
           <span class="env" data-env={environment}>{environment}</span>
-          <details class="nav-menu">
-            <summary>Menu</summary>
-            <nav aria-label="Console sections, menu">
-              {groups.map((group) => (
-                <div>
-                  <p class="nav-group-label">{group.label}</p>
-                  <ul class="nav-group">
-                    {group.items.map((item) => (
-                      <li><a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>{item.label}{badge(item) > 0 && <span class="count">{badge(item)}<span class="sr-only"> {item.counted}</span></span>}</a></li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-          </details>
           <div class="topbar-end">
             <Palette client:idle entries={paletteEntries(identity)} csrf={identity.csrf} />
-            <span class="who">Signed in with {signedInWith}</span>
-            <form id="sign-out-form" class="inline" method="post" action="/admin/logout">
-              <button class="ghost" type="submit">Sign out</button>
-            </form>
           </div>
         </header>
         <main id="content" class:list={['content', { 'content-wide': wide }]}>

@@ -531,3 +531,61 @@ legend { padding: 0 .35rem; font-weight: 600; }
   .tile { padding: .8rem .9rem; }
   .tile .stat { font-size: 1.4rem; }
 }
+
+/* Platform integrations (pages/admin/integrations.astro): a compact records table after
+   Cloudflare's DNS page, a one-line summary, a folding recommendations panel and one toolbar. */
+.pi-summary { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: -.75rem 0 1rem; color: var(--muted); font-size: .9rem; }
+.pi-summary strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.pi-summary .tone-warn strong { color: var(--warn); }
+.pi-advice { padding-block: .75rem; }
+.pi-advice > summary { display: flex; align-items: center; gap: .6rem; cursor: pointer; list-style: none; }
+.pi-advice > summary::-webkit-details-marker { display: none; }
+.pi-advice > summary h2 { margin: 0; }
+.pi-advice > summary::after { content: "▾"; margin-left: auto; color: var(--muted); }
+.pi-advice:not([open]) > summary::after { content: "▸"; }
+.pi-advice[open] > summary { margin-bottom: .5rem; }
+.pi-toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 .75rem; }
+.pi-search input { width: min(20rem, 100%); }
+.pi-toolbar select { min-width: 9rem; }
+.pi-toolbar-end { margin-left: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
+.pi-display { position: relative; }
+.pi-display > summary { list-style: none; }
+.pi-display > summary::-webkit-details-marker { display: none; }
+.pi-display fieldset {
+  position: absolute; z-index: 6; top: calc(100% + .35rem); left: 0; min-width: 14rem; padding: .6rem .9rem .75rem;
+  background: var(--surface); box-shadow: var(--shadow-pop);
+}
+.pi-display .check { min-height: 2rem; font-size: .9rem; }
+.pi-table table { font-size: .88rem; }
+.pi-table th, .pi-table td { padding: .5rem .55rem; vertical-align: middle; }
+.pi-table tbody th { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--ink); background: transparent; font-size: .9rem; }
+.pi-platform { display: flex; align-items: center; gap: .6rem; min-width: 10rem; }
+.pi-icon { width: 1.75rem; height: 1.75rem; flex: none; }
+.pi-icon text { font: 700 11px ui-sans-serif, system-ui, sans-serif; }
+.pi-name { display: block; font-weight: 650; }
+.pi-meta { display: block; color: var(--muted); font-size: .78rem; }
+.pi-used { color: var(--muted); max-width: 8.5rem; font-size: .82rem; line-height: 1.35; }
+.pi-table .tag, .pi-table td.mono, .pi-site { white-space: nowrap; }
+.pi-table td.mono { font-size: .8rem; }
+.pi-callback { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pi-site { display: inline-flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+.pi-actions { white-space: nowrap; text-align: right; }
+.pi-actions form + a, .pi-actions form { margin-left: .25rem; }
+.pi-site .button, .pi-site button, .pi-actions .button, .pi-actions button { min-height: 1.9rem; padding-inline: .6rem; }
+.pi-planned th .pi-name, .pi-planned td { opacity: .72; }
+.pi-open > * { background: var(--accent-soft) !important; }
+.pi-detail > td { padding: 0 !important; background: var(--sunken); }
+.pi-editor { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); background: var(--line); border-top: 1px solid var(--line); }
+.pi-editor > section { padding: .9rem 1.1rem 1rem; background: var(--sunken); }
+.pi-editor h3 { margin: 0 0 .6rem; color: var(--muted); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+.pi-editor .kv { font-size: .86rem; }
+.pi-editor .field { margin-bottom: .5rem; font-size: .86rem; }
+.pi-editor .field input { font: .82rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+.pi-editor .rows li { font-size: .86rem; padding: .35rem 0; }
+.pi-scope { display: inline-block; margin: 0 .3rem .3rem 0; padding: 0 .35rem; border: 1px solid var(--line-strong); border-radius: 4px; font-size: .78rem; }
+.pi-requirement { display: block; color: var(--muted); font-size: .78rem; }
+@media (max-width: 48rem) {
+  .pi-toolbar-end { margin-left: 0; }
+  .pi-actions { text-align: left; }
+  .pi-callback { max-width: none; white-space: normal; overflow-wrap: anywhere; }
+}

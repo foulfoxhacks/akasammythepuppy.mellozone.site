@@ -15,9 +15,13 @@
 //   MAX_DOWNLOADS images, each at most MAX_IMAGE_BYTES, so it fits a Workers Free invocation; the
 //   rest follow on later runs.
 // - A post on the hide list (KV `social:hidden`, managed in the console) never reaches the feed.
+// - Only linked platforms the console shows reach the site: a platform that isn't connected (no
+//   grant or public source) contributes no posts, not even old ones, and a platform switched off on
+//   the console (KV `social:platforms-hidden`) isn't fetched at all. Each source records `shown`,
+//   which the Social page, the home page and the Work page read (src/lib/feed-render.js).
 //
-// The choices below mirror tools/poll-social-feed.mjs (resolveSource, selectFeedItems), so a
-// platform that answers with nothing, or fails, keeps its cached posts instead of vanishing.
+// A connected platform that answers with nothing, or fails, keeps its cached posts instead of
+// vanishing (resolveSource, selectFeedItems).
 
 import { ITEM_KEY } from './social-feed-key.js';
 export { ITEM_KEY } from './social-feed-key.js';
@@ -28,6 +32,7 @@ export const FEED_PATH = 'astro/public/assets/data/social-feed.json';
 export const CACHE_DIR = 'astro/public/assets/social-cache';
 const CACHE_PUBLIC = '/assets/social-cache/';
 export const HIDDEN_KEY = 'social:hidden';
+export const PLATFORMS_HIDDEN_KEY = 'social:platforms-hidden';
 export const PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube'];
 const FEED_LIMIT = 16;
 const SOURCE_LIMIT = 12;
@@ -232,7 +237,8 @@ export const FETCHERS = {
 /** What one platform contributes, given its reply and what the published feed holds for it. */
 export function resolveSource(result, cached = []) {
   if (result?.failure) return {ok: false, configured: true, count: cached.length, error: `${result.failure}; cached items preserved`, items: cached};
-  if (!result.configured) return {ok: true, configured: false, count: cached.length, items: cached};
+  // Not linked: nothing from it reaches the site, not even what an earlier connection fetched.
+  if (!result.configured) return {ok: true, configured: false, count: 0, items: []};
   if (!result.items.length && cached.length) {
     return {ok: false, configured: true, count: cached.length, error: `upstream returned no items while ${cached.length} are cached; keeping the cache`, items: cached};
   }
@@ -332,6 +338,24 @@ export async function readHidden(env) {
   } catch { return new Set(); }
 }
 
+/** The platforms switched off on the console: never fetched, never shown. */
+export async function readHiddenPlatforms(env) {
+  try {
+    const list = JSON.parse(await env.FEEDS?.get(PLATFORMS_HIDDEN_KEY) ?? '[]');
+    return new Set(Array.isArray(list) ? list.filter((id) => PLATFORMS.includes(id)) : []);
+  } catch { return new Set(); }
+}
+
+/** Shows a platform on the site again, or switches it off. The next refresh applies it. */
+export async function setPlatformShown(env, platform, shown) {
+  if (!PLATFORMS.includes(platform)) return {error: 'That platform isn’t part of the social feed.'};
+  if (!env.FEEDS) return {error: 'The site has no storage for this setting.'};
+  const hidden = await readHiddenPlatforms(env);
+  if (shown) hidden.delete(platform); else hidden.add(platform);
+  await env.FEEDS.put(PLATFORMS_HIDDEN_KEY, JSON.stringify([...hidden]));
+  return {ok: true, platform, shown: Boolean(shown)};
+}
+
 /** One run. Returns a short line for the System page; throws only when nothing could be done. */
 export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCHERS} = {}) {
   if (!(await appConfigured(env))) return 'Waiting for the GitHub App on the Keys page.';
@@ -343,10 +367,15 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
   const previousByKey = new Map(previousItems.map((item) => [itemKey(item), item]));
   const cacheFiles = new Set((repository.cache?.entries ?? []).map((entry) => entry.name));
   const hidden = await readHidden(env);
+  const switchedOff = await readHiddenPlatforms(env);
 
   const sources = {};
   for (const platform of PLATFORMS) {
     const cached = previousItems.filter((item) => item.platform === platform);
+    if (switchedOff.has(platform)) {
+      sources[platform] = {ok: true, configured: previous.sources?.[platform]?.configured === true, off: true, count: 0, items: []};
+      continue;
+    }
     try {
       sources[platform] = resolveSource(await fetchers[platform](env), cached);
     } catch (failure) {
@@ -404,6 +433,7 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
     sources: Object.fromEntries(PLATFORMS.map((platform) => [platform, {
       ok: sources[platform].ok,
       configured: sources[platform].configured,
+      shown: sources[platform].configured && !sources[platform].off,
       count: sources[platform].count,
       ...(sources[platform].error ? {error: sources[platform].error} : {})
     }])),
@@ -446,7 +476,9 @@ export async function socialStatus(env) {
     if (response.ok) feed = await response.json();
   } catch {}
   const hidden = [...await readHidden(env)];
+  const platformsHidden = [...await readHiddenPlatforms(env)];
   return {
+    platformsHidden,
     polledAt: feed?.polledAt ?? null,
     generatedAt: feed?.generatedAt ?? null,
     sources: feed?.sources ?? {},

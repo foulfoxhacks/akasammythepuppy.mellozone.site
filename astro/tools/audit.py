@@ -661,9 +661,20 @@ for relative, expected_containers in [("index.html", 1), ("work/index.html", 1)]
         errors.append(f"{relative}: expected {expected_containers} static social-feed container(s), found {len(counts)}")
     elif any(count < 1 for count in counts):
         errors.append(f"{relative}: a social-feed container has no build-rendered card")
+# One card per shown platform, three at most: linked and not switched off on the console
+# (shownPlatforms in src/lib/feed-render.js reads the same `shown`/`configured` fields).
+social_snapshot = json.loads((SOURCE / "public/assets/data/social-feed.json").read_text(encoding="utf-8"))
+social_sources = social_snapshot.get("sources") or {}
+shown_platforms = [
+    platform for platform in ("tiktok", "instagram", "bluesky", "youtube")
+    if platform in social_sources and (
+        social_sources[platform]["shown"] if isinstance(social_sources[platform].get("shown"), bool)
+        else social_sources[platform].get("configured") is not False
+    )
+] if social_sources else ["tiktok", "instagram", "bluesky", "youtube"]
 for relative in ("index.html", "work/index.html"):
-    if (DIST / relative).exists() and social_feed_counts(DIST / relative) != [3]:
-        errors.append(f"{relative}: must contain one build-rendered card for each primary social source")
+    if (DIST / relative).exists() and social_feed_counts(DIST / relative) != [min(3, len(shown_platforms))]:
+        errors.append(f"{relative}: must contain one build-rendered card for each shown social platform, three at most")
 if (DIST / "index.html").exists() and homepage_feed_structure(DIST / "index.html") != (1, 1):
     errors.append("index.html: homepage feed footer must remain inside the feed content shell")
 

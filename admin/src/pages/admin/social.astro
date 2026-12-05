@@ -1,7 +1,8 @@
 ---
 // Social feed: the home page's latest posts, refreshed hourly by the site's own clock
 // (astro/worker/src/social-feed.js). Shows each platform's state as the deployed feed records it,
-// the job's last run, and every post with a hide or show switch. A refresh, and a hide, go through
+// the job's last run, whether each platform is on the site (linked and not switched off here), and
+// every post with a hide or show switch. A refresh, and a hide, go through
 // the site Worker's backend, because they need its GitHub App key and platform connections.
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
@@ -32,6 +33,15 @@ if (Astro.request.method === 'POST') {
         ? 'Hidden. It leaves the home page at the next refresh, within the hour, or press Refresh now.'
         : 'It can appear in the feed again from the next refresh.';
       Astro.locals.audit = { action: `social.${action}`, target: key.slice(0, 300) };
+    } else if (action === 'platform-on' || action === 'platform-off') {
+      const platform = String(form.get('platform') ?? '');
+      if (!Object.hasOwn(LABELS, platform)) throw Object.assign(new Error('That platform isn’t part of the social feed.'), { status: 400 });
+      const shown = action === 'platform-on';
+      await backendJson(env, Astro.request, '/social/platform', { method: 'POST', body: { platform, shown } });
+      message = shown
+        ? `${LABELS[platform]} will show on the site again from the next refresh, within the hour, or press Refresh now. It still needs to be linked.`
+        : `${LABELS[platform]} is switched off: it leaves the Social page, the home page and the Work page at the next refresh, within the hour, or press Refresh now.`;
+      Astro.locals.audit = { action: `social.platform.${shown ? 'on' : 'off'}`, target: platform };
     } else {
       error = 'That change wasn’t recognised.';
       Astro.response.status = 400;
@@ -45,6 +55,7 @@ if (Astro.request.method === 'POST') {
 let status = null;
 try { status = await backendJson(env, Astro.request, '/social'); } catch { status = null; }
 const hidden = new Set(status?.hidden ?? []);
+const platformsOff = new Set(status?.platformsHidden ?? []);
 const platforms = Object.keys(LABELS);
 const stale = status?.polledAt ? (Date.now() - Date.parse(`${status.polledAt}T00:00:00Z`)) / 86400000 > 2 : true;
 ---
@@ -78,7 +89,7 @@ const stale = status?.polledAt ? (Date.now() - Date.parse(`${status.polledAt}T00
           {status.job?.last_run_at && <> The clock last ran {when(status.job.last_run_at)}: {status.job.last_status === 'ok' ? <span class="tag ok">ok</span> : <span class="tag bad">{status.job.last_status}</span>} {status.job.last_detail}</>}
         </p>
         <div class="table-wrap"><table>
-          <thead><tr><th scope="col">Platform</th><th scope="col">State</th><th scope="col">Posts</th><th scope="col">Note</th></tr></thead>
+          <thead><tr><th scope="col">Platform</th><th scope="col">State</th><th scope="col">On the site</th><th scope="col">Posts</th><th scope="col">Note</th></tr></thead>
           <tbody>
             {platforms.map((platform) => {
               const source = status.sources?.[platform] ?? {};
@@ -87,6 +98,14 @@ const stale = status?.polledAt ? (Date.now() - Date.parse(`${status.polledAt}T00
                 <tr>
                   <th scope="row">{LABELS[platform]}</th>
                   <td data-label="State">{!source.configured ? <span class="tag warn">Not connected</span> : source.ok ? <span class="tag ok">Working</span> : <span class="tag bad">Failing</span>}</td>
+                  <td data-label="On the site">
+                    <span class:list={['tag', platformsOff.has(platform) ? '' : source.configured ? 'ok' : 'warn']}>{platformsOff.has(platform) ? 'Switched off' : source.configured ? 'Shown' : 'Hidden until linked'}</span>
+                    <form method="post" class="inline">
+                      <input type="hidden" name="_csrf" value={identity.csrf} />
+                      <input type="hidden" name="platform" value={platform} />
+                      <button class="ghost small" type="submit" name="do" value={platformsOff.has(platform) ? 'platform-on' : 'platform-off'}>{platformsOff.has(platform) ? 'Show' : 'Switch off'}</button>
+                    </form>
+                  </td>
                   <td data-label="Posts">{shown} shown of {source.count ?? 0}</td>
                   <td data-label="Note">{source.error ?? (!source.configured && (platform === 'tiktok' || platform === 'instagram') ? <a href="/admin/connections">Connect it</a> : '')}</td>
                 </tr>

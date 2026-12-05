@@ -35,7 +35,8 @@ export const ICONS = {
   '/admin/maintenance': 'M15 4a5 5 0 0 0-4.6 6.9L4 17.3V20h2.7l6.4-6.4A5 5 0 0 0 20 9l-3 1-2-2 1-3z',
   '/admin/flags': 'M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7z M16 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
   '/admin/connections': 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-  '/admin/connections/instances': 'M12 3l9 5-9 5-9-5z M3 12.5l9 5 9-5 M3 16.5l9 5 9-5',
+  '/admin/integrations': 'M4 5h16v4H4z M4 15h16v4H4z M7 7h.01 M7 17h.01 M12 9v6',
+  '/admin/connections/instances':'M12 3l9 5-9 5-9-5z M3 12.5l9 5 9-5 M3 16.5l9 5 9-5',
   '/admin/keys': 'M8 7a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 11h9 M17 11v3 M20 11v2'
 };
 const DOT = 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z';

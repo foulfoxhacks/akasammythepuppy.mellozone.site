@@ -11,14 +11,15 @@ const freezeRecord = (record) => Object.freeze({
   ...(record.scopes ? {scopes: Object.freeze([...record.scopes])} : {})
 });
 
+// Display metadata (color, glyph, docs) is for the console's Platform Integrations page: a brand
+// colour behind a short monogram (no third-party logo files), and the provider's developer docs.
+// `connection` names the console OAuth connection (admin-connections.js PLATFORMS), `credentialGroup`
+// the Keys page group, and `publicApi` marks a provider the site reads through a public API with no
+// credential (social-feed.js). A provider is `implemented` only when one of the three backs it.
 const definitions = [
   {
-    id: 'tiktok',
-    name: 'TikTok',
-    category: 'social',
-    status: 'implemented',
-    auth: 'oauth2',
-    credentialGroup: null,
+    id: 'tiktok', name: 'TikTok', category: 'social', status: 'implemented', auth: 'oauth2',
+    connection: 'tiktok', credentialGroup: null, feed: true, color: '#010101', glyph: 'Tk', docs: 'https://developers.tiktok.com/doc/login-kit-web',
     scopes: ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list'],
     capabilities: [
       {id: 'profile', state: 'supported'},
@@ -27,25 +28,18 @@ const definitions = [
     ]
   },
   {
-    id: 'twitch',
-    name: 'Twitch',
-    category: 'streaming',
-    status: 'implemented',
-    auth: 'oauth2',
-    credentialGroup: null,
+    id: 'twitch', name: 'Twitch', category: 'streaming', status: 'implemented', auth: 'oauth2',
+    connection: 'twitch', credentialGroup: null, color: '#9146ff', glyph: 'Tw', docs: 'https://dev.twitch.tv/docs/authentication/',
     scopes: ['moderator:read:followers'],
     capabilities: [
       {id: 'profile', state: 'supported'},
-      {id: 'followers', state: 'supported', requirement: 'moderator:read:followers'}
+      {id: 'followers', state: 'supported', requirement: 'moderator:read:followers'},
+      {id: 'live_alerts', state: 'supported', direction: 'trigger'}
     ]
   },
   {
-    id: 'instagram',
-    name: 'Instagram',
-    category: 'social',
-    status: 'implemented',
-    auth: 'meta-oauth',
-    credentialGroup: null,
+    id: 'instagram', name: 'Instagram', category: 'social', status: 'implemented', auth: 'meta-oauth',
+    connection: 'instagram', credentialGroup: null, feed: true, color: '#e4405f', glyph: 'Ig', docs: 'https://developers.facebook.com/docs/instagram-platform',
     scopes: ['instagram_basic'],
     capabilities: [
       {id: 'profile', state: 'supported'},
@@ -54,12 +48,8 @@ const definitions = [
     ]
   },
   {
-    id: 'kick',
-    name: 'Kick',
-    category: 'streaming',
-    status: 'implemented',
-    auth: 'oauth2-pkce',
-    credentialGroup: null,
+    id: 'kick', name: 'Kick', category: 'streaming', status: 'implemented', auth: 'oauth2-pkce',
+    connection: 'kick', credentialGroup: null, color: '#53fc18', glyph: 'K', docs: 'https://docs.kick.com/',
     scopes: ['user:read', 'channel:read'],
     capabilities: [
       {id: 'profile', state: 'unverified'},
@@ -67,12 +57,55 @@ const definitions = [
     ]
   },
   {
-    id: 'facebook',
-    name: 'Facebook Pages',
-    category: 'social',
-    status: 'planned',
-    auth: 'meta-oauth',
-    credentialGroup: null,
+    id: 'youtube', name: 'YouTube', category: 'video', status: 'implemented', auth: 'api-key',
+    connection: null, credentialGroup: 'platform-stats', publicApi: true, feed: true, color: '#ff0000', glyph: 'YT', docs: 'https://developers.google.com/youtube/v3',
+    scopes: [],
+    capabilities: [
+      {id: 'posts', state: 'supported'},
+      {id: 'statistics', state: 'requires_scope', requirement: 'A YouTube Data API key on the Keys page'}
+    ]
+  },
+  {
+    id: 'bluesky', name: 'Bluesky', category: 'social', status: 'implemented', auth: 'public-api',
+    connection: null, credentialGroup: null, publicApi: true, feed: true, color: '#0085ff', glyph: 'Bs', docs: 'https://docs.bsky.app/',
+    scopes: [],
+    capabilities: [
+      {id: 'profile', state: 'supported'},
+      {id: 'posts', state: 'supported'},
+      {id: 'publishing', state: 'planned', direction: 'write'}
+    ]
+  },
+  {
+    id: 'github', name: 'GitHub', category: 'developer', status: 'implemented', auth: 'github-app',
+    connection: null, credentialGroup: 'github-app', color: '#24292f', glyph: 'GH', docs: 'https://docs.github.com/en/apps',
+    scopes: [],
+    capabilities: [
+      {id: 'repository_sync', state: 'supported', direction: 'write'},
+      {id: 'scheduled_publishing', state: 'supported', direction: 'write'},
+      {id: 'webhook_ingestion', state: 'supported', direction: 'trigger'}
+    ]
+  },
+  {
+    id: 'google', name: 'Google', category: 'identity', status: 'implemented', auth: 'oidc',
+    connection: null, credentialGroup: 'google', color: '#4285f4', glyph: 'G', docs: 'https://developers.google.com/identity/openid-connect/openid-connect',
+    scopes: ['openid', 'email'],
+    capabilities: [
+      {id: 'sign_in', state: 'supported'},
+      {id: 'search_console', state: 'planned'}
+    ]
+  },
+  {
+    id: 'discord', name: 'Discord', category: 'community', status: 'implemented', auth: 'oauth2',
+    connection: null, credentialGroup: 'discord', color: '#5865f2', glyph: 'D', docs: 'https://discord.com/developers/docs/topics/oauth2',
+    scopes: ['identify'],
+    capabilities: [
+      {id: 'sign_in', state: 'supported'},
+      {id: 'notifications', state: 'supported', direction: 'deliver', requirement: 'A Discord webhook channel on the Webhooks page'}
+    ]
+  },
+  {
+    id: 'facebook', name: 'Facebook Pages', category: 'social', status: 'planned', auth: 'meta-oauth',
+    connection: null, credentialGroup: null, color: '#1877f2', glyph: 'f', docs: 'https://developers.facebook.com/docs/pages-api',
     scopes: [],
     capabilities: [
       {id: 'pages', state: 'planned'},
@@ -82,20 +115,22 @@ const definitions = [
     ]
   },
   ...[
-    ['youtube', 'YouTube', 'video'],
-    ['bluesky', 'Bluesky', 'social'],
-    ['x', 'X', 'social'],
-    ['reddit', 'Reddit', 'community'],
-    ['discord', 'Discord', 'community'],
-    ['mastodon', 'Mastodon', 'social'],
-    ['pinterest', 'Pinterest', 'social'],
-    ['threads', 'Threads', 'social'],
-    ['telegram', 'Telegram', 'community'],
-    ['linkedin', 'LinkedIn', 'professional'],
-    ['steam', 'Steam', 'gaming'],
-    ['patreon', 'Patreon', 'creator']
-  ].map(([id, name, category]) => ({
-    id, name, category, status: 'planned', auth: 'not-configured', credentialGroup: null,
+    ['x', 'X', 'social', '#000000', 'X', 'oauth2-pkce', 'https://docs.x.com/'],
+    ['threads', 'Threads', 'social', '#000000', '@', 'meta-oauth', 'https://developers.facebook.com/docs/threads'],
+    ['mastodon', 'Mastodon', 'social', '#6364ff', 'M', 'oauth2', 'https://docs.joinmastodon.org/client/token/'],
+    ['reddit', 'Reddit', 'community', '#ff4500', 'R', 'oauth2', 'https://github.com/reddit-archive/reddit/wiki/OAuth2'],
+    ['telegram', 'Telegram', 'messaging', '#26a5e4', 'Tg', 'bot-token', 'https://core.telegram.org/bots/api'],
+    ['microsoft', 'Microsoft', 'identity', '#00a4ef', 'Ms', 'oidc', 'https://learn.microsoft.com/entra/identity-platform/'],
+    ['linkedin', 'LinkedIn', 'professional', '#0a66c2', 'in', 'oauth2', 'https://learn.microsoft.com/linkedin/shared/authentication/authentication'],
+    ['spotify', 'Spotify', 'media', '#1db954', 'Sp', 'oauth2-pkce', 'https://developer.spotify.com/documentation/web-api'],
+    ['pinterest', 'Pinterest', 'social', '#e60023', 'P', 'oauth2', 'https://developers.pinterest.com/docs/'],
+    ['steam', 'Steam', 'gaming', '#1b2838', 'St', 'api-key', 'https://partner.steamgames.com/doc/webapi_overview'],
+    ['patreon', 'Patreon', 'creator', '#ff424d', 'Pt', 'oauth2', 'https://docs.patreon.com/'],
+    ['custom-oauth', 'Custom OAuth provider', 'custom', '#6b7280', '+', 'oauth2', null],
+    ['custom-oidc', 'Custom OpenID Connect', 'custom', '#6b7280', '+', 'oidc', null],
+    ['custom-api', 'Custom API integration', 'custom', '#6b7280', '+', 'api-key', null]
+  ].map(([id, name, category, color, glyph, auth, docs]) => ({
+    id, name, category, status: 'planned', auth, connection: null, credentialGroup: null, color, glyph, ...(docs ? {docs} : {}),
     scopes: [], capabilities: []
   }))
 ];
@@ -106,12 +141,12 @@ const byId = new Map(INTEGRATION_REGISTRY.map((provider) => [provider.id, provid
 const ID = /^[a-z][a-z0-9-]{0,31}$/;
 // Capability ids name data (audience_metrics, page_insights), so they also allow underscores.
 const CAPABILITY_ID = /^[a-z][a-z0-9_-]{0,31}$/;
-const CATEGORIES = new Set(['social', 'streaming', 'video', 'community', 'professional', 'gaming', 'creator', 'search', 'analytics', 'messaging', 'custom']);
+const CATEGORIES = new Set(['social', 'streaming', 'video', 'community', 'professional', 'gaming', 'creator', 'search', 'analytics', 'messaging', 'developer', 'identity', 'media', 'custom']);
 const STATUSES = new Set(['implemented', 'planned', 'disabled']);
-const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'not-configured']);
+const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'oidc', 'github-app', 'api-key', 'bot-token', 'public-api', 'not-configured']);
 const CAPABILITY_STATES = new Set(['supported', 'limited', 'requires_scope', 'unverified', 'planned', 'disabled']);
 const DIRECTIONS = new Set(['read', 'write', 'trigger', 'deliver', 'inspect']);
-const PROVIDER_FIELDS = new Set(['version', 'id', 'name', 'category', 'status', 'auth', 'credentialGroup', 'scopes', 'capabilities']);
+const PROVIDER_FIELDS = new Set(['version', 'id', 'name', 'category', 'status', 'auth', 'credentialGroup', 'connection', 'publicApi', 'feed', 'color', 'glyph', 'docs', 'scopes', 'capabilities']);
 const CAPABILITY_FIELDS = new Set(['id', 'state', 'requirement', 'direction']);
 
 function assertSafeString(value, label, max = 120) {
@@ -133,6 +168,21 @@ export function validateIntegrationDefinition(provider) {
   if (provider.credentialGroup !== null && provider.credentialGroup !== undefined &&
       (typeof provider.credentialGroup !== 'string' || !ID.test(provider.credentialGroup))) {
     throw new TypeError('Invalid integration credential group.');
+  }
+  if (provider.connection !== null && provider.connection !== undefined && (typeof provider.connection !== 'string' || !ID.test(provider.connection))) {
+    throw new TypeError('Invalid integration connection.');
+  }
+  for (const flag of ['publicApi', 'feed']) if (provider[flag] !== undefined && typeof provider[flag] !== 'boolean') throw new TypeError(`Invalid integration ${flag}.`);
+  if (provider.color !== undefined && !/^#[0-9a-f]{6}$/.test(provider.color)) throw new TypeError('Invalid integration color.');
+  if (provider.glyph !== undefined && (typeof provider.glyph !== 'string' || !/^[A-Za-z@+]{1,2}$/.test(provider.glyph))) throw new TypeError('Invalid integration glyph.');
+  // A link to the provider's developer documentation, for people; nothing fetches it.
+  if (provider.docs !== undefined) {
+    let docs;
+    try { docs = new URL(provider.docs); } catch { throw new TypeError('Invalid integration docs link.'); }
+    if (docs.protocol !== 'https:' || docs.username || docs.password || docs.port || provider.docs.length > 200) throw new TypeError('Invalid integration docs link.');
+  }
+  if (provider.status === 'implemented' && !provider.connection && !provider.credentialGroup && provider.publicApi !== true) {
+    throw new TypeError('An implemented integration needs a connection, a credential group or a public API.');
   }
   if (!Array.isArray(provider.scopes) || provider.scopes.length > 64 || new Set(provider.scopes).size !== provider.scopes.length || provider.scopes.some((scope) => typeof scope !== 'string' || !/^[A-Za-z0-9:._~/-]{1,200}$/.test(scope))) {
     throw new TypeError('Invalid integration scopes.');

@@ -161,11 +161,51 @@ Connections OAuth flow) so nothing that works today is rewritten. `CONSOLE_PATHS
    entries.
 5. M2: Facebook Pages adapter, then YouTube, Discord and the others, each through this contract.
 
+## 9. Implementation plan (2026-12-05)
+
+The Platform Integrations page is built in phases. Each phase keeps the one credential store that
+exists today: Keys groups (`KEY_GROUPS`, sealed in the site Worker) and OAuth grants
+(`ADMIN_GRANTS`). No phase adds a second store.
+
+**Phase 1, built 2026-12-05.**
+- Registry: 24 providers. Nine are implemented: TikTok, Twitch, Instagram and Kick through
+  connections, YouTube and Bluesky through public APIs, GitHub as a GitHub App, Google (OIDC) and
+  Discord (OAuth) through Keys groups. Fifteen are planned, including Custom OAuth, Custom OIDC
+  and Custom API. New fields: `connection`, `publicApi`, `feed`, `color`, `glyph` and `docs`.
+  An implemented provider must have a connection, a credential group or a public API.
+- Console: `/admin/integrations`. A compact table with search, category and state filters,
+  column choice, recommendations, and a details row (General, Authentication, Callback,
+  Capabilities, Diagnostics). Connect and Reconnect use the existing OAuth flow. There is also a
+  sanitized `export.json` with no client IDs, secrets or grants. The page shows non-secret
+  identifiers masked, and secrets only as set, a Worker secret, or their last four characters.
+- Site visibility: only linked platforms appear on `/social`, the home page and the Work feed.
+  Each feed platform can also be switched off (`POST /social/platform`, KV
+  `social:platforms-hidden`, audited). A switched-off platform is not fetched.
+
+**Phase 2: instances and environments.** Integration instances (production, staging,
+development) with their own callback URLs, created from the existing catalogue page. Editing
+credentials from the details row writes to the Keys backend; it is not a new table.
+
+**Phase 3: diagnostics.** The `testProvider` contract from section 5. This adds the
+`integration_checks` migration, TikTok, Twitch, Instagram and Kick checks, and a Test button in
+the Diagnostics section.
+
+**Phase 4: M2 adapters.** Facebook Pages, X, Threads, Mastodon and the others, one at a time,
+each moving from planned to implemented with a connection or credential group and tests.
+
+**Not built, needs a decision:** custom providers whose endpoints are edited in the console.
+The registry deliberately holds no endpoints. A console-entered token or userinfo URL is a
+server-side request to an address an admin typed, which is an SSRF risk. If wanted, it needs an
+https-only allowlist, DNS checks against private ranges, no redirects, and owner-only
+permission. Import is also not built: the registry is code, so only the sanitized export exists.
+
 ## Open questions for Sammy
 
 - **YouTube:** the social feed reads YouTube's public feed today. A YouTube Data API key would add
   statistics; it would be a new credential group. Wanted?
 - **Facebook Pages:** publishing needs Meta app review for `pages_manage_posts`. Start with reading
   (Page profile, posts, insights) and add publishing after review?
-- **Instagram:** currently shows as not connected on the Social feed page. Reconnect it, so the
-  first adapter tests have a live account to verify against?
+- **Instagram:** not connected, so since 2026-12-05 it is hidden on the Social page and the home
+  and Work feeds. Reconnect it to bring it back and give the adapter tests a live account.
+- **Custom providers:** allow console-edited endpoints under the safeguards in section 9, or keep
+  custom providers as code-reviewed registry entries?

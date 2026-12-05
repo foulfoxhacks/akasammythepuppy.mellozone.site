@@ -46,6 +46,8 @@ export const ROUTES = [
   {pattern: /^\/admin\/records\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/records\/(identity|accounts|milestones|projects|releases|taxonomy)\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'records.save'},
   {pattern: /^\/admin\/reports\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'reports.update'},
+  {pattern: /^\/admin\/integrations\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'integrations.update'},
+  {pattern: /^\/admin\/integrations\/export\.json$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/connections\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'connections.update'},
   {pattern: /^\/admin\/keys\/?$/, GET: 'settings:manage:all', POST: 'settings:manage:all', action: 'keys.update'},
   {pattern: /^\/admin\/alerts\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'alerts.update'},

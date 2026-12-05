@@ -51,6 +51,7 @@ export const GROUPS = [
     {href: '/admin/deploys', label: 'Deploys', permission: 'deploys:read:all'},
     {href: '/admin/maintenance', label: 'Maintenance', permission: 'settings:read:all'},
     {href: '/admin/flags', label: 'Feature flags', permission: 'settings:read:all'},
+    {href: '/admin/integrations', label: 'Platform integrations', permission: 'settings:read:all'},
     {href: '/admin/connections', label: 'Connections', permission: 'settings:read:all'},
     {href: '/admin/connections/instances', label: 'Integration catalogue', permission: 'settings:read:all'},
     {href: '/admin/keys', label: 'Keys', permission: 'settings:manage:all'}

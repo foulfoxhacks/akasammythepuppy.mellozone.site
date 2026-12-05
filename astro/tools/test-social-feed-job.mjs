@@ -11,8 +11,8 @@ import { forgetTokenForTests } from '../worker/src/github-app.js';
 import { REPOSITORY_ID } from '../worker/src/github-content.js';
 import { SITE_JOBS } from '../worker/src/site-jobs.js';
 import {
-  CACHE_DIR, FEED_PATH, FETCHERS, HIDDEN_KEY, MAX_DOWNLOADS, MAX_IMAGE_BYTES, blueskyItems, imageSize, imageType, instagramItems,
-  refreshNow, refreshSocialFeed, resolveSource, selectFeedItems, setHidden, socialStatus, tiktokItems, youtubeItems
+  CACHE_DIR, FEED_PATH, FETCHERS, HIDDEN_KEY, PLATFORMS_HIDDEN_KEY, MAX_DOWNLOADS, MAX_IMAGE_BYTES, blueskyItems, imageSize, imageType, instagramItems,
+  refreshNow, refreshSocialFeed, resolveSource, selectFeedItems, setHidden, setPlatformShown, socialStatus, tiktokItems, youtubeItems
 } from '../worker/src/social-feed.js';
 import { convertFeedImages, needsConversion, MAX_PREVIEW_BYTES } from './convert-feed-images.mjs';
 import { MAX_PREVIEW_BYTES as ENCODER_BUDGET, optimizeImageBuffer } from './image-cache.mjs';
@@ -385,4 +385,42 @@ test('shortened text never cuts an emoji in half', async () => {
     assert.equal(short, 'SYSTEM OVERLOAD 💗…');
     assert.doesNotMatch(short, /[\uD800-\uDBFF](?![\uDC00-\uDFFF])/, 'no lone half of an emoji');
   }
+});
+
+test('only linked platforms that are switched on reach the site: an unlinked one loses its old posts, a switched-off one is not fetched', async () => {
+  assert.deepEqual(resolveSource({configured: false, items: []}, [item('instagram', 'old', '2026-11-01T00:00:00Z')]), {ok: true, configured: false, count: 0, items: []});
+  const previous = {version: 1, polledAt: '2026-11-17', sources: {youtube: {configured: true}}, items: [item('instagram', 'old', '2026-11-01T00:00:00Z'), item('youtube', 'yt', '2026-11-02T00:00:00Z')]};
+  const world = fakeWorld({feed: previous});
+  let youtubeAsked = false;
+  const fetchers = {
+    tiktok: fixed([item('tiktok', 't1', '2026-11-25T00:00:00Z')]),
+    instagram: async () => ({configured: false, items: []}),
+    bluesky: fixed([item('bluesky', 'b1', '2026-11-24T00:00:00Z')]),
+    youtube: async () => { youtubeAsked = true; return {configured: true, items: [item('youtube', 'yt2', '2026-11-25T00:00:00Z')]}; }
+  };
+  const store = env();
+  assert.deepEqual(await setPlatformShown(store, 'youtube', false), {ok: true, platform: 'youtube', shown: false});
+  assert.deepEqual(JSON.parse(store.FEEDS.store.get(PLATFORMS_HIDDEN_KEY)), ['youtube']);
+  assert.match((await setPlatformShown(store, 'myspace', false)).error, /isn’t part of the social feed/);
+  await withFetch(world.handler, () => refreshSocialFeed(store, NOW, {fetchers}));
+  assert.equal(youtubeAsked, false, 'a switched-off platform is not fetched');
+  const feed = decode(world.commits[0].fileChanges.additions.find((change) => change.path === FEED_PATH));
+  assert.deepEqual(Object.fromEntries(Object.entries(feed.sources).map(([id, source]) => [id, source.shown])), {tiktok: true, instagram: false, bluesky: true, youtube: false});
+  assert.equal(feed.sources.youtube.configured, true, 'switched off, still linked');
+  assert.deepEqual([...new Set(feed.items.map((entry) => entry.platform))].sort(), ['bluesky', 'tiktok']);
+  assert.deepEqual((await socialStatus({...store, ASSETS: {fetch: async () => new Response('', {status: 404})}})).platformsHidden, ['youtube']);
+  await setPlatformShown(store, 'youtube', true);
+  assert.deepEqual(JSON.parse(store.FEEDS.store.get(PLATFORMS_HIDDEN_KEY)), []);
+});
+
+test('the pages show only shown platforms, keep the home row three wide, and read older snapshots by configured', async () => {
+  const { renderSocialGroup, renderSocialHome, shownPlatforms } = await import('../src/lib/feed-render.js');
+  const posts = ['tiktok', 'instagram', 'bluesky', 'youtube'].map((platform) => item(platform, `${platform}-1`, '2026-11-20T00:00:00Z'));
+  const feed = {sources: {tiktok: {configured: true, shown: true}, instagram: {configured: false}, bluesky: {configured: true, shown: true}, youtube: {configured: true, shown: true}}, items: posts};
+  assert.deepEqual(shownPlatforms(feed), ['tiktok', 'bluesky', 'youtube'], 'instagram is not linked');
+  const home = renderSocialHome(feed);
+  assert.deepEqual([...home.matchAll(/data-platform="([a-z]+)"/g)].map((match) => match[1]).filter((value, index, all) => all.indexOf(value) === index), ['tiktok', 'bluesky', 'youtube']);
+  assert.equal(renderSocialGroup(feed, 'instagram'), '', 'no card, not even a pending one');
+  assert.deepEqual(shownPlatforms({...feed, sources: {...feed.sources, bluesky: {configured: true, shown: false}}}), ['tiktok', 'youtube']);
+  assert.deepEqual(shownPlatforms({items: []}), ['tiktok', 'instagram', 'bluesky', 'youtube'], 'a snapshot without sources shows everything');
 });

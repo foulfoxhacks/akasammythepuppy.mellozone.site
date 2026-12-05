@@ -105,6 +105,7 @@ const BUILT = new Map([['/new-page/', { status: 200 }], ['/other-page/', { statu
 const probed = [];
 const flushed = [];
 let hookMade = false;
+const platformsOff = new Set();
 // What a monitored address answers when the console checks it (the Worker's outbound fetches).
 let probeStatus = 200;
 const probe = async (request) => new WorkerResponse(probeStatus === 200 ? '<h1>Sammy</h1>' : 'down', { status: probeStatus, headers: { 'content-type': 'text/html' } });
@@ -217,6 +218,11 @@ async function site(request) {
   if (route === 'GET /backup/reports.csv') {
     return new WorkerResponse('handle,receivedAt\r\nr1,2026-11-12\r\n', { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="reports.csv"', 'x-internal': 'leak' } });
   }
+  // The social feed (astro/worker/src/social-feed.js): its deployed state, and a platform switched off.
+  if (route === 'GET /social') return answer({ polledAt: '2026-12-04', generatedAt: '2026-12-04T10:00:00Z', appConfigured: true, job: null, hidden: [], platformsHidden: [...platformsOff],
+    sources: { tiktok: { ok: true, configured: true, shown: true, count: 3 }, instagram: { ok: true, configured: false, shown: false, count: 0 }, bluesky: { ok: true, configured: true, shown: !platformsOff.has('bluesky'), count: 2 }, youtube: { ok: true, configured: true, shown: true, count: 1 } },
+    items: [] });
+  if (route === 'POST /social/platform') { if (body.shown) platformsOff.delete(body.platform); else platformsOff.add(body.platform); return answer({ ok: true, platform: body.platform, shown: body.shown }); }
   // Notifications and the GitHub hook (astro/worker/src/notify-delivery.js, github-webhook.js).
   // Saving an address needs a recent sign-in there too; this stand-in trusts the console's check.
   if (route === 'POST /notify/flush') { flushed.push(body.ids ?? null); return answer({ counts: body.ids?.length ? { sent: body.ids.length } : {} }); }
@@ -1415,6 +1421,69 @@ test('Audience charts each platform’s followers from the daily readings, total
   assert.match(html, /aria-current="page">90 days</);
   assert.match(await (await get('/admin/audience?days=365')).text(), /aria-current="page">A year</);
   assert.doesNotMatch(html, / style="/, 'nothing needs an inline style the policy would block');
+});
+
+test('Social feed shows which platforms are on the site and switches one off and on, each audited', async () => {
+  const page = await (await get('/admin/social')).text();
+  assert.match(page, /Hidden until linked/, 'an unlinked platform stays off the site');
+  assert.equal((page.match(/>Shown</g) ?? []).length, 3);
+  const off = await (await post('/admin/social', { do: 'platform-off', platform: 'bluesky', _csrf: ME().csrf })).text();
+  assert.match(off, /Bluesky is switched off: it leaves the Social page, the home page and the Work page/);
+  assert.match(off, /Switched off/);
+  assert.deepEqual(calls.filter((call) => call.path === '/social/platform').at(-1).body, { platform: 'bluesky', shown: false });
+  assert.match(await (await post('/admin/social', { do: 'platform-on', platform: 'bluesky', _csrf: ME().csrf })).text(), /Bluesky will show on the site again/);
+  const refused = await post('/admin/social', { do: 'platform-off', platform: 'myspace', _csrf: ME().csrf });
+  assert.equal(refused.status, 400);
+  const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'social.platform.%' ORDER BY id`).all()).results.map((row) => `${row.action} ${row.target}`);
+  assert.deepEqual(audit, ['social.platform.off bluesky', 'social.platform.on bluesky']);
+});
+
+test('Platform integrations lists every provider with its state, recommendations, filters, columns and details, and never shows a credential', async () => {
+  const html = await (await get('/admin/integrations')).text();
+  assert.match(html, /<h1>Platform integrations<\/h1>/);
+  assert.match(html, /Manage application credentials, authentication providers, callback endpoints, permissions and connected platform services\./);
+  for (const name of ['TikTok', 'Twitch', 'Instagram', 'Kick', 'YouTube', 'Bluesky', 'GitHub', 'Google', 'Discord', 'Facebook Pages', 'Threads', 'Mastodon', 'Telegram', 'Reddit', 'Microsoft', 'LinkedIn', 'Spotify', 'Custom OpenID Connect']) {
+    assert.match(html, new RegExp(`<span class="pi-name">${name}</span>`), name);
+  }
+  assert.match(html, /TikTok: the connection has expired\. Reconnect it\./, 'an expired grant is the first recommendation');
+  assert.match(html, /Instagram isn’t linked, so it’s hidden on the Social page and the home feed\./);
+  assert.match(html, /Discord: credentials are missing/);
+  assert.match(html, /\/admin\/oauth\/tiktok\/callback/, 'the redirect URI to register');
+  assert.doesNotMatch(html, /synthetic-private-value|test-secret-ending/, 'no credential value, not even part of one');
+  assert.doesNotMatch(html, / style="/, 'nothing needs an inline style the policy would block');
+  assert.match(html, /<form method="post" action="\/admin\/connect\/tiktok" class="inline">/);
+
+  const searched = await (await get('/admin/integrations?q=tik')).text();
+  assert.equal((searched.match(/<tr class="pi-row/g) ?? []).length, 1);
+  const planned = await (await get('/admin/integrations?state=planned')).text();
+  assert.doesNotMatch(planned, /<span class="pi-name">TikTok<\/span>/);
+  assert.match(planned, /<span class="pi-name">Spotify<\/span>/);
+  const narrow = await (await get('/admin/integrations?display=1&col=status')).text();
+  assert.doesNotMatch(narrow, /<th scope="col">Client ID<\/th>/);
+  assert.match(narrow, /<th scope="col">Status<\/th>/);
+
+  const opened = await (await get('/admin/integrations?open=twitch')).text();
+  assert.match(opened, /<tr class="pi-detail">/);
+  assert.match(opened, /<input type="text" readonly value="https:\/\/akasammythepuppy\.me\/admin\/oauth\/twitch\/callback">/);
+  assert.match(opened, /https:\/\/akasammythepuppy\.me\/api\/twitch\/eventsub/);
+  assert.match(opened, /moderator:read:followers/);
+
+  const exported = await get('/admin/integrations/export.json');
+  assert.equal(exported.status, 200);
+  assert.match(exported.headers.get('content-disposition'), /platform-integrations\.json/);
+  const text = await exported.text();
+  assert.doesNotMatch(text, /synthetic-private-value|test-secret-ending|••••/);
+  const template = JSON.parse(text);
+  assert.ok(template.integrations.some((item) => item.id === 'github' && item.callbacks.some((callback) => callback.url.endsWith('/api/hooks/github'))));
+  assert.equal(template.integrations.find((item) => item.id === 'instagram').site.shown, false);
+
+  const off = await (await post('/admin/integrations', { do: 'site-off', platform: 'bluesky', _csrf: ME().csrf })).text();
+  assert.match(off, /Bluesky is switched off: it leaves the Social page and the home feed/);
+  assert.deepEqual(calls.filter((call) => call.path === '/social/platform').at(-1).body, { platform: 'bluesky', shown: false });
+  await post('/admin/integrations', { do: 'site-on', platform: 'bluesky', _csrf: ME().csrf });
+  assert.equal((await post('/admin/integrations', { do: 'site-off', platform: 'github', _csrf: ME().csrf })).status, 400, 'only social feed platforms have a site switch');
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'integrations.site.%' ORDER BY id`).all()).results.map((row) => row.action);
+  assert.deepEqual(audit, ['integrations.site.off', 'integrations.site.on']);
 });
 
 test('Alert rules are added, listed, turned off and deleted, each audited, and refuse a rule with no channel', async () => {

@@ -90,16 +90,39 @@ test('capability ids may use underscores, but nothing outside the identifier set
 });
 
 test('the registry agrees with the connections and keys the site actually has', () => {
-  // A provider marked implemented must be a real console connection with exactly its scopes, and
-  // every real connection must be in the registry, so the catalogue can't claim more or less than
-  // the code does. A credential group, once a provider names one, must exist on the Keys page.
+  // Every real console connection is an implemented provider with exactly its scopes, and a provider
+  // that names a connection names a real one. A credential group, once named, exists on the Keys
+  // page. An implemented provider is backed by a connection, a credential group or a public API, so
+  // the catalogue can't claim more than the code does.
   const implemented = INTEGRATION_REGISTRY.filter((provider) => provider.status === 'implemented');
-  assert.deepEqual(implemented.map((provider) => provider.id).sort(), Object.keys(PLATFORMS).sort());
-  for (const provider of implemented) assert.deepEqual([...provider.scopes], PLATFORMS[provider.id].scopes, `${provider.id} scopes`);
+  for (const id of Object.keys(PLATFORMS)) {
+    const provider = getIntegration(id);
+    assert.equal(provider?.status, 'implemented', id);
+    assert.equal(provider.connection, id);
+    assert.deepEqual([...provider.scopes], PLATFORMS[id].scopes, `${id} scopes`);
+  }
   const groups = new Set(KEY_GROUPS.map((group) => group.id));
   for (const provider of INTEGRATION_REGISTRY) {
+    if (provider.connection) assert.ok(Object.hasOwn(PLATFORMS, provider.connection), `${provider.id} names a missing connection`);
     if (provider.credentialGroup) assert.ok(groups.has(provider.credentialGroup), `${provider.id} names a missing credential group ${provider.credentialGroup}`);
   }
+  for (const provider of implemented) assert.ok(provider.connection || provider.credentialGroup || provider.publicApi, provider.id);
+  assert.throws(() => validateIntegrationDefinition({id: 'loose', name: 'Loose', category: 'social', status: 'implemented', auth: 'oauth2', credentialGroup: null, scopes: [], capabilities: []}), /needs a connection/);
+});
+
+test('the presets cover the platforms the console offers, each with a brand colour, a monogram and only https docs', () => {
+  for (const id of ['google', 'youtube', 'github', 'discord', 'facebook', 'instagram', 'threads', 'x', 'bluesky', 'mastodon', 'telegram', 'tiktok', 'twitch', 'reddit', 'microsoft', 'linkedin', 'spotify', 'custom-oauth', 'custom-oidc', 'custom-api']) {
+    const provider = getIntegration(id);
+    assert.ok(provider, id);
+    assert.match(provider.color, /^#[0-9a-f]{6}$/, id);
+    assert.match(provider.glyph, /^[A-Za-z@+]{1,2}$/, id);
+  }
+  assert.deepEqual(INTEGRATION_REGISTRY.filter((provider) => provider.feed).map((provider) => provider.id).sort(), ['bluesky', 'instagram', 'tiktok', 'youtube'], 'the social feed platforms');
+  const base = {id: 'safe-provider', name: 'Safe', category: 'custom', status: 'planned', auth: 'oauth2', credentialGroup: null, scopes: [], capabilities: []};
+  for (const docs of ['http://example.com/', 'javascript:alert(1)', 'https://user:pw@example.com/', 'not a url']) assert.throws(() => validateIntegrationDefinition({...base, docs}), /docs/, docs);
+  assert.throws(() => validateIntegrationDefinition({...base, color: 'red; background:url(x)'}), /color/);
+  assert.throws(() => validateIntegrationDefinition({...base, glyph: '<b>'}), /glyph/);
+  assert.throws(() => validateIntegrationDefinition({...base, connection: '../x'}), /connection/);
 });
 
 test('versioned manifests bound provider input and keep planned abilities inactive', () => {

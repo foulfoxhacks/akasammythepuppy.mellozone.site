@@ -222,6 +222,17 @@ delivery must enforce payload minimization, safe destination checks, signing, li
 idempotency. The production database migration has not been applied; the new forwarded route
 requires the documented console-first release order.
 
+### 2026-12-05 — Platform integrations page and linked-only social platforms
+
+The new System > Platform integrations page (`/admin/integrations`) lists all 24 registry
+providers. It shows each one's lifecycle state, masked credentials, callback URLs, site
+visibility and recommendations. It supports search, filters, column choice, a details row and a
+sanitized JSON export. The registry gained 15 planned providers and display metadata.
+
+The social feed now shows only linked platforms on `/social`, the home page and the Work feed.
+Each platform also has an audited switch (`POST /social/platform`) on the Social feed and
+Integrations pages. Plan for the later phases: `provider-management.md` section 9.
+
 ## Planned milestones
 
 <!-- /coderabbit-ai-generated:v1 -->

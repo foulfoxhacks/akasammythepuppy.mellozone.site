@@ -22,6 +22,19 @@ export const SOCIAL_PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube'];
 export const SOCIAL_HOME_PLATFORMS = ['tiktok', 'instagram', 'bluesky'];
 export const SOCIAL_GROUP_LIMIT = 4;
 
+// The platforms the site shows: linked and not switched off on the console. The feed job records
+// that as each source's `shown`; a snapshot from before it existed falls back to `configured`, and
+// one with no sources at all shows every platform.
+export function shownPlatforms(feed) {
+  const sources = feed?.sources;
+  if (!sources || typeof sources !== 'object') return [...SOCIAL_PLATFORMS];
+  return SOCIAL_PLATFORMS.filter((platform) => {
+    const source = sources[platform];
+    if (!source) return false;
+    return typeof source.shown === 'boolean' ? source.shown : source.configured !== false;
+  });
+}
+
 export const platformLabels = { tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' };
 export const platformUrls = {
   tiktok: 'https://www.tiktok.com/@akasammythepuppy',
@@ -75,18 +88,26 @@ const renderSourceFallback = (platform) => renderSocialCard({
   text: `Open my ${platformLabel(platform)} profile while this source is being connected.`
 }, true);
 
-const socialItems = (feed) => (Array.isArray(feed?.items) ? feed.items : []);
+const socialItems = (feed) => {
+  const shown = shownPlatforms(feed);
+  return (Array.isArray(feed?.items) ? feed.items : []).filter((item) => shown.includes(item.platform));
+};
 
 // The home page shows one card per source; the work page shows up to four per platform.
 export function renderSocialHome(feed) {
   const items = socialItems(feed);
-  return SOCIAL_HOME_PLATFORMS
+  const shown = shownPlatforms(feed);
+  // The home platforms first, then any other shown one, so the row stays three wide when one is off.
+  return [...new Set([...SOCIAL_HOME_PLATFORMS, ...SOCIAL_PLATFORMS])]
+    .filter((platform) => shown.includes(platform))
+    .slice(0, SOCIAL_HOME_PLATFORMS.length)
     .map((platform) => items.find((item) => item.platform === platform) || { platform, url: platformUrls[platform] })
     .map((item) => (item.title || item.text ? renderSocialCard(item) : renderSourceFallback(item.platform || '')))
     .join('');
 }
 
 export function renderSocialGroup(feed, platform, limit = SOCIAL_GROUP_LIMIT) {
+  if (!shownPlatforms(feed).includes(platform)) return '';
   const selected = socialItems(feed).filter((item) => item.platform === platform).slice(0, limit);
   return selected.length ? selected.map((item) => renderSocialCard(item)).join('') : renderSourceFallback(platform);
 }

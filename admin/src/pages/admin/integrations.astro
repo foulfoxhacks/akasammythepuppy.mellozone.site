@@ -1,0 +1,291 @@
+---
+// Platform Integrations: every provider in the registry in one compact table, after Cloudflare's DNS
+// records page. Each row shows the platform, what it's used for, its client ID (masked) and secret
+// (only "set", a Worker secret or its last four), its callback address, the environment, its state,
+// whether it shows on the site, and its actions; Edit opens the row's details underneath (?open=id).
+// Above the table: what needs a look, then search, filters and display options in one GET form, so
+// the page works without a script. Credentials and connections keep their own pages and checks
+// (Keys, Connections); switching a social platform on or off goes through the site Worker.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+import { can } from '../../lib/permissions.js';
+import { AUTH_LABELS, CAPABILITY_LABELS, CATEGORY_LABELS, STATES, inkOn, integrationRows, recommendations } from '../../lib/integrations.js';
+
+const identity = Astro.locals.identity;
+const environment = Astro.locals.environment ?? 'production';
+const canManage = can(identity, 'settings:manage:all');
+let message = null;
+let error = null;
+
+if (Astro.request.method === 'POST') {
+  Astro.locals.audit = false;
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const platform = String(form.get('platform') ?? '');
+  const feedPlatform = integrationRows().find((row) => row.provider.id === platform && row.provider.feed);
+  if ((action === 'site-on' || action === 'site-off') && feedPlatform) {
+    try {
+      const shown = action === 'site-on';
+      await backendJson(env, Astro.request, '/social/platform', { method: 'POST', body: { platform, shown } });
+      message = shown
+        ? `${feedPlatform.provider.name} will show on the site again from the next feed refresh, once it’s linked.`
+        : `${feedPlatform.provider.name} is switched off: it leaves the Social page and the home feed at the next refresh.`;
+      Astro.locals.audit = { action: `integrations.site.${shown ? 'on' : 'off'}`, target: platform };
+    } catch (failure) {
+      error = failure.message || 'The site couldn’t be reached. Try again in a minute.';
+      Astro.response.status = 502;
+    }
+  } else {
+    error = 'That change wasn’t recognised.';
+    Astro.response.status = 400;
+  }
+}
+
+// What the site Worker knows. Each read is independent, so one failure leaves the rest of the page.
+const read = async (path) => { try { return await backendJson(env, Astro.request, path); } catch { return null; } };
+const [connectionsAnswer, keysAnswer, social] = await Promise.all([read('/connections'), canManage ? read('/keys') : null, read('/social')]);
+const connections = Array.isArray(connectionsAnswer?.platforms) ? connectionsAnswer.platforms : null;
+const keys = Array.isArray(keysAnswer?.groups) ? keysAnswer.groups : null;
+const rows = integrationRows({ connections, keys, social });
+const advice = recommendations(rows, { keysKnown: Boolean(keys) });
+
+// Search, filters and columns, all from the query string.
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim().toLowerCase().slice(0, 60);
+const askedCategory = params.get('category') ?? '';
+const category = Object.hasOwn(CATEGORY_LABELS, askedCategory) ? askedCategory : '';
+const STATE_FILTERS = {
+  '': ['Any state', () => true],
+  working: ['Working', (row) => ['connected', 'configured', 'public'].includes(row.state)],
+  attention: ['Needs a look', (row) => ['expiring', 'degraded', 'needs-credentials', 'expired', 'unreadable'].includes(row.state)],
+  'not-connected': ['Not connected', (row) => row.state === 'not-connected'],
+  available: ['Available now', (row) => row.provider.status === 'implemented'],
+  planned: ['Planned', (row) => row.provider.status === 'planned']
+};
+const askedState = params.get('state') ?? '';
+const stateFilter = Object.hasOwn(STATE_FILTERS, askedState) ? askedState : '';
+const COLUMNS = [['integration', 'Used for'], ['client', 'Client ID'], ['secret', 'Client secret'], ['callback', 'Callback URL'], ['environment', 'Environment'], ['status', 'Status'], ['site', 'On the site']];
+// Environment is the same for every row of one console, so it starts hidden and is named in the summary.
+const chosen = params.get('display') === '1' ? new Set(params.getAll('col').filter((col) => COLUMNS.some(([key]) => key === col))) : new Set(COLUMNS.map(([key]) => key).filter((key) => key !== 'environment'));
+const show = (key) => chosen.has(key);
+const open = params.get('open') ?? '';
+const keep = (extra = {}) => {
+  const next = new URLSearchParams(params);
+  for (const [key, value] of Object.entries(extra)) { if (value === null) next.delete(key); else next.set(key, value); }
+  const text = next.toString();
+  return `/admin/integrations${text ? `?${text}` : ''}`;
+};
+const visible = rows
+  .filter((row) => !q || [row.provider.name, row.provider.id, CATEGORY_LABELS[row.provider.category]].some((text) => text.toLowerCase().includes(q)))
+  .filter((row) => !category || row.provider.category === category)
+  .filter(STATE_FILTERS[stateFilter][1])
+  .sort((a, b) => (a.provider.status === 'implemented' ? 0 : 1) - (b.provider.status === 'implemented' ? 0 : 1));
+const counts = {
+  available: rows.filter((row) => row.provider.status === 'implemented').length,
+  working: rows.filter(STATE_FILTERS.working[1]).length,
+  attention: rows.filter(STATE_FILTERS.attention[1]).length,
+  onSite: rows.filter((row) => row.site?.shown).length
+};
+const usedFor = (row) => {
+  const live = row.provider.capabilities.filter((capability) => ['supported', 'limited'].includes(capability.state)).map((capability) => capability.id.replace(/_/g, ' '));
+  return live.length ? live.join(', ') : '—';
+};
+const colspan = 2 + chosen.size;
+// Connect buttons post to the site Worker, which redirects to the platform; the browser checks that
+// redirect against form-action (middleware.js), so the page names exactly those origins.
+Astro.locals.formActions = (connections ?? []).map((item) => item.authorizeOrigin).filter((origin) => /^https:\/\//.test(origin));
+---
+<Admin title="Platform integrations" crumbs={[{ label: 'System' }, { label: 'Platform integrations' }]} wide>
+  <div class="page-head">
+    <div>
+      <h1>Platform integrations</h1>
+      <p class="sub">Manage application credentials, authentication providers, callback endpoints, permissions and connected platform services.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  <div class="pi-summary" role="list">
+    <span role="listitem"><strong>{counts.available}</strong> available</span>
+    <span role="listitem"><strong>{counts.working}</strong> working</span>
+    <span role="listitem" class:list={{ 'tone-warn': counts.attention > 0 }}><strong>{counts.attention}</strong> need a look</span>
+    <span role="listitem"><strong>{counts.onSite}</strong> on the site</span>
+    <span role="listitem">Environment <span class="env" data-env={environment}>{environment}</span></span>
+  </div>
+
+  <details class="pi-advice panel" open={advice.length > 0}>
+    <summary><h2>Recommendations</h2><span class="count-pill">{advice.length}</span></summary>
+    {advice.length ? (
+      <ul class="attention-list">
+        {advice.map((item) => (
+          <li class:list={['tone-line', item.tone]}>
+            <span class="dot" aria-hidden="true"></span>
+            <span class="attention-text">{item.text}</span>
+            <a class="button ghost small" href={keep({ open: item.id })}>Open</a>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="sub all-clear">Every available integration is working.</p>}
+    {!keys && canManage && <p class="sub">Credential details couldn’t be read, so missing credentials may not be listed.</p>}
+    {!canManage && <p class="sub">Credential details need the manage permission.</p>}
+  </details>
+
+  <form method="get" class="pi-toolbar" role="search">
+    <label class="pi-search"><span class="sr-only">Search integrations</span><input type="search" name="q" value={q} placeholder="Search integrations" maxlength="60" /></label>
+    <label><span class="sr-only">Category</span>
+      <select name="category">
+        <option value="">All categories</option>
+        {Object.entries(CATEGORY_LABELS).filter(([key]) => rows.some((row) => row.provider.category === key)).map(([key, label]) => <option value={key} selected={key === category}>{label}</option>)}
+      </select>
+    </label>
+    <label><span class="sr-only">State</span>
+      <select name="state">
+        {Object.entries(STATE_FILTERS).map(([key, [label]]) => <option value={key} selected={key === stateFilter}>{label}</option>)}
+      </select>
+    </label>
+    <details class="pi-display">
+      <summary class="button ghost">Display options</summary>
+      <fieldset>
+        <legend>Columns</legend>
+        <input type="hidden" name="display" value="1" />
+        {COLUMNS.map(([key, label]) => <label class="check"><input type="checkbox" name="col" value={key} checked={show(key)} /> {label}</label>)}
+      </fieldset>
+    </details>
+    <button type="submit" class="ghost">Apply</button>
+    <span class="pi-toolbar-end">
+      <a class="button ghost" href="/admin/integrations/export.json" download>Export configuration</a>
+      <a class="button" href="/admin/connections/instances">Add integration</a>
+    </span>
+  </form>
+
+  <div class="table-wrap pi-table">
+    <table>
+      <caption class="sr-only">Platform integrations, {visible.length} of {rows.length}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Platform</th>
+          {show('integration') && <th scope="col">Used for</th>}
+          {show('client') && <th scope="col">Client ID</th>}
+          {show('secret') && <th scope="col">Client secret</th>}
+          {show('callback') && <th scope="col">Callback URL</th>}
+          {show('environment') && <th scope="col">Environment</th>}
+          {show('status') && <th scope="col">Status</th>}
+          {show('site') && <th scope="col">On the site</th>}
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {visible.length === 0 && <tr><td colspan={colspan}><State kind="empty" title="No integrations match"><p><a href="/admin/integrations">Clear the search and filters</a>.</p></State></td></tr>}
+        {visible.map((row) => {
+          const { provider } = row;
+          const [stateLabel, tone] = STATES[row.state] ?? STATES.unknown;
+          const planned = provider.status !== 'implemented';
+          const isOpen = open === provider.id;
+          return (
+            <>
+              <tr class:list={['pi-row', { 'pi-planned': planned, 'pi-open': isOpen }]} id={`integration-${provider.id}`}>
+                <th scope="row" data-label="Platform">
+                  <span class="pi-platform">
+                    <svg class="pi-icon" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill={provider.color ?? '#6b7280'} /><text x="14" y="18.5" text-anchor="middle" fill={inkOn(provider.color ?? '#6b7280')}>{provider.glyph ?? provider.name[0]}</text></svg>
+                    <span><span class="pi-name">{provider.name}</span><span class="pi-meta">{CATEGORY_LABELS[provider.category]} · {AUTH_LABELS[provider.auth] ?? provider.auth}</span></span>
+                  </span>
+                </th>
+                {show('integration') && <td data-label="Used for" class="pi-used">{usedFor(row)}</td>}
+                {show('client') && <td data-label="Client ID" class="mono">{row.credentials.client ? row.credentials.client.shown : provider.connection && !planned ? <span class="sub">Worker setting</span> : <span class="sub">—</span>}</td>}
+                {show('secret') && <td data-label="Client secret" class="mono">{row.credentials.secret ? row.credentials.secret.shown : provider.connection && row.grant && row.grant.state !== 'missing' ? <span class="sub">Sealed grant</span> : <span class="sub">—</span>}</td>}
+                {show('callback') && <td data-label="Callback URL" class="mono pi-callback">{row.callbacks[0] ? <span title={row.callbacks[0].url}>{row.callbacks[0].url.replace('https://akasammythepuppy.me', '')}</span> : <span class="sub">—</span>}{row.callbacks.length > 1 && <span class="sub"> +{row.callbacks.length - 1}</span>}</td>}
+                {show('environment') && <td data-label="Environment">{planned ? <span class="sub">—</span> : <span class="env" data-env={environment}>{environment}</span>}</td>}
+                {show('status') && <td data-label="Status"><span class:list={['tag', tone]}>{stateLabel}</span></td>}
+                {show('site') && (
+                  <td data-label="On the site">
+                    {row.site ? (
+                      <span class="pi-site">
+                        <span class:list={['tag', row.site.off ? '' : row.site.shown ? 'ok' : 'warn']}>{row.site.off ? 'Switched off' : row.site.shown ? 'Shown' : 'Not linked'}</span>
+                        {canManage && (
+                          <form method="post" class="inline">
+                            <input type="hidden" name="_csrf" value={identity.csrf} />
+                            <input type="hidden" name="platform" value={provider.id} />
+                            <button class="ghost small" type="submit" name="do" value={row.site.off ? 'site-on' : 'site-off'} aria-label={`${row.site.off ? 'Show' : 'Hide'} ${provider.name} on the site`}>{row.site.off ? 'Show' : 'Hide'}</button>
+                          </form>
+                        )}
+                      </span>
+                    ) : <span class="sub">—</span>}
+                  </td>
+                )}
+                <td data-label="Actions" class="pi-actions">
+                  {provider.connection && canManage && (
+                    <form method="post" action={`/admin/connect/${provider.connection}`} class="inline">
+                      <button class:list={['small', { ghost: row.state === 'connected' }]} type="submit">{row.state === 'not-connected' ? 'Connect' : 'Reconnect'}</button>
+                    </form>
+                  )}
+                  <a class="button ghost small" href={isOpen ? keep({ open: null }) : `${keep({ open: provider.id })}#integration-${provider.id}`} aria-expanded={isOpen ? 'true' : 'false'}>{isOpen ? 'Close' : planned ? 'Details' : 'Edit'}</a>
+                </td>
+              </tr>
+              {isOpen && (
+                <tr class="pi-detail">
+                  <td colspan={colspan}>
+                    <div class="pi-editor">
+                      <section aria-labelledby={`pi-general-${provider.id}`}>
+                        <h3 id={`pi-general-${provider.id}`}>General</h3>
+                        <dl class="kv">
+                          <dt>Platform</dt><dd>{provider.name} <code>{provider.id}</code></dd>
+                          <dt>Category</dt><dd>{CATEGORY_LABELS[provider.category]}</dd>
+                          <dt>Status</dt><dd>{planned ? 'Planned: not available until its reviewed adapter exists' : 'Available'}</dd>
+                          <dt>Environment</dt><dd>{environment}</dd>
+                          {provider.docs && <><dt>Documentation</dt><dd><a href={provider.docs} rel="noopener noreferrer" target="_blank">Developer docs</a></dd></>}
+                        </dl>
+                      </section>
+                      <section aria-labelledby={`pi-auth-${provider.id}`}>
+                        <h3 id={`pi-auth-${provider.id}`}>Authentication</h3>
+                        <dl class="kv">
+                          <dt>Method</dt><dd>{AUTH_LABELS[provider.auth] ?? provider.auth}</dd>
+                          <dt>Scopes</dt><dd>{provider.scopes.length ? provider.scopes.map((scope) => <code class="pi-scope">{scope}</code>) : <span class="sub">None requested</span>}</dd>
+                          {row.credentials.fields.map((field) => <><dt>{field.label}</dt><dd class="mono">{field.shown}</dd></>)}
+                        </dl>
+                        <p class="actions spaced">
+                          {provider.credentialGroup && canManage && <a class="button ghost small" href={`/admin/keys#keys-${provider.credentialGroup}`}>Edit credentials</a>}
+                          {provider.connection && <a class="button ghost small" href="/admin/connections">Manage connection</a>}
+                        </p>
+                      </section>
+                      <section aria-labelledby={`pi-callback-${provider.id}`}>
+                        <h3 id={`pi-callback-${provider.id}`}>Callback configuration</h3>
+                        {row.callbacks.length ? row.callbacks.map((callback) => (
+                          <label class="field"><span>{callback.label}</span><input type="text" readonly value={callback.url} /></label>
+                        )) : <p class="sub">No callback address: this integration doesn’t receive redirects or webhooks.</p>}
+                        {row.callbacks.length > 0 && <p class="sub"><small>Register these exactly, character for character, with the provider.</small></p>}
+                      </section>
+                      <section aria-labelledby={`pi-capabilities-${provider.id}`}>
+                        <h3 id={`pi-capabilities-${provider.id}`}>Permissions and capabilities</h3>
+                        {provider.capabilities.length ? (
+                          <ul class="rows">
+                            {provider.capabilities.map((capability) => (
+                              <li><span>{capability.id.replace(/_/g, ' ')}{capability.direction && capability.direction !== 'read' && <span class="sub"> · {capability.direction}</span>}{capability.requirement && <span class="pi-requirement">{capability.requirement}</span>}</span><span class:list={['tag', CAPABILITY_LABELS[capability.state]?.[1]]}>{CAPABILITY_LABELS[capability.state]?.[0] ?? capability.state}</span></li>
+                            ))}
+                          </ul>
+                        ) : <p class="sub">None yet: capabilities are listed once a reviewed adapter supports them.</p>}
+                      </section>
+                      <section aria-labelledby={`pi-diagnostics-${provider.id}`}>
+                        <h3 id={`pi-diagnostics-${provider.id}`}>Diagnostics</h3>
+                        <dl class="kv">
+                          <dt>State</dt><dd><span class:list={['tag', tone]}>{stateLabel}</span></dd>
+                          {row.grant?.detail && <><dt>Connection</dt><dd>{row.grant.detail}</dd></>}
+                          {row.grant?.failure && <><dt>Last failure</dt><dd>{when(row.grant.failure.at)}, at the {row.grant.failure.step} step: {row.grant.failure.message}</dd></>}
+                          {row.source && <><dt>Social feed</dt><dd>{row.source.configured ? row.source.ok ? `Working, ${row.source.count} posts at the last refresh` : `Failing: ${row.source.error ?? 'no detail'}` : 'Not linked'}</dd></>}
+                          {row.problem && <><dt>Problem</dt><dd>{row.problem}</dd></>}
+                        </dl>
+                      </section>
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+  <p class="sub spaced"><small>Showing {visible.length} of {rows.length}. Credentials are stored sealed by the site Worker and never sent to this page; the export leaves them out.</small></p>
+</Admin>

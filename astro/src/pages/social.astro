@@ -3,15 +3,18 @@
 // grouped by platform, each with how the poller (tools/poll-social-feed.mjs) last reached it. The
 // connection line uses only what the snapshot records for each source — ok, configured, count —
 // and its polledAt day; it does not record which YouTube path answered, so that line says so.
+// Only platforms the site shows are listed: linked, and not switched off on the console
+// (shownPlatforms, src/lib/feed-render.js).
 import ProjectDocument from '../components/ProjectDocument.astro';
 import identity from '../data/identity.json';
 import feed from '../../public/assets/data/social-feed.json';
-import { SOCIAL_PLATFORMS, platformLabels, platformUrls } from '../lib/feed-render.js';
+import { platformLabels, platformUrls, shownPlatforms } from '../lib/feed-render.js';
 import { socialConnection } from '../lib/social-archive.js';
 
 const SITE = 'https://akasammythepuppy.me';
-const items = [...feed.items].sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
-const groups = SOCIAL_PLATFORMS.map((platform) => ({
+const shown = shownPlatforms(feed);
+const items = feed.items.filter((item) => shown.includes(item.platform)).sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+const groups = shown.map((platform) => ({
   platform,
   label: platformLabels[platform],
   profile: platformUrls[platform],
@@ -20,10 +23,12 @@ const groups = SOCIAL_PLATFORMS.map((platform) => ({
 })).filter((group) => group.connection);
 const day = (value: string) => new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
 const title = 'Social archive | Sammy The Femboy Puppy';
-const description = `Recent posts by ${identity.canonicalName} on TikTok, Instagram, Bluesky and YouTube, grouped by platform, with when each platform was last synced.`;
+const names = groups.map((group) => group.label);
+const listed = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0] ?? 'social media';
+const description = `Recent posts by ${identity.canonicalName} on ${listed}, grouped by platform, with when each platform was last synced.`;
 const entity = { '@type': 'ItemList', '@id': `${SITE}/social/#posts`, name: `${identity.canonicalName} social archive`, itemListOrder: 'https://schema.org/ItemListOrderDescending', itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.title, url: item.url })) };
 ---
-<ProjectDocument path="/social/" name="Social archive" {title} {description} keywords={[identity.canonicalName, identity.handle, 'social archive', 'TikTok', 'Bluesky', 'YouTube', 'Instagram']} {entity} records={{ stylesheet: '/assets/css/flow-records.min.css', image: '/assets/images/social/card-v9-about.jpg', bodyClass: 'records-page' }}>
+<ProjectDocument path="/social/" name="Social archive" {title} {description} keywords={[identity.canonicalName, identity.handle, 'social archive', ...names]} {entity} records={{ stylesheet: '/assets/css/flow-records.min.css', image: '/assets/images/social/card-v9-about.jpg', bodyClass: 'records-page' }}>
   <header class="records-head flow-shell">
     <p class="flow-eyebrow">{identity.canonicalName}</p>
     <h1 itemprop="name">Social archive</h1>

@@ -48,7 +48,7 @@ import { KINDS, RECORD_FILES, applyRecordChange, isKind, readRecordForm, recordP
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
 import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
 import { probePath } from './redirects.js';
-import { refreshNow, setHidden, socialStatus } from './social-feed.js';
+import { refreshNow, setHidden, setPlatformShown, socialStatus } from './social-feed.js';
 import { testApp } from './github-app.js';
 import { runSecurityWatchNow, securityReport } from './security-watch.js';
 import { CloudflareError, buildLog, deployOverview, purgeCache, rollback, startBuild } from './admin-deploys.js';
@@ -1063,6 +1063,10 @@ export async function backendRequest(request, env) {
   }
   if (path === '/social/hide' && isPost) {
     const result = await setHidden(env, body.key, body.hidden !== false);
+    return json(result, result.error ? 400 : 200);
+  }
+  if (path === '/social/platform' && isPost) {
+    const result = await setPlatformShown(env, String(body.platform ?? ''), body.shown !== false);
     return json(result, result.error ? 400 : 200);
   }
 

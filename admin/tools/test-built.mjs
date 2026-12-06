@@ -1264,6 +1264,7 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.equal((await post('/admin/status', { do: 'seed' })).status, 403, 'a write without the CSRF token is refused');
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM status_monitors').first()).n, 0);
   assert.match(await (await post('/admin/status', { do: 'seed', _csrf: ME().csrf })).text(), /Added 52 registry monitors \(14 enabled, 38 paused\)/);
+  assert.equal((await post('/admin/status', { do: 'sync-registry' })).status, 403, 'a registry sync without CSRF is refused');
   await db.prepare(`UPDATE status_monitors SET name = ?, kind = 'json', target = ?, json_path = 'tag_name', interval_minutes = 360 WHERE id = 'release-mellogram'`)
     .bind('Custom MelloGram release label', 'https://api.github.com/repos/foulfoxhacks/MelloGram/releases/latest').run();
   await db.prepare(`INSERT INTO status_checks (monitor_id, slot, checked_at, outcome, reason, status_code, latency_ms, source)

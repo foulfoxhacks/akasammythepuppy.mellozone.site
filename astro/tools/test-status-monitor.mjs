@@ -109,6 +109,13 @@ test('the state machine needs consecutive results before it changes', () => {
   assert.deepEqual([state.state, state.transition], ['degraded', 'degraded']);
   state = nextState(state, {outcome: 'up'}, monitor);
   assert.deepEqual([state.state, state.transition], ['up', 'recovered']);
+
+  const downToDegraded = nextState(
+    {state: 'down', consecutive_failures: 2, consecutive_successes: 1, consecutive_slow: 1},
+    {outcome: 'degraded'},
+    monitor
+  );
+  assert.deepEqual([downToDegraded.state, downToDegraded.transition], ['degraded', 'degraded']);
 });
 
 test('probes tell a timeout, a wrong status, a wrong body and a bad JSON value apart', async () => {

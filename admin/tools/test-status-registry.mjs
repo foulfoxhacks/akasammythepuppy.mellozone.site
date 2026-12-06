@@ -12,7 +12,7 @@ test('the JSON registry has unique, schema-valid monitor definitions', () => {
 
 test('registry sync is limited to release probes, provider status and heartbeat safety settings', () => {
   const managed = STATUS_MONITOR_REGISTRY.monitors.filter((monitor) => Array.isArray(monitor.sync_fields) && monitor.sync_fields.length);
-  assert.equal(managed.length, 25);
+  assert.equal(managed.length, 26);
 
   const releases = managed.filter((monitor) => monitor.id.startsWith('release-'));
   assert.deepEqual(releases.map((monitor) => monitor.id).sort(), [
@@ -41,6 +41,10 @@ test('registry sync is limited to release probes, provider status and heartbeat 
   assert.deepEqual(provider.sync_fields, ['json_expect', 'enabled', 'public']);
   assert.equal(provider.enabled, true);
   assert.equal(provider.public, false);
+
+  const robots = managed.find((monitor) => monitor.id === 'creator-robots');
+  assert.equal(robots.interval_minutes, 15);
+  assert.deepEqual(robots.sync_fields, ['interval_minutes']);
 });
 
 test('existing monitor IDs are skipped without changing their settings', () => {
@@ -120,7 +124,9 @@ test('explicit JSON sync pauses uninstrumented heartbeat monitors and provider s
   const activeHeartbeat = {...heartbeat, enabled: 1, public: 1, open_incident_id: 42};
   const provider = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'external-cloudflare');
   const strictProvider = {...provider, json_expect: 'none'};
-  const plan = planStatusMonitorSync([activeHeartbeat, strictProvider]);
+  const robots = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'creator-robots');
+  const dailyRobots = {...robots, interval_minutes: 1440};
+  const plan = planStatusMonitorSync([activeHeartbeat, strictProvider, dailyRobots]);
   const heartbeatUpdate = plan.updates.find((entry) => entry.definition.id === 'creator-publishing');
   const providerUpdate = plan.updates.find((entry) => entry.definition.id === 'external-cloudflare');
 
@@ -131,6 +137,10 @@ test('explicit JSON sync pauses uninstrumented heartbeat monitors and provider s
 
   assert.deepEqual(providerUpdate.fields, ['json_expect']);
   assert.equal(providerUpdate.value.json_expect, 'none|minor');
+
+  const robotsUpdate = plan.updates.find((entry) => entry.definition.id === 'creator-robots');
+  assert.deepEqual(robotsUpdate.fields, ['interval_minutes']);
+  assert.equal(robotsUpdate.value.interval_minutes, 15);
   assert.equal(plan.invalid.length, 0);
 });
 

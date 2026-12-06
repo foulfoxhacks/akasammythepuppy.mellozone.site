@@ -564,7 +564,7 @@
       "impact": "major",
       "heartbeat_grace_minutes": 10,
       "enabled": false,
-      "public": true,
+      "public": false,
       "sort_order": 20,
       "verification_status": "route_confirmed_needs_live_test",
       "evidence": "Candidate from the project inventory; run Test without saving before enabling."

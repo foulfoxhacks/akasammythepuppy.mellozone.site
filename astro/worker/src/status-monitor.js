@@ -332,9 +332,20 @@ export async function runProbe(monitor, {fetchImpl = fetch, clock = () => Date.n
       try { data = JSON.parse(text); } catch { return outcome('down', 'The answer isn’t JSON (or is over 64 KB)', {statusCode: response.status, latencyMs: clock() - started}); }
       const found = valueAt(data, monitor.json_path);
       const label = monitor.json_path || 'The answer';
-      if (monitor.json_expect ? String(found) !== monitor.json_expect : !found) {
-        const seen = found === undefined ? 'missing' : JSON.stringify(found).slice(0, 60);
-        return outcome('down', monitor.json_expect ? `${label} is ${seen}, expected ${monitor.json_expect}` : `${label} is ${found === undefined ? 'missing' : 'empty or false'}`, {statusCode: response.status, latencyMs: clock() - started});
+      // JSON expectations may be written as "healthy|degraded". The first value is
+      // healthy; later values are accepted but reported as degraded. All other values
+      // remain failures. A single value keeps the original exact-match behavior.
+      const expected = monitor.json_expect ? String(monitor.json_expect).split('|').map((part) => part.trim()).filter(Boolean) : [];
+      const seen = found === undefined ? 'missing' : JSON.stringify(found).slice(0, 60);
+      if (expected.length > 1) {
+        if (String(found) !== expected[0]) {
+          if (expected.slice(1).includes(String(found))) {
+            return outcome('degraded', `${label} is ${seen} (degraded; expected ${expected[0]})`, {statusCode: response.status, latencyMs: clock() - started});
+          }
+          return outcome('down', `${label} is ${seen}, expected ${expected[0]} (degraded values: ${expected.slice(1).join(', ')})`, {statusCode: response.status, latencyMs: clock() - started});
+        }
+      } else if (expected.length === 1 ? String(found) !== expected[0] : !found) {
+        return outcome('down', expected.length ? `${label} is ${seen}, expected ${expected[0]}` : `${label} is ${found === undefined ? 'missing' : 'empty or false'}`, {statusCode: response.status, latencyMs: clock() - started});
       }
     } else {
       discard(response);

@@ -2,6 +2,7 @@
 // target read in the console, and the bars of its sparkline.
 
 import { KINDS, isStale } from '../../../astro/worker/src/status-monitor.js';
+import registry from './status-monitor-registry.json' with { type: 'json' };
 
 export const STATE_LABELS = {up: 'Up', degraded: 'Degraded', down: 'Down', unknown: 'Unknown', paused: 'Paused'};
 
@@ -79,16 +80,5 @@ export function seriesPoints(rows, key, {width = 200, height = 40, top = null} =
   };
 }
 
-/** The monitors the status page should start with, from the FoulFoxHacks status blueprint. */
-export const SUGGESTED_MONITORS = [
-  {id: 'creator-site', name: 'akasammythepuppy.me', service_group: 'Websites', kind: 'keyword', target: 'https://akasammythepuppy.me/', keyword: 'Sammy', description: 'The creator site’s home page.'},
-  {id: 'developer-site', name: 'foulfoxhacks.dev', service_group: 'Websites', kind: 'http', target: 'https://foulfoxhacks.dev/', description: 'The developer portfolio’s home page.'},
-  {id: 'mello-zone', name: 'Mello Zone', service_group: 'Websites', kind: 'http', target: 'https://mellozone.site/', description: 'The Mello Zone community site.'},
-  {id: 'retro-site', name: 'The Foxxo Den', service_group: 'Websites', kind: 'http', target: 'https://retro.akasammythepuppy.me/', description: 'The retro site.'},
-  {id: 'openradio', name: 'OpenRadio Network', service_group: 'Projects', kind: 'http', target: 'https://openradio.foulfoxhacks.dev/', description: 'The OpenRadio directory.'},
-  {id: 'betteryts', name: 'BetterYTS web', service_group: 'Projects', kind: 'http', target: 'https://yts.foulfoxhacks.dev/', description: 'The BetterYTS web app.'},
-  {id: 'pearconnect', name: 'PearConnect', service_group: 'Projects', kind: 'http', target: 'https://pearconnect.mellozone.site/', description: 'PearConnect’s site and download.'},
-  {id: 'stratus-social', name: 'Stratus Social', service_group: 'Projects', kind: 'http', target: 'https://stratussocial.mellozone.site/', description: 'The Stratus Social Worker.'},
-  {id: 'critterverse-dns', name: 'CritterVerse SMP (Java address)', service_group: 'Game servers', kind: 'dns', target: '_minecraft._tcp.mc.foulfoxhacks.dev', dns_type: 'SRV', interval_minutes: 360, description: 'The Java server’s SRV record. A game handshake needs an outside observer.'},
-  {id: 'status-feed-api', name: 'Status API', service_group: 'Monitoring', kind: 'json', target: 'https://akasammythepuppy.me/status/api/v1/summary.json', json_path: 'schema_version', json_expect: '1', interval_minutes: 60, description: 'This status page’s own JSON summary answers.'}
-];
+/** Backwards-compatible alias for the version-controlled JSON monitor registry. */
+export const SUGGESTED_MONITORS = registry.monitors;

@@ -121,7 +121,7 @@
     },
     {
       "id": "mello-zone",
-      "name": "MelloZone Website",
+      "name": "Mello Zone",
       "service_group": "MelloZone Network",
       "description": "MelloZone Website public website availability.",
       "owner": "Sammy",

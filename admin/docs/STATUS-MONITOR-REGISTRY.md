@@ -51,6 +51,12 @@ The four GitHub release monitors use GitHub's browser-facing `/releases/latest` 
 
 Only these fields are synchronized for the four release monitors: `kind`, `target`, `method`, `expect_status`, `json_path`, and `json_expect`. Their enabled state, visibility, interval, labels, ownership and impact remain as currently configured in D1.
 
+## Other explicitly managed settings
+
+- All 20 heartbeat definitions sync only `enabled` and `public`. They remain paused/private until their senders are deployed. If an enabled heartbeat is paused by this sync, its own automatic incident is closed with an explanatory timeline entry; manual incidents are not touched.
+- The Cloudflare provider monitor syncs only `json_expect`, `enabled`, and `public`. Its `none|minor` expectation maps the provider's minor state to Degraded.
+- Creator robots.txt syncs only `interval_minutes`, changing the check cadence from daily to every 15 minutes. It remains enabled and private so the recent 522 can be confirmed or cleared promptly.
+
 ## Verification states
 
 Each monitor includes a `verification_status` and evidence note:

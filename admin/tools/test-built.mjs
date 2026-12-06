@@ -1269,8 +1269,18 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
     .bind('Custom MelloGram release label', 'https://api.github.com/repos/foulfoxhacks/MelloGram/releases/latest').run();
   await db.prepare(`INSERT INTO status_checks (monitor_id, slot, checked_at, outcome, reason, status_code, latency_ms, source)
     VALUES ('release-mellogram', 'registry-sync-fixture', '2026-12-06T18:00:00.000Z', 'up', 'HTTP 200', 200, 10, 'manual')`).run();
+  const heartbeatAt = new Date().toISOString();
+  const heartbeatIncident = await db.prepare(`INSERT INTO status_incidents
+    (slug, title, impact, state, automatic, monitor_ids, public, started_at, created_at, updated_at)
+    VALUES ('registry-sync-heartbeat', 'Creator Scheduled Publishing is not responding as expected', 'major', 'investigating', 1, '["creator-publishing"]', 0, ?, ?, ?)
+    RETURNING id`).bind(heartbeatAt, heartbeatAt, heartbeatAt).first();
+  await db.prepare(`INSERT INTO status_incident_updates (incident_id, at, state, body, author)
+    VALUES (?, ?, 'investigating', 'No heartbeat has arrived yet', 'status-clock')`).bind(heartbeatIncident.id, heartbeatAt).run();
+  await db.prepare(`UPDATE status_monitors SET enabled = 1, public = 1 WHERE id = 'creator-publishing'`).run();
+  await db.prepare(`UPDATE status_state SET state = 'down', open_incident_id = ? WHERE monitor_id = 'creator-publishing'`).bind(heartbeatIncident.id).run();
   const synced = await (await post('/admin/status', { do: 'sync-registry', _csrf: ME().csrf })).text();
-  assert.match(synced, /Updated 1 JSON-managed monitor\(s\)/);
+  assert.match(synced, /Updated 2 JSON-managed monitor\(s\)/);
+  assert.match(synced, /resolved 1 uninstrumented heartbeat incident/);
   const releaseAfterSync = await db.prepare(`SELECT name, kind, target, json_path, interval_minutes FROM status_monitors WHERE id = 'release-mellogram'`).first();
   assert.deepEqual(
     [releaseAfterSync.name, releaseAfterSync.kind, releaseAfterSync.target, releaseAfterSync.json_path, releaseAfterSync.interval_minutes],
@@ -1278,6 +1288,14 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
     'only fields declared in sync_fields change'
   );
   assert.equal((await db.prepare(`SELECT COUNT(*) AS n FROM status_checks WHERE monitor_id = 'release-mellogram'`).first()).n, 1, 'sync preserves check history');
+  const heartbeatAfterSync = await db.prepare(`SELECT enabled, public FROM status_monitors WHERE id = 'creator-publishing'`).first();
+  assert.deepEqual([heartbeatAfterSync.enabled, heartbeatAfterSync.public], [0, 0], 'unconfigured heartbeat is paused and private');
+  const resolvedHeartbeatIncident = await db.prepare(`SELECT resolved_at FROM status_incidents WHERE id = ?`).bind(heartbeatIncident.id).first();
+  assert.ok(resolvedHeartbeatIncident.resolved_at, 'false-positive heartbeat incident is resolved');
+  const heartbeatUpdate = await db.prepare(`SELECT state, body, author FROM status_incident_updates WHERE incident_id = ? ORDER BY id DESC LIMIT 1`).bind(heartbeatIncident.id).first();
+  assert.equal(heartbeatUpdate.state, 'resolved');
+  assert.match(heartbeatUpdate.body, /sender\/instrumentation is not configured yet/);
+  assert.equal(heartbeatUpdate.author, 'status-registry');
   probeStatus = 200;
   flushed.length = 0;
   const ran = await (await post('/admin/status', { do: 'run', id: 'creator-website', _csrf: ME().csrf })).text();

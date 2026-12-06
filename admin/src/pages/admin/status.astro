@@ -10,7 +10,7 @@ import { backendJson } from '../../lib/backend.js';
 import { when } from '../../lib/format.js';
 import { STATE_LABELS, consoleState, every, kindLabel, pct, sparkBars, targetLabel } from '../../lib/status-ui.js';
 import { STATUS_MONITOR_REGISTRY, planStatusMonitorImport, planStatusMonitorSync } from '../../lib/status-registry.js';
-import { activeMaintenance, dailyHistories, duration, engineHealth, listIncidents, listMonitors, overall, retireMonitor, runMonitorNow, saveMonitor, setMonitorEnabled, upcomingMaintenance, windowStats } from '../../../../astro/worker/src/status-monitor.js';
+import { activeMaintenance, addIncidentUpdate, dailyHistories, duration, engineHealth, getIncident, listIncidents, listMonitors, overall, retireMonitor, runMonitorNow, saveMonitor, setMonitorEnabled, upcomingMaintenance, windowStats } from '../../../../astro/worker/src/status-monitor.js';
 
 const identity = Astro.locals.identity;
 const db = env.SITE_DB;
@@ -69,11 +69,30 @@ if (Astro.request.method === 'POST') {
     } else if (action === 'sync-registry') {
       const [existing, retiredRecords] = await Promise.all([listMonitors(db), listMonitors(db, { retired: true })]);
       const plan = planStatusMonitorSync([...existing, ...retiredRecords]);
-      for (const entry of plan.updates) await saveMonitor(db, entry.value);
+      let resolvedIncidents = 0;
+      for (const entry of plan.updates) {
+        const before = existing.find((monitor) => monitor.id === entry.definition.id);
+        await saveMonitor(db, entry.value);
+        // A heartbeat without a sender is not evidence of an application outage. When
+        // the explicit registry sync pauses that monitor, close only its own automatic
+        // incident and leave a durable explanation in the incident timeline.
+        if (entry.definition.resolve_incident_on_disable && before?.enabled && !entry.value.enabled && before.open_incident_id) {
+          const incident = await getIncident(db, before.open_incident_id);
+          if (incident?.automatic && !incident.resolved_at) {
+            await addIncidentUpdate(db, incident.id, {
+              state: 'resolved',
+              body: 'This heartbeat monitor was paused by an explicit registry sync because its sender/instrumentation is not configured yet. The missing call-in did not independently confirm that the application was down. The monitor remains paused and private until its heartbeat sender is deployed.',
+              author: 'status-registry',
+              notify: false
+            });
+            resolvedIncidents += 1;
+          }
+        }
+      }
       const changed = plan.updates.map((entry) => `${entry.definition.id} (${entry.fields.join(', ')})`).join('; ');
       const invalid = plan.invalid.length ? `; invalid: ${plan.invalid.map((entry) => entry.id).join(', ')}` : '';
-      message = `Updated ${plan.updates.length} JSON-managed monitor(s)${changed ? `: ${changed}` : ''}; skipped ${plan.skipped.length}; missing ${plan.missing.length}${invalid}. Monitor state, check history, daily totals and incidents were preserved. Updated monitors are due for a fresh check.`;
-      Astro.locals.audit = { action: 'status.monitor.registry_sync', target: 'monitors', detail: { updated: plan.updates.length, skipped: plan.skipped.length, missing: plan.missing.length, invalid: plan.invalid.length, fields: plan.updates.map((entry) => ({ id: entry.definition.id, fields: entry.fields })) } };
+      message = `Updated ${plan.updates.length} JSON-managed monitor(s)${changed ? `: ${changed}` : ''}; skipped ${plan.skipped.length}; missing ${plan.missing.length}; resolved ${resolvedIncidents} uninstrumented heartbeat incident(s)${invalid}. Check history and daily totals were preserved. Updated monitors are due for a fresh check.`;
+      Astro.locals.audit = { action: 'status.monitor.registry_sync', target: 'monitors', detail: { updated: plan.updates.length, skipped: plan.skipped.length, missing: plan.missing.length, invalid: plan.invalid.length, resolved_incidents: resolvedIncidents, fields: plan.updates.map((entry) => ({ id: entry.definition.id, fields: entry.fields })) } };
     } else {
       error = 'That change wasn’t recognised.';
       Astro.response.status = 400;

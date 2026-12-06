@@ -1278,8 +1278,10 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
     VALUES (?, ?, 'investigating', 'No heartbeat has arrived yet', 'status-clock')`).bind(heartbeatIncident.id, heartbeatAt).run();
   await db.prepare(`UPDATE status_monitors SET enabled = 1, public = 1 WHERE id = 'creator-publishing'`).run();
   await db.prepare(`UPDATE status_state SET state = 'down', open_incident_id = ? WHERE monitor_id = 'creator-publishing'`).bind(heartbeatIncident.id).run();
+  await db.prepare(`UPDATE status_monitors SET json_expect = 'none' WHERE id = 'external-cloudflare'`).run();
+  await db.prepare(`UPDATE status_monitors SET interval_minutes = 1440 WHERE id = 'creator-robots'`).run();
   const synced = await (await post('/admin/status', { do: 'sync-registry', _csrf: ME().csrf })).text();
-  assert.match(synced, /Updated 2 JSON-managed monitor\(s\)/);
+  assert.match(synced, /Updated 4 JSON-managed monitor\(s\)/);
   assert.match(synced, /resolved 1 uninstrumented heartbeat incident/);
   const releaseAfterSync = await db.prepare(`SELECT name, kind, target, json_path, interval_minutes FROM status_monitors WHERE id = 'release-mellogram'`).first();
   assert.deepEqual(
@@ -1296,6 +1298,10 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.equal(heartbeatUpdate.state, 'resolved');
   assert.match(heartbeatUpdate.body, /sender\/instrumentation is not configured yet/);
   assert.equal(heartbeatUpdate.author, 'status-registry');
+  const providerAfterSync = await db.prepare(`SELECT json_expect FROM status_monitors WHERE id = 'external-cloudflare'`).first();
+  assert.equal(providerAfterSync.json_expect, 'none|minor', 'provider minor state is accepted as degraded');
+  const robotsAfterSync = await db.prepare(`SELECT interval_minutes FROM status_monitors WHERE id = 'creator-robots'`).first();
+  assert.equal(robotsAfterSync.interval_minutes, 15, 'robots policy availability is checked every 15 minutes');
   probeStatus = 200;
   flushed.length = 0;
   const ran = await (await post('/admin/status', { do: 'run', id: 'creator-website', _csrf: ME().csrf })).text();

@@ -122,6 +122,14 @@ test('probes tell a timeout, a wrong status, a wrong body and a bad JSON value a
   assert.match(keyword.reason, /isn’t on the page/);
   const json = await runProbe({...base, kind: 'json', json_path: 'status', json_expect: 'ok'}, {fetchImpl: async () => response(200, '{"status":"degraded"}')});
   assert.match(json.reason, /expected ok/);
+  const provider = {...base, kind: 'json', json_path: 'status.indicator', json_expect: 'none|minor'};
+  const providerOperational = await runProbe(provider, {fetchImpl: async () => response(200, '{"status":{"indicator":"none"}}')});
+  const providerMinor = await runProbe(provider, {fetchImpl: async () => response(200, '{"status":{"indicator":"minor"}}')});
+  const providerMajor = await runProbe(provider, {fetchImpl: async () => response(200, '{"status":{"indicator":"major"}}')});
+  assert.equal(providerOperational.outcome, 'up');
+  assert.equal(providerMinor.outcome, 'degraded');
+  assert.match(providerMinor.reason, /degraded; expected none/);
+  assert.equal(providerMajor.outcome, 'down');
   const redirectToPrivate = await runProbe(base, {fetchImpl: async () => response(302, '', {location: 'http://10.0.0.1/'})});
   assert.match(redirectToPrivate.reason, /can’t be checked/);
   let clock = 0;

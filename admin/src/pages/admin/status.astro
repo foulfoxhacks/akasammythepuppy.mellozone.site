@@ -149,7 +149,7 @@ const uptimeTitle = (stats) => (stats.ratio === null ? 'No checks yet' : `${pct(
     <div>
       <h1>Status monitors</h1>
       <p class="sub">What the public <a href="/status/">status page</a> shows. The site’s clock checks each monitor when it is due, records results, opens and resolves incidents, and sends alerts to configured webhook channels.</p>
-      <p class="sub">Versioned registry: <code>admin/src/lib/status-monitor-registry.json</code>. Import adds missing monitor IDs only. The separate sync action updates only fields explicitly listed in each monitor’s <code>sync_fields</code>; check history and incidents stay in D1. Unverified services are added paused and private.</p>
+      <p class="sub">Versioned registry: <code>admin/src/lib/status-monitor-registry.json</code>. Import adds missing monitor IDs only. Sync updates only each monitor’s declared <code>sync_fields</code>. Check history and daily totals stay in D1; explicitly marked automatic incidents for uninstrumented heartbeats are closed with an explanation when those monitors are paused. Unverified services are added paused and private.</p>
     </div>
     <div class="actions">
       <a class="button" href="/admin/status/monitors/new">Add a monitor</a>

@@ -432,8 +432,8 @@ export function nextState(previous, check, monitor) {
   let transition = null;
   if (state !== prior) {
     if (state === 'down') transition = 'down';
-    else if (prior === 'down') transition = 'up';
     else if (state === 'degraded') transition = 'degraded';
+    else if (prior === 'down') transition = 'up';
     else if (prior === 'degraded') transition = 'recovered';
     else if (prior === 'unknown') transition = 'known';
   }

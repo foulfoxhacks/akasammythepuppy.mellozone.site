@@ -10,19 +10,37 @@ test('the JSON registry has unique, schema-valid monitor definitions', () => {
   assert.equal(plan.added.length, STATUS_MONITOR_REGISTRY.monitors.length);
 });
 
-test('only the four GitHub release monitors opt into explicit JSON field sync', () => {
+test('registry sync is limited to release probes, provider status and heartbeat safety settings', () => {
   const managed = STATUS_MONITOR_REGISTRY.monitors.filter((monitor) => Array.isArray(monitor.sync_fields) && monitor.sync_fields.length);
-  assert.deepEqual(managed.map((monitor) => monitor.id).sort(), [
+  assert.equal(managed.length, 25);
+
+  const releases = managed.filter((monitor) => monitor.id.startsWith('release-'));
+  assert.deepEqual(releases.map((monitor) => monitor.id).sort(), [
     'release-betteryts',
     'release-mellogram',
     'release-tikcord',
     'release-unitycord'
   ]);
-  for (const monitor of managed) {
+  for (const monitor of releases) {
     assert.equal(monitor.kind, 'http');
     assert.match(monitor.target, /^https:\/\/github\.com\/foulfoxhacks\/.+\/releases\/latest$/);
     assert.deepEqual(monitor.sync_fields, ['kind', 'target', 'method', 'expect_status', 'json_path', 'json_expect']);
   }
+
+  const heartbeats = managed.filter((monitor) => monitor.kind === 'heartbeat');
+  assert.equal(heartbeats.length, 20);
+  for (const monitor of heartbeats) {
+    assert.equal(monitor.enabled, false, monitor.id);
+    assert.equal(monitor.public, false, monitor.id);
+    assert.deepEqual(monitor.sync_fields, ['enabled', 'public']);
+    assert.equal(monitor.resolve_incident_on_disable, true, monitor.id);
+  }
+
+  const provider = managed.find((monitor) => monitor.id === 'external-cloudflare');
+  assert.equal(provider.json_expect, 'none|minor');
+  assert.deepEqual(provider.sync_fields, ['json_expect', 'enabled', 'public']);
+  assert.equal(provider.enabled, true);
+  assert.equal(provider.public, false);
 });
 
 test('existing monitor IDs are skipped without changing their settings', () => {
@@ -93,7 +111,26 @@ test('explicit JSON sync updates only declared fields and leaves runtime/manual 
   assert.equal(plan.updates[0].value.public, 0);
   assert.equal(plan.updates[0].value.sort_order, 77);
   assert.deepEqual(existing, before, 'planning must not mutate the current D1 record');
-  assert.equal(plan.missing.length, 3);
+  for (const id of ['release-betteryts', 'release-tikcord', 'release-unitycord']) assert.ok(plan.missing.includes(id));
+  assert.equal(plan.invalid.length, 0);
+});
+
+test('explicit JSON sync pauses uninstrumented heartbeat monitors and provider status accepts degraded values', () => {
+  const heartbeat = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'creator-publishing');
+  const activeHeartbeat = {...heartbeat, enabled: 1, public: 1, open_incident_id: 42};
+  const provider = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'external-cloudflare');
+  const strictProvider = {...provider, json_expect: 'none'};
+  const plan = planStatusMonitorSync([activeHeartbeat, strictProvider]);
+  const heartbeatUpdate = plan.updates.find((entry) => entry.definition.id === 'creator-publishing');
+  const providerUpdate = plan.updates.find((entry) => entry.definition.id === 'external-cloudflare');
+
+  assert.deepEqual(heartbeatUpdate.fields, ['enabled', 'public']);
+  assert.equal(heartbeatUpdate.value.enabled, 0);
+  assert.equal(heartbeatUpdate.value.public, 0);
+  assert.equal(heartbeatUpdate.definition.resolve_incident_on_disable, true);
+
+  assert.deepEqual(providerUpdate.fields, ['json_expect']);
+  assert.equal(providerUpdate.value.json_expect, 'none|minor');
   assert.equal(plan.invalid.length, 0);
 });
 

@@ -1263,23 +1263,23 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.match(await (await get('/admin/status')).text(), /No monitors yet/);
   assert.equal((await post('/admin/status', { do: 'seed' })).status, 403, 'a write without the CSRF token is refused');
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM status_monitors').first()).n, 0);
-  assert.match(await (await post('/admin/status', { do: 'seed', _csrf: ME().csrf })).text(), /Added 10 suggested monitors/);
+  assert.match(await (await post('/admin/status', { do: 'seed', _csrf: ME().csrf })).text(), /Added 52 registry monitors \(14 enabled, 38 paused\)/);
   probeStatus = 200;
   flushed.length = 0;
-  const ran = await (await post('/admin/status', { do: 'run', id: 'creator-site', _csrf: ME().csrf })).text();
-  assert.match(ran, /Checked creator-site: up/);
+  const ran = await (await post('/admin/status', { do: 'run', id: 'creator-website', _csrf: ME().csrf })).text();
+  assert.match(ran, /Checked creator-website: up/);
   assert.equal(flushed.length, 1, 'alerts are handed to the site Worker to send');
-  const check = await db.prepare(`SELECT source, outcome FROM status_checks WHERE monitor_id = 'creator-site'`).first();
+  const check = await db.prepare(`SELECT source, outcome FROM status_checks WHERE monitor_id = 'creator-website'`).first();
   assert.deepEqual([check.source, check.outcome], ['manual', 'up']);
   await post('/admin/status', { do: 'pause', id: 'mello-zone', _csrf: ME().csrf });
   const paused = await (await get('/admin/status?show=paused')).text();
-  assert.match(paused, /aria-current="page">Paused \(1\)/);
+  assert.match(paused, /aria-current="page">Paused \(39\)/);
   assert.match(paused, /Mello Zone/);
   assert.doesNotMatch(paused, /The Foxxo Den/);
   assert.match(paused, /Checking engine/);
   assert.match(paused, /Scheduled probes per day/);
   const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'status.monitor.%' ORDER BY id`).all()).results.map((row) => row.action);
-  assert.deepEqual(audit, ['status.monitor.seed', 'status.monitor.run', 'status.monitor.pause']);
+  assert.deepEqual(audit, ['status.monitor.registry_import', 'status.monitor.run', 'status.monitor.pause']);
 });
 
 test('A monitor is added, tested without saving, edited, retired and deleted through its page', async () => {
@@ -1306,7 +1306,7 @@ test('A monitor is added, tested without saving, edited, retired and deleted thr
   assert.match(copy, /value="Radio API \(copy\)"/);
   assert.match(await (await post('/admin/status/monitors/radio-api', { do: 'retire', _csrf: ME().csrf })).text(), /Retired\./);
   assert.match(await (await get('/admin/status?show=retired')).text(), /Radio API/);
-  assert.doesNotMatch(await (await get('/admin/status')).text(), /Radio API/);
+  assert.doesNotMatch(await (await get('/admin/status')).text(), /href="\\/admin\\/status\\/monitors\\/radio-api"/);
   assert.equal((await post('/admin/status/monitors/radio-api', { do: 'delete', confirm: 'nope', _csrf: ME().csrf })).status, 400);
   const deleted = await post('/admin/status/monitors/radio-api', { do: 'delete', confirm: 'radio-api', _csrf: ME().csrf });
   assert.equal(deleted.status, 303);
@@ -1315,12 +1315,12 @@ test('A monitor is added, tested without saving, edited, retired and deleted thr
 });
 
 test('Incidents are opened, updated with a promised next update, resolved, and maintenance is planned', async () => {
-  const opened = await post('/admin/status/incidents', { do: 'create', title: 'Guestbook posts aren’t saving', impact: 'partial', state: 'investigating', body: 'Looking into it.', public: '1', monitor_ids: 'creator-site', next_update_minutes: '60', _csrf: ME().csrf });
+  const opened = await post('/admin/status/incidents', { do: 'create', title: 'Guestbook posts aren’t saving', impact: 'partial', state: 'investigating', body: 'Looking into it.', public: '1', monitor_ids: 'creator-website', next_update_minutes: '60', _csrf: ME().csrf });
   assert.equal(opened.status, 303);
   const id = opened.headers.get('location').match(/incidents\/(\d+)\?created=1$/)[1];
   const row = await db.prepare('SELECT * FROM status_incidents WHERE id = ?').bind(Number(id)).first();
   assert.ok(row.next_update_at);
-  assert.equal(row.monitor_ids, '["creator-site"]');
+  assert.equal(row.monitor_ids, '["creator-website"]');
   assert.equal((await db.prepare(`SELECT COUNT(*) AS n FROM notify_outbox`).first()).n, 0, 'no channel subscribes yet');
   assert.match(await (await get(`/admin/status/incidents/${id}`)).text(), /Next update promised by/);
   const resolved = await (await post(`/admin/status/incidents/${id}`, { do: 'update', state: 'resolved', body: 'Fixed by a rollback.', next_update_minutes: '0', _csrf: ME().csrf })).text();

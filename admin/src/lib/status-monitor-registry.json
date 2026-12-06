@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "registry_version": "2026-12-06.1",
+  "registry_version": "2026-12-06.2",
   "description": "Version-controlled status monitor definitions. Import adds missing IDs only; an explicit admin sync updates only fields listed in each definition's sync_fields. Runtime state and history remain in Cloudflare D1.",
   "import_policy": {
-    "mode": "add_missing_only",
+    "mode": "add_missing_only_with_explicit_sync",
     "overwrite_existing": false,
     "unverified_entries_default": "paused_and_private",
     "preserve_history": true,

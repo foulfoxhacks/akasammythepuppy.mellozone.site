@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T01:56:35.532Z",
+  "generatedAt": "2026-12-06T11:01:11.244Z",
   "polledAt": "2026-12-06",
   "itemCount": 16,
   "sources": {
@@ -30,6 +30,34 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3ylf6ycic27",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "Before we moved in, we were told we “wouldn’t have to worry about it.” Now most household food…",
+      "text": "Before we moved in, we were told we “wouldn’t have to worry about it.” Now most household food is off-limits unless we ask, but the people we're meant to ask are often unavailable or don't answer. I can't afford alternatives, and we sometimes go without meals.",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3ylf6ycic27",
+      "published": "2026-12-06T10:11:48.206Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3yleuhg7k27",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "This isn't about one popsicle or expecting anyone to share everything.",
+      "text": "This isn't about one popsicle or expecting anyone to share everything. It's about having no reliable way to access food, alongside feeling unheard and overlooked. I'm asking for practical advice and food resources—not a pile-on or anyone contacting the people involved.",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3yleuhg7k27",
+      "published": "2026-12-06T10:11:37.166Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "7715992488502250783",
       "platform": "tiktok",
@@ -127,34 +155,6 @@
       "imageWidth": 914,
       "imageHeight": 1000,
       "imageAlt": "Bluesky preview: Bluesky post"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3lhqr62222c",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "@marshmellofoxy.bsky.social stole me eggies and shinies, help me get em back",
-      "text": "@marshmellofoxy.bsky.social stole me eggies and shinies, help me get em back",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3lhqr62222c",
-      "published": "2026-12-01T05:02:04.793Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-5912409c015d7947f2.webp",
-      "imageWidth": 1000,
-      "imageHeight": 1000,
-      "imageAlt": "Bluesky preview: @marshmellofoxy.bsky.social stole me eggies and shinies, help me get em back"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3hbxtqdac2a",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Pu…",
-      "text": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Puppy Mode Activated. #pupplay #puppybrain #furry #skits #relationshiphumor",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3hbxtqdac2a",
-      "published": "2026-11-29T13:08:00.972Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-23ca15764ebf7900cf.jpg",
-      "imageWidth": 720,
-      "imageHeight": 1280,
-      "imageAlt": "Bluesky preview: GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Pu…"
     },
     {
       "id": "JudhEEWhcBE",

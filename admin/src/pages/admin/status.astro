@@ -8,8 +8,9 @@ import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
 import { backendJson } from '../../lib/backend.js';
 import { when } from '../../lib/format.js';
-import { STATE_LABELS, SUGGESTED_MONITORS, consoleState, every, kindLabel, pct, sparkBars, targetLabel } from '../../lib/status-ui.js';
-import { activeMaintenance, checkMonitor, dailyHistories, duration, engineHealth, listIncidents, listMonitors, overall, runMonitorNow, saveMonitor, setMonitorEnabled, upcomingMaintenance, windowStats } from '../../../../astro/worker/src/status-monitor.js';
+import { STATE_LABELS, consoleState, every, kindLabel, pct, sparkBars, targetLabel } from '../../lib/status-ui.js';
+import { STATUS_MONITOR_REGISTRY, planStatusMonitorImport } from '../../lib/status-registry.js';
+import { activeMaintenance, dailyHistories, duration, engineHealth, listIncidents, listMonitors, overall, retireMonitor, runMonitorNow, saveMonitor, setMonitorEnabled, upcomingMaintenance, windowStats } from '../../../../astro/worker/src/status-monitor.js';
 
 const identity = Astro.locals.identity;
 const db = env.SITE_DB;
@@ -49,18 +50,21 @@ if (Astro.request.method === 'POST') {
       await setMonitorEnabled(db, id, action === 'resume');
       message = action === 'resume' ? `${id} is checked again, starting within a minute.` : `${id} is paused. It shows as unknown on the status page until resumed.`;
       Astro.locals.audit = { action: `status.monitor.${action}`, target: id };
-    } else if (action === 'seed') {
+    } else if (action === 'import-registry' || action === 'seed') {
       const existing = await listMonitors(db);
-      let added = 0;
-      for (const suggestion of SUGGESTED_MONITORS) {
-        if (existing.some((monitor) => monitor.id === suggestion.id)) continue;
-        const checked = checkMonitor({ enabled: '1', public: '1', ...suggestion }, { existing });
-        if (checked.error) continue;
-        await saveMonitor(db, checked.value, { creating: true });
-        added += 1;
+      const plan = planStatusMonitorImport(existing);
+      for (const entry of plan.added) await saveMonitor(db, entry.value, { creating: true });
+      let retired = 0;
+      for (const monitorId of STATUS_MONITOR_REGISTRY.retire ?? []) {
+        if (!existing.some((monitor) => monitor.id === monitorId)) continue;
+        await retireMonitor(db, monitorId);
+        retired += 1;
       }
-      message = added ? `Added ${added} suggested ${added === 1 ? 'monitor' : 'monitors'}. Their first checks run within a minute.` : 'The suggested monitors are all here already.';
-      Astro.locals.audit = { action: 'status.monitor.seed', target: 'monitors', detail: { added } };
+      const enabled = plan.added.filter((entry) => entry.value.enabled).length;
+      const paused = plan.added.length - enabled;
+      const invalid = plan.invalid.length ? `; invalid: ${plan.invalid.map((entry) => entry.id).join(', ')}` : '';
+      message = `Added ${plan.added.length} registry monitors (${enabled} enabled, ${paused} paused); skipped ${plan.skipped.length} existing; retired ${retired} excluded monitor(s)${invalid}. Existing monitor settings and check history were not overwritten.`;
+      Astro.locals.audit = { action: 'status.monitor.registry_import', target: 'monitors', detail: { added: plan.added.length, enabled, paused, skipped: plan.skipped.length, invalid: plan.invalid.length, retired } };
     } else {
       error = 'That change wasn’t recognised.';
       Astro.response.status = 400;
@@ -116,10 +120,16 @@ const uptimeTitle = (stats) => (stats.ratio === null ? 'No checks yet' : `${pct(
   <div class="page-head">
     <div>
       <h1>Status monitors</h1>
-      <p class="sub">What the public <a href="/status/">status page</a> shows. The site’s clock checks each monitor when it is due (every two hours unless set otherwise), records the result, opens and resolves incidents by itself, and sends alerts to the <a href="/admin/webhooks">webhook channels</a> that want them.</p>
+      <p class="sub">What the public <a href="/status/">status page</a> shows. The site’s clock checks each monitor when it is due, records results, opens and resolves incidents, and sends alerts to configured webhook channels.</p>
+      <p class="sub">Versioned seed registry: <code>admin/src/lib/status-monitor-registry.json</code>. Import adds missing monitor IDs only; it never overwrites saved settings or history. Unverified services are added paused and private.</p>
     </div>
     <div class="actions">
       <a class="button" href="/admin/status/monitors/new">Add a monitor</a>
+      <form method="post">
+        <input type="hidden" name="_csrf" value={identity.csrf} />
+        <input type="hidden" name="do" value="import-registry" />
+        <button class="ghost" type="submit">Import JSON registry ({STATUS_MONITOR_REGISTRY.monitors.length})</button>
+      </form>
       {monitors.length > 0 && (
         <form method="post">
           <input type="hidden" name="_csrf" value={identity.csrf} />
@@ -203,11 +213,11 @@ const uptimeTitle = (stats) => (stats.ratio === null ? 'No checks yet' : `${pct(
 
       {monitors.length === 0 && show.id !== 'retired' ? (
         <State kind="empty" title="No monitors yet">
-          <p>Add one by hand, or start from the services the status blueprint lists: the five websites, the project apps, the Minecraft server’s address and this page’s own API.</p>
+          <p>Import the version-controlled JSON registry to add the verified public sites, provider status APIs, release checks and paused project-service heartbeats. Unverified entries remain paused and private.</p>
           <form method="post" class="actions">
             <input type="hidden" name="_csrf" value={identity.csrf} />
-            <input type="hidden" name="do" value="seed" />
-            <button type="submit">Add the suggested monitors</button>
+            <input type="hidden" name="do" value="import-registry" />
+            <button type="submit">Import JSON registry</button>
             <a class="button ghost" href="/admin/status/monitors/new">Add one by hand</a>
           </form>
         </State>

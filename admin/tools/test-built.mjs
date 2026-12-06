@@ -1306,7 +1306,7 @@ test('A monitor is added, tested without saving, edited, retired and deleted thr
   assert.match(copy, /value="Radio API \(copy\)"/);
   assert.match(await (await post('/admin/status/monitors/radio-api', { do: 'retire', _csrf: ME().csrf })).text(), /Retired\./);
   assert.match(await (await get('/admin/status?show=retired')).text(), /Radio API/);
-  assert.doesNotMatch(await (await get('/admin/status')).text(), /href="\\/admin\\/status\\/monitors\\/radio-api"/);
+  assert.doesNotMatch(await (await get('/admin/status')).text(), /href="\/admin\/status\/monitors\/radio-api"/);
   assert.equal((await post('/admin/status/monitors/radio-api', { do: 'delete', confirm: 'nope', _csrf: ME().csrf })).status, 400);
   const deleted = await post('/admin/status/monitors/radio-api', { do: 'delete', confirm: 'radio-api', _csrf: ME().csrf });
   assert.equal(deleted.status, 303);

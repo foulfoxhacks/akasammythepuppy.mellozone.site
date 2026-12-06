@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { STATUS_MONITOR_REGISTRY, planStatusMonitorImport } from '../src/lib/status-registry.js';
+import { STATUS_MONITOR_REGISTRY, planStatusMonitorImport, planStatusMonitorSync } from '../src/lib/status-registry.js';
 
 test('the JSON registry has unique, schema-valid monitor definitions', () => {
   const ids = STATUS_MONITOR_REGISTRY.monitors.map((monitor) => monitor.id);
@@ -8,6 +8,21 @@ test('the JSON registry has unique, schema-valid monitor definitions', () => {
   const plan = planStatusMonitorImport([]);
   assert.equal(plan.invalid.length, 0, JSON.stringify(plan.invalid));
   assert.equal(plan.added.length, STATUS_MONITOR_REGISTRY.monitors.length);
+});
+
+test('only the four GitHub release monitors opt into explicit JSON field sync', () => {
+  const managed = STATUS_MONITOR_REGISTRY.monitors.filter((monitor) => Array.isArray(monitor.sync_fields) && monitor.sync_fields.length);
+  assert.deepEqual(managed.map((monitor) => monitor.id).sort(), [
+    'release-betteryts',
+    'release-mellogram',
+    'release-tikcord',
+    'release-unitycord'
+  ]);
+  for (const monitor of managed) {
+    assert.equal(monitor.kind, 'http');
+    assert.match(monitor.target, /^https:\/\/github\.com\/foulfoxhacks\/.+\/releases\/latest$/);
+    assert.deepEqual(monitor.sync_fields, ['kind', 'target', 'method', 'expect_status', 'json_path', 'json_expect']);
+  }
 });
 
 test('existing monitor IDs are skipped without changing their settings', () => {
@@ -44,4 +59,59 @@ test('CritterVerse is excluded and the old monitor is scheduled for retirement',
 test('the proposed status.foulfoxhacks.dev host is not imported before it is routed', () => {
   assert.ok(!STATUS_MONITOR_REGISTRY.monitors.some((monitor) => monitor.target.includes('status.foulfoxhacks.dev')));
   assert.ok(STATUS_MONITOR_REGISTRY.not_imported.some((item) => item.target === 'https://status.foulfoxhacks.dev'));
+});
+
+
+test('explicit JSON sync updates only declared fields and leaves runtime/manual settings intact', () => {
+  const definition = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'release-mellogram');
+  const existing = {
+    ...definition,
+    name: 'My custom MelloGram release label',
+    service_group: 'My custom group',
+    kind: 'json',
+    target: 'https://api.github.com/repos/foulfoxhacks/MelloGram/releases/latest',
+    json_path: 'tag_name',
+    interval_minutes: 60,
+    enabled: 1,
+    public: 0,
+    sort_order: 77,
+    retired_at: null
+  };
+  const before = {...existing};
+  const plan = planStatusMonitorSync([existing]);
+  assert.equal(plan.updates.length, 1);
+  assert.ok(plan.updates[0].fields.includes('kind'));
+  assert.ok(plan.updates[0].fields.includes('target'));
+  assert.ok(plan.updates[0].fields.includes('json_path'));
+  assert.equal(plan.updates[0].value.kind, 'http');
+  assert.equal(plan.updates[0].value.target, 'https://github.com/foulfoxhacks/MelloGram/releases/latest');
+  assert.equal(plan.updates[0].value.json_path, '');
+  assert.equal(plan.updates[0].value.interval_minutes, 60);
+  assert.equal(plan.updates[0].value.name, 'My custom MelloGram release label');
+  assert.equal(plan.updates[0].value.service_group, 'My custom group');
+  assert.equal(plan.updates[0].value.enabled, 1);
+  assert.equal(plan.updates[0].value.public, 0);
+  assert.equal(plan.updates[0].value.sort_order, 77);
+  assert.deepEqual(existing, before, 'planning must not mutate the current D1 record');
+  assert.equal(plan.missing.length, 3);
+  assert.equal(plan.invalid.length, 0);
+});
+
+test('explicit JSON sync does not update retired monitors or records without sync_fields', () => {
+  const release = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'release-betteryts');
+  const retired = {
+    ...release,
+    kind: 'json',
+    target: 'https://api.github.com/repos/foulfoxhacks/betteryts-music/releases/latest',
+    json_path: 'tag_name',
+    retired_at: '2026-12-01T00:00:00.000Z'
+  };
+  const ordinary = {
+    ...STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'creator-website'),
+    target: 'https://custom.example.org/'
+  };
+  const plan = planStatusMonitorSync([retired, ordinary]);
+  assert.equal(plan.updates.length, 0);
+  assert.ok(plan.skipped.some((entry) => entry.id === 'release-betteryts' && entry.reason === 'retired'));
+  assert.ok(!plan.updates.some((entry) => entry.definition.id === 'creator-website'));
 });

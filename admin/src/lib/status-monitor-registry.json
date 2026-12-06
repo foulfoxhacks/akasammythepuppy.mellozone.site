@@ -1,13 +1,14 @@
 {
   "schema_version": 1,
-  "registry_version": "2026-12-06.1",
-  "description": "Version-controlled, add-only seed registry for the Creator Site status monitor system. Runtime monitor state and settings remain in Cloudflare D1.",
+  "registry_version": "2026-12-06.2",
+  "description": "Version-controlled status monitor definitions. Import adds missing IDs only; an explicit admin sync updates only fields listed in each definition's sync_fields. Runtime state and history remain in Cloudflare D1.",
   "import_policy": {
-    "mode": "add_missing_only",
+    "mode": "add_missing_only_with_explicit_sync",
     "overwrite_existing": false,
     "unverified_entries_default": "paused_and_private",
     "preserve_history": true,
-    "note": "The importer validates every entry with the existing monitor schema. Existing IDs are skipped and never overwritten."
+    "note": "Import never overwrites existing IDs. The separate Sync JSON-managed settings action updates only fields explicitly listed in a monitor's sync_fields array; status state, checks, daily totals and incidents are preserved.",
+    "sync_mode": "explicit_sync_fields"
   },
   "groups": [
     {
@@ -1387,13 +1388,13 @@
       "owner": "Sammy",
       "environment": "production",
       "depends_on": "",
-      "kind": "json",
-      "target": "https://api.github.com/repos/foulfoxhacks/MelloGram/releases/latest",
+      "kind": "http",
+      "target": "https://github.com/foulfoxhacks/MelloGram/releases/latest",
       "method": "GET",
       "expect_status": "200-299",
       "keyword": "",
       "keyword_mode": "contains",
-      "json_path": "tag_name",
+      "json_path": "",
       "json_expect": "",
       "dns_type": "A",
       "timeout_ms": 10000,
@@ -1407,7 +1408,15 @@
       "public": false,
       "sort_order": 100,
       "verification_status": "verified",
-      "evidence": "GitHub REST latest-release endpoint returned a release during verification on 2026-12-06."
+      "evidence": "The public latest-release record exists for MelloGram. The status Worker received HTTP 403 from the unauthenticated GitHub REST API, so this monitor now checks GitHub's browser-facing latest-release page instead. Verify the first Worker probe after syncing.",
+      "sync_fields": [
+        "kind",
+        "target",
+        "method",
+        "expect_status",
+        "json_path",
+        "json_expect"
+      ]
     },
     {
       "id": "release-betteryts",
@@ -1417,13 +1426,13 @@
       "owner": "Sammy",
       "environment": "production",
       "depends_on": "",
-      "kind": "json",
-      "target": "https://api.github.com/repos/foulfoxhacks/betteryts-music/releases/latest",
+      "kind": "http",
+      "target": "https://github.com/foulfoxhacks/betteryts-music/releases/latest",
       "method": "GET",
       "expect_status": "200-299",
       "keyword": "",
       "keyword_mode": "contains",
-      "json_path": "tag_name",
+      "json_path": "",
       "json_expect": "",
       "dns_type": "A",
       "timeout_ms": 10000,
@@ -1437,7 +1446,15 @@
       "public": false,
       "sort_order": 100,
       "verification_status": "verified",
-      "evidence": "GitHub REST latest-release endpoint returned a release during verification on 2026-12-06."
+      "evidence": "The public latest-release record exists for BetterYTS. The status Worker received HTTP 403 from the unauthenticated GitHub REST API, so this monitor now checks GitHub's browser-facing latest-release page instead. Verify the first Worker probe after syncing.",
+      "sync_fields": [
+        "kind",
+        "target",
+        "method",
+        "expect_status",
+        "json_path",
+        "json_expect"
+      ]
     },
     {
       "id": "release-tikcord",
@@ -1447,13 +1464,13 @@
       "owner": "Sammy",
       "environment": "production",
       "depends_on": "",
-      "kind": "json",
-      "target": "https://api.github.com/repos/foulfoxhacks/TikCord-Presence/releases/latest",
+      "kind": "http",
+      "target": "https://github.com/foulfoxhacks/TikCord-Presence/releases/latest",
       "method": "GET",
       "expect_status": "200-299",
       "keyword": "",
       "keyword_mode": "contains",
-      "json_path": "tag_name",
+      "json_path": "",
       "json_expect": "",
       "dns_type": "A",
       "timeout_ms": 10000,
@@ -1467,7 +1484,15 @@
       "public": false,
       "sort_order": 100,
       "verification_status": "verified",
-      "evidence": "GitHub REST latest-release endpoint returned a release during verification on 2026-12-06."
+      "evidence": "The public latest-release record exists for TikCord Presence. The status Worker received HTTP 403 from the unauthenticated GitHub REST API, so this monitor now checks GitHub's browser-facing latest-release page instead. Verify the first Worker probe after syncing.",
+      "sync_fields": [
+        "kind",
+        "target",
+        "method",
+        "expect_status",
+        "json_path",
+        "json_expect"
+      ]
     },
     {
       "id": "release-unitycord",
@@ -1477,13 +1502,13 @@
       "owner": "Sammy",
       "environment": "production",
       "depends_on": "",
-      "kind": "json",
-      "target": "https://api.github.com/repos/foulfoxhacks/UnityCord-Presence/releases/latest",
+      "kind": "http",
+      "target": "https://github.com/foulfoxhacks/UnityCord-Presence/releases/latest",
       "method": "GET",
       "expect_status": "200-299",
       "keyword": "",
       "keyword_mode": "contains",
-      "json_path": "tag_name",
+      "json_path": "",
       "json_expect": "",
       "dns_type": "A",
       "timeout_ms": 10000,
@@ -1497,7 +1522,15 @@
       "public": false,
       "sort_order": 100,
       "verification_status": "verified",
-      "evidence": "GitHub REST latest-release endpoint returned a release during verification on 2026-12-06."
+      "evidence": "The public latest-release record exists for UnityCord Presence. The status Worker received HTTP 403 from the unauthenticated GitHub REST API, so this monitor now checks GitHub's browser-facing latest-release page instead. Verify the first Worker probe after syncing.",
+      "sync_fields": [
+        "kind",
+        "target",
+        "method",
+        "expect_status",
+        "json_path",
+        "json_expect"
+      ]
     },
     {
       "id": "release-openradio",

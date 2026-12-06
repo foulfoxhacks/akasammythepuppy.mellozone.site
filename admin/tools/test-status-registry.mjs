@@ -123,7 +123,7 @@ test('explicit JSON sync pauses uninstrumented heartbeat monitors and provider s
   const heartbeat = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'creator-publishing');
   const activeHeartbeat = {...heartbeat, enabled: 1, public: 1, open_incident_id: 42};
   const provider = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'external-cloudflare');
-  const strictProvider = {...provider, json_expect: 'none'};
+  const strictProvider = {...provider, enabled: 1, public: 0, json_expect: 'none'};
   const robots = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'creator-robots');
   const dailyRobots = {...robots, interval_minutes: 1440};
   const plan = planStatusMonitorSync([activeHeartbeat, strictProvider, dailyRobots]);

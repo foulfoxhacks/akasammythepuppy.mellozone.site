@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "registry_version": "2026-12-06.3",
+  "registry_version": "2026-12-06.4",
   "description": "Version-controlled status monitor definitions. Import adds missing IDs only; explicit admin sync updates only declared sync_fields. Heartbeat monitors without deployed senders are kept paused/private and their unconfirmed automatic incidents are closed with an audit-trail update. Provider status JSON can distinguish normal from degraded values.",
   "import_policy": {
     "mode": "add_missing_only_with_explicit_sync",
@@ -468,7 +468,7 @@
       "json_expect": "",
       "dns_type": "A",
       "timeout_ms": 10000,
-      "interval_minutes": 1440,
+      "interval_minutes": 15,
       "degraded_ms": 0,
       "fail_threshold": 2,
       "recover_threshold": 2,
@@ -478,7 +478,10 @@
       "public": false,
       "sort_order": 20,
       "verification_status": "verified",
-      "evidence": "robots.txt fetched successfully on 2026-12-06."
+      "evidence": "robots.txt was fetched successfully from the public site during verification. Check every 15 minutes so crawler-policy availability is observed promptly; the monitor remains private and reports a confirmed failure only after the existing consecutive-failure threshold.",
+      "sync_fields": [
+        "interval_minutes"
+      ]
     },
     {
       "id": "creator-sitemap",

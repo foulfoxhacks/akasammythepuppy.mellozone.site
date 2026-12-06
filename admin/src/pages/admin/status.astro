@@ -51,8 +51,8 @@ if (Astro.request.method === 'POST') {
       message = action === 'resume' ? `${id} is checked again, starting within a minute.` : `${id} is paused. It shows as unknown on the status page until resumed.`;
       Astro.locals.audit = { action: `status.monitor.${action}`, target: id };
     } else if (action === 'import-registry' || action === 'seed') {
-      const existing = await listMonitors(db);
-      const plan = planStatusMonitorImport(existing);
+      const [existing, retiredRecords] = await Promise.all([listMonitors(db), listMonitors(db, { retired: true })]);
+      const plan = planStatusMonitorImport([...existing, ...retiredRecords]);
       for (const entry of plan.added) await saveMonitor(db, entry.value, { creating: true });
       let retired = 0;
       for (const monitorId of STATUS_MONITOR_REGISTRY.retire ?? []) {

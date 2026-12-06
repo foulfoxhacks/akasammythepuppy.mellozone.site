@@ -10,6 +10,21 @@ test('the JSON registry has unique, schema-valid monitor definitions', () => {
   assert.equal(plan.added.length, STATUS_MONITOR_REGISTRY.monitors.length);
 });
 
+test('only the four GitHub release monitors opt into explicit JSON field sync', () => {
+  const managed = STATUS_MONITOR_REGISTRY.monitors.filter((monitor) => Array.isArray(monitor.sync_fields) && monitor.sync_fields.length);
+  assert.deepEqual(managed.map((monitor) => monitor.id).sort(), [
+    'release-betteryts',
+    'release-mellogram',
+    'release-tikcord',
+    'release-unitycord'
+  ]);
+  for (const monitor of managed) {
+    assert.equal(monitor.kind, 'http');
+    assert.match(monitor.target, /^https:\/\/github\.com\/foulfoxhacks\/.+\/releases\/latest$/);
+    assert.deepEqual(monitor.sync_fields, ['kind', 'target', 'method', 'expect_status', 'json_path', 'json_expect']);
+  }
+});
+
 test('existing monitor IDs are skipped without changing their settings', () => {
   const existing = [
     {id: 'creator-website', name: 'Manually configured creator monitor', enabled: 0, interval_minutes: 60}

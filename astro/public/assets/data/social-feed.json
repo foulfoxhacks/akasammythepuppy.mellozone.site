@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05T14:50:26.467Z",
+  "generatedAt": "2026-12-06T01:56:35.532Z",
   "polledAt": "2026-12-06",
   "itemCount": 16,
   "sources": {
@@ -30,6 +30,20 @@
     }
   },
   "items": [
+    {
+      "id": "7715992488502250783",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Kit Kit it's name is Karrat #kitkit #cattok #karrat #viral",
+      "text": "Kit Kit it's name is Karrat #kitkit #cattok #karrat #viral",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7715992488502250783?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-06T01:11:54.000Z",
+      "duration": 9,
+      "image": "/assets/social-cache/tiktok-3bceb83114b552a230.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Kit Kit it's name is Karrat #kitkit #cattok #karrat #viral"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3tr4rxezs2m",
       "platform": "bluesky",
@@ -243,20 +257,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation"
-    },
-    {
-      "id": "7711193122381827342",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "The token it's it's gone and he can't come to reality.",
-      "text": "The token it's it's gone and he can't come to reality. #satire #furry #onepiece #fortnite",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7711193122381827342?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-23T02:47:52.000Z",
-      "duration": 10,
-      "image": "/assets/social-cache/tiktok-58674587f2d3aa5db7.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: The token it's it's gone and he can't come to reality."
     }
   ]
 }

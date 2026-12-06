@@ -1264,6 +1264,19 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.equal((await post('/admin/status', { do: 'seed' })).status, 403, 'a write without the CSRF token is refused');
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM status_monitors').first()).n, 0);
   assert.match(await (await post('/admin/status', { do: 'seed', _csrf: ME().csrf })).text(), /Added 52 registry monitors \(14 enabled, 38 paused\)/);
+  await db.prepare(`UPDATE status_monitors SET name = ?, kind = 'json', target = ?, json_path = 'tag_name', interval_minutes = 360 WHERE id = 'release-mellogram'`)
+    .bind('Custom MelloGram release label', 'https://api.github.com/repos/foulfoxhacks/MelloGram/releases/latest').run();
+  await db.prepare(`INSERT INTO status_checks (monitor_id, slot, checked_at, outcome, reason, status_code, latency_ms, source)
+    VALUES ('release-mellogram', 'registry-sync-fixture', '2026-12-06T18:00:00.000Z', 'up', 'HTTP 200', 200, 10, 'manual')`).run();
+  const synced = await (await post('/admin/status', { do: 'sync-registry', _csrf: ME().csrf })).text();
+  assert.match(synced, /Updated 1 JSON-managed monitor\(s\)/);
+  const releaseAfterSync = await db.prepare(`SELECT name, kind, target, json_path, interval_minutes FROM status_monitors WHERE id = 'release-mellogram'`).first();
+  assert.deepEqual(
+    [releaseAfterSync.name, releaseAfterSync.kind, releaseAfterSync.target, releaseAfterSync.json_path, releaseAfterSync.interval_minutes],
+    ['Custom MelloGram release label', 'http', 'https://github.com/foulfoxhacks/MelloGram/releases/latest', '', 360],
+    'only fields declared in sync_fields change'
+  );
+  assert.equal((await db.prepare(`SELECT COUNT(*) AS n FROM status_checks WHERE monitor_id = 'release-mellogram'`).first()).n, 1, 'sync preserves check history');
   probeStatus = 200;
   flushed.length = 0;
   const ran = await (await post('/admin/status', { do: 'run', id: 'creator-website', _csrf: ME().csrf })).text();
@@ -1279,7 +1292,7 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.match(paused, /Checking engine/);
   assert.match(paused, /Scheduled probes per day/);
   const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'status.monitor.%' ORDER BY id`).all()).results.map((row) => row.action);
-  assert.deepEqual(audit, ['status.monitor.registry_import', 'status.monitor.run', 'status.monitor.pause']);
+  assert.deepEqual(audit, ['status.monitor.registry_import', 'status.monitor.registry_sync', 'status.monitor.run', 'status.monitor.pause']);
 });
 
 test('A monitor is added, tested without saving, edited, retired and deleted through its page', async () => {

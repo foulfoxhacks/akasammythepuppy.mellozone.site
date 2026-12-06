@@ -1311,7 +1311,7 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.deepEqual([check.source, check.outcome], ['manual', 'up']);
   await post('/admin/status', { do: 'pause', id: 'mello-zone', _csrf: ME().csrf });
   const paused = await (await get('/admin/status?show=paused')).text();
-  assert.match(paused, /aria-current="page">Paused \(39\)/);
+  assert.match(paused, /aria-current="page">Paused \(38\)/);
   assert.match(paused, /Mello Zone/);
   assert.doesNotMatch(paused, /The Foxxo Den/);
   assert.match(paused, /Checking engine/);

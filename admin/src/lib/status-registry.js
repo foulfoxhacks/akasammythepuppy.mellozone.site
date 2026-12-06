@@ -1,4 +1,4 @@
-import registry from './status-monitor-registry.json';
+import registry from './status-monitor-registry.json' with { type: 'json' };
 import { checkMonitor } from '../../../astro/worker/src/status-monitor.js';
 
 export const STATUS_MONITOR_REGISTRY = registry;

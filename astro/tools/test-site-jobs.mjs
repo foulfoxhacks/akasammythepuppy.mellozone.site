@@ -11,7 +11,7 @@ import { REPOSITORY_ID } from '../worker/src/github-content.js';
 import { SITE_JOBS, indexNowChanged, publishScheduled, runSiteJobs } from '../worker/src/site-jobs.js';
 import { enqueueEvent, jobFailure } from '../worker/src/automation-events.js';
 import { KEY_GROUPS, keyGroups } from '../worker/src/admin-keys.js';
-import { googleAccessToken, googleReports, googleStatus, refreshGoogle, googlePropertiesStatus, refreshGoogleProperties, selectGoogleProperty, googleSitemapsStatus, refreshGoogleSitemaps, inspectGoogleUrl, googleCoverageStatus, inspectSitemapBatch } from '../worker/src/google-reporting.js';
+import { googleAccessToken, googleReports, googleStatus, refreshGoogle, googlePropertiesStatus, refreshGoogleProperties, selectGoogleProperty, googleAnalyticsPropertiesStatus, refreshGoogleAnalyticsProperties, selectGoogleAnalyticsProperty, googleSitemapsStatus, refreshGoogleSitemaps, inspectGoogleUrl, googleCoverageStatus, inspectSitemapBatch } from '../worker/src/google-reporting.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const schema = await fs.readFile(path.join(root, 'tools/site-db.sql'), 'utf8');
@@ -491,4 +491,35 @@ test('Google index coverage is registered as a daily, bounded site-clock job', a
   assert.ok(job);
   assert.equal(job.everyMinutes, 24 * 60);
   assert.match(await job.run({}, Date.parse('2026-12-07T12:00:00Z')), /Waiting for Google reporting keys/);
+});
+
+test('GA4 properties are discoverable and selectable with analytics.readonly only', async () => {
+  const env = {ADMIN_GRANTS:kv(),ADMIN_GRANT_KEY:'a'.repeat(64),
+    GOOGLE_REPORTING_EMAIL:'reporter@example.iam.gserviceaccount.com',
+    GOOGLE_REPORTING_PRIVATE_KEY:PKCS8.toString(),
+    GOOGLE_SEARCH_PROPERTY:'sc-domain:akasammythepuppy.me'};
+  const calls = [];
+  const fake = async (url, init = {}) => {
+    calls.push(url);
+    if (url === 'https://oauth2.googleapis.com/token') {
+      const claim = decodeJwtPart(init.body.get('assertion').split('.')[1]);
+      assert.equal(claim.scope,'https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly');
+      return Response.json({access_token:'ga4-test-token'});
+    }
+    assert.equal(url,'https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200');
+    assert.equal(init.headers.authorization,'Bearer ga4-test-token');
+    return Response.json({accountSummaries:[{displayName:'Creator Analytics',propertySummaries:[
+      {property:'properties/123456',displayName:'akasammythepuppy.me',propertyType:'PROPERTY'},
+      {property:'properties/789012',displayName:'Other property',propertyType:'PROPERTY'}
+    ]}]});
+  };
+  const result = await refreshGoogleAnalyticsProperties(env,{fetcher:fake,now:Date.parse('2026-12-07T12:00:00Z')});
+  assert.equal(result.properties.length,2);
+  assert.equal((await googleAnalyticsPropertiesStatus(env)).properties[0].id,'123456');
+  const selected = await selectGoogleAnalyticsProperty(env,'123456',{fetcher:fake,now:Date.parse('2026-12-07T12:10:00Z')});
+  assert.equal(selected.selected,'123456');
+  assert.equal((await googleStatus(env)).analyticsProperty,'123456');
+  assert.equal(calls.length,4);
+  const locked = {...env,GOOGLE_GA4_PROPERTY:'999999'};
+  assert.equal((await selectGoogleAnalyticsProperty(locked,'123456',{fetcher:fake})).error.includes('fixed by the Worker environment'),true);
 });

@@ -219,8 +219,8 @@ export const SITE_JOBS = [
     if (!(await googleStatus(env)).configured) return 'Waiting for Google reporting keys.';
     const result = await refreshGoogle(env, {now});
     if (result.error && !result.error.startsWith('Reports were requested recently')) throw new Error(result.error);
-    if (Object.keys(result.report?.errors ?? {}).length) throw new Error(Object.values(result.report.errors).join('; '));
-    return result.message ?? 'Google report already refreshed.';
+    const partial = Object.values(result.report?.errors ?? {});
+    return result.message ?? 'Google report already refreshed.' + (partial.length ? ' Partial provider errors: ' + partial.join('; ') : '');
   }},
   {name: 'google-index-coverage', everyMinutes: 24 * 60, run: async (env, now) => {
     if (!(await googleStatus(env)).configured) return 'Waiting for Google reporting keys.';

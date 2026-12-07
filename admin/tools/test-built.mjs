@@ -1263,7 +1263,7 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.match(await (await get('/admin/status')).text(), /No monitors yet/);
   assert.equal((await post('/admin/status', { do: 'seed' })).status, 403, 'a write without the CSRF token is refused');
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM status_monitors').first()).n, 0);
-  assert.match(await (await post('/admin/status', { do: 'seed', _csrf: ME().csrf })).text(), /Added 52 registry monitors \(15 enabled, 37 paused\)/);
+  assert.match(await (await post('/admin/status', { do: 'seed', _csrf: ME().csrf })).text(), /Added 53 registry monitors \\(23 enabled, 30 paused\\)/);
   assert.equal((await post('/admin/status', { do: 'sync-registry' })).status, 403, 'a registry sync without CSRF is refused');
   const heartbeatAt = new Date().toISOString();
   const addOpenIncident = async (monitorId, automatic) => {
@@ -1358,7 +1358,7 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.deepEqual([check.source, check.outcome], ['manual', 'up']);
   await post('/admin/status', { do: 'pause', id: 'mello-zone', _csrf: ME().csrf });
   const paused = await (await get('/admin/status?show=paused')).text();
-  assert.match(paused, /aria-current="page">Paused \(38\)/);
+  assert.match(paused, /aria-current="page">Paused \\(31\\)/);
   assert.match(paused, /Mello Zone/);
   assert.doesNotMatch(paused, /The Foxxo Den/);
   assert.match(paused, /Checking engine/);

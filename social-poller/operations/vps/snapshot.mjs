@@ -3,7 +3,7 @@
 import {mkdir, readFile, readdir, rename, unlink, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 
-export const SOURCE = 'https://social-poller.kc3wca.workers.dev/v1/media-kit/akasammythepuppy';
+export const SOURCE = 'https://akasammythepuppy.me/api/social-poller/collector/v1/media-kit/akasammythepuppy';
 export const INTERVAL_MS = 15 * 60 * 1000;
 export const RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 export const MAX_BYTES = 512 * 1024;

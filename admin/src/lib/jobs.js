@@ -19,7 +19,14 @@ export const JOBS = [
   {name: 'indexnow', label: 'Send newly changed pages to IndexNow', everyMinutes: 60, site: true},
   {name: 'status-monitors', label: 'Run due status checks, timed messages and webhook deliveries', everyMinutes: 1, site: true},
   {name: 'status-retention', label: 'Remove status checks after 14 days and deliveries after 30', everyMinutes: 24 * 60, site: true},
-  {name: 'seo-history', label: 'Store the day’s SEO numbers (kept 400 days)', everyMinutes: 24 * 60, site: true}
+  {name: 'seo-history', label: 'Store the day’s SEO numbers (kept 400 days)', everyMinutes: 24 * 60, site: true},
+  {name: 'social-feed', label: 'Refresh homepage social feed', everyMinutes: 60, site: true},
+  {name: 'social-metrics', label: 'Refresh media kit statistics', everyMinutes: 60, site: true},
+  {name: 'social-poller-fast', label: 'Refresh social collector profiles', everyMinutes: 5, site: true},
+  {name: 'social-poller-history', label: 'Record social statistics history', everyMinutes: 60, site: true},
+  {name: 'stratus-handoff-retention', label: 'Expire social OAuth handoffs', everyMinutes: 15, site: true},
+  {name: 'admin-search', label: 'Rebuild admin search index', everyMinutes: 30, site: true},
+  {name: 'security-watch', label: 'Check dependency security advisories', everyMinutes: 360, site: true}
 ];
 
 // The scheduler is "quiet" when the last tick is older than this, and the System page says so.
@@ -87,9 +94,24 @@ export async function tick(env, {source = 'scheduler', now = new Date()} = {}) {
 export async function jobStates(db) {
   const {results} = await db.prepare('SELECT name, every_minutes, next_run_at, last_run_at, last_status, last_detail FROM jobs').all();
   const byName = new Map((results ?? []).map((row) => [row.name, row]));
-  return JOBS.map((job) => ({...job, state: byName.get(job.name) ?? null}));
+  const known = JOBS.map((job) => ({...job, state: byName.get(job.name) ?? null, registered: true}));
+  const names = new Set(JOBS.map((job) => job.name));
+  return [...known, ...(results ?? []).filter((row) => !names.has(row.name)).map((row) => ({
+    name: row.name, label: row.name, everyMinutes: row.every_minutes, state: row, registered: false
+  }))];
 }
 
 export async function lastTick(db) {
   return db.prepare('SELECT polled_at, source FROM cron_ticks WHERE id = 1').first();
+}
+
+/** Display-only classification. Unknown rows may be old jobs or newer deployments. */
+export function jobHealth(job, now = Date.now()) {
+  if (!job.registered) return 'unlisted';
+  if (!job.state?.last_run_at) return 'waiting';
+  if (job.state.last_status === 'failed') return 'failed';
+  const next = Date.parse(job.state.next_run_at);
+  if (Number.isFinite(next) && now > next + 120000) return 'overdue';
+  if (/^(Waiting for|Event ledger unavailable)/i.test(job.state.last_detail ?? '')) return 'attention';
+  return job.state.last_status === 'ok' ? 'ok' : 'unknown';
 }

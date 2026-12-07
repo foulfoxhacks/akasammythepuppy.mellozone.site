@@ -112,6 +112,7 @@ export async function googlePropertiesStatus(env) {
   if (c.email && c.key) saved = await cached(env, PROPERTY_CACHE, await digest(c.email), 30 * 60 * 1000, Date.now());
   return {
     configured: Boolean(c.email && c.key),
+    locked: Boolean(env.GOOGLE_SEARCH_PROPERTY),
     selected: c.search,
     properties: saved?.properties ?? [],
     fetchedAt: saved?.fetchedAt ?? null

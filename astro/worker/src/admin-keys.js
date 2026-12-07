@@ -129,6 +129,7 @@ async function saveGroup(env, group, form) {
 
 async function clearGroup(env, group) {
   for (const field of group.fields) await env.ADMIN_GRANTS.delete(keyName(field.name));
+  if (group.id === 'google-analytics') await env.ADMIN_GRANTS.delete('google-reporting:snapshot:v1');
   return {message: `${group.title}: cleared. It’s off until it’s set up again.`};
 }
 

@@ -239,7 +239,7 @@ const tiles = [
     {google?.configured && <>
       <section class="panel" aria-labelledby="google-inspection-title">
         <h3 id="google-inspection-title">Google URL Inspection</h3>
-        <p class="sub">Inspect the version Google currently has in its index. This is not a live test and does not request indexing.</p>
+        <p class="sub">Inspect the version Google currently has in its index. This is not a live test and does not request indexing. Google's separate Indexing API is officially limited to JobPosting and BroadcastEvent-in-VideoObject pages; it is not a general instant-indexing endpoint for ordinary site pages.</p>
         <form method="post" class="actions">
           <input type="hidden" name="_csrf" value={identity.csrf}/>
           <input type="hidden" name="do" value="google-inspect"/>
@@ -270,7 +270,7 @@ const tiles = [
       </section>
       <section class="panel" aria-labelledby="google-coverage-title">
         <h3 id="google-coverage-title">Index coverage sampling</h3>
-        <p class="sub">Inspect up to 10 URLs from the current site sitemap per run. Previously inspected URLs are refreshed after seven days. Google applies per-site URL Inspection quotas, so this is deliberately paced.</p>
+        <p class="sub">This button inspects up to 10 URLs from the current site sitemap. The site clock also inspects up to 25 URLs daily. Previously inspected URLs are refreshed after seven days; batches are deliberately bounded to respect Google's per-site quotas.</p>
         <div class="grid">
           <div><p class="sub">Sitemap URLs</p><p class="stat">{googleCoverage?.total ?? 0}</p></div>
           <div><p class="sub">Inspected</p><p class="stat">{googleCoverage?.inspected ?? 0}</p></div>

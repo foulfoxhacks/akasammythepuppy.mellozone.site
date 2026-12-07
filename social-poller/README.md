@@ -1,9 +1,17 @@
-# Stratus Social / Social Poller backend
+# Stratus Social / Social Poller modules
+
+Stratus Social remains its own public-facing Worker. The Social Poller collector is now
+a module imported by the creator site's `akasammythepuppy-creator-astro` Worker at
+`/api/social-poller/collector/`; it is no longer deployed as a separate Worker.
+Stratus reaches it through a service binding to the creator Worker. Existing
+`SNAPSHOTS` KV and `HISTORY` D1 data are retained during the runtime cutover.
+The creator Worker's SiteClock owns the five-minute/hourly profile refreshes and
+the fifteen-minute TikTok handoff cleanup.
+
 
 [Stratus Social](https://stratussocial.mellozone.site/) is the separately
 deployed branded explorer. See its [developer guide](https://stratussocial.mellozone.site/docs/)
-and [release notes](STRATUS-RELEASE.md). The existing `social-poller` Worker and
-repository name remain compatible with creator-site integrations.
+and [release notes](STRATUS-RELEASE.md). The collector module remains in this folder for shared runtime imports and backwards-compatible API behavior.
 
 Creator-authorized connections are a [staged OAuth foundation](OAUTH-CONNECTIONS.md),
 not an enabled public login. A separate owner-assisted TikTok consent handoff
@@ -23,8 +31,8 @@ The [VPS operations container](operations/vps/README.md) maintains a private,
 seven-day copy of selected already-public metrics on a fifteen-minute schedule.
 It does not add platform access or move the working services off Cloudflare.
 
-A separate Cloudflare Worker for exact social-profile lookup, source-labeled
-statistics, embeddable cards, and an authenticated creator-metrics relay.
+The creator Worker serves exact social-profile lookup, source-labeled statistics,
+embeddable cards, and an authenticated creator-metrics relay.
 **There is no unattended social-page scraper.** An offline parser can read an
 explicitly supplied saved public profile page. No hidden endpoints, login
 bypasses, CAPTCHA workarounds, cookie harvesting, or fabricated counters are used.
@@ -208,8 +216,8 @@ Private insights and owner imports are not a public multi-tenant authorization
 system. Adding creator enrollment, private analytics, or additional providers
 requires explicit ownership/consent, credential isolation and quota controls.
 
-Live service: https://social-poller.kc3wca.workers.dev . Replace `SERVICE` below
-with that origin (or your own deployed Worker origin).
+Collector API: https://akasammythepuppy.me/api/social-poller/collector/ . Use this
+creator-site origin for authenticated imports and read-only API calls.
 
 ```text
 GET SERVICE/?platform=github&username=foulfoxhacks

@@ -36,6 +36,9 @@ export function planStatusMonitorImport(existing = []) {
 // Only explicit JSON metadata can authorize a runtime setting update. This keeps a
 // normal registry import add-only and prevents unrelated hand-edited D1 settings
 // from being overwritten by a later sync.
+const comparable = (value) => value === true || value === 1 || value === '1' ? '1'
+  : value === false || value === 0 || value === '0' ? '0' : String(value ?? '');
+
 const SYNCABLE_FIELDS = new Set([
   'name', 'service_group', 'description', 'owner', 'environment', 'depends_on',
   'kind', 'target', 'method', 'expect_status', 'keyword', 'keyword_mode',
@@ -82,7 +85,7 @@ export function planStatusMonitorSync(existing = []) {
       invalid.push({ id: definition.id, field: checked.field, error: checked.error });
       continue;
     }
-    const changed = fields.filter((field) => String(current[field] ?? '') !== String(checked.value[field] ?? ''));
+    const changed = fields.filter((field) => comparable(current[field]) !== comparable(checked.value[field]));
     if (changed.length) updates.push({ definition, fields: changed, value: checked.value });
     else skipped.push({ id: definition.id, reason: 'already_current' });
   }

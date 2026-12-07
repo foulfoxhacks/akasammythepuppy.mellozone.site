@@ -220,7 +220,8 @@ export const SITE_JOBS = [
     const result = await refreshGoogle(env, {now});
     if (result.error && !result.error.startsWith('Reports were requested recently')) throw new Error(result.error);
     const partial = Object.values(result.report?.errors ?? {});
-    return result.message ?? 'Google report already refreshed.' + (partial.length ? ' Partial provider errors: ' + partial.join('; ') : '');
+    const message = result.message ?? 'Google report already refreshed.';
+    return partial.length ? message + ' Partial provider errors: ' + partial.join('; ') : message;
   }},
   {name: 'google-index-coverage', everyMinutes: 24 * 60, run: async (env, now) => {
     if (!(await googleStatus(env)).configured) return 'Waiting for Google reporting keys.';

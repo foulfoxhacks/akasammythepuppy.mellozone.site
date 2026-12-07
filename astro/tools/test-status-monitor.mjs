@@ -198,6 +198,33 @@ test('heartbeats need the token and a growing sequence; silence is an outage', a
   assert.equal((await getMonitor(env.SITE_DB, 'nightly-backup')).state, 'down');
 });
 
+test('unconfigured heartbeat monitors stay unknown and are skipped by scheduled and manual checks', async () => {
+  const env = environment();
+  const monitor = await addMonitor(env, {id: 'unconfigured-job', kind: 'heartbeat', target: '', interval_minutes: '15'});
+  const due = Date.parse(monitor.next_due_at);
+  const results = await runDueMonitors(env, {now: due, fetchImpl: async () => { throw new Error('heartbeat checks must never fetch'); }, clock: () => due});
+  assert.deepEqual(results, [{id: 'unconfigured-job', skipped: true, reason: 'heartbeat_not_configured'}]);
+  assert.equal((await getMonitor(env.SITE_DB, monitor.id)).state, 'unknown');
+  assert.equal((await listIncidents(env.SITE_DB, {open: true})).length, 0);
+  assert.equal(env.SITE_DB.raw.prepare('SELECT COUNT(*) AS n FROM status_checks WHERE monitor_id = ?').get(monitor.id).n, 0);
+  const manual = await runMonitorNow(env, monitor.id);
+  assert.equal(manual.skipped, true);
+  assert.equal(env.SITE_DB.raw.prepare('SELECT COUNT(*) AS n FROM status_checks WHERE monitor_id = ?').get(monitor.id).n, 0);
+});
+
+test('issuing a heartbeat token gives the producer its full first-call grace window', async () => {
+  const env = environment();
+  const monitor = await addMonitor(env, {id: 'new-heartbeat', kind: 'heartbeat', target: '', interval_minutes: '15', heartbeat_grace_minutes: '10'});
+  const issuedAt = NOW + 5000;
+  const token = await newHeartbeatToken(env.SITE_DB, monitor.id, {now: issuedAt});
+  assert.match(token, /^hb_/);
+  const saved = await getMonitor(env.SITE_DB, monitor.id);
+  assert.equal(Date.parse(saved.next_due_at), issuedAt + 25 * 60000);
+  assert.equal(saved.heartbeat_token_sha256 !== null, true);
+  assert.equal(saved.state, 'unknown');
+  assert.equal(saved.last_heartbeat_at, null);
+});
+
 test('a state with no recent evidence is shown as unknown', () => {
   const monitor = {enabled: 1, interval_minutes: 120, timeout_ms: 8000, last_checked_at: new Date(NOW).toISOString(), state: 'up', impact: 'major'};
   assert.equal(isStale(monitor, NOW + 3600000), false);

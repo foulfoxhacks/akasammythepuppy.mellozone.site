@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T01:10:11.104Z",
+  "generatedAt": "2026-12-07T18:22:10.634Z",
   "polledAt": "2026-12-07",
   "itemCount": 16,
   "sources": {
@@ -30,6 +30,20 @@
     }
   },
   "items": [
+    {
+      "id": "7716627842464894239",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "What’s the deal with FoulFoxHacks?🤔",
+      "text": "What’s the deal with FoulFoxHacks?🤔",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7716627842464894239?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-07T18:17:20.000Z",
+      "duration": null,
+      "image": "/assets/social-cache/tiktok-022dc5c81b1ba8feed.webp",
+      "imageWidth": 640,
+      "imageHeight": 853,
+      "imageAlt": "TikTok preview: What’s the deal with FoulFoxHacks?🤔"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4236fhbyk2f",
       "platform": "bluesky",
@@ -85,20 +99,6 @@
       "imageWidth": null,
       "imageHeight": null,
       "imageAlt": ""
-    },
-    {
-      "id": "7715992488502250783",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Kit Kit it's name is Karrat #kitkit #cattok #karrat #viral",
-      "text": "Kit Kit it's name is Karrat #kitkit #cattok #karrat #viral",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7715992488502250783?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-06T01:11:54.000Z",
-      "duration": 9,
-      "image": "/assets/social-cache/tiktok-3bceb83114b552a230.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Kit Kit it's name is Karrat #kitkit #cattok #karrat #viral"
     },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3tr4rxezs2m",

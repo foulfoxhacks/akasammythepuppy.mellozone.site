@@ -68,9 +68,10 @@ if (Astro.request.method === 'POST') {
       Astro.locals.audit = {action: 'seo.google.coverage.inspect', target: 'Next 10 sitemap URLs', detail: {batch: result.batch ?? 0, remaining: result.remaining ?? 0}};
     } else {
       const days = [1, 7, 30].includes(Number(form.get('days'))) ? Number(form.get('days')) : 7;
-      const result = await backendJson(env, Astro.request, '/indexnow', {method: 'POST', body: {days}});
+      const result = await backendJson(env, Astro.request, '/indexnow', {method: 'POST', body: {days}})
+        .catch(() => ({ok: false, text: 'The site Worker couldn’t be reached. Try again in a minute.'}));
       if (result.ok) message = result.text;
-      else error = result.text;
+      else { error = result.text; Astro.response.status = 502; }
       Astro.locals.audit = result.ok ? {action: 'seo.indexnow', target: `pages changed in ${days} ${days === 1 ? 'day' : 'days'}`, detail: result.text} : false;
     }
   } catch (failure) {

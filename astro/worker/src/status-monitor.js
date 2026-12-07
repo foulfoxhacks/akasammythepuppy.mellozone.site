@@ -254,10 +254,23 @@ export async function deleteMonitor(db, id, now = Date.now()) {
 export const sha256 = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 
 /** A new heartbeat token for a monitor. Only its hash is kept; the token is shown once. */
-export async function newHeartbeatToken(db, id) {
+export async function newHeartbeatToken(db, id, {now = Date.now()} = {}) {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   const token = `hb_${btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}`;
-  await db.prepare('UPDATE status_monitors SET heartbeat_token_sha256 = ? WHERE id = ?').bind(await sha256(token), id).run();
+  const monitor = await db.prepare('SELECT kind, interval_minutes, heartbeat_grace_minutes FROM status_monitors WHERE id = ?').bind(id).first();
+  if (!monitor || monitor.kind !== 'heartbeat') throw new Error('That heartbeat monitor no longer exists.');
+  const firstDue = now + (monitor.interval_minutes + monitor.heartbeat_grace_minutes) * 60000;
+  await db.prepare('UPDATE status_monitors SET heartbeat_token_sha256 = ?, next_due_at = ? WHERE id = ?')
+    .bind(await sha256(token), iso(firstDue), id).run();
+  // A newly issued (or rotated) token starts a fresh verification window. Do not inherit a
+  // previous token's last call or immediately report the new integration as down.
+  await db.prepare(`INSERT INTO status_state (monitor_id, state, since, last_heartbeat_at, last_heartbeat_seq, last_checked_at, last_outcome, last_reason,
+      consecutive_failures, consecutive_successes, consecutive_slow)
+    VALUES (?, 'unknown', ?, NULL, NULL, NULL, NULL, 'Waiting for the first heartbeat', 0, 0, 0)
+    ON CONFLICT(monitor_id) DO UPDATE SET state = 'unknown', since = excluded.since, last_heartbeat_at = NULL,
+      last_heartbeat_seq = NULL, last_checked_at = NULL, last_outcome = NULL, last_reason = excluded.last_reason,
+      consecutive_failures = 0, consecutive_successes = 0, consecutive_slow = 0`)
+    .bind(id, iso(now)).run();
   return token;
 }
 
@@ -748,6 +761,11 @@ export async function runDueMonitors(env, {now = Date.now(), limit = 4, concurre
   return inParallel(results, concurrency, async (monitor) => {
     const slot = await claim(db, monitor, now);
     if (!slot) return {id: monitor.id, skipped: true};
+    // A heartbeat without a token cannot possibly call in. Keep it enabled but unverified,
+    // advance its schedule, and avoid manufacturing an outage or an incident.
+    if (monitor.kind === 'heartbeat' && !monitor.heartbeat_token_sha256) {
+      return {id: monitor.id, skipped: true, reason: 'heartbeat_not_configured'};
+    }
     const check = await runProbe(monitor, {fetchImpl, clock});
     const maintenance = windows.find((window) => coversMonitor(window, monitor.id)) ?? null;
     const state = await recordResult(db, monitor, check, {slot, source: 'schedule', now: clock(), maintenance});
@@ -760,6 +778,9 @@ export async function runMonitorNow(env, id, {fetchImpl = fetch, clock = () => D
   const db = env.SITE_DB;
   const monitor = await getMonitor(db, id);
   if (!monitor) return {error: 'not_found'};
+  if (monitor.kind === 'heartbeat') {
+    return {skipped: true, reason: 'Heartbeat monitors report in by calling their private heartbeat URL; a manual check cannot create that evidence.'};
+  }
   const check = await runProbe(monitor, {fetchImpl, clock});
   const now = clock();
   const maintenance = (await activeMaintenance(db, now)).find((window) => coversMonitor(window, monitor.id)) ?? null;

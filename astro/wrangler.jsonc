@@ -50,7 +50,7 @@
     {"name": "READ_LIMIT", "namespace_id": "907001", "simple": {"limit": 60, "period": 60}},
     {"name": "FETCH_LIMIT", "namespace_id": "907002", "simple": {"limit": 10, "period": 60}}
   ],
-  // The boop total and guestbook messages. The schema is in tools/site-db.sql.
+  // SITE_DB holds boops and guestbook messages. HISTORY and OAUTH_HANDOFFS reuse existing Social Poller and Stratus databases.
   "d1_databases": [
     {"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b", "migrations_dir": "migrations"},
     {"binding": "HISTORY", "database_name": "social-poller-history", "database_id": "2658a646-ec56-4832-b8ba-aa9f269b7e1f"},

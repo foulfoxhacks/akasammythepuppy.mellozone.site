@@ -212,13 +212,27 @@ export async function saveMonitor(db, value, {now = Date.now(), creating = false
     await db.prepare(`INSERT INTO status_state (monitor_id, state, since) VALUES (?, 'unknown', ?) ON CONFLICT(monitor_id) DO NOTHING`).bind(value.id, at).run();
     return;
   }
+  // Editing a newly-tokened heartbeat must not shorten its first-call grace window.
+  // Keep the existing deadline while the sender has not reported in yet.
+  const existing = await db.prepare(`SELECT m.next_due_at, m.kind, m.heartbeat_token_sha256, s.last_heartbeat_at
+    FROM status_monitors m LEFT JOIN status_state s ON s.monitor_id = m.id WHERE m.id = ?`).bind(value.id).first();
+  const keepFirstCallDeadline = existing?.kind === 'heartbeat' && existing.heartbeat_token_sha256 &&
+    !existing.last_heartbeat_at && Date.parse(existing.next_due_at) > now;
+  const nextDue = keepFirstCallDeadline ? existing.next_due_at : at;
   await db.prepare(`UPDATE status_monitors SET ${MONITOR_COLUMNS.map((column) => `${column} = ?`).join(', ')},
       next_due_at = ?, revision = revision + 1, updated_at = ? WHERE id = ?`)
-    .bind(...MONITOR_COLUMNS.map((column) => value[column]), at, at, value.id).run();
+    .bind(...MONITOR_COLUMNS.map((column) => value[column]), nextDue, at, value.id).run();
 }
 
 export async function setMonitorEnabled(db, id, enabled, now = Date.now()) {
-  await db.prepare('UPDATE status_monitors SET enabled = ?, next_due_at = ?, updated_at = ? WHERE id = ? AND retired_at IS NULL').bind(enabled ? 1 : 0, iso(now), iso(now), id).run();
+  const existing = await db.prepare(`SELECT m.next_due_at, m.kind, m.heartbeat_token_sha256, s.last_heartbeat_at
+    FROM status_monitors m LEFT JOIN status_state s ON s.monitor_id = m.id WHERE m.id = ? AND m.retired_at IS NULL`).bind(id).first();
+  if (!existing) return;
+  const keepFirstCallDeadline = enabled && existing.kind === 'heartbeat' && existing.heartbeat_token_sha256 &&
+    !existing.last_heartbeat_at && Date.parse(existing.next_due_at) > now;
+  const nextDue = keepFirstCallDeadline ? existing.next_due_at : iso(now);
+  await db.prepare('UPDATE status_monitors SET enabled = ?, next_due_at = ?, updated_at = ? WHERE id = ? AND retired_at IS NULL')
+    .bind(enabled ? 1 : 0, nextDue, iso(now), id).run();
 }
 
 /**
@@ -267,9 +281,14 @@ export async function newHeartbeatToken(db, id, {now = Date.now()} = {}) {
   await db.prepare(`INSERT INTO status_state (monitor_id, state, since, last_heartbeat_at, last_heartbeat_seq, last_checked_at, last_outcome, last_reason,
       consecutive_failures, consecutive_successes, consecutive_slow)
     VALUES (?, 'unknown', ?, NULL, NULL, NULL, NULL, 'Waiting for the first heartbeat', 0, 0, 0)
-    ON CONFLICT(monitor_id) DO UPDATE SET state = 'unknown', since = excluded.since, last_heartbeat_at = NULL,
-      last_heartbeat_seq = NULL, last_checked_at = NULL, last_outcome = NULL, last_reason = excluded.last_reason,
-      consecutive_failures = 0, consecutive_successes = 0, consecutive_slow = 0`)
+    ON CONFLICT(monitor_id) DO UPDATE SET
+      state = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.state ELSE 'unknown' END,
+      since = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.since ELSE excluded.since END,
+      last_heartbeat_at = NULL, last_heartbeat_seq = NULL, last_checked_at = NULL, last_outcome = NULL,
+      last_reason = excluded.last_reason,
+      consecutive_failures = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.consecutive_failures ELSE 0 END,
+      consecutive_successes = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.consecutive_successes ELSE 0 END,
+      consecutive_slow = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.consecutive_slow ELSE 0 END`)
     .bind(id, iso(now)).run();
   return token;
 }

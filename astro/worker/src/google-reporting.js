@@ -17,7 +17,12 @@ const DAY = 86400000;
 const encode = (value) => base64url(encoder.encode(JSON.stringify(value)));
 const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
 const isProperty = (value) => /^(?:sc-domain:[a-z0-9.-]+|https:\/\/[a-z0-9.-]+(?::[0-9]+)?\/[^\s?#]*)$/i.test(value);
-const day = (time) => new Date(time).toISOString().slice(0, 10);
+const day = (time) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date(time)).map((part) => [part.type, part.value]));
+  return parts.year + '-' + parts.month + '-' + parts.day;
+};
 
 async function digest(value) {
   return base64url(await crypto.subtle.digest('SHA-256', encoder.encode(value)));

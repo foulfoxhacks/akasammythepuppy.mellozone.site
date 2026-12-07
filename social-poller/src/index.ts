@@ -75,8 +75,7 @@ async function route(request:Request,env:Env):Promise<Response>{
  if(u.pathname==='/')return new Response(page(u.origin),{headers:{'content-type':'text/html; charset=utf-8'}});
  return json({error:'not_found'},404);
 }
-export default {
- async fetch(request,env):Promise<Response>{
+export async function socialPollerFetch(request:Request,env:Env):Promise<Response>{
   const url=new URL(request.url);let response:Response;
   try{
    if(request.method==='OPTIONS')response=new Response(null,{status:204});
@@ -96,11 +95,16 @@ export default {
   if(response.status===429)headers.set('retry-after','60');
   if(request.method==='HEAD')await response.body?.cancel();
   return new Response(request.method==='HEAD'?null:response.body,{status:response.status,headers});
- },
- async scheduled(event,env){
-  const platforms=scheduledPlatforms(event.cron);
-  for(const platform of platforms)await lookup(env,platform,owners[platform],true);
-  if(event.cron!=='*/5 * * * *'){await record(env,await creator(env));await prune(env);}
-  console.log(JSON.stringify({event:'scheduled_refresh',providers:platforms}));
- }
+}
+
+export async function socialPollerScheduled(event:{cron:string},env:Env):Promise<void>{
+ const platforms=scheduledPlatforms(event.cron);
+ for(const platform of platforms)await lookup(env,platform,owners[platform],true);
+ if(event.cron!=='*/5 * * * *'){await record(env,await creator(env));await prune(env);}
+ console.log(JSON.stringify({event:'scheduled_refresh',providers:platforms}));
+}
+
+export default {
+ fetch: socialPollerFetch,
+ scheduled: socialPollerScheduled
 } satisfies ExportedHandler<Env>;

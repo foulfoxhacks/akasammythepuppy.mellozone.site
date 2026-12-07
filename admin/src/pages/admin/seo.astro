@@ -165,7 +165,8 @@ const tiles = [
         <input type="hidden" name="_csrf" value={identity.csrf}/>
         <input type="hidden" name="do" value="google-property-select"/>
         <label class="field"><span>Active Search Console property</span>
-          <select name="property">
+          <select name="property" required>
+            <option value="" disabled selected={!googleProperties.properties.some((item) => item.siteUrl === google.searchProperty)}>Choose a Search Console property</option>
             {googleProperties.properties.map((item) => <option value={item.siteUrl} selected={item.siteUrl === google.searchProperty}>{item.siteUrl} · {item.permissionLevel}</option>)}
           </select>
         </label>
@@ -184,7 +185,8 @@ const tiles = [
         <input type="hidden" name="_csrf" value={identity.csrf}/>
         <input type="hidden" name="do" value="google-ga4-property-select"/>
         <label class="field"><span>Active GA4 property</span>
-          <select name="property">
+          <select name="property" required>
+            <option value="" disabled selected={!googleAnalyticsProperties.properties.some((item) => item.id === google.analyticsProperty)}>Choose a GA4 property</option>
             {googleAnalyticsProperties.properties.map((item) => <option value={item.id} selected={item.id === google.analyticsProperty}>{item.name} · {item.id}</option>)}
           </select>
         </label>

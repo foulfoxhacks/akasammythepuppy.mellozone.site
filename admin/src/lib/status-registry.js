@@ -36,6 +36,9 @@ export function planStatusMonitorImport(existing = []) {
 // Only explicit JSON metadata can authorize a runtime setting update. This keeps a
 // normal registry import add-only and prevents unrelated hand-edited D1 settings
 // from being overwritten by a later sync.
+const comparable = (value) => value === true || value === 1 || value === '1' ? '1'
+  : value === false || value === 0 || value === '0' ? '0' : String(value ?? '');
+
 const SYNCABLE_FIELDS = new Set([
   'name', 'service_group', 'description', 'owner', 'environment', 'depends_on',
   'kind', 'target', 'method', 'expect_status', 'keyword', 'keyword_mode',
@@ -54,6 +57,7 @@ export function planStatusMonitorSync(existing = []) {
   const skipped = [];
   const missing = [];
   const invalid = [];
+  const visibility = [];
 
   for (const definition of registry.monitors) {
     const fields = Array.isArray(definition.sync_fields) ? [...new Set(definition.sync_fields)] : [];
@@ -67,6 +71,7 @@ export function planStatusMonitorSync(existing = []) {
       skipped.push({ id: definition.id, reason: 'retired' });
       continue;
     }
+    if (fields.includes('public')) visibility.push(definition.id);
     const unsupported = fields.filter((field) => !SYNCABLE_FIELDS.has(field) || definition[field] === undefined);
     if (unsupported.length) {
       invalid.push({ id: definition.id, field: unsupported.join(', '), error: 'The registry declares an unsupported or missing sync field.' });
@@ -80,17 +85,17 @@ export function planStatusMonitorSync(existing = []) {
       invalid.push({ id: definition.id, field: checked.field, error: checked.error });
       continue;
     }
-    const changed = fields.filter((field) => String(current[field] ?? '') !== String(checked.value[field] ?? ''));
+    const changed = fields.filter((field) => comparable(current[field]) !== comparable(checked.value[field]));
     if (changed.length) updates.push({ definition, fields: changed, value: checked.value });
     else skipped.push({ id: definition.id, reason: 'already_current' });
   }
 
-  return { updates, skipped, missing, invalid };
+  return { updates, skipped, missing, invalid, visibility };
 }
 
 /** Apply the whole plan together so a failed sync can be retried without partial writes. */
-export async function applyStatusMonitorSync(db, updates, now = Date.now()) {
-  if (!updates.length) return 0;
+export async function applyStatusMonitorSync(db, updates, now = Date.now(), visibilityIds = []) {
+  if (!updates.length && !visibilityIds.length) return 0;
   const at = new Date(now).toISOString();
   const statements = [];
   const resolutions = [];
@@ -116,7 +121,22 @@ export async function applyStatusMonitorSync(db, updates, now = Date.now()) {
         db.prepare('UPDATE status_state SET open_incident_id = NULL WHERE monitor_id = ? AND changes() = 1').bind(value.id)
       );
     }
-    statements.push(prepareMonitorUpdate(db, value, { now, fields, activeOnly: true }));
+    if (fields.length) statements.push(prepareMonitorUpdate(db, value, { now, fields, activeOnly: true }));
+  }
+  // Incident visibility follows the final public visibility of its linked monitors.
+  // This also removes stale public incidents left behind when a monitor was made private
+  // in an earlier sync, while preserving multi-monitor incidents if any linked service is public.
+  if (visibilityIds.length) {
+    const placeholders = visibilityIds.map(() => '?').join(', ');
+    statements.push(db.prepare(`UPDATE status_incidents SET public = CASE WHEN EXISTS (
+        SELECT 1 FROM json_each(status_incidents.monitor_ids) linked
+        JOIN status_monitors monitor ON monitor.id = linked.value
+        WHERE monitor.public = 1 AND monitor.retired_at IS NULL
+      ) THEN 1 ELSE 0 END
+      WHERE EXISTS (
+        SELECT 1 FROM json_each(status_incidents.monitor_ids) linked
+        WHERE linked.value IN (${placeholders})
+      )`).bind(...visibilityIds));
   }
   const results = await db.batch(statements);
   return resolutions.reduce((count, index) => count + results[index].meta.changes, 0);

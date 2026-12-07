@@ -10,21 +10,27 @@ test('the JSON registry has unique, schema-valid monitor definitions', () => {
   assert.equal(plan.added.length, STATUS_MONITOR_REGISTRY.monitors.length);
 });
 
-test('registry sync is limited to release probes, provider status and heartbeat safety settings', () => {
+test('registry sync explicitly manages public visibility for every service', () => {
   const managed = STATUS_MONITOR_REGISTRY.monitors.filter((monitor) => Array.isArray(monitor.sync_fields) && monitor.sync_fields.length);
-  assert.equal(managed.length, 26);
+  assert.equal(managed.length, 53);
+  assert.ok(managed.every((monitor) => monitor.sync_fields.includes('public')));
 
   const releases = managed.filter((monitor) => monitor.id.startsWith('release-'));
   assert.deepEqual(releases.map((monitor) => monitor.id).sort(), [
-    'release-betteryts',
-    'release-mellogram',
-    'release-tikcord',
-    'release-unitycord'
+    'release-ametherian', 'release-betteryts', 'release-expandvrc', 'release-mellogram',
+    'release-openradio', 'release-seo-index', 'release-tikcord', 'release-unitycord'
   ]);
-  for (const monitor of releases) {
+  const publicReleases = releases.filter((monitor) => monitor.public);
+  assert.deepEqual(publicReleases.map((monitor) => monitor.id).sort(), [
+    'release-betteryts', 'release-mellogram', 'release-tikcord', 'release-unitycord'
+  ]);
+  for (const monitor of publicReleases) {
     assert.equal(monitor.kind, 'http');
     assert.match(monitor.target, /^https:\/\/github\.com\/foulfoxhacks\/.+\/releases\/latest$/);
-    assert.deepEqual(monitor.sync_fields, ['kind', 'target', 'method', 'expect_status', 'json_path', 'json_expect']);
+    assert.deepEqual(monitor.sync_fields, ['kind', 'target', 'method', 'expect_status', 'json_path', 'json_expect', 'public']);
+  }
+  for (const monitor of releases.filter((item) => !item.public)) {
+    assert.equal(monitor.enabled, false, monitor.id);
   }
 
   const heartbeats = managed.filter((monitor) => monitor.kind === 'heartbeat');
@@ -40,11 +46,12 @@ test('registry sync is limited to release probes, provider status and heartbeat 
   assert.equal(provider.json_expect, 'none|minor');
   assert.deepEqual(provider.sync_fields, ['json_expect', 'enabled', 'public']);
   assert.equal(provider.enabled, true);
-  assert.equal(provider.public, false);
+  assert.equal(provider.public, true);
 
   const robots = managed.find((monitor) => monitor.id === 'creator-robots');
   assert.equal(robots.interval_minutes, 15);
-  assert.deepEqual(robots.sync_fields, ['interval_minutes']);
+  assert.deepEqual(robots.sync_fields, ['interval_minutes', 'public']);
+  assert.equal(robots.public, false);
 });
 
 test('existing monitor IDs are skipped without changing their settings', () => {
@@ -112,7 +119,7 @@ test('explicit JSON sync updates only declared fields and leaves runtime/manual 
   assert.equal(plan.updates[0].value.name, 'My custom MelloGram release label');
   assert.equal(plan.updates[0].value.service_group, 'My custom group');
   assert.equal(plan.updates[0].value.enabled, 1);
-  assert.equal(plan.updates[0].value.public, 0);
+  assert.equal(plan.updates[0].value.public, 1);
   assert.equal(plan.updates[0].value.sort_order, 77);
   assert.deepEqual(existing, before, 'planning must not mutate the current D1 record');
   for (const id of ['release-betteryts', 'release-tikcord', 'release-unitycord']) assert.ok(plan.missing.includes(id));
@@ -135,13 +142,15 @@ test('explicit JSON sync pauses uninstrumented heartbeat monitors and provider s
   assert.equal(heartbeatUpdate.value.public, 0);
   assert.equal(heartbeatUpdate.definition.resolve_incident_on_disable, true);
 
-  assert.deepEqual(providerUpdate.fields, ['json_expect']);
+  assert.deepEqual(providerUpdate.fields, ['json_expect', 'public']);
   assert.equal(providerUpdate.value.json_expect, 'none|minor');
+  assert.equal(providerUpdate.value.public, 1);
 
   const robotsUpdate = plan.updates.find((entry) => entry.definition.id === 'creator-robots');
   assert.deepEqual(robotsUpdate.fields, ['interval_minutes']);
   assert.equal(robotsUpdate.value.interval_minutes, 15);
   assert.equal(plan.invalid.length, 0);
+  assert.deepEqual(plan.visibility.sort(), ['creator-publishing', 'creator-robots', 'external-cloudflare'].sort());
 });
 
 test('explicit JSON sync does not update retired monitors or records without sync_fields', () => {

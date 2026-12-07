@@ -1263,7 +1263,7 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.match(await (await get('/admin/status')).text(), /No monitors yet/);
   assert.equal((await post('/admin/status', { do: 'seed' })).status, 403, 'a write without the CSRF token is refused');
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM status_monitors').first()).n, 0);
-  assert.match(await (await post('/admin/status', { do: 'seed', _csrf: ME().csrf })).text(), /Added 52 registry monitors \(15 enabled, 37 paused\)/);
+  assert.match(await (await post('/admin/status', { do: 'seed', _csrf: ME().csrf })).text(), /Added 53 registry monitors \(23 enabled, 30 paused\)/);
   assert.equal((await post('/admin/status', { do: 'sync-registry' })).status, 403, 'a registry sync without CSRF is refused');
   const heartbeatAt = new Date().toISOString();
   const addOpenIncident = async (monitorId, automatic) => {
@@ -1296,12 +1296,17 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   await db.prepare(`UPDATE status_monitors SET kind = 'http', target = 'https://akasammythepuppy.me/' WHERE id = 'creator-social-sync'`).run();
   const manualIncidentId = await addOpenIncident('creator-seo-sync', 0);
   const instrumentedIncidentId = await addOpenIncident('creator-webhooks', 1);
+  const pearconnectIncidentId = await addOpenIncident('pearconnect', 1);
+  const publicCreatorIncidentId = await addOpenIncident('creator-website', 1);
+  await db.prepare('UPDATE status_incidents SET public = 1 WHERE id IN (?, ?, ?, ?, ?, ?)')
+    .bind(heartbeatIncidentId, httpIncidentId, manualIncidentId, instrumentedIncidentId, pearconnectIncidentId, publicCreatorIncidentId).run();
   // A previously used sender can still be in a real outage after the operator rotates its token.
   await db.prepare(`INSERT INTO status_checks (monitor_id, slot, checked_at, outcome, source)
     VALUES ('creator-webhooks', 'historical-call', ?, 'up', 'heartbeat')`).bind(heartbeatAt).run();
   await db.prepare(`UPDATE status_monitors SET json_expect = 'none' WHERE id = 'external-cloudflare'`).run();
   const synced = await (await post('/admin/status', { do: 'sync-registry', _csrf: ME().csrf })).text();
-  assert.match(synced, /Updated 7 JSON-managed monitor\(s\)/);
+  assert.match(synced, /Updated 8 JSON-managed monitor\(s\)/);
+  assert.match(synced, /reconciled public incident visibility for 53 monitor\(s\)/);
   assert.match(synced, /resolved 1 uninstrumented heartbeat incident/);
   const releaseAfterSync = await db.prepare(`SELECT name, kind, target, json_path, interval_minutes FROM status_monitors WHERE id = 'release-mellogram'`).first();
   assert.deepEqual(
@@ -1318,6 +1323,12 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.equal(heartbeatUpdate.state, 'resolved');
   assert.match(heartbeatUpdate.body, /sender\/instrumentation is not configured yet/);
   assert.equal(heartbeatUpdate.author, 'status-registry');
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(heartbeatIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(httpIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(manualIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(instrumentedIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(pearconnectIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(publicCreatorIncidentId).first()).public, 1);
   assert.equal((await db.prepare("SELECT open_incident_id FROM status_state WHERE monitor_id = 'creator-publishing'").first()).open_incident_id, null);
   for (const incidentId of [httpIncidentId, manualIncidentId, instrumentedIncidentId]) {
     assert.equal((await db.prepare('SELECT resolved_at FROM status_incidents WHERE id = ?').bind(incidentId).first()).resolved_at, null);
@@ -1328,6 +1339,16 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.equal(providerAfterSync.json_expect, 'none|minor', 'provider minor state is accepted as degraded');
   const robotsAfterSync = await db.prepare(`SELECT interval_minutes FROM status_monitors WHERE id = 'creator-robots'`).first();
   assert.equal(robotsAfterSync.interval_minutes, 15, 'robots policy availability is checked every 15 minutes');
+  const publicServices = ['foulfoxhacks-web', 'creator-website', 'mello-zone', 'retro-site', 'webtools-site', 'ametherian-web', 'openradio', 'betteryts', 'mellogram-web', 'melloid-web', 'marshmellofoxy-web', 'stratus-social', 'vpm-web', 'external-cloudflare', 'external-github', 'external-npm', 'external-discord', 'external-vrchat', 'release-mellogram', 'release-betteryts', 'release-tikcord', 'release-unitycord'];
+  for (const monitorId of publicServices) {
+    assert.equal((await db.prepare('SELECT public FROM status_monitors WHERE id = ?').bind(monitorId).first()).public, 1, `${monitorId} is a verified current live service`);
+  }
+  const privateServices = ['creator-robots', 'creator-sitemap', 'creator-admin', 'status-public-page', 'status-domain-alias', 'status-feed-api', 'release-openradio', 'release-expandvrc', 'release-ametherian', 'release-seo-index', 'pearconnect', 'creator-publishing', 'mellogram-api', 'expandvrc-api', 'openradio-api'];
+  for (const monitorId of privateServices) {
+    assert.equal((await db.prepare('SELECT public FROM status_monitors WHERE id = ?').bind(monitorId).first()).public, 0, `${monitorId} is internal, planned, unverified, or not current/live`);
+  }
+  assert.deepEqual(await db.prepare("SELECT enabled, public FROM status_monitors WHERE id = 'pearconnect'").first(), {enabled: 0, public: 0});
+
   probeStatus = 200;
   flushed.length = 0;
   const ran = await (await post('/admin/status', { do: 'run', id: 'creator-website', _csrf: ME().csrf })).text();
@@ -1337,7 +1358,7 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.deepEqual([check.source, check.outcome], ['manual', 'up']);
   await post('/admin/status', { do: 'pause', id: 'mello-zone', _csrf: ME().csrf });
   const paused = await (await get('/admin/status?show=paused')).text();
-  assert.match(paused, /aria-current="page">Paused \(38\)/);
+  assert.match(paused, /aria-current="page">Paused \(31\)/);
   assert.match(paused, /Mello Zone/);
   assert.doesNotMatch(paused, /The Foxxo Den/);
   assert.match(paused, /Checking engine/);

@@ -1,0 +1,70 @@
+name: Refresh dependency lockfiles
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "astro/package.json"
+      - "admin/package.json"
+      - "social-poller/package.json"
+      - ".github/workflows/refresh-dependency-lockfiles.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Regenerate lockfiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          for workspace in astro admin social-poller; do
+            (cd "$workspace" && npm install --package-lock-only --ignore-scripts)
+          done
+      - name: Verify patched Undici versions
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const roots = ['astro', 'admin', 'social-poller'];
+          const failures = [];
+          for (const root of roots) {
+            const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+            for (const [name, item] of Object.entries(lock.packages ?? {})) {
+              if (!/(^|\/)node_modules\/undici$/.test(name)) continue;
+              const version = item.version;
+              const [major, minor, patch] = version.split('.').map(Number);
+              const vulnerable = major === 7 && (minor < 30 || (minor === 30 && patch < 4))
+                || major === 8 && (minor < 14 || (minor === 14 && patch < 1));
+              if (vulnerable) failures.push(`${root}: ${name} resolved to ${version}`);
+            }
+          }
+          if (failures.length) {
+            console.error(failures.join('\n'));
+            process.exit(1);
+          }
+          console.log('All lockfile Undici resolutions are on patched 7.x or 8.x releases.');
+          NODE
+      - name: Commit regenerated lockfiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add astro/package-lock.json admin/package-lock.json social-poller/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfiles already current."
+            exit 0
+          fi
+          git commit -m "chore: refresh patched Undici lockfiles"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"

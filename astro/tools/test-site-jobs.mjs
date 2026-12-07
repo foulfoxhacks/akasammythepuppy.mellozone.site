@@ -485,3 +485,10 @@ test('Google sitemap coverage inspects at most ten same-site URLs per batch', as
   assert.equal(inspected,12);
   assert.equal(next.remaining,0);
 });
+
+test('Google index coverage is registered as a daily, bounded site-clock job', async () => {
+  const job = SITE_JOBS.find((item) => item.name === 'google-index-coverage');
+  assert.ok(job);
+  assert.equal(job.everyMinutes, 24 * 60);
+  assert.match(await job.run({}, Date.parse('2026-12-07T12:00:00Z')), /Waiting for Google reporting keys/);
+});

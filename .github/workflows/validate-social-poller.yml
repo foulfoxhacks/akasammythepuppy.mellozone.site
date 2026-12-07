@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - 'maintenance/**'
     paths:
       - "social-poller/**"
       - ".github/workflows/validate-social-poller.yml"

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T00:09:22.667Z",
+  "generatedAt": "2026-12-07T01:10:11.104Z",
   "polledAt": "2026-12-07",
   "itemCount": 16,
   "sources": {
@@ -30,6 +30,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4236fhbyk2f",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "If you care about keeping Android open, head to keepandroidopen.org to learn more and see how…",
+      "text": "If you care about keeping Android open, head to keepandroidopen.org to learn more and see how you can push back. Does this feel like a line that shouldn't be crossed? What would you do if your device freedom was the next thing in question? c.org/nTkj94W2z2",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4236fhbyk2f",
+      "published": "2026-12-07T00:26:59.711Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3zwzptp5s2y",
       "platform": "bluesky",
@@ -141,20 +155,6 @@
       "imageWidth": null,
       "imageHeight": null,
       "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3ovdkq64s2c",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "Good leadership helps people feel confident, not less.",
-      "text": "Good leadership helps people feel confident, not less. 🐾 Be patient with your pups, celebrate small victories, and let everyone grow at their own pace. A little kindness goes a long way. 💙 #Furry #PupCommunity #KeepItMello",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3ovdkq64s2c",
-      "published": "2026-12-02T13:43:13.439Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-4bc41588346422b686.webp",
-      "imageWidth": 1000,
-      "imageHeight": 667,
-      "imageAlt": "Bluesky preview: Good leadership helps people feel confident, not less."
     },
     {
       "id": "JudhEEWhcBE",

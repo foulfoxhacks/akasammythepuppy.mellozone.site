@@ -51,6 +51,6 @@ The Analytics Admin API discovers accessible GA4 properties using the existing `
 - Service-account private keys remain sealed in the existing `ADMIN_GRANTS` KV namespace.
 - Google access tokens are short-lived and are not persisted.
 - Report, property, sitemap and coverage snapshots are sealed before storage.
-- URL Inspection responses are cached for 30 minutes; coverage results are retained for seven-day sampling.
+- URL Inspection responses are cached for 30 minutes; coverage entries are rechecked every seven days.
 - The existing SiteClock runs the daily reporting and coverage jobs. No additional Worker, Cron Trigger, database or dependency is introduced.
 - Clearing the Google credentials also clears the fixed report, property, sitemap and coverage snapshots/selections.

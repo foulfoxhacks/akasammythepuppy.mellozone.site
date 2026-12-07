@@ -2,8 +2,9 @@
 
 Stratus Social remains its own public-facing Worker. The Social Poller collector is now
 a module imported by the creator site's `akasammythepuppy-creator-astro` Worker at
-`/api/social-poller/collector/`; it is no longer deployed as a separate Worker.
-Stratus reaches it through a service binding to the creator Worker. Existing
+`/api/social-poller/collector/`. Stratus reaches it through a service binding to
+the creator Worker. The old Worker is retained temporarily as a rollback target;
+its Cron Triggers have been removed. Existing
 `SNAPSHOTS` KV and `HISTORY` D1 data are retained during the runtime cutover.
 The creator Worker's SiteClock owns the five-minute/hourly profile refreshes and
 the fifteen-minute TikTok handoff cleanup.

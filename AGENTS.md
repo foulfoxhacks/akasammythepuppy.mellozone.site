@@ -54,9 +54,9 @@ For every repository change, including follow-up work:
 31. Data behind the creator site's secrets reaches the console only through the creator Worker's backend at `admin-backend.internal` (`backendRequest`), over the console's `SITE` binding, with the browser's session cookie checked there like any admin page. Never copy a creator secret to the console, and never give that hostname a route.
 32. Every signed-in admin page is the console's. The creator Worker draws only the security check, the sign-in pages and their errors (`admin-ui.js`); do not add signed-in pages there.
 
-## Social poller: `social-poller/` (social-poller and Stratus Social Workers)
+## Social poller and Stratus Social
 
-`social-poller/` holds the `social-poller` Worker (`wrangler.jsonc`; the creator site's `SOCIAL_POLLER` binding to it was removed on 2026-12-02) and the Stratus Social Worker (`wrangler.stratus.jsonc`, `stratussocial.mellozone.site`). It moved here from `foulfoxhacks/social-poller` on 2026-11-26 at commit `309a3bc`; that repository is the history before then. Rules 1, 3, 10 and 14 apply to it as written, with its own `social-poller/CHANGELOG.md` and `social-poller/REGRESSION-LOG.md`, and `social-poller/AGENTS.md` applies inside the folder. In addition:
+`social-poller/src/index.ts` is imported into the creator Worker; it is not a separately deployed Worker. The Stratus Social Worker (`social-poller/wrangler.stratus.jsonc`, `stratussocial.mellozone.site`) calls the creator Worker through its `COLLECTOR` service binding. Existing Social Poller KV/D1 storage is retained during the runtime cutover. The creator Worker's SiteClock owns profile refresh and TikTok handoff cleanup. The source moved here from `foulfoxhacks/social-poller` on 2026-11-26 at commit `309a3bc`; that repository is the history before then. Rules 1, 3, 10 and 14 apply, and `social-poller/AGENTS.md` applies inside the folder. In addition:
 
 33. Before deployment, from `social-poller/`: `npm test`, `npm run check`, `npm run build`, `npm run build:stratus`. The `Validate social-poller` workflow runs these.
 34. D1 schema changes go in its `migrations/`, `oauth/migrations/` or `connections/migrations/` and are applied with `wrangler d1 migrations apply` before the push that needs them, because Workers Builds does not run migrations.

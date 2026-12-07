@@ -382,6 +382,15 @@ test('System inspects the environment and needs a fresh sign-in to create a sche
   const html = await (await get('/admin/system')).text();
   assert.match(html, /<code>SITE_DB<\/code>[\s\S]*?Present/);
   assert.match(html, /Not set up/, 'no tick yet');
+  assert.match(html, /Registered jobs/);
+  assert.match(html, /social-poller-fast/);
+  assert.match(html, /social-poller-history/);
+  assert.match(html, /security-watch/);
+  assert.match(html, /Scheduled workload/);
+  const waiting = await (await get('/admin/system?state=waiting')).text();
+  assert.match(waiting, /Not yet run/);
+  const failed = await (await get('/admin/system?state=failed')).text();
+  assert.match(failed, /No jobs match this filter/);
   const stale = { ...ME(), authAt: now() - 3600 };
   const refused = await post('/admin/system', { do: 'scheduler-token', _csrf: stale.csrf }, stale);
   assert.match(await refused.text(), /needs a fresh sign-in/);

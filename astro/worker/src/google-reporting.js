@@ -6,6 +6,8 @@ import { base64url, encoder, seal, unseal } from './sealed.js';
 const CACHE = 'google-reporting:snapshot:v1';
 const PROPERTY_CACHE = 'google-reporting:properties:v1';
 const PROPERTY_SELECTION = 'google-reporting:property-selection:v1';
+const ANALYTICS_PROPERTY_CACHE = 'google-reporting:analytics-properties:v1';
+const ANALYTICS_PROPERTY_SELECTION = 'google-reporting:analytics-property-selection:v1';
 const SITEMAP_CACHE = 'google-reporting:sitemaps:v1';
 const COVERAGE_CACHE = 'google-reporting:coverage:v1';
 const SCOPES = 'https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly';
@@ -27,10 +29,13 @@ async function credentials(env) {
       .map((name) => readKey(env, name))
   );
   let selection = null;
+  let analyticsSelection = null;
   try { selection = await unseal(env, await env.ADMIN_GRANTS.get(PROPERTY_SELECTION)); } catch {}
+  try { analyticsSelection = await unseal(env, await env.ADMIN_GRANTS.get(ANALYTICS_PROPERTY_SELECTION)); } catch {}
   const search = selection?.email === email && isProperty(selection?.property) ? selection.property : fallbackSearch;
   const ready = Boolean(email && key && isProperty(search));
-  const ga = /^\d{1,20}$/.test(analytics) ? analytics : '';
+  const ga = analyticsSelection?.email === email && /^\d{1,20}$/.test(analyticsSelection?.property)
+    ? analyticsSelection.property : (/^\d{1,20}$/.test(analytics) ? analytics : '');
   const fingerprint = await digest(JSON.stringify([email, key, search, ga]));
   return {email, key, search, analytics: ga, ready, fingerprint};
 }
@@ -147,6 +152,75 @@ export async function selectGoogleProperty(env, property, {fetcher = fetch, now 
   }));
   await Promise.all([CACHE, SITEMAP_CACHE, COVERAGE_CACHE].map((key) => env.ADMIN_GRANTS.delete(key)));
   return {message: 'Active Search Console property changed to ' + property, selected: property};
+}
+
+export async function googleAnalyticsPropertiesStatus(env) {
+  const c = await credentials(env);
+  const saved = c.email && c.key
+    ? await cached(env, ANALYTICS_PROPERTY_CACHE, await digest(c.email), 30 * 60 * 1000, Date.now())
+    : null;
+  return {
+    configured: Boolean(c.email && c.key),
+    locked: Boolean(env.GOOGLE_GA4_PROPERTY),
+    selected: c.analytics,
+    properties: saved?.properties ?? [],
+    fetchedAt: saved?.fetchedAt ?? null
+  };
+}
+
+export async function refreshGoogleAnalyticsProperties(env, {fetcher = fetch, now = Date.now()} = {}) {
+  const c = await credentials(env);
+  if (!c.email || !c.key) return {error: 'Configure the Google reporting service account first'};
+  try {
+    const token = await googleAccessToken(c, fetcher, now);
+    const properties = [];
+    let pageToken = '';
+    for (let page = 0; page < 10; page++) {
+      const query = new URLSearchParams({pageSize: '200'});
+      if (pageToken) query.set('pageToken', pageToken);
+      const result = await requestJson(
+        'https://analyticsadmin.googleapis.com/v1beta/accountSummaries?' + query,
+        {headers: authHeaders(token)},
+        'GA4 properties',
+        fetcher
+      );
+      for (const account of result.accountSummaries ?? []) {
+        for (const property of account.propertySummaries ?? []) {
+          const id = String(property.property ?? '').match(/^properties\/(\d{1,20})$/)?.[1];
+          if (id) properties.push({
+            id,
+            name: String(property.displayName ?? id),
+            type: String(property.propertyType ?? 'PROPERTY'),
+            account: String(account.displayName ?? account.account ?? '')
+          });
+        }
+      }
+      pageToken = String(result.nextPageToken ?? '');
+      if (!pageToken) break;
+    }
+    properties.sort((a, b) => a.name.localeCompare(b.name));
+    const record = await saveCache(env, ANALYTICS_PROPERTY_CACHE, await digest(c.email), {properties}, now);
+    return {message: 'Google Analytics properties refreshed', properties, selected: c.analytics, fetchedAt: record.fetchedAt};
+  } catch (error) {
+    return {error: /^GA4 properties HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : 'Google Analytics properties could not be read'};
+  }
+}
+
+export async function selectGoogleAnalyticsProperty(env, property, {fetcher = fetch, now = Date.now()} = {}) {
+  const c = await credentials(env);
+  if (!c.email || !c.key) return {error: 'Configure the Google reporting service account first'};
+  if (env.GOOGLE_GA4_PROPERTY) return {error: 'The GA4 property is fixed by the Worker environment. Change it there before selecting another property.'};
+  if (typeof property !== 'string' || !/^\d{1,20}$/.test(property)) return {error: 'Choose a valid numeric GA4 property ID'};
+  const result = await refreshGoogleAnalyticsProperties(env, {fetcher, now});
+  if (result.error) return result;
+  if (!result.properties.some((item) => item.id === property)) {
+    return {error: 'That GA4 property is not accessible to the configured service account'};
+  }
+  await env.ADMIN_GRANTS.put(ANALYTICS_PROPERTY_SELECTION, await seal(env, {
+    email: c.email, property, at: new Date(now).toISOString()
+  }));
+  await env.ADMIN_GRANTS.delete(CACHE);
+  return {message: 'Active GA4 property changed to ' + property, selected: property};
 }
 
 function normalizeSitemap(item) {

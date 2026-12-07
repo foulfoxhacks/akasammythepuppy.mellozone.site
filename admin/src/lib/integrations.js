@@ -10,7 +10,7 @@ import { INTEGRATION_REGISTRY } from '../../../astro/worker/src/integration-regi
 export const SITE = 'https://akasammythepuppy.me';
 export const AUTH_LABELS = {
   'oauth2': 'OAuth 2.0', 'oauth2-pkce': 'OAuth 2.0 with PKCE', 'meta-oauth': 'Meta login', 'oidc': 'OpenID Connect',
-  'github-app': 'GitHub App', 'api-key': 'API key', 'bot-token': 'Bot token', 'public-api': 'Public API, no credential', 'not-configured': 'Not set up'
+  'github-app': 'GitHub App', 'service-account': 'Service account', 'api-key': 'API key', 'bot-token': 'Bot token', 'public-api': 'Public API, no credential', 'not-configured': 'Not set up'
 };
 export const CATEGORY_LABELS = {
   social: 'Social', streaming: 'Streaming', video: 'Video', community: 'Community', professional: 'Professional', gaming: 'Gaming',

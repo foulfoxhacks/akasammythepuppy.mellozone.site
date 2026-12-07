@@ -37,6 +37,7 @@ import { escapeHtml, page } from './admin-ui.js';
 import { readSettings, saveSetting } from './site-settings.js';
 import { SIGN_IN, changeKeys, finishSignIn, keyGroups, readyProviders, signInUrl } from './admin-keys.js';
 import { submitChanged } from './indexnow.js';
+import { googleStatus, refreshGoogle } from './google-reporting.js';
 import { readReport } from './seo-history.js';
 import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
@@ -934,6 +935,11 @@ export async function backendRequest(request, env) {
   // The notification centre (admin-notifications.js): everything that needs Sammy, worst first.
   if (path === '/notifications' && !isPost) return json({items: await allNotifications(env, {counts: await tabCounts(env)})});
   if (path === '/report' && !isPost) return json({report: await readReport(env)});
+  if (path === '/google-reporting' && request.method === 'GET') return json(await googleStatus(env));
+  if (path === '/google-reporting/refresh' && isPost) {
+    const result = await refreshGoogle(env);
+    return json(result, result.error ? 400 : 200);
+  }
   if (path === '/indexnow' && isPost) {
     const days = [1, 7, 30].includes(Number(body.days)) ? Number(body.days) : 7;
     return json(await submitChanged(env, days));

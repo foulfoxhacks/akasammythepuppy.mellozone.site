@@ -1,3 +1,5 @@
+// Legacy rollback configuration only. Cron Triggers were removed; do not add scheduled work here.
+// Delete this config after the old Worker is removed from Cloudflare.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "social-poller",

@@ -32,6 +32,7 @@ import { sendToIndexNow, sitemapPages } from './indexnow.js';
 import { EVIDENCE, commitMessage, evidenceText, publishEntry, scheduleEntry } from './scheduled-publishing.js';
 import { refreshSocialFeed } from './social-feed.js';
 import { refreshSocialMetrics } from './social-metrics.js';
+import { socialPollerScheduled } from '../../../social-poller/src/index.ts';
 import { runSecurityWatch } from './security-watch.js';
 import { recordSeoSnapshot } from './seo-history.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
@@ -181,6 +182,8 @@ export const SITE_JOBS = [
   {name: 'indexnow', everyMinutes: 60, run: indexNowChanged},
   {name: 'social-feed', everyMinutes: 60, run: (env, now) => refreshSocialFeed(env, now)},
   {name: 'social-metrics', everyMinutes: 60, run: (env, now) => refreshSocialMetrics(env, now)},
+  {name: 'social-poller-fast', everyMinutes: 5, run: (env) => socialPollerScheduled({cron: '*/5 * * * *'}, env)},
+  {name: 'social-poller-history', everyMinutes: 60, run: (env) => socialPollerScheduled({cron: '47 * * * *'}, env)},
   {name: 'admin-search', everyMinutes: 30, run: rebuildAdminSearch},
   {name: 'security-watch', everyMinutes: 360, run: (env, now) => runSecurityWatch(env, now)},
   {name: 'status-monitors', everyMinutes: 1, run: (env, now) => runStatusClock(env, now)},

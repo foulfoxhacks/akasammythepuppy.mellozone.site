@@ -86,4 +86,5 @@ export default {
   if(response.status===429)headers.set('retry-after','60');
   if(request.method==='HEAD')await response.body?.cancel();
   return new Response(request.method==='HEAD'?null:response.body,{status:response.status,headers});
- },\n} satisfies ExportedHandler<StratusEnv>;
+ }
+} satisfies ExportedHandler<StratusEnv>;

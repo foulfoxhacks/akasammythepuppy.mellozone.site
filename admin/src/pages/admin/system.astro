@@ -5,7 +5,7 @@ import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import { freshlySignedIn } from '../../lib/identity.js';
 import { inspectEnvironment, measureHealth } from '../../lib/environment.js';
-import { TICK_FRESH_MS, createSchedulerToken, jobStates, lastTick, schedulerTokenInfo } from '../../lib/jobs.js';
+import { TICK_FRESH_MS, createSchedulerToken, jobHealth, jobStates, lastTick, schedulerTokenInfo } from '../../lib/jobs.js';
 
 const identity = Astro.locals.identity;
 let newToken = null;
@@ -40,13 +40,21 @@ const when = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { timeZone: '
 const tickFresh = tick && Date.now() - Date.parse(tick.polled_at) < TICK_FRESH_MS;
 const tickUrl = new URL('/admin/api/cron/tick', env.SITE_ORIGIN ?? Astro.url.origin).href;
 const fresh = freshlySignedIn(identity);
+const now = Date.now();
+const states = jobs.map(job => ({...job, health: jobHealth(job, now)}));
+const counts = Object.fromEntries(['ok', 'failed', 'overdue', 'waiting', 'attention', 'unknown', 'unlisted'].map(key => [key, states.filter(job => job.health === key).length]));
+const filter = Astro.url.searchParams.get('state') ?? 'all';
+const selected = Object.hasOwn(counts, filter) ? filter : 'all';
+const visibleJobs = selected === 'all' ? states : states.filter(job => job.health === selected);
+const labels = {ok:'OK', failed:'Failed', overdue:'Overdue', waiting:'Not yet run', attention:'Needs attention', unknown:'Unknown', unlisted:'Unlisted record'};
+const estimatedRuns = states.filter(job => job.registered && job.everyMinutes > 0).reduce((sum, job) => sum + 1440 / job.everyMinutes, 0);
 const ms = (value) => (value === null ? 'Not reachable' : `${value} ms`);
 ---
 <Admin title="System" crumbs={[{ label: 'System' }]}>
   <div class="page-head">
     <div>
       <h1>System</h1>
-      <p class="sub">What this console runs on, whether it’s healthy, and its scheduled jobs.</p>
+      <p class="sub">Runtime health, scheduled automation, configuration and operational diagnostics.</p>
     </div>
   </div>
   {message && <p class="notice bad" role="alert">{message}{!fresh && <> <a href="/admin/reauth?next=/admin/system">Sign in again</a></>}</p>}
@@ -58,6 +66,13 @@ const ms = (value) => (value === null ? 'Not reachable' : `${value} ms`);
       <p class="stat">{tick ? (tickFresh ? 'Running' : 'Quiet') : 'Not set up'}</p>
       <p class="sub">{tick ? `Last tick ${when(tick.polled_at)}, from ${tick.source === 'site-clock' ? 'the site’s own clock' : 'the backup scheduler'}.` : 'Nothing has called the tick yet.'}</p>
     </section>
+  </div>
+
+  <div class="grid">
+    <section class="panel"><h2>Registered jobs</h2><p class="stat">{states.length - counts.unlisted}</p><p class="sub">{counts.unlisted} additional database records</p></section>
+    <section class="panel"><h2>Last run OK</h2><p class="stat">{counts.ok}</p><p class="sub">Latest recorded results, not historical uptime</p></section>
+    <section class="panel"><h2>Needs review</h2><p class="stat">{states.length - counts.ok}</p><p class="sub">Failed, overdue, uninitialized or unlisted jobs</p></section>
+    <section class="panel"><h2>Scheduled workload</h2><p class="stat">{Math.round(estimatedRuns).toLocaleString('en-US')}/day</p><p class="sub">Nominal job runs, not Cloudflare requests or billing. Retries and internal operations excluded.</p></section>
   </div>
 
   <section class="panel" aria-labelledby="scheduler-title">
@@ -78,16 +93,22 @@ const ms = (value) => (value === null ? 'Not reachable' : `${value} ms`);
       <button class={token ? 'ghost' : ''} type="submit">{token ? 'Replace the token' : 'Create a token'}</button>
       {!fresh && <p class="sub">This needs a sign-in from the last 15 minutes. <a href="/admin/reauth?next=/admin/system">Sign in again</a></p>}
     </form>
+    <nav aria-label="Filter scheduled jobs" class="spaced">
+      <a class="tag" aria-current={selected === 'all' ? 'page' : undefined} href="/admin/system">All ({states.length})</a>
+      {Object.keys(counts).map(key => <a class="tag" aria-current={selected === key ? 'page' : undefined} href={`/admin/system?state=${key}`}>{labels[key]} ({counts[key]})</a>)}
+    </nav>
+    <p class="sub">Overdue means the next scheduled time passed more than two minutes ago. Unlisted records may belong to an older or newer deployment; they are not counted as active schedules.</p>
     <div class="table-wrap spaced">
       <table>
         <thead><tr><th scope="col">Job</th><th scope="col">Every</th><th scope="col">Last run</th><th scope="col">Result</th><th scope="col">Next</th></tr></thead>
         <tbody>
-          {jobs.map((job) => (
+          {visibleJobs.length === 0 && <tr><td colspan="5">No jobs match this filter.</td></tr>}
+          {visibleJobs.map((job) => (
             <tr>
-              <td data-label="Job">{job.label}</td>
+              <td data-label="Job">{job.label}<br/><small><code>{job.name}</code> · {job.registered ? (job.site ? "Creator Worker" : "Admin Worker") : "Unlisted owner"}</small></td>
               <td data-label="Every">{job.everyMinutes >= 1440 ? `${job.everyMinutes / 1440} day` : `${job.everyMinutes} min`}</td>
               <td data-label="Last run">{when(job.state?.last_run_at)}</td>
-              <td data-label="Result">{job.state?.last_status ? <span class:list={['tag', job.state.last_status === 'ok' ? 'ok' : 'bad']}>{job.state.last_status}</span> : '—'}{job.state?.last_detail && <small> {job.state.last_detail}</small>}</td>
+              <td data-label="Result"><span class:list={['tag', job.health === 'ok' ? 'ok' : job.health === 'failed' ? 'bad' : 'warn']}>{labels[job.health]}</span>{job.state?.last_detail && <small> {job.state.last_detail}</small>}</td>
               <td data-label="Next">{job.state ? when(job.state.next_run_at) : 'On the first tick'}</td>
             </tr>
           ))}
@@ -96,9 +117,20 @@ const ms = (value) => (value === null ? 'Not reachable' : `${value} ms`);
     </div>
   </section>
 
+  <section class="panel" aria-labelledby="diagnostics-title">
+    <h2 id="diagnostics-title">Operational diagnostics</h2>
+    <p class="sub">Detailed evidence is available in the existing consoles. This page does not expose secret values or claim to inspect bindings belonging to the other Worker.</p>
+    <div class="grid">
+      <div><h3>Reliability</h3><p><a href="/admin/status">Status monitors</a> · <a href="/admin/status/incidents">Incidents</a></p></div>
+      <div><h3>Automation</h3><p><a href="/admin/events">Internal events</a> · <a href="/admin/webhooks">Webhook delivery</a></p></div>
+      <div><h3>Integrations</h3><p><a href="/admin/connections">Connections</a> · <a href="/admin/audience">Audience</a></p></div>
+      <div><h3>Infrastructure</h3><p><a href="/admin/security">Security</a> · <a href="/admin/deploys">Deployments</a> · <a href="/admin/backup">Backup</a></p></div>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="env-title">
     <h2 id="env-title">Environment</h2>
-    <p class="sub">The bindings and settings this Worker expects. Values are never shown.</p>
+    <p class="sub">The private Admin Worker’s own bindings and settings. Creator Worker bindings and secrets must be verified separately. Values are never shown.</p>
     <div class="table-wrap spaced">
       <table>
         <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Used for</th></tr></thead>

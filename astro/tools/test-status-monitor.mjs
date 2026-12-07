@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import {
   acceptHeartbeat, checkMaintenance, checkMonitor, checkTarget, createIncident, getIncident, getMonitor, hostProblem, incidentUpdates, isStale, listIncidents,
   newHeartbeatToken, nextState, overall, runDueMonitors, runMonitorNow, runProbe, saveMaintenance, saveMonitor, statusMatcher, valueAt, windowStats, dailyHistories,
-  engineHealth, workloadBudget, retireMonitor, setIncidentFollowUp, addIncidentUpdate, listMonitors
+  engineHealth, workloadBudget, retireMonitor, setIncidentFollowUp, addIncidentUpdate, listMonitors, setMonitorEnabled
 } from '../worker/src/status-monitor.js';
 import { availableAt, channelWants, checkChannel, sampleEvent, checkDestination, formatMessage, queueEvent, renderTemplate, replayDelivery, saveChannel } from '../worker/src/notify-events.js';
 import { checkSchedule, fromLocalInput, nextRun, runSchedules, saveSchedule, toLocalInput } from '../worker/src/notify-schedules.js';
@@ -239,6 +239,40 @@ test('issuing a heartbeat token gives the producer its full first-call grace win
   assert.equal(saved.heartbeat_token_sha256 !== null, true);
   assert.equal(saved.state, 'unknown');
   assert.equal(saved.last_heartbeat_at, null);
+});
+
+test('heartbeat token rotation preserves unresolved incidents until successful recovery evidence', async () => {
+  const env = environment();
+  const monitor = await addMonitor(env, {id: 'rotated-down', kind: 'heartbeat', target: '', interval_minutes: '15', heartbeat_grace_minutes: '10', fail_threshold: '1'});
+  const incident = await createIncident(env.SITE_DB, {title: 'Heartbeat missed', monitorIds: [monitor.id], body: 'No call-in', author: 'status-clock', automatic: true, notify: false, now: NOW});
+  env.SITE_DB.raw.prepare(`UPDATE status_state SET state = 'down', consecutive_failures = 1, since = ?, open_incident_id = ? WHERE monitor_id = ?`)
+    .run(new Date(NOW - 60000).toISOString(), incident.id, monitor.id);
+  const issuedAt = NOW + 1000;
+  await newHeartbeatToken(env.SITE_DB, monitor.id, {now: issuedAt});
+  const rotated = await getMonitor(env.SITE_DB, monitor.id);
+  assert.equal(rotated.state, 'down');
+  assert.equal(rotated.consecutive_failures, 1);
+  assert.equal(rotated.open_incident_id, incident.id);
+  assert.equal((await getIncident(env.SITE_DB, incident.id)).resolved_at, null);
+  const due = Date.parse(rotated.next_due_at);
+  assert.equal(due, issuedAt + 25 * 60000);
+  await runDueMonitors(env, {now: due, fetchImpl: async () => { throw new Error('heartbeat monitors must not fetch'); }, clock: () => due});
+  assert.equal((await getMonitor(env.SITE_DB, monitor.id)).state, 'down');
+  assert.equal((await getIncident(env.SITE_DB, incident.id)).resolved_at, null);
+});
+
+test('saving and resuming a newly tokened heartbeat preserves its first-call grace deadline', async () => {
+  const env = environment();
+  const monitor = await addMonitor(env, {id: 'grace-deadline', kind: 'heartbeat', target: '', interval_minutes: '15', heartbeat_grace_minutes: '10'});
+  const issuedAt = NOW + 2000;
+  await newHeartbeatToken(env.SITE_DB, monitor.id, {now: issuedAt});
+  const deadline = (await getMonitor(env.SITE_DB, monitor.id)).next_due_at;
+  const beforeDeadline = issuedAt + 60000;
+  const current = await getMonitor(env.SITE_DB, monitor.id);
+  await saveMonitor(env.SITE_DB, {...current, name: 'Edited heartbeat'}, {now: beforeDeadline});
+  assert.equal((await getMonitor(env.SITE_DB, monitor.id)).next_due_at, deadline);
+  await setMonitorEnabled(env.SITE_DB, monitor.id, true, beforeDeadline + 1000);
+  assert.equal((await getMonitor(env.SITE_DB, monitor.id)).next_due_at, deadline);
 });
 
 test('a state with no recent evidence is shown as unknown', () => {

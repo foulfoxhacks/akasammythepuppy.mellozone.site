@@ -1,5 +1,5 @@
 import registry from './status-monitor-registry.json' with { type: 'json' };
-import { checkMonitor } from '../../../astro/worker/src/status-monitor.js';
+import { checkMonitor, prepareMonitorUpdate } from '../../../astro/worker/src/status-monitor.js';
 
 export const STATUS_MONITOR_REGISTRY = registry;
 
@@ -47,7 +47,7 @@ const SYNCABLE_FIELDS = new Set([
 /**
  * Build an explicit update plan for existing, active monitors whose JSON definition
  * declares sync_fields. D1 state and check history are not part of the returned
- * configuration value and are never modified by saveMonitor.
+ * configuration value.
  */
 export function planStatusMonitorSync(existing = []) {
   const updates = [];
@@ -86,4 +86,38 @@ export function planStatusMonitorSync(existing = []) {
   }
 
   return { updates, skipped, missing, invalid };
+}
+
+/** Apply the whole plan together so a failed sync can be retried without partial writes. */
+export async function applyStatusMonitorSync(db, updates, now = Date.now()) {
+  if (!updates.length) return 0;
+  const at = new Date(now).toISOString();
+  const statements = [];
+  const resolutions = [];
+  // Read the current kind, enabled state and call history inside the batch, before pausing.
+  const eligible = `SELECT i.id FROM status_incidents i
+    JOIN status_state s ON s.open_incident_id = i.id
+    JOIN status_monitors m ON m.id = s.monitor_id
+    WHERE m.id = ? AND m.kind = 'heartbeat' AND m.enabled = 1 AND m.retired_at IS NULL
+      AND i.automatic = 1 AND i.resolved_at IS NULL AND i.monitor_ids = json_array(m.id)
+      AND s.last_heartbeat_at IS NULL
+      AND NOT EXISTS (SELECT 1 FROM status_checks WHERE monitor_id = m.id AND source = 'heartbeat')`;
+  for (const { definition, fields, value } of updates) {
+    if (definition.resolve_incident_on_disable && fields.includes('enabled') && !value.enabled && value.kind === 'heartbeat') {
+      statements.push(db.prepare(`INSERT INTO status_incident_updates (incident_id, at, state, body, author)
+        SELECT id, ?, 'resolved', ?, 'status-registry' FROM (${eligible})`)
+        .bind(at, 'This heartbeat monitor was paused by an explicit registry sync because its sender/instrumentation is not configured yet. The missing call-in did not independently confirm that the application was down. The monitor remains paused and private until its heartbeat sender is deployed.', value.id));
+      resolutions.push(statements.length);
+      statements.push(
+        db.prepare(`UPDATE status_incidents SET state = 'resolved', resolved_at = ?, updated_at = ?,
+          next_update_at = NULL, acknowledged_at = COALESCE(acknowledged_at, ?) WHERE id IN (${eligible})`)
+          .bind(at, at, at, value.id),
+        // Only detach the monitor when the immediately preceding incident update resolved it.
+        db.prepare('UPDATE status_state SET open_incident_id = NULL WHERE monitor_id = ? AND changes() = 1').bind(value.id)
+      );
+    }
+    statements.push(prepareMonitorUpdate(db, value, { now, fields, activeOnly: true }));
+  }
+  const results = await db.batch(statements);
+  return resolutions.reduce((count, index) => count + results[index].meta.changes, 0);
 }

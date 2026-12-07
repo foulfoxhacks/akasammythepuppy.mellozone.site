@@ -230,6 +230,7 @@ jobs:
 
       # Worker CSP imports the exact inline-script hashes emitted by postbuild.
       - name: Run Worker regression tests
+        timeout-minutes: 20
         run: npm run test:worker
 
       - name: Audit rendered release

@@ -1,5 +1,18 @@
 # Screaming Frog follow-up regression log
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a4566925d12436b3cc020af6c5d805c71d6023ce206f68a9b3f32c7a6011730a -->
+
+## Heartbeat registry sync and provider status — 2026-12-07
+
+- The heartbeat regression tried to read a due time from the form settings, which do not contain that field. It now reads the stored due time. The feed image dimension check now selects a fixture that has an image. The Worker test step reports each result and has a 20-minute limit.
+- A failed incident write could leave earlier registry changes in place without an audit entry. All settings, incident resolutions, and timeline entries in a sync now commit together. Incident cleanup is limited to an automatic incident that belongs to a monitor still configured as a heartbeat and with no recorded call-in.
+- The creator Worker tests passed, including provider degradation, token rotation and a full pause and resume within the first call window. The built admin test passed with a forced incident write failure. It confirmed that the entire sync rolls back, a retry succeeds, and unrelated incidents stay open.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Localized project breadcrumbs and retro profile — 2026-12-05
 
 - The localized project directory referenced the English breadcrumb ID while defining a localized list. The new check reproduced this for all seven languages.

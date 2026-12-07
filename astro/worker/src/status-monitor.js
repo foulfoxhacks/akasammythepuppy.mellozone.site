@@ -212,13 +212,30 @@ export async function saveMonitor(db, value, {now = Date.now(), creating = false
     await db.prepare(`INSERT INTO status_state (monitor_id, state, since) VALUES (?, 'unknown', ?) ON CONFLICT(monitor_id) DO NOTHING`).bind(value.id, at).run();
     return;
   }
-  await db.prepare(`UPDATE status_monitors SET ${MONITOR_COLUMNS.map((column) => `${column} = ?`).join(', ')},
-      next_due_at = ?, revision = revision + 1, updated_at = ? WHERE id = ?`)
-    .bind(...MONITOR_COLUMNS.map((column) => value[column]), at, at, value.id).run();
+  await prepareMonitorUpdate(db, value, {now}).run();
+}
+
+// Editing or pausing a newly tokened heartbeat must not shorten its first-call window.
+const FIRST_HEARTBEAT_DEADLINE = `kind = 'heartbeat' AND heartbeat_token_sha256 IS NOT NULL AND next_due_at > ?
+  AND NOT EXISTS (SELECT 1 FROM status_state WHERE monitor_id = status_monitors.id AND last_heartbeat_at IS NOT NULL)`;
+
+/** Prepare an update of validated settings so callers can include it in a D1 batch. */
+export function prepareMonitorUpdate(db, value, {now = Date.now(), fields = MONITOR_COLUMNS, activeOnly = false} = {}) {
+  if (!fields.length || fields.some((field) => !MONITOR_COLUMNS.includes(field))) throw new Error('Invalid monitor update fields.');
+  const at = iso(now);
+  const keepHeartbeatKind = !fields.includes('kind') || value.kind === 'heartbeat';
+  return db.prepare(`UPDATE status_monitors SET ${fields.map((field) => `${field} = ?`).join(', ')},
+      next_due_at = CASE WHEN ? = 1 AND ${FIRST_HEARTBEAT_DEADLINE} THEN next_due_at ELSE ? END,
+      revision = revision + 1, updated_at = ? WHERE id = ?${activeOnly ? ' AND retired_at IS NULL' : ''}`)
+    .bind(...fields.map((field) => value[field]), keepHeartbeatKind ? 1 : 0, at, at, at, value.id);
 }
 
 export async function setMonitorEnabled(db, id, enabled, now = Date.now()) {
-  await db.prepare('UPDATE status_monitors SET enabled = ?, next_due_at = ?, updated_at = ? WHERE id = ? AND retired_at IS NULL').bind(enabled ? 1 : 0, iso(now), iso(now), id).run();
+  const at = iso(now);
+  await db.prepare(`UPDATE status_monitors SET enabled = ?,
+    next_due_at = CASE WHEN ${FIRST_HEARTBEAT_DEADLINE} THEN next_due_at ELSE ? END,
+    updated_at = ? WHERE id = ? AND retired_at IS NULL`)
+    .bind(enabled ? 1 : 0, at, at, at, id).run();
 }
 
 /**
@@ -254,10 +271,28 @@ export async function deleteMonitor(db, id, now = Date.now()) {
 export const sha256 = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 
 /** A new heartbeat token for a monitor. Only its hash is kept; the token is shown once. */
-export async function newHeartbeatToken(db, id) {
+export async function newHeartbeatToken(db, id, {now = Date.now()} = {}) {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   const token = `hb_${btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}`;
-  await db.prepare('UPDATE status_monitors SET heartbeat_token_sha256 = ? WHERE id = ?').bind(await sha256(token), id).run();
+  const monitor = await db.prepare('SELECT kind, interval_minutes, heartbeat_grace_minutes FROM status_monitors WHERE id = ?').bind(id).first();
+  if (!monitor || monitor.kind !== 'heartbeat') throw new Error('That heartbeat monitor no longer exists.');
+  const firstDue = now + (monitor.interval_minutes + monitor.heartbeat_grace_minutes) * 60000;
+  await db.prepare('UPDATE status_monitors SET heartbeat_token_sha256 = ?, next_due_at = ? WHERE id = ?')
+    .bind(await sha256(token), iso(firstDue), id).run();
+  // A newly issued (or rotated) token starts a fresh verification window. Do not inherit a
+  // previous token's last call or immediately report the new integration as down.
+  await db.prepare(`INSERT INTO status_state (monitor_id, state, since, last_heartbeat_at, last_heartbeat_seq, last_checked_at, last_outcome, last_reason,
+      consecutive_failures, consecutive_successes, consecutive_slow)
+    VALUES (?, 'unknown', ?, NULL, NULL, NULL, NULL, 'Waiting for the first heartbeat', 0, 0, 0)
+    ON CONFLICT(monitor_id) DO UPDATE SET
+      state = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.state ELSE 'unknown' END,
+      since = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.since ELSE excluded.since END,
+      last_heartbeat_at = NULL, last_heartbeat_seq = NULL, last_checked_at = NULL, last_outcome = NULL,
+      last_reason = excluded.last_reason,
+      consecutive_failures = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.consecutive_failures ELSE 0 END,
+      consecutive_successes = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.consecutive_successes ELSE 0 END,
+      consecutive_slow = CASE WHEN status_state.open_incident_id IS NOT NULL THEN status_state.consecutive_slow ELSE 0 END`)
+    .bind(id, iso(now)).run();
   return token;
 }
 
@@ -332,9 +367,20 @@ export async function runProbe(monitor, {fetchImpl = fetch, clock = () => Date.n
       try { data = JSON.parse(text); } catch { return outcome('down', 'The answer isn’t JSON (or is over 64 KB)', {statusCode: response.status, latencyMs: clock() - started}); }
       const found = valueAt(data, monitor.json_path);
       const label = monitor.json_path || 'The answer';
-      if (monitor.json_expect ? String(found) !== monitor.json_expect : !found) {
-        const seen = found === undefined ? 'missing' : JSON.stringify(found).slice(0, 60);
-        return outcome('down', monitor.json_expect ? `${label} is ${seen}, expected ${monitor.json_expect}` : `${label} is ${found === undefined ? 'missing' : 'empty or false'}`, {statusCode: response.status, latencyMs: clock() - started});
+      // JSON expectations may be written as "healthy|degraded". The first value is
+      // healthy; later values are accepted but reported as degraded. All other values
+      // remain failures. A single value keeps the original exact-match behavior.
+      const expected = monitor.json_expect ? String(monitor.json_expect).split('|').map((part) => part.trim()).filter(Boolean) : [];
+      const seen = found === undefined ? 'missing' : JSON.stringify(found).slice(0, 60);
+      if (expected.length > 1) {
+        if (String(found) !== expected[0]) {
+          if (expected.slice(1).includes(String(found))) {
+            return outcome('degraded', `${label} is ${seen} (degraded; expected ${expected[0]})`, {statusCode: response.status, latencyMs: clock() - started});
+          }
+          return outcome('down', `${label} is ${seen}, expected ${expected[0]} (degraded values: ${expected.slice(1).join(', ')})`, {statusCode: response.status, latencyMs: clock() - started});
+        }
+      } else if (expected.length === 1 ? String(found) !== expected[0] : !found) {
+        return outcome('down', expected.length ? `${label} is ${seen}, expected ${expected[0]}` : `${label} is ${found === undefined ? 'missing' : 'empty or false'}`, {statusCode: response.status, latencyMs: clock() - started});
       }
     } else {
       discard(response);
@@ -421,8 +467,8 @@ export function nextState(previous, check, monitor) {
   let transition = null;
   if (state !== prior) {
     if (state === 'down') transition = 'down';
-    else if (prior === 'down') transition = 'up';
     else if (state === 'degraded') transition = 'degraded';
+    else if (prior === 'down') transition = 'up';
     else if (prior === 'degraded') transition = 'recovered';
     else if (prior === 'unknown') transition = 'known';
   }
@@ -748,6 +794,11 @@ export async function runDueMonitors(env, {now = Date.now(), limit = 4, concurre
   return inParallel(results, concurrency, async (monitor) => {
     const slot = await claim(db, monitor, now);
     if (!slot) return {id: monitor.id, skipped: true};
+    // A heartbeat without a token cannot possibly call in. Keep it unknown, advance its schedule,
+    // and avoid manufacturing an outage or incident while the registry sync is pending.
+    if (monitor.kind === 'heartbeat' && !monitor.heartbeat_token_sha256) {
+      return {id: monitor.id, skipped: true, reason: 'heartbeat_not_configured'};
+    }
     const check = await runProbe(monitor, {fetchImpl, clock});
     const maintenance = windows.find((window) => coversMonitor(window, monitor.id)) ?? null;
     const state = await recordResult(db, monitor, check, {slot, source: 'schedule', now: clock(), maintenance});
@@ -760,6 +811,9 @@ export async function runMonitorNow(env, id, {fetchImpl = fetch, clock = () => D
   const db = env.SITE_DB;
   const monitor = await getMonitor(db, id);
   if (!monitor) return {error: 'not_found'};
+  if (monitor.kind === 'heartbeat') {
+    return {skipped: true, reason: 'Heartbeat monitors report in by calling their private heartbeat URL; a manual check cannot create that evidence.'};
+  }
   const check = await runProbe(monitor, {fetchImpl, clock});
   const now = clock();
   const maintenance = (await activeMaintenance(db, now)).find((window) => coversMonitor(window, monitor.id)) ?? null;

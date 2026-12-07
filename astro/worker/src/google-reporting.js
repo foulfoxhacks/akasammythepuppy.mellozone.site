@@ -32,9 +32,10 @@ async function credentials(env) {
   let analyticsSelection = null;
   try { selection = await unseal(env, await env.ADMIN_GRANTS.get(PROPERTY_SELECTION)); } catch {}
   try { analyticsSelection = await unseal(env, await env.ADMIN_GRANTS.get(ANALYTICS_PROPERTY_SELECTION)); } catch {}
-  const search = selection?.email === email && isProperty(selection?.property) ? selection.property : fallbackSearch;
+  const search = !env.GOOGLE_SEARCH_PROPERTY && selection?.email === email && isProperty(selection?.property)
+    ? selection.property : fallbackSearch;
   const ready = Boolean(email && key && isProperty(search));
-  const ga = analyticsSelection?.email === email && /^\d{1,20}$/.test(analyticsSelection?.property)
+  const ga = !env.GOOGLE_GA4_PROPERTY && analyticsSelection?.email === email && /^\d{1,20}$/.test(analyticsSelection?.property)
     ? analyticsSelection.property : (/^\d{1,20}$/.test(analytics) ? analytics : '');
   const fingerprint = await digest(JSON.stringify([email, key, search, ga]));
   return {email, key, search, analytics: ga, ready, fingerprint};

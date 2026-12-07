@@ -310,13 +310,14 @@ npm run check
 npm run build
 ```
 
-The Stratus Worker is the only Worker deployed from this folder. The Social Poller
-collector is imported by the creator Worker; do not create or deploy a separate
-`social-poller` Worker. Its existing `SNAPSHOTS` KV namespace and `HISTORY` D1
-database are bound to the creator Worker, and its refresh jobs run on SiteClock.
-The existing `OAUTH_HANDOFFS` D1 database remains bound to Stratus and the creator
-Worker for scheduled expiry cleanup. Do not recreate these resources or apply
-duplicate migrations.
+Stratus remains the public-facing Worker. The legacy `social-poller` Worker is
+retained temporarily as a rollback target, but Stratus reads and owner imports now
+use the creator Worker. Its old five-minute/hourly Cron Triggers have been removed;
+SiteClock owns those refreshes. Do not add new functionality to the legacy Worker.
+Its existing `SNAPSHOTS` KV namespace and `HISTORY` D1 database are bound to the
+creator Worker. The existing `OAUTH_HANDOFFS` D1 database remains bound to Stratus
+and the creator Worker for scheduled expiry cleanup. Do not recreate these
+resources or apply duplicate migrations.
 
 Before cutover, set the creator Worker's `IMPORT_TOKEN` secret to the same value
 as the GitHub Actions `SOCIAL_POLLER_IMPORT_TOKEN` secret. Cloudflare secrets
@@ -328,9 +329,10 @@ value at the private prompt. The import API fails closed until this secret is co
 Deployment order: deploy the creator Worker first, smoke-test
 `/api/social-poller/collector/health` and the Stratus read APIs, then deploy
 Stratus with its `COLLECTOR` binding pointing at
-`akasammythepuppy-creator-astro`. Keep the old Social Poller deployment available
-as rollback until imports, profile lookups, history, content samples and embeds
-have been verified. Only then delete the old `social-poller` Worker in Cloudflare.
+`akasammythepuppy-creator-astro`. The legacy Worker can be deployed once with its
+Cron Triggers removed, then kept briefly as rollback until imports, profile
+lookups, history, content samples and embeds have been verified. Only then delete
+the old `social-poller` Worker and its Workers Builds project in Cloudflare.
 No secrets or production Cloudflare resources are changed by repository tests.
 
 CI validates tests, generated Stratus Worker types and the Stratus deployment dry

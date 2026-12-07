@@ -1,6 +1,6 @@
 # Social Poller module and Stratus Social change discipline
 
-- `social-poller/src/index.ts` is a module imported by `astro/worker/src/worker.js`; do not deploy it as an independent Worker.
+- `social-poller/src/index.ts` is imported by `astro/worker/src/worker.js`. The old Worker config is rollback-only during cutover; its Cron Triggers are removed, and it must be deleted after live verification.
 - Stratus Social remains a separate public Worker and calls the creator Worker through the `COLLECTOR` service binding.
 - The creator Worker's SiteClock owns public profile refresh schedules and Stratus TikTok handoff retention. Do not add Cron Triggers for those jobs.
 - Preserve the existing `SNAPSHOTS` KV and `HISTORY` D1 data until a separately tested storage migration is approved.

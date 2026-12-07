@@ -466,7 +466,8 @@ export async function googleReports(c, token, fetcher = fetch, now = Date.now())
   // Search Console data commonly arrives with a 2–3 day delay. Keep a 90-day daily history.
   const rangeDays = 90;
   const endDate = day(now - 3 * DAY);
-  const startDate = day(now - (rangeDays + 2) * DAY);
+  const [endYear, endMonth, endDay] = endDate.split('-').map(Number);
+  const startDate = new Date(Date.UTC(endYear, endMonth - 1, endDay - (rangeDays - 1))).toISOString().slice(0, 10);
   const headers = {...authHeaders(token), 'content-type': 'application/json'};
   const post = (url, body, label) => requestJson(url, {
     method: 'POST', headers, body: JSON.stringify(body)

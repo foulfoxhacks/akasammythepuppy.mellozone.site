@@ -53,9 +53,9 @@ const flagged = pages.filter(VIEWS.issues[1]).length;
 const listed = pages.filter(VIEWS.sitemap[1]).length;
 const rows = pages.filter(VIEWS[view][1]);
 const KINDS = [
-  ['seo', 'SEO', 'Can search engines index and understand each page'],
-  ['geo', 'GEO', 'Can AI answers quote and credit each page (generative engines)'],
-  ['aeo', 'AEO', 'Does each page answer questions directly (answer boxes and voice)']
+  ['seo', 'SEO', 'Internal checks for technical discoverability and page metadata'],
+  ['geo', 'GEO', 'Internal checks for content structure and citation readiness, not observed AI citations'],
+  ['aeo', 'AEO', 'Internal checks for answer-oriented content, not measured answer placements']
 ];
 const scores = report?.scores ?? null;
 const tone = (value) => (value >= 90 ? 'ok' : value >= 50 ? 'warn' : 'bad');
@@ -71,12 +71,19 @@ const tiles = [
 <Admin title="SEO" crumbs={[{ label: 'Site' }, { label: 'SEO' }]}>
   <div class="page-head">
     <div>
-      <h1>SEO</h1>
+      <h1>Search visibility &amp; readiness</h1>
       {report && <p class="sub">Page checks from build <code>{report.build}</code> on {when(report.generatedAt)}. Titles over {report.limits.title} characters and descriptions outside {report.limits.descriptionMin} to {report.limits.descriptionMax} are flagged.</p>}
     </div>
   </div>
   {error && <p class="notice bad" role="alert">{error}</p>}
   {message && <p class="notice" role="status">{message}</p>}
+
+  <section class="panel" aria-labelledby="external-evidence-title">
+    <h2 id="external-evidence-title">External search evidence</h2>
+    <p class="sub">The readiness scores and history below come from the site build, not search-provider measurements. Sitemap membership is not confirmation of indexing, and IndexNow acceptance is not confirmation of a crawl.</p>
+    <p>This page does not yet collect provider analytics. Use the official reports to verify indexed URLs, clicks, impressions, crawler activity and generative search visibility.</p>
+    <p><a href="https://search.google.com/search-console?resource_id=sc-domain%3Aakasammythepuppy.me">Google Search Console</a> · <a href="https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fakasammythepuppy.me%2F">Bing Webmaster Tools</a> · <a href="https://analytics.google.com/">Google Analytics</a></p>
+  </section>
 
   {failed ? (
     <State kind="error" title="The SEO report couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
@@ -113,7 +120,7 @@ const tiles = [
           ) : <p class="sub">No snapshots yet. The site’s seo-history job stores one a day once migration 0007 is applied.</p>}
         </section>
         <section class="panel" aria-labelledby="coverage-title">
-          <div class="panel-head"><h2 id="coverage-title">Pages over time</h2></div>
+          <div class="panel-head"><h2 id="coverage-title">Build and sitemap inventory over time</h2></div>
           {history.length ? <TrendChart title="Pages checked, in the root sitemap and needing a look, by day" series={coverage} /> : <p class="sub">Fills in with the daily snapshots.</p>}
         </section>
       </div>

@@ -1296,12 +1296,17 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   await db.prepare(`UPDATE status_monitors SET kind = 'http', target = 'https://akasammythepuppy.me/' WHERE id = 'creator-social-sync'`).run();
   const manualIncidentId = await addOpenIncident('creator-seo-sync', 0);
   const instrumentedIncidentId = await addOpenIncident('creator-webhooks', 1);
+  const pearconnectIncidentId = await addOpenIncident('pearconnect', 1);
+  const publicCreatorIncidentId = await addOpenIncident('creator-website', 1);
+  await db.prepare('UPDATE status_incidents SET public = 1 WHERE id IN (?, ?, ?, ?, ?, ?)')
+    .bind(heartbeatIncidentId, httpIncidentId, manualIncidentId, instrumentedIncidentId, pearconnectIncidentId, publicCreatorIncidentId).run();
   // A previously used sender can still be in a real outage after the operator rotates its token.
   await db.prepare(`INSERT INTO status_checks (monitor_id, slot, checked_at, outcome, source)
     VALUES ('creator-webhooks', 'historical-call', ?, 'up', 'heartbeat')`).bind(heartbeatAt).run();
   await db.prepare(`UPDATE status_monitors SET json_expect = 'none' WHERE id = 'external-cloudflare'`).run();
   const synced = await (await post('/admin/status', { do: 'sync-registry', _csrf: ME().csrf })).text();
-  assert.match(synced, /Updated 7 JSON-managed monitor\(s\)/);
+  assert.match(synced, /Updated 8 JSON-managed monitor\(s\)/);
+  assert.match(synced, /reconciled public incident visibility for 53 monitor\(s\)/);
   assert.match(synced, /resolved 1 uninstrumented heartbeat incident/);
   const releaseAfterSync = await db.prepare(`SELECT name, kind, target, json_path, interval_minutes FROM status_monitors WHERE id = 'release-mellogram'`).first();
   assert.deepEqual(
@@ -1318,6 +1323,12 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.equal(heartbeatUpdate.state, 'resolved');
   assert.match(heartbeatUpdate.body, /sender\/instrumentation is not configured yet/);
   assert.equal(heartbeatUpdate.author, 'status-registry');
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(heartbeatIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(httpIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(manualIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(instrumentedIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(pearconnectIncidentId).first()).public, 0);
+  assert.equal((await db.prepare('SELECT public FROM status_incidents WHERE id = ?').bind(publicCreatorIncidentId).first()).public, 1);
   assert.equal((await db.prepare("SELECT open_incident_id FROM status_state WHERE monitor_id = 'creator-publishing'").first()).open_incident_id, null);
   for (const incidentId of [httpIncidentId, manualIncidentId, instrumentedIncidentId]) {
     assert.equal((await db.prepare('SELECT resolved_at FROM status_incidents WHERE id = ?').bind(incidentId).first()).resolved_at, null);

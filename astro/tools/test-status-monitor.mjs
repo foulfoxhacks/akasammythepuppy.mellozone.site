@@ -201,7 +201,8 @@ test('heartbeats need the token and a growing sequence; silence is an outage', a
 test('unconfigured heartbeat monitors stay unknown and are skipped by scheduled and manual checks', async () => {
   const env = environment();
   const monitor = await addMonitor(env, {id: 'unconfigured-job', kind: 'heartbeat', target: '', interval_minutes: '15'});
-  const due = Date.parse(monitor.next_due_at);
+  const savedMonitor = await getMonitor(env.SITE_DB, monitor.id);
+  const due = Date.parse(savedMonitor.next_due_at);
   const results = await runDueMonitors(env, {now: due, fetchImpl: async () => { throw new Error('heartbeat checks must never fetch'); }, clock: () => due});
   assert.deepEqual(results, [{id: 'unconfigured-job', skipped: true, reason: 'heartbeat_not_configured'}]);
   assert.equal((await getMonitor(env.SITE_DB, monitor.id)).state, 'unknown');

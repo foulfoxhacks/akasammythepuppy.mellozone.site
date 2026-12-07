@@ -1,7 +1,7 @@
 name: Validate social-poller
 
-# The social-poller and Stratus Social Workers, moved here from foulfoxhacks/social-poller on
-# 2026-11-26. Workers Builds deploys them from social-poller/; this runs their checks.
+# Stratus Social is deployed from social-poller/. Its collector modules are imported by the
+# creator Worker; there is no separate Social Poller deployment.
 on:
   push:
     branches:
@@ -36,4 +36,3 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm run build
-      - run: npm run build:stratus

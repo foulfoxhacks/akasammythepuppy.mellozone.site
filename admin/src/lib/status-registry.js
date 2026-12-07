@@ -13,7 +13,6 @@ export function planStatusMonitorImport(existing = []) {
   const added = [];
   const skipped = [];
   const invalid = [];
-  const visibility = [];
 
   for (const definition of registry.monitors) {
     if (staged.some((monitor) => monitor.id === definition.id)) {
@@ -55,6 +54,7 @@ export function planStatusMonitorSync(existing = []) {
   const skipped = [];
   const missing = [];
   const invalid = [];
+  const visibility = [];
 
   for (const definition of registry.monitors) {
     const fields = Array.isArray(definition.sync_fields) ? [...new Set(definition.sync_fields)] : [];
@@ -68,6 +68,7 @@ export function planStatusMonitorSync(existing = []) {
       skipped.push({ id: definition.id, reason: 'retired' });
       continue;
     }
+    if (fields.includes('public')) visibility.push(definition.id);
     const unsupported = fields.filter((field) => !SYNCABLE_FIELDS.has(field) || definition[field] === undefined);
     if (unsupported.length) {
       invalid.push({ id: definition.id, field: unsupported.join(', '), error: 'The registry declares an unsupported or missing sync field.' });

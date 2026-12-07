@@ -394,8 +394,9 @@ test('system inventory includes all current creator jobs and discovers unlisted 
   for (const name of names) assert.equal(JOBS.find(job => job.name === name)?.site, true);
   const rows = [{name:'future-job', every_minutes:20, last_status:'ok'}];
   const states = await jobStates({prepare: () => ({all: async () => ({results:rows})})});
-  assert.equal(states.filter(job => job.registered).length, 15);
+  assert.equal(states.filter(job => job.registered).length, 16);
   assert.equal(JOBS.find(job => job.name === 'google-reporting')?.site, true);
+  assert.equal(JOBS.find(job => job.name === 'google-index-coverage')?.everyMinutes, 1440);
   assert.equal(states.find(job => job.name === 'future-job').registered, false);
   assert.equal(jobHealth(states.find(job => job.name === 'future-job')), 'unlisted');
   assert.equal(jobHealth(states.find(job => job.name === 'social-poller-fast')), 'waiting');

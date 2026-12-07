@@ -13,6 +13,7 @@ export function planStatusMonitorImport(existing = []) {
   const added = [];
   const skipped = [];
   const invalid = [];
+  const visibility = [];
 
   for (const definition of registry.monitors) {
     if (staged.some((monitor) => monitor.id === definition.id)) {
@@ -85,12 +86,12 @@ export function planStatusMonitorSync(existing = []) {
     else skipped.push({ id: definition.id, reason: 'already_current' });
   }
 
-  return { updates, skipped, missing, invalid };
+  return { updates, skipped, missing, invalid, visibility };
 }
 
 /** Apply the whole plan together so a failed sync can be retried without partial writes. */
-export async function applyStatusMonitorSync(db, updates, now = Date.now()) {
-  if (!updates.length) return 0;
+export async function applyStatusMonitorSync(db, updates, now = Date.now(), visibilityIds = []) {
+  if (!updates.length && !visibilityIds.length) return 0;
   const at = new Date(now).toISOString();
   const statements = [];
   const resolutions = [];
@@ -116,7 +117,22 @@ export async function applyStatusMonitorSync(db, updates, now = Date.now()) {
         db.prepare('UPDATE status_state SET open_incident_id = NULL WHERE monitor_id = ? AND changes() = 1').bind(value.id)
       );
     }
-    statements.push(prepareMonitorUpdate(db, value, { now, fields, activeOnly: true }));
+    if (fields.length) statements.push(prepareMonitorUpdate(db, value, { now, fields, activeOnly: true }));
+  }
+  // Incident visibility follows the final public visibility of its linked monitors.
+  // This also removes stale public incidents left behind when a monitor was made private
+  // in an earlier sync, while preserving multi-monitor incidents if any linked service is public.
+  if (visibilityIds.length) {
+    const placeholders = visibilityIds.map(() => '?').join(', ');
+    statements.push(db.prepare(`UPDATE status_incidents SET public = CASE WHEN EXISTS (
+        SELECT 1 FROM json_each(status_incidents.monitor_ids) linked
+        JOIN status_monitors monitor ON monitor.id = linked.value
+        WHERE monitor.public = 1 AND monitor.retired_at IS NULL
+      ) THEN 1 ELSE 0 END
+      WHERE EXISTS (
+        SELECT 1 FROM json_each(status_incidents.monitor_ids) linked
+        WHERE linked.value IN (${placeholders})
+      )`).bind(...visibilityIds));
   }
   const results = await db.batch(statements);
   return resolutions.reduce((count, index) => count + results[index].meta.changes, 0);

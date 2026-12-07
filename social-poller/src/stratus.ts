@@ -11,7 +11,7 @@ const html=(body:string,status=200)=>new Response(body,{status,headers:{'content
 // Analytics remain read-only. A separate expiring handoff DB stores encrypted
 // authorization codes; provider secrets/tokens never enter this Worker.
 async function collect(env:StratusEnv,path:string):Promise<Response>{
- return env.COLLECTOR.fetch(new Request('https://social-poller.internal'+path,{method:'GET',signal:AbortSignal.timeout(12000)}));
+ return env.COLLECTOR.fetch(new Request('https://creator-social.internal/api/social-poller/collector'+path,{method:'GET',signal:AbortSignal.timeout(12000)}));
 }
 async function data<T>(env:StratusEnv,path:string):Promise<T>{
  const response=await collect(env,path);
@@ -30,7 +30,7 @@ async function route(request:Request,env:StratusEnv):Promise<Response>{
  if(path==='/app.css')return new Response(chartSummaryCss+stratusCss+creatorThemeCss,{headers:{'content-type':'text/css; charset=utf-8'}});
  if(path==='/motion.js')return new Response(motionScript,{headers:{'content-type':'text/javascript; charset=utf-8'}});
  if(path==='/widget-refresh.js')return new Response("setInterval(()=>{if(!document.hidden)location.reload()},300000)",{headers:{'content-type':'text/javascript; charset=utf-8'}});
- if(path==='/health')return json({service:'stratus-social',version:'0.1.0',status:'ok',collector:'social-poller',mode:'read_only_beta'});
+ if(path==='/health')return json({service:'stratus-social',version:'0.1.0',status:'ok',collector:'creator-worker',mode:'read_only_beta'});
  if(path==='/robots.txt')return new Response(`User-agent: *\nAllow: /\nDisallow: /v1/\nDisallow: /widget\nSitemap: ${STRATUS_ORIGIN}/sitemap.xml\n`,{headers:{'content-type':'text/plain; charset=utf-8'}});
  if(path==='/sitemap.xml')return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/docs/','/status/'].map(p=>`<url><loc>${STRATUS_ORIGIN}${p}</loc></url>`).join('')}</urlset>`,{headers:{'content-type':'application/xml'}});
  if(['/docs','/status'].includes(path))return new Response(null,{status:308,headers:{location:path+'/'}});

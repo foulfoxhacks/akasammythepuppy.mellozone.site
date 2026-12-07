@@ -391,7 +391,7 @@ export async function googleCoverageStatus(env) {
     property: c.search,
     total: coverage.total ?? 0,
     inspected: coverage.items.length,
-    remaining: Math.max(0, (coverage.total ?? 0) - coverage.items.length),
+    remaining: Number.isFinite(coverage.remaining) ? coverage.remaining : Math.max(0, (coverage.total ?? 0) - coverage.items.length),
     fetchedAt: coverage.fetchedAt ?? null,
     items: coverage.items.slice(-100).reverse()
   };
@@ -414,7 +414,7 @@ export async function inspectSitemapBatch(env, {fetcher = fetch, now = Date.now(
     return !item || !Number.isFinite(age) || age >= staleAfter || item.error;
   }).slice(0, Math.min(10, Math.max(1, Number(limit) || 10)));
   if (!due.length) {
-    const next = {...coverage, total: urls.length, fetchedAt: new Date(now).toISOString()};
+    const next = {...coverage, total: urls.length, remaining: 0, fetchedAt: new Date(now).toISOString()};
     await env.ADMIN_GRANTS.put(COVERAGE_CACHE, await seal(env, next));
     return {message: 'All current sitemap URLs have a recent inspection (within seven days).', total: urls.length, inspected: previous.size, remaining: 0, items: coverage.items.slice(-100).reverse()};
   }
@@ -437,12 +437,12 @@ export async function inspectSitemapBatch(env, {fetcher = fetch, now = Date.now(
   const merged = new Map(coverage.items.map((item) => [item.url, item]));
   for (const item of inspected) merged.set(item.url, item);
   const items = [...merged.values()].sort((a, b) => Date.parse(a.checkedAt) - Date.parse(b.checkedAt)).slice(-500);
-  const record = {...coverage, property: c.search, total: urls.length, items, fetchedAt: new Date(now).toISOString()};
-  await env.ADMIN_GRANTS.put(COVERAGE_CACHE, await seal(env, record));
   const remaining = urls.filter((url) => {
     const item = merged.get(url);
     return !item || item.error || now - Date.parse(item.checkedAt) >= staleAfter;
   }).length;
+  const record = {...coverage, property: c.search, total: urls.length, remaining, items, fetchedAt: new Date(now).toISOString()};
+  await env.ADMIN_GRANTS.put(COVERAGE_CACHE, await seal(env, record));
   return {
     message: 'Inspected ' + inspected.length + ' sitemap URLs using Google URL Inspection.',
     total: urls.length,

@@ -18,7 +18,7 @@ The version-controlled manifest is:
 2. Merge and deploy the Creator Site changes.
 3. Open `/admin/status`.
 4. Select **Import JSON registry** to add missing monitor IDs.
-5. Select **Sync JSON-managed settings** to apply only the fields explicitly listed in a definition's `sync_fields` array.
+5. Select **Sync JSON-managed settings** to apply only fields explicitly listed in a definition's `sync_fields` array.
 6. The site clock runs enabled checks on their configured intervals. A synced monitor is made due for a fresh check.
 
 The JSON file is not mounted as a live runtime file. D1 remains the runtime store. A normal import is add-only and never overwrites existing IDs. The separate sync action is an explicit, auditable update operation limited to the per-monitor `sync_fields` allowlist. A manual admin edit is not written back to JSON; if a field is listed in `sync_fields`, the next explicit sync will restore the JSON value for that field.
@@ -29,17 +29,33 @@ The JSON file is not mounted as a live runtime file. D1 remains the runtime stor
 - The sync planner validates the resulting monitor through the same `checkMonitor` rules used by the manual editor.
 - Fields not listed in `sync_fields` remain as currently configured in D1.
 - Retired monitors are skipped and are not restored.
-- Monitor state, check history, daily totals and incident relationships are preserved. The update only writes monitor configuration columns.
-- Updated monitors are scheduled for a fresh check.
-- Invalid definitions are reported and not updated.
-- The registry import and sync actions are separately written to the admin audit log.
+- Monitor state, check history and daily totals are preserved.
+- The registry marks heartbeat monitors without deployed senders as disabled and private. Their explicit sync updates only `enabled` and `public`.
+- When such a sync pauses a previously enabled heartbeat monitor, it closes only that monitor's own open automatic incident, and only if the incident is still unresolved and marked automatic. The incident timeline records that no sender/instrumentation was configured and that the missing call-in did not establish an application outage. Manual incidents are never closed by this behavior.
+- The registry sync and any incident resolution are written to the admin audit log.
 - No D1 migration is needed.
+
+## JSON provider status values
+
+A JSON monitor's `json_expect` can use either one exact value or a pipe-separated pair:
+
+- `healthy`: exact match; all other values are down (existing behavior).
+- `healthy|degraded`: the first value is up, the second value is accepted as degraded, and all other values are down.
+- Blank: the JSON path must be present and not false (existing behavior).
+
+The Cloudflare provider monitor uses `status.indicator` with `none|minor`: `none` is Up, `minor` is Degraded, and values such as `major`, `critical`, or `maintenance` remain Down. This avoids reporting a provider's partial service degradation as a complete outage.
 
 ## GitHub release probes
 
-The four project release monitors use GitHub's browser-facing `/releases/latest` pages as HTTP probes. The status Worker received HTTP 403 responses from the unauthenticated GitHub REST API endpoints, even though the repositories have public latest-release records. The HTML release pages avoid relying on the REST API's unauthenticated request allowance. Their first probe after sync must still be reviewed in the live admin dashboard.
+The four GitHub release monitors use GitHub's browser-facing `/releases/latest` pages as HTTP probes. The status Worker previously received HTTP 403 responses from the unauthenticated GitHub REST API endpoints, even though the repositories have public latest-release records. The HTML release pages avoid relying on the REST API's unauthenticated request allowance. Their first probe after sync must still be reviewed in the live admin dashboard.
 
-Only these fields are synchronized for the four release monitors: `kind`, `target`, `method`, `expect_status`, `json_path`, and `json_expect`. Their enabled state, visibility, interval, name, ownership and impact remain as currently configured in D1.
+Only these fields are synchronized for the four release monitors: `kind`, `target`, `method`, `expect_status`, `json_path`, and `json_expect`. Their enabled state, visibility, interval, labels, ownership and impact remain as currently configured in D1.
+
+## Other explicitly managed settings
+
+- All 20 heartbeat definitions sync only `enabled` and `public`. They remain paused/private until their senders are deployed. If an enabled heartbeat is paused by this sync, its own automatic incident is closed with an explanatory timeline entry; manual incidents are not touched.
+- The Cloudflare provider monitor syncs only `json_expect`, `enabled`, and `public`. Its `none|minor` expectation maps the provider's minor state to Degraded.
+- Creator robots.txt syncs only `interval_minutes`, changing the check cadence from daily to every 15 minutes. It remains enabled and private so the recent 522 can be confirmed or cleared promptly.
 
 ## Verification states
 
@@ -72,4 +88,4 @@ npm run build
 npm run test:built
 ```
 
-The tests verify schema compatibility, unique IDs, add-only import behavior, explicit sync field boundaries, preservation of check history, paused/private defaults for unverified services, and the CritterVerse exclusion.
+The tests verify schema compatibility, unique IDs, add-only import behavior, explicit sync field boundaries, preservation of check history, safe closure of automatic heartbeat incidents when their senders are absent, degraded JSON provider states, paused/private defaults for unverified services, and the CritterVerse exclusion.

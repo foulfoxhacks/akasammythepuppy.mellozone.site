@@ -10,7 +10,7 @@ import { backendJson } from '../../lib/backend.js';
 import { when } from '../../lib/format.js';
 import { STATE_LABELS, consoleState, every, kindLabel, pct, sparkBars, targetLabel } from '../../lib/status-ui.js';
 import { STATUS_MONITOR_REGISTRY, planStatusMonitorImport, planStatusMonitorSync } from '../../lib/status-registry.js';
-import { activeMaintenance, dailyHistories, duration, engineHealth, listIncidents, listMonitors, overall, retireMonitor, runMonitorNow, saveMonitor, setMonitorEnabled, upcomingMaintenance, windowStats } from '../../../../astro/worker/src/status-monitor.js';
+import { activeMaintenance, addIncidentUpdate, dailyHistories, duration, engineHealth, getIncident, listIncidents, listMonitors, overall, retireMonitor, runMonitorNow, saveMonitor, setMonitorEnabled, upcomingMaintenance, windowStats } from '../../../../astro/worker/src/status-monitor.js';
 
 const identity = Astro.locals.identity;
 const db = env.SITE_DB;
@@ -35,18 +35,23 @@ if (Astro.request.method === 'POST') {
     if (action === 'run') {
       const result = await runMonitorNow(env, id);
       if (result.error) { error = 'That monitor no longer exists.'; Astro.response.status = 404; }
-      else {
+      else if (result.skipped) {
+        message = `Skipped ${id}: ${result.reason}`;
+        Astro.locals.audit = { action: 'status.monitor.run', target: id, detail: { skipped: true } };
+      } else {
         await flush();
         message = `Checked ${id}: ${result.check.outcome}${result.check.reason ? ` (${result.check.reason})` : ''}${result.check.latencyMs !== null ? ` in ${result.check.latencyMs} ms` : ''}.`;
         Astro.locals.audit = { action: 'status.monitor.run', target: id, detail: { outcome: result.check.outcome } };
       }
     } else if (action === 'run-all') {
-      const monitors = (await listMonitors(db)).filter((monitor) => monitor.enabled);
+      const enabled = (await listMonitors(db)).filter((monitor) => monitor.enabled);
+      const monitors = enabled.filter((monitor) => monitor.kind !== 'heartbeat');
+      const skipped = enabled.length - monitors.length;
       const results = await inBatches(monitors, 4, (monitor) => runMonitorNow(env, monitor.id));
       await flush();
       const failing = results.filter((result) => result.check?.outcome === 'down').length;
-      message = `Checked ${monitors.length} ${monitors.length === 1 ? 'monitor' : 'monitors'} now: ${failing ? `${failing} failing` : 'all answering'}.`;
-      Astro.locals.audit = { action: 'status.monitor.run_all', target: 'monitors', detail: { count: monitors.length, failing } };
+      message = `Checked ${monitors.length} endpoint monitors now: ${failing ? `${failing} failing` : 'all answering'}; skipped ${skipped} heartbeat monitor(s), which must call in themselves.`;
+      Astro.locals.audit = { action: 'status.monitor.run_all', target: 'monitors', detail: { count: monitors.length, skippedHeartbeats: skipped, failing } };
     } else if (action === 'pause' || action === 'resume') {
       await setMonitorEnabled(db, id, action === 'resume');
       message = action === 'resume' ? `${id} is checked again, starting within a minute.` : `${id} is paused. It shows as unknown on the status page until resumed.`;
@@ -69,11 +74,30 @@ if (Astro.request.method === 'POST') {
     } else if (action === 'sync-registry') {
       const [existing, retiredRecords] = await Promise.all([listMonitors(db), listMonitors(db, { retired: true })]);
       const plan = planStatusMonitorSync([...existing, ...retiredRecords]);
-      for (const entry of plan.updates) await saveMonitor(db, entry.value);
+      let resolvedIncidents = 0;
+      for (const entry of plan.updates) {
+        const before = existing.find((monitor) => monitor.id === entry.definition.id);
+        await saveMonitor(db, entry.value);
+        // A heartbeat without a sender is not evidence of an application outage. When
+        // the explicit registry sync pauses that monitor, close only its own automatic
+        // incident and leave a durable explanation in the incident timeline.
+        if (entry.definition.resolve_incident_on_disable && before?.enabled && !entry.value.enabled && before.open_incident_id) {
+          const incident = await getIncident(db, before.open_incident_id);
+          if (incident?.automatic && !incident.resolved_at) {
+            await addIncidentUpdate(db, incident.id, {
+              state: 'resolved',
+              body: 'This heartbeat monitor was paused by an explicit registry sync because its sender/instrumentation is not configured yet. The missing call-in did not independently confirm that the application was down. The monitor remains paused and private until its heartbeat sender is deployed.',
+              author: 'status-registry',
+              notify: false
+            });
+            resolvedIncidents += 1;
+          }
+        }
+      }
       const changed = plan.updates.map((entry) => `${entry.definition.id} (${entry.fields.join(', ')})`).join('; ');
       const invalid = plan.invalid.length ? `; invalid: ${plan.invalid.map((entry) => entry.id).join(', ')}` : '';
-      message = `Updated ${plan.updates.length} JSON-managed monitor(s)${changed ? `: ${changed}` : ''}; skipped ${plan.skipped.length}; missing ${plan.missing.length}${invalid}. Monitor state, check history, daily totals and incidents were preserved. Updated monitors are due for a fresh check.`;
-      Astro.locals.audit = { action: 'status.monitor.registry_sync', target: 'monitors', detail: { updated: plan.updates.length, skipped: plan.skipped.length, missing: plan.missing.length, invalid: plan.invalid.length, fields: plan.updates.map((entry) => ({ id: entry.definition.id, fields: entry.fields })) } };
+      message = `Updated ${plan.updates.length} JSON-managed monitor(s)${changed ? `: ${changed}` : ''}; skipped ${plan.skipped.length}; missing ${plan.missing.length}; resolved ${resolvedIncidents} uninstrumented heartbeat incident(s)${invalid}. Check history and daily totals were preserved. Updated monitors are due for a fresh check.`;
+      Astro.locals.audit = { action: 'status.monitor.registry_sync', target: 'monitors', detail: { updated: plan.updates.length, skipped: plan.skipped.length, missing: plan.missing.length, invalid: plan.invalid.length, resolved_incidents: resolvedIncidents, fields: plan.updates.map((entry) => ({ id: entry.definition.id, fields: entry.fields })) } };
     } else {
       error = 'That change wasn’t recognised.';
       Astro.response.status = 400;
@@ -130,7 +154,7 @@ const uptimeTitle = (stats) => (stats.ratio === null ? 'No checks yet' : `${pct(
     <div>
       <h1>Status monitors</h1>
       <p class="sub">What the public <a href="/status/">status page</a> shows. The site’s clock checks each monitor when it is due, records results, opens and resolves incidents, and sends alerts to configured webhook channels.</p>
-      <p class="sub">Versioned registry: <code>admin/src/lib/status-monitor-registry.json</code>. Import adds missing monitor IDs only. The separate sync action updates only fields explicitly listed in each monitor’s <code>sync_fields</code>; check history and incidents stay in D1. Unverified services are added paused and private.</p>
+      <p class="sub">Versioned registry: <code>admin/src/lib/status-monitor-registry.json</code>. Import adds missing monitor IDs only. Sync updates only each monitor’s declared <code>sync_fields</code>. Check history and daily totals stay in D1; explicitly marked automatic incidents for uninstrumented heartbeats are closed with an explanation when those monitors are paused. Unverified services are added paused and private.</p>
     </div>
     <div class="actions">
       <a class="button" href="/admin/status/monitors/new">Add a monitor</a>

@@ -91,7 +91,7 @@ test('a snapshot that breaks the build rules is never served', async () => {
     'no items': JSON.stringify({ ...fresh('social'), items: [] }),
     'plain-HTTP link': JSON.stringify({ ...fresh('social'), items: [{ ...packaged.social.items[0], url: 'http://example.com/' }] }),
     'hotlinked image': JSON.stringify({ ...fresh('social'), items: [{ ...packaged.social.items[0], image: 'https://evil.example/x.webp' }] }),
-    'image without size': JSON.stringify({ ...fresh('social'), items: [{ ...packaged.social.items[0], imageWidth: 0 }] }),
+    'image without size': JSON.stringify({ ...fresh('social'), items: [{ ...packaged.social.items.find((item) => item.image), imageWidth: 0 }] }),
     'unknown platform': JSON.stringify({ ...fresh('social'), items: [{ ...packaged.social.items[0], platform: 'myspace' }] }),
     'dated in the future': JSON.stringify({ ...fresh('social'), generatedAt: new Date(Date.now() + 3600000).toISOString() })
   };

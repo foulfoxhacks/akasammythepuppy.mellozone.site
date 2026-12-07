@@ -10,7 +10,7 @@ import { encodeIdentity, freshlySignedIn, readIdentity } from '../src/lib/identi
 import { ROUTES, allows, can, requirementFor } from '../src/lib/permissions.js';
 import { ipPrefix, listAudit, purgeOldAudit, writeAudit } from '../src/lib/audit.js';
 import { describeDevice, listSessions, purgeOldSessions, revokeOthers, revokeSession } from '../src/lib/sessions.js';
-import { JOBS, createSchedulerToken, lastTick, tick, validSchedulerToken } from '../src/lib/jobs.js';
+import { JOBS, createSchedulerToken, jobStates, jobHealth, lastTick, tick, validSchedulerToken } from '../src/lib/jobs.js';
 import { readPreferences, savePreferences } from '../src/lib/preferences.js';
 import { inspectEnvironment } from '../src/lib/environment.js';
 import { GROUPS, paletteEntries, visibleGroups } from '../src/lib/navigation.js';
@@ -387,4 +387,24 @@ test('the Security page rates a finding by NVD first, then the advisory, and cou
   const counts = severityCounts([{severity: 'HIGH'}, {nvd: {severity: 'HIGH'}}, {}]);
   assert.deepEqual(counts, {critical: 0, high: 2, medium: 0, low: 0, unrated: 1});
   assert.equal(requirementFor('/admin/security', 'POST'), 'settings:manage:all');
+});
+
+test('system inventory includes all current creator jobs and discovers unlisted records without executing them', async () => {
+  const names = ['social-feed','social-metrics','social-poller-fast','social-poller-history','stratus-handoff-retention','admin-search','security-watch'];
+  for (const name of names) assert.equal(JOBS.find(job => job.name === name)?.site, true);
+  const rows = [{name:'future-job', every_minutes:20, last_status:'ok'}];
+  const states = await jobStates({prepare: () => ({all: async () => ({results:rows})})});
+  assert.equal(states.filter(job => job.registered).length, 14);
+  assert.equal(states.find(job => job.name === 'future-job').registered, false);
+  assert.equal(jobHealth(states.find(job => job.name === 'future-job')), 'unlisted');
+  assert.equal(jobHealth(states.find(job => job.name === 'social-poller-fast')), 'waiting');
+});
+test('system health distinguishes recorded outcomes and overdue schedules', () => {
+  const now = Date.parse('2026-12-07T20:00:00Z');
+  const state = {last_run_at:'2026-12-07T19:55:00Z', next_run_at:'2026-12-07T20:05:00Z', last_status:'ok'};
+  const job = {registered:true,state};
+  assert.equal(jobHealth(job,now),'ok');
+  assert.equal(jobHealth({...job,state:{...state,last_status:'failed'}},now),'failed');
+  assert.equal(jobHealth(job,now+8*60000),'overdue');
+  assert.equal(jobHealth({...job,state:{...state,last_detail:'Waiting for migration'}},now),'attention');
 });

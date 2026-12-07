@@ -1328,6 +1328,16 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.equal(providerAfterSync.json_expect, 'none|minor', 'provider minor state is accepted as degraded');
   const robotsAfterSync = await db.prepare(`SELECT interval_minutes FROM status_monitors WHERE id = 'creator-robots'`).first();
   assert.equal(robotsAfterSync.interval_minutes, 15, 'robots policy availability is checked every 15 minutes');
+  const publicServices = ['foulfoxhacks-web', 'creator-website', 'mello-zone', 'retro-site', 'webtools-site', 'openradio', 'betteryts', 'mellogram-web', 'melloid-web', 'marshmellofoxy-web', 'stratus-social', 'vpm-web', 'external-cloudflare', 'external-github', 'external-npm', 'external-discord', 'external-vrchat', 'release-mellogram', 'release-betteryts', 'release-tikcord', 'release-unitycord'];
+  for (const monitorId of publicServices) {
+    assert.equal((await db.prepare('SELECT public FROM status_monitors WHERE id = ?').bind(monitorId).first()).public, 1, `${monitorId} is a verified current live service`);
+  }
+  const privateServices = ['creator-robots', 'creator-sitemap', 'creator-admin', 'status-public-page', 'status-domain-alias', 'status-feed-api', 'release-openradio', 'release-expandvrc', 'release-ametherian', 'release-seo-index', 'pearconnect', 'creator-publishing', 'mellogram-api', 'expandvrc-api', 'openradio-api'];
+  for (const monitorId of privateServices) {
+    assert.equal((await db.prepare('SELECT public FROM status_monitors WHERE id = ?').bind(monitorId).first()).public, 0, `${monitorId} is internal, planned, unverified, or not current/live`);
+  }
+  assert.deepEqual(await db.prepare("SELECT enabled, public FROM status_monitors WHERE id = 'pearconnect'").first(), {enabled: 0, public: 0});
+
   probeStatus = 200;
   flushed.length = 0;
   const ran = await (await post('/admin/status', { do: 'run', id: 'creator-website', _csrf: ME().csrf })).text();

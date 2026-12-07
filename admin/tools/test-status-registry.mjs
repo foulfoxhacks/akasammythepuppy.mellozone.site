@@ -17,15 +17,20 @@ test('registry sync explicitly manages public visibility for every service', () 
 
   const releases = managed.filter((monitor) => monitor.id.startsWith('release-'));
   assert.deepEqual(releases.map((monitor) => monitor.id).sort(), [
-    'release-betteryts',
-    'release-mellogram',
-    'release-tikcord',
-    'release-unitycord'
+    'release-ametherian', 'release-betteryts', 'release-expandvrc', 'release-mellogram',
+    'release-openradio', 'release-seo-index', 'release-tikcord', 'release-unitycord'
   ]);
-  for (const monitor of releases) {
+  const publicReleases = releases.filter((monitor) => monitor.public);
+  assert.deepEqual(publicReleases.map((monitor) => monitor.id).sort(), [
+    'release-betteryts', 'release-mellogram', 'release-tikcord', 'release-unitycord'
+  ]);
+  for (const monitor of publicReleases) {
     assert.equal(monitor.kind, 'http');
     assert.match(monitor.target, /^https:\/\/github\.com\/foulfoxhacks\/.+\/releases\/latest$/);
     assert.deepEqual(monitor.sync_fields, ['kind', 'target', 'method', 'expect_status', 'json_path', 'json_expect', 'public']);
+  }
+  for (const monitor of releases.filter((item) => !item.public)) {
+    assert.equal(monitor.enabled, false, monitor.id);
   }
 
   const heartbeats = managed.filter((monitor) => monitor.kind === 'heartbeat');

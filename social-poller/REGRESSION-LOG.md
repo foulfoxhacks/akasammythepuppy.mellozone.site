@@ -1,3 +1,11 @@
+## Creator Worker consolidation — 2026-12-07
+
+- Stratus's collector binding now targets `akasammythepuppy-creator-astro`; the creator Worker rewrites the isolated `/api/social-poller/collector/*` route to the legacy collector handler.
+- Existing SNAPSHOTS KV, HISTORY D1 and OAUTH_HANDOFFS D1 resources are reused. No data copy or migration is part of this runtime cutover.
+- SiteClock now runs the collector's five-minute/hourly refresh handlers and the fifteen-minute OAuth handoff cleanup. Stratus no longer declares its own Cron Trigger.
+- The import CLI and private VPS snapshot source now target the creator Worker. Production cutover still requires the creator Worker's IMPORT_TOKEN to match the GitHub Actions SOCIAL_POLLER_IMPORT_TOKEN.
+- Validation required: Social Poller unit tests, generated Stratus types, Stratus dry-run, creator Worker tests, built-output tests, live API smoke tests, and confirmation that the old Worker is no longer receiving traffic before deletion.
+
 # Regression log
 
 ## Custom domain and TikTok handoff — 2026-09-08

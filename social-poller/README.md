@@ -300,32 +300,41 @@ not independently API-verified. Never put the import token in a browser widget.
 
 ## Develop and deploy
 
-Node 24 is recommended. Work on `main`; keep secrets and runtime state out of Git.
+Node 24 is recommended. Work on the repository's single active branch and keep
+secrets and runtime state out of Git.
 
 ```sh
 npm ci
 npm test
 npm run check
 npm run build
-npx wrangler kv namespace create SNAPSHOTS
-npx wrangler d1 create social-poller-history
-# Set your own D1 database ID in wrangler.jsonc before applying its schema:
-npx wrangler d1 migrations apply social-poller-history --remote
-# Put the returned namespace ID in wrangler.jsonc for your deployment.
-# For a new Worker, deploy once with the required-secrets declaration omitted;
-# imports fail closed until you set IMPORT_TOKEN. Then restore that declaration.
-npx wrangler secret put IMPORT_TOKEN
-npm run deploy
 ```
 
-Use a fresh random token of at least 32 characters and configure the same value
-as `SOCIAL_POLLER_IMPORT_TOKEN` in the creator repository's Actions secrets.
-Never copy another deployment's KV ID or credentials. The creator Worker uses
-the `SOCIAL_POLLER` service binding, with its original public JSON as a fallback.
-No platform API request is added to the site's rendering path.
+The Stratus Worker is the only Worker deployed from this folder. The Social Poller
+collector is imported by the creator Worker; do not create or deploy a separate
+`social-poller` Worker. Its existing `SNAPSHOTS` KV namespace and `HISTORY` D1
+database are bound to the creator Worker, and its refresh jobs run on SiteClock.
+The existing `OAUTH_HANDOFFS` D1 database remains bound to Stratus and the creator
+Worker for scheduled expiry cleanup. Do not recreate these resources or apply
+duplicate migrations.
 
-CI validates tests, generated Worker types, and the deployment dry run. Deployment
-is intentionally operator-controlled; no Cloudflare credential is checked in.
+Before cutover, set the creator Worker's `IMPORT_TOKEN` secret to the same value
+as the GitHub Actions `SOCIAL_POLLER_IMPORT_TOKEN` secret. Cloudflare secrets
+cannot be read back; use the value already held in your secure secret store, or
+rotate both values together. From `astro/`, run
+`npx wrangler secret put IMPORT_TOKEN --config wrangler.jsonc` and enter the
+value at the private prompt. The import API fails closed until this secret is configured.
+
+Deployment order: deploy the creator Worker first, smoke-test
+`/api/social-poller/collector/health` and the Stratus read APIs, then deploy
+Stratus with its `COLLECTOR` binding pointing at
+`akasammythepuppy-creator-astro`. Keep the old Social Poller deployment available
+as rollback until imports, profile lookups, history, content samples and embeds
+have been verified. Only then delete the old `social-poller` Worker in Cloudflare.
+No secrets or production Cloudflare resources are changed by repository tests.
+
+CI validates tests, generated Stratus Worker types and the Stratus deployment dry
+run. Deployment is operator-controlled; no Cloudflare credential is checked in.
 See [CHANGELOG](CHANGELOG.md), [REGRESSION-LOG](REGRESSION-LOG.md), and
 [SECURITY](SECURITY.md). No open-source license grant has been selected yet;
 public repository visibility alone is not an open-source license.

@@ -62,6 +62,12 @@ const localDevelopmentPage = await worker.fetch(new Request('http://127.0.0.1:87
 assert.equal(localDevelopmentPage.status, 200);
 
 await expectStatus(worker.fetch(new Request(`${SITE}/api/meta/events`), env), 405);
+const collector = await worker.fetch(new Request(`${SITE}/api/social-poller/collector/health`), {
+  ...env,
+  READ_LIMIT: {limit: async () => ({success: true})}
+});
+assert.equal(collector.status, 200);
+assert.deepEqual(await collector.json(), {service: 'social-poller', version: '0.2.0', status: 'ok'});
 await expectStatus(worker.fetch(request('{}', { origin: 'https://example.com' }), env), 403);
 await expectStatus(worker.fetch(request('{}', { 'content-type': 'text/plain' }), env), 415);
 await expectStatus(worker.fetch(request('{}', { dnt: '1' }), env), 204);

@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-const origin=process.argv[2]||'https://akasammythepuppy.me/api/social-poller/collector/';
+const origin=process.argv[2]||'https://social-poller.kc3wca.workers.dev';
 const output=path.resolve('.astro/regression/social-poller-live');
 await fs.mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true});

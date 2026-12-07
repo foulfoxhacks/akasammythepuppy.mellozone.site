@@ -90,8 +90,18 @@ const definitions = [
     connection: null, credentialGroup: 'google', color: '#4285f4', glyph: 'G', docs: 'https://developers.google.com/identity/openid-connect/openid-connect',
     scopes: ['openid', 'email'],
     capabilities: [
-      {id: 'sign_in', state: 'supported'},
-      {id: 'search_console', state: 'planned'}
+      {id: 'sign_in', state: 'supported'}
+    ]
+  },
+  {
+    id: 'google-reporting', name: 'Google Search Console and Analytics', category: 'analytics', status: 'implemented', auth: 'service-account',
+    connection: null, credentialGroup: 'google-analytics', color: '#4285f4', glyph: 'G', docs: 'https://developers.google.com/webmaster-tools',
+    scopes: ['https://www.googleapis.com/auth/webmasters.readonly','https://www.googleapis.com/auth/analytics.readonly'],
+    capabilities: [
+      {id: 'search_console', state: 'supported', requirement: 'Authorized Search Console property and enabled API'},
+      {id: 'ga4_reporting', state: 'supported', requirement: 'Optional authorized GA4 property and enabled Data API'},
+      {id: 'url_inspection', state: 'planned'},
+      {id: 'sitemap_management', direction: 'write', state: 'planned'}
     ]
   },
   {
@@ -143,7 +153,7 @@ const ID = /^[a-z][a-z0-9-]{0,31}$/;
 const CAPABILITY_ID = /^[a-z][a-z0-9_-]{0,31}$/;
 const CATEGORIES = new Set(['social', 'streaming', 'video', 'community', 'professional', 'gaming', 'creator', 'search', 'analytics', 'messaging', 'developer', 'identity', 'media', 'custom']);
 const STATUSES = new Set(['implemented', 'planned', 'disabled']);
-const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'oidc', 'github-app', 'api-key', 'bot-token', 'public-api', 'not-configured']);
+const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'oidc', 'github-app', 'service-account', 'api-key', 'bot-token', 'public-api', 'not-configured']);
 const CAPABILITY_STATES = new Set(['supported', 'limited', 'requires_scope', 'unverified', 'planned', 'disabled']);
 const DIRECTIONS = new Set(['read', 'write', 'trigger', 'deliver', 'inspect']);
 const PROVIDER_FIELDS = new Set(['version', 'id', 'name', 'category', 'status', 'auth', 'credentialGroup', 'connection', 'publicApi', 'feed', 'color', 'glyph', 'docs', 'scopes', 'capabilities']);

@@ -68,7 +68,7 @@ if (Astro.request.method === 'POST' && (creating || monitor)) {
       }
     } else if (action === 'pause' || action === 'resume') {
       await setMonitorEnabled(db, monitor.id, action === 'resume');
-      message = action === 'resume' ? 'Resumed. It is checked within a minute.' : 'Paused. Visitors see it as unknown until it is resumed.';
+      message = action === 'resume' ? 'Resumed. The next check follows the monitor’s schedule.' : 'Paused. Visitors see it as unknown until it is resumed.';
       Astro.locals.audit = { action: `status.monitor.${action}`, target: monitor.id };
     } else if (action === 'retire' || action === 'restore') {
       await retireMonitor(db, monitor.id, { restore: action === 'restore' });

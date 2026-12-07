@@ -212,27 +212,30 @@ export async function saveMonitor(db, value, {now = Date.now(), creating = false
     await db.prepare(`INSERT INTO status_state (monitor_id, state, since) VALUES (?, 'unknown', ?) ON CONFLICT(monitor_id) DO NOTHING`).bind(value.id, at).run();
     return;
   }
-  // Editing a newly-tokened heartbeat must not shorten its first-call grace window.
-  // Keep the existing deadline while the sender has not reported in yet.
-  const existing = await db.prepare(`SELECT m.next_due_at, m.kind, m.heartbeat_token_sha256, s.last_heartbeat_at
-    FROM status_monitors m LEFT JOIN status_state s ON s.monitor_id = m.id WHERE m.id = ?`).bind(value.id).first();
-  const keepFirstCallDeadline = existing?.kind === 'heartbeat' && existing.heartbeat_token_sha256 &&
-    !existing.last_heartbeat_at && Date.parse(existing.next_due_at) > now;
-  const nextDue = keepFirstCallDeadline ? existing.next_due_at : at;
-  await db.prepare(`UPDATE status_monitors SET ${MONITOR_COLUMNS.map((column) => `${column} = ?`).join(', ')},
-      next_due_at = ?, revision = revision + 1, updated_at = ? WHERE id = ?`)
-    .bind(...MONITOR_COLUMNS.map((column) => value[column]), nextDue, at, value.id).run();
+  await prepareMonitorUpdate(db, value, {now}).run();
+}
+
+// Editing or pausing a newly tokened heartbeat must not shorten its first-call window.
+const FIRST_HEARTBEAT_DEADLINE = `kind = 'heartbeat' AND heartbeat_token_sha256 IS NOT NULL AND next_due_at > ?
+  AND NOT EXISTS (SELECT 1 FROM status_state WHERE monitor_id = status_monitors.id AND last_heartbeat_at IS NOT NULL)`;
+
+/** Prepare an update of validated settings so callers can include it in a D1 batch. */
+export function prepareMonitorUpdate(db, value, {now = Date.now(), fields = MONITOR_COLUMNS, activeOnly = false} = {}) {
+  if (!fields.length || fields.some((field) => !MONITOR_COLUMNS.includes(field))) throw new Error('Invalid monitor update fields.');
+  const at = iso(now);
+  const keepHeartbeatKind = !fields.includes('kind') || value.kind === 'heartbeat';
+  return db.prepare(`UPDATE status_monitors SET ${fields.map((field) => `${field} = ?`).join(', ')},
+      next_due_at = CASE WHEN ? = 1 AND ${FIRST_HEARTBEAT_DEADLINE} THEN next_due_at ELSE ? END,
+      revision = revision + 1, updated_at = ? WHERE id = ?${activeOnly ? ' AND retired_at IS NULL' : ''}`)
+    .bind(...fields.map((field) => value[field]), keepHeartbeatKind ? 1 : 0, at, at, at, value.id);
 }
 
 export async function setMonitorEnabled(db, id, enabled, now = Date.now()) {
-  const existing = await db.prepare(`SELECT m.next_due_at, m.kind, m.heartbeat_token_sha256, s.last_heartbeat_at
-    FROM status_monitors m LEFT JOIN status_state s ON s.monitor_id = m.id WHERE m.id = ? AND m.retired_at IS NULL`).bind(id).first();
-  if (!existing) return;
-  const keepFirstCallDeadline = enabled && existing.kind === 'heartbeat' && existing.heartbeat_token_sha256 &&
-    !existing.last_heartbeat_at && Date.parse(existing.next_due_at) > now;
-  const nextDue = keepFirstCallDeadline ? existing.next_due_at : iso(now);
-  await db.prepare('UPDATE status_monitors SET enabled = ?, next_due_at = ?, updated_at = ? WHERE id = ? AND retired_at IS NULL')
-    .bind(enabled ? 1 : 0, nextDue, iso(now), id).run();
+  const at = iso(now);
+  await db.prepare(`UPDATE status_monitors SET enabled = ?,
+    next_due_at = CASE WHEN ${FIRST_HEARTBEAT_DEADLINE} THEN next_due_at ELSE ? END,
+    updated_at = ? WHERE id = ? AND retired_at IS NULL`)
+    .bind(enabled ? 1 : 0, at, at, at, id).run();
 }
 
 /**

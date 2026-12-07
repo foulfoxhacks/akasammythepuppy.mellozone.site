@@ -271,8 +271,14 @@ test('saving and resuming a newly tokened heartbeat preserves its first-call gra
   const current = await getMonitor(env.SITE_DB, monitor.id);
   await saveMonitor(env.SITE_DB, {...current, name: 'Edited heartbeat'}, {now: beforeDeadline});
   assert.equal((await getMonitor(env.SITE_DB, monitor.id)).next_due_at, deadline);
-  await setMonitorEnabled(env.SITE_DB, monitor.id, true, beforeDeadline + 1000);
+  await setMonitorEnabled(env.SITE_DB, monitor.id, false, beforeDeadline + 1000);
+  await setMonitorEnabled(env.SITE_DB, monitor.id, true, beforeDeadline + 2000);
   assert.equal((await getMonitor(env.SITE_DB, monitor.id)).next_due_at, deadline);
+  const changed = checkMonitor({...current, kind: 'http', target: 'https://akasammythepuppy.me/'});
+  await saveMonitor(env.SITE_DB, changed.value, {now: beforeDeadline + 3000});
+  const endpoint = await getMonitor(env.SITE_DB, monitor.id);
+  assert.equal(endpoint.kind, 'http');
+  assert.equal(Date.parse(endpoint.next_due_at), beforeDeadline + 3000);
 });
 
 test('a state with no recent evidence is shown as unknown', () => {

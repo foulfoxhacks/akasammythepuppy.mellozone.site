@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "registry_version": "2026-12-06.4",
-  "description": "Version-controlled status monitor definitions. Import adds missing IDs only; explicit admin sync updates only declared sync_fields. Heartbeat monitors without deployed senders are kept paused/private and their unconfirmed automatic incidents are closed with an audit-trail update. Provider status JSON can distinguish normal from degraded values.",
+  "registry_version": "2026-12-07.1",
+  "description": "Version-controlled status monitor definitions. Public visibility is limited to verified, current live websites, active public project releases, and current external provider dependencies. Planned, internal, unverified, retired, and non-live services remain private; unconfigured heartbeat monitors remain paused/private. Import is add-only; explicit sync updates only declared sync_fields.",
   "import_policy": {
     "mode": "add_missing_only_with_explicit_sync",
     "overwrite_existing": false,
     "unverified_entries_default": "paused_and_private",
     "preserve_history": true,
-    "note": "Import never overwrites existing IDs. The separate sync action updates only fields explicitly listed in a monitor's sync_fields. Heartbeat definitions marked resolve_incident_on_disable may close their own automatic incident when sync pauses them for missing instrumentation. Status state, check history, daily totals and unrelated incidents are preserved.",
+    "note": "Import never overwrites existing IDs. Explicit sync updates only fields listed in each monitor's sync_fields. Public visibility is deliberately allowlisted to verified current live websites, current public releases and provider dependencies; planned, internal, unverified and non-live entries are synchronized private. Heartbeat definitions without deployed senders remain paused/private. Status state, check history, daily totals and unrelated incidents are preserved.",
     "sync_mode": "explicit_sync_fields"
   },
   "groups": [
@@ -88,7 +88,10 @@
       "public": true,
       "sort_order": 10,
       "verification_status": "verified",
-      "evidence": "Public page opened successfully on 2026-12-06."
+      "evidence": "Public page opened successfully on 2026-12-06.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "creator-website",
@@ -118,7 +121,10 @@
       "public": true,
       "sort_order": 10,
       "verification_status": "verified",
-      "evidence": "Public page opened successfully on 2026-12-06; existing admin dependency selector already references creator-website."
+      "evidence": "Public page opened successfully on 2026-12-06; existing admin dependency selector already references creator-website.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "mello-zone",
@@ -148,7 +154,10 @@
       "public": true,
       "sort_order": 10,
       "verification_status": "verified",
-      "evidence": "Public page opened successfully on 2026-12-06."
+      "evidence": "Public page opened successfully on 2026-12-06.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "retro-site",
@@ -178,7 +187,10 @@
       "public": true,
       "sort_order": 20,
       "verification_status": "verified",
-      "evidence": "Public page opened successfully on 2026-12-06."
+      "evidence": "Public page opened successfully on 2026-12-06.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "webtools-site",
@@ -208,7 +220,10 @@
       "public": true,
       "sort_order": 30,
       "verification_status": "verified",
-      "evidence": "Public page opened successfully on 2026-12-06."
+      "evidence": "Public page opened successfully on 2026-12-06.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "openradio",
@@ -234,11 +249,15 @@
       "recover_threshold": 2,
       "impact": "major",
       "heartbeat_grace_minutes": 10,
-      "enabled": false,
-      "public": false,
+      "enabled": true,
+      "public": true,
       "sort_order": 10,
-      "verification_status": "needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "verification_status": "verified",
+      "evidence": "Live public endpoint returned HTTP 200 in the status dashboard on 2026-12-07; approved for public uptime reporting.",
+      "sync_fields": [
+        "public",
+        "enabled"
+      ]
     },
     {
       "id": "betteryts",
@@ -264,11 +283,15 @@
       "recover_threshold": 2,
       "impact": "major",
       "heartbeat_grace_minutes": 10,
-      "enabled": false,
-      "public": false,
+      "enabled": true,
+      "public": true,
       "sort_order": 10,
-      "verification_status": "needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "verification_status": "verified",
+      "evidence": "Live public endpoint returned HTTP 200 in the status dashboard on 2026-12-07; approved for public uptime reporting.",
+      "sync_fields": [
+        "public",
+        "enabled"
+      ]
     },
     {
       "id": "mellogram-web",
@@ -294,11 +317,15 @@
       "recover_threshold": 2,
       "impact": "major",
       "heartbeat_grace_minutes": 10,
-      "enabled": false,
-      "public": false,
+      "enabled": true,
+      "public": true,
       "sort_order": 10,
-      "verification_status": "needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "verification_status": "verified",
+      "evidence": "Live public endpoint returned HTTP 200 in the status dashboard on 2026-12-07; approved for public uptime reporting.",
+      "sync_fields": [
+        "public",
+        "enabled"
+      ]
     },
     {
       "id": "melloid-web",
@@ -324,11 +351,15 @@
       "recover_threshold": 2,
       "impact": "major",
       "heartbeat_grace_minutes": 10,
-      "enabled": false,
-      "public": false,
+      "enabled": true,
+      "public": true,
       "sort_order": 10,
-      "verification_status": "needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "verification_status": "verified",
+      "evidence": "Live public endpoint returned HTTP 200 in the status dashboard on 2026-12-07; approved for public uptime reporting.",
+      "sync_fields": [
+        "public",
+        "enabled"
+      ]
     },
     {
       "id": "marshmellofoxy-web",
@@ -354,17 +385,21 @@
       "recover_threshold": 2,
       "impact": "partial",
       "heartbeat_grace_minutes": 10,
-      "enabled": false,
-      "public": false,
+      "enabled": true,
+      "public": true,
       "sort_order": 40,
-      "verification_status": "needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "verification_status": "verified",
+      "evidence": "Live public endpoint returned HTTP 200 in the status dashboard on 2026-12-07; approved for public uptime reporting.",
+      "sync_fields": [
+        "public",
+        "enabled"
+      ]
     },
     {
       "id": "pearconnect",
       "name": "PearConnect Website",
       "service_group": "MelloZone Network",
-      "description": "PearConnect Website public website availability.",
+      "description": "Not currently included in public service monitoring; paused pending a confirmed active production deployment.",
       "owner": "Sammy",
       "environment": "production",
       "depends_on": "",
@@ -387,8 +422,12 @@
       "enabled": false,
       "public": false,
       "sort_order": 50,
-      "verification_status": "needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "verification_status": "not_current_or_not_live",
+      "evidence": "The dashboard recorded HTTP 525 and no current production-service confirmation; keep paused and private until revalidated.",
+      "sync_fields": [
+        "public",
+        "enabled"
+      ]
     },
     {
       "id": "stratus-social",
@@ -414,11 +453,15 @@
       "recover_threshold": 2,
       "impact": "partial",
       "heartbeat_grace_minutes": 10,
-      "enabled": false,
-      "public": false,
+      "enabled": true,
+      "public": true,
       "sort_order": 60,
-      "verification_status": "needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "verification_status": "verified",
+      "evidence": "Live public endpoint returned HTTP 200 in the status dashboard on 2026-12-07; approved for public uptime reporting.",
+      "sync_fields": [
+        "public",
+        "enabled"
+      ]
     },
     {
       "id": "vpm-web",
@@ -444,11 +487,15 @@
       "recover_threshold": 2,
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
-      "enabled": false,
-      "public": false,
+      "enabled": true,
+      "public": true,
       "sort_order": 60,
-      "verification_status": "needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "verification_status": "verified",
+      "evidence": "Live public endpoint returned HTTP 200 in the status dashboard on 2026-12-07; approved for public uptime reporting.",
+      "sync_fields": [
+        "public",
+        "enabled"
+      ]
     },
     {
       "id": "creator-robots",
@@ -480,7 +527,8 @@
       "verification_status": "verified",
       "evidence": "robots.txt was fetched successfully from the public site during verification. Check every 15 minutes so crawler-policy availability is observed promptly; the monitor remains private and reports a confirmed failure only after the existing consecutive-failure threshold.",
       "sync_fields": [
-        "interval_minutes"
+        "interval_minutes",
+        "public"
       ]
     },
     {
@@ -511,7 +559,10 @@
       "public": false,
       "sort_order": 30,
       "verification_status": "code_or_robots_referenced_needs_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "evidence": "Candidate from the project inventory; run Test without saving before enabling.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "creator-admin",
@@ -541,7 +592,10 @@
       "public": false,
       "sort_order": 40,
       "verification_status": "auth_gateway_needs_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "evidence": "Candidate from the project inventory; run Test without saving before enabling.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "status-public-page",
@@ -571,7 +625,10 @@
       "public": false,
       "sort_order": 20,
       "verification_status": "route_confirmed_needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "evidence": "Candidate from the project inventory; run Test without saving before enabling.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "status-domain-alias",
@@ -601,7 +658,10 @@
       "public": false,
       "sort_order": 30,
       "verification_status": "route_configured_needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "evidence": "Candidate from the project inventory; run Test without saving before enabling.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "status-feed-api",
@@ -631,7 +691,10 @@
       "public": false,
       "sort_order": 40,
       "verification_status": "route_confirmed_needs_live_test",
-      "evidence": "Candidate from the project inventory; run Test without saving before enabling."
+      "evidence": "Candidate from the project inventory; run Test without saving before enabling.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "creator-publishing",
@@ -1358,7 +1421,7 @@
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
       "enabled": true,
-      "public": false,
+      "public": true,
       "sort_order": 10,
       "verification_status": "verified",
       "evidence": "The public status.indicator uses none for operational and minor for a partial service degradation. The monitor now maps none to Up, minor to Degraded, and other values such as major, critical or maintenance to Down.",
@@ -1393,10 +1456,13 @@
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
       "enabled": true,
-      "public": false,
+      "public": true,
       "sort_order": 20,
       "verification_status": "verified",
-      "evidence": "Endpoint and status.indicator schema verified; indicator none on 2026-12-06."
+      "evidence": "Endpoint and status.indicator schema verified; indicator none on 2026-12-06.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "external-npm",
@@ -1423,10 +1489,13 @@
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
       "enabled": true,
-      "public": false,
+      "public": true,
       "sort_order": 30,
       "verification_status": "verified",
-      "evidence": "Endpoint and status.indicator schema verified; indicator none on 2026-12-06."
+      "evidence": "Endpoint and status.indicator schema verified; indicator none on 2026-12-06.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "external-discord",
@@ -1453,10 +1522,13 @@
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
       "enabled": true,
-      "public": false,
+      "public": true,
       "sort_order": 40,
       "verification_status": "verified",
-      "evidence": "Endpoint and status.indicator schema verified; indicator none on 2026-12-06."
+      "evidence": "Endpoint and status.indicator schema verified; indicator none on 2026-12-06.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "external-vrchat",
@@ -1483,10 +1555,13 @@
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
       "enabled": true,
-      "public": false,
+      "public": true,
       "sort_order": 50,
       "verification_status": "verified",
-      "evidence": "Endpoint and status.indicator schema verified; indicator none on 2026-12-06."
+      "evidence": "Endpoint and status.indicator schema verified; indicator none on 2026-12-06.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "release-mellogram",
@@ -1513,7 +1588,7 @@
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
       "enabled": true,
-      "public": false,
+      "public": true,
       "sort_order": 100,
       "verification_status": "verified",
       "evidence": "The public latest-release record exists for MelloGram. The status Worker received HTTP 403 from the unauthenticated GitHub REST API, so this monitor now checks GitHub's browser-facing latest-release page instead. Verify the first Worker probe after syncing.",
@@ -1523,7 +1598,8 @@
         "method",
         "expect_status",
         "json_path",
-        "json_expect"
+        "json_expect",
+        "public"
       ]
     },
     {
@@ -1551,7 +1627,7 @@
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
       "enabled": true,
-      "public": false,
+      "public": true,
       "sort_order": 100,
       "verification_status": "verified",
       "evidence": "The public latest-release record exists for BetterYTS. The status Worker received HTTP 403 from the unauthenticated GitHub REST API, so this monitor now checks GitHub's browser-facing latest-release page instead. Verify the first Worker probe after syncing.",
@@ -1561,7 +1637,8 @@
         "method",
         "expect_status",
         "json_path",
-        "json_expect"
+        "json_expect",
+        "public"
       ]
     },
     {
@@ -1589,7 +1666,7 @@
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
       "enabled": true,
-      "public": false,
+      "public": true,
       "sort_order": 100,
       "verification_status": "verified",
       "evidence": "The public latest-release record exists for TikCord Presence. The status Worker received HTTP 403 from the unauthenticated GitHub REST API, so this monitor now checks GitHub's browser-facing latest-release page instead. Verify the first Worker probe after syncing.",
@@ -1599,7 +1676,8 @@
         "method",
         "expect_status",
         "json_path",
-        "json_expect"
+        "json_expect",
+        "public"
       ]
     },
     {
@@ -1627,7 +1705,7 @@
       "impact": "minor",
       "heartbeat_grace_minutes": 10,
       "enabled": true,
-      "public": false,
+      "public": true,
       "sort_order": 100,
       "verification_status": "verified",
       "evidence": "The public latest-release record exists for UnityCord Presence. The status Worker received HTTP 403 from the unauthenticated GitHub REST API, so this monitor now checks GitHub's browser-facing latest-release page instead. Verify the first Worker probe after syncing.",
@@ -1637,7 +1715,8 @@
         "method",
         "expect_status",
         "json_path",
-        "json_expect"
+        "json_expect",
+        "public"
       ]
     },
     {
@@ -1668,7 +1747,10 @@
       "public": false,
       "sort_order": 100,
       "verification_status": "awaiting_first_release",
-      "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists."
+      "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "release-expandvrc",
@@ -1698,7 +1780,10 @@
       "public": false,
       "sort_order": 100,
       "verification_status": "awaiting_first_release",
-      "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists."
+      "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "release-ametherian",
@@ -1728,7 +1813,10 @@
       "public": false,
       "sort_order": 100,
       "verification_status": "awaiting_first_release",
-      "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists."
+      "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists.",
+      "sync_fields": [
+        "public"
+      ]
     },
     {
       "id": "release-seo-index",
@@ -1758,7 +1846,10 @@
       "public": false,
       "sort_order": 100,
       "verification_status": "awaiting_first_release",
-      "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists."
+      "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists.",
+      "sync_fields": [
+        "public"
+      ]
     }
   ],
   "planned_dns": [

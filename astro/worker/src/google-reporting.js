@@ -123,7 +123,7 @@ async function listProperties(c, token, fetcher) {
 export async function googlePropertiesStatus(env, {now = Date.now()} = {}) {
   const c = await credentials(env);
   let saved = null;
-  if (c.email && c.key) saved = await cached(env, PROPERTY_CACHE, await digest(c.email), 30 * 60 * 1000, now);
+  if (c.email && c.key) saved = await cached(env, PROPERTY_CACHE, await digest(c.email), 24 * 60 * 60 * 1000, now);
   return {
     configured: Boolean(c.email && c.key),
     locked: Boolean(env.GOOGLE_SEARCH_PROPERTY),
@@ -166,7 +166,7 @@ export async function selectGoogleProperty(env, property, {fetcher = fetch, now 
 export async function googleAnalyticsPropertiesStatus(env, {now = Date.now()} = {}) {
   const c = await credentials(env);
   const saved = c.email && c.key
-    ? await cached(env, ANALYTICS_PROPERTY_CACHE, await digest(c.email), 30 * 60 * 1000, now)
+    ? await cached(env, ANALYTICS_PROPERTY_CACHE, await digest(c.email), 24 * 60 * 60 * 1000, now)
     : null;
   return {
     configured: Boolean(c.email && c.key),
@@ -251,7 +251,7 @@ function normalizeSitemap(item) {
 
 export async function googleSitemapsStatus(env, {now = Date.now()} = {}) {
   const c = await credentials(env);
-  const saved = c.ready ? await cached(env, SITEMAP_CACHE, c.searchFingerprint, 30 * 60 * 1000, now) : null;
+  const saved = c.ready ? await cached(env, SITEMAP_CACHE, c.searchFingerprint, 24 * 60 * 60 * 1000, now) : null;
   return {configured: c.ready, property: c.search, sitemaps: saved?.sitemaps ?? [], fetchedAt: saved?.fetchedAt ?? null};
 }
 

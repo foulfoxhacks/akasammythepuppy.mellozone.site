@@ -53,7 +53,7 @@
   // The boop total and guestbook messages. The schema is in tools/site-db.sql.
   "d1_databases": [
     {"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b", "migrations_dir": "migrations"},
-    {"binding": "HISTORY", "database_name": "social-poller-history", "database_id": "2658a646-ec56-4832-b8ba-aa9f269b7e1f", "migrations_dir": "../social-poller/migrations"},
+    {"binding": "HISTORY", "database_name": "social-poller-history", "database_id": "2658a646-ec56-4832-b8ba-aa9f269b7e1f"},
     {"binding": "OAUTH_HANDOFFS", "database_name": "stratus-social-oauth-handoffs", "database_id": "96fd46c3-3fe7-468b-821b-5bae56d7722f"}
   ],
   // SiteClock (worker/src/site-clock.js): one Durable Object whose alarm runs scheduled work every

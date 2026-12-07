@@ -43,6 +43,18 @@ export const KEY_GROUPS = [
     ]
   },
   {
+    id: 'google-analytics',
+    title: 'Google search and analytics',
+    intro: 'Connect a dedicated Google Cloud service account with read-only access to Search Console and optionally GA4. Enable the Search Console API and Google Analytics Data API, grant the service account access to each property, then save its email and PKCS#8 private key here. This is independent of Google admin sign-in. View or refresh reports on the SEO page.',
+    console: 'https://console.cloud.google.com/iam-admin/serviceaccounts',
+    fields: [
+      {name: 'GOOGLE_REPORTING_EMAIL', label: 'Service account email', pattern: /^[a-z0-9][a-z0-9._-]*@[a-z0-9.-]+\.gserviceaccount\.com$/i, hint: 'client_email from the service account JSON.'},
+      {name: 'GOOGLE_REPORTING_PRIVATE_KEY', label: 'Service account private key', secret: true, multiline: true, file: '.pem', pattern: /^-----BEGIN PRIVATE KEY-----[A-Za-z0-9+/=\s]{200,6000}-----END PRIVATE KEY-----$/, hint: 'private_key from the service account JSON, with real line breaks, not literal backslash-n.'},
+      {name: 'GOOGLE_SEARCH_PROPERTY', label: 'Search Console property', pattern: /^(?:sc-domain:[a-z0-9.-]+|https:\/\/[a-z0-9.-]+(?::[0-9]+)?\/[^\s?#]*)$/i, hint: 'Exact property, e.g. sc-domain:akasammythepuppy.me or https://akasammythepuppy.me/.'},
+      {name: 'GOOGLE_GA4_PROPERTY', label: 'GA4 numeric property ID (optional)', optional: true, pattern: /^\d{1,20}$/, hint: 'Numeric property ID, not the G- measurement ID.'}
+    ]
+  },
+  {
     id: 'github-app',
     title: 'Scheduled publishing',
     intro: 'Lets the site publish scheduled posts by itself, every five minutes, with nobody signed in and no GitHub Actions. It uses the mello-zone-cms GitHub App: on the App’s settings page, note its App ID and generate a private key, then paste both here. The site asks GitHub for a token that works on this one repository, can only change its files, and expires within an hour.',
@@ -130,7 +142,7 @@ export async function keyGroups(env, origin) {
     redirect: group.redirect ? new URL(group.redirect, origin).href : null,
     console: group.console,
     testable: group.id === 'github-app',
-    ready: group.fields.every((field) => states[field.name].worker || states[field.name].value),
+    ready: group.fields.every((field) => field.optional || states[field.name].worker || states[field.name].value),
     fields: group.fields.map((field) => {
       const state = states[field.name];
       return {

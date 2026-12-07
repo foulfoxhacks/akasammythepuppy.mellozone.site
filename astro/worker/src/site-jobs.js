@@ -40,6 +40,7 @@ import { runStatusClock, statusRetention } from './status-clock.js';
 
 const INDEX_KEY = 'jobs:publish:index';
 const SENT_KEY = 'jobs:indexnow:sent';
+const PENDING_KEY = 'jobs:indexnow:pending';
 // After IndexNow says 429 (too many requests), wait this long before sending again.
 const PAUSE_KEY = 'jobs:indexnow:paused-until';
 const RATE_LIMIT_PAUSE_MS = 24 * 3600000;
@@ -153,27 +154,54 @@ async function allSitemaps(env) {
   return (await Promise.all(paths.map((pathname) => asset(env, pathname)))).join('\n');
 }
 
-/** Sends pages changed in the last two days that IndexNow hasn't had at this lastmod. */
+/** Queue recently changed pages, retaining unsent work through pauses and failures. */
 export async function indexNowChanged(env, now = Date.now()) {
+  if (!env.FEEDS) return 'Waiting for FEEDS storage to persist IndexNow submissions.';
   const sitemap = await allSitemaps(env);
   if (!sitemap.trim()) return 'The sitemap couldn’t be read.';
-  let sent = {};
-  try { sent = JSON.parse(await env.FEEDS?.get(SENT_KEY) ?? '{}') ?? {}; } catch {}
-  const recent = sitemapPages(sitemap).filter((page) => page.lastmod >= now - 2 * 86400000);
-  const fresh = recent.filter((page) => sent[page.loc] !== page.lastmod).slice(0, 100);
+  const read = async (key) => {
+    const raw = await env.FEEDS.get(key);
+    if (raw === null) return {};
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid IndexNow queue state');
+    return data;
+  };
+  const [sent, previous] = await Promise.all([read(SENT_KEY), read(PENDING_KEY)]);
+  // Multiple sitemaps may repeat a URL. Keep its newest valid lastmod.
+  const listed = new Map();
+  for (const page of sitemapPages(sitemap)) {
+    if (!Number.isFinite(page.lastmod) || page.lastmod > now) continue;
+    if (!listed.has(page.loc) || listed.get(page.loc) < page.lastmod) listed.set(page.loc, page.lastmod);
+  }
+  const pending = {...previous};
+  for (const [loc, lastmod] of listed) {
+    if (sent[loc] === lastmod) delete pending[loc];
+    else if (lastmod >= now - 2 * 86400000 || Object.hasOwn(previous, loc)) pending[loc] = lastmod;
+  }
+  // Save before network I/O; a 429, timeout or process failure must not lose the batch.
+  if (JSON.stringify(pending) !== JSON.stringify(previous)) await env.FEEDS.put(PENDING_KEY, JSON.stringify(pending));
+  // Never submit a URL missing from the current sitemap. Preserve it in storage if a
+  // sitemap fetch was temporarily incomplete; a later successful read can reconcile it.
+  const queued = Object.entries(pending).filter(([loc, lastmod]) => listed.get(loc) === lastmod && sent[loc] !== lastmod);
+  const fresh = queued.slice(0, 100);
   if (!fresh.length) return 'No new changes to send.';
-  const pausedUntil = Number(await env.FEEDS?.get(PAUSE_KEY) ?? 0);
-  if (pausedUntil > now) return `IndexNow asked for a pause; ${fresh.length} waiting until ${new Date(pausedUntil).toISOString().slice(0, 16)}Z.`;
-  const status = await sendToIndexNow(fresh.map((page) => page.loc));
+  const pausedUntil = Number(await env.FEEDS.get(PAUSE_KEY) ?? 0);
+  if (pausedUntil > now) return `IndexNow asked for a pause; ${queued.length} waiting until ${new Date(pausedUntil).toISOString().slice(0, 16)}Z.`;
+  const status = await sendToIndexNow(fresh.map(([loc]) => loc));
   if (status === 429) {
-    await env.FEEDS?.put(PAUSE_KEY, String(now + RATE_LIMIT_PAUSE_MS));
-    return `IndexNow answered HTTP 429 (too many requests); pausing a day with ${fresh.length} waiting.`;
+    await env.FEEDS.put(PAUSE_KEY, String(now + RATE_LIMIT_PAUSE_MS));
+    return `IndexNow answered HTTP 429 (too many requests); pausing a day with ${queued.length} waiting.`;
   }
   if (status < 200 || status >= 300) throw new Error(`IndexNow answered HTTP ${status}`);
-  const kept = Object.fromEntries(recent.map((page) => [page.loc, sent[page.loc]]).filter(([, lastmod]) => lastmod !== undefined));
-  for (const page of fresh) kept[page.loc] = page.lastmod;
-  await env.FEEDS?.put(SENT_KEY, JSON.stringify(kept));
-  return `Sent ${fresh.length} ${fresh.length === 1 ? 'page' : 'pages'}; IndexNow answered HTTP ${status}.`;
+  // Keep receipts across the lookback boundary. Write accepted versions first, so a
+  // failed pending-state update cannot cause an already recorded version to be resent.
+  for (const [loc, lastmod] of fresh) {
+    sent[loc] = lastmod;
+    delete pending[loc];
+  }
+  await env.FEEDS.put(SENT_KEY, JSON.stringify(sent));
+  await env.FEEDS.put(PENDING_KEY, JSON.stringify(pending));
+  return `Sent ${fresh.length} ${fresh.length === 1 ? 'page' : 'pages'}; IndexNow answered HTTP ${status}.${queued.length > fresh.length ? ` ${queued.length - fresh.length} still waiting.` : ''}`;
 }
 
 // ---------------------------------------------------------------------------- the runner

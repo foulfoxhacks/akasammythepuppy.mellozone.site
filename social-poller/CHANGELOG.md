@@ -1,5 +1,14 @@
 # Changelog
 
+## Social Poller collector consolidated into creator Worker — 2026-12-07
+
+- Exported the collector's fetch and scheduled handlers as reusable modules and routed Stratus reads through the creator Worker service binding.
+- Bound the existing Social Poller SNAPSHOTS KV and HISTORY D1 resources to the creator Worker; no new storage or data migration is introduced.
+- Moved five-minute/hourly profile refreshes and fifteen-minute TikTok handoff cleanup onto the existing SiteClock. Removed Stratus's separate cleanup Cron Trigger.
+- Repointed owner imports and the VPS snapshot reader to the creator Worker API. The creator Worker's IMPORT_TOKEN must be configured before public imports are cut over.
+- Updated deployment scripts so this folder builds and deploys Stratus only. The old Social Poller Worker remains a rollback target until production smoke tests pass and Cloudflare deletion is confirmed.
+- Pinned Wrangler to 4.167.0 and requested lockfile refreshes with Undici 7.30.5 / 8.14.1 overrides. CI verifies every resolved Undici version is patched.
+
 ## Moved into the creator site's repository — 2026-11-26
 
 - The source moved from `foulfoxhacks/social-poller` (last commit `309a3bc`) to `social-poller/` in the

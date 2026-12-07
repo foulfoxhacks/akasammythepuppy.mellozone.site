@@ -35,18 +35,23 @@ if (Astro.request.method === 'POST') {
     if (action === 'run') {
       const result = await runMonitorNow(env, id);
       if (result.error) { error = 'That monitor no longer exists.'; Astro.response.status = 404; }
-      else {
+      else if (result.skipped) {
+        message = `Skipped ${id}: ${result.reason}`;
+        Astro.locals.audit = { action: 'status.monitor.run', target: id, detail: { skipped: true } };
+      } else {
         await flush();
         message = `Checked ${id}: ${result.check.outcome}${result.check.reason ? ` (${result.check.reason})` : ''}${result.check.latencyMs !== null ? ` in ${result.check.latencyMs} ms` : ''}.`;
         Astro.locals.audit = { action: 'status.monitor.run', target: id, detail: { outcome: result.check.outcome } };
       }
     } else if (action === 'run-all') {
-      const monitors = (await listMonitors(db)).filter((monitor) => monitor.enabled);
+      const enabled = (await listMonitors(db)).filter((monitor) => monitor.enabled);
+      const monitors = enabled.filter((monitor) => monitor.kind !== 'heartbeat');
+      const skipped = enabled.length - monitors.length;
       const results = await inBatches(monitors, 4, (monitor) => runMonitorNow(env, monitor.id));
       await flush();
       const failing = results.filter((result) => result.check?.outcome === 'down').length;
-      message = `Checked ${monitors.length} ${monitors.length === 1 ? 'monitor' : 'monitors'} now: ${failing ? `${failing} failing` : 'all answering'}.`;
-      Astro.locals.audit = { action: 'status.monitor.run_all', target: 'monitors', detail: { count: monitors.length, failing } };
+      message = `Checked ${monitors.length} endpoint monitors now: ${failing ? `${failing} failing` : 'all answering'}; skipped ${skipped} heartbeat monitor(s), which must call in themselves.`;
+      Astro.locals.audit = { action: 'status.monitor.run_all', target: 'monitors', detail: { count: monitors.length, skippedHeartbeats: skipped, failing } };
     } else if (action === 'pause' || action === 'resume') {
       await setMonitorEnabled(db, id, action === 'resume');
       message = action === 'resume' ? `${id} is checked again, starting within a minute.` : `${id} is paused. It shows as unknown on the status page until resumed.`;

@@ -193,14 +193,10 @@ export async function indexNowChanged(env, now = Date.now()) {
     return `IndexNow answered HTTP 429 (too many requests); pausing a day with ${queued.length} waiting.`;
   }
   if (status < 200 || status >= 300) throw new Error(`IndexNow answered HTTP ${status}`);
-  // Keep receipts across the lookback boundary. Write accepted versions first, so a
-  // failed pending-state update cannot cause an already recorded version to be resent.
-  for (const [loc, lastmod] of fresh) {
-    sent[loc] = lastmod;
-    delete pending[loc];
-  }
+  // Keep receipts across the lookback boundary. Reconcile accepted pending entries
+  // on the next run, avoiding two writes to the same KV key in one invocation.
+  for (const [loc, lastmod] of fresh) sent[loc] = lastmod;
   await env.FEEDS.put(SENT_KEY, JSON.stringify(sent));
-  await env.FEEDS.put(PENDING_KEY, JSON.stringify(pending));
   return `Sent ${fresh.length} ${fresh.length === 1 ? 'page' : 'pages'}; IndexNow answered HTTP ${status}.${queued.length > fresh.length ? ` ${queued.length - fresh.length} still waiting.` : ''}`;
 }
 

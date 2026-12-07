@@ -224,7 +224,7 @@ export const SITE_JOBS = [
   }},
   {name: 'google-index-coverage', everyMinutes: 24 * 60, run: async (env, now) => {
     if (!(await googleStatus(env)).configured) return 'Waiting for Google reporting keys.';
-    const result = await inspectSitemapBatch(env, {now, limit: 10});
+    const result = await inspectSitemapBatch(env, {now, limit: 25});
     if (result.error) throw new Error(result.error);
     return result.message;
   }},

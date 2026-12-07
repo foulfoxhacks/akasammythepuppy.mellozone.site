@@ -59,8 +59,13 @@ if (Astro.request.method === 'POST' && (creating || monitor)) {
     } else if (action === 'run') {
       const result = await runMonitorNow(env, monitor.id);
       await backendJson(env, Astro.request, '/notify/flush', { method: 'POST', body: {} }).catch(() => null);
-      message = `Checked now: ${result.check.outcome}${result.check.reason ? ` (${result.check.reason})` : ''}${result.check.latencyMs !== null ? ` in ${result.check.latencyMs} ms` : ''}.`;
-      Astro.locals.audit = { action: 'status.monitor.run', target: monitor.id, detail: { outcome: result.check.outcome } };
+      if (result.skipped) {
+        message = `Skipped: ${result.reason}`;
+        Astro.locals.audit = { action: 'status.monitor.run', target: monitor.id, detail: { skipped: true } };
+      } else {
+        message = `Checked now: ${result.check.outcome}${result.check.reason ? ` (${result.check.reason})` : ''}${result.check.latencyMs !== null ? ` in ${result.check.latencyMs} ms` : ''}.`;
+        Astro.locals.audit = { action: 'status.monitor.run', target: monitor.id, detail: { outcome: result.check.outcome } };
+      }
     } else if (action === 'pause' || action === 'resume') {
       await setMonitorEnabled(db, monitor.id, action === 'resume');
       message = action === 'resume' ? 'Resumed. It is checked within a minute.' : 'Paused. Visitors see it as unknown until it is resumed.';

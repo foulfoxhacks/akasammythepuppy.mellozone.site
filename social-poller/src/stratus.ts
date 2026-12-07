@@ -5,7 +5,7 @@ import {view,motionScript,chartSummaryCss} from './views.ts';
 import type {History} from './history.ts';
 import {creatorThemeCss} from './creator-theme.ts';
 import {home,docs,connections,profilePage,layout,stratusCss,capabilities,STRATUS_ORIGIN} from './stratus-ui.ts';
-import {tiktokHandoff,purgeHandoffs} from './tiktok-handoff.ts';
+import {tiktokHandoff} from './tiktok-handoff.ts';
 const json=(body:unknown,status=200)=>Response.json(body,{status});
 const html=(body:string,status=200)=>new Response(body,{status,headers:{'content-type':'text/html; charset=utf-8'}});
 // Analytics remain read-only. A separate expiring handoff DB stores encrypted
@@ -86,6 +86,4 @@ export default {
   if(response.status===429)headers.set('retry-after','60');
   if(request.method==='HEAD')await response.body?.cancel();
   return new Response(request.method==='HEAD'?null:response.body,{status:response.status,headers});
- },
- async scheduled(_event,env){if(env.OAUTH_HANDOFFS)await purgeHandoffs(env.OAUTH_HANDOFFS);}
-} satisfies ExportedHandler<StratusEnv>;
+ },\n} satisfies ExportedHandler<StratusEnv>;

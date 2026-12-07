@@ -444,14 +444,14 @@ test('Google property discovery, selection, sitemap inventory and URL inspection
   };
   const discovered = await refreshGoogleProperties(env,{fetcher:fake,now:Date.parse('2026-12-07T12:00:00Z')});
   assert.equal(discovered.properties.length,2);
-  assert.equal((await googlePropertiesStatus(env)).properties.length,2);
+  assert.equal((await googlePropertiesStatus(env,{now:Date.parse('2026-12-07T12:00:00Z')})).properties.length,2);
   const selected = await selectGoogleProperty(env,'sc-domain:akasammythepuppy.me',{fetcher:fake,now:Date.parse('2026-12-07T12:10:00Z')});
   assert.equal(selected.selected,'sc-domain:akasammythepuppy.me');
   assert.equal((await googleStatus(env)).configured,true);
   assert.equal((await googleStatus(env)).searchProperty,'sc-domain:akasammythepuppy.me');
   const sitemaps = await refreshGoogleSitemaps(env,{fetcher:fake,now:Date.parse('2026-12-07T12:20:00Z')});
   assert.equal(sitemaps.sitemaps[0].contents[0].indexed,201);
-  assert.equal((await googleSitemapsStatus(env)).sitemaps.length,1);
+  assert.equal((await googleSitemapsStatus(env,{now:Date.parse('2026-12-07T12:20:00Z')})).sitemaps.length,1);
   const denied = await inspectGoogleUrl(env,'https://attacker.example/about/',{fetcher:fake});
   assert.match(denied.error,/belongs to the selected/);
   const inspected = await inspectGoogleUrl(env,'https://akasammythepuppy.me/about/',{fetcher:fake,now:Date.parse('2026-12-07T12:30:00Z')});
@@ -515,7 +515,7 @@ test('GA4 properties are discoverable and selectable with analytics.readonly onl
   };
   const result = await refreshGoogleAnalyticsProperties(env,{fetcher:fake,now:Date.parse('2026-12-07T12:00:00Z')});
   assert.equal(result.properties.length,2);
-  assert.equal((await googleAnalyticsPropertiesStatus(env)).properties[0].id,'123456');
+  assert.equal((await googleAnalyticsPropertiesStatus(env,{now:Date.parse('2026-12-07T12:00:00Z')})).properties[0].id,'123456');
   const selected = await selectGoogleAnalyticsProperty(env,'123456',{fetcher:fake,now:Date.parse('2026-12-07T12:10:00Z')});
   assert.equal(selected.selected,'123456');
   assert.equal((await googleStatus(env)).analyticsProperty,'123456');

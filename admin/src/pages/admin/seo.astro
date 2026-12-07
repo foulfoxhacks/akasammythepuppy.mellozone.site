@@ -23,32 +23,69 @@ const SEARCH_TOOLS = [
 const identity = Astro.locals.identity;
 let message = null;
 let error = null;
+let inspectionResult = null;
+let inspectionUrl = '';
 if (Astro.request.method === 'POST') {
+  Astro.locals.audit = false;
   const form = await Astro.request.formData();
-  if (form.get('do') === 'google-refresh') {
-    Astro.locals.audit = false;
-    try {
-      const result = await backendJson(env, Astro.request, '/google-reporting/refresh', {method:'POST',body:{}});
+  const action = String(form.get('do') ?? '');
+  try {
+    if (action === 'google-refresh') {
+      const result = await backendJson(env, Astro.request, '/google-reporting/refresh', {method: 'POST', body: {}});
       message = result.message;
-      Astro.locals.audit = {action:'seo.google.refresh',target:'Google reports'};
-    } catch (failure) {
-      error = failure.status === 400 ? failure.message : 'Google reports could not be refreshed.';
+      Astro.locals.audit = {action: 'seo.google.refresh', target: '90-day Google reports'};
+    } else if (action === 'google-properties-refresh') {
+      const result = await backendJson(env, Astro.request, '/google-reporting/properties/refresh', {method: 'POST', body: {}});
+      message = result.message;
+      Astro.locals.audit = {action: 'seo.google.properties.refresh', target: 'Search Console properties'};
+    } else if (action === 'google-property-select') {
+      const property = String(form.get('property') ?? '');
+      const result = await backendJson(env, Astro.request, '/google-reporting/property', {method: 'POST', body: {property}});
+      message = result.message;
+      Astro.locals.audit = {action: 'seo.google.property.select', target: property};
+    } else if (action === 'google-sitemaps-refresh') {
+      const result = await backendJson(env, Astro.request, '/google-reporting/sitemaps/refresh', {method: 'POST', body: {}});
+      message = result.message;
+      Astro.locals.audit = {action: 'seo.google.sitemaps.refresh', target: 'Search Console sitemap inventory'};
+    } else if (action === 'google-inspect') {
+      inspectionUrl = String(form.get('url') ?? '').trim();
+      const result = await backendJson(env, Astro.request, '/google-reporting/inspect', {method: 'POST', body: {url: inspectionUrl}});
+      inspectionResult = result.inspection;
+      message = result.cached ? 'Showing the recent cached Google inspection.' : 'Google URL inspection completed.';
+      Astro.locals.audit = {action: 'seo.google.url.inspect', target: inspectionUrl};
+    } else if (action === 'google-coverage') {
+      const result = await backendJson(env, Astro.request, '/google-reporting/coverage', {method: 'POST', body: {}});
+      message = result.message;
+      Astro.locals.audit = {action: 'seo.google.coverage.inspect', target: 'Next 10 sitemap URLs', detail: {batch: result.batch ?? 0, remaining: result.remaining ?? 0}};
+    } else {
+      const days = [1, 7, 30].includes(Number(form.get('days'))) ? Number(form.get('days')) : 7;
+      const result = await backendJson(env, Astro.request, '/indexnow', {method: 'POST', body: {days}});
+      if (result.ok) message = result.text;
+      else error = result.text;
+      Astro.locals.audit = result.ok ? {action: 'seo.indexnow', target: `pages changed in ${days} ${days === 1 ? 'day' : 'days'}`, detail: result.text} : false;
     }
-  } else {
-  const days = [1, 7, 30].includes(Number(form.get('days'))) ? Number(form.get('days')) : 7;
-  const result = await backendJson(env, Astro.request, '/indexnow', { method: 'POST', body: { days } })
-    .catch(() => ({ ok: false, text: 'The site Worker couldn’t be reached. Try again in a minute.' }));
-  if (result.ok) message = result.text;
-  else { error = result.text; Astro.response.status = 502; }
-  Astro.locals.audit = result.ok ? { action: 'seo.indexnow', target: `pages changed in ${days} ${days === 1 ? 'day' : 'days'}`, detail: result.text } : false;
+  } catch (failure) {
+    error = failure.status === 403 && failure.message === 'stale_sign_in'
+      ? 'Sign in again before changing the active Google property.'
+      : failure.status === 400 ? failure.message : 'The requested Google operation could not be completed. Try again in a minute.';
+    Astro.locals.audit = false;
+    if (failure.status && failure.status >= 500) Astro.response.status = 502;
   }
 }
 
 let google = null;
+let googleProperties = null;
+let googleSitemaps = null;
+let googleCoverage = null;
 try { google = await backendJson(env, Astro.request, '/google-reporting'); } catch {}
 const gs = google?.snapshot;
-const googleSeries = (daily, name, label, scale = 1) => ({label,points:(daily ?? []).map(row=>({x:row.date,y:Number.isFinite(row[name])?row[name]*scale:null}))});
-const formatMetric = (value, decimals=0) => Number.isFinite(value) ? value.toLocaleString('en-US',{maximumFractionDigits:decimals}) : '—';
+if (google?.configured) {
+  try { googleProperties = await backendJson(env, Astro.request, '/google-reporting/properties'); } catch {}
+  try { googleSitemaps = await backendJson(env, Astro.request, '/google-reporting/sitemaps'); } catch {}
+  try { googleCoverage = await backendJson(env, Astro.request, '/google-reporting/coverage'); } catch {}
+}
+const googleSeries = (daily, name, label, scale = 1) => ({label, points: (daily ?? []).map((row) => ({x: row.date, y: Number.isFinite(row[name]) ? row[name] * scale : null}))});
+const formatMetric = (value, decimals = 0) => Number.isFinite(value) ? value.toLocaleString('en-US', {maximumFractionDigits: decimals}) : '—';
 let report = null;
 let failed = false;
 try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; }
@@ -97,39 +134,125 @@ const tiles = [
   <section class="panel" aria-labelledby="external-evidence-title">
     <h2 id="external-evidence-title">External search evidence</h2>
     <p class="sub">The readiness scores and history below come from the site build, not search-provider measurements. Sitemap membership is not confirmation of indexing, and IndexNow acceptance is not confirmation of a crawl.</p>
-    <p>Google reports are read-only, and use a dedicated service account. Search Console returns finalized web search performance, not verified URL indexing or generative citations.</p>
-    <p><a href="/admin/keys#keys-google-analytics">Add, edit or clear Google credentials and properties</a> · {google === null ? 'Connection status unavailable' : google.configured ? 'Credentials configured (refresh to verify access)' : 'Not configured'}</p>
-    {google?.configured && <form method="post" class="actions">
-      <input type="hidden" name="_csrf" value={identity.csrf}/>
-      <input type="hidden" name="do" value="google-refresh"/>
-      <button type="submit">Refresh Google reports</button>
-    </form>}
-    {gs && <p class="sub">Fetched {when(gs.fetchedAt)} · {gs.startDate} through {gs.endDate} (28 days). Google reporting is delayed; this is not real-time data.</p>}
-    {gs && Object.entries(gs.errors ?? {}).map(([provider,detail])=><p class="notice bad">{provider}: {detail}</p>)}
-    {google?.configured && !gs && <p>No successful report saved yet. Refresh after granting property access.</p>}
+    <p class="sub">Google reporting uses a dedicated service account with read-only scopes. Search Console performance is finalized and delayed; sitemap membership, a submitted sitemap and a successful inspection are different signals.</p>
+    <p><a href="/admin/keys#keys-google-analytics">Manage encrypted Google credentials</a> · {google === null ? 'Connection status unavailable' : google.configured ? 'Service account configured' : 'Not configured'}</p>
+    {google?.configured && <>
+      <div class="actions">
+        <form method="post">
+          <input type="hidden" name="_csrf" value={identity.csrf}/>
+          <input type="hidden" name="do" value="google-refresh"/>
+          <button type="submit">Refresh 90-day Google reports</button>
+        </form>
+        <form method="post">
+          <input type="hidden" name="_csrf" value={identity.csrf}/>
+          <input type="hidden" name="do" value="google-properties-refresh"/>
+          <button class="ghost" type="submit">Discover Google properties</button>
+        </form>
+      </div>
+      {googleProperties?.locked && <p class="sub">The active Search Console property is pinned by the Worker environment.</p>}
+      {googleProperties?.properties?.length > 0 && !googleProperties.locked && <form method="post" class="actions">
+        <input type="hidden" name="_csrf" value={identity.csrf}/>
+        <input type="hidden" name="do" value="google-property-select"/>
+        <label class="field"><span>Active Search Console property</span>
+          <select name="property">
+            {googleProperties.properties.map((item) => <option value={item.siteUrl} selected={item.siteUrl === google.searchProperty}>{item.siteUrl} · {item.permissionLevel}</option>)}
+          </select>
+        </label>
+        <button type="submit">Use selected property</button>
+      </form>}
+      {googleProperties?.fetchedAt && <p class="sub">Properties last discovered {when(googleProperties.fetchedAt)}. The service account only sees properties shared with it.</p>}
+    </>}
+    {gs && <p class="sub">Fetched {when(gs.fetchedAt)} · {gs.startDate} through {gs.endDate} ({gs.rangeDays ?? 90}-day reporting window). Search Console data commonly arrives 2–3 days late.</p>}
+    {gs && Object.entries(gs.errors ?? {}).map(([provider, detail]) => <p class="notice bad">{provider}: {detail}</p>)}
+    {google?.configured && !gs && <p>No successful report saved yet. Refresh after granting the service account access to your Search Console property.</p>}
     {gs?.search && <>
       <h3>Google Search Console · {google.searchProperty}</h3>
       <div class="grid">
-        {[['Clicks',gs.search.totals?.clicks,0],['Impressions',gs.search.totals?.impressions,0],['CTR (%)',gs.search.totals ? gs.search.totals.ctr*100 : null,2],['Average position',gs.search.totals?.position,2]].map(([label,value,decimals])=><div><p class="sub">{label}</p><p class="stat">{formatMetric(value,decimals)}</p></div>)}
+        {[['Clicks', gs.search.totals?.clicks, 0], ['Impressions', gs.search.totals?.impressions, 0], ['CTR (%)', gs.search.totals ? gs.search.totals.ctr * 100 : null, 2], ['Average position', gs.search.totals?.position, 2]].map(([label, value, decimals]) => <div><p class="sub">{label}</p><p class="stat">{formatMetric(value, decimals)}</p></div>)}
       </div>
       <div class="chart-pair">
-        <TrendChart title="Google search clicks" series={[googleSeries(gs.search.daily,'clicks','Clicks')]}/>
-        <TrendChart title="Google search impressions" series={[googleSeries(gs.search.daily,'impressions','Impressions')]}/>
-        <TrendChart title="Google search CTR" series={[googleSeries(gs.search.daily,'ctr','CTR',100)]} unit="%"/>
-        <TrendChart title="Google search average position" series={[googleSeries(gs.search.daily,'position','Position')]}/>
+        <TrendChart title="Google search clicks · 90 days" series={[googleSeries(gs.search.daily, 'clicks', 'Clicks')]}/>
+        <TrendChart title="Google search impressions · 90 days" series={[googleSeries(gs.search.daily, 'impressions', 'Impressions')]}/>
+        <TrendChart title="Google search CTR" series={[googleSeries(gs.search.daily, 'ctr', 'CTR', 100)]} unit="%"/>
+        <TrendChart title="Google search average position" series={[googleSeries(gs.search.daily, 'position', 'Position')]}/>
       </div>
-      {[[ 'Top queries', gs.search.queries],['Top pages',gs.search.pages]].map(([label,data])=><details><summary>{label} ({data.length})</summary><p class="sub">Top returned rows, not an exhaustive inventory.</p><div class="table-wrap"><table><thead><tr><th scope="col">Result</th><th scope="col">Clicks</th><th scope="col">Impressions</th><th scope="col">CTR</th><th scope="col">Position</th></tr></thead><tbody>{data.map(row=><tr><td data-label="Result">{row.key}</td><td data-label="Clicks">{formatMetric(row.clicks)}</td><td data-label="Impressions">{formatMetric(row.impressions)}</td><td data-label="CTR">{formatMetric(row.ctr*100,2)}%</td><td data-label="Position">{formatMetric(row.position,2)}</td></tr>)}</tbody></table></div></details>)}
+      <div class="chart-pair">
+        <section class="panel" aria-labelledby="google-country-title">
+          <h3 id="google-country-title">Geographic search performance</h3>
+          <p class="sub">Country-level Google organic impressions and clicks. This is geographic visibility, not measured AI citations.</p>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Country code</th><th scope="col">Clicks</th><th scope="col">Impressions</th><th scope="col">CTR</th><th scope="col">Position</th></tr></thead><tbody>
+            {(gs.search.countries ?? []).map((row) => <tr><td>{row.key}</td><td>{formatMetric(row.clicks)}</td><td>{formatMetric(row.impressions)}</td><td>{formatMetric(row.ctr * 100, 2)}%</td><td>{formatMetric(row.position, 2)}</td></tr>)}
+            {!(gs.search.countries ?? []).length && <tr><td colspan="5">No country rows returned.</td></tr>}
+          </tbody></table></div>
+        </section>
+        <section class="panel" aria-labelledby="google-device-title">
+          <h3 id="google-device-title">Search by device</h3>
+          <p class="sub">Device-level performance over the same 90-day window.</p>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Device</th><th scope="col">Clicks</th><th scope="col">Impressions</th><th scope="col">CTR</th><th scope="col">Position</th></tr></thead><tbody>
+            {(gs.search.devices ?? []).map((row) => <tr><td>{row.key}</td><td>{formatMetric(row.clicks)}</td><td>{formatMetric(row.impressions)}</td><td>{formatMetric(row.ctr * 100, 2)}%</td><td>{formatMetric(row.position, 2)}</td></tr>)}
+            {!(gs.search.devices ?? []).length && <tr><td colspan="5">No device rows returned.</td></tr>}
+          </tbody></table></div>
+        </section>
+      </div>
+      {[[ 'Top queries', gs.search.queries], ['Top pages', gs.search.pages]].map(([label, data]) => <details><summary>{label} ({data.length})</summary><p class="sub">Top returned rows, not an exhaustive inventory.</p><div class="table-wrap"><table><thead><tr><th scope="col">Result</th><th scope="col">Clicks</th><th scope="col">Impressions</th><th scope="col">CTR</th><th scope="col">Position</th></tr></thead><tbody>{data.map((row) => <tr><td data-label="Result">{row.key}</td><td data-label="Clicks">{formatMetric(row.clicks)}</td><td data-label="Impressions">{formatMetric(row.impressions)}</td><td data-label="CTR">{formatMetric(row.ctr * 100, 2)}%</td><td data-label="Position">{formatMetric(row.position, 2)}</td></tr>)}</tbody></table></div></details>)}
     </>}
     {gs?.analytics && <>
       <h3>Google Analytics 4 · {google.analyticsProperty}</h3>
       <div class="grid">
-        {['activeUsers','sessions','screenPageViews'].map((key)=><div><p class="sub">{{activeUsers:'Active users',sessions:'Sessions',screenPageViews:'Views'}[key]}</p><p class="stat">{formatMetric(gs.analytics.totals?.[key])}</p></div>)}
+        {['activeUsers', 'sessions', 'screenPageViews'].map((key) => <div><p class="sub">{{activeUsers: 'Active users', sessions: 'Sessions', screenPageViews: 'Views'}[key]}</p><p class="stat">{formatMetric(gs.analytics.totals?.[key])}</p></div>)}
       </div>
       <div class="chart-pair">
-        <TrendChart title="GA4 daily active users" series={[googleSeries(gs.analytics.daily,'activeUsers','Active users')]}/>
-        <TrendChart title="GA4 traffic" series={[googleSeries(gs.analytics.daily,'sessions','Sessions'),googleSeries(gs.analytics.daily,'screenPageViews','Views')]}/>
+        <TrendChart title="GA4 daily active users · 90 days" series={[googleSeries(gs.analytics.daily, 'activeUsers', 'Active users')]}/>
+        <TrendChart title="GA4 traffic · 90 days" series={[googleSeries(gs.analytics.daily, 'sessions', 'Sessions'), googleSeries(gs.analytics.daily, 'screenPageViews', 'Views')]}/>
       </div>
     </>}
+    {google?.configured && <>
+      <section class="panel" aria-labelledby="google-inspection-title">
+        <h3 id="google-inspection-title">Google URL Inspection</h3>
+        <p class="sub">Inspect the version Google currently has in its index. This is not a live test and does not request indexing.</p>
+        <form method="post" class="actions">
+          <input type="hidden" name="_csrf" value={identity.csrf}/>
+          <input type="hidden" name="do" value="google-inspect"/>
+          <label class="field"><span>HTTPS page URL</span><input type="url" name="url" required maxlength="2048" placeholder="https://akasammythepuppy.me/about/"/></label>
+          <button type="submit">Inspect URL</button>
+        </form>
+        {inspectionResult && <>
+          <h4>Inspection result · {inspectionUrl}</h4>
+          <div class="grid">
+            {[['Verdict', inspectionResult.verdict], ['Coverage', inspectionResult.coverageState], ['Robots.txt', inspectionResult.robotsTxtState], ['Indexing state', inspectionResult.indexingState], ['Fetch state', inspectionResult.pageFetchState], ['Last crawl', inspectionResult.lastCrawlTime ? when(inspectionResult.lastCrawlTime) : 'Not reported']].map(([label, value]) => <div><p class="sub">{label}</p><strong>{value}</strong></div>)}
+          </div>
+          <p class="sub">Google canonical: {inspectionResult.googleCanonical ?? 'Not reported'} · User canonical: {inspectionResult.userCanonical ?? 'Not reported'}</p>
+          {inspectionResult.sitemaps.length > 0 && <p class="sub">Sitemaps known to Google: {inspectionResult.sitemaps.join(', ')}</p>}
+          {inspectionResult.referringUrls.length > 0 && <details><summary>Referring URLs ({inspectionResult.referringUrls.length})</summary><ul>{inspectionResult.referringUrls.map((url) => <li><a href={url}>{url}</a></li>)}</ul></details>}
+          {inspectionResult.richResults.length > 0 && <details><summary>Detected rich-result types ({inspectionResult.richResults.length})</summary><pre>{JSON.stringify(inspectionResult.richResults, null, 2)}</pre></details>}
+          {inspectionResult.inspectionResultLink && <p><a href={inspectionResult.inspectionResultLink}>Open this inspection in Google Search Console</a></p>}
+        </>}
+      </section>
+      <section class="panel" aria-labelledby="google-sitemaps-title">
+        <div class="panel-head"><h3 id="google-sitemaps-title">Google sitemap inventory</h3>
+          <form method="post"><input type="hidden" name="_csrf" value={identity.csrf}/><input type="hidden" name="do" value="google-sitemaps-refresh"/><button class="ghost" type="submit">Refresh inventory</button></form>
+        </div>
+        <p class="sub">Read-only list of sitemaps Google knows for the selected property. Submission and deletion require Google's broader write scope, which this integration intentionally does not request.</p>
+        {googleSitemaps?.fetchedAt && <p class="sub">Last refreshed {when(googleSitemaps.fetchedAt)}.</p>}
+        {googleSitemaps?.sitemaps?.length ? <div class="table-wrap"><table><thead><tr><th scope="col">Sitemap</th><th scope="col">Last submitted</th><th scope="col">Last downloaded</th><th scope="col">Pending</th><th scope="col">Errors / warnings</th><th scope="col">URLs</th></tr></thead><tbody>
+          {googleSitemaps.sitemaps.map((item) => <tr><td><a href={item.path}>{item.path}</a>{item.isSitemapsIndex ? ' · index' : ''}</td><td>{item.lastSubmitted ? when(item.lastSubmitted) : '—'}</td><td>{item.lastDownloaded ? when(item.lastDownloaded) : '—'}</td><td>{item.isPending ? 'Yes' : 'No'}</td><td>{item.contents.reduce((sum, entry) => sum + entry.errors, 0)} / {item.contents.reduce((sum, entry) => sum + entry.warnings, 0)}</td><td>{item.contents.reduce((sum, entry) => sum + entry.indexed, 0).toLocaleString('en-US')} indexed / {item.contents.reduce((sum, entry) => sum + entry.submitted, 0).toLocaleString('en-US')} submitted</td></tr>)}
+        </tbody></table></div> : <p class="sub">No cached sitemap inventory yet. Refresh to retrieve the live list.</p>}
+      </section>
+      <section class="panel" aria-labelledby="google-coverage-title">
+        <h3 id="google-coverage-title">Index coverage sampling</h3>
+        <p class="sub">Inspect up to 10 URLs from the current site sitemap per run. Previously inspected URLs are refreshed after seven days. Google applies per-site URL Inspection quotas, so this is deliberately paced.</p>
+        <div class="grid">
+          <div><p class="sub">Sitemap URLs</p><p class="stat">{googleCoverage?.total ?? 0}</p></div>
+          <div><p class="sub">Inspected</p><p class="stat">{googleCoverage?.inspected ?? 0}</p></div>
+          <div><p class="sub">Remaining / stale</p><p class="stat">{googleCoverage?.remaining ?? 0}</p></div>
+        </div>
+        <form method="post" class="actions"><input type="hidden" name="_csrf" value={identity.csrf}/><input type="hidden" name="do" value="google-coverage"/><button type="submit">Inspect next 10 sitemap URLs</button></form>
+        {googleCoverage?.items?.length > 0 && <div class="table-wrap"><table><thead><tr><th scope="col">URL</th><th scope="col">Verdict</th><th scope="col">Coverage</th><th scope="col">Last crawl</th><th scope="col">Checked</th></tr></thead><tbody>
+          {googleCoverage.items.slice(0, 30).map((item) => <tr><td><a href={item.url}>{new URL(item.url).pathname}</a></td><td>{item.error ? item.error : item.verdict}</td><td>{item.coverageState ?? '—'}</td><td>{item.lastCrawlTime ? when(item.lastCrawlTime) : '—'}</td><td>{when(item.checkedAt)}</td></tr>)}
+        </tbody></table></div>}
+      </section>
+    </>}
+    <p><a href="https://search.google.com/search-console?resource_id=sc-domain%3Aakasammythepuppy.me">Google Search Console</a> · <a href="https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fakasammythepuppy.me%2F">Bing Webmaster Tools</a> · <a href="https://analytics.google.com/">Google Analytics</a></p>
     <p><a href="https://search.google.com/search-console?resource_id=sc-domain%3Aakasammythepuppy.me">Google Search Console</a> · <a href="https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fakasammythepuppy.me%2F">Bing Webmaster Tools</a> · <a href="https://analytics.google.com/">Google Analytics</a></p>
   </section>
 

@@ -1,39 +1,50 @@
 {
-  "polledAt": "2026-12-02",
+  "polledAt": "2026-12-07",
   "source": "https://github.com/foulfoxhacks",
   "repos": [
     {
-      "name": "Ametherian-NodeJS",
-      "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS",
-      "description": "Ametherian is a new kind of Node library ecosystem: modular developer tools designed around clear interfaces, security-conscious defaults, and maintainable engineering.",
-      "language": "HTML",
-      "homepage": "https://ametherian.foulfoxhacks.dev/",
+      "name": "akasammythepuppy.mellozone.site",
+      "url": "https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site",
+      "description": "A multi-page GitHub Pages portfolio for a furry, VRChat, streaming, and community creator. It uses only static HTML, CSS, and a small amount of vanilla JavaScript.",
+      "language": "JavaScript",
+      "homepage": "http://akasammythepuppy.me",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-02T18:10:30Z"
+      "pushedAt": "2026-12-07T19:49:40Z"
+    },
+    {
+      "name": "OpenRadio-Network",
+      "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
+      "description": "A free, open-source, community-powered global radio network for system discovery, live listening, reference data, interactive mapping, receiver sharing, and developer APIs.",
+      "language": "Rust",
+      "homepage": "https://openradio.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-07T16:29:27Z"
     },
     {
       "name": "MelloGram",
       "url": "https://github.com/foulfoxhacks/MelloGram",
       "description": "A customisable Telegram client for Windows, Linux and Android (iOS and macOS from the same code), written in Rust. MelloGram brings the client-mod experience popularised by Vencord — plugin manager, themes, QuickCSS, backup & restore — to Telegram, as a first-class client instead of a patch.",
-      "language": "Rust",
+      "language": "JavaScript",
       "homepage": "http://mellogram.foulfoxhacks.dev/",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-02T12:49:30Z"
+      "pushedAt": "2026-12-04T10:23:20Z"
     },
     {
-      "name": "betteryts",
-      "url": "https://github.com/foulfoxhacks/betteryts",
-      "description": "BetterYTS by FoulFoxHacks — ad-free YouTube search API + front page with SponsorBlock, DeArrow, Return YouTube Dislike and VRChat redirects. Runs on Cloudflare Workers.",
-      "language": "JavaScript",
-      "homepage": "https://yts.foulfoxhacks.dev",
+      "name": "Ametherian-NodeJS",
+      "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS",
+      "description": "Modular Node.js and TypeScript infrastructure for SSRF-aware HTTP, webhook verification, bounded input validation, resilience, observability, and security tooling. Unpublished preview releases.",
+      "language": "HTML",
+      "homepage": "https://ametherian.foulfoxhacks.dev/",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-02T11:09:52Z"
+      "pushedAt": "2026-12-03T18:16:56Z"
     },
     {
       "name": "betteryts-music",
@@ -44,7 +55,7 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-02T07:20:20Z"
+      "pushedAt": "2026-12-03T18:00:28Z"
     },
     {
       "name": "vpm",
@@ -55,7 +66,7 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-11-27T14:22:15Z"
+      "pushedAt": "2026-12-03T17:50:51Z"
     },
     {
       "name": "mellozone-android",
@@ -66,7 +77,73 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-11-26T11:34:42Z"
+      "pushedAt": "2026-12-03T17:50:23Z"
+    },
+    {
+      "name": "BetterYTS-Ecosystem",
+      "url": "https://github.com/foulfoxhacks/BetterYTS-Ecosystem",
+      "description": "Proposed feature and implementation and release notice, public facing repo for indexing/visibility notice and proof.  [CODE ISNT HOSTED HERE, ITS IN ITS RESPECTIVE RELEASE REPOS]",
+      "language": "",
+      "homepage": "https://yts.foulfoxhacks.dev/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-03T17:50:20Z"
+    },
+    {
+      "name": "social-poller",
+      "url": "https://github.com/foulfoxhacks/social-poller",
+      "description": "Cloudflare Worker for source-labeled social statistics, authorized aggregate imports, exact profile lookup and embeddable widgets. No social-page scraping.",
+      "language": "TypeScript",
+      "homepage": "https://socialpoller.mellozone.site",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-03T17:49:55Z"
+    },
+    {
+      "name": "Temperature-Converter-But-Its-GAY",
+      "url": "https://github.com/foulfoxhacks/Temperature-Converter-But-Its-GAY",
+      "description": "Accessible multi-scale temperature converter with a pride-inspired retheme.",
+      "language": "CSS",
+      "homepage": "https://akasammythepuppy.me/work/",
+      "fork": true,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-03T17:49:13Z"
+    },
+    {
+      "name": "UnityCord-Presence",
+      "url": "https://github.com/foulfoxhacks/UnityCord-Presence",
+      "description": "Discord Rich Presence for Unity Editor and VRChat Creator Companion projects.",
+      "language": "C#",
+      "homepage": "https://foulfoxhacks.dev/tools/unitycord/",
+      "fork": false,
+      "archived": false,
+      "stars": 2,
+      "pushedAt": "2026-12-03T17:49:11Z"
+    },
+    {
+      "name": "SDRNova-T25",
+      "url": "https://github.com/foulfoxhacks/SDRNova-T25",
+      "description": "An Android Built Trunking Scanner App for Android - Because SDRTrunk didn't exist in APK form!",
+      "language": "Kotlin",
+      "homepage": "https://sdrnova.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-03T17:47:26Z"
+    },
+    {
+      "name": "betteryts",
+      "url": "https://github.com/foulfoxhacks/betteryts",
+      "description": "BetterYTS by FoulFoxHacks — ad-free YouTube search API + front page with SponsorBlock, DeArrow, Return YouTube Dislike and VRChat redirects. Runs on Cloudflare Workers.",
+      "language": "JavaScript",
+      "homepage": "https://yts.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-03T17:16:02Z"
     },
     {
       "name": "cargo-ndk",
@@ -80,39 +157,6 @@
       "pushedAt": "2026-11-26T11:32:47Z"
     },
     {
-      "name": "social-poller",
-      "url": "https://github.com/foulfoxhacks/social-poller",
-      "description": "Cloudflare Worker for source-labeled social statistics, authorized aggregate imports, exact profile lookup and embeddable widgets. No social-page scraping.",
-      "language": "TypeScript",
-      "homepage": "https://socialpoller.mellozone.site",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-11-25T08:05:44Z"
-    },
-    {
-      "name": "BetterYTS-Ecosystem",
-      "url": "https://github.com/foulfoxhacks/BetterYTS-Ecosystem",
-      "description": "Proposed feature and implementation and release notice, public facing repo for indexing/visibility notice and proof.  [CODE ISNT HOSTED HERE, ITS IN ITS RESPECTIVE RELEASE REPOS]",
-      "language": "",
-      "homepage": "https://yts.foulfoxhacks.dev/",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-11-22T21:18:34Z"
-    },
-    {
-      "name": "SDRNova-T25",
-      "url": "https://github.com/foulfoxhacks/SDRNova-T25",
-      "description": "An Android Built Trunking Scanner App for Android - Because SDRTrunk didn't exist in APK form!",
-      "language": "Kotlin",
-      "homepage": "https://sdrnova.foulfoxhacks.dev",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-11-21T22:10:38Z"
-    },
-    {
       "name": "betteryts-vrchat",
       "url": "https://github.com/foulfoxhacks/betteryts-vrchat",
       "description": "BetterYTS by FoulFoxHacks for VRChat: in-world ad-free YouTube search, ProTV adapter and Unity editor tools (VPM packages).",
@@ -122,17 +166,6 @@
       "archived": false,
       "stars": 0,
       "pushedAt": "2026-11-21T22:07:03Z"
-    },
-    {
-      "name": "Temperature-Converter-But-Its-GAY",
-      "url": "https://github.com/foulfoxhacks/Temperature-Converter-But-Its-GAY",
-      "description": "Accessible multi-scale temperature converter with a pride-inspired retheme.",
-      "language": "CSS",
-      "homepage": "https://akasammythepuppy.me/work/",
-      "fork": true,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-09-07T21:50:08Z"
     },
     {
       "name": "SyncifyX",
@@ -155,17 +188,6 @@
       "archived": false,
       "stars": 1,
       "pushedAt": "2026-09-07T21:49:53Z"
-    },
-    {
-      "name": "UnityCord-Presence",
-      "url": "https://github.com/foulfoxhacks/UnityCord-Presence",
-      "description": "Discord Rich Presence for Unity Editor and VRChat Creator Companion projects.",
-      "language": "C#",
-      "homepage": "https://foulfoxhacks.dev/tools/unitycord/",
-      "fork": false,
-      "archived": false,
-      "stars": 2,
-      "pushedAt": "2026-09-07T21:49:39Z"
     },
     {
       "name": "TikCord-Presence",

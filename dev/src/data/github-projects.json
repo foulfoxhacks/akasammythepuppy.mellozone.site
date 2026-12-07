@@ -1,5 +1,5 @@
 {
-  "polledAt": "2026-12-02",
+  "polledAt": "2026-12-07",
   "source": "https://api.github.com",
   "projects": [
     {
@@ -68,7 +68,7 @@
       "available": true,
       "url": "https://github.com/foulfoxhacks/UnityCord-Presence",
       "archived": false,
-      "pushedAt": "2026-09-07T21:49:39Z",
+      "pushedAt": "2026-12-03T17:49:11Z",
       "defaultBranch": "main",
       "hasIssues": true,
       "issuesUrl": "https://github.com/foulfoxhacks/UnityCord-Presence/issues",
@@ -121,7 +121,7 @@
       "available": true,
       "url": "https://github.com/foulfoxhacks/SDRNova-T25",
       "archived": false,
-      "pushedAt": "2026-11-21T22:10:38Z",
+      "pushedAt": "2026-12-03T17:47:26Z",
       "defaultBranch": "main",
       "hasIssues": true,
       "issuesUrl": "https://github.com/foulfoxhacks/SDRNova-T25/issues",

@@ -373,6 +373,11 @@ export default withSentry(sentryOptions, {
     if (url.pathname.startsWith('/api/social-poller/collector/')) {
       const collectorUrl = new URL(request.url);
       collectorUrl.pathname = collectorUrl.pathname.replace(/^\/api\/social-poller\/collector(?=\/|$)/, '') || '/';
+      // The standalone explorer is retired in favor of Stratus Social. Only the JSON API and
+      // authenticated imports are mounted here; old browser UI routes are not re-exposed.
+      if (collectorUrl.pathname !== '/health' && !collectorUrl.pathname.startsWith('/v1/')) {
+        return jsonResponse({error: 'not_found'}, 404);
+      }
       return socialPollerFetch(new Request(collectorUrl, request), env);
     }
     if (url.pathname === '/api/social-poller/media-kit') {

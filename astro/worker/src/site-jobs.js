@@ -35,6 +35,7 @@ import { refreshSocialMetrics } from './social-metrics.js';
 import { socialPollerScheduled } from '../../../social-poller/src/index.ts';
 import { purgeHandoffs } from '../../../social-poller/src/tiktok-handoff.ts';
 import { runSecurityWatch } from './security-watch.js';
+import { googleStatus, refreshGoogle } from './google-reporting.js';
 import { recordSeoSnapshot } from './seo-history.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 
@@ -214,6 +215,13 @@ export const SITE_JOBS = [
   {name: 'security-watch', everyMinutes: 360, run: (env, now) => runSecurityWatch(env, now)},
   {name: 'status-monitors', everyMinutes: 1, run: (env, now) => runStatusClock(env, now)},
   {name: 'status-retention', everyMinutes: 24 * 60, run: (env, now) => statusRetention(env, now)},
+  {name: 'google-reporting', everyMinutes: 1440, run: async (env, now) => {
+    if (!(await googleStatus(env)).configured) return 'Waiting for Google reporting keys.';
+    const result = await refreshGoogle(env, {now});
+    if (result.error && !result.error.startsWith('Reports were requested recently')) throw new Error(result.error);
+    if (Object.keys(result.report?.errors ?? {}).length) throw new Error(Object.values(result.report.errors).join('; '));
+    return result.message ?? 'Google report already refreshed.';
+  }},
   {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now)}
 ];
 

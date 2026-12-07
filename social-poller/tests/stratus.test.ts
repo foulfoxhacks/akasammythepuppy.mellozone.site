@@ -18,7 +18,7 @@ test('Stratus homepage, docs and coverage are indexable static HTML; query pages
 });
 test('fixed service binding forwards public GET only, with no caller secrets or URL proxy',async()=>{
  calls.length=0;const r=await request('/v1/profiles/bluesky/'+p.username+'?url=https://private.invalid',{headers:{authorization:'private',cookie:'private'}});
- assert.equal(r.status,200);assert.equal(calls.length,1);assert.equal(calls[0].url,'https://social-poller.internal/v1/profiles/bluesky/'+p.username);assert.equal(calls[0].method,'GET');assert.equal(calls[0].headers.get('cookie'),null);assert.equal(calls[0].headers.get('authorization'),null);
+ assert.equal(r.status,200);assert.equal(calls.length,1);assert.equal(calls[0].url,'https://creator-social.internal/api/social-poller/collector/v1/profiles/bluesky/'+p.username);assert.equal(calls[0].method,'GET');assert.equal(calls[0].headers.get('cookie'),null);assert.equal(calls[0].headers.get('authorization'),null);
  assert.equal((await request('/v1/profiles/github/https%3A%2F%2Fexample.test')).status,400);
  assert.equal((await request('/v1/profiles/github/%ZZ')).status,400);
 });
@@ -28,7 +28,7 @@ test('no write endpoint, paid fallback, or YouTube collection crosses the bindin
  assert.equal((await request('/v1/profiles/youtube/'+owners.youtube)).status,403);assert.equal(calls.length,0);
  const schema=await (await request('/openapi.json')).json() as any;
  assert.ok(Object.values(schema.paths).every((v:any)=>!v.post));assert.doesNotMatch(JSON.stringify(schema.paths),/import|Bearer/);
- const config=JSON.parse(readFileSync(new URL('../wrangler.stratus.jsonc',import.meta.url),'utf8'));assert.equal(config.kv_namespaces,undefined);assert.equal(config.secrets,undefined);assert.equal(config.d1_databases.length,1);assert.equal(config.d1_databases[0].binding,'OAUTH_HANDOFFS');assert.equal(config.observability.logs.invocation_logs,false);
+ const config=JSON.parse(readFileSync(new URL('../wrangler.stratus.jsonc',import.meta.url),'utf8'));assert.equal(config.kv_namespaces,undefined);assert.equal(config.secrets,undefined);assert.equal(config.triggers,undefined);assert.equal(config.services[0].service,'akasammythepuppy-creator-astro');assert.equal(config.d1_databases.length,1);assert.equal(config.d1_databases[0].binding,'OAUTH_HANDOFFS');assert.equal(config.observability.logs.invocation_logs,false);
 });
 test('HEAD, CORS, CSP, input ranges, error responses and limiter fail closed',async()=>{
  const head=await request('/docs/',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');

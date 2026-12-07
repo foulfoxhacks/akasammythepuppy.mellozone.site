@@ -1,9 +1,18 @@
-# Stratus Social / Social Poller backend
+# Stratus Social / Social Poller modules
+
+Stratus Social remains its own public-facing Worker. The Social Poller collector is now
+a module imported by the creator site's `akasammythepuppy-creator-astro` Worker at
+`/api/social-poller/collector/`. Stratus reaches it through a service binding to
+the creator Worker. The old Worker is retained temporarily as a rollback target;
+its Cron Triggers have been removed. Existing
+`SNAPSHOTS` KV and `HISTORY` D1 data are retained during the runtime cutover.
+The creator Worker's SiteClock owns the five-minute/hourly profile refreshes and
+the fifteen-minute TikTok handoff cleanup.
+
 
 [Stratus Social](https://stratussocial.mellozone.site/) is the separately
 deployed branded explorer. See its [developer guide](https://stratussocial.mellozone.site/docs/)
-and [release notes](STRATUS-RELEASE.md). The existing `social-poller` Worker and
-repository name remain compatible with creator-site integrations.
+and [release notes](STRATUS-RELEASE.md). The collector module remains in this folder for shared runtime imports and backwards-compatible API behavior.
 
 Creator-authorized connections are a [staged OAuth foundation](OAUTH-CONNECTIONS.md),
 not an enabled public login. A separate owner-assisted TikTok consent handoff
@@ -23,8 +32,8 @@ The [VPS operations container](operations/vps/README.md) maintains a private,
 seven-day copy of selected already-public metrics on a fifteen-minute schedule.
 It does not add platform access or move the working services off Cloudflare.
 
-A separate Cloudflare Worker for exact social-profile lookup, source-labeled
-statistics, embeddable cards, and an authenticated creator-metrics relay.
+The creator Worker serves exact social-profile lookup, source-labeled statistics,
+embeddable cards, and an authenticated creator-metrics relay.
 **There is no unattended social-page scraper.** An offline parser can read an
 explicitly supplied saved public profile page. No hidden endpoints, login
 bypasses, CAPTCHA workarounds, cookie harvesting, or fabricated counters are used.
@@ -208,8 +217,8 @@ Private insights and owner imports are not a public multi-tenant authorization
 system. Adding creator enrollment, private analytics, or additional providers
 requires explicit ownership/consent, credential isolation and quota controls.
 
-Live service: https://social-poller.kc3wca.workers.dev . Replace `SERVICE` below
-with that origin (or your own deployed Worker origin).
+Collector API: https://akasammythepuppy.me/api/social-poller/collector/ . Use this
+creator-site origin for authenticated imports and read-only API calls.
 
 ```text
 GET SERVICE/?platform=github&username=foulfoxhacks
@@ -292,32 +301,43 @@ not independently API-verified. Never put the import token in a browser widget.
 
 ## Develop and deploy
 
-Node 24 is recommended. Work on `main`; keep secrets and runtime state out of Git.
+Node 24 is recommended. Work on the repository's single active branch and keep
+secrets and runtime state out of Git.
 
 ```sh
 npm ci
 npm test
 npm run check
 npm run build
-npx wrangler kv namespace create SNAPSHOTS
-npx wrangler d1 create social-poller-history
-# Set your own D1 database ID in wrangler.jsonc before applying its schema:
-npx wrangler d1 migrations apply social-poller-history --remote
-# Put the returned namespace ID in wrangler.jsonc for your deployment.
-# For a new Worker, deploy once with the required-secrets declaration omitted;
-# imports fail closed until you set IMPORT_TOKEN. Then restore that declaration.
-npx wrangler secret put IMPORT_TOKEN
-npm run deploy
 ```
 
-Use a fresh random token of at least 32 characters and configure the same value
-as `SOCIAL_POLLER_IMPORT_TOKEN` in the creator repository's Actions secrets.
-Never copy another deployment's KV ID or credentials. The creator Worker uses
-the `SOCIAL_POLLER` service binding, with its original public JSON as a fallback.
-No platform API request is added to the site's rendering path.
+Stratus remains the public-facing Worker. The legacy `social-poller` Worker is
+retained temporarily as a rollback target, but Stratus reads and owner imports now
+use the creator Worker. Its old five-minute/hourly Cron Triggers have been removed;
+SiteClock owns those refreshes. Do not add new functionality to the legacy Worker.
+Its existing `SNAPSHOTS` KV namespace and `HISTORY` D1 database are bound to the
+creator Worker. The existing `OAUTH_HANDOFFS` D1 database remains bound to Stratus
+and the creator Worker for scheduled expiry cleanup. Do not recreate these
+resources or apply duplicate migrations.
 
-CI validates tests, generated Worker types, and the deployment dry run. Deployment
-is intentionally operator-controlled; no Cloudflare credential is checked in.
+Before cutover, set the creator Worker's `IMPORT_TOKEN` secret to the same value
+as the GitHub Actions `SOCIAL_POLLER_IMPORT_TOKEN` secret. Cloudflare secrets
+cannot be read back; use the value already held in your secure secret store, or
+rotate both values together. From `astro/`, run
+`npx wrangler secret put IMPORT_TOKEN --config wrangler.jsonc` and enter the
+value at the private prompt. The import API fails closed until this secret is configured.
+
+Deployment order: deploy the creator Worker first, smoke-test
+`/api/social-poller/collector/health` and the Stratus read APIs, then deploy
+Stratus with its `COLLECTOR` binding pointing at
+`akasammythepuppy-creator-astro`. The legacy Worker can be deployed once with its
+Cron Triggers removed, then kept briefly as rollback until imports, profile
+lookups, history, content samples and embeds have been verified. Only then delete
+the old `social-poller` Worker and its Workers Builds project in Cloudflare.
+No secrets or production Cloudflare resources are changed by repository tests.
+
+CI validates tests, generated Stratus Worker types and the Stratus deployment dry
+run. Deployment is operator-controlled; no Cloudflare credential is checked in.
 See [CHANGELOG](CHANGELOG.md), [REGRESSION-LOG](REGRESSION-LOG.md), and
 [SECURITY](SECURITY.md). No open-source license grant has been selected yet;
 public repository visibility alone is not an open-source license.

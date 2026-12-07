@@ -12,10 +12,10 @@ try {
   if(!options.includes('--publish'))process.stdout.write(JSON.stringify(parsed,null,2)+'\n');
   else {
     exportedProfile(parsed.observation); // Hosted writes remain registered-owner only.
-    const origin=new URL(process.env.SOCIAL_POLLER_URL||'https://social-poller.kc3wca.workers.dev');
-    if(origin.origin!=='https://social-poller.kc3wca.workers.dev'||origin.username||origin.password)throw Error('invalid_service_origin');
+    const origin=new URL(process.env.SOCIAL_POLLER_URL||'https://akasammythepuppy.me/api/social-poller/collector/');
+    if(origin.origin!=='https://akasammythepuppy.me'||origin.pathname!=='/api/social-poller/collector/'||origin.username||origin.password)throw Error('invalid_service_origin');
     const token=process.env.SOCIAL_POLLER_IMPORT_TOKEN;if(!token||token.length<32)throw Error('import_token_required');
-    const response=await fetch(new URL('/v1/import/profile',origin),{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{'content-type':'application/json',authorization:`Bearer ${token}`},body:JSON.stringify(parsed.observation)});
+    const response=await fetch(new URL('v1/import/profile',origin),{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{'content-type':'application/json',authorization:`Bearer ${token}`},body:JSON.stringify(parsed.observation)});
     await response.body?.cancel();if(!response.ok)throw Error(`publication_failed_${response.status}`);
     process.stdout.write('Published one owner-supplied aggregate snapshot. No HTML or browser data was uploaded.\n');
   }

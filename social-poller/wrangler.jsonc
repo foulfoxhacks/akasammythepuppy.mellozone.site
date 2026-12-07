@@ -1,3 +1,5 @@
+// Legacy rollback configuration only. Cron Triggers were removed; do not add scheduled work here.
+// Delete this config after the old Worker is removed from Cloudflare.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "social-poller",
@@ -13,6 +15,5 @@
     {"name": "READ_LIMIT", "namespace_id": "907001", "simple": {"limit": 60, "period": 60}},
     {"name": "FETCH_LIMIT", "namespace_id": "907002", "simple": {"limit": 10, "period": 60}}
   ],
-  "triggers": {"crons": ["47 * * * *", "*/5 * * * *"]},
   "observability": {"enabled": true, "head_sampling_rate": 0.1}
 }

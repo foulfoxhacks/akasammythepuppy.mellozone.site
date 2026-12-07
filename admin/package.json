@@ -20,6 +20,10 @@
     "wrangler": "4.167.0"
   },
   "overrides": {
-    "ws": "8.23.1"
+    "ws": "8.23.1",
+    "undici": "7.30.5",
+    "unifont": {
+      "undici": "8.14.1"
+    }
   }
 }

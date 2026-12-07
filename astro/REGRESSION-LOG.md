@@ -2,6 +2,14 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
+## Social Poller runtime consolidation — 2026-12-07
+
+- Stratus Social's `COLLECTOR` service binding now points to the creator Worker. Its read-only requests are forwarded through `/api/social-poller/collector/*`, which rewrites to the preserved collector handler.
+- The existing Social Poller SNAPSHOTS KV and HISTORY D1 resources are bound to the creator Worker; the existing Stratus OAuth handoff D1 is also bound there for expiry cleanup. No storage copy or schema migration is part of this runtime move.
+- The five-minute and hourly collector refreshes and fifteen-minute handoff cleanup now run through SiteClock. The old Social Poller and Stratus Cron Triggers are removed from their Wrangler configs.
+- The import CLI and VPS snapshot reader now use the creator Worker endpoint. Before production cutover, the creator Worker's IMPORT_TOKEN must match the GitHub Actions SOCIAL_POLLER_IMPORT_TOKEN.
+- Required validation: creator Worker route smoke test, Stratus service-binding tests, SiteClock schedule assertions, Social Poller tests/types, and both Worker dry-runs. The old Worker remains a temporary rollback target until live imports, profile lookups, history, content samples and embeds are verified.
+
 ## Public status visibility — 2026-12-07
 
 - The public status page now uses an explicit allowlist of current, live production websites, active public release endpoints, and external provider dependencies.

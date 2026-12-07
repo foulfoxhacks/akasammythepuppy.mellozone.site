@@ -28,7 +28,7 @@ const buildPolicy = (pageScripts = '', pageFrames = '', pageConnect = '') => [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   `connect-src 'self'${pageConnect} https://api.lanyard.rest wss://api.lanyard.rest https://discord.com https://www.facebook.com https://connect.facebook.net https://*.clarity.ms https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com https://*.cloudflareinsights.com https://o4510801594679296.ingest.us.sentry.io`,
-  `frame-src https://challenges.cloudflare.com https://calendar.google.com https://discord.com https://ko-fi.com https://e.widgetbot.io https://social-poller.kc3wca.workers.dev https://stratus-social.kc3wca.workers.dev https://stratussocial.mellozone.site${pageFrames}`,
+  `frame-src https://challenges.cloudflare.com https://calendar.google.com https://discord.com https://ko-fi.com https://e.widgetbot.io https://stratus-social.kc3wca.workers.dev https://stratussocial.mellozone.site${pageFrames}`,
   "manifest-src 'self'"
 ].join('; ');
 

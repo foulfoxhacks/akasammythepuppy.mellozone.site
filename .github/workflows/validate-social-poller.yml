@@ -1,11 +1,12 @@
 name: Validate social-poller
 
-# The social-poller and Stratus Social Workers, moved here from foulfoxhacks/social-poller on
-# 2026-11-26. Workers Builds deploys them from social-poller/; this runs their checks.
+# Stratus Social is deployed from social-poller/. Its collector modules are imported by the
+# creator Worker; there is no separate Social Poller deployment.
 on:
   push:
     branches:
       - main
+      - 'maintenance/**'
     paths:
       - "social-poller/**"
       - ".github/workflows/validate-social-poller.yml"
@@ -32,8 +33,46 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: social-poller/package-lock.json
+      - name: Refresh all patched dependency lockfiles
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        run: |
+          set -euo pipefail
+          for workspace in astro admin social-poller; do
+            (cd "$workspace" && npm install --package-lock-only --ignore-scripts)
+          done
       - run: npm ci --ignore-scripts=false
       - run: npm test
       - run: npm run check
       - run: npm run build
       - run: npm run build:stratus
+      - name: Verify Undici lockfile versions
+        working-directory: .
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const failures = [];
+          for (const root of ['astro', 'admin', 'social-poller']) {
+            const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+            for (const [name, item] of Object.entries(lock.packages ?? {})) {
+              if (!/(^|\/)node_modules\/undici$/.test(name)) continue;
+              const [major, minor, patch] = item.version.split('.').map(Number);
+              if ((major === 7 && (minor < 30 || (minor === 30 && patch < 4))) ||
+                  (major === 8 && (minor < 14 || (minor === 14 && patch < 1)))) {
+                failures.push(`${root}: ${name} ${item.version}`);
+              }
+            }
+          }
+          if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
+          console.log('All lockfile Undici resolutions are patched.');
+          NODE
+      - name: Upload patched lockfiles for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: undici-patched-lockfiles
+          path: |
+            astro/package-lock.json
+            admin/package-lock.json
+            social-poller/package-lock.json
+          retention-days: 7

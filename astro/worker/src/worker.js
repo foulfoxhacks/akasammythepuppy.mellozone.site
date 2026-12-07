@@ -2,6 +2,7 @@ import { withSentry } from '@sentry/cloudflare';
 import { sentryOptions } from './sentry.js';
 import { contentSecurityPolicyFor } from './content-security-policy.js';
 import { mediaKit, platformContent } from './social-metrics.js';
+import { socialPollerFetch } from '../../../social-poller/src/index.ts';
 import { BACKEND_HOST, adminRequest, backendRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
 import { mergePlans, serveFeedPage } from './feed-pages.js';
@@ -366,6 +367,18 @@ export default withSentry(sentryOptions, {
 
     if (url.pathname === '/api/meta/events') {
       return handleMetaCapi(request, env);
+    }
+    // Stratus Social reaches the former Social Poller API through this Worker's service binding.
+    // The /collector prefix keeps the legacy API namespace isolated from the creator site's routes.
+    if (url.pathname.startsWith('/api/social-poller/collector/')) {
+      const collectorUrl = new URL(request.url);
+      collectorUrl.pathname = collectorUrl.pathname.replace(/^\/api\/social-poller\/collector(?=\/|$)/, '') || '/';
+      // The standalone explorer is retired in favor of Stratus Social. Only the JSON API and
+      // authenticated imports are mounted here; old browser UI routes are not re-exposed.
+      if (collectorUrl.pathname !== '/health' && !collectorUrl.pathname.startsWith('/v1/')) {
+        return jsonResponse({error: 'not_found'}, 404);
+      }
+      return socialPollerFetch(new Request(collectorUrl, request), env);
     }
     if (url.pathname === '/api/social-poller/media-kit') {
       return mediaKit(request, env);

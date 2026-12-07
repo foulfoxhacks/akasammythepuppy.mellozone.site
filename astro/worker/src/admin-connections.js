@@ -37,7 +37,7 @@ import { escapeHtml, page } from './admin-ui.js';
 import { readSettings, saveSetting } from './site-settings.js';
 import { SIGN_IN, changeKeys, finishSignIn, keyGroups, readyProviders, signInUrl } from './admin-keys.js';
 import { submitChanged } from './indexnow.js';
-import { googleStatus, refreshGoogle, googlePropertiesStatus, refreshGoogleProperties, selectGoogleProperty, googleSitemapsStatus, refreshGoogleSitemaps, inspectGoogleUrl, googleCoverageStatus, inspectSitemapBatch } from './google-reporting.js';
+import { googleStatus, refreshGoogle, googlePropertiesStatus, refreshGoogleProperties, selectGoogleProperty, googleAnalyticsPropertiesStatus, refreshGoogleAnalyticsProperties, selectGoogleAnalyticsProperty, googleSitemapsStatus, refreshGoogleSitemaps, inspectGoogleUrl, googleCoverageStatus, inspectSitemapBatch } from './google-reporting.js';
 import { readReport } from './seo-history.js';
 import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
@@ -948,6 +948,16 @@ export async function backendRequest(request, env) {
   if (path === '/google-reporting/property' && isPost) {
     if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
     const result = await selectGoogleProperty(env, String(body.property ?? ''));
+    return json(result, result.error ? 400 : 200);
+  }
+  if (path === '/google-reporting/analytics-properties' && !isPost) return json(await googleAnalyticsPropertiesStatus(env));
+  if (path === '/google-reporting/analytics-properties/refresh' && isPost) {
+    const result = await refreshGoogleAnalyticsProperties(env);
+    return json(result, result.error ? 400 : 200);
+  }
+  if (path === '/google-reporting/analytics-property' && isPost) {
+    if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
+    const result = await selectGoogleAnalyticsProperty(env, String(body.property ?? ''));
     return json(result, result.error ? 400 : 200);
   }
   if (path === '/google-reporting/sitemaps' && !isPost) return json(await googleSitemapsStatus(env));

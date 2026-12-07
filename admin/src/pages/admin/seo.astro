@@ -43,6 +43,15 @@ if (Astro.request.method === 'POST') {
       const result = await backendJson(env, Astro.request, '/google-reporting/property', {method: 'POST', body: {property}});
       message = result.message;
       Astro.locals.audit = {action: 'seo.google.property.select', target: property};
+    } else if (action === 'google-ga4-properties-refresh') {
+      const result = await backendJson(env, Astro.request, '/google-reporting/analytics-properties/refresh', {method: 'POST', body: {}});
+      message = result.message;
+      Astro.locals.audit = {action: 'seo.google.ga4.properties.refresh', target: 'Google Analytics properties'};
+    } else if (action === 'google-ga4-property-select') {
+      const property = String(form.get('property') ?? '');
+      const result = await backendJson(env, Astro.request, '/google-reporting/analytics-property', {method: 'POST', body: {property}});
+      message = result.message;
+      Astro.locals.audit = {action: 'seo.google.ga4.property.select', target: property};
     } else if (action === 'google-sitemaps-refresh') {
       const result = await backendJson(env, Astro.request, '/google-reporting/sitemaps/refresh', {method: 'POST', body: {}});
       message = result.message;
@@ -75,12 +84,14 @@ if (Astro.request.method === 'POST') {
 
 let google = null;
 let googleProperties = null;
+let googleAnalyticsProperties = null;
 let googleSitemaps = null;
 let googleCoverage = null;
 try { google = await backendJson(env, Astro.request, '/google-reporting'); } catch {}
 const gs = google?.snapshot;
 if (google?.configured) {
   try { googleProperties = await backendJson(env, Astro.request, '/google-reporting/properties'); } catch {}
+  try { googleAnalyticsProperties = await backendJson(env, Astro.request, '/google-reporting/analytics-properties'); } catch {}
   try { googleSitemaps = await backendJson(env, Astro.request, '/google-reporting/sitemaps'); } catch {}
   try { googleCoverage = await backendJson(env, Astro.request, '/google-reporting/coverage'); } catch {}
 }
@@ -161,6 +172,25 @@ const tiles = [
         <button type="submit">Use selected property</button>
       </form>}
       {googleProperties?.fetchedAt && <p class="sub">Properties last discovered {when(googleProperties.fetchedAt)}. The service account only sees properties shared with it.</p>}
+      <div class="actions">
+        <form method="post">
+          <input type="hidden" name="_csrf" value={identity.csrf}/>
+          <input type="hidden" name="do" value="google-ga4-properties-refresh"/>
+          <button class="ghost" type="submit">Discover GA4 properties</button>
+        </form>
+      </div>
+      {googleAnalyticsProperties?.locked && <p class="sub">The active GA4 property is pinned by the Worker environment.</p>}
+      {googleAnalyticsProperties?.properties?.length > 0 && !googleAnalyticsProperties.locked && <form method="post" class="actions">
+        <input type="hidden" name="_csrf" value={identity.csrf}/>
+        <input type="hidden" name="do" value="google-ga4-property-select"/>
+        <label class="field"><span>Active GA4 property</span>
+          <select name="property">
+            {googleAnalyticsProperties.properties.map((item) => <option value={item.id} selected={item.id === google.analyticsProperty}>{item.name} · {item.id}</option>)}
+          </select>
+        </label>
+        <button type="submit">Use selected GA4 property</button>
+      </form>}
+      {googleAnalyticsProperties?.fetchedAt && <p class="sub">GA4 properties last discovered {when(googleAnalyticsProperties.fetchedAt)}.</p>}
     </>}
     {gs && <p class="sub">Fetched {when(gs.fetchedAt)} · {gs.startDate} through {gs.endDate} ({gs.rangeDays ?? 90}-day reporting window). Search Console data commonly arrives 2–3 days late.</p>}
     {gs && Object.entries(gs.errors ?? {}).map(([provider, detail]) => <p class="notice bad">{provider}: {detail}</p>)}

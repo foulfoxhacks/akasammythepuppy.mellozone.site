@@ -99,9 +99,13 @@ const definitions = [
     scopes: ['https://www.googleapis.com/auth/webmasters.readonly','https://www.googleapis.com/auth/analytics.readonly'],
     capabilities: [
       {id: 'search_console', state: 'supported', requirement: 'Authorized Search Console property and enabled API'},
+      {id: 'property_discovery', state: 'supported'},
       {id: 'ga4_reporting', state: 'supported', requirement: 'Optional authorized GA4 property and enabled Data API'},
-      {id: 'url_inspection', state: 'planned'},
-      {id: 'sitemap_management', direction: 'write', state: 'planned'}
+      {id: 'historical_reporting', state: 'supported', requirement: '90-day Search Console and GA4 history'},
+      {id: 'geo_reporting', state: 'supported', requirement: 'Country and device breakdowns; not AI citation data'},
+      {id: 'url_inspection', state: 'supported', requirement: 'Google index inspection; not a live URL test or indexing request'},
+      {id: 'sitemap_inventory', state: 'supported', requirement: 'Read-only submitted sitemap inventory'},
+      {id: 'sitemap_write', direction: 'write', state: 'planned', requirement: 'Requires the broader webmasters scope and an explicit opt-in'}
     ]
   },
   {

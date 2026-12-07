@@ -1328,7 +1328,7 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   assert.equal(providerAfterSync.json_expect, 'none|minor', 'provider minor state is accepted as degraded');
   const robotsAfterSync = await db.prepare(`SELECT interval_minutes FROM status_monitors WHERE id = 'creator-robots'`).first();
   assert.equal(robotsAfterSync.interval_minutes, 15, 'robots policy availability is checked every 15 minutes');
-  const publicServices = ['foulfoxhacks-web', 'creator-website', 'mello-zone', 'retro-site', 'webtools-site', 'openradio', 'betteryts', 'mellogram-web', 'melloid-web', 'marshmellofoxy-web', 'stratus-social', 'vpm-web', 'external-cloudflare', 'external-github', 'external-npm', 'external-discord', 'external-vrchat', 'release-mellogram', 'release-betteryts', 'release-tikcord', 'release-unitycord'];
+  const publicServices = ['foulfoxhacks-web', 'creator-website', 'mello-zone', 'retro-site', 'webtools-site', 'ametherian-web', 'openradio', 'betteryts', 'mellogram-web', 'melloid-web', 'marshmellofoxy-web', 'stratus-social', 'vpm-web', 'external-cloudflare', 'external-github', 'external-npm', 'external-discord', 'external-vrchat', 'release-mellogram', 'release-betteryts', 'release-tikcord', 'release-unitycord'];
   for (const monitorId of publicServices) {
     assert.equal((await db.prepare('SELECT public FROM status_monitors WHERE id = ?').bind(monitorId).first()).public, 1, `${monitorId} is a verified current live service`);
   }

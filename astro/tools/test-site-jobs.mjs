@@ -11,6 +11,7 @@ import { REPOSITORY_ID } from '../worker/src/github-content.js';
 import { SITE_JOBS, indexNowChanged, publishScheduled, runSiteJobs } from '../worker/src/site-jobs.js';
 import { enqueueEvent, jobFailure } from '../worker/src/automation-events.js';
 import { KEY_GROUPS, keyGroups } from '../worker/src/admin-keys.js';
+import { googleAccessToken, googleReports, googleStatus, refreshGoogle } from '../worker/src/google-reporting.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const schema = await fs.readFile(path.join(root, 'tools/site-db.sql'), 'utf8');
@@ -361,4 +362,48 @@ test('a daily job that fails, or finds its tables missing, tries again in 15 min
   reply = 'Recorded.';
   await runSiteJobs(env, {jobs, now: now + 30 * 60000});
   assert.equal(due(), '2026-12-05T15:30:00.000Z', 'a success waits its full interval');
+});
+
+test('Google reporting is read-only, private, cached and distinct from sign-in', async () => {
+  const env = {ADMIN_GRANTS:kv(),ADMIN_GRANT_KEY:'a'.repeat(64),
+    GOOGLE_REPORTING_EMAIL:'reporter@example.iam.gserviceaccount.com',
+    GOOGLE_REPORTING_PRIVATE_KEY:PKCS8.toString(),
+    GOOGLE_SEARCH_PROPERTY:'sc-domain:akasammythepuppy.me',
+    GOOGLE_GA4_PROPERTY:'123456'};
+  const now = Date.parse('2026-12-07T12:00:00Z');
+  const calls = [];
+  const fake = async (url,init) => {
+    calls.push(url);
+    if (url === 'https://oauth2.googleapis.com/token') {
+      const jwt = init.body.get('assertion').split('.');
+      const claim = JSON.parse(Buffer.from(jwt[1],'base64url').toString());
+      assert.equal(claim.iss,env.GOOGLE_REPORTING_EMAIL);
+      assert.equal(claim.scope,'https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly');
+      assert.ok(verify('RSA-SHA256',Buffer.from(jwt.slice(0,2).join('.')),publicKey,Buffer.from(jwt[2],'base64url')));
+      return Response.json({access_token:'private-test-token'});
+    }
+    assert.equal(init.headers.authorization,'Bearer private-test-token');
+    const body = JSON.parse(init.body);
+    if (url.includes('/searchAnalytics/query')) {
+      assert.equal(body.startDate,'2026-11-07');
+      assert.equal(body.endDate,'2026-12-04');
+      assert.equal(body.dataState,'final');
+      return Response.json({rows:[{keys:[body.dimensions[0]==='date'?'2026-12-04':'sample'],clicks:4,impressions:20,ctr:0.2,position:5}]});
+    }
+    assert.equal(url,'https://analyticsdata.googleapis.com/v1beta/properties/123456:runReport');
+    return Response.json({rows:[{dimensionValues:[{value:'20261204'}],metricValues:[{value:'4'},{value:'6'},{value:'10'}]}]});
+  };
+  assert.equal((await googleStatus(env)).snapshot,null);
+  const result = await refreshGoogle(env,{fetcher:fake,now});
+  assert.equal(result.report.search.totals.clicks,4);
+  assert.equal(result.report.analytics.daily[0].date,'2026-12-04');
+  assert.equal(calls.length,7);
+  assert.doesNotMatch(JSON.stringify(await googleStatus(env)), /private-test-token|PRIVATE KEY/);
+  assert.doesNotMatch(await env.ADMIN_GRANTS.get('google-reporting:snapshot:v1'), /sample|private-test-token/);
+  assert.equal((await googleStatus(env)).snapshot.search.totals.impressions,20);
+  assert.match((await refreshGoogle(env,{fetcher:fake,now:now+1000})).error,/recently/);
+  assert.equal(calls.length,7);
+  env.GOOGLE_SEARCH_PROPERTY='sc-domain:example.com';
+  assert.equal((await googleStatus(env)).snapshot,null);
+  assert.equal((await googleStatus({})).configured,false);
 });

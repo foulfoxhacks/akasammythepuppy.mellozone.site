@@ -2,6 +2,14 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
+## Public status visibility — 2026-12-07
+
+- The public status page now uses an explicit allowlist of current, live production websites, active public release endpoints, and external provider dependencies.
+- Verified live website monitors are public, including the Creator Website even while it is reporting an outage; an outage on a current service remains visible rather than being mistaken for a retired service.
+- OpenRadio, BetterYTS, MelloGram, MelloID, Marshmellofoxy, Stratus Social, and the VRChat VPM listing were confirmed by live HTTP 200 results in the supplied status dashboard and promoted to verified public monitoring.
+- PearConnect remains excluded and is paused/private after the dashboard reported HTTP 525 and no current production confirmation. Internal admin, robots, sitemap, status self-checks, unconfigured heartbeats, planned services, and projects without a current public release remain private.
+- Every registry definition explicitly syncs its public flag, so the next audited registry sync applies both the public allowlist and exclusions to existing D1 monitor records without changing check history.
+
 <!-- coderabbit-ai-generated-section:v1:a4566925d12436b3cc020af6c5d805c71d6023ce206f68a9b3f32c7a6011730a -->
 
 ## Heartbeat registry sync and provider status — 2026-12-07

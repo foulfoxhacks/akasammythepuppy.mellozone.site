@@ -81,6 +81,9 @@ test('a stored counter that is newer and current is not replaced', () => {
 
 test('the hourly job is on the site clock and alternates its two halves', async () => {
   assert.deepEqual(SITE_JOBS.find((job) => job.name === 'social-metrics')?.everyMinutes, 60);
+  assert.equal(SITE_JOBS.find((job) => job.name === 'social-poller-fast')?.everyMinutes, 5);
+  assert.equal(SITE_JOBS.find((job) => job.name === 'social-poller-history')?.everyMinutes, 60);
+  assert.equal(SITE_JOBS.find((job) => job.name === 'stratus-handoff-retention')?.everyMinutes, 15);
   assert.equal(await refreshSocialMetrics({}, Date.now()), 'No FEEDS storage on this Worker.');
 });
 

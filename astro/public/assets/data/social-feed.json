@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T18:22:10.634Z",
+  "generatedAt": "2026-12-07T20:23:11.020Z",
   "polledAt": "2026-12-07",
   "itemCount": 16,
   "sources": {
@@ -30,6 +30,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n443aqjhfc2q",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "@iristhenova.bsky.social my pup is getting a new nova yall have seen the prior ones but this i…",
+      "text": "@iristhenova.bsky.social my pup is getting a new nova yall have seen the prior ones but this is something next level. #vrchat #avatar #iristhenova #gumroad This also marks a public asset release on my Gumroad Page akasammythepuppy.gumroad.com/l/laurel-crown",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n443aqjhfc2q",
+      "published": "2026-12-07T19:33:37.901Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-a3d446f6c06d840255.webp",
+      "imageWidth": 1000,
+      "imageHeight": 615,
+      "imageAlt": "Bluesky preview: @iristhenova.bsky.social my pup is getting a new nova yall have seen the prior ones but this i…"
+    },
     {
       "id": "7716627842464894239",
       "platform": "tiktok",
@@ -136,20 +150,6 @@
       "text": "@/2 I use AI when I code. Before I share a release, I read the changes, run it, and check what it can access. I check dependencies against OSV and NVD and use CISA’s KEV list to prioritize known exploited flaws. If I missed something, I want to hear it. Please send sensitive reports privately.",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3tq5onduc2m",
       "published": "2026-12-04T11:53:46.206Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3tq574w4k2m",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "2/2 “Why does your tool need this permission?” is a fair question.",
-      "text": "2/2 “Why does your tool need this permission?” is a fair question. “I don’t use AI-assisted tools” is fair too. Repeated personal digs, threats, or sending people after me cross a line. I’ll fix mistakes and step away from harassment. An ultimatum doesn’t get to decide who I am.",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3tq574w4k2m",
-      "published": "2026-12-04T11:53:29.938Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,

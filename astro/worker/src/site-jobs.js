@@ -35,7 +35,7 @@ import { refreshSocialMetrics } from './social-metrics.js';
 import { socialPollerScheduled } from '../../../social-poller/src/index.ts';
 import { purgeHandoffs } from '../../../social-poller/src/tiktok-handoff.ts';
 import { runSecurityWatch } from './security-watch.js';
-import { googleStatus, refreshGoogle } from './google-reporting.js';
+import { googleStatus, refreshGoogle, inspectSitemapBatch } from './google-reporting.js';
 import { recordSeoSnapshot } from './seo-history.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 
@@ -221,6 +221,12 @@ export const SITE_JOBS = [
     if (result.error && !result.error.startsWith('Reports were requested recently')) throw new Error(result.error);
     if (Object.keys(result.report?.errors ?? {}).length) throw new Error(Object.values(result.report.errors).join('; '));
     return result.message ?? 'Google report already refreshed.';
+  }},
+  {name: 'google-index-coverage', everyMinutes: 24 * 60, run: async (env, now) => {
+    if (!(await googleStatus(env)).configured) return 'Waiting for Google reporting keys.';
+    const result = await inspectSitemapBatch(env, {now, limit: 10});
+    if (result.error) throw new Error(result.error);
+    return result.message;
   }},
   {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now)}
 ];

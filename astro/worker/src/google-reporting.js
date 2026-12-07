@@ -37,8 +37,10 @@ async function credentials(env) {
   const ready = Boolean(email && key && isProperty(search));
   const ga = !env.GOOGLE_GA4_PROPERTY && analyticsSelection?.email === email && /^\d{1,20}$/.test(analyticsSelection?.property)
     ? analyticsSelection.property : (/^\d{1,20}$/.test(analytics) ? analytics : '');
-  const fingerprint = await digest(JSON.stringify([email, key, search, ga]));
-  return {email, key, search, analytics: ga, ready, fingerprint};
+  const searchFingerprint = await digest(JSON.stringify([email, key, search]));
+  const analyticsFingerprint = await digest(JSON.stringify([email, key, ga]));
+  const fingerprint = await digest(JSON.stringify([searchFingerprint, analyticsFingerprint]));
+  return {email, key, search, analytics: ga, ready, fingerprint, searchFingerprint, analyticsFingerprint};
 }
 
 async function requestJson(url, options = {}, label = 'Google API', fetcher = fetch) {
@@ -93,9 +95,10 @@ async function cached(env, key, fingerprint, maxAge, now) {
   return null;
 }
 
-async function saveCache(env, key, fingerprint, value, now) {
+async function saveCache(env, key, fingerprint, value, now, expirationTtl = null) {
   const record = {...value, fingerprint, fetchedAt: new Date(now).toISOString()};
-  await env.ADMIN_GRANTS.put(key, await seal(env, record));
+  const options = expirationTtl ? {expirationTtl} : undefined;
+  await env.ADMIN_GRANTS.put(key, await seal(env, record), options);
   return record;
 }
 
@@ -243,7 +246,7 @@ function normalizeSitemap(item) {
 
 export async function googleSitemapsStatus(env) {
   const c = await credentials(env);
-  const saved = c.ready ? await cached(env, SITEMAP_CACHE, c.fingerprint, 30 * 60 * 1000, Date.now()) : null;
+  const saved = c.ready ? await cached(env, SITEMAP_CACHE, c.searchFingerprint, 30 * 60 * 1000, Date.now()) : null;
   return {configured: c.ready, property: c.search, sitemaps: saved?.sitemaps ?? [], fetchedAt: saved?.fetchedAt ?? null};
 }
 
@@ -255,7 +258,7 @@ export async function refreshGoogleSitemaps(env, {fetcher = fetch, now = Date.no
     const url = 'https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent(c.search) + '/sitemaps';
     const result = await requestJson(url, {headers: authHeaders(token)}, 'Search Console sitemaps', fetcher);
     const sitemaps = (result.sitemap ?? []).map(normalizeSitemap).filter((item) => item.path);
-    const record = await saveCache(env, SITEMAP_CACHE, c.fingerprint, {property: c.search, sitemaps}, now);
+    const record = await saveCache(env, SITEMAP_CACHE, c.searchFingerprint, {property: c.search, sitemaps}, now);
     return {message: 'Google sitemap inventory refreshed', property: c.search, sitemaps, fetchedAt: record.fetchedAt};
   } catch (error) {
     return {error: /^Search Console sitemaps HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : 'Google Search Console sitemap inventory could not be read'};
@@ -272,7 +275,8 @@ function urlBelongsToProperty(value, property) {
   }
   try {
     const prefix = new URL(property);
-    return target.origin === prefix.origin && target.pathname.startsWith(prefix.pathname);
+    const prefixPath = prefix.pathname.endsWith('/') ? prefix.pathname : prefix.pathname + '/';
+    return target.origin === prefix.origin && (target.pathname === prefix.pathname || target.pathname.startsWith(prefixPath));
   } catch {
     return false;
   }
@@ -327,15 +331,15 @@ export async function inspectGoogleUrl(env, value, {fetcher = fetch, now = Date.
     return {error: 'Enter an HTTPS URL that belongs to the selected Search Console property'};
   }
   const url = new URL(value).href;
-  const cacheKey = 'google-reporting:inspection:' + await digest(c.fingerprint + ':' + url);
+  const cacheKey = 'google-reporting:inspection:' + await digest(c.searchFingerprint + ':' + url);
   if (!force) {
-    const saved = await cached(env, cacheKey, c.fingerprint, 30 * 60 * 1000, now);
+    const saved = await cached(env, cacheKey, c.searchFingerprint, 30 * 60 * 1000, now);
     if (saved?.inspection) return {inspection: saved.inspection, cached: true};
   }
   try {
     const token = await googleAccessToken(c, fetcher, now);
     const inspection = await inspectWithToken(c, token, url, fetcher);
-    await saveCache(env, cacheKey, c.fingerprint, {url, inspection}, now);
+    await saveCache(env, cacheKey, c.searchFingerprint, {url, inspection}, now, 30 * 60);
     return {inspection, cached: false};
   } catch (error) {
     return {error: /^URL Inspection HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : 'Google URL Inspection could not be completed'};
@@ -385,7 +389,7 @@ async function readCoverage(env, fingerprint) {
 export async function googleCoverageStatus(env) {
   const c = await credentials(env);
   if (!c.ready) return {configured: false, property: c.search, total: 0, inspected: 0, remaining: 0, items: []};
-  const coverage = await readCoverage(env, c.fingerprint);
+  const coverage = await readCoverage(env, c.searchFingerprint);
   return {
     configured: true,
     property: c.search,
@@ -405,16 +409,16 @@ export async function inspectSitemapBatch(env, {fetcher = fetch, now = Date.now(
     return {error: /^Site sitemap HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : 'The current site sitemap could not be read'};
   }
   if (!urls.length) return {error: 'The current sitemap did not contain any eligible HTTPS page URLs'};
-  const coverage = await readCoverage(env, c.fingerprint);
+  const coverage = await readCoverage(env, c.searchFingerprint);
   const previous = new Map(coverage.items.map((item) => [item.url, item]));
   const staleAfter = 7 * DAY;
   const due = urls.filter((url) => {
     const item = previous.get(url);
     const age = item ? now - Date.parse(item.checkedAt) : Infinity;
     return !item || !Number.isFinite(age) || age >= staleAfter || item.error;
-  }).slice(0, Math.min(10, Math.max(1, Number(limit) || 10)));
+  }).slice(0, Math.min(25, Math.max(1, Number(limit) || 10)));
   if (!due.length) {
-    const next = {...coverage, total: urls.length, remaining: 0, fetchedAt: new Date(now).toISOString()};
+    const next = {...coverage, fingerprint: c.searchFingerprint, property: c.search, total: urls.length, remaining: 0, fetchedAt: new Date(now).toISOString()};
     await env.ADMIN_GRANTS.put(COVERAGE_CACHE, await seal(env, next));
     return {message: 'All current sitemap URLs have a recent inspection (within seven days).', total: urls.length, inspected: previous.size, remaining: 0, items: coverage.items.slice(-100).reverse()};
   }
@@ -441,7 +445,7 @@ export async function inspectSitemapBatch(env, {fetcher = fetch, now = Date.now(
     const item = merged.get(url);
     return !item || item.error || now - Date.parse(item.checkedAt) >= staleAfter;
   }).length;
-  const record = {...coverage, property: c.search, total: urls.length, remaining, items, fetchedAt: new Date(now).toISOString()};
+  const record = {...coverage, fingerprint: c.searchFingerprint, property: c.search, total: urls.length, remaining, items, fetchedAt: new Date(now).toISOString()};
   await env.ADMIN_GRANTS.put(COVERAGE_CACHE, await seal(env, record));
   return {
     message: 'Inspected ' + inspected.length + ' sitemap URLs using Google URL Inspection.',

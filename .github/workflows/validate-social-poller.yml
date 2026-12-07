@@ -57,7 +57,7 @@ jobs:
           for (const root of ['astro', 'admin', 'social-poller']) {
             const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
             for (const [name, item] of Object.entries(lock.packages ?? {})) {
-              if (!/(^|\\/)node_modules\\/undici$/.test(name)) continue;
+              if (!/(^|\/)node_modules\/undici$/.test(name)) continue;
               const [major, minor, patch] = item.version.split('.').map(Number);
               if ((major === 7 && (minor < 30 || (minor === 30 && patch < 4))) ||
                   (major === 8 && (minor < 14 || (minor === 14 && patch < 1)))) {
@@ -65,7 +65,7 @@ jobs:
               }
             }
           }
-          if (failures.length) { console.error(failures.join('\\n')); process.exit(1); }
+          if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
           console.log('All lockfile Undici resolutions are patched.');
           NODE
       - name: Commit refreshed lockfiles

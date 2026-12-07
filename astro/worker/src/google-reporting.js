@@ -115,10 +115,10 @@ async function listProperties(c, token, fetcher) {
     .sort((a, b) => a.siteUrl.localeCompare(b.siteUrl));
 }
 
-export async function googlePropertiesStatus(env) {
+export async function googlePropertiesStatus(env, {now = Date.now()} = {}) {
   const c = await credentials(env);
   let saved = null;
-  if (c.email && c.key) saved = await cached(env, PROPERTY_CACHE, await digest(c.email), 30 * 60 * 1000, Date.now());
+  if (c.email && c.key) saved = await cached(env, PROPERTY_CACHE, await digest(c.email), 30 * 60 * 1000, now);
   return {
     configured: Boolean(c.email && c.key),
     locked: Boolean(env.GOOGLE_SEARCH_PROPERTY),
@@ -158,10 +158,10 @@ export async function selectGoogleProperty(env, property, {fetcher = fetch, now 
   return {message: 'Active Search Console property changed to ' + property, selected: property};
 }
 
-export async function googleAnalyticsPropertiesStatus(env) {
+export async function googleAnalyticsPropertiesStatus(env, {now = Date.now()} = {}) {
   const c = await credentials(env);
   const saved = c.email && c.key
-    ? await cached(env, ANALYTICS_PROPERTY_CACHE, await digest(c.email), 30 * 60 * 1000, Date.now())
+    ? await cached(env, ANALYTICS_PROPERTY_CACHE, await digest(c.email), 30 * 60 * 1000, now)
     : null;
   return {
     configured: Boolean(c.email && c.key),
@@ -244,9 +244,9 @@ function normalizeSitemap(item) {
   };
 }
 
-export async function googleSitemapsStatus(env) {
+export async function googleSitemapsStatus(env, {now = Date.now()} = {}) {
   const c = await credentials(env);
-  const saved = c.ready ? await cached(env, SITEMAP_CACHE, c.searchFingerprint, 30 * 60 * 1000, Date.now()) : null;
+  const saved = c.ready ? await cached(env, SITEMAP_CACHE, c.searchFingerprint, 30 * 60 * 1000, now) : null;
   return {configured: c.ready, property: c.search, sitemaps: saved?.sitemaps ?? [], fetchedAt: saved?.fetchedAt ?? null};
 }
 

@@ -227,6 +227,26 @@ test('IndexNow gets each recently changed page once per lastmod', async () => {
   });
 });
 
+test('IndexNow retains rate-limited URLs beyond the discovery window and deduplicates sitemap entries', async () => {
+  const now = Date.parse('2026-12-07T12:00:00Z');
+  const url = 'https://akasammythepuppy.me/about/';
+  const entry = '<url><loc>' + url + '</loc><lastmod>2026-12-05T13:00:00Z</lastmod></url>';
+  const sitemap = '<urlset>' + entry + entry + '</urlset>';
+  const env = {FEEDS:kv(), ASSETS:{fetch:async request => new Response(new URL(request.url).pathname === '/robots.txt' ? '' : sitemap)}};
+  let calls = 0;
+  await withFetch(async (url, init) => {
+    calls += 1;
+    assert.equal(JSON.parse(init.body).urlList.length, 1);
+    return new Response(null, {status:calls === 1 ? 429 : 202});
+  }, async () => {
+    assert.match(await indexNowChanged(env, now), /HTTP 429/);
+    assert.match(await indexNowChanged(env, now + 2*3600000), /asked for a pause; 1 waiting/);
+    assert.match(await indexNowChanged(env, now + 25*3600000), /Sent 1 page/);
+    assert.equal(await indexNowChanged(env, now + 26*3600000), 'No new changes to send.');
+    assert.equal(calls, 2);
+  });
+});
+
 test('the runner claims each job before running it, so overlapping alarms run it once', async () => {
   const env = {SITE_DB: d1()};
   let runs = 0;

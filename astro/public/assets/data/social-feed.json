@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-08T05:27:20.720Z",
+  "generatedAt": "2026-12-08T06:27:32.557Z",
   "polledAt": "2026-12-08",
   "itemCount": 16,
   "sources": {
@@ -30,6 +30,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n455dbkyk22e",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "akasammythepuppy.gumroad.com",
+      "text": "akasammythepuppy.gumroad.com",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n455dbkyk22e",
+      "published": "2026-12-08T05:43:30.112Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-11cdd657b258cf5bba.webp",
+      "imageWidth": 600,
+      "imageHeight": 200,
+      "imageAlt": "Bluesky preview: akasammythepuppy.gumroad.com"
+    },
     {
       "id": "7716790232317824286",
       "platform": "tiktok",
@@ -169,20 +183,6 @@
       "imageWidth": 960,
       "imageHeight": 960,
       "imageAlt": "Bluesky preview: mello filed the bug under hardware."
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3tq5onduc2m",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "@/2 I use AI when I code.",
-      "text": "@/2 I use AI when I code. Before I share a release, I read the changes, run it, and check what it can access. I check dependencies against OSV and NVD and use CISA’s KEV list to prioritize known exploited flaws. If I missed something, I want to hear it. Please send sensitive reports privately.",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3tq5onduc2m",
-      "published": "2026-12-04T11:53:46.206Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
     },
     {
       "id": "JudhEEWhcBE",

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T20:23:11.020Z",
+  "generatedAt": "2026-12-08T05:27:20.720Z",
   "polledAt": "2026-12-08",
   "itemCount": 16,
   "sources": {
@@ -30,6 +30,34 @@
     }
   },
   "items": [
+    {
+      "id": "7716790232317824286",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Seeing myself with my future in my present my @Mello The Proto Puppy",
+      "text": "Seeing myself with my future in my present my @Mello The Proto Puppy",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7716790232317824286?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-08T04:47:39.000Z",
+      "duration": 11,
+      "image": "/assets/social-cache/tiktok-cf3e4f515eb62bc33f.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Seeing myself with my future in my present my @Mello The Proto Puppy"
+    },
+    {
+      "id": "7716788497243311390",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "This is one of the better avatars and why I'm posting it, this is a Christmas gift for my belo…",
+      "text": "This is one of the better avatars and why I'm posting it, this is a Christmas gift for my beloved pup @Iris 🏳️‍⚧️ #vrchat #furry #vrchatavatar #novabeast #foulfoxhacks",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7716788497243311390?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-08T04:40:57.000Z",
+      "duration": null,
+      "image": "/assets/social-cache/tiktok-51bb8493297ab21ce9.webp",
+      "imageWidth": 640,
+      "imageHeight": 370,
+      "imageAlt": "TikTok preview: This is one of the better avatars and why I'm posting it, this is a Christmas gift for my belo…"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n443aqjhfc2q",
       "platform": "bluesky",
@@ -201,20 +229,6 @@
       "imageAlt": "YouTube preview: To my future and world, the person whose there .#furry #Relationship #anniversary"
     },
     {
-      "id": "7712326321430351134",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "To my future and world, the person whose there, through the best and worst, thank you for 9 mo…",
-      "text": "To my future and world, the person whose there, through the best and worst, thank you for 9 months of making me a happier person and completing the empty void that was. @Mello The Proto Puppy 9 months as a marker but a whole lifetime ahead. #furry #relationship #anniversary",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7712326321430351134?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-26T04:05:09.000Z",
-      "duration": 19,
-      "image": "/assets/social-cache/tiktok-856f7daeb3ac3ef65f.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: To my future and world, the person whose there, through the best and worst, thank you for 9 mo…"
-    },
-    {
       "id": "Jz4d8DDpVYg",
       "platform": "youtube",
       "kind": "video",
@@ -243,20 +257,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: Creators dont dont this, I do #fandomforward #furry #creatorrelationship #community #trueunity"
-    },
-    {
-      "id": "7711195157286276382",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation",
-      "text": "FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7711195157286276382?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-23T02:55:42.000Z",
-      "duration": 22,
-      "image": "/assets/social-cache/tiktok-3eb0826bbbde42d010.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: FTAC fallout and evidence so we can be #fandomforward #vrchat #furryvrchat #vr #moderation"
     }
   ]
 }

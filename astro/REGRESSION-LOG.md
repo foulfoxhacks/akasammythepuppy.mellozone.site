@@ -3473,3 +3473,6 @@ The first validation run identified two test/build issues, not runtime failures 
 - The built admin SEO fixture globally returned a configured Google integration, which added the new Google charts to an unrelated daily-snapshot chart-count test. The fixture is now opt-in for the dedicated Google SEO page test and resets in a finally block, keeping the daily-snapshot test isolated.
 
 The failed steps were Astro site build and the built admin Worker regression suite. Both are corrected on this feature branch; all checks must rerun against the new head before any merge decision.
+
+
+A follow-up CI pass caught a syntax error in the test fixture's opt-in Generative AI status response (the conditional branch was missing its if statement). The fixture now uses an explicit if/return block; no application code or production configuration was changed for this correction.

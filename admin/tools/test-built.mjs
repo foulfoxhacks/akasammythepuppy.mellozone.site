@@ -148,10 +148,13 @@ async function site(request) {
       analytics: null
     }
   }) : answer({configured: false, searchProperty: '', analyticsProperty: '', snapshot: null});
-  if (route === 'GET /google-reporting/generative-ai') return answer({
-    configured: true, property: 'sc-domain:akasammythepuppy.me',
-    dimensions: {pages: null, dates: null, countries: null, devices: null}, history: []
-  }) : answer({configured: false, property: null, dimensions: {pages: null, dates: null, countries: null, devices: null}, history: []});
+  if (route === 'GET /google-reporting/generative-ai') {
+    if (googleConfigured) return answer({
+      configured: true, property: 'sc-domain:akasammythepuppy.me',
+      dimensions: {pages: null, dates: null, countries: null, devices: null}, history: []
+    });
+    return answer({configured: false, property: null, dimensions: {pages: null, dates: null, countries: null, devices: null}, history: []});
+  }
   if (route === 'GET /records/open' && url.searchParams.get('kind') === 'projects') return answer({ data: [PROJECT], sha: 'sha-current', path: 'astro/src/data/projects.json', projects: [], history: [] });
   if (route === 'POST /records/save' && body.kind === 'projects') {
     if (body.sha !== 'sha-current') return answer({ error: 'conflict', text: 'The project changed. Reload the page.' }, 409);

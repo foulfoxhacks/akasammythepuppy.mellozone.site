@@ -1349,8 +1349,19 @@ test('Status monitors: add the suggested ones, check one now, pause it and filte
   await db.prepare(`INSERT INTO status_checks (monitor_id, slot, checked_at, outcome, source)
     VALUES ('creator-webhooks', 'historical-call', ?, 'up', 'heartbeat')`).bind(heartbeatAt).run();
   await db.prepare(`UPDATE status_monitors SET json_expect = 'none' WHERE id = 'external-cloudflare'`).run();
+  const unreleased = ["release-ametherian","release-expandvrc","release-openradio","release-seo-index"];
+  for (const id of unreleased) {
+    await db.prepare('UPDATE status_monitors SET enabled = 1, public = 1 WHERE id = ?').bind(id).run();
+    await db.prepare("UPDATE status_state SET state = 'down', last_reason = 'HTTP 404' WHERE monitor_id = ?").bind(id).run();
+    await db.prepare(`INSERT INTO status_checks (monitor_id, slot, checked_at, outcome, reason, status_code, latency_ms, source)
+      VALUES (?, 'unreleased-fixture', ?, 'down', 'HTTP 404', 404, 10, 'manual')`).bind(id, heartbeatAt).run();
+  }
   const synced = await (await post('/admin/status', { do: 'sync-registry', _csrf: ME().csrf })).text();
-  assert.match(synced, /Updated 8 JSON-managed monitor\(s\)/);
+  for (const id of unreleased) {
+    assert.deepEqual(await db.prepare('SELECT enabled, public FROM status_monitors WHERE id = ?').bind(id).first(), {enabled: 0, public: 0});
+    assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM status_checks WHERE monitor_id = ?').bind(id).first()).n, 1, 'sync preserves release check history');
+  }
+  assert.match(synced, /Updated 12 JSON-managed monitor\(s\)/);
   assert.match(synced, /reconciled public incident visibility for 53 monitor\(s\)/);
   assert.match(synced, /resolved 1 uninstrumented heartbeat incident/);
   const releaseAfterSync = await db.prepare(`SELECT name, kind, target, json_path, interval_minutes FROM status_monitors WHERE id = 'release-mellogram'`).first();

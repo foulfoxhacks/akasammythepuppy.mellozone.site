@@ -171,3 +171,20 @@ test('explicit JSON sync does not update retired monitors or records without syn
   assert.ok(plan.skipped.some((entry) => entry.id === 'release-betteryts' && entry.reason === 'retired'));
   assert.ok(!plan.updates.some((entry) => entry.definition.id === 'creator-website'));
 });
+
+test('release monitors awaiting a stable release synchronize paused and private without changing their probe', () => {
+  const definitions = STATUS_MONITOR_REGISTRY.monitors.filter((monitor) => monitor.verification_status === 'awaiting_first_release');
+  assert.deepEqual(definitions.map((monitor) => monitor.id).sort(), ["release-ametherian","release-expandvrc","release-openradio","release-seo-index"]);
+  const existing = definitions.map((monitor) => ({...monitor, enabled: 1, public: 1, interval_minutes: 60, retired_at: null}));
+  const plan = planStatusMonitorSync(existing);
+  assert.equal(plan.invalid.length, 0);
+  assert.equal(plan.updates.length, definitions.length);
+  for (const {definition, fields, value} of plan.updates) {
+    assert.deepEqual(fields, ['enabled', 'public']);
+    assert.equal(value.enabled, 0);
+    assert.equal(value.public, 0);
+    assert.equal(value.target, definition.target);
+    assert.equal(value.expect_status, '200-299');
+    assert.equal(value.interval_minutes, 60);
+  }
+});

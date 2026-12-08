@@ -54,3 +54,23 @@ The Analytics Admin API discovers accessible GA4 properties using the existing `
 - URL Inspection responses are cached for 30 minutes; coverage entries are rechecked every seven days.
 - The existing SiteClock runs the daily reporting and coverage jobs. No additional Worker, Cron Trigger, database or dependency is introduced.
 - Clearing the Google credentials also clears the fixed report, property, sitemap and coverage snapshots/selections.
+
+
+## Generative AI Search report imports and API-derived search segments
+
+The dedicated Generative AI performance report has no dedicated Search Analytics API endpoint, so its AI Overviews and AI Mode table data is imported from Search Console CSV exports. The SEO admin page can import CSV table exports from Search Console's **Generative AI performance report (Search)**. Google documents the report as covering AI Overviews and AI Mode, with clicks, impressions and CTR, grouped by Pages, Countries, Dates or Devices. Dates use Pacific Time. The report may not appear for properties without enough generative-AI impressions. Its export action downloads chart and table data; import the table export for one selected dimension at a time and enter the report's start and end dates and the Web text-based or Web multimodal filter used for the export. Imported date ranges are never combined across those two search-type filters. The importer accepts the selected dimension plus Clicks, Impressions and CTR columns, handles quoted CSV fields and the documented tilde/dash zero values, and rejects page URLs outside the active HTTPS Search Console property.
+
+Imported data is explicitly **manual CSV data**, not an API response. The raw CSV is parsed in the existing admin request flow; normalized rows and import metadata are sealed with the existing ADMIN_GRANT_KEY and stored in the existing ADMIN_GRANTS KV namespace. The original CSV is not retained. Each property and dimension keeps up to six date ranges; importing the same dimension, search-type filter and date range replaces that dataset. Imports are limited to 1 MB and 1,000 distinct rows. No new Worker, database, cron service, OAuth scope or package is added.
+
+The Search Analytics API report now separately queries:
+
+- **webMultimodal** using the API's type field. This is API-derived Search traffic from Google Lens, Circle to Search and image-based Search uploads, grouped by date, page, country and device. It is not the dedicated AI Overviews / AI Mode report.
+- **brandedClassification** as a Search Analytics dimension, grouped by classification and date. Google documents BRANDED and NON_BRANDED values, data availability from February 21, 2026, and eligibility limits for top-level properties with sufficient query and impression volume. An empty response is not evidence that a property is broken. Do not combine this dimension with a query filter in the same request.
+
+The existing daily google-reporting SiteClock job refreshes these API-derived segments alongside the existing Search Console and GA4 snapshot; the CSV imports remain manual. These API-derived segments are labeled separately from manually imported Generative AI Search report data. Search Analytics API rows remain subject to Google's top-row and aggregation limitations; page-table totals may differ from property-level chart totals.
+
+Official references:
+
+- [Generative AI performance report (Search)](https://support.google.com/webmasters/answer/16984139)
+- [Search Analytics API: query](https://developers.google.com/webmaster-tools/v1/searchanalytics/query)
+- [New filtering and reporting capabilities in the Search Analytics API](https://developers.google.com/search/blog/2026/11/search-analytics-api-update)

@@ -1,15 +1,17 @@
-// Read-only Google Search Console and GA4 reporting. Credentials are dedicated to reporting,
-// separate from admin sign-in. Search Console write scopes are deliberately not requested.
+// Read-only Google Search Console and GA4 API reporting plus manually imported Search Console CSVs.
+// Credentials are separate from admin sign-in; Google write scopes are deliberately not requested.
 import { readKey } from './admin-keys.js';
 import { base64url, encoder, seal, unseal } from './sealed.js';
+import { parseGoogleGenerativeAiCsv } from './google-generative-ai-csv.js';
 
-const CACHE = 'google-reporting:snapshot:v1';
+const CACHE = 'google-reporting:snapshot:v2';
 const PROPERTY_CACHE = 'google-reporting:properties:v1';
 const PROPERTY_SELECTION = 'google-reporting:property-selection:v1';
 const ANALYTICS_PROPERTY_CACHE = 'google-reporting:analytics-properties:v1';
 const ANALYTICS_PROPERTY_SELECTION = 'google-reporting:analytics-property-selection:v1';
 const SITEMAP_CACHE = 'google-reporting:sitemaps:v1';
 const COVERAGE_CACHE = 'google-reporting:coverage:v1';
+const GENERATIVE_AI_IMPORTS = 'google-generative-ai:imports:v1';
 const SCOPES = 'https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly';
 const TOKEN = 'https://oauth2.googleapis.com/token';
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
@@ -159,7 +161,7 @@ export async function selectGoogleProperty(env, property, {fetcher = fetch, now 
   await env.ADMIN_GRANTS.put(PROPERTY_SELECTION, await seal(env, {
     email: c.email, property, at: new Date(now).toISOString()
   }));
-  await Promise.all([CACHE, SITEMAP_CACHE, COVERAGE_CACHE].map((key) => env.ADMIN_GRANTS.delete(key)));
+  await Promise.all([CACHE, 'google-reporting:snapshot:v1', SITEMAP_CACHE, COVERAGE_CACHE].map((key) => env.ADMIN_GRANTS.delete(key)));
   return {message: 'Active Search Console property changed to ' + property, selected: property};
 }
 
@@ -473,8 +475,10 @@ export async function googleReports(c, token, fetcher = fetch, now = Date.now())
     method: 'POST', headers, body: JSON.stringify(body)
   }, label, fetcher);
   const searchUrl = 'https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent(c.search) + '/searchAnalytics/query';
-  const query = (dimensions, rowLimit) => post(searchUrl, {
-    startDate, endDate, dimensions, rowLimit, dataState: 'final', type: 'web'
+  const query = (dimensions, rowLimit, options = {}) => post(searchUrl, {
+    startDate, endDate, dimensions, rowLimit, dataState: 'final',
+    type: options.type ?? 'web',
+    ...(options.dimensionFilterGroups ? {dimensionFilterGroups: options.dimensionFilterGroups} : {})
   }, 'Search Console');
   const scRow = (row) => ({
     clicks: number(row.clicks),
@@ -482,21 +486,75 @@ export async function googleReports(c, token, fetcher = fetch, now = Date.now())
     ctr: number(row.ctr),
     position: number(row.position)
   });
+  const rows = (response) => Array.isArray(response?.rows) ? response.rows : [];
+  const mapRows = (response, index = 0) => rows(response).map((row) => ({
+    key: String(row.keys?.[index] ?? ''),
+    ...scRow(row)
+  }));
+  const safeError = (error, label) => new RegExp('^' + label + ' HTTP [0-9]{3}$').test(error?.message ?? '')
+    ? error.message : label + ' could not be read';
   const results = {startDate, endDate, rangeDays, search: null, analytics: null, errors: {}};
   const sc = async () => {
     const [totals, daily, queries, pages, countries, devices] = await Promise.all([
       query([], 1), query(['date'], 1000), query(['query'], 25),
       query(['page'], 25), query(['country'], 25), query(['device'], 10)
     ]);
-    const rows = (response) => (response.rows ?? []);
     results.search = {
       totals: rows(totals).length ? scRow(rows(totals)[0]) : null,
-      daily: rows(daily).map((row) => ({date: row.keys[0], ...scRow(row)})),
-      queries: rows(queries).map((row) => ({key: row.keys[0], ...scRow(row)})),
-      pages: rows(pages).map((row) => ({key: row.keys[0], ...scRow(row)})),
-      countries: rows(countries).map((row) => ({key: row.keys[0], ...scRow(row)})),
-      devices: rows(devices).map((row) => ({key: row.keys[0], ...scRow(row)}))
+      daily: mapRows(daily).map((row) => ({date: row.key, ...row})),
+      queries: mapRows(queries),
+      pages: mapRows(pages),
+      countries: mapRows(countries),
+      devices: mapRows(devices),
+      webMultimodal: null,
+      brandedClassification: null
     };
+
+    // This is Search Analytics API data for the distinct webMultimodal search type, not the
+    // dedicated Generative AI performance report (AI Overviews and AI Mode).
+    const multimodal = await Promise.allSettled([
+      query([], 1, {type: 'webMultimodal'}),
+      query(['date'], 1000, {type: 'webMultimodal'}),
+      query(['page'], 25, {type: 'webMultimodal'}),
+      query(['country'], 25, {type: 'webMultimodal'}),
+      query(['device'], 10, {type: 'webMultimodal'})
+    ]);
+    const multimodalFailure = multimodal.find((item) => item.status === 'rejected');
+    if (multimodalFailure) {
+      results.errors.searchWebMultimodal = safeError(multimodalFailure.reason, 'Search Console');
+    } else {
+      const [mmTotals, mmDaily, mmPages, mmCountries, mmDevices] = multimodal.map((item) => item.value);
+      results.search.webMultimodal = {
+        available: [mmTotals, mmDaily, mmPages, mmCountries, mmDevices].some((item) => rows(item).length > 0),
+        totals: rows(mmTotals).length ? scRow(rows(mmTotals)[0]) : null,
+        daily: mapRows(mmDaily).map((row) => ({date: row.key, ...row})),
+        pages: mapRows(mmPages),
+        countries: mapRows(mmCountries),
+        devices: mapRows(mmDevices)
+      };
+    }
+
+    // brandedClassification is an API dimension, not an AI-search metric. Google only returns
+    // rows for eligible top-level properties with sufficient query and impression volume.
+    const branded = await Promise.allSettled([
+      query(['brandedClassification'], 10),
+      query(['date', 'brandedClassification'], 1000)
+    ]);
+    const brandedFailure = branded.find((item) => item.status === 'rejected');
+    if (brandedFailure) {
+      results.errors.searchBrandedClassification = safeError(brandedFailure.reason, 'Search Console');
+    } else {
+      const [brandRows, brandDaily] = branded.map((item) => item.value);
+      results.search.brandedClassification = {
+        available: rows(brandRows).length > 0,
+        rows: mapRows(brandRows).map((row) => ({...row, classification: row.key})),
+        daily: rows(brandDaily).map((row) => ({
+          date: String(row.keys?.[0] ?? ''),
+          classification: String(row.keys?.[1] ?? ''),
+          ...scRow(row)
+        }))
+      };
+    }
   };
   const ga = async () => {
     if (!c.analytics) return;
@@ -517,13 +575,121 @@ export async function googleReports(c, token, fetcher = fetch, now = Date.now())
       }))
     };
   };
-  const safeError = (error, label) => new RegExp('^' + label + ' HTTP [0-9]{3}$').test(error?.message ?? '')
-    ? error.message : label + ' could not be read';
   await Promise.all([
     sc().catch((error) => { results.errors.search = safeError(error, 'Search Console'); }),
     ga().catch((error) => { results.errors.analytics = safeError(error, 'GA4'); })
   ]);
   return results;
+}
+
+const AI_DIMENSIONS = ['pages', 'dates', 'countries', 'devices'];
+const AI_IMPORT_LIMIT = 6;
+
+async function readGenerativeAiStore(env) {
+  try {
+    const saved = await unseal(env, await env.ADMIN_GRANTS.get(GENERATIVE_AI_IMPORTS));
+    return saved?.version === 1 && saved.properties && typeof saved.properties === 'object'
+      ? saved : {version: 1, properties: {}};
+  } catch {
+    return {version: 1, properties: {}};
+  }
+}
+
+function validIsoDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(value + 'T00:00:00Z');
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+}
+
+function latestDataset(datasets, dimension) {
+  const list = Array.isArray(datasets?.[dimension]) ? datasets[dimension] : [];
+  return list.reduce((latest, item) => !latest || item.importedAt > latest.importedAt ? item : latest, null);
+}
+
+export async function googleGenerativeAiImportsStatus(env) {
+  const c = await credentials(env);
+  if (!c.ready) return {configured: false, property: c.search, dimensions: {pages: null, dates: null, countries: null, devices: null}, history: []};
+  const saved = await readGenerativeAiStore(env);
+  const propertyData = saved.properties[c.search] ?? {datasets: {}};
+  const datasets = propertyData.datasets ?? {};
+  const dateDatasets = Array.isArray(datasets.dates) ? datasets.dates : [];
+  const latestDate = latestDataset(datasets, 'dates');
+  const activeDateDatasets = latestDate ? dateDatasets.filter((item) => item.searchMode === latestDate.searchMode) : [];
+  const dateRows = new Map();
+  for (const dataset of activeDateDatasets.slice().sort((a, b) => a.importedAt.localeCompare(b.importedAt))) {
+    for (const row of dataset.rows ?? []) dateRows.set(row.key, row);
+  }
+  const mergedDates = [...dateRows.values()].sort((a, b) => a.key.localeCompare(b.key));
+  const dateView = latestDate ? {
+    ...latestDate,
+    startDate: activeDateDatasets.map((item) => item.startDate).sort()[0],
+    endDate: activeDateDatasets.map((item) => item.endDate).sort().slice(-1)[0],
+    rowCount: mergedDates.length,
+    rows: mergedDates
+  } : null;
+  const history = AI_DIMENSIONS.flatMap((dimension) =>
+    (Array.isArray(datasets[dimension]) ? datasets[dimension] : []).map((item) => ({
+      dimension, searchMode: item.searchMode, startDate: item.startDate, endDate: item.endDate,
+      importedAt: item.importedAt, filename: item.filename, rowCount: item.rowCount
+    }))
+  ).sort((a, b) => a.importedAt.localeCompare(b.importedAt));
+  return {
+    configured: true,
+    property: c.search,
+    dimensions: {
+      pages: latestDataset(datasets, 'pages'),
+      dates: dateView,
+      countries: latestDataset(datasets, 'countries'),
+      devices: latestDataset(datasets, 'devices')
+    },
+    history
+  };
+}
+
+export async function importGoogleGenerativeAiCsv(env, input, {now = Date.now()} = {}) {
+  const c = await credentials(env);
+  if (!c.ready) return {error: 'Configure Google reporting credentials and a Search Console property first'};
+  const dimension = String(input?.dimension ?? '');
+  const startDate = String(input?.startDate ?? '');
+  const endDate = String(input?.endDate ?? '');
+  const searchMode = String(input?.searchMode ?? 'text');
+  if (!AI_DIMENSIONS.includes(dimension)) return {error: 'Choose Pages, Dates, Countries or Devices for this CSV'};
+  if (!['text', 'multimodal'].includes(searchMode)) return {error: 'Choose the Search Console report filter: Web text-based or Web multimodal'};
+  if (!validIsoDay(startDate) || !validIsoDay(endDate) || startDate > endDate) {
+    return {error: 'Choose a valid start and end date in YYYY-MM-DD format'};
+  }
+  let rows;
+  try {
+    rows = parseGoogleGenerativeAiCsv(input?.csv, dimension, c.search);
+  } catch (error) {
+    return {error: error?.message || 'The Search Console CSV could not be parsed'};
+  }
+  const filename = String(input?.filename ?? 'search-console-generative-ai.csv')
+    .replace(/[^\w .()-]/g, '_').slice(0, 120) || 'search-console-generative-ai.csv';
+  const importedAt = new Date(now).toISOString();
+  const dataset = {
+    source: 'manual-google-search-console-generative-ai-csv',
+    dimension, searchMode, startDate, endDate, importedAt, filename,
+    rowCount: rows.length, rows
+  };
+  const saved = await readGenerativeAiStore(env);
+  const properties = saved.properties;
+  const propertyData = properties[c.search] ?? {datasets: {}};
+  const current = Array.isArray(propertyData.datasets?.[dimension]) ? propertyData.datasets[dimension] : [];
+  const retained = current.filter((item) => item.startDate !== startDate || item.endDate !== endDate || item.searchMode !== searchMode);
+  const nextDatasets = [...retained, dataset]
+    .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.importedAt.localeCompare(b.importedAt))
+    .slice(-AI_IMPORT_LIMIT);
+  const nextProperty = {...propertyData, datasets: {...propertyData.datasets, [dimension]: nextDatasets}};
+  const nextStore = {version: 1, properties: {...properties, [c.search]: nextProperty}};
+  if (JSON.stringify(nextStore).length > 5000000) {
+    return {error: 'The encrypted import history is at its storage limit. Export or retain fewer historical CSV ranges before importing more.'};
+  }
+  await env.ADMIN_GRANTS.put(GENERATIVE_AI_IMPORTS, await seal(env, nextStore));
+  return {
+    message: 'Imported ' + rows.length + ' ' + dimension + ' rows from the official Search Console Generative AI report CSV.',
+    property: c.search, dimension, searchMode, startDate, endDate, rowCount: rows.length, importedAt
+  };
 }
 
 export async function googleStatus(env) {

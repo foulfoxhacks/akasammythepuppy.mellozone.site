@@ -3456,3 +3456,23 @@ second run reported no outstanding migrations. No production migration or grant 
 Project Manager, Editorial taxonomy and Integration catalogue are linked in the sidebar, mobile menu and command palette. The 26 console unit tests and 59 built tests passed. In the shared Chromium preview at 390 px, opening the mobile menu with Enter exposed all three links and marked only the active catalogue link as current.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+## Google Generative AI report imports and Search Analytics segments — 2026-12-07
+
+The SEO admin console accepts official Search Console Generative AI Search table CSV exports for Pages, Dates, Countries and Devices. The parser handles quoted fields, UTF-8 BOM, CTR percentages and the documented tilde/dash zero markers; it validates the selected dimension, date range and page URLs against the active HTTPS property. Normalized rows and import metadata are sealed in the existing ADMIN_GRANTS KV namespace. The original CSV is not retained, and the stored imports are scoped by property and tagged with the Search Console Web text-based or Web multimodal report filter. Date trends are not combined across those filters. The existing daily google-reporting SiteClock job refreshes API-derived segments; CSV imports remain manual.
+
+Search Analytics API reporting separately requests the webMultimodal type and brandedClassification dimension. Regression cases cover the request shapes, branded classifications, import parsing, property scoping and ciphertext-only storage. GitHub Actions validation is the acceptance gate; no production deployment or new infrastructure is included.
+
+
+### PR #42 first CI pass — 2026-12-08
+
+The first validation run identified two test/build issues, not runtime failures in the Google integration:
+
+- Astro content validation rejected the new changelog description because it exceeded the collection's 160-character limit. The description was shortened to fit the schema.
+- The built admin SEO fixture globally returned a configured Google integration, which added the new Google charts to an unrelated daily-snapshot chart-count test. The fixture is now opt-in for the dedicated Google SEO page test and resets in a finally block, keeping the daily-snapshot test isolated.
+
+The failed steps were Astro site build and the built admin Worker regression suite. Both are corrected on this feature branch; all checks must rerun against the new head before any merge decision.
+
+
+A follow-up CI pass caught a syntax error in the test fixture's opt-in Generative AI status response (the conditional branch was missing its if statement). The fixture now uses an explicit if/return block; no application code or production configuration was changed for this correction.

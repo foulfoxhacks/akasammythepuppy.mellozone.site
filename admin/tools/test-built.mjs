@@ -90,6 +90,7 @@ let reports = reportFixtures();
 let platforms = platformFixtures();
 let data = fixtures();
 let siteDown = false;
+let googleConfigured = false;
 const V = (n) => `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`;
 const deployFixtures = () => ({ configured: { account: true, token: true, zone: true }, workers: [{ name: 'akasammythepuppy-admin', label: 'Admin console', live: { createdOn: '2026-11-30T10:01:00Z', message: '<script>x</script>', versions: [{ id: V(3), percentage: 100 }] }, deployments: { ok: true }, versions: { ok: true, value: [{ id: V(3), number: 3, createdOn: '2026-11-30T10:00:00Z', source: 'wrangler' }, { id: V(2), number: 2, createdOn: '2026-11-29T10:00:00Z', source: 'wrangler' }] }, builds: { ok: true, value: [{ id: V(7), status: 'stopped', outcome: 'fail', createdOn: '2026-11-30T10:00:00Z', branch: 'main', commit: 'c'.repeat(40), message: 'Break <i>it</i>', source: 'push' }] } }] });
 let deploys = deployFixtures();
@@ -129,6 +130,31 @@ async function site(request) {
     });
   }
   if (route === 'GET /report') return answer({ report: data.report });
+  if (route === 'GET /google-reporting') return googleConfigured ? answer({
+    configured: true,
+    searchProperty: 'sc-domain:akasammythepuppy.me',
+    analyticsProperty: '',
+    snapshot: {
+      fetchedAt: '2026-12-07T12:00:00.000Z',
+      startDate: '2026-09-06', endDate: '2026-12-04', rangeDays: 90, errors: {},
+      search: {
+        totals: {clicks: 4, impressions: 20, ctr: 0.2, position: 5},
+        daily: [], queries: [], pages: [],
+        countries: [{key: 'USA', clicks: 2, impressions: 10, ctr: 0.2, position: 5}],
+        devices: [{key: 'MOBILE', clicks: 2, impressions: 10, ctr: 0.2, position: 5}],
+        webMultimodal: {available: true, totals: {clicks: 1, impressions: 4, ctr: 0.25, position: 3}, daily: [], pages: [], countries: [], devices: []},
+        brandedClassification: {available: true, rows: [{key: 'BRANDED', classification: 'BRANDED', clicks: 1, impressions: 4, ctr: 0.25, position: 3}], daily: []}
+      },
+      analytics: null
+    }
+  }) : answer({configured: false, searchProperty: '', analyticsProperty: '', snapshot: null});
+  if (route === 'GET /google-reporting/generative-ai') {
+    if (googleConfigured) return answer({
+      configured: true, property: 'sc-domain:akasammythepuppy.me',
+      dimensions: {pages: null, dates: null, countries: null, devices: null}, history: []
+    });
+    return answer({configured: false, property: null, dimensions: {pages: null, dates: null, countries: null, devices: null}, history: []});
+  }
   if (route === 'GET /records/open' && url.searchParams.get('kind') === 'projects') return answer({ data: [PROJECT], sha: 'sha-current', path: 'astro/src/data/projects.json', projects: [], history: [] });
   if (route === 'POST /records/save' && body.kind === 'projects') {
     if (body.sha !== 'sha-current') return answer({ error: 'conflict', text: 'The project changed. Reload the page.' }, 409);
@@ -500,9 +526,16 @@ test('Settings saves through the site\'s own checks, keeps what was typed on an 
 });
 
 test('SEO shows the build\'s report with filters and sends IndexNow through the site Worker', async () => {
+  googleConfigured = true;
+  try {
   const html = await (await get('/admin/seo')).text();
   assert.match(html, /Page checks from build <code>abc1234<\/code> on /);
   assert.match(html, /Need a look \(1\)/);
+  assert.match(html, /Google Generative AI performance · official CSV imports/);
+  assert.match(html, /Search type filter used for this export/);
+  assert.match(html, /Search Analytics API · Web multimodal/);
+  assert.match(html, /Search Analytics API · Branded classification/);
+  assert.match(html, /stored separately from Search Analytics API results/);
   assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/about\/">\/about\/<\/a>/);
   const issues = await (await get('/admin/seo?show=issues')).text();
   assert.match(issues, /class="filter" href="\/admin\/seo\?show=issues" aria-current="page"/);
@@ -515,6 +548,9 @@ test('SEO shows the build\'s report with filters and sends IndexNow through the 
   assert.deepEqual(calls.filter((call) => call.path === '/indexnow').at(-1).body, { days: 7 }, 'an odd span falls back to a week');
   const audit = await db.prepare(`SELECT target FROM audit_log WHERE action = 'seo.indexnow' ORDER BY id LIMIT 1`).first();
   assert.equal(audit.target, 'pages changed in 30 days');
+  } finally {
+    googleConfigured = false;
+  }
 });
 
 test('Backup counts what is stored, and each download passes through as an attachment and is audited', async () => {

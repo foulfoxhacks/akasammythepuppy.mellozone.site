@@ -217,3 +217,19 @@ test('ads are planned for blog and changelog pages only', async () => {
   }
   for (const pathname of ['/', '/about/', '/live/', '/es/about/']) assert.equal(await settingsPagePlan(settings, pathname), null, pathname);
 });
+
+test('manual IndexNow submissions honor and set the existing scheduled-job cooldown', async () => {
+  const now = Date.parse('2026-12-07T12:00:00Z');
+  const store = new Map();
+  const env = {ASSETS:{fetch:async () => new Response('<urlset><url><loc>'+SITE+'/</loc><lastmod>2026-12-07</lastmod></url></urlset>')},
+    FEEDS:{get:async key=>store.get(key)??null,put:async (key,value)=>store.set(key,value)}};
+  const previous = globalThis.fetch;
+  let calls = 0;
+  try {
+    globalThis.fetch = async () => {calls++; return new Response(null,{status:429});};
+    assert.match((await submitChanged(env,7,now)).text,/Pause submissions for 24 hours/);
+    assert.equal(store.get('jobs:indexnow:paused-until'),String(now+86400000));
+    assert.match((await submitChanged(env,7,now+1000)).text,/Wait until/);
+    assert.equal(calls,1);
+  } finally {globalThis.fetch=previous;}
+});

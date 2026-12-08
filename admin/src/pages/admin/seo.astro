@@ -214,7 +214,7 @@ const tiles = [
     </>}
     {gs && <p class="sub">Fetched {when(gs.fetchedAt)} · {gs.startDate} through {gs.endDate} ({gs.rangeDays ?? 90}-day reporting window). Search Console data commonly arrives 2–3 days late.</p>}
     {gs && Object.entries(gs.errors ?? {}).map(([provider, detail]) => <p class="notice bad">{provider}: {detail}</p>)}
-    {google?.configured && !gs && <p>No successful report saved yet. Refresh after granting the service account access to your Search Console property.</p>}
+    {google?.configured && !gs && <p>No successful report saved yet. Enable the Search Console API in the service account’s Google Cloud project, grant the account access to the selected Search Console property, and refresh the reports.</p>}
     {gs?.search && <>
       <h3>Google Search Console · {google.searchProperty}</h3>
       <div class="grid">
@@ -350,11 +350,11 @@ const tiles = [
       <section class="panel" aria-labelledby="google-inspection-title">
         <h3 id="google-inspection-title">Google URL Inspection</h3>
         <p class="sub">Inspect the version Google currently has in its index. This is not a live test and does not request indexing. Google's separate Indexing API is officially limited to JobPosting and BroadcastEvent-in-VideoObject pages; it is not a general instant-indexing endpoint for ordinary site pages.</p>
-        <form method="post" class="actions">
+        <form method="post" class="stack">
           <input type="hidden" name="_csrf" value={identity.csrf}/>
           <input type="hidden" name="do" value="google-inspect"/>
           <label class="field"><span>HTTPS page URL</span><input type="url" name="url" required maxlength="2048" placeholder="https://akasammythepuppy.me/about/"/></label>
-          <button type="submit">Inspect URL</button>
+          <div class="actions"><button type="submit">Inspect URL</button></div>
         </form>
         {inspectionResult && <>
           <h4>Inspection result · {inspectionUrl}</h4>
@@ -392,7 +392,6 @@ const tiles = [
         </tbody></table></div>}
       </section>
     </>}
-    <p><a href="https://search.google.com/search-console?resource_id=sc-domain%3Aakasammythepuppy.me">Google Search Console</a> · <a href="https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fakasammythepuppy.me%2F">Bing Webmaster Tools</a> · <a href="https://analytics.google.com/">Google Analytics</a></p>
     <p><a href="https://search.google.com/search-console?resource_id=sc-domain%3Aakasammythepuppy.me">Google Search Console</a> · <a href="https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fakasammythepuppy.me%2F">Bing Webmaster Tools</a> · <a href="https://analytics.google.com/">Google Analytics</a></p>
   </section>
 

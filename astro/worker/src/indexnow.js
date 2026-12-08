@@ -9,6 +9,8 @@
 export const INDEXNOW_KEY = '2150d09272f847bba1debc471304f896';
 const SITE = 'https://akasammythepuppy.me';
 const MAX_URLS = 100;
+const PAUSE_KEY = 'jobs:indexnow:paused-until';
+const RATE_LIMIT_PAUSE_MS = 24 * 3600000;
 
 /** Every page in the sitemap with its lastmod (milliseconds, NaN when missing). */
 export function sitemapPages(sitemap) {
@@ -46,7 +48,13 @@ export async function submitChanged(env, days, now = Date.now()) {
   const span = days === 1 ? 'day' : `${days} days`;
   if (!urls.length) return {ok: true, text: `No pages changed in the last ${span}, so nothing was sent.`};
   try {
+    const pausedUntil = Number(await env.FEEDS?.get(PAUSE_KEY) ?? 0);
+    if (pausedUntil > now) return {ok: false, text: 'IndexNow is rate limited. Wait until ' + new Date(pausedUntil).toISOString() + ' before submitting again.'};
     const status = await sendToIndexNow(urls);
+    if (status === 429) {
+      if (env.FEEDS) await env.FEEDS.put(PAUSE_KEY, String(now + RATE_LIMIT_PAUSE_MS));
+      return {ok: false, text: 'IndexNow answered HTTP 429 (too many requests). Pause submissions for 24 hours; no pages were accepted.'};
+    }
     if (status >= 200 && status < 300) return {ok: true, text: `Sent ${urls.length} ${urls.length === 1 ? 'page' : 'pages'} changed in the last ${span} to IndexNow, which answered HTTP ${status}.`};
     return {ok: false, text: `IndexNow answered HTTP ${status}, so the pages weren’t accepted.`};
   } catch {

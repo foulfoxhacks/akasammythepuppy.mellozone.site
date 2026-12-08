@@ -3481,3 +3481,8 @@ A follow-up CI pass caught a syntax error in the test fixture's opt-in Generativ
 ## Unpublished stable release monitor synchronization — 2026-12-07
 
 GitHub returned 404 from the latest stable release endpoints for Ametherian-NodeJS, ExpandVRC-Core, OpenRadio-Network and SEO-INDEX-VariScripts. Ametherian publishes prereleases; OpenRadio and SEO-INDEX returned empty release lists. The registry already defines these probes as paused/private, but sync_fields omitted enabled. Explicit registry sync now applies enabled and public to these four definitions. Existing status checks, incident history, targets, expected status codes and other monitors are preserved. Admin notifications already exclude disabled monitors. Regression coverage exercises planning and actual D1 sync with previously enabled monitors and retained 404 history. CI validation is pending; no production settings have been changed.
+
+
+## SEO console corrections — 2026-12-08
+
+The previous release-monitor PR failed its 320px text-fit check because the changelog heading contained the long word “synchronization”. Shorten the heading without changing its route or content. Remove duplicate provider links, give URL inspection a stacked input, and expose allowlisted Google authorization status or key parsing errors rather than masking them. Manual IndexNow submissions now share the scheduled job's existing 24-hour cooldown on HTTP 429. No live Google permissions, credentials, or production configuration were changed. CI validation pending.

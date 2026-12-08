@@ -607,3 +607,21 @@ test('GA4 properties are discoverable and selectable with analytics.readonly onl
   const locked = {...env,GOOGLE_GA4_PROPERTY:'999999'};
   assert.equal((await selectGoogleAnalyticsProperty(locked,'123456',{fetcher:fake})).error.includes('fixed by the Worker environment'),true);
 });
+
+test('Google discovery and sitemap errors identify authorization failure without exposing secrets', async () => {
+  const env = {ADMIN_GRANTS:kv(),ADMIN_GRANT_KEY:'a'.repeat(64),
+    GOOGLE_REPORTING_EMAIL:'reporter@example.iam.gserviceaccount.com',
+    GOOGLE_REPORTING_PRIVATE_KEY:PKCS8.toString(),
+    GOOGLE_SEARCH_PROPERTY:'sc-domain:akasammythepuppy.me'};
+  const fake = async (url) => {
+    assert.equal(url, 'https://oauth2.googleapis.com/token');
+    return new Response('private-upstream-body', {status: 400});
+  };
+  for (const operation of [refreshGoogleProperties, refreshGoogleAnalyticsProperties, refreshGoogleSitemaps]) {
+    const result = await operation(env, {fetcher:fake});
+    assert.match(result.error, /Google authorization HTTP 400/);
+    assert.doesNotMatch(result.error, /private-upstream-body|PRIVATE KEY/);
+  }
+  env.GOOGLE_REPORTING_PRIVATE_KEY = 'invalid-key';
+  assert.match((await refreshGoogleProperties(env, {fetcher:fake})).error, /private key could not be loaded/);
+});

@@ -66,6 +66,21 @@ if (Astro.request.method === 'POST') {
       const result = await backendJson(env, Astro.request, '/google-reporting/coverage', {method: 'POST', body: {}});
       message = result.message;
       Astro.locals.audit = {action: 'seo.google.coverage.inspect', target: 'Next 10 sitemap URLs', detail: {batch: result.batch ?? 0, remaining: result.remaining ?? 0}};
+    } else if (action === 'google-generative-ai-import') {
+      const upload = form.get('csv');
+      if (!upload || typeof upload.text !== 'function' || Number(upload.size) > 1000000) {
+        throw Object.assign(new Error('Choose a Search Console CSV file no larger than 1 MB.'), {status: 400});
+      }
+      const dimension = String(form.get('dimension') ?? '');
+      const startDate = String(form.get('startDate') ?? '');
+      const endDate = String(form.get('endDate') ?? '');
+      const searchMode = String(form.get('searchMode') ?? 'text');
+      const result = await backendJson(env, Astro.request, '/google-reporting/generative-ai/import', {
+        method: 'POST',
+        body: {csv: await upload.text(), dimension, searchMode, startDate, endDate, filename: String(upload.name ?? 'search-console-generative-ai.csv')}
+      });
+      message = result.message;
+      Astro.locals.audit = {action: 'seo.google.generative-ai.import', target: dimension, detail: {startDate, endDate, rows: result.rowCount}};
     } else {
       const days = [1, 7, 30].includes(Number(form.get('days'))) ? Number(form.get('days')) : 7;
       const result = await backendJson(env, Astro.request, '/indexnow', {method: 'POST', body: {days}})
@@ -76,7 +91,7 @@ if (Astro.request.method === 'POST') {
     }
   } catch (failure) {
     error = failure.status === 403 && failure.message === 'stale_sign_in'
-      ? 'Sign in again before changing the active Google property.'
+      ? 'Sign in again before changing Google reporting settings or importing data.'
       : failure.status === 400 ? failure.message : 'The requested Google operation could not be completed. Try again in a minute.';
     Astro.locals.audit = false;
     if (failure.status && failure.status >= 500) Astro.response.status = 502;
@@ -88,6 +103,7 @@ let googleProperties = null;
 let googleAnalyticsProperties = null;
 let googleSitemaps = null;
 let googleCoverage = null;
+let googleGenerativeAi = null;
 try { google = await backendJson(env, Astro.request, '/google-reporting'); } catch {}
 const gs = google?.snapshot;
 if (google?.configured) {
@@ -95,6 +111,7 @@ if (google?.configured) {
   try { googleAnalyticsProperties = await backendJson(env, Astro.request, '/google-reporting/analytics-properties'); } catch {}
   try { googleSitemaps = await backendJson(env, Astro.request, '/google-reporting/sitemaps'); } catch {}
   try { googleCoverage = await backendJson(env, Astro.request, '/google-reporting/coverage'); } catch {}
+  try { googleGenerativeAi = await backendJson(env, Astro.request, '/google-reporting/generative-ai'); } catch {}
 }
 const googleSeries = (daily, name, label, scale = 1) => ({label, points: (daily ?? []).map((row) => ({x: row.date, y: Number.isFinite(row[name]) ? row[name] * scale : null}))});
 const formatMetric = (value, decimals = 0) => Number.isFinite(value) ? value.toLocaleString('en-US', {maximumFractionDigits: decimals}) : '—';
@@ -228,6 +245,43 @@ const tiles = [
         </section>
       </div>
       {[[ 'Top queries', gs.search.queries], ['Top pages', gs.search.pages]].map(([label, data]) => <details><summary>{label} ({data.length})</summary><p class="sub">Top returned rows, not an exhaustive inventory.</p><div class="table-wrap"><table><thead><tr><th scope="col">Result</th><th scope="col">Clicks</th><th scope="col">Impressions</th><th scope="col">CTR</th><th scope="col">Position</th></tr></thead><tbody>{data.map((row) => <tr><td data-label="Result">{row.key}</td><td data-label="Clicks">{formatMetric(row.clicks)}</td><td data-label="Impressions">{formatMetric(row.impressions)}</td><td data-label="CTR">{formatMetric(row.ctr * 100, 2)}%</td><td data-label="Position">{formatMetric(row.position, 2)}</td></tr>)}</tbody></table></div></details>)}
+      <section class="panel" aria-labelledby="google-multimodal-title">
+        <h3 id="google-multimodal-title">Search Analytics API · Web multimodal</h3>
+        <p class="sub">API-derived organic Search performance for Google Lens, Circle to Search and image-based Search uploads. This is the webMultimodal search type, not the separate Generative AI report for AI Overviews and AI Mode.</p>
+        {gs.search.webMultimodal?.available ? <>
+          {gs.search.webMultimodal.totals && <div class="grid">
+            <div><p class="sub">Clicks</p><p class="stat">{formatMetric(gs.search.webMultimodal.totals.clicks)}</p></div>
+            <div><p class="sub">Impressions</p><p class="stat">{formatMetric(gs.search.webMultimodal.totals.impressions)}</p></div>
+            <div><p class="sub">CTR</p><p class="stat">{formatMetric(gs.search.webMultimodal.totals.ctr * 100, 2)}%</p></div>
+          </div>}
+          <div class="chart-pair">
+            <TrendChart title="Web multimodal clicks · API" series={[googleSeries(gs.search.webMultimodal.daily, 'clicks', 'Clicks')]}/>
+            <TrendChart title="Web multimodal impressions · API" series={[googleSeries(gs.search.webMultimodal.daily, 'impressions', 'Impressions')]}/>
+          </div>
+          <div class="chart-pair">
+            {['countries', 'devices'].map((dimension) => <section class="panel">
+              <h4>{dimension === 'countries' ? 'Web multimodal by country' : 'Web multimodal by device'}</h4>
+              <div class="table-wrap"><table><thead><tr><th scope="col">{dimension === 'countries' ? 'Country' : 'Device'}</th><th scope="col">Clicks</th><th scope="col">Impressions</th><th scope="col">CTR</th></tr></thead><tbody>
+                {(gs.search.webMultimodal[dimension] ?? []).map((row) => <tr><td>{row.key}</td><td>{formatMetric(row.clicks)}</td><td>{formatMetric(row.impressions)}</td><td>{formatMetric(row.ctr * 100, 2)}%</td></tr>)}
+                {!(gs.search.webMultimodal[dimension] ?? []).length && <tr><td colspan="4">No rows returned.</td></tr>}
+              </tbody></table></div>
+            </section>)}
+          </div>
+        </> : <p class="sub">Google returned no web multimodal rows for this property and reporting range, or the API snapshot is not available yet.</p>}
+      </section>
+      <section class="panel" aria-labelledby="google-branded-title">
+        <h3 id="google-branded-title">Search Analytics API · Branded classification</h3>
+        <p class="sub">API-derived classification of organic Search traffic into BRANDED and NON_BRANDED queries. This is not a generative-AI visibility metric. Google returns this dimension only for eligible top-level properties with sufficient query and impression volume; data is available from February 21, 2026.</p>
+        {gs.search.brandedClassification?.available ? <>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Classification</th><th scope="col">Clicks</th><th scope="col">Impressions</th><th scope="col">CTR</th><th scope="col">Position</th></tr></thead><tbody>
+            {gs.search.brandedClassification.rows.map((row) => <tr><td>{row.classification}</td><td>{formatMetric(row.clicks)}</td><td>{formatMetric(row.impressions)}</td><td>{formatMetric(row.ctr * 100, 2)}%</td><td>{formatMetric(row.position, 2)}</td></tr>)}
+          </tbody></table></div>
+          <TrendChart title="Branded and non-branded clicks · API" series={['BRANDED', 'NON_BRANDED'].map((classification) => ({
+            label: classification,
+            points: (gs.search.brandedClassification.daily ?? []).filter((row) => row.classification === classification).map((row) => ({x: row.date, y: row.clicks}))
+          }))}/>
+        </> : <p class="sub">Google returned no branded-classification rows. The property may not meet Google's eligibility thresholds, or there may be no reportable data for this period.</p>}
+      </section>
     </>}
     {gs?.analytics && <>
       <h3>Google Analytics 4 · {google.analyticsProperty}</h3>
@@ -240,6 +294,59 @@ const tiles = [
       </div>
     </>}
     {google?.configured && <>
+      <section class="panel" aria-labelledby="google-generative-ai-title">
+        <h3 id="google-generative-ai-title">Google Generative AI performance · official CSV imports</h3>
+        <p class="sub">Import CSV files exported from Search Console's Generative AI performance report for Search (AI Overviews and AI Mode). This is manual report data, stored separately from Search Analytics API results. Import one table dimension at a time; the report's Pages, Dates, Countries and Devices tabs each export a different table. If the report is not visible in Search Console, Google may not have enough generative-AI impressions for the property; this importer cannot create missing report data.</p>
+        <form method="post" enctype="multipart/form-data" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf}/>
+          <input type="hidden" name="do" value="google-generative-ai-import"/>
+          <label class="field"><span>Search type filter used for this export</span>
+            <select name="searchMode" required>
+              <option value="text">Web: text-based</option>
+              <option value="multimodal">Web: multimodal</option>
+            </select>
+          </label>
+          <label class="field"><span>CSV dimension</span>
+            <select name="dimension" required>
+              <option value="pages">Pages</option>
+              <option value="dates">Dates</option>
+              <option value="countries">Countries</option>
+              <option value="devices">Devices</option>
+            </select>
+          </label>
+          <div class="grid">
+            <label class="field"><span>Report start date</span><input type="date" name="startDate" required/></label>
+            <label class="field"><span>Report end date</span><input type="date" name="endDate" required/></label>
+          </div>
+          <label class="field"><span>Official Search Console CSV export (max 1 MB)</span><input type="file" name="csv" accept=".csv,text/csv" required/></label>
+          <div class="actions"><button type="submit">Import Generative AI CSV</button></div>
+        </form>
+        {googleGenerativeAi?.history?.length ? <p class="sub">Encrypted imports for {googleGenerativeAi.property}. Each dimension retains up to six date ranges; re-importing the same dimension and date range replaces that dataset.</p> : <p class="sub">No Generative AI CSV data has been imported for this property yet. Export a table from Search Console and import it above.</p>}
+        {googleGenerativeAi?.dimensions?.dates && <>
+          <h4>Imported Generative AI trend · Dates dimension</h4>
+          <p class="sub">Manual CSV data · {googleGenerativeAi.dimensions.dates.startDate} through {googleGenerativeAi.dimensions.dates.endDate} · {googleGenerativeAi.dimensions.dates.rowCount} date rows · last import {when(googleGenerativeAi.dimensions.dates.importedAt)}. Search type filter: {googleGenerativeAi.dimensions.dates.searchMode === 'multimodal' ? 'Web: multimodal' : 'Web: text-based'} · Dates follow Search Console's Pacific Time reporting. Page-table totals can differ from property-level chart totals because Google aggregates those dimensions differently.</p>
+          <div class="chart-pair">
+            <TrendChart title="Generative AI clicks · imported CSV" series={[googleSeries(googleGenerativeAi.dimensions.dates.rows, 'clicks', 'Clicks')]}/>
+            <TrendChart title="Generative AI impressions · imported CSV" series={[googleSeries(googleGenerativeAi.dimensions.dates.rows, 'impressions', 'Impressions')]}/>
+            <TrendChart title="Generative AI CTR · imported CSV" series={[googleSeries(googleGenerativeAi.dimensions.dates.rows, 'ctr', 'CTR', 100)]} unit="%"/>
+          </div>
+        </>}
+        {[
+          ['Pages', googleGenerativeAi?.dimensions?.pages],
+          ['Countries', googleGenerativeAi?.dimensions?.countries],
+          ['Devices', googleGenerativeAi?.dimensions?.devices]
+        ].map(([label, dataset]) => dataset && <details>
+          <summary>Imported Generative AI by {label.toLowerCase()} ({dataset.rowCount})</summary>
+          <p class="sub">Manual CSV data · {dataset.startDate} through {dataset.endDate} · Search type filter: {dataset.searchMode === 'multimodal' ? 'Web: multimodal' : 'Web: text-based'} · imported {when(dataset.importedAt)} · {dataset.filename}</p>
+          <div class="table-wrap"><table><thead><tr><th scope="col">{label === 'Countries' ? 'Country' : label === 'Devices' ? 'Device' : 'Page'}</th><th scope="col">Clicks</th><th scope="col">Impressions</th><th scope="col">CTR</th></tr></thead><tbody>
+            {dataset.rows.map((row) => <tr><td>{label === 'Pages' ? <a href={row.key}>{row.key}</a> : row.key}</td><td>{formatMetric(row.clicks)}</td><td>{formatMetric(row.impressions)}</td><td>{formatMetric(row.ctr * 100, 2)}%</td></tr>)}
+          </tbody></table></div>
+        </details>)}
+        {googleGenerativeAi?.history?.length > 0 && <details>
+          <summary>Import history ({googleGenerativeAi.history.length} datasets)</summary>
+          <ul>{googleGenerativeAi.history.slice().reverse().map((item) => <li>{item.dimension} · {item.searchMode === 'multimodal' ? 'Web: multimodal' : 'Web: text-based'} · {item.startDate} to {item.endDate} · {item.rowCount} rows · {when(item.importedAt)}</li>)}</ul>
+        </details>}
+      </section>
       <section class="panel" aria-labelledby="google-inspection-title">
         <h3 id="google-inspection-title">Google URL Inspection</h3>
         <p class="sub">Inspect the version Google currently has in its index. This is not a live test and does not request indexing. Google's separate Indexing API is officially limited to JobPosting and BroadcastEvent-in-VideoObject pages; it is not a general instant-indexing endpoint for ordinary site pages.</p>

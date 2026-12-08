@@ -127,12 +127,14 @@ async function saveGroup(env, group, form) {
   if (group.id === 'google-analytics' && changes.length) {
     for (const key of [
       'google-reporting:snapshot:v1',
+      'google-reporting:snapshot:v2',
       'google-reporting:properties:v1',
       'google-reporting:property-selection:v1',
       'google-reporting:analytics-properties:v1',
       'google-reporting:analytics-property-selection:v1',
       'google-reporting:sitemaps:v1',
-      'google-reporting:coverage:v1'
+      'google-reporting:coverage:v1',
+      'google-generative-ai:imports:v1'
     ]) await env.ADMIN_GRANTS.delete(key);
   }
   return {message: `${group.title}: saved.`};
@@ -141,7 +143,7 @@ async function saveGroup(env, group, form) {
 async function clearGroup(env, group) {
   for (const field of group.fields) await env.ADMIN_GRANTS.delete(keyName(field.name));
   if (group.id === 'google-analytics') {
-    for (const key of ['google-reporting:snapshot:v1', 'google-reporting:properties:v1', 'google-reporting:property-selection:v1', 'google-reporting:analytics-properties:v1', 'google-reporting:analytics-property-selection:v1', 'google-reporting:sitemaps:v1', 'google-reporting:coverage:v1']) await env.ADMIN_GRANTS.delete(key);
+    for (const key of ['google-reporting:snapshot:v1', 'google-reporting:snapshot:v2', 'google-reporting:properties:v1', 'google-reporting:property-selection:v1', 'google-reporting:analytics-properties:v1', 'google-reporting:analytics-property-selection:v1', 'google-reporting:sitemaps:v1', 'google-reporting:coverage:v1', 'google-generative-ai:imports:v1']) await env.ADMIN_GRANTS.delete(key);
   }
   return {message: `${group.title}: cleared. It’s off until it’s set up again.`};
 }

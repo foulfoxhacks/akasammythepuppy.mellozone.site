@@ -1335,6 +1335,32 @@ test('the backend’s alert status says what’s set up, and Twitch isn’t aske
   assert.equal((await backendGet('/alerts', {env})).status, 401);
 });
 
+
+test('Generative AI CSV import status is private and imports require a fresh admin sign-in', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const status = await (await backendGet('/google-reporting/generative-ai', {env, cookie: session})).json();
+  assert.equal(status.configured,false);
+  assert.equal((await backendGet('/google-reporting/generative-ai', {env})).status,401);
+  const realNow = Date.now;
+  Date.now = () => realNow() + 16 * 60 * 1000;
+  try {
+    const stale = await backendPost('/google-reporting/generative-ai/import', {}, {env, cookie: session});
+    assert.equal(stale.status,403);
+    assert.deepEqual(await stale.json(), {error:'stale_sign_in'});
+    assert.equal(env.ADMIN_GRANTS.store.has('google-generative-ai:imports:v1'),false);
+  } finally {
+    Date.now = realNow;
+  }
+  const unconfigured = await backendPost('/google-reporting/generative-ai/import', {
+    csv:'Date,Clicks,Impressions,CTR\n2026-12-01,1,2,50%',
+    dimension:'dates',searchMode:'text',startDate:'2026-12-01',endDate:'2026-12-01'
+  }, {env, cookie: session});
+  assert.equal(unconfigured.status,400);
+  assert.match((await unconfigured.json()).error,/Configure Google reporting credentials/);
+  assert.equal(env.ADMIN_GRANTS.store.has('google-generative-ai:imports:v1'),false);
+});
+
 test('the Twitch secret is saved sealed, never sent back, and needs a recent sign-in', async () => {
   const env = stubEnv({TWITCH_CLIENT_ID: 'tw-id'});
   delete env.TWITCH_CLIENT_SECRET;

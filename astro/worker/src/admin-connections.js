@@ -37,7 +37,7 @@ import { escapeHtml, page } from './admin-ui.js';
 import { readSettings, saveSetting } from './site-settings.js';
 import { SIGN_IN, changeKeys, finishSignIn, keyGroups, readyProviders, signInUrl } from './admin-keys.js';
 import { submitChanged } from './indexnow.js';
-import { googleStatus, refreshGoogle, googlePropertiesStatus, refreshGoogleProperties, selectGoogleProperty, googleAnalyticsPropertiesStatus, refreshGoogleAnalyticsProperties, selectGoogleAnalyticsProperty, googleSitemapsStatus, refreshGoogleSitemaps, inspectGoogleUrl, googleCoverageStatus, inspectSitemapBatch } from './google-reporting.js';
+import { googleStatus, refreshGoogle, googlePropertiesStatus, refreshGoogleProperties, selectGoogleProperty, googleAnalyticsPropertiesStatus, refreshGoogleAnalyticsProperties, selectGoogleAnalyticsProperty, googleSitemapsStatus, refreshGoogleSitemaps, inspectGoogleUrl, googleCoverageStatus, inspectSitemapBatch, googleGenerativeAiImportsStatus, importGoogleGenerativeAiCsv } from './google-reporting.js';
 import { readReport } from './seo-history.js';
 import { countSubscriptions, latestAlert, sendAlert, vapidKeys } from './live-alerts.js';
 import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscribe } from './twitch-eventsub.js';
@@ -972,6 +972,12 @@ export async function backendRequest(request, env) {
   if (path === '/google-reporting/coverage' && !isPost) return json(await googleCoverageStatus(env));
   if (path === '/google-reporting/coverage' && isPost) {
     const result = await inspectSitemapBatch(env, {limit: 10});
+    return json(result, result.error ? 400 : 200);
+  }
+  if (path === '/google-reporting/generative-ai' && !isPost) return json(await googleGenerativeAiImportsStatus(env));
+  if (path === '/google-reporting/generative-ai/import' && isPost) {
+    if (!freshSignIn(session)) return json({error: 'stale_sign_in'}, 403);
+    const result = await importGoogleGenerativeAiCsv(env, body);
     return json(result, result.error ? 400 : 200);
   }
   if (path === '/indexnow' && isPost) {

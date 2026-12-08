@@ -3456,3 +3456,10 @@ second run reported no outstanding migrations. No production migration or grant 
 Project Manager, Editorial taxonomy and Integration catalogue are linked in the sidebar, mobile menu and command palette. The 26 console unit tests and 59 built tests passed. In the shared Chromium preview at 390 px, opening the mobile menu with Enter exposed all three links and marked only the active catalogue link as current.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+## Google Generative AI report imports and Search Analytics segments — 2026-12-07
+
+The SEO admin console accepts official Search Console Generative AI Search table CSV exports for Pages, Dates, Countries and Devices. The parser handles quoted fields, UTF-8 BOM, CTR percentages and the documented tilde/dash zero markers; it validates the selected dimension, date range and page URLs against the active HTTPS property. Normalized rows and import metadata are sealed in the existing ADMIN_GRANTS KV namespace. The original CSV is not retained, and the stored imports are scoped by property and tagged with the Search Console Web text-based or Web multimodal report filter. Date trends are not combined across those filters. The existing daily google-reporting SiteClock job refreshes API-derived segments; CSV imports remain manual.
+
+Search Analytics API reporting separately requests the webMultimodal type and brandedClassification dimension. Regression cases cover the request shapes, branded classifications, import parsing, property scoping and ciphertext-only storage. GitHub Actions validation is the acceptance gate; no production deployment or new infrastructure is included.

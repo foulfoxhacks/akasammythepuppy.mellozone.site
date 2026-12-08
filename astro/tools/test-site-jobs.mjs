@@ -12,6 +12,8 @@ import { SITE_JOBS, indexNowChanged, publishScheduled, runSiteJobs } from '../wo
 import { enqueueEvent, jobFailure } from '../worker/src/automation-events.js';
 import { KEY_GROUPS, keyGroups } from '../worker/src/admin-keys.js';
 import { googleAccessToken, googleReports, googleStatus, refreshGoogle, googlePropertiesStatus, refreshGoogleProperties, selectGoogleProperty, googleAnalyticsPropertiesStatus, refreshGoogleAnalyticsProperties, selectGoogleAnalyticsProperty, googleSitemapsStatus, refreshGoogleSitemaps, inspectGoogleUrl, googleCoverageStatus, inspectSitemapBatch } from '../worker/src/google-reporting.js';
+import { googleGenerativeAiImportsStatus, importGoogleGenerativeAiCsv } from '../worker/src/google-reporting.js';
+import { parseGoogleGenerativeAiCsv } from '../worker/src/google-generative-ai-csv.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const schema = await fs.readFile(path.join(root, 'tools/site-db.sql'), 'utf8');
@@ -388,6 +390,19 @@ test('Google reporting is read-only, private, cached and distinct from sign-in',
       assert.equal(body.startDate,'2026-09-06');
       assert.equal(body.endDate,'2026-12-04');
       assert.equal(body.dataState,'final');
+      if (body.type === 'webMultimodal') {
+        const key = body.dimensions[0] === 'date' ? '2026-12-04'
+          : body.dimensions[0] === 'page' ? 'https://akasammythepuppy.me/about/'
+            : body.dimensions[0] === 'country' ? 'USA'
+              : body.dimensions[0] === 'device' ? 'MOBILE' : '';
+        return Response.json({rows:[{keys:key ? [key] : [],clicks:3,impressions:12,ctr:0.25,position:4}]});
+      }
+      if (body.dimensions.includes('brandedClassification')) {
+        assert.ok(!body.dimensions.includes('query'));
+        assert.ok(!(body.dimensionFilterGroups ?? []).some((group) => (group.filters ?? []).some((filter) => filter.dimension === 'query')));
+        const keys = body.dimensions[0] === 'date' ? ['2026-12-04','BRANDED'] : ['BRANDED'];
+        return Response.json({rows:[{keys,clicks:2,impressions:8,ctr:0.25,position:3}]});
+      }
       return Response.json({rows:[{keys:[body.dimensions[0]==='date'?'2026-12-04':'sample'],clicks:4,impressions:20,ctr:0.2,position:5}]});
     }
     assert.equal(url,'https://analyticsdata.googleapis.com/v1beta/properties/123456:runReport');
@@ -400,15 +415,84 @@ test('Google reporting is read-only, private, cached and distinct from sign-in',
   assert.equal(result.report.rangeDays,90);
   assert.equal(result.report.search.countries[0].key,'sample');
   assert.equal(result.report.search.devices[0].key,'sample');
-  assert.equal(calls.length,9);
+  assert.equal(result.report.search.webMultimodal.totals.clicks,3);
+  assert.equal(result.report.search.webMultimodal.countries[0].key,'USA');
+  assert.equal(result.report.search.brandedClassification.rows[0].classification,'BRANDED');
+  assert.equal(result.report.search.brandedClassification.daily[0].classification,'BRANDED');
+  assert.equal(calls.length,16);
   assert.doesNotMatch(JSON.stringify(await googleStatus(env)), /private-test-token|PRIVATE KEY/);
-  assert.doesNotMatch(await env.ADMIN_GRANTS.get('google-reporting:snapshot:v1'), /sample|private-test-token/);
+  assert.doesNotMatch(await env.ADMIN_GRANTS.get('google-reporting:snapshot:v2'), /sample|private-test-token/);
   assert.equal((await googleStatus(env)).snapshot.search.totals.impressions,20);
   assert.match((await refreshGoogle(env,{fetcher:fake,now:now+1000})).error,/recently/);
-  assert.equal(calls.length,9);
+  assert.equal(calls.length,16);
   env.GOOGLE_SEARCH_PROPERTY='sc-domain:example.com';
   assert.equal((await googleStatus(env)).snapshot,null);
   assert.equal((await googleStatus({})).configured,false);
+});
+
+
+test('Google branded classification may return no rows for a property without eligibility', async () => {
+  const report = await googleReports(
+    {search:'sc-domain:small-property.example',analytics:''},
+    'read-only-test-token',
+    async () => Response.json({rows:[]}),
+    Date.parse('2026-12-07T12:00:00Z')
+  );
+  assert.equal(report.search.brandedClassification.available,false);
+  assert.equal(report.search.webMultimodal.available,false);
+  assert.equal(report.errors.searchBrandedClassification,undefined);
+  assert.equal(report.errors.searchWebMultimodal,undefined);
+});
+
+test('official Search Console Generative AI CSV imports are parsed, encrypted and property-scoped', async () => {
+  const property = 'sc-domain:akasammythepuppy.me';
+  const pagesCsv = '\uFEFFTop pages,Clicks,Impressions,CTR\r\n"https://akasammythepuppy.me/about/?q=a,b",12,100,12%\r\nhttps://akasammythepuppy.me/work/,~,-,-\r\n';
+  const parsedPages = parseGoogleGenerativeAiCsv(pagesCsv,'pages',property);
+  assert.equal(parsedPages.length,2);
+  assert.equal(parsedPages[0].clicks,12);
+  assert.equal(parsedPages[0].ctr,0.12);
+  assert.equal(parsedPages[1].impressions,0);
+  assert.throws(() => parseGoogleGenerativeAiCsv(pagesCsv,'pages','sc-domain:example.com'),/outside the selected/);
+  assert.throws(() => parseGoogleGenerativeAiCsv('Query,Clicks,Impressions,CTR\nhttps://akasammythepuppy.me/,1,2,50%','pages',property),/headers/);
+  assert.throws(() => parseGoogleGenerativeAiCsv('Top pages,Clicks,Impressions,CTR\n"https://akasammythepuppy.me/,1,2,50%','pages',property),/unterminated/);
+  const datesCsv = 'Date,Clicks,Impressions,CTR\n2026-11-30,5,100,5%\n2026-12-01,~, -, -\n';
+  const dateRows = parseGoogleGenerativeAiCsv(datesCsv,'dates',property);
+  assert.deepEqual(dateRows.map((row) => row.date),['2026-11-30','2026-12-01']);
+  assert.equal(dateRows[1].clicks,0);
+  const countriesCsv = 'Top countries,Clicks,Impressions,CTR\nUSA,4,20,20%\nUnited Kingdom,2,10,20%\n';
+  assert.equal(parseGoogleGenerativeAiCsv(countriesCsv,'countries',property)[0].key,'USA');
+  const devicesCsv = 'Device,Clicks,Impressions,CTR\nmobile,3,10,30%\nDESKTOP,1,5,20%\n';
+  assert.equal(parseGoogleGenerativeAiCsv(devicesCsv,'devices',property)[0].key,'MOBILE');
+
+  const env = {ADMIN_GRANTS:kv(),ADMIN_GRANT_KEY:'a'.repeat(64),
+    GOOGLE_REPORTING_EMAIL:'reporter@example.iam.gserviceaccount.com',
+    GOOGLE_REPORTING_PRIVATE_KEY:PKCS8.toString(),
+    GOOGLE_SEARCH_PROPERTY:property};
+  const imported = await importGoogleGenerativeAiCsv(env,{
+    csv:pagesCsv,dimension:'pages',startDate:'2026-09-01',endDate:'2026-12-01',filename:'pages-export.csv'
+  },{now:Date.parse('2026-12-07T12:00:00Z')});
+  assert.equal(imported.rowCount,2);
+  assert.equal(imported.dimension,'pages');
+  const dates = await importGoogleGenerativeAiCsv(env,{
+    csv:datesCsv,dimension:'dates',searchMode:'text',startDate:'2026-11-30',endDate:'2026-12-01',filename:'dates-export.csv'
+  },{now:Date.parse('2026-12-07T12:05:00Z')});
+  assert.equal(dates.rowCount,2);
+  const multimodalDates = await importGoogleGenerativeAiCsv(env,{
+    csv:datesCsv,dimension:'dates',searchMode:'multimodal',startDate:'2026-11-30',endDate:'2026-12-01',filename:'dates-multimodal-export.csv'
+  },{now:Date.parse('2026-12-07T12:10:00Z')});
+  assert.equal(multimodalDates.searchMode,'multimodal');
+  const status = await googleGenerativeAiImportsStatus(env);
+  assert.equal(status.dimensions.pages.rows.length,2);
+  assert.equal(status.dimensions.dates.rows.length,2);
+  assert.equal(status.dimensions.dates.searchMode,'multimodal');
+  assert.equal(status.history.length,3);
+  assert.equal((await env.ADMIN_GRANTS.get('google-generative-ai:imports:v1')).includes('akasammythepuppy.me/about'),false);
+  const wrongRange = await importGoogleGenerativeAiCsv(env,{
+    csv:pagesCsv,dimension:'pages',startDate:'2026-12-02',endDate:'2026-12-01'
+  });
+  assert.match(wrongRange.error,/valid start and end date/);
+  env.GOOGLE_SEARCH_PROPERTY='sc-domain:example.com';
+  assert.equal((await googleGenerativeAiImportsStatus(env)).history.length,0);
 });
 
 test('Google property discovery, selection, sitemap inventory and URL inspection are read-only', async () => {

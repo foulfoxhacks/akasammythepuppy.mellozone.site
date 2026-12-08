@@ -2,7 +2,7 @@
 title: "Google Generative AI reporting and Search Analytics segments"
 searchTitle: "Google Generative AI reporting"
 summary: "The SEO console imports official Search Console Generative AI CSV tables and separates them from API-derived multimodal and branded search metrics."
-description: "Manual Generative AI report imports, longer-range date history, and eligibility-aware Search Analytics API segments are stored in the existing encrypted Google reporting namespace."
+description: "Manual Generative AI CSV imports and eligible Search Analytics API segments use the existing encrypted Google reporting store."
 date: 2026-12-07
 slug: google-generative-ai-reporting
 keywords:

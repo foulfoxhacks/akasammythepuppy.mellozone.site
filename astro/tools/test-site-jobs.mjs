@@ -11,7 +11,7 @@ import { REPOSITORY_ID } from '../worker/src/github-content.js';
 import { SITE_JOBS, indexNowChanged, publishScheduled, runSiteJobs } from '../worker/src/site-jobs.js';
 import { enqueueEvent, jobFailure } from '../worker/src/automation-events.js';
 import { KEY_GROUPS, keyGroups } from '../worker/src/admin-keys.js';
-import { googleAccessToken, googleReports, googleStatus, refreshGoogle } from '../worker/src/google-reporting.js';
+import { googleAccessToken, googleReports, googleStatus, refreshGoogle, googlePropertiesStatus, refreshGoogleProperties, selectGoogleProperty, googleAnalyticsPropertiesStatus, refreshGoogleAnalyticsProperties, selectGoogleAnalyticsProperty, googleSitemapsStatus, refreshGoogleSitemaps, inspectGoogleUrl, googleCoverageStatus, inspectSitemapBatch } from '../worker/src/google-reporting.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const schema = await fs.readFile(path.join(root, 'tools/site-db.sql'), 'utf8');
@@ -385,7 +385,7 @@ test('Google reporting is read-only, private, cached and distinct from sign-in',
     assert.equal(init.headers.authorization,'Bearer private-test-token');
     const body = JSON.parse(init.body);
     if (url.includes('/searchAnalytics/query')) {
-      assert.equal(body.startDate,'2026-11-07');
+      assert.equal(body.startDate,'2026-09-06');
       assert.equal(body.endDate,'2026-12-04');
       assert.equal(body.dataState,'final');
       return Response.json({rows:[{keys:[body.dimensions[0]==='date'?'2026-12-04':'sample'],clicks:4,impressions:20,ctr:0.2,position:5}]});
@@ -397,13 +397,129 @@ test('Google reporting is read-only, private, cached and distinct from sign-in',
   const result = await refreshGoogle(env,{fetcher:fake,now});
   assert.equal(result.report.search.totals.clicks,4);
   assert.equal(result.report.analytics.daily[0].date,'2026-12-04');
-  assert.equal(calls.length,7);
+  assert.equal(result.report.rangeDays,90);
+  assert.equal(result.report.search.countries[0].key,'sample');
+  assert.equal(result.report.search.devices[0].key,'sample');
+  assert.equal(calls.length,9);
   assert.doesNotMatch(JSON.stringify(await googleStatus(env)), /private-test-token|PRIVATE KEY/);
   assert.doesNotMatch(await env.ADMIN_GRANTS.get('google-reporting:snapshot:v1'), /sample|private-test-token/);
   assert.equal((await googleStatus(env)).snapshot.search.totals.impressions,20);
   assert.match((await refreshGoogle(env,{fetcher:fake,now:now+1000})).error,/recently/);
-  assert.equal(calls.length,7);
+  assert.equal(calls.length,9);
   env.GOOGLE_SEARCH_PROPERTY='sc-domain:example.com';
   assert.equal((await googleStatus(env)).snapshot,null);
   assert.equal((await googleStatus({})).configured,false);
+});
+
+test('Google property discovery, selection, sitemap inventory and URL inspection are read-only', async () => {
+  const env = {ADMIN_GRANTS:kv(),ADMIN_GRANT_KEY:'a'.repeat(64),
+    GOOGLE_REPORTING_EMAIL:'reporter@example.iam.gserviceaccount.com',
+    GOOGLE_REPORTING_PRIVATE_KEY:PKCS8.toString()};
+  const calls = [];
+  const fake = async (url, init = {}) => {
+    calls.push({url, method:init.method ?? 'GET'});
+    if (url === 'https://oauth2.googleapis.com/token') return Response.json({access_token:'google-test-token'});
+    assert.equal(init.headers.authorization,'Bearer google-test-token');
+    if (url === 'https://www.googleapis.com/webmasters/v3/sites') {
+      return Response.json({siteEntry:[
+        {siteUrl:'sc-domain:akasammythepuppy.me',permissionLevel:'siteOwner'},
+        {siteUrl:'https://akasammythepuppy.me/',permissionLevel:'siteFullUser'}
+      ]});
+    }
+    if (url.endsWith('/sitemaps')) {
+      assert.equal(init.method ?? 'GET','GET');
+      return Response.json({sitemap:[{path:'https://akasammythepuppy.me/sitemap.xml',lastSubmitted:'2026-12-01T00:00:00Z',lastDownloaded:'2026-12-02T00:00:00Z',isPending:false,contents:[{type:'web',submitted:218,indexed:201,warnings:2,errors:1}]}]});
+    }
+    if (url === 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect') {
+      const body = JSON.parse(init.body);
+      assert.equal(body.siteUrl,'sc-domain:akasammythepuppy.me');
+      assert.equal(body.inspectionUrl,'https://akasammythepuppy.me/about/');
+      return Response.json({inspectionResult:{
+        inspectionResultLink:'https://search.google.com/search-console/inspect?resource_id=example',
+        indexStatusResult:{verdict:'PASS',coverageState:'Submitted and indexed',robotsTxtState:'ALLOWED',indexingState:'INDEXING_ALLOWED',pageFetchState:'SUCCESSFUL',lastCrawlTime:'2026-12-06T00:00:00Z',googleCanonical:'https://akasammythepuppy.me/about/',userCanonical:'https://akasammythepuppy.me/about/',sitemap:['https://akasammythepuppy.me/sitemap.xml'],referringUrls:[]},
+        richResultsResult:{detectedItems:[{richResultType:'Article',items:[]}]}
+      }});
+    }
+    throw new Error('Unexpected URL '+url);
+  };
+  const discovered = await refreshGoogleProperties(env,{fetcher:fake,now:Date.parse('2026-12-07T12:00:00Z')});
+  assert.equal(discovered.properties.length,2);
+  assert.equal((await googlePropertiesStatus(env,{now:Date.parse('2026-12-07T12:00:00Z')})).properties.length,2);
+  const selected = await selectGoogleProperty(env,'sc-domain:akasammythepuppy.me',{fetcher:fake,now:Date.parse('2026-12-07T12:10:00Z')});
+  assert.equal(selected.selected,'sc-domain:akasammythepuppy.me');
+  assert.equal((await googleStatus(env)).configured,true);
+  assert.equal((await googleStatus(env)).searchProperty,'sc-domain:akasammythepuppy.me');
+  const sitemaps = await refreshGoogleSitemaps(env,{fetcher:fake,now:Date.parse('2026-12-07T12:20:00Z')});
+  assert.equal(sitemaps.sitemaps[0].contents[0].indexed,201);
+  assert.equal((await googleSitemapsStatus(env,{now:Date.parse('2026-12-07T12:20:00Z')})).sitemaps.length,1);
+  const denied = await inspectGoogleUrl(env,'https://attacker.example/about/',{fetcher:fake});
+  assert.match(denied.error,/belongs to the selected/);
+  const inspected = await inspectGoogleUrl(env,'https://akasammythepuppy.me/about/',{fetcher:fake,now:Date.parse('2026-12-07T12:30:00Z')});
+  assert.equal(inspected.inspection.verdict,'PASS');
+  assert.equal(inspected.inspection.richResults[0].richResultType,'Article');
+  assert.equal((await inspectGoogleUrl(env,'https://akasammythepuppy.me/about/',{fetcher:fake,now:Date.parse('2026-12-07T12:31:00Z')})).cached,true);
+  assert.ok(calls.every((call) => call.method !== 'DELETE' && call.method !== 'PUT'));
+});
+
+test('Google sitemap coverage inspects at most ten same-site URLs per batch', async () => {
+  const env = {ADMIN_GRANTS:kv(),ADMIN_GRANT_KEY:'a'.repeat(64),
+    GOOGLE_REPORTING_EMAIL:'reporter@example.iam.gserviceaccount.com',
+    GOOGLE_REPORTING_PRIVATE_KEY:PKCS8.toString(),
+    GOOGLE_SEARCH_PROPERTY:'sc-domain:akasammythepuppy.me',
+    ASSETS:{fetch:async () => new Response('<urlset>'+Array.from({length:12},(_,i)=>'<url><loc>https://akasammythepuppy.me/page-'+i+'/</loc></url>').join('')+'</urlset>')}};
+  let inspected = 0;
+  const fake = async (url,init={}) => {
+    if (url === 'https://oauth2.googleapis.com/token') return Response.json({access_token:'coverage-test-token'});
+    assert.equal(url,'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect');
+    assert.equal(init.headers.authorization,'Bearer coverage-test-token');
+    inspected++;
+    return Response.json({inspectionResult:{indexStatusResult:{verdict:'PASS',coverageState:'Submitted and indexed'}}});
+  };
+  const result = await inspectSitemapBatch(env,{fetcher:fake,now:Date.parse('2026-12-07T12:00:00Z')});
+  assert.equal(result.batch,10);
+  assert.equal(inspected,10);
+  assert.equal(result.remaining,2);
+  assert.equal((await googleCoverageStatus(env)).inspected,10);
+  const next = await inspectSitemapBatch(env,{fetcher:fake,now:Date.parse('2026-12-07T12:05:00Z')});
+  assert.equal(next.batch,2);
+  assert.equal(inspected,12);
+  assert.equal(next.remaining,0);
+});
+
+test('Google index coverage is registered as a daily, bounded site-clock job', async () => {
+  const job = SITE_JOBS.find((item) => item.name === 'google-index-coverage');
+  assert.ok(job);
+  assert.equal(job.everyMinutes, 24 * 60);
+  assert.match(await job.run({}, Date.parse('2026-12-07T12:00:00Z')), /Waiting for Google reporting keys/);
+});
+
+test('GA4 properties are discoverable and selectable with analytics.readonly only', async () => {
+  const env = {ADMIN_GRANTS:kv(),ADMIN_GRANT_KEY:'a'.repeat(64),
+    GOOGLE_REPORTING_EMAIL:'reporter@example.iam.gserviceaccount.com',
+    GOOGLE_REPORTING_PRIVATE_KEY:PKCS8.toString(),
+    GOOGLE_SEARCH_PROPERTY:'sc-domain:akasammythepuppy.me'};
+  const calls = [];
+  const fake = async (url, init = {}) => {
+    calls.push(url);
+    if (url === 'https://oauth2.googleapis.com/token') {
+      const claim = decodeJwtPart(init.body.get('assertion').split('.')[1]);
+      assert.equal(claim.scope,'https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly');
+      return Response.json({access_token:'ga4-test-token'});
+    }
+    assert.equal(url,'https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200');
+    assert.equal(init.headers.authorization,'Bearer ga4-test-token');
+    return Response.json({accountSummaries:[{displayName:'Creator Analytics',propertySummaries:[
+      {property:'properties/123456',displayName:'akasammythepuppy.me',propertyType:'PROPERTY'},
+      {property:'properties/789012',displayName:'Other property',propertyType:'PROPERTY'}
+    ]}]});
+  };
+  const result = await refreshGoogleAnalyticsProperties(env,{fetcher:fake,now:Date.parse('2026-12-07T12:00:00Z')});
+  assert.equal(result.properties.length,2);
+  assert.equal((await googleAnalyticsPropertiesStatus(env,{now:Date.parse('2026-12-07T12:00:00Z')})).properties[0].id,'123456');
+  const selected = await selectGoogleAnalyticsProperty(env,'123456',{fetcher:fake,now:Date.parse('2026-12-07T12:10:00Z')});
+  assert.equal(selected.selected,'123456');
+  assert.equal((await googleStatus(env)).analyticsProperty,'123456');
+  assert.equal(calls.length,4);
+  const locked = {...env,GOOGLE_GA4_PROPERTY:'999999'};
+  assert.equal((await selectGoogleAnalyticsProperty(locked,'123456',{fetcher:fake})).error.includes('fixed by the Worker environment'),true);
 });

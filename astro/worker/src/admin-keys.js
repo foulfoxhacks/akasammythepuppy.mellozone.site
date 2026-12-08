@@ -45,7 +45,7 @@ export const KEY_GROUPS = [
   {
     id: 'google-analytics',
     title: 'Google search and analytics',
-    intro: 'Connect a dedicated Google Cloud service account with read-only access to Search Console and optionally GA4. Enable the Search Console API and Google Analytics Data API, grant the service account access to each property, then save its email and PKCS#8 private key here. This is independent of Google admin sign-in. View or refresh reports on the SEO page.',
+    intro: 'Connect a dedicated Google Cloud service account with read-only access to Search Console and optionally GA4. Enable the Search Console API, Google Analytics Data API and Google Analytics Admin API, grant the service account access to each property, then save its email and PKCS#8 private key here. The SEO page can discover accessible Search Console properties, inspect indexed URLs, review sitemap submissions and collect 90 days of performance and country/device data. This is independent of Google admin sign-in.',
     console: 'https://console.cloud.google.com/iam-admin/serviceaccounts',
     fields: [
       {name: 'GOOGLE_REPORTING_EMAIL', label: 'Service account email', pattern: /^[a-z0-9][a-z0-9._-]*@[a-z0-9.-]+\.gserviceaccount\.com$/i, hint: 'client_email from the service account JSON.'},
@@ -124,12 +124,25 @@ async function saveGroup(env, group, form) {
     if (value) await env.ADMIN_GRANTS.put(keyName(name), await seal(env, {value, at: new Date().toISOString()}));
     else await env.ADMIN_GRANTS.delete(keyName(name));
   }
+  if (group.id === 'google-analytics' && changes.length) {
+    for (const key of [
+      'google-reporting:snapshot:v1',
+      'google-reporting:properties:v1',
+      'google-reporting:property-selection:v1',
+      'google-reporting:analytics-properties:v1',
+      'google-reporting:analytics-property-selection:v1',
+      'google-reporting:sitemaps:v1',
+      'google-reporting:coverage:v1'
+    ]) await env.ADMIN_GRANTS.delete(key);
+  }
   return {message: `${group.title}: saved.`};
 }
 
 async function clearGroup(env, group) {
   for (const field of group.fields) await env.ADMIN_GRANTS.delete(keyName(field.name));
-  if (group.id === 'google-analytics') await env.ADMIN_GRANTS.delete('google-reporting:snapshot:v1');
+  if (group.id === 'google-analytics') {
+    for (const key of ['google-reporting:snapshot:v1', 'google-reporting:properties:v1', 'google-reporting:property-selection:v1', 'google-reporting:analytics-properties:v1', 'google-reporting:analytics-property-selection:v1', 'google-reporting:sitemaps:v1', 'google-reporting:coverage:v1']) await env.ADMIN_GRANTS.delete(key);
+  }
   return {message: `${group.title}: cleared. It’s off until it’s set up again.`};
 }
 

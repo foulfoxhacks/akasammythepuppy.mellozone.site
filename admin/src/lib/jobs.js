@@ -20,6 +20,7 @@ export const JOBS = [
   {name: 'status-monitors', label: 'Run due status checks, timed messages and webhook deliveries', everyMinutes: 1, site: true},
   {name: 'status-retention', label: 'Remove status checks after 14 days and deliveries after 30', everyMinutes: 24 * 60, site: true},
   {name: 'google-reporting', label: 'Refresh Google search and analytics reports', everyMinutes: 1440, site: true},
+  {name: 'google-index-coverage', label: 'Inspect up to 25 sitemap URLs in Google each day', everyMinutes: 1440, site: true},
   {name: 'seo-history', label: 'Store the day’s SEO numbers (kept 400 days)', everyMinutes: 24 * 60, site: true},
   {name: 'social-feed', label: 'Refresh homepage social feed', everyMinutes: 60, site: true},
   {name: 'social-metrics', label: 'Refresh media kit statistics', everyMinutes: 60, site: true},

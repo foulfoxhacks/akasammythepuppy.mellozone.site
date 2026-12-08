@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "registry_version": "2026-12-07.1",
+  "registry_version": "2026-12-07.2",
   "description": "Version-controlled status monitor definitions. Public visibility is limited to verified, current live websites, active public project releases, and current external provider dependencies. Planned, internal, unverified, retired, and non-live services remain private; unconfigured heartbeat monitors remain paused/private. Import is add-only; explicit sync updates only declared sync_fields.",
   "import_policy": {
     "mode": "add_missing_only_with_explicit_sync",
@@ -1627,6 +1627,7 @@
       "verification_status": "awaiting_first_release",
       "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists.",
       "sync_fields": [
+        "enabled",
         "public"
       ]
     },
@@ -1699,6 +1700,7 @@
       "verification_status": "awaiting_first_release",
       "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists.",
       "sync_fields": [
+        "enabled",
         "public"
       ]
     },
@@ -1771,6 +1773,7 @@
       "verification_status": "awaiting_first_release",
       "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists.",
       "sync_fields": [
+        "enabled",
         "public"
       ]
     },
@@ -1804,6 +1807,7 @@
       "verification_status": "awaiting_first_release",
       "evidence": "The GitHub REST latest-release endpoint returned 404 during verification on 2026-12-06; leave paused until a release exists.",
       "sync_fields": [
+        "enabled",
         "public"
       ]
     },

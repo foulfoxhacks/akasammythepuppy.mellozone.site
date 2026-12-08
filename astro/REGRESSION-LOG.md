@@ -3486,3 +3486,8 @@ GitHub returned 404 from the latest stable release endpoints for Ametherian-Node
 ## SEO console corrections — 2026-12-08
 
 The previous release-monitor PR failed its 320px text-fit check because the changelog heading contained the long word “synchronization”. Shorten the heading without changing its route or content. Remove duplicate provider links, give URL inspection a stacked input, and expose allowlisted Google authorization status or key parsing errors rather than masking them. Manual IndexNow submissions now share the scheduled job's existing 24-hour cooldown on HTTP 429. No live Google permissions, credentials, or production configuration were changed. CI validation pending.
+
+
+### SEO provider links regression — 2026-12-08
+
+PR #44 removed the duplicate provider links row, but its built admin test counted Bing Webmaster Tools links throughout the page, including the intentional Search tools list. Both the PR and main push admin workflows failed on the assertion (2 versus 1). Scope the assertion to the three-link paragraph and independently verify the separate tools list remains present. No runtime change is necessary. CI verification pending.

@@ -535,6 +535,7 @@ test('SEO shows the build\'s report with filters and sends IndexNow through the 
   assert.match(html, /Search type filter used for this export/);
   assert.match(html, /Search Analytics API · Web multimodal/);
   assert.match(html, /Search Analytics API · Branded classification/);
+  assert.equal((html.match(/>Bing Webmaster Tools<\/a>/g) ?? []).length, 1, 'one external search links row');
   assert.match(html, /stored separately from Search Analytics API results/);
   assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/about\/">\/about\/<\/a>/);
   const issues = await (await get('/admin/seo?show=issues')).text();

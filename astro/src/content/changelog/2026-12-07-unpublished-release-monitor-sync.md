@@ -1,5 +1,5 @@
 ---
-title: "Correct unpublished release monitor synchronization"
+title: "Fix unpublished release checks"
 summary: "Registry sync pauses release checks that are waiting for a stable GitHub release."
 description: "Pause unpublished stable-release monitors without hiding genuine failures or removing check history."
 date: 2026-12-07

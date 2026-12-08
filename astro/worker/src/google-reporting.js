@@ -61,17 +61,34 @@ async function requestJson(url, options = {}, label = 'Google API', fetcher = fe
   return response.json();
 }
 
+// Only allow fixed error messages through; never return upstream bodies or secrets.
+function googleDiagnostic(error, fallback) {
+  const message = error?.message ?? '';
+  if (/^Google authorization HTTP [0-9]{3}$/.test(message)) {
+    return message + ' — verify the service account email, active key and Google Cloud project.';
+  }
+  if (message === 'Google private key could not be loaded') {
+    return message + ' — save a valid PKCS8 PEM key from the service account JSON.';
+  }
+  return fallback;
+}
+
 const authHeaders = (token) => ({authorization: 'Bearer ' + token, accept: 'application/json'});
 
 export async function googleAccessToken(c, fetcher = fetch, now = Date.now()) {
   const der = c.key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, '');
-  const key = await crypto.subtle.importKey(
-    'pkcs8',
-    Uint8Array.from(atob(der), (value) => value.charCodeAt(0)),
-    {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'},
-    false,
-    ['sign']
-  );
+  let key;
+  try {
+    key = await crypto.subtle.importKey(
+      'pkcs8',
+      Uint8Array.from(atob(der), (value) => value.charCodeAt(0)),
+      {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'},
+      false,
+      ['sign']
+    );
+  } catch {
+    throw new Error('Google private key could not be loaded');
+  }
   const iat = Math.floor(now / 1000);
   const unsigned = encode({alg: 'RS256', typ: 'JWT'}) + '.' + encode({
     iss: c.email, scope: SCOPES, aud: TOKEN, iat, exp: iat + 3600
@@ -144,7 +161,7 @@ export async function refreshGoogleProperties(env, {fetcher = fetch, now = Date.
     const record = await saveCache(env, PROPERTY_CACHE, await digest(c.email), {properties}, now);
     return {message: 'Search Console properties refreshed', properties, selected: c.search, fetchedAt: record.fetchedAt};
   } catch (error) {
-    return {error: /^Search Console properties HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : 'Google Search Console properties could not be read'};
+    return {error: /^Search Console properties HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : googleDiagnostic(error, 'Google Search Console properties could not be read')};
   }
 }
 
@@ -213,7 +230,7 @@ export async function refreshGoogleAnalyticsProperties(env, {fetcher = fetch, no
     const record = await saveCache(env, ANALYTICS_PROPERTY_CACHE, await digest(c.email), {properties}, now);
     return {message: 'Google Analytics properties refreshed', properties, selected: c.analytics, fetchedAt: record.fetchedAt};
   } catch (error) {
-    return {error: /^GA4 properties HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : 'Google Analytics properties could not be read'};
+    return {error: /^GA4 properties HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : googleDiagnostic(error, 'Google Analytics properties could not be read')};
   }
 }
 
@@ -268,7 +285,7 @@ export async function refreshGoogleSitemaps(env, {fetcher = fetch, now = Date.no
     const record = await saveCache(env, SITEMAP_CACHE, c.searchFingerprint, {property: c.search, sitemaps}, now);
     return {message: 'Google sitemap inventory refreshed', property: c.search, sitemaps, fetchedAt: record.fetchedAt};
   } catch (error) {
-    return {error: /^Search Console sitemaps HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : 'Google Search Console sitemap inventory could not be read'};
+    return {error: /^Search Console sitemaps HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : googleDiagnostic(error, 'Google Search Console sitemap inventory could not be read')};
   }
 }
 
@@ -349,7 +366,7 @@ export async function inspectGoogleUrl(env, value, {fetcher = fetch, now = Date.
     await saveCache(env, cacheKey, c.searchFingerprint, {url, inspection}, now, 30 * 60);
     return {inspection, cached: false};
   } catch (error) {
-    return {error: /^URL Inspection HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : 'Google URL Inspection could not be completed'};
+    return {error: /^URL Inspection HTTP [0-9]{3}$/.test(error?.message ?? '') ? error.message : googleDiagnostic(error, 'Google URL Inspection could not be completed')};
   }
 }
 
@@ -431,7 +448,7 @@ export async function inspectSitemapBatch(env, {fetcher = fetch, now = Date.now(
   }
   let token;
   try { token = await googleAccessToken(c, fetcher, now); } catch {
-    return {error: 'Google authorization failed; check the service account key'};
+    return {error: googleDiagnostic(error, 'Google authorization failed; check the service account key')};
   }
   const inspected = [];
   for (let offset = 0; offset < due.length; offset += 5) {
@@ -720,7 +737,7 @@ export async function refreshGoogle(env, {fetcher = fetch, now = Date.now()} = {
   let token;
   try { token = await googleAccessToken(c, fetcher, now); } catch (error) {
     return {error: /^Google authorization HTTP [0-9]{3}$/.test(error?.message ?? '')
-      ? error.message : 'Google authorization failed; check the service account key'};
+      ? error.message : googleDiagnostic(error, 'Google authorization failed; check the service account key')};
   }
   const report = {...await googleReports(c, token, fetcher, now), fetchedAt: new Date(now).toISOString()};
   if (!report.search && !report.analytics) {

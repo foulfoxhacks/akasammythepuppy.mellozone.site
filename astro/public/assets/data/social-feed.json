@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T20:41:29.092Z",
+  "generatedAt": "2026-12-09T21:41:32.934Z",
   "polledAt": "2026-12-09",
   "itemCount": 16,
   "sources": {
@@ -83,10 +83,10 @@
       "url": "https://www.youtube.com/shorts/hfjHImqxZHw",
       "published": "2026-12-09T20:34:25+00:00",
       "author": "Sammy The Femboy Puppy",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
+      "image": "/assets/social-cache/youtube-0b51f33797ab189f7d.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: When he matches your energy#Relationship #furry #energy #match #mypeople"
     },
     {
       "id": "7717380696075013390",

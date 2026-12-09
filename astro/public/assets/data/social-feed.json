@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T19:41:20.375Z",
+  "generatedAt": "2026-12-09T20:41:29.092Z",
   "polledAt": "2026-12-09",
   "itemCount": 16,
   "sources": {
@@ -30,6 +30,64 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4b7nqbbw22a",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "When he matches your energy #Relationship #furry #energy #match #mypeople",
+      "text": "When he matches your energy #Relationship #furry #energy #match #mypeople",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4b7nqbbw22a",
+      "published": "2026-12-09T20:35:47.505Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-4ff1432be9a84c9c41.jpg",
+      "imageWidth": 1080,
+      "imageHeight": 1920,
+      "imageAlt": "Bluesky preview: When he matches your energy #Relationship #furry #energy #match #mypeople"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4b7mjc7o22a",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
+      "text": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4b7mjc7o22a",
+      "published": "2026-12-09T20:35:06.639Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-242c006aa4cdc179f3.jpg",
+      "imageWidth": 1080,
+      "imageHeight": 1920,
+      "imageAlt": "Bluesky preview: wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme"
+    },
+    {
+      "id": "d2c_SAjOZdk",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme",
+      "text": "wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme",
+      "url": "https://www.youtube.com/shorts/d2c_SAjOZdk",
+      "published": "2026-12-09T20:34:44+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-297d535d2990ee8455.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme"
+    },
+    {
+      "id": "hfjHImqxZHw",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "When he matches your energy#Relationship #furry #energy #match #mypeople",
+      "text": "When he matches your energy#Relationship #furry #energy #match #mypeople",
+      "url": "https://www.youtube.com/shorts/hfjHImqxZHw",
+      "published": "2026-12-09T20:34:25+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "7717380696075013390",
       "platform": "tiktok",
@@ -157,34 +215,6 @@
       "imageAlt": ""
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3tr4rxezs2m",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "THEM: “Found you on BARQ.” ME: “Oh, cool!",
-      "text": "THEM: “Found you on BARQ.” ME: “Oh, cool! Which profile is yours?” The chat goes quiet. ME: “…Well, now I’m suspicious.” 👀 Don't be like them! #furryfandom #barq #fandomforward",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3tr4rxezs2m",
-      "published": "2026-12-04T12:11:09.866Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-0a4346859188bc4aa3.webp",
-      "imageWidth": 915,
-      "imageHeight": 691,
-      "imageAlt": "Bluesky preview: THEM: “Found you on BARQ.” ME: “Oh, cool!"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3tqrs6q5c2m",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "mello filed the bug under hardware.",
-      "text": "mello filed the bug under hardware. the warden insists it’s a pawblem. 🐾 #FurrySky #FurryComics",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3tqrs6q5c2m",
-      "published": "2026-12-04T12:05:00.993Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-ac0a2176574e839a10.webp",
-      "imageWidth": 960,
-      "imageHeight": 960,
-      "imageAlt": "Bluesky preview: mello filed the bug under hardware."
-    },
-    {
       "id": "JudhEEWhcBE",
       "platform": "youtube",
       "kind": "video",
@@ -227,36 +257,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: To my future and world, the person whose there .#furry #Relationship #anniversary"
-    },
-    {
-      "id": "Jz4d8DDpVYg",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "Same goals, different methods #fandomforward #furry #createandinspire #uniqueness",
-      "text": "Same goals, different methods #fandomforward #furry #createandinspire #uniqueness",
-      "url": "https://www.youtube.com/shorts/Jz4d8DDpVYg",
-      "published": "2026-11-23T09:04:05+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-7034f14142d75fd202.jpg",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: Same goals, different methods #fandomforward #furry #createandinspire #uniqueness"
-    },
-    {
-      "id": "ZCxc0pu6mJc",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "Creators dont dont this, I do #fandomforward #furry #creatorrelationship #community #trueunity",
-      "text": "Creators dont dont this, I do #fandomforward #furry #creatorrelationship #community #trueunity",
-      "url": "https://www.youtube.com/shorts/ZCxc0pu6mJc",
-      "published": "2026-11-23T09:01:23+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-93d6a5a38fbda47e47.jpg",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: Creators dont dont this, I do #fandomforward #furry #creatorrelationship #community #trueunity"
     }
   ]
 }

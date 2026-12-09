@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T08:37:06.266Z",
+  "generatedAt": "2026-12-09T19:41:20.375Z",
   "polledAt": "2026-12-09",
   "itemCount": 16,
   "sources": {
@@ -31,6 +31,20 @@
   },
   "items": [
     {
+      "id": "7717380696075013390",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
+      "text": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717380696075013390?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-09T18:58:47.000Z",
+      "duration": 7,
+      "image": "/assets/social-cache/tiktok-94ec0abead537ff956.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme"
+    },
+    {
       "id": "7717029046366031134",
       "platform": "tiktok",
       "kind": "video",
@@ -57,34 +71,6 @@
       "imageWidth": 600,
       "imageHeight": 200,
       "imageAlt": "Bluesky preview: akasammythepuppy.gumroad.com"
-    },
-    {
-      "id": "7716790232317824286",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Seeing myself with my future in my present my @Mello The Proto Puppy",
-      "text": "Seeing myself with my future in my present my @Mello The Proto Puppy",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7716790232317824286?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-08T04:47:39.000Z",
-      "duration": 11,
-      "image": "/assets/social-cache/tiktok-cf3e4f515eb62bc33f.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Seeing myself with my future in my present my @Mello The Proto Puppy"
-    },
-    {
-      "id": "7716788497243311390",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "This is one of the better avatars and why I'm posting it, this is a Christmas gift for my belo…",
-      "text": "This is one of the better avatars and why I'm posting it, this is a Christmas gift for my beloved pup @Iris 🏳️‍⚧️ #vrchat #furry #vrchatavatar #novabeast #foulfoxhacks",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7716788497243311390?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-08T04:40:57.000Z",
-      "duration": null,
-      "image": "/assets/social-cache/tiktok-51bb8493297ab21ce9.webp",
-      "imageWidth": 640,
-      "imageHeight": 370,
-      "imageAlt": "TikTok preview: This is one of the better avatars and why I'm posting it, this is a Christmas gift for my belo…"
     },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n443aqjhfc2q",
@@ -212,6 +198,20 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: GoodPup.exe, One \"Good Boy\" and goodbye brain #pupplay #puppybrain #furry #skits #relationship…"
+    },
+    {
+      "id": "7713574913944096031",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Pu…",
+      "text": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Puppy Mode Activated. #pupplay #puppybrain #furry #skits #relationshiphumor",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7713574913944096031?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-11-29T12:51:13.000Z",
+      "duration": 29,
+      "image": "/assets/social-cache/tiktok-cc5b05b96085536a3c.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Pu…"
     },
     {
       "id": "gWbkLyHZp1o",

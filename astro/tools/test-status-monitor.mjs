@@ -731,10 +731,10 @@ test('a private repository reaches a channel through an alert rule that names it
 test('migration 0008 adds social_daily on top of 0001 to 0007, twice over, and matches the snapshot', async () => {
   const folder = path.join(root, 'migrations');
   const files = (await fs.readdir(folder)).filter((file) => /^\d{4}_.*\.sql$/.test(file)).sort();
-  assert.equal(files.at(-1), '0008_social_history.sql');
+  assert.ok(files.includes('0008_social_history.sql'));
   const db = new DatabaseSync(':memory:');
   for (const file of files) db.exec(await fs.readFile(path.join(folder, file), 'utf8'));
-  db.exec(await fs.readFile(path.join(folder, files.at(-1)), 'utf8'));
+  db.exec(await fs.readFile(path.join(folder, '0008_social_history.sql'), 'utf8'));
   const reference = new DatabaseSync(':memory:');
   reference.exec(schema);
   const columns = (database) => database.prepare('PRAGMA table_info(social_daily)').all().map((column) => `${column.name} ${column.type} ${column.notnull} ${column.pk}`).sort();

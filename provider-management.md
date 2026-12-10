@@ -186,9 +186,13 @@ exists today: Keys groups (`KEY_GROUPS`, sealed in the site Worker) and OAuth gr
 development) with their own callback URLs, created from the existing catalogue page. Editing
 credentials from the details row writes to the Keys backend; it is not a new table.
 
-**Phase 3: diagnostics.** The `testProvider` contract from section 5. This adds the
-`integration_checks` migration, TikTok, Twitch, Instagram and Kick checks, and a Test button in
-the Diagnostics section.
+**Phase 3: diagnostics, built 2026-12-10.** `astro/worker/src/provider-tests.js` implements the
+section 5 contract for every implemented provider. Connections check credentials, grant, scopes
+and account; Bluesky and YouTube read their public endpoints; Keys-group providers check their
+credentials; GitHub runs `testApp`. Runs go to D1 `integration_checks` (migration 0009, applied
+2026-12-10) for 30 days, with a 30-second cooldown per provider. Routes: `GET
+/integrations/checks` and `POST /integrations/test`. The console shows the newest run in
+Diagnostics, marks it in the Status column, and lists a failed run among the recommendations.
 
 **Phase 4: M2 adapters.** Facebook Pages, X, Threads, Mastodon and the others, one at a time,
 each moving from planned to implemented with a connection or credential group and tests.

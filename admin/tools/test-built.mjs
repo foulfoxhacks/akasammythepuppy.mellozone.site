@@ -107,6 +107,7 @@ const probed = [];
 const flushed = [];
 let hookMade = false;
 const platformsOff = new Set();
+const integrationRuns = { kick: { at: '2026-12-10T09:00:00.000Z', ok: false, checks: [{ id: 'credentials', status: 'pass', ms: 1, detail: 'The client ID and secret are set on the Worker.' }, { id: 'grant', status: 'fail', ms: 2, detail: 'There is no grant: connect the account.' }] } };
 // What a monitored address answers when the console checks it (the Worker's outbound fetches).
 let probeStatus = 200;
 const probe = async (request) => new WorkerResponse(probeStatus === 200 ? '<h1>Sammy</h1>' : 'down', { status: probeStatus, headers: { 'content-type': 'text/html' } });
@@ -248,6 +249,14 @@ async function site(request) {
   if (route === 'GET /social') return answer({ polledAt: '2026-12-04', generatedAt: '2026-12-04T10:00:00Z', appConfigured: true, job: null, hidden: [], platformsHidden: [...platformsOff],
     sources: { tiktok: { ok: true, configured: true, shown: true, count: 3 }, instagram: { ok: true, configured: false, shown: false, count: 0 }, bluesky: { ok: true, configured: true, shown: !platformsOff.has('bluesky'), count: 2 }, youtube: { ok: true, configured: true, shown: true, count: 1 } },
     items: [] });
+  // Platform integration tests (astro/worker/src/provider-tests.js).
+  if (route === 'GET /integrations/checks') return answer({ checks: integrationRuns });
+  if (route === 'POST /integrations/test') {
+    if (body.provider === 'twitch' && integrationRuns.twitch) return answer({ error: 'It was tested a moment ago. Try again in half a minute.', status: 429 }, 429);
+    if (!['bluesky', 'twitch', 'tiktok', 'github'].includes(body.provider)) return answer({ error: 'That integration has no test.', status: 400 }, 400);
+    integrationRuns[body.provider] = { at: '2026-12-10T12:00:00.000Z', ok: true, checks: [{ id: 'identity', status: 'pass', ms: 90, detail: 'Signed in as akasammythepuppy.' }, { id: 'scopes', status: 'skip', ms: 0, detail: 'Needs a usable grant.' }] };
+    return answer({ provider: body.provider, ok: true, checks: integrationRuns[body.provider].checks, stored: 'Stored.' });
+  }
   if (route === 'POST /social/platform') { if (body.shown) platformsOff.delete(body.platform); else platformsOff.add(body.platform); return answer({ ok: true, platform: body.platform, shown: body.shown }); }
   // Notifications and the GitHub hook (astro/worker/src/notify-delivery.js, github-webhook.js).
   // Saving an address needs a recent sign-in there too; this stand-in trusts the console's check.
@@ -1626,6 +1635,31 @@ test('Platform integrations lists every provider with its state, recommendations
   assert.equal((await post('/admin/integrations', { do: 'site-off', platform: 'github', _csrf: ME().csrf })).status, 400, 'only social feed platforms have a site switch');
   const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'integrations.site.%' ORDER BY id`).all()).results.map((row) => row.action);
   assert.deepEqual(audit, ['integrations.site.off', 'integrations.site.on']);
+});
+
+test('Platform integrations runs a provider test, shows its checks, and flags a failed one', async () => {
+  const page = await (await get('/admin/integrations')).text();
+  assert.match(page, /Kick: the last test failed at grant \(There is no grant: connect the account\.\)/);
+  assert.match(page, /<span class="pi-tested bad"[^>]*>Test failed<\/span>/);
+  const kick = await (await get('/admin/integrations?open=kick')).text();
+  assert.match(kick, /<span class="pi-check-id">grant<\/span><span class="pi-requirement">There is no grant: connect the account\.<\/span><\/span><span class="tag bad">Fail<\/span>/);
+  assert.match(kick, /<button class="small" type="submit" name="do" value="test">Run test<\/button>/);
+  const planned = await (await get('/admin/integrations?open=spotify')).text();
+  assert.doesNotMatch(planned, /value="test"/, 'a planned provider has no test');
+
+  const ran = await post('/admin/integrations?open=twitch', { do: 'test', platform: 'twitch', _csrf: ME().csrf });
+  const ranHtml = await ran.text();
+  assert.equal(ran.status, 200);
+  assert.match(ranHtml, /Twitch: the test passed\./);
+  assert.match(ranHtml, /<span class="pi-check-id">identity<\/span><span class="pi-requirement">Signed in as akasammythepuppy\.<\/span>/);
+  assert.match(ranHtml, /<span class="tag">Skipped<\/span>/);
+  assert.deepEqual(calls.filter((call) => call.path === '/integrations/test').at(-1).body, { provider: 'twitch' });
+  const again = await post('/admin/integrations', { do: 'test', platform: 'twitch', _csrf: ME().csrf });
+  assert.equal(again.status, 429);
+  assert.match(await again.text(), /tested a moment ago/);
+  assert.equal((await post('/admin/integrations', { do: 'test', platform: 'spotify', _csrf: ME().csrf })).status, 400, 'planned providers are refused before the site is asked');
+  const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action = 'integrations.test' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((row) => row.target), ['twitch']);
 });
 
 test('Alert rules are added, listed, turned off and deleted, each audited, and refuse a rule with no channel', async () => {

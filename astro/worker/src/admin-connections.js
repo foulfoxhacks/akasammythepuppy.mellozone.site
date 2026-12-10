@@ -51,6 +51,7 @@ import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
 import { probePath } from './redirects.js';
 import { refreshNow, setHidden, setPlatformShown, socialStatus } from './social-feed.js';
 import { testApp } from './github-app.js';
+import { latestChecks, runProviderTest } from './provider-tests.js';
 import { runSecurityWatchNow, securityReport } from './security-watch.js';
 import { CloudflareError, buildLog, deployOverview, purgeCache, rollback, startBuild } from './admin-deploys.js';
 import { allNotifications, localNotifications, urgentCount } from './admin-notifications.js';
@@ -1039,6 +1040,12 @@ export async function backendRequest(request, env) {
 
   // Keys (admin-keys.js): what is set and where from, a secret only by its last four characters.
   // A change needs a sign-in from the last 15 minutes, checked here as well as in the console.
+  // Platform integrations (provider-tests.js): the newest test run of each provider, and a run now.
+  if (path === '/integrations/checks' && !isPost) return json({checks: await latestChecks(env.SITE_DB)});
+  if (path === '/integrations/test' && isPost) {
+    const result = await runProviderTest(env, String(body.provider ?? ''));
+    return json(result, result.status ?? 200);
+  }
   if (path === '/keys' && !isPost) return json({groups: await keyGroups(env, SITE_ORIGIN)});
   if (path === '/keys/test' && isPost) {
     if (String(body.group ?? '') !== 'github-app') return json({error: 'Only Scheduled publishing can be tested here.'}, 400);

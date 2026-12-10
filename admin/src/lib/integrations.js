@@ -61,7 +61,7 @@ function credentialSummary(group) {
 }
 
 /** One row per registry provider, with its lifecycle state, credentials, callbacks and site visibility. */
-export function integrationRows({ connections = null, keys = null, social = null } = {}) {
+export function integrationRows({ connections = null, keys = null, social = null, checks = null } = {}) {
   const grants = new Map((connections ?? []).map((item) => [item.id, item]));
   const groups = new Map((keys ?? []).map((group) => [group.id, group]));
   const off = new Set(social?.platformsHidden ?? []);
@@ -92,7 +92,12 @@ export function integrationRows({ connections = null, keys = null, social = null
       linked: source ? source.configured === true : null,
       shown: source ? (typeof source.shown === 'boolean' ? source.shown : source.configured === true) && !off.has(provider.id) : false
     } : null;
-    return { provider, state, grant, group, credentials, callbacks, site, source, problem };
+    // Every implemented provider has a Test button (astro/worker/src/provider-tests.js, whose tests
+    // check the two lists agree); its newest run comes from /integrations/checks.
+    const testable = provider.status === 'implemented';
+    const run = testable ? checks?.[provider.id] : null;
+    const lastTest = run && Array.isArray(run.checks) ? { at: run.at, ok: run.ok === true, checks: run.checks } : null;
+    return { provider, state, grant, group, credentials, callbacks, site, source, problem, testable, lastTest };
   });
 }
 
@@ -108,6 +113,10 @@ export function recommendations(rows, { keysKnown = true } = {}) {
     else if (state === 'needs-credentials') {
       const missing = credentials.fields.filter((field) => field.state === 'missing' && field.name).map((field) => field.label);
       items.push({ tone: 'warn', id: provider.id, text: `${name}: credentials are missing${missing.length ? ` (${missing.join(', ')})` : ''}. Add them on the Keys page.` });
+    }
+    if (row.lastTest && !row.lastTest.ok) {
+      const failed = row.lastTest.checks.find((check) => check.status === 'fail');
+      items.push({ tone: 'warn', id: provider.id, text: `${name}: the last test failed${failed ? ` at ${failed.id} (${String(failed.detail).slice(0, 120)})` : ''}.` });
     }
     if (site && site.linked === false && !site.off && provider.status === 'implemented') items.push({ tone: 'info', id: provider.id, text: `${name} isn’t linked, so it’s hidden on the Social page and the home feed. Connect it to show it.` });
     if (site?.off) items.push({ tone: 'info', id: provider.id, text: `${name} is switched off on the site.` });

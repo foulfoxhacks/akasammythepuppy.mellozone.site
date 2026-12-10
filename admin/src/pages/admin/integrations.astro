@@ -9,7 +9,7 @@
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
-import { backendJson } from '../../lib/backend.js';
+import { backendAnswer, backendJson } from '../../lib/backend.js';
 import { when } from '../../lib/format.js';
 import { can } from '../../lib/permissions.js';
 import { AUTH_LABELS, CAPABILITY_LABELS, CATEGORY_LABELS, STATES, inkOn, integrationRows, recommendations } from '../../lib/integrations.js';
@@ -26,7 +26,21 @@ if (Astro.request.method === 'POST') {
   const action = String(form.get('do') ?? '');
   const platform = String(form.get('platform') ?? '');
   const feedPlatform = integrationRows().find((row) => row.provider.id === platform && row.provider.feed);
-  if ((action === 'site-on' || action === 'site-off') && feedPlatform) {
+  const testable = integrationRows().find((row) => row.provider.id === platform && row.testable);
+  if (action === 'test' && testable) {
+    // The site Worker runs the checks and stores them; the Diagnostics section shows the run.
+    const answer = await backendAnswer(env, Astro.request, '/integrations/test', { method: 'POST', body: { provider: platform } });
+    const result = answer.data;
+    if (answer.status === 200 && Array.isArray(result?.checks)) {
+      const failed = result.checks.filter((check) => check.status === 'fail').length;
+      message = failed ? `${testable.provider.name}: ${failed} of ${result.checks.length} checks failed. The details are below.` : `${testable.provider.name}: the test passed.`;
+      if (result.stored && result.stored !== 'Stored.') message += ` ${result.stored}`;
+      Astro.locals.audit = { action: 'integrations.test', target: platform, detail: { passed: !failed } };
+    } else {
+      error = result?.error ?? 'The site couldn’t be reached. Try again in a minute.';
+      Astro.response.status = answer.status === 429 ? 429 : answer.status === 400 ? 400 : 502;
+    }
+  } else if ((action === 'site-on' || action === 'site-off') && feedPlatform) {
     try {
       const shown = action === 'site-on';
       await backendJson(env, Astro.request, '/social/platform', { method: 'POST', body: { platform, shown } });
@@ -46,10 +60,10 @@ if (Astro.request.method === 'POST') {
 
 // What the site Worker knows. Each read is independent, so one failure leaves the rest of the page.
 const read = async (path) => { try { return await backendJson(env, Astro.request, path); } catch { return null; } };
-const [connectionsAnswer, keysAnswer, social] = await Promise.all([read('/connections'), canManage ? read('/keys') : null, read('/social')]);
+const [connectionsAnswer, keysAnswer, social, checksAnswer] = await Promise.all([read('/connections'), canManage ? read('/keys') : null, read('/social'), read('/integrations/checks')]);
 const connections = Array.isArray(connectionsAnswer?.platforms) ? connectionsAnswer.platforms : null;
 const keys = Array.isArray(keysAnswer?.groups) ? keysAnswer.groups : null;
-const rows = integrationRows({ connections, keys, social });
+const rows = integrationRows({ connections, keys, social, checks: checksAnswer?.checks ?? null });
 const advice = recommendations(rows, { keysKnown: Boolean(keys) });
 
 // Search, filters and columns, all from the query string.
@@ -91,7 +105,8 @@ const counts = {
 };
 const usedFor = (row) => {
   const live = row.provider.capabilities.filter((capability) => ['supported', 'limited'].includes(capability.state)).map((capability) => capability.id.replace(/_/g, ' '));
-  return live.length ? live.join(', ') : '—';
+  // Three at most, so one provider with many capabilities doesn't widen every row; Edit lists them all.
+  return live.length ? `${live.slice(0, 3).join(', ')}${live.length > 3 ? ` +${live.length - 3}` : ''}` : '—';
 };
 const colspan = 2 + chosen.size;
 // Connect buttons post to the site Worker, which redirects to the platform; the browser checks that
@@ -198,7 +213,7 @@ Astro.locals.formActions = (connections ?? []).map((item) => item.authorizeOrigi
                 {show('secret') && <td data-label="Client secret" class="mono">{row.credentials.secret ? row.credentials.secret.shown : provider.connection && row.grant && row.grant.state !== 'missing' ? <span class="sub">Sealed grant</span> : <span class="sub">—</span>}</td>}
                 {show('callback') && <td data-label="Callback URL" class="mono pi-callback">{row.callbacks[0] ? <span title={row.callbacks[0].url}>{row.callbacks[0].url.replace('https://akasammythepuppy.me', '')}</span> : <span class="sub">—</span>}{row.callbacks.length > 1 && <span class="sub"> +{row.callbacks.length - 1}</span>}</td>}
                 {show('environment') && <td data-label="Environment">{planned ? <span class="sub">—</span> : <span class="env" data-env={environment}>{environment}</span>}</td>}
-                {show('status') && <td data-label="Status"><span class:list={['tag', tone]}>{stateLabel}</span></td>}
+                {show('status') && <td data-label="Status"><span class:list={['tag', tone]}>{stateLabel}</span>{row.lastTest && <span class:list={['pi-tested', row.lastTest.ok ? 'ok' : 'bad']} title={`Tested ${when(row.lastTest.at)}`}>{row.lastTest.ok ? 'Test passed' : 'Test failed'}</span>}</td>}
                 {show('site') && (
                   <td data-label="On the site">
                     {row.site ? (
@@ -275,7 +290,22 @@ Astro.locals.formActions = (connections ?? []).map((item) => item.authorizeOrigi
                           {row.grant?.failure && <><dt>Last failure</dt><dd>{when(row.grant.failure.at)}, at the {row.grant.failure.step} step: {row.grant.failure.message}</dd></>}
                           {row.source && <><dt>Social feed</dt><dd>{row.source.configured ? row.source.ok ? `Working, ${row.source.count} posts at the last refresh` : `Failing: ${row.source.error ?? 'no detail'}` : 'Not linked'}</dd></>}
                           {row.problem && <><dt>Problem</dt><dd>{row.problem}</dd></>}
+                          {row.testable && <><dt>Last test</dt><dd>{row.lastTest ? when(row.lastTest.at) : checksAnswer ? 'Not tested yet' : 'Unknown: the site couldn’t be asked'}</dd></>}
                         </dl>
+                        {row.lastTest && (
+                          <ul class="rows pi-checks">
+                            {row.lastTest.checks.map((check) => (
+                              <li><span><span class="pi-check-id">{check.id}</span><span class="pi-requirement">{check.detail}</span></span><span class:list={['tag', { pass: 'ok', fail: 'bad', skip: '' }[check.status]]}>{{ pass: 'Pass', fail: 'Fail', skip: 'Skipped' }[check.status] ?? check.status}</span></li>
+                            ))}
+                          </ul>
+                        )}
+                        {row.testable && canManage && (
+                          <form method="post" action={`${keep({ open: provider.id })}#integration-${provider.id}`} class="inline">
+                            <input type="hidden" name="_csrf" value={identity.csrf} />
+                            <input type="hidden" name="platform" value={provider.id} />
+                            <button class="small" type="submit" name="do" value="test">Run test</button>
+                          </form>
+                        )}
                       </section>
                     </div>
                   </td>

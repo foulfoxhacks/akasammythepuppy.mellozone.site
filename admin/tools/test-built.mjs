@@ -544,7 +544,10 @@ test('SEO shows the build\'s report with filters and sends IndexNow through the 
   assert.match(html, /Search type filter used for this export/);
   assert.match(html, /Search Analytics API · Web multimodal/);
   assert.match(html, /Search Analytics API · Branded classification/);
-  assert.equal((html.match(/>Bing Webmaster Tools<\/a>/g) ?? []).length, 1, 'one external search links row');
+  // Count the provider-link row, not the separate Search tools list.
+  const providerRows = html.match(/<p(?:\s[^>]*)?>\s*<a\b[^>]*>Google Search Console<\/a>\s*·\s*<a\b[^>]*>Bing Webmaster Tools<\/a>\s*·\s*<a\b[^>]*>Google Analytics<\/a>\s*<\/p>/g) ?? [];
+  assert.equal(providerRows.length, 1, 'one external search links row');
+  assert.match(html, /<li>\s*<a\b[^>]*>Bing Webmaster Tools<\/a>\s*<\/li>/, 'the separate Search tools list remains available');
   assert.match(html, /stored separately from Search Analytics API results/);
   assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/about\/">\/about\/<\/a>/);
   const issues = await (await get('/admin/seo?show=issues')).text();

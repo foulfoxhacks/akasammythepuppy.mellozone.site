@@ -1485,7 +1485,20 @@ async function startConnect(request, env, platform) {
     url.searchParams.set('code_challenge', base64url(digest));
     url.searchParams.set('code_challenge_method', 'S256');
   }
-  return redirect(url.toString(), {cookies: [setCookie(STATE_COOKIE, state, STATE_TTL_SECONDS)]});
+  const cookies = [setCookie(STATE_COOKIE, state, STATE_TTL_SECONDS)];
+  return definition.meta ? handOff(url.toString(), definition.label, cookies) : redirect(url.toString(), {cookies});
+}
+
+// Meta's login does not stay on www.facebook.com: a browser already signed in to Facebook is sent on
+// to business.facebook.com (and Meta may add other hosts). A browser checks the Connections page's
+// form-action against every redirect that follows the form, so a 303 chain into Meta was silently
+// stopped there and the Connect button did nothing. This page ends the form's navigation on the
+// site; its refresh starts a new one that form-action does not govern, wherever Meta sends it next.
+function handOff(location, label, cookies) {
+  const target = escapeHtml(location);
+  const response = html(page(`Continuing to ${label}`, `<meta http-equiv="refresh" content="0; url=${target}"><h1>Continuing to ${escapeHtml(label)}…</h1><p>If nothing happens, <a id="continue" href="${target}">continue to Meta</a>.</p>`));
+  for (const cookie of cookies) response.headers.append('set-cookie', cookie);
+  return response;
 }
 
 async function finishConnect(request, env, platform) {

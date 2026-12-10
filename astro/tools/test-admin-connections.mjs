@@ -123,6 +123,21 @@ function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenSta
 
 const get = (path, {env, cookie, headers = {}} = {}) =>
   worker.fetch(new Request(`${SITE}${path}`, {headers: {...(cookie ? {cookie} : {}), ...headers}}), env);
+// Meta's Connect answers with a page that refreshes into Meta rather than a 303: a signed-in browser
+// is sent on from www.facebook.com to business.facebook.com, which the Connections page's form-action
+// would block mid-chain. Returns the authorize URL after checking the page and its state cookie.
+async function metaHandOff(response) {
+  assert.equal(response.status, 200, 'a page, not a redirect the form-action policy would govern');
+  assert.match(response.headers.get('set-cookie') ?? '', /admin_oauth_state=/, 'the state cookie is still set');
+  const body = await response.text();
+  const refresh = body.match(/<meta http-equiv="refresh" content="0; url=([^"]+)">/);
+  const link = body.match(/<a id="continue" href="([^"]+)">/);
+  assert.ok(refresh && link, 'it refreshes into Meta and offers a link if the refresh is blocked');
+  const decode = (value) => value.replaceAll('&amp;', '&');
+  assert.equal(decode(refresh[1]), decode(link[1]));
+  return new URL(decode(refresh[1]));
+}
+
 const post = (path, {env, cookie} = {}) =>
   worker.fetch(new Request(`${SITE}${path}`, {method: 'POST', headers: cookie ? {cookie} : {}}), env);
 
@@ -273,7 +288,8 @@ test('Kick is asked for with PKCE', async () => {
 
 async function beginConnect(env, session, platform = 'tiktok') {
   const start = await post(`/admin/connect/${platform}`, {env, cookie: session});
-  return new URL(start.headers.get('location')).searchParams.get('state');
+  const authorize = start.status === 200 ? await metaHandOff(start) : new URL(start.headers.get('location'));
+  return authorize.searchParams.get('state');
 }
 
 
@@ -281,9 +297,7 @@ test('Instagram uses Meta Unified Login and stores a verified system-user grant'
   const env = stubEnv();
   const {session} = await signIn(env);
 
-  const start = await post('/admin/connect/instagram', {env, cookie: session});
-  assert.equal(start.status, 303);
-  const authorize = new URL(start.headers.get('location'));
+  const authorize = await metaHandOff(await post('/admin/connect/instagram', {env, cookie: session}));
   assert.equal(authorize.origin + authorize.pathname, 'https://www.facebook.com/dialog/oauth');
   assert.equal(authorize.searchParams.get('client_id'), 'meta-app-id');
   assert.equal(authorize.searchParams.get('config_id'), '1839787597223215');
@@ -320,9 +334,7 @@ test('Instagram uses Meta Unified Login and stores a verified system-user grant'
 test('the Facebook Page connects through the Instagram Meta app and keeps only the Page’s own token', async () => {
   const env = stubEnv();
   const {session} = await signIn(env);
-  const start = await post('/admin/connect/facebook', {env, cookie: session});
-  assert.equal(start.status, 303);
-  const authorize = new URL(start.headers.get('location'));
+  const authorize = await metaHandOff(await post('/admin/connect/facebook', {env, cookie: session}));
   assert.equal(authorize.origin + authorize.pathname, 'https://www.facebook.com/dialog/oauth');
   assert.equal(authorize.searchParams.get('client_id'), 'meta-app-id', 'the same Meta app as Instagram');
   assert.equal(authorize.searchParams.get('config_id'), '2200000000000001', 'its own login configuration');

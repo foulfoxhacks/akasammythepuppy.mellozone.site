@@ -5,7 +5,8 @@
 // Nothing here stores or receives a credential value: a secret is "set", "a Worker secret" or its
 // ending, and the export carries none of those.
 
-import { INTEGRATION_REGISTRY } from '../../../astro/worker/src/integration-registry.js';
+import { INTEGRATION_REGISTRY, integrationForUrl } from '../../../astro/worker/src/integration-registry.js';
+import ACCOUNT_RECORDS from '../../../astro/src/data/accounts.json';
 
 export const SITE = 'https://akasammythepuppy.me';
 export const AUTH_LABELS = {
@@ -61,7 +62,19 @@ function credentialSummary(group) {
 }
 
 /** One row per registry provider, with its lifecycle state, credentials, callbacks and site visibility. */
-export function integrationRows({ connections = null, keys = null, social = null, checks = null } = {}) {
+/** The public accounts (astro/src/data/accounts.json, as of this build) matched to an integration by URL. */
+export function accountsByIntegration(records = ACCOUNT_RECORDS) {
+  const byId = new Map();
+  for (const account of Array.isArray(records) ? records : []) {
+    const integration = integrationForUrl(account?.url);
+    if (!integration) continue;
+    if (!byId.has(integration.id)) byId.set(integration.id, []);
+    byId.get(integration.id).push({ handle: String(account.handle ?? ''), url: String(account.url), status: String(account.status ?? ''), platform: String(account.platform ?? '') });
+  }
+  return byId;
+}
+
+export function integrationRows({ connections = null, keys = null, social = null, checks = null, accounts = accountsByIntegration() } = {}) {
   const grants = new Map((connections ?? []).map((item) => [item.id, item]));
   const groups = new Map((keys ?? []).map((group) => [group.id, group]));
   const off = new Set(social?.platformsHidden ?? []);
@@ -97,7 +110,7 @@ export function integrationRows({ connections = null, keys = null, social = null
     const testable = provider.status === 'implemented';
     const run = testable ? checks?.[provider.id] : null;
     const lastTest = run && Array.isArray(run.checks) ? { at: run.at, ok: run.ok === true, checks: run.checks } : null;
-    return { provider, state, grant, group, credentials, callbacks, site, source, problem, testable, lastTest };
+    return { provider, state, grant, group, credentials, callbacks, site, source, problem, testable, lastTest, accounts: accounts.get(provider.id) ?? [] };
   });
 }
 
@@ -123,6 +136,9 @@ export function recommendations(rows, { keysKnown = true } = {}) {
     if (keysKnown && provider.id === 'youtube' && credentials.secret?.state === 'missing') items.push({ tone: 'info', id: provider.id, text: 'YouTube: add a Data API key on the Keys page to collect channel statistics; posts keep coming from the public feed.' });
     if (row.grant && row.grant.proven === false && state !== 'not-connected') items.push({ tone: 'info', id: provider.id, text: `${name}: its endpoints are not yet confirmed against a live account.` });
   }
+  // Platforms Sammy has an official account on but no integration for yet: one line, not one each.
+  const waiting = rows.filter((row) => row.provider.status === 'planned' && row.accounts.some((account) => account.status === 'official')).map((row) => row.provider.name);
+  if (waiting.length) items.push({ tone: 'info', id: null, text: `Listed on the Accounts page but not integrated yet: ${waiting.join(', ')}.` });
   const order = { bad: 0, warn: 1, info: 2 };
   return items.sort((a, b) => order[a.tone] - order[b.tone]);
 }

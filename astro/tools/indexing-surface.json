@@ -417,6 +417,41 @@
           "WebSite"
         ]
       },
+      "/changelog/accounts-linked-to-integrations/": {
+        "title": "Accounts linked to their platform integrations | Sammy",
+        "description": "Official accounts whose posts appear on this site now link to them, and the admin console shows which public account belongs to each integration.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/accounts-linked-to-integrations/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/accounts-linked-to-integrations/ [en-US]",
+          "https://akasammythepuppy.me/changelog/accounts-linked-to-integrations/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/accounts-linked-to-integrations/",
+        "ogTitle": "Accounts linked to their platform integrations | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/active-media-kit/": {
         "title": "An active creator media kit | Sammy The Femboy Puppy",
         "description": "A dedicated media kit with dated platform metrics, recent work, collaboration links, and transparent reporting limits.",
@@ -8640,6 +8675,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/about-page-flow/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/accounts-linked-to-integrations/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

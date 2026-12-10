@@ -136,3 +136,20 @@ test('versioned manifests bound provider input and keep planned abilities inacti
     assert.throws(() => validateIntegrationDefinition({...provider,capabilities:[{...provider.capabilities[0],...change}]}), /capability/);
   }
 });
+
+test('profile URLs match their integration by host, https only, and every listed account with a known host matches', async () => {
+  const { integrationForUrl, INTEGRATION_REGISTRY: registry, validateIntegrationDefinition: validate } = await import('../worker/src/integration-registry.js');
+  assert.equal(integrationForUrl('https://www.tiktok.com/@akasammythepuppy')?.id, 'tiktok');
+  assert.equal(integrationForUrl('https://open.spotify.com/user/x')?.id, 'spotify', 'a subdomain belongs to its host');
+  assert.equal(integrationForUrl('https://twitter.com/x')?.id, 'x');
+  assert.equal(integrationForUrl('http://www.tiktok.com/@x'), null, 'https only');
+  assert.equal(integrationForUrl('https://tiktok.com.evil.example/'), null, 'a lookalike host is not the provider');
+  assert.equal(integrationForUrl('https://notreddit.com/'), null);
+  assert.equal(integrationForUrl('not a url'), null);
+  assert.equal(integrationForUrl('https://ko-fi.com/akasammythepuppy'), null);
+  for (const provider of registry) assert.ok(Object.isFrozen(provider.hosts), provider.id);
+  assert.throws(() => validate({ ...registry[0], hosts: ['https://tiktok.com'] }), /hosts/);
+  const accounts = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../src/data/accounts.json', import.meta.url), 'utf8'));
+  const matched = accounts.filter((account) => integrationForUrl(account.url)).map((account) => account.platform);
+  for (const platform of ['Twitch', 'Kick', 'YouTube', 'TikTok', 'Instagram', 'Bluesky', 'X', 'Reddit', 'Facebook', 'Steam', 'LinkedIn', 'GitHub', 'Spotify', 'Discord', 'Telegram']) assert.ok(matched.includes(platform), platform);
+});

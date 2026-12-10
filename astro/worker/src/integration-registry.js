@@ -4,9 +4,21 @@
 // credentials, or infer that a provider capability is usable merely because a provider is listed.
 // Runtime adapters and credential validation remain explicit, reviewed code in their own modules.
 
+// The web hosts of each provider's public profiles, so an account on the Accounts page (records)
+// can be matched to its integration. Kept apart from the definitions: it is about Sammy's public
+// pages, not the provider's API, and nothing fetches these hosts.
+const PROFILE_HOSTS = {
+  tiktok: ['tiktok.com'], twitch: ['twitch.tv'], instagram: ['instagram.com'], kick: ['kick.com'],
+  youtube: ['youtube.com', 'youtu.be'], bluesky: ['bsky.app'], github: ['github.com'], discord: ['discord.com', 'discord.gg'],
+  facebook: ['facebook.com'], x: ['x.com', 'twitter.com'], threads: ['threads.net', 'threads.com'], reddit: ['reddit.com'],
+  telegram: ['t.me', 'telegram.me'], linkedin: ['linkedin.com'], spotify: ['spotify.com'], pinterest: ['pinterest.com'],
+  steam: ['steamcommunity.com', 'steampowered.com'], patreon: ['patreon.com']
+};
+
 const freezeRecord = (record) => Object.freeze({
   version: 1,
   ...record,
+  hosts: Object.freeze([...(PROFILE_HOSTS[record.id] ?? [])]),
   capabilities: Object.freeze(record.capabilities.map((capability) => Object.freeze({direction: 'read', ...capability}))),
   ...(record.scopes ? {scopes: Object.freeze([...record.scopes])} : {})
 });
@@ -160,7 +172,7 @@ const STATUSES = new Set(['implemented', 'planned', 'disabled']);
 const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'oidc', 'github-app', 'service-account', 'api-key', 'bot-token', 'public-api', 'not-configured']);
 const CAPABILITY_STATES = new Set(['supported', 'limited', 'requires_scope', 'unverified', 'planned', 'disabled']);
 const DIRECTIONS = new Set(['read', 'write', 'trigger', 'deliver', 'inspect']);
-const PROVIDER_FIELDS = new Set(['version', 'id', 'name', 'category', 'status', 'auth', 'credentialGroup', 'connection', 'publicApi', 'feed', 'color', 'glyph', 'docs', 'scopes', 'capabilities']);
+const PROVIDER_FIELDS = new Set(['version', 'id', 'name', 'category', 'status', 'auth', 'credentialGroup', 'connection', 'publicApi', 'feed', 'color', 'glyph', 'docs', 'hosts', 'scopes', 'capabilities']);
 const CAPABILITY_FIELDS = new Set(['id', 'state', 'requirement', 'direction']);
 
 function assertSafeString(value, label, max = 120) {
@@ -195,6 +207,10 @@ export function validateIntegrationDefinition(provider) {
     try { docs = new URL(provider.docs); } catch { throw new TypeError('Invalid integration docs link.'); }
     if (docs.protocol !== 'https:' || docs.username || docs.password || docs.port || provider.docs.length > 200) throw new TypeError('Invalid integration docs link.');
   }
+  if (provider.hosts !== undefined && (!Array.isArray(provider.hosts) || provider.hosts.length > 8 ||
+      provider.hosts.some((host) => typeof host !== 'string' || !/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(host) || host.length > 60))) {
+    throw new TypeError('Invalid integration hosts.');
+  }
   if (provider.status === 'implemented' && !provider.connection && !provider.credentialGroup && provider.publicApi !== true) {
     throw new TypeError('An implemented integration needs a connection, a credential group or a public API.');
   }
@@ -222,6 +238,25 @@ for (const provider of INTEGRATION_REGISTRY) {
   validateIntegrationDefinition(provider);
   if (registryIds.has(provider.id)) throw new TypeError(`Duplicate integration id: ${provider.id}.`);
   registryIds.add(provider.id);
+}
+
+const hostOwners = new Map();
+for (const provider of INTEGRATION_REGISTRY) for (const host of provider.hosts) {
+  if (hostOwners.has(host)) throw new TypeError(`Profile host ${host} belongs to two integrations.`);
+  hostOwners.set(host, provider);
+}
+
+/** The integration a public profile URL belongs to (https only, by host or a subdomain), or null. */
+export function integrationForUrl(value) {
+  let url;
+  try { url = new URL(value); } catch { return null; }
+  if (url.protocol !== 'https:') return null;
+  const parts = url.hostname.toLowerCase().split('.');
+  for (let index = 0; index < parts.length - 1; index += 1) {
+    const owner = hostOwners.get(parts.slice(index).join('.'));
+    if (owner) return owner;
+  }
+  return null;
 }
 
 export function getIntegration(id) {

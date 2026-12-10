@@ -592,6 +592,8 @@ legend { padding: 0 .35rem; font-weight: 600; }
 .pi-checks li { align-items: center; gap: .75rem; }
 .pi-checks .tag { flex: none; align-self: center; }
 .pi-check-id { font-weight: 600; text-transform: capitalize; }
+.pi-accounts { margin: 0; padding: 0; list-style: none; }
+.pi-accounts li + li { margin-top: .15rem; }
 @media (max-width: 48rem) {
   .pi-toolbar-end { margin-left: 0; }
   .pi-actions { text-align: left; }

@@ -194,6 +194,12 @@ credentials; GitHub runs `testApp`. Runs go to D1 `integration_checks` (migratio
 /integrations/checks` and `POST /integrations/test`. The console shows the newest run in
 Diagnostics, marks it in the Status column, and lists a failed run among the recommendations.
 
+**Accounts linkage, built 2026-12-10.** Each registry entry carries `hosts`, the web hosts of its
+public profiles (not API hosts; nothing fetches them), and `integrationForUrl(url)` matches an
+Accounts record to its integration. The Accounts page links an official account to its /social
+section when the site shows that platform. The console lists each integration's accounts, filters
+by them, and names the platforms with an official account but no integration.
+
 **Phase 4: M2 adapters.** Facebook Pages, X, Threads, Mastodon and the others, one at a time,
 each moving from planned to implemented with a connection or credential group and tests.
 

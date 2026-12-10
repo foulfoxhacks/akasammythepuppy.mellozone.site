@@ -6,6 +6,9 @@
 import ProjectDocument from '../components/ProjectDocument.astro';
 import identity from '../data/identity.json';
 import accounts from '../data/accounts.json';
+import feed from '../../public/assets/data/social-feed.json';
+import { shownPlatforms } from '../lib/feed-render.js';
+import { integrationForUrl } from '../../worker/src/integration-registry.js';
 import { ACCOUNT_GROUPS, ACCOUNT_STATUSES, formatRecordDate, methodLabel } from '../../worker/src/records.js';
 
 const SITE = 'https://akasammythepuppy.me';
@@ -13,6 +16,13 @@ const groups = ACCOUNT_GROUPS.map((group) => ({ ...group, accounts: accounts.fil
 const statuses = ACCOUNT_STATUSES.filter((status) => accounts.some((account) => account.status === status.id));
 // rel="me" only for accounts that are Sammy's own; community routes and unconfirmed accounts are not.
 const own = (status: string) => status === 'official' || status === 'secondary';
+// An official account whose platform the site shows posts from links to that section of /social/
+// (the integration is matched by the account's URL; the secondary TikTok has no feed of its own).
+const shown = shownPlatforms(feed);
+const postsHere = (account: { url: string; status: string }) => {
+  const integration = integrationForUrl(account.url);
+  return account.status === 'official' && integration?.feed && shown.includes(integration.id) ? `/social/#${integration.id}` : null;
+};
 const verifiedCount = accounts.filter((account) => account.verified).length;
 const title = 'Official Accounts | Sammy The Femboy Puppy';
 const description = `Every official account of ${identity.canonicalName} (${identity.handle}): platform, handle, purpose, status and when each was last verified.`;
@@ -49,7 +59,7 @@ const entity = { '@type': 'ItemList', '@id': `${SITE}/accounts/#accounts`, name:
             <li class="records-row">
               <p class="records-platform">{account.platform}</p>
               <p class="records-main"><a href={account.url} rel={own(account.status) ? 'me' : undefined}>{account.handle} <span aria-hidden="true">↗</span></a>{account.purpose && <span>{account.purpose}</span>}</p>
-              <p class="records-meta"><span class="records-status" data-status={account.status}>{ACCOUNT_STATUSES.find((status) => status.id === account.status)?.label}</span><span>{account.verified ? <>Verified <time datetime={account.verified}>{formatRecordDate(account.verified)}</time> · {methodLabel(account.method)}</> : 'Verification not recorded'}</span></p>
+              <p class="records-meta"><span class="records-status" data-status={account.status}>{ACCOUNT_STATUSES.find((status) => status.id === account.status)?.label}</span><span>{account.verified ? <>Verified <time datetime={account.verified}>{formatRecordDate(account.verified)}</time> · {methodLabel(account.method)}</> : 'Verification not recorded'}</span>{postsHere(account) && <a href={postsHere(account)}>Recent posts on this site</a>}</p>
             </li>
           ))}
         </ul>

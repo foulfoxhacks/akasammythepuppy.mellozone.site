@@ -77,7 +77,8 @@ const STATE_FILTERS = {
   attention: ['Needs a look', (row) => ['expiring', 'degraded', 'needs-credentials', 'expired', 'unreadable'].includes(row.state)],
   'not-connected': ['Not connected', (row) => row.state === 'not-connected'],
   available: ['Available now', (row) => row.provider.status === 'implemented'],
-  planned: ['Planned', (row) => row.provider.status === 'planned']
+  planned: ['Planned', (row) => row.provider.status === 'planned'],
+  listed: ['On the Accounts page', (row) => row.accounts.length > 0]
 };
 const askedState = params.get('state') ?? '';
 const stateFilter = Object.hasOwn(STATE_FILTERS, askedState) ? askedState : '';
@@ -101,7 +102,8 @@ const counts = {
   available: rows.filter((row) => row.provider.status === 'implemented').length,
   working: rows.filter(STATE_FILTERS.working[1]).length,
   attention: rows.filter(STATE_FILTERS.attention[1]).length,
-  onSite: rows.filter((row) => row.site?.shown).length
+  onSite: rows.filter((row) => row.site?.shown).length,
+  listed: rows.filter((row) => row.accounts.length > 0).length
 };
 const usedFor = (row) => {
   const live = row.provider.capabilities.filter((capability) => ['supported', 'limited'].includes(capability.state)).map((capability) => capability.id.replace(/_/g, ' '));
@@ -128,6 +130,7 @@ Astro.locals.formActions = (connections ?? []).map((item) => item.authorizeOrigi
     <span role="listitem"><strong>{counts.working}</strong> working</span>
     <span role="listitem" class:list={{ 'tone-warn': counts.attention > 0 }}><strong>{counts.attention}</strong> need a look</span>
     <span role="listitem"><strong>{counts.onSite}</strong> on the site</span>
+    <span role="listitem"><a href="/admin/integrations?state=listed"><strong>{counts.listed}</strong> on the Accounts page</a></span>
     <span role="listitem">Environment <span class="env" data-env={environment}>{environment}</span></span>
   </div>
 
@@ -139,7 +142,7 @@ Astro.locals.formActions = (connections ?? []).map((item) => item.authorizeOrigi
           <li class:list={['tone-line', item.tone]}>
             <span class="dot" aria-hidden="true"></span>
             <span class="attention-text">{item.text}</span>
-            <a class="button ghost small" href={keep({ open: item.id })}>Open</a>
+            {item.id ? <a class="button ghost small" href={keep({ open: item.id })}>Open</a> : <a class="button ghost small" href="/admin/integrations?state=listed">Show</a>}
           </li>
         ))}
       </ul>
@@ -250,6 +253,9 @@ Astro.locals.formActions = (connections ?? []).map((item) => item.authorizeOrigi
                           <dt>Category</dt><dd>{CATEGORY_LABELS[provider.category]}</dd>
                           <dt>Status</dt><dd>{planned ? 'Planned: not available until its reviewed adapter exists' : 'Available'}</dd>
                           <dt>Environment</dt><dd>{environment}</dd>
+                          <dt>Public accounts</dt><dd>{row.accounts.length ? (
+                            <ul class="pi-accounts">{row.accounts.map((account) => <li><a href={account.url} rel="noopener noreferrer" target="_blank">{account.handle || account.platform}</a> <span class="sub">{account.status}</span></li>)}</ul>
+                          ) : <span class="sub">None on the Accounts page</span>}</dd>
                           {provider.docs && <><dt>Documentation</dt><dd><a href={provider.docs} rel="noopener noreferrer" target="_blank">Developer docs</a></dd></>}
                         </dl>
                       </section>

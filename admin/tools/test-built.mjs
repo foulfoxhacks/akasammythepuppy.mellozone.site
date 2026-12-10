@@ -1637,6 +1637,19 @@ test('Platform integrations lists every provider with its state, recommendations
   assert.deepEqual(audit, ['integrations.site.off', 'integrations.site.on']);
 });
 
+test('Platform integrations links each integration to the public accounts listed for it', async () => {
+  const page = await (await get('/admin/integrations')).text();
+  assert.match(page, /Listed on the Accounts page but not integrated yet: [^<]*X[^<]*Reddit/);
+  assert.match(page, /<a href="\/admin\/integrations\?state=listed"><strong>\d+<\/strong> on the Accounts page<\/a>/);
+  const tiktok = await (await get('/admin/integrations?open=tiktok')).text();
+  assert.match(tiktok, /<dt>Public accounts<\/dt><dd><ul class="pi-accounts"><li><a href="https:\/\/www\.tiktok\.com\/@akasammythepuppy"[^>]*>@akasammythepuppy<\/a> <span class="sub">official<\/span><\/li><li><a href="https:\/\/www\.tiktok\.com\/@alphapupsammy"/);
+  const google = await (await get('/admin/integrations?open=google')).text();
+  assert.match(google, /None on the Accounts page/);
+  const listed = await (await get('/admin/integrations?state=listed')).text();
+  assert.match(listed, /<span class="pi-name">Steam<\/span>/);
+  assert.doesNotMatch(listed, /<span class="pi-name">Google<\/span>/);
+});
+
 test('Platform integrations runs a provider test, shows its checks, and flags a failed one', async () => {
   const page = await (await get('/admin/integrations')).text();
   assert.match(page, /Kick: the last test failed at grant \(There is no grant: connect the account\.\)/);

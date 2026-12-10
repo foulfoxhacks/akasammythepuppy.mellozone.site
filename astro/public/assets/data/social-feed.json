@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T21:41:32.934Z",
+  "generatedAt": "2026-12-10T15:49:33.106Z",
   "polledAt": "2026-12-10",
   "itemCount": 16,
   "sources": {
@@ -30,6 +30,34 @@
     }
   },
   "items": [
+    {
+      "id": "7717688895030267166",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "People reveal where you truly stand through their actions, consistency, and effort—not their p…",
+      "text": "People reveal where you truly stand through their actions, consistency, and effort—not their promises. Protect your peace. Value your time. Recognize reciprocity. 🐾💜 #Furry #FurryTikTok #LetsGetReal #KnowYourWorth #ActionsSpeakLouder",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717688895030267166?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-10T14:54:46.000Z",
+      "duration": null,
+      "image": "/assets/social-cache/tiktok-019663fd76c2c524ad.webp",
+      "imageWidth": 640,
+      "imageHeight": 800,
+      "imageAlt": "TikTok preview: People reveal where you truly stand through their actions, consistency, and effort—not their p…"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4d4qn47xs2a",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "People reveal where you truly stand through their actions, consistency, and effort—not their p…",
+      "text": "People reveal where you truly stand through their actions, consistency, and effort—not their promises. Protect your peace. Value your time. Recognize reciprocity. 🐾💜 #Furry #FurryTikTok #LetsGetReal #KnowYourWorth #ActionsSpeakLouder #FandomForward",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4d4qn47xs2a",
+      "published": "2026-12-10T14:49:03.096Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-bba11fd327f3dd5d9e.webp",
+      "imageWidth": 800,
+      "imageHeight": 1000,
+      "imageAlt": "Bluesky preview: People reveal where you truly stand through their actions, consistency, and effort—not their p…"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4b7nqbbw22a",
       "platform": "bluesky",
@@ -201,20 +229,6 @@
       "imageAlt": ""
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n3yleuhg7k27",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "This isn't about one popsicle or expecting anyone to share everything.",
-      "text": "This isn't about one popsicle or expecting anyone to share everything. It's about having no reliable way to access food, alongside feeling unheard and overlooked. I'm asking for practical advice and food resources—not a pile-on or anyone contacting the people involved.",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n3yleuhg7k27",
-      "published": "2026-12-06T10:11:37.166Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
       "id": "JudhEEWhcBE",
       "platform": "youtube",
       "kind": "video",
@@ -228,20 +242,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: GoodPup.exe, One \"Good Boy\" and goodbye brain #pupplay #puppybrain #furry #skits #relationship…"
-    },
-    {
-      "id": "7713574913944096031",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Pu…",
-      "text": "GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Puppy Mode Activated. #pupplay #puppybrain #furry #skits #relationshiphumor",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7713574913944096031?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-11-29T12:51:13.000Z",
-      "duration": 29,
-      "image": "/assets/social-cache/tiktok-cc5b05b96085536a3c.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: GoodPup.exe 🐾 One \"Good Boy\" and my brain stops functioning… SYSTEM OVERLOAD 💗🧠 Instant Lap Pu…"
     },
     {
       "id": "gWbkLyHZp1o",

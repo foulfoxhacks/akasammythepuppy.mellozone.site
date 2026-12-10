@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T16:50:07.112Z",
+  "generatedAt": "2026-12-10T17:50:13.967Z",
   "polledAt": "2026-12-10",
   "itemCount": 16,
   "sources": {
@@ -27,6 +27,12 @@
       "configured": true,
       "shown": true,
       "count": 15
+    },
+    "facebook": {
+      "ok": true,
+      "configured": false,
+      "shown": false,
+      "count": 0
     }
   },
   "items": [
@@ -74,21 +80,6 @@
       "imageAlt": "YouTube preview: My toxic trait is....#forviral #furrycreator #unfiltered #fandomforward #viral"
     },
     {
-      "id": "cJGu6-DHPZE",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "Creative expression isnt defined by others its defined by you.",
-      "text": "Creative expression isnt defined by others its defined by you. #ai #fandomforward #furry",
-      "url": "https://www.youtube.com/shorts/cJGu6-DHPZE",
-      "published": "2026-12-10T16:23:54+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
       "id": "7717710804111363358",
       "platform": "tiktok",
       "kind": "video",
@@ -97,10 +88,10 @@
       "url": "https://www.tiktok.com/@akasammythepuppy/video/7717710804111363358?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
       "published": "2026-12-10T16:19:45.000Z",
       "duration": 9,
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
+      "image": "/assets/social-cache/tiktok-e557e56238e5e8f6f6.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: My toxic trait is...."
     },
     {
       "id": "7717709135990525215",
@@ -111,10 +102,10 @@
       "url": "https://www.tiktok.com/@akasammythepuppy/video/7717709135990525215?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
       "published": "2026-12-10T16:13:16.000Z",
       "duration": 7,
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
+      "image": "/assets/social-cache/tiktok-05e6fee34528804174.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Creative expression is creative expression, are we mad because our fandom values money over co…"
     },
     {
       "id": "7717688895030267166",
@@ -257,6 +248,21 @@
       "imageWidth": 1000,
       "imageHeight": 615,
       "imageAlt": "Bluesky preview: @iristhenova.bsky.social my pup is getting a new nova yall have seen the prior ones but this i…"
+    },
+    {
+      "id": "JudhEEWhcBE",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "GoodPup.exe, One \"Good Boy\" and goodbye brain #pupplay #puppybrain #furry #skits #relationship…",
+      "text": "GoodPup.exe, One \"Good Boy\" and goodbye brain #pupplay #puppybrain #furry #skits #relationshiphumor",
+      "url": "https://www.youtube.com/shorts/JudhEEWhcBE",
+      "published": "2026-11-29T13:00:15+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-16cdfb9775b83b3eb5.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: GoodPup.exe, One \"Good Boy\" and goodbye brain #pupplay #puppybrain #furry #skits #relationship…"
     }
   ]
 }

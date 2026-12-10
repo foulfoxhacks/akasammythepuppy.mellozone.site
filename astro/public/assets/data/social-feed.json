@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T21:52:44.765Z",
+  "generatedAt": "2026-12-10T22:52:55.080Z",
   "polledAt": "2026-12-10",
   "itemCount": 16,
   "sources": {
@@ -36,6 +36,34 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4duscbz7s24",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "Why are we attacking the place meant to belong.",
+      "text": "Why are we attacking the place meant to belong. Repost and enforce so we can be #fandomforward #furryfandom #bethechange #riseup #LetsGetReal",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4duscbz7s24",
+      "published": "2026-12-10T21:59:28.666Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-dcbb9c1d17b756c2e6.jpg",
+      "imageWidth": 1080,
+      "imageHeight": 1920,
+      "imageAlt": "Bluesky preview: Why are we attacking the place meant to belong."
+    },
+    {
+      "id": "7717797398004681998",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Why are we attacking the place meant to belong.",
+      "text": "Why are we attacking the place meant to belong. Repost and enforce so we can be #fandomforward #furryfandom #bethechange #riseup #LetsGetReal",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717797398004681998?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-10T21:55:45.000Z",
+      "duration": 58,
+      "image": "/assets/social-cache/tiktok-02e5fe899516756f0b.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: Why are we attacking the place meant to belong."
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4dch5qjk224",
       "platform": "bluesky",
@@ -220,34 +248,6 @@
       "imageWidth": 1000,
       "imageHeight": 615,
       "imageAlt": "Bluesky preview: @iristhenova.bsky.social my pup is getting a new nova yall have seen the prior ones but this i…"
-    },
-    {
-      "id": "7716627842464894239",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "What’s the deal with FoulFoxHacks?🤔",
-      "text": "What’s the deal with FoulFoxHacks?🤔",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7716627842464894239?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-07T18:17:20.000Z",
-      "duration": null,
-      "image": "/assets/social-cache/tiktok-022dc5c81b1ba8feed.webp",
-      "imageWidth": 640,
-      "imageHeight": 853,
-      "imageAlt": "TikTok preview: What’s the deal with FoulFoxHacks?🤔"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4236fhbyk2f",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "If you care about keeping Android open, head to keepandroidopen.org to learn more and see how…",
-      "text": "If you care about keeping Android open, head to keepandroidopen.org to learn more and see how you can push back. Does this feel like a line that shouldn't be crossed? What would you do if your device freedom was the next thing in question? c.org/nTkj94W2z2",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4236fhbyk2f",
-      "published": "2026-12-07T00:26:59.711Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
     },
     {
       "id": "JudhEEWhcBE",

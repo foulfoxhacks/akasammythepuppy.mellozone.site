@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T17:50:13.967Z",
+  "generatedAt": "2026-12-10T21:52:44.765Z",
   "polledAt": "2026-12-10",
   "itemCount": 16,
   "sources": {
@@ -78,34 +78,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: My toxic trait is....#forviral #furrycreator #unfiltered #fandomforward #viral"
-    },
-    {
-      "id": "7717710804111363358",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "My toxic trait is....",
-      "text": "My toxic trait is.... #forviral #furrycreator #unfiltered #fandomforward #viral",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717710804111363358?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-10T16:19:45.000Z",
-      "duration": 9,
-      "image": "/assets/social-cache/tiktok-e557e56238e5e8f6f6.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: My toxic trait is...."
-    },
-    {
-      "id": "7717709135990525215",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Creative expression is creative expression, are we mad because our fandom values money over co…",
-      "text": "Creative expression is creative expression, are we mad because our fandom values money over community and shared trauma which led us here.... #fandomforward #unfiltered #furryfandom #realitycheck #trueunity",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717709135990525215?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-10T16:13:16.000Z",
-      "duration": 7,
-      "image": "/assets/social-cache/tiktok-05e6fee34528804174.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Creative expression is creative expression, are we mad because our fandom values money over co…"
     },
     {
       "id": "7717688895030267166",
@@ -248,6 +220,34 @@
       "imageWidth": 1000,
       "imageHeight": 615,
       "imageAlt": "Bluesky preview: @iristhenova.bsky.social my pup is getting a new nova yall have seen the prior ones but this i…"
+    },
+    {
+      "id": "7716627842464894239",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "What’s the deal with FoulFoxHacks?🤔",
+      "text": "What’s the deal with FoulFoxHacks?🤔",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7716627842464894239?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-07T18:17:20.000Z",
+      "duration": null,
+      "image": "/assets/social-cache/tiktok-022dc5c81b1ba8feed.webp",
+      "imageWidth": 640,
+      "imageHeight": 853,
+      "imageAlt": "TikTok preview: What’s the deal with FoulFoxHacks?🤔"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4236fhbyk2f",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "If you care about keeping Android open, head to keepandroidopen.org to learn more and see how…",
+      "text": "If you care about keeping Android open, head to keepandroidopen.org to learn more and see how you can push back. Does this feel like a line that shouldn't be crossed? What would you do if your device freedom was the next thing in question? c.org/nTkj94W2z2",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4236fhbyk2f",
+      "published": "2026-12-07T00:26:59.711Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
     },
     {
       "id": "JudhEEWhcBE",

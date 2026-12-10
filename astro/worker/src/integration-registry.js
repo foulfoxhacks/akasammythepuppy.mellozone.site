@@ -130,14 +130,14 @@ const definitions = [
     ]
   },
   {
-    id: 'facebook', name: 'Facebook Pages', category: 'social', status: 'planned', auth: 'meta-oauth',
-    connection: null, credentialGroup: null, color: '#1877f2', glyph: 'f', docs: 'https://developers.facebook.com/docs/pages-api',
-    scopes: [],
+    id: 'facebook', name: 'Facebook Pages', category: 'social', status: 'implemented', auth: 'meta-oauth',
+    connection: 'facebook', credentialGroup: null, feed: true, color: '#1877f2', glyph: 'f', docs: 'https://developers.facebook.com/docs/pages-api',
+    scopes: ['pages_show_list', 'pages_read_engagement'],
     capabilities: [
-      {id: 'pages', state: 'planned'},
+      {id: 'profile', state: 'unverified'},
+      {id: 'posts', state: 'unverified', requirement: 'pages_read_engagement; not yet tried against the live Page'},
       {id: 'page_insights', state: 'planned'},
-      {id: 'page_posts', state: 'planned'},
-      {id: 'page_publishing', direction: 'write', state: 'planned'}
+      {id: 'page_publishing', direction: 'write', state: 'planned', requirement: 'pages_manage_posts after Meta app review'}
     ]
   },
   ...[

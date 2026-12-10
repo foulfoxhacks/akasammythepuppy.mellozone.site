@@ -666,12 +666,12 @@ for relative, expected_containers in [("index.html", 1), ("work/index.html", 1)]
 social_snapshot = json.loads((SOURCE / "public/assets/data/social-feed.json").read_text(encoding="utf-8"))
 social_sources = social_snapshot.get("sources") or {}
 shown_platforms = [
-    platform for platform in ("tiktok", "instagram", "bluesky", "youtube")
+    platform for platform in ("tiktok", "instagram", "bluesky", "youtube", "facebook")
     if platform in social_sources and (
         social_sources[platform]["shown"] if isinstance(social_sources[platform].get("shown"), bool)
         else social_sources[platform].get("configured") is not False
     )
-] if social_sources else ["tiktok", "instagram", "bluesky", "youtube"]
+] if social_sources else ["tiktok", "instagram", "bluesky", "youtube", "facebook"]
 for relative in ("index.html", "work/index.html"):
     if (DIST / relative).exists() and social_feed_counts(DIST / relative) != [min(3, len(shown_platforms))]:
         errors.append(f"{relative}: must contain one build-rendered card for each shown social platform, three at most")

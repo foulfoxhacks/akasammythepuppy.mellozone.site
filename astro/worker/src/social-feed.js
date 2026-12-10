@@ -33,7 +33,7 @@ export const CACHE_DIR = 'astro/public/assets/social-cache';
 const CACHE_PUBLIC = '/assets/social-cache/';
 export const HIDDEN_KEY = 'social:hidden';
 export const PLATFORMS_HIDDEN_KEY = 'social:platforms-hidden';
-export const PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube'];
+export const PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube', 'facebook'];
 const FEED_LIMIT = 16;
 const SOURCE_LIMIT = 12;
 const PER_PLATFORM = 4;
@@ -45,7 +45,7 @@ const TIKTOK_USERNAME = 'akasammythepuppy';
 export const YOUTUBE_CHANNEL_ID = 'UCug0-yBZw7F7CXfIymeBrYQ';
 const INSTAGRAM_API_VERSION = 'v26.0';
 const USER_AGENT = 'AKASammyThePuppy-SocialFeed/2.0 (+https://akasammythepuppy.me/)';
-const LABELS = {tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube'};
+const LABELS = {tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube', facebook: 'Facebook'};
 
 // ---------------------------------------------------------------------------- text
 
@@ -124,6 +124,27 @@ export function instagramItems(payload) {
       author: entry.username || 'akasammythepuppy'
     };
   }).filter((item) => item.url && item.published);
+}
+
+// A Facebook Page's own posts (GET /{page-id}/posts with the Page token). Graph times read like
+// 2026-12-01T10:00:00+0000, which is normalised to ISO; a post without a permalink is left out.
+export function facebookItems(payload) {
+  const posts = Array.isArray(payload?.data) ? payload.data : [];
+  return posts.map((post) => {
+    const text = normalizeText(post.message || post.story || '', 500);
+    const created = Date.parse(String(post.created_time || '').replace(/([+-]\d{2})(\d{2})$/, '$1:$2'));
+    return {
+      id: String(post.id || ''),
+      platform: 'facebook',
+      kind: 'post',
+      title: titleFromText(text, 'Facebook post'),
+      text,
+      url: httpsOnly(post.permalink_url),
+      imageRemote: httpsOnly(post.full_picture),
+      published: Number.isFinite(created) ? new Date(created).toISOString() : null,
+      author: 'akasammythepuppy'
+    };
+  }).filter((item) => item.id && item.url && item.published);
 }
 
 function blueskyImage(embed) {
@@ -214,6 +235,21 @@ export const FETCHERS = {
     url.searchParams.set('access_token', grant.accessToken);
     try {
       return {configured: true, items: instagramItems(await getJson(url))};
+    } catch (failure) {
+      throw new Error(String(failure.message).replaceAll(grant.accessToken, '[token]'));
+    }
+  },
+  async facebook(env) {
+    const {grant, error} = await usableGrant(env, 'facebook');
+    if (error === 'not_connected') return {configured: false, items: []};
+    if (!grant) throw new Error(`connection ${error}`);
+    if (!/^\d+$/.test(String(grant.accountId ?? ''))) throw new Error('the connection has no Facebook Page ID; reconnect it');
+    const url = new URL(`https://graph.facebook.com/${INSTAGRAM_API_VERSION}/${grant.accountId}/posts`);
+    url.searchParams.set('fields', 'id,message,story,created_time,permalink_url,full_picture');
+    url.searchParams.set('limit', String(SOURCE_LIMIT));
+    url.searchParams.set('access_token', grant.accessToken);
+    try {
+      return {configured: true, items: facebookItems(await getJson(url))};
     } catch (failure) {
       throw new Error(String(failure.message).replaceAll(grant.accessToken, '[token]'));
     }

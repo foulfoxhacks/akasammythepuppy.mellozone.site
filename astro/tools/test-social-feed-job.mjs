@@ -396,7 +396,8 @@ test('only linked platforms that are switched on reach the site: an unlinked one
     tiktok: fixed([item('tiktok', 't1', '2026-11-25T00:00:00Z')]),
     instagram: async () => ({configured: false, items: []}),
     bluesky: fixed([item('bluesky', 'b1', '2026-11-24T00:00:00Z')]),
-    youtube: async () => { youtubeAsked = true; return {configured: true, items: [item('youtube', 'yt2', '2026-11-25T00:00:00Z')]}; }
+    youtube: async () => { youtubeAsked = true; return {configured: true, items: [item('youtube', 'yt2', '2026-11-25T00:00:00Z')]}; },
+    facebook: async () => ({configured: false, items: []})
   };
   const store = env();
   assert.deepEqual(await setPlatformShown(store, 'youtube', false), {ok: true, platform: 'youtube', shown: false});
@@ -405,7 +406,7 @@ test('only linked platforms that are switched on reach the site: an unlinked one
   await withFetch(world.handler, () => refreshSocialFeed(store, NOW, {fetchers}));
   assert.equal(youtubeAsked, false, 'a switched-off platform is not fetched');
   const feed = decode(world.commits[0].fileChanges.additions.find((change) => change.path === FEED_PATH));
-  assert.deepEqual(Object.fromEntries(Object.entries(feed.sources).map(([id, source]) => [id, source.shown])), {tiktok: true, instagram: false, bluesky: true, youtube: false});
+  assert.deepEqual(Object.fromEntries(Object.entries(feed.sources).map(([id, source]) => [id, source.shown])), {tiktok: true, instagram: false, bluesky: true, youtube: false, facebook: false});
   assert.equal(feed.sources.youtube.configured, true, 'switched off, still linked');
   assert.deepEqual([...new Set(feed.items.map((entry) => entry.platform))].sort(), ['bluesky', 'tiktok']);
   assert.deepEqual((await socialStatus({...store, ASSETS: {fetch: async () => new Response('', {status: 404})}})).platformsHidden, ['youtube']);
@@ -422,5 +423,24 @@ test('the pages show only shown platforms, keep the home row three wide, and rea
   assert.deepEqual([...home.matchAll(/data-platform="([a-z]+)"/g)].map((match) => match[1]).filter((value, index, all) => all.indexOf(value) === index), ['tiktok', 'bluesky', 'youtube']);
   assert.equal(renderSocialGroup(feed, 'instagram'), '', 'no card, not even a pending one');
   assert.deepEqual(shownPlatforms({...feed, sources: {...feed.sources, bluesky: {configured: true, shown: false}}}), ['tiktok', 'youtube']);
-  assert.deepEqual(shownPlatforms({items: []}), ['tiktok', 'instagram', 'bluesky', 'youtube'], 'a snapshot without sources shows everything');
+  assert.deepEqual(shownPlatforms({items: []}), ['tiktok', 'instagram', 'bluesky', 'youtube', 'facebook'], 'a snapshot without sources shows everything');
+});
+
+test('Facebook Page posts become feed items, are fetched with the Page token, and stay off the site until linked', async () => {
+  const { facebookItems } = await import('../worker/src/social-feed.js');
+  const items = facebookItems({data: [
+    {id: '10_20', message: 'Stream tonight at eight', created_time: '2026-12-01T10:00:00+0000', permalink_url: 'https://www.facebook.com/akasammythepuppy/posts/20', full_picture: 'https://scontent.example.fbcdn.net/p.jpg'},
+    {id: '10_21', story: 'Sammy updated the cover photo.', created_time: '2026-12-02T11:30:00-0500', permalink_url: 'https://www.facebook.com/akasammythepuppy/posts/21'},
+    {id: '10_22', message: 'no link', created_time: '2026-12-02T00:00:00+0000'},
+    {id: '10_23', message: 'bad time', created_time: 'yesterday', permalink_url: 'https://www.facebook.com/x'},
+    {id: '10_24', message: 'http only', created_time: '2026-12-02T00:00:00+0000', permalink_url: 'http://www.facebook.com/x'}
+  ]});
+  assert.deepEqual(items.map((entry) => [entry.id, entry.published, entry.title, entry.imageRemote ?? null]), [
+    ['10_20', '2026-12-01T10:00:00.000Z', 'Stream tonight at eight', 'https://scontent.example.fbcdn.net/p.jpg'],
+    ['10_21', '2026-12-02T16:30:00.000Z', 'Sammy updated the cover photo.', null]
+  ]);
+  assert.deepEqual(facebookItems(null), []);
+  const { shownPlatforms: shown } = await import('../src/lib/feed-render.js');
+  assert.ok(!shown({items: [], sources: {tiktok: {configured: true}}}).includes('facebook'), 'a snapshot without a Facebook source keeps it hidden');
+  assert.ok(shown({items: [], sources: {facebook: {configured: true, shown: true}}}).includes('facebook'));
 });

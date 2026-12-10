@@ -111,6 +111,7 @@ export const PLATFORMS = {
     clientIdVar: 'INSTAGRAM_CLIENT_ID',
     clientSecretVar: 'INSTAGRAM_CLIENT_SECRET',
     configIdVar: 'INSTAGRAM_LOGIN_CONFIG_ID',
+    meta: true,
     scopes: ['instagram_basic'],
     scopeSeparator: ',',
     pkce: false,
@@ -120,6 +121,30 @@ export const PLATFORMS = {
       pick: (body) => body?.name
     },
     why: 'Uses Facebook Login for Business and the configured system-user token. The Meta configuration controls token lifetime and granted assets; this setup is configured for a non-expiring token.'
+  },
+  // The Facebook Page shares Instagram's Meta app (its client ID and secret) with a login
+  // configuration of its own that grants the Page; the grant keeps the Page's own token.
+  facebook: {
+    label: 'Facebook Page',
+    account: 'akasammythepuppy',
+    authorize: 'https://www.facebook.com/dialog/oauth',
+    token: 'https://graph.facebook.com/v26.0/oauth/access_token',
+    clientIdParam: 'client_id',
+    clientIdVar: 'INSTAGRAM_CLIENT_ID',
+    clientSecretVar: 'INSTAGRAM_CLIENT_SECRET',
+    configIdVar: 'FACEBOOK_LOGIN_CONFIG_ID',
+    meta: true,
+    scopes: ['pages_show_list', 'pages_read_engagement'],
+    scopeSeparator: ',',
+    pkce: false,
+    proven: false,
+    identity: {
+      url: 'https://graph.facebook.com/v26.0/me?fields=id,name,username',
+      // The Page's username is the one in its address (facebook.com/akasammythepuppy).
+      pick: (body) => body?.username || body?.name
+    },
+    why: 'Reads the Page’s own posts for the social feed with a Page token, through the Meta app Instagram already uses.',
+    confirm: 'Needs a Facebook Login for Business configuration in the Meta app that grants the akasammythepuppy Page with pages_show_list and pages_read_engagement, saved on the Worker as FACEBOOK_LOGIN_CONFIG_ID. Not yet tried against the live Page.'
   },
   kick: {
     label: 'Kick',
@@ -341,7 +366,7 @@ function instagramRedirectUri(platform) {
   return new URL(`/admin/oauth/${platform}/callback`, SITE_ORIGIN).toString();
 }
 
-async function instagramGraphJson(url, accessToken) {
+async function instagramGraphJson(url, accessToken, label = 'Instagram Graph API') {
   const response = await fetch(url, {
     headers: {authorization: `Bearer ${accessToken}`, accept: 'application/json'},
     signal: AbortSignal.timeout(15000)
@@ -349,14 +374,14 @@ async function instagramGraphJson(url, accessToken) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload.error) {
     const detail = payload.error?.message || payload.error_description || `HTTP ${response.status}`;
-    throw new Error(`Instagram Graph API: ${String(detail).slice(0, 180)}`);
+    throw new Error(`${label}: ${String(detail).slice(0, 180)}`);
   }
   return payload;
 }
 
 // Facebook Login for Business returns a one-use authorization code. Exchange it directly for
 // the configured business/system-user token. Do not run the Instagram Login 60-day exchange.
-async function exchangeInstagramCode(env, code, redirectUri) {
+async function exchangeInstagramCode(env, code, redirectUri, label = 'Instagram') {
   const url = new URL(`https://graph.facebook.com/${graphVersion(env)}/oauth/access_token`);
   url.searchParams.set('client_id', env.INSTAGRAM_CLIENT_ID);
   url.searchParams.set('client_secret', env.INSTAGRAM_CLIENT_SECRET);
@@ -366,7 +391,7 @@ async function exchangeInstagramCode(env, code, redirectUri) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload.error || !payload.access_token) {
     const detail = payload.error?.message || payload.error_description || `HTTP ${response.status}`;
-    throw new Error(`Instagram code exchange: ${String(detail).slice(0, 180)}`);
+    throw new Error(`${label} code exchange: ${String(detail).slice(0, 180)}`);
   }
   return payload;
 }
@@ -423,6 +448,45 @@ async function inspectInstagramGrant(env, accessToken) {
     identity: verified.username,
     accountId: verified.id,
     tokenType: data.type || 'UNKNOWN',
+    expiresAt: Number.isFinite(expiresAt) && expiresAt > 0 ? new Date(expiresAt * 1000).toISOString() : null
+  };
+}
+
+const FACEBOOK_PAGE = /^https:\/\/(?:www\.)?facebook\.com\/akasammythepuppy\/?$/i;
+
+// A Facebook Page grant: the login token must come from this Meta app with both Page permissions,
+// and the Page it reaches must be the akasammythepuppy Page (by username, link, or
+// FACEBOOK_PAGE_ID on the Worker). What is kept is that Page's own token, not the login token.
+export async function inspectFacebookPageGrant(env, accessToken) {
+  const appToken = `${env.INSTAGRAM_CLIENT_ID}|${env.INSTAGRAM_CLIENT_SECRET}`;
+  const debugUrl = new URL(`https://graph.facebook.com/${graphVersion(env)}/debug_token`);
+  debugUrl.searchParams.set('input_token', accessToken);
+  debugUrl.searchParams.set('access_token', appToken);
+  const data = (await instagramGraphJson(debugUrl, appToken, 'Facebook Graph API')).data;
+  if (!data?.is_valid) throw new Error('Facebook token inspection says the access token is invalid');
+  if (String(data.app_id) !== String(env.INSTAGRAM_CLIENT_ID)) throw new Error('Facebook token belongs to a different Meta app');
+  const scopes = Array.isArray(data.scopes) ? data.scopes : [];
+  const missing = PLATFORMS.facebook.scopes.filter((scope) => !scopes.includes(scope));
+  if (missing.length) throw new Error(`Facebook token is missing ${missing.join(', ')}; granted: ${scopes.join(', ') || 'none'}`);
+
+  const pagesUrl = new URL(`https://graph.facebook.com/${graphVersion(env)}/me/accounts`);
+  pagesUrl.searchParams.set('fields', 'id,name,username,link,access_token');
+  pagesUrl.searchParams.set('limit', '50');
+  const pages = (await instagramGraphJson(pagesUrl, accessToken, 'Facebook Graph API')).data;
+  const page = (Array.isArray(pages) ? pages : []).find((item) => /^\d+$/.test(String(item?.id ?? '')) && typeof item.access_token === 'string' && item.access_token && (
+    String(item.username ?? '').toLowerCase() === PLATFORMS.facebook.account ||
+    FACEBOOK_PAGE.test(String(item.link ?? '')) ||
+    (typeof env.FACEBOOK_PAGE_ID === 'string' && env.FACEBOOK_PAGE_ID === String(item.id))));
+  if (!page) throw new Error('Facebook consent did not grant access to the akasammythepuppy Page. Nothing was stored.');
+
+  const expiresAt = Number(data.expires_at);
+  return {
+    scopes,
+    identity: String(page.name || page.username || page.id).slice(0, 80),
+    accountId: String(page.id),
+    pageToken: page.access_token,
+    tokenType: 'PAGE',
+    // A Page token lasts as long as the login token it came from; a system user's never expires.
     expiresAt: Number.isFinite(expiresAt) && expiresAt > 0 ? new Date(expiresAt * 1000).toISOString() : null
   };
 }
@@ -1393,7 +1457,7 @@ async function startConnect(request, env, platform) {
   const definition = PLATFORMS[platform];
   if (!definition) return errorRedirect('Unknown platform');
   if (request.method !== 'POST') return redirect('/admin/connections');
-  for (const name of [definition.clientIdVar, definition.clientSecretVar, ...(platform === 'instagram' ? [definition.configIdVar] : [])]) {
+  for (const name of [definition.clientIdVar, definition.clientSecretVar, ...(definition.meta ? [definition.configIdVar] : [])]) {
     if (!env[name]) return connectFailed(env, platform, 'start', `${name} is not set on the Worker, so ${definition.label} cannot be connected.`);
   }
 
@@ -1404,10 +1468,10 @@ async function startConnect(request, env, platform) {
   const url = new URL(definition.authorize);
   url.searchParams.set(definition.clientIdParam, env[definition.clientIdVar]);
   url.searchParams.set('response_type', 'code');
-  url.searchParams.set('redirect_uri', platform === 'instagram'
+  url.searchParams.set('redirect_uri', definition.meta
     ? instagramRedirectUri(platform)
     : new URL(`/admin/oauth/${platform}/callback`, request.url).toString());
-  if (platform === 'instagram') {
+  if (definition.meta) {
     url.searchParams.set('config_id', env[definition.configIdVar]);
     url.searchParams.set('display', 'popup');
     url.searchParams.set('override_default_response_type', 'true');
@@ -1441,9 +1505,22 @@ async function finishConnect(request, env, platform) {
   const {verifier} = JSON.parse(record);
 
   try {
-    const redirectUri = platform === 'instagram'
+    const redirectUri = definition.meta
       ? instagramRedirectUri(platform)
       : new URL(`/admin/oauth/${platform}/callback`, request.url).toString();
+
+    if (platform === 'facebook') {
+      const token = await exchangeInstagramCode(env, code, redirectUri, 'Facebook');
+      const inspected = await inspectFacebookPageGrant(env, token.access_token);
+      const grant = grantFromToken(definition, {access_token: inspected.pageToken, scope: inspected.scopes}, null);
+      grant.identity = inspected.identity;
+      grant.accountId = inspected.accountId;
+      grant.tokenType = inspected.tokenType;
+      grant.expiresAt = inspected.expiresAt;
+      await writeGrant(env, platform, grant);
+      await env.ADMIN_GRANTS.delete(failureKey(platform));
+      return redirect(`/admin/connections?connected=${platform}`);
+    }
 
     if (platform === 'instagram') {
       const token = await exchangeInstagramCode(env, code, redirectUri);

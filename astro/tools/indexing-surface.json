@@ -1817,6 +1817,41 @@
           "WebSite"
         ]
       },
+      "/changelog/facebook-page-feed/": {
+        "title": "Facebook Page posts can join the social feed | Sammy",
+        "description": "The site can now connect its Facebook Page and show the Page's posts on the Social page and in the feeds, once the Page is linked.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/facebook-page-feed/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/facebook-page-feed/ [en-US]",
+          "https://akasammythepuppy.me/changelog/facebook-page-feed/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/facebook-page-feed/",
+        "ogTitle": "Facebook Page posts can join the social feed | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/favicon-and-social-cards/": {
         "title": "A new favicon, and social cards with Sammy&#39;s own art | Sammy",
         "description": "Sammy's new character art is now the site's favicon and app icon, and each main page gets its own social card instead of one generic image.",
@@ -8915,6 +8950,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/engineering-audit-and-verification-recovery/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/facebook-page-feed/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

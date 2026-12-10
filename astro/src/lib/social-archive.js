@@ -10,6 +10,7 @@ const OFFICIAL = {
   tiktok: 'the official TikTok API',
   instagram: 'the official Instagram API',
   bluesky: 'the official Bluesky public API',
+  facebook: 'the official Facebook Pages API',
   youtube: 'the official YouTube Data API or, when that fails, YouTube’s public channel feed (the snapshot does not record which)'
 };
 

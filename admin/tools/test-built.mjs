@@ -1191,7 +1191,7 @@ test('the provider catalogue shows existing grant status without implying reserv
   assert.match(html, /Twitch · implemented · grant connected/);
   assert.match(html, /<th scope="col">Capability<\/th>/);
   const write = await (await get('/admin/connections/instances?direction=write&capability=planned')).text();
-  assert.match(write, /Facebook Pages · planned/);
+  assert.match(write, /Facebook Pages · implemented/, 'its Page publishing is still a planned write');
   assert.doesNotMatch(write, /Twitch · implemented/);
   const search = await (await get('/admin/connections/instances?q=twit')).text();
   assert.match(search, /Twitch · implemented/);

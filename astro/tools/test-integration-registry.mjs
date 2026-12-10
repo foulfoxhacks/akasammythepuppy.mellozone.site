@@ -11,20 +11,21 @@ import {
 import { PLATFORMS } from '../worker/src/admin-connections.js';
 import { KEY_GROUPS } from '../worker/src/admin-keys.js';
 
-test('registry contains the four existing OAuth providers and Facebook Pages as planned', () => {
-  for (const id of ['tiktok', 'twitch', 'instagram', 'kick']) {
+test('registry contains the five OAuth connections, the Facebook Page included, and X as planned', () => {
+  for (const id of ['tiktok', 'twitch', 'instagram', 'kick', 'facebook']) {
     assert.equal(getIntegration(id)?.status, 'implemented');
   }
-  assert.equal(getIntegration('facebook')?.status, 'planned');
-  assert.equal(getIntegration('facebook')?.category, 'social');
+  assert.equal(getIntegration('facebook')?.connection, 'facebook');
+  assert.equal(getIntegration('x')?.status, 'planned');
+  assert.equal(getIntegration('x')?.category, 'social');
 });
 
-test('Facebook capability claims remain planned until the reviewed adapter exists', () => {
+test('Facebook Page capabilities stay unverified until the live Page proves them, and publishing stays planned', () => {
   const facebook = getIntegration('facebook');
   assert.deepEqual(facebook.capabilities.map(({id, state}) => [id, state]), [
-    ['pages', 'planned'],
+    ['profile', 'unverified'],
+    ['posts', 'unverified'],
     ['page_insights', 'planned'],
-    ['page_posts', 'planned'],
     ['page_publishing', 'planned']
   ]);
 });
@@ -32,13 +33,14 @@ test('Facebook capability claims remain planned until the reviewed adapter exist
 test('registry lookups are safe and return immutable provider metadata', () => {
   assert.equal(getIntegration('../facebook'), null);
   assert.equal(getIntegration(null), null);
-  assert.equal(integrationCapability('facebook', 'pages').state, 'planned');
+  assert.equal(integrationCapability('facebook', 'page_insights').state, 'planned');
   assert.equal(integrationCapability('missing', 'pages'), null);
   assert.equal(Object.isFrozen(INTEGRATION_REGISTRY), true);
   assert.equal(Object.isFrozen(getIntegration('facebook')), true);
   assert.equal(Object.isFrozen(getIntegration('facebook').capabilities), true);
   assert.deepEqual(listIntegrations({category: 'streaming'}).map(({id}) => id), ['twitch', 'kick']);
-  assert.deepEqual(listIntegrations({status: 'planned'}).some(({id}) => id === 'facebook'), true);
+  assert.deepEqual(listIntegrations({status: 'planned'}).some(({id}) => id === 'x'), true);
+  assert.deepEqual(listIntegrations({status: 'implemented'}).some(({id}) => id === 'facebook'), true);
 });
 
 test('provider metadata rejects arbitrary endpoints and executable hooks', () => {
@@ -117,7 +119,7 @@ test('the presets cover the platforms the console offers, each with a brand colo
     assert.match(provider.color, /^#[0-9a-f]{6}$/, id);
     assert.match(provider.glyph, /^[A-Za-z@+]{1,2}$/, id);
   }
-  assert.deepEqual(INTEGRATION_REGISTRY.filter((provider) => provider.feed).map((provider) => provider.id).sort(), ['bluesky', 'instagram', 'tiktok', 'youtube'], 'the social feed platforms');
+  assert.deepEqual(INTEGRATION_REGISTRY.filter((provider) => provider.feed).map((provider) => provider.id).sort(), ['bluesky', 'facebook', 'instagram', 'tiktok', 'youtube'], 'the social feed platforms');
   const base = {id: 'safe-provider', name: 'Safe', category: 'custom', status: 'planned', auth: 'oauth2', credentialGroup: null, scopes: [], capabilities: []};
   for (const docs of ['http://example.com/', 'javascript:alert(1)', 'https://user:pw@example.com/', 'not a url']) assert.throws(() => validateIntegrationDefinition({...base, docs}), /docs/, docs);
   assert.throws(() => validateIntegrationDefinition({...base, color: 'red; background:url(x)'}), /color/);
@@ -132,8 +134,10 @@ test('versioned manifests bound provider input and keep planned abilities inacti
   assert.throws(() => validateIntegrationDefinition({...provider,version: 0}), /version/);
   assert.throws(() => validateIntegrationDefinition({...provider,scopes:['read','read']}), /scopes/);
   assert.throws(() => validateIntegrationDefinition({...provider,capabilities: Array(65).fill({})}), /capabilities/);
+  const planned = {...provider, status: 'planned', connection: null, feed: undefined, capabilities: provider.capabilities.filter((capability) => capability.state === 'planned')};
+  assert.ok(validateIntegrationDefinition(planned));
   for (const change of [{direction:'execute'}, {state:'supported'}]) {
-    assert.throws(() => validateIntegrationDefinition({...provider,capabilities:[{...provider.capabilities[0],...change}]}), /capability/);
+    assert.throws(() => validateIntegrationDefinition({...planned,capabilities:[{...planned.capabilities[0],...change}]}), /capability/);
   }
 });
 

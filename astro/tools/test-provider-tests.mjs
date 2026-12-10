@@ -51,11 +51,12 @@ const jsonReply = (body, status = 200) => new Response(JSON.stringify(body), {st
 test('only implemented providers with an adapter can be tested', async () => {
   const ids = testableProviders();
   for (const id of ['tiktok', 'twitch', 'instagram', 'kick', 'youtube', 'bluesky', 'github', 'google', 'discord']) assert.ok(ids.includes(id), id);
-  assert.ok(!ids.includes('facebook') && !ids.includes('custom-oauth'));
+  assert.ok(ids.includes('facebook'));
+  assert.ok(!ids.includes('x') && !ids.includes('custom-oauth'));
   const { INTEGRATION_REGISTRY } = await import('../worker/src/integration-registry.js');
   assert.deepEqual(ids, INTEGRATION_REGISTRY.filter((provider) => provider.status === 'implemented').map((provider) => provider.id),
     'the console offers a Test button on every implemented provider (admin/src/lib/integrations.js), so each needs an adapter');
-  assert.deepEqual(await testProvider({}, 'facebook'), {error: 'That integration has no test.'});
+  assert.deepEqual(await testProvider({}, 'x'), {error: 'That integration has no test.'});
   assert.deepEqual(await testProvider({}, 'nope'), {error: 'That integration has no test.'});
 });
 
@@ -89,6 +90,17 @@ test('a connection test reports a missing grant, a missing scope and the wrong a
 
   const blank = await testProvider({}, 'kick', {now: NOW, fetcher: async () => assert.fail(), grantFor: async () => ({error: 'not_connected'})});
   assert.match(blank.checks[0].detail, /not set on the Worker/);
+});
+
+test('the Facebook Page test checks the Meta app credentials, the Page grant and the Page’s own username', async () => {
+  const env = {INSTAGRAM_CLIENT_ID: 'meta', INSTAGRAM_CLIENT_SECRET: CANARY};
+  const grantFor = async (env, platform) => { assert.equal(platform, 'facebook'); return {grant: {accessToken: CANARY, scopes: ['pages_show_list', 'pages_read_engagement'], accountId: '222'}}; };
+  const {fetcher, seen} = stub(['graph.facebook.com'], () => jsonReply({id: '222', name: 'Sammy The Femboy Puppy', username: 'akasammythepuppy'}));
+  const result = await testProvider(env, 'facebook', {now: NOW, fetcher, grantFor});
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.checks.map((check) => `${check.id}:${check.status}`), ['credentials:pass', 'grant:pass', 'scopes:pass', 'identity:pass']);
+  assert.match(seen[0].url, /\/me\?fields=id%2Cname%2Cusername|\/me\?fields=id,name,username/);
+  assert.doesNotMatch(JSON.stringify(result), new RegExp(CANARY));
 });
 
 test('a failing request becomes a status code, and a thrown error is scrubbed and capped', async () => {
@@ -145,7 +157,7 @@ test('runs are stored in order, read back newest per provider, kept 30 days, and
   assert.equal(latest.bluesky.ok, true);
   assert.deepEqual(latest.discord.checks.map((check) => check.id), ['credentials', 'sign-in']);
   assert.equal(latest.discord.ok, false);
-  assert.equal((await runProviderTest(env, 'facebook', {now: NOW})).status, 400);
+  assert.equal((await runProviderTest(env, 'x', {now: NOW})).status, 400);
 });
 
 test('before migration 0009 a test still runs and says it was not stored', async () => {

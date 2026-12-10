@@ -200,6 +200,14 @@ Accounts record to its integration. The Accounts page links an official account 
 section when the site shows that platform. The console lists each integration's accounts, filters
 by them, and names the platforms with an official account but no integration.
 
+**Facebook Page, built 2026-12-10 (unproven).** Connection `facebook` in admin-connections.js
+shares Instagram's Meta app (`INSTAGRAM_CLIENT_ID`/`SECRET`) with its own Facebook Login for
+Business configuration, `FACEBOOK_LOGIN_CONFIG_ID`. `inspectFacebookPageGrant` checks the app, both
+Page scopes and that the Page is akasammythepuppy (username, link or `FACEBOOK_PAGE_ID`), and stores
+only the Page token. The social feed reads `/{page-id}/posts`; the platform stays hidden until
+linked. To use it: create the configuration, add `https://akasammythepuppy.me/admin/oauth/facebook/callback`
+as a valid OAuth redirect URI in the Meta app, set the config ID on the Worker, then Connect.
+
 **Phase 4: M2 adapters.** Facebook Pages, X, Threads, Mastodon and the others, one at a time,
 each moving from planned to implemented with a connection or credential group and tests.
 

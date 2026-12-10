@@ -40,6 +40,7 @@ function stubEnv(overrides = {}) {
     INSTAGRAM_CLIENT_ID: 'meta-app-id',
     INSTAGRAM_CLIENT_SECRET: 'meta-app-secret',
     INSTAGRAM_LOGIN_CONFIG_ID: '1839787597223215',
+    FACEBOOK_LOGIN_CONFIG_ID: '2200000000000001',
     INSTAGRAM_API_VERSION: 'v26.0',
     ASSETS: {fetch: async () => new Response('<!doctype html>', {headers: {'content-type': 'text/html'}})},
     ...overrides,
@@ -78,7 +79,7 @@ function withConsoleTables(db) {
 
 // Every upstream call the module makes, answered from a table. Anything unexpected throws, so a
 // test cannot accidentally pass by reaching the real internet.
-function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200, githubToken, instagramIdentity = 'akasammythepuppy', instagramScopes = ['instagram_basic']} = {}) {
+function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200, githubToken, instagramIdentity = 'akasammythepuppy', instagramScopes = ['instagram_basic'], facebookPages = []} = {}) {
   const calls = [];
   const previous = globalThis.fetch;
   globalThis.fetch = async (input, init = {}) => {
@@ -97,6 +98,7 @@ function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenSta
         granular_scopes: [{scope: 'instagram_basic', target_ids: ['17800000000000000']}]
       }});
     }
+    if (url.startsWith('https://graph.facebook.com/v26.0/me/accounts')) return reply({data: facebookPages});
     if (url.startsWith('https://graph.facebook.com/v26.0/17800000000000000')) {
       return reply({id: '17800000000000000', username: instagramIdentity});
     }
@@ -313,6 +315,54 @@ test('Instagram uses Meta Unified Login and stores a verified system-user grant'
   assert.equal(body.tokenType, 'SYSTEM_USER');
   assert.deepEqual(body.scopes, ['instagram_basic']);
   assert.ok(!('refreshToken' in body));
+});
+
+test('the Facebook Page connects through the Instagram Meta app and keeps only the Page’s own token', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const start = await post('/admin/connect/facebook', {env, cookie: session});
+  assert.equal(start.status, 303);
+  const authorize = new URL(start.headers.get('location'));
+  assert.equal(authorize.origin + authorize.pathname, 'https://www.facebook.com/dialog/oauth');
+  assert.equal(authorize.searchParams.get('client_id'), 'meta-app-id', 'the same Meta app as Instagram');
+  assert.equal(authorize.searchParams.get('config_id'), '2200000000000001', 'its own login configuration');
+  assert.equal(authorize.searchParams.get('redirect_uri'), `${SITE}/admin/oauth/facebook/callback`);
+  assert.equal(authorize.searchParams.has('scope'), false);
+
+  const pages = [
+    {id: '111', name: 'Someone Else', username: 'someoneelse', access_token: 'other-page-token'},
+    {id: '222', name: 'AKASammyThePuppy', link: 'https://www.facebook.com/akasammythepuppy', access_token: 'sammy-page-token'}
+  ];
+  const upstream = stubFetch({instagramScopes: ['pages_show_list', 'pages_read_engagement'], facebookPages: pages});
+  try {
+    const state = authorize.searchParams.get('state');
+    const callback = await get(`/admin/oauth/facebook/callback?code=c&state=${state}`, {env, cookie: `admin_oauth_state=${state}; ${session}`});
+    assert.equal(callback.headers.get('location'), '/admin/connections?connected=facebook');
+  } finally { upstream.restore(); }
+  const stored = await env.ADMIN_GRANTS.get('grant:facebook');
+  assert.doesNotMatch(stored, /sammy-page-token|ig-system-access|other-page-token/, 'sealed');
+  const body = await (await get('/admin/api/grant/facebook', {env, headers: {authorization: `Bearer ${POLLER_TOKEN}`}})).json();
+  assert.equal(body.accessToken, 'sammy-page-token', 'the Page token, not the login token');
+  assert.equal(body.accountId, '222');
+  assert.equal(body.identity, 'AKASammyThePuppy');
+  assert.equal(body.tokenType, 'PAGE');
+  assert.equal(body.expiresAt, null);
+
+  for (const [label, options, expected] of [
+    ['no Sammy Page granted', {instagramScopes: ['pages_show_list', 'pages_read_engagement'], facebookPages: [pages[0]]}, /did not grant access to the akasammythepuppy Page/],
+    ['a lookalike Page link', {instagramScopes: ['pages_show_list', 'pages_read_engagement'], facebookPages: [{...pages[1], link: 'https://www.facebook.com/akasammythepuppy.fake'}]}, /did not grant access/],
+    ['missing pages_read_engagement', {instagramScopes: ['pages_show_list'], facebookPages: pages}, /missing pages_read_engagement/]
+  ]) {
+    const fresh = stubEnv();
+    const signed = await signIn(fresh);
+    const state = await beginConnect(fresh, signed.session, 'facebook');
+    const again = stubFetch(options);
+    try {
+      const response = await get(`/admin/oauth/facebook/callback?code=c&state=${state}`, {env: fresh, cookie: `admin_oauth_state=${state}; ${signed.session}`});
+      assert.match(decodeURIComponent(response.headers.get('location')), expected, label);
+    } finally { again.restore(); }
+    assert.equal(await fresh.ADMIN_GRANTS.get('grant:facebook'), null, `${label}: nothing may be stored`);
+  }
 });
 
 test('Instagram rejects a different account and a token missing instagram_basic', async () => {
@@ -654,7 +704,7 @@ test('the backend’s overview and counts carry what waits, the live reading and
   assert.deepEqual(body.boops, {ok: true, value: 1041});
   assert.equal(body.live.ok, true);
   assert.equal(body.live.value.twitch.live, true);
-  assert.equal(Object.values(body.connections).filter((connection) => connection.state !== 'connected').length, 4);
+  assert.equal(Object.values(body.connections).filter((connection) => connection.state !== 'connected').length, 5);
   assert.equal(body.version.id, 'abcdef1234567890');
   const counted = await (await backendGet('/counts', {env, cookie: session})).json();
   assert.deepEqual({guestbook: counted.guestbook, reports: counted.reports}, {guestbook: 2, reports: 1});

@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99b810486a27d684eab350eefb0d3a91, type: 3}
+  m_Name: Laurel Crown Definition
+  m_EditorClassIdentifier: 
+  assetId: LaurelCrown
+  displayName: Laurel Crown
+  credit: by Sammy
+  followText: 'Follow My Developer Projects: FoulFoxHacks'
+  url: https://foulfoxhacks.dev
+  version: 1.1.0
+  prefab: {fileID: 3928791381843025028, guid: 5267276a3b0408b4f83e1c2fab93bc86, type: 3}
+  controller: {fileID: 9100000, guid: baf5f2e69b000d54a8cad49cb86adb5f, type: 2}
+  material: {fileID: 2100000, guid: b35f16ab7f4dba64d8ad8911c0dc942c, type: 2}
+  fitMode: 0
+  defaultBone: 10
+  ringRadius: 0.1
+  frontDepth: 0
+  cordPath: 
+  charmPivotPath: 
+  dropLongerMeters: 0.1
+  dropShorterMeters: 0.06
+  controls:
+  - id: On
+    label: Crown On/Off
+    kind: 0
+    param: FFH_Crown_On
+    paths:
+    - Fit/Model/LaurelCrown
+    property: 
+    min: 0
+    max: 1
+    defaultValue: 1
+    required: 1
+  - id: Size
+    label: Size
+    kind: 1
+    param: FFH_Crown_Size
+    paths:
+    - Fit/Model/LaurelCrown
+    property: 
+    min: 0.5
+    max: 2
+    defaultValue: 0.33333334
+    required: 0
+  - id: Color
+    label: Color
+    kind: 2
+    param: FFH_Crown_Hue
+    paths:
+    - Fit/Model/LaurelCrown
+    property: _HueShift
+    min: 0
+    max: 1
+    defaultValue: 0
+    required: 0
+  - id: Glow
+    label: Glow
+    kind: 2
+    param: FFH_Crown_Glow
+    paths:
+    - Fit/Model/LaurelCrown
+    property: _Glow
+    min: 0
+    max: 4
+    defaultValue: 0
+    required: 0
+  - id: AudioLink
+    label: AudioLink
+    kind: 3
+    param: FFH_Crown_AudioLink
+    paths:
+    - Fit/Model/LaurelCrown
+    property: _AudioLinkOn
+    min: 0
+    max: 1
+    defaultValue: 0
+    required: 0
+  - id: Rainbow
+    label: Rainbow
+    kind: 3
+    param: FFH_Crown_Rainbow
+    paths:
+    - Fit/Model/LaurelCrown
+    property: _Rainbow
+    min: 0
+    max: 1
+    defaultValue: 0
+    required: 0

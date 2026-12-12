@@ -1,12 +1,12 @@
 """Builds one custom Gumroad product landing page per product, in the profile page's style.
 
-Usage: python -I build_product_pages.py   (writes products/<slug>.html next to this script)
+Usage: python -I scripts/build_product_pages.py   (writes pages/products/<slug>.html)
 Shared CSS is read from profile.html so every page matches the profile exactly.
-Publish:  gumroad products page publish <product_id> products/<slug>.html
+Publish:  gumroad products page publish <product_id> pages/products/<slug>.html
 """
 import html, os, re
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages")
 STORE = "https://akasammythepuppy.gumroad.com"
 CDN = "https://public-files.gumroad.com/"
 

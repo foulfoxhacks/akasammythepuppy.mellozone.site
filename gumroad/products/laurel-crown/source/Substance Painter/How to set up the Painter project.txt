@@ -1,0 +1,38 @@
+Laurel Crown - SUBSTANCE PAINTER KIT
+================================================
+
+This folder has everything to start a Substance 3D Painter project in about
+2 minutes. (A .spp file can only be created inside Painter itself.)
+
+FILES
+  LaurelCrown_low.fbx                    the game mesh with final UVs
+  Baked Maps/LaurelCrown_id.png          material ID map: Gold Leaves = yellow
+  Baked Maps/LaurelCrown_ambient_occlusion.png
+  Baked Maps/LaurelCrown_curvature.png
+  Baked Maps/LaurelCrown_position.png
+  Baked Maps/LaurelCrown_world_space_normals.png
+  ../Textures/LaurelCrown_BaseColor.png  current colours, as a starting point
+  ../Textures/LaurelCrown_Mask.png       R metallic, G smoothness, B glow, A colour-change
+
+CREATE THE PROJECT
+  1. File > New. Template: "PBR - Metallic Roughness (allegorithmic)".
+     Mesh: LaurelCrown_low.fbx. Document resolution: 2048. Normal map format: OpenGL.
+     Leave "Auto-unwrap" OFF (the UVs are final). Press OK.
+  2. Texture Set Settings > Mesh Maps: drag each file from "Baked Maps"
+     into its slot (ID, Ambient Occlusion, Curvature, Position,
+     World Space Normal). Or press "Bake Mesh Maps" and bake them yourself
+     using the same FBX as high and low poly.
+  3. Add a Fill layer with BaseColor = ../Textures/LaurelCrown_BaseColor.png
+     to start from the current look, or use the ID map with
+     "Add mask with color selection" to paint each part separately.
+  4. File > Save As > LaurelCrown.spp
+
+EXPORT BACK TO UNITY
+  File > Export Textures, 2048, PNG:
+    LaurelCrown_BaseColor.png   <- Base Color (sRGB)
+    LaurelCrown_Mask.png        <- R = Metallic, G = 1 - Roughness (smoothness),
+                            B = glow mask (paint a user channel or use
+                            Emissive), A = colour-change mask
+  Tip: create an export preset named "FoulFoxHacks" with those 4 channels
+  (Mask: R Metallic, G Glossiness, B User0, A User1) and reuse it for every asset.
+  Copy both PNGs over Assets/FoulFoxHacks/Laurel Crown/Textures/ in Unity.

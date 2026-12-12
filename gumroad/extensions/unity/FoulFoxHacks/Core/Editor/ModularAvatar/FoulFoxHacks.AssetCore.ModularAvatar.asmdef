@@ -1,0 +1,11 @@
+{
+  "name": "FoulFoxHacks.AssetCore.ModularAvatar",
+  "rootNamespace": "FoulFoxHacks.Assets.Editor",
+  "references": ["FoulFoxHacks.AssetCore", "FoulFoxHacks.AssetCore.Editor", "nadena.dev.modular-avatar.core", "nadena.dev.ndmf.runtime"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["VRCSDK3A.dll", "VRCSDKBase.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["FFH_HAS_MA"],
+  "versionDefines": [{ "name": "nadena.dev.modular-avatar", "expression": "", "define": "FFH_HAS_MA" }]
+}

@@ -1,0 +1,105 @@
+=====================================================
+  STAR PENDANT  by Sammy                      v1.0.0
+  Follow My Developer Projects: FoulFoxHacks
+=====================================================
+
+WHAT'S IN THIS FOLDER
+  Unity/              StarPendant_by_Sammy_v1.0.0.unitypackage   (import this into Unity)
+  FBX/                StarPendant.fbx                           (mesh only, Unity-ready)
+  Blender/            StarPendant.blend                         (editable source)
+  Photoshop/          StarPendant_BaseColor.psd, StarPendant_Mask.psd  (layered textures)
+  Substance Painter/  Painter-ready kit (mesh, baked maps, guide)
+  Textures/           ready-to-use PNG textures
+  Setup Guide.txt     this file
+
+-----------------------------------------------------
+ REQUIREMENTS
+-----------------------------------------------------
+  - Unity 2022.3 project made with the VRChat Creator Companion (VCC)
+  - VRChat Avatars SDK
+  - VRCFury  OR  Modular Avatar  (either one; both free in the VCC)
+  - Works on any humanoid avatar base. For non-humanoid avatars use
+    "Custom Attach". PC only (custom shader); Quest shows a fallback.
+  - AudioLink works in any AudioLink world, no package needed.
+
+-----------------------------------------------------
+ INSTALL (about 2 minutes)
+-----------------------------------------------------
+  1. In the VCC, add VRCFury or Modular Avatar to your avatar project.
+  2. Drag Unity/StarPendant_by_Sammy_v1.0.0.unitypackage into Unity, press Import.
+  3. Open  Tools > FoulFoxHacks > Custom Assets Config
+  4. Pick the "Star Pendant" tab, click your avatar in the Hierarchy.
+  5. Choose "Install With" (Auto / VRCFury / Modular Avatar) and press
+     "Add Star Pendant to <avatar>". It measures your avatar and fits itself.
+  6. Adjust if needed, press "Apply Menu & Defaults", upload.
+
+  No config window? Drag one of these prefabs onto your avatar instead:
+     "Star Pendant (VRCFury).prefab"  or  "Star Pendant (Modular Avatar).prefab"
+  then move/scale the "Fit" object by hand.
+
+-----------------------------------------------------
+ CONFIG WINDOW
+-----------------------------------------------------
+  SETUP ........ switch between VRCFury and Modular Avatar at any time
+  FIT TO AVATAR  Auto Fit, Reset, Attach Bone, Custom Attach,
+                 Position, Rotation, Overall Size, Width, Depth, Height,
+                 Neck Size (cord width), Cord Length (how low it hangs)
+  LOOK ......... Tint, Metallic, Smoothness, Rainbow Speed,
+                 AudioLink Band / Glow / Pulse Travel
+  RADIAL MENU .. menu name, remember settings, pick which controls appear
+  DEFAULTS ..... what the asset looks like when your avatar loads
+
+  Fit and Look update live. Press "Apply Menu & Defaults" after changing
+  the menu, defaults or install method.
+  Each avatar gets its own copy of the material, menu and parameters
+  (Assets/FoulFoxHacks/Star Pendant/Generated/<avatar>), so one project can hold
+  several avatars with different colours.
+
+-----------------------------------------------------
+ IN-GAME MENU  (Expressions > Star Pendant)
+-----------------------------------------------------
+   Pendant On/Off    toggle the whole necklace
+   Cord On/Off       hide just the cord (charm only)
+   Size              charm size
+   Color             colour shift of the glass and accents
+   Glow              emission strength
+   AudioLink         glow reacts to music
+   Rainbow           cycles through colours
+
+  Synced memory: 27 bits with everything on (less if you turn
+  controls off in the config window).
+
+-----------------------------------------------------
+ USING IT WITH OTHER FOULFOXHACKS ASSETS
+-----------------------------------------------------
+  All FoulFoxHacks assets share the same core (Assets/FoulFoxHacks/Core),
+  config window and shader, so you can stack several on one avatar.
+  Parameters are prefixed (FFH_...) so they never clash.
+  Importing a newer asset updates the shared core for all of them.
+
+-----------------------------------------------------
+ EDITING THE TEXTURES
+-----------------------------------------------------
+  Photoshop: open Photoshop/StarPendant_BaseColor.psd. Each part (Glass, Frame, Rings, Emblem, Cord)
+  is its own layer. Hide "UV Wireframe" and export as
+  StarPendant_BaseColor.png over Assets/FoulFoxHacks/Star Pendant/Textures/.
+  The Mask PSD holds Metallic (R), Smoothness (G), Glow (B) and
+  Colour-change (A) as layers: rebuild the RGBA PNG from them.
+
+  Substance Painter: see "Substance Painter/How to set up the Painter project.txt".
+
+-----------------------------------------------------
+ TROUBLESHOOTING
+-----------------------------------------------------
+  * No "Tools > FoulFoxHacks" menu: install VRCFury or Modular Avatar,
+    then check the Console for errors.
+  * Wrong place / size: press Auto Fit, then adjust Position / Size.
+    Very stylised bodies (big hair, hoods, armor) may need manual tweaks.
+  * Doesn't follow the body: check Attach Bone (or set Custom Attach).
+  * AudioLink does nothing: the world needs AudioLink and the toggle on.
+  * Pink material: reimport the package (the shader didn't import).
+  * Both VRCFury and Modular Avatar installed? Pick one in Setup.
+    The asset only ever uses one at a time.
+
+  Need help? Message me through Gumroad.
+  Made with love by Sammy - Follow My Developer Projects: FoulFoxHacks

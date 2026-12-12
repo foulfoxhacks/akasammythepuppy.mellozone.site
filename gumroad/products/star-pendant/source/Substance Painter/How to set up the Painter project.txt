@@ -1,0 +1,38 @@
+Star Pendant - SUBSTANCE PAINTER KIT
+================================================
+
+This folder has everything to start a Substance 3D Painter project in about
+2 minutes. (A .spp file can only be created inside Painter itself.)
+
+FILES
+  StarPendant_low.fbx                    the game mesh with final UVs
+  Baked Maps/StarPendant_id.png          material ID map: Glass = red, Frame = green, Rings = blue, Emblem = yellow, Cord = magenta
+  Baked Maps/StarPendant_ambient_occlusion.png
+  Baked Maps/StarPendant_curvature.png
+  Baked Maps/StarPendant_position.png
+  Baked Maps/StarPendant_world_space_normals.png
+  ../Textures/StarPendant_BaseColor.png  current colours, as a starting point
+  ../Textures/StarPendant_Mask.png       R metallic, G smoothness, B glow, A colour-change
+
+CREATE THE PROJECT
+  1. File > New. Template: "PBR - Metallic Roughness (allegorithmic)".
+     Mesh: StarPendant_low.fbx. Document resolution: 2048. Normal map format: OpenGL.
+     Leave "Auto-unwrap" OFF (the UVs are final). Press OK.
+  2. Texture Set Settings > Mesh Maps: drag each file from "Baked Maps"
+     into its slot (ID, Ambient Occlusion, Curvature, Position,
+     World Space Normal). Or press "Bake Mesh Maps" and bake them yourself
+     using the same FBX as high and low poly.
+  3. Add a Fill layer with BaseColor = ../Textures/StarPendant_BaseColor.png
+     to start from the current look, or use the ID map with
+     "Add mask with color selection" to paint each part separately.
+  4. File > Save As > StarPendant.spp
+
+EXPORT BACK TO UNITY
+  File > Export Textures, 2048, PNG:
+    StarPendant_BaseColor.png   <- Base Color (sRGB)
+    StarPendant_Mask.png        <- R = Metallic, G = 1 - Roughness (smoothness),
+                            B = glow mask (paint a user channel or use
+                            Emissive), A = colour-change mask
+  Tip: create an export preset named "FoulFoxHacks" with those 4 channels
+  (Mask: R Metallic, G Glossiness, B User0, A User1) and reuse it for every asset.
+  Copy both PNGs over Assets/FoulFoxHacks/Star Pendant/Textures/ in Unity.

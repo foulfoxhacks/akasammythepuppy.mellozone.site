@@ -1,0 +1,9 @@
+{
+  "name": "FoulFoxHacks.AssetCore",
+  "rootNamespace": "FoulFoxHacks.Assets",
+  "references": [],
+  "includePlatforms": [],
+  "overrideReferences": true,
+  "precompiledReferences": ["VRCSDKBase.dll"],
+  "autoReferenced": true
+}

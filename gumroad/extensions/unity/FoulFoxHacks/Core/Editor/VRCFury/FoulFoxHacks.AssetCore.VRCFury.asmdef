@@ -1,0 +1,11 @@
+{
+  "name": "FoulFoxHacks.AssetCore.VRCFury",
+  "rootNamespace": "FoulFoxHacks.Assets.Editor",
+  "references": ["FoulFoxHacks.AssetCore", "FoulFoxHacks.AssetCore.Editor", "com.vrcfury.api"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["VRCSDK3A.dll", "VRCSDKBase.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["FFH_HAS_VRCFURY"],
+  "versionDefines": [{ "name": "com.vrcfury.vrcfury", "expression": "", "define": "FFH_HAS_VRCFURY" }]
+}

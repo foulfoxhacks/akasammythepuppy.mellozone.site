@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: LaurelCrown
+  m_Shader: {fileID: 4800000, guid: 16264ad4ff1a7404289c73eb628c1756, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 4c2298563c4c8534986097860eb3309f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: c787310dd2627a542bc21f7105b9b597, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ALBand: 0
+    - _ALSpread: 24
+    - _ALStrength: 3
+    - _AudioLinkOn: 0
+    - _Glossiness: 1
+    - _Glow: 0
+    - _HueShift: 0
+    - _Metallic: 1
+    - _Rainbow: 0
+    - _RainbowSpeed: 0.15
+    - _TravelMax: 0.1
+    - _TravelMin: 0
+    - _TravelMode: 1
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _TravelCenter: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Pendant by Sammy</title>
+<style>
+  :root {
+    --bg: #16111e; --panel: #211a2c; --line: #3a2f48; --text: #f0e8e2; --muted: #b9aeb6;
+    --accent: #e86e32; --accent2: #ff9a52; --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+  a { color: var(--accent2); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .top { position: sticky; top: 0; z-index: 5; background: rgba(22,17,30,.92); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+  .brand { font-weight: 800; letter-spacing: .2px; }
+  .brand small { color: var(--muted); font-weight: 600; margin-left: 8px; }
+  .btn { display: inline-block; text-decoration: none; font-weight: 800; border-radius: 999px; padding: 12px 22px; }
+  .btn-buy { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #1a0f08; }
+  .btn-buy:hover { filter: brightness(1.08); }
+  .btn-ghost { border: 1px solid var(--line); color: var(--text); }
+  .hero { padding: 36px 0 20px; }
+  .eyebrow { color: var(--accent2); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 13px; margin: 0 0 8px; }
+  h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.05; margin: 0 0 14px; }
+  h2 { font-size: clamp(24px, 3.4vw, 34px); line-height: 1.15; margin: 0 0 12px; }
+  .lead { font-size: 18px; color: var(--muted); max-width: 640px; margin: 0 0 22px; }
+  .buyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .price { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .meta { color: var(--muted); font-size: 14px; margin: 6px 0 24px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; padding: 0; list-style: none; }
+  .chips li { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; }
+  .note { color: var(--muted); font-size: 13px; text-align: center; margin: 10px 0 0; }
+  section { padding: 44px 0; border-top: 1px solid var(--line); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; }
+  .split.flip > :first-child { order: 2; }
+  ul.list { margin: 0; padding: 0; list-style: none; }
+  ul.list li { padding: 8px 0 8px 28px; position: relative; border-bottom: 1px solid var(--line); }
+  ul.list li:last-child { border-bottom: 0; }
+  ul.list li::before { content: "✦"; color: var(--accent); position: absolute; left: 4px; top: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  ol.steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 58px; position: relative; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #1a0f08; font-weight: 800; display: grid; place-items: center; }
+  .final { text-align: center; padding: 56px 0 70px; }
+  .final p { color: var(--muted); }
+  footer { color: var(--muted); text-align: center; font-size: 14px; padding: 0 0 40px; }
+  @media (max-width: 820px) {
+    .split, .cards { grid-template-columns: 1fr; }
+    .split.flip > :first-child { order: 0; }
+    .brand small { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <div class="brand">⭐ Star Pendant <small>by Sammy · FoulFoxHacks</small></div>
+    <a class="btn btn-buy" data-gumroad-action="buy" href="#buy" role="button">Get it · <span data-gumroad-field="price">Buy</span></a>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <div class="hero">
+    <p class="eyebrow">VRChat avatar accessory</p>
+    <h1><span data-gumroad-field="name">Star Pendant</span></h1>
+    <p class="lead">A hand-built star pendant necklace: five glass petals in silver frames on a stitched black cord. Drop it on, press Auto Fit, upload.</p>
+    <div class="buyrow">
+      <a class="btn btn-buy" data-gumroad-action="buy" href="#buy" role="button">I want this! ⭐</a>
+      <span class="price" data-gumroad-field="price">See price</span>
+    </div>
+    <p class="meta">Rating: <span data-gumroad-field="rating">New</span> (<span data-gumroad-field="review-count">be the first to review</span>) · Instant download</p>
+    <ul class="chips">
+      <li>VRCFury or Modular Avatar</li><li>Any avatar base</li><li>AudioLink</li><li>Color picker</li><li>Glow</li><li>FBX + Blender + PSD + Painter kit</li>
+    </ul>
+    <img src="https://public-files.gumroad.com/unlt7zmdusgl74iqm8a3foikb2zb" alt="Star Pendant worn on a VRChat avatar, rendered in Unity" width="1280" height="720">
+    <p class="note">Every image on this page is a real in-engine render of the pendant in Unity.</p>
+  </div>
+
+  <section>
+    <div class="split">
+      <img src="https://public-files.gumroad.com/bs4rqlsokrke2c4pfj4a2q1onub8" alt="Close-up of the star charm: glass petals, silver frames and center cross plate" width="1280" height="720" loading="lazy">
+      <div>
+        <h2>In-game radial menu</h2>
+        <ul class="list">
+          <li>Pendant On / Off</li>
+          <li>Cord On / Off: wear just the charm</li>
+          <li>Charm size slider</li>
+          <li>Color picker across the full hue wheel</li>
+          <li>Glow slider</li>
+          <li>AudioLink: the glass pulses outward from the center with the music</li>
+          <li>Rainbow: the colors keep cycling</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="split flip">
+      <img src="https://public-files.gumroad.com/qvkiyjz61390y672f9fy82m4558v" alt="The charm rendered in six colors from the color slider" width="1280" height="720" loading="lazy">
+      <div>
+        <h2>Any color you want</h2>
+        <p>One slider turns the whole wheel. The glass and accents shift while the silver frames and white plate stay true, so every color still looks like the same piece of jewelry.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="split">
+      <img src="https://public-files.gumroad.com/ywkbjyp5pvpbzbinc3pitbj9hmsx" alt="The charm at glow off, 1.2 and 3" width="1280" height="720" loading="lazy">
+      <div>
+        <h2>Glow &amp; AudioLink</h2>
+        <p>Set how bright the glass glows, then turn on AudioLink and it pulses with the music in any AudioLink world. No extra packages needed: the shader reads AudioLink by itself.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="split flip">
+      <img src="https://public-files.gumroad.com/kuw90znn3pn5qdm7th2mg536df9n" alt="The same avatar with the cord on and with the cord hidden" width="1280" height="720" loading="lazy">
+      <div>
+        <h2>Cord or charm only</h2>
+        <p>The cord has its own toggle, so you can wear the full necklace or just the floating charm. Neck Size and Cord Length sliders in the config window shape the cord to your avatar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="split">
+      <img src="https://public-files.gumroad.com/iwc5k39hc8gdze6m62i4xqx8ae2k" alt="Auto Fit result on a plain avatar base with VRCFury and with Modular Avatar" width="1280" height="720" loading="lazy">
+      <div>
+        <h2>Fits any avatar, your way</h2>
+        <ul class="list">
+          <li>Works with <strong>VRCFury</strong> or <strong>Modular Avatar</strong>. Switch any time</li>
+          <li><strong>Auto Fit</strong> measures your avatar's neck and chest and sizes the cord</li>
+          <li>Fine-tune position, tilt, size, width and depth with live preview</li>
+          <li>Custom attach object for non-humanoid avatars</li>
+          <li>Ready-made VRCFury and Modular Avatar prefabs for drag and drop</li>
+          <li>Each avatar gets its own material, menu and parameters</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What's in the download</h2>
+    <div class="cards">
+      <div class="card"><h3>Unity package</h3><p>Pendant, config window (Tools &gt; FoulFoxHacks), VRCFury and Modular Avatar prefabs.</p></div>
+      <div class="card"><h3>Source files</h3><p>Separate FBX and the editable Blender file.</p></div>
+      <div class="card"><h3>Textures</h3><p>Layered Photoshop PSDs (color + mask) and ready PNG textures.</p></div>
+      <div class="card"><h3>Substance Painter kit</h3><p>Mesh, baked maps and a step-by-step project setup guide.</p></div>
+      <div class="card"><h3>Lightweight</h3><p>About 8.3k triangles, 1 material, 28 synced bits with everything on.</p></div>
+      <div class="card"><h3>Guides</h3><p>Setup guide, Terms of Use and changelog.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="split">
+      <div>
+        <h2>Install in 2 minutes</h2>
+        <ol class="steps">
+          <li>Add VRCFury or Modular Avatar to your project in the VCC</li>
+          <li>Import the .unitypackage</li>
+          <li>Open Tools &gt; FoulFoxHacks &gt; Custom Assets Config</li>
+          <li>Select your avatar, press Add Star Pendant, adjust, upload</li>
+        </ol>
+      </div>
+      <div>
+        <h2>Requirements</h2>
+        <ul class="list">
+          <li>Unity 2022.3 (VRChat Creator Companion project)</li>
+          <li>VRChat Avatars SDK</li>
+          <li>VRCFury or Modular Avatar (both free in the VCC)</li>
+          <li>PC avatars. Quest shows a fallback material (custom shader)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="final" id="buy">
+    <h2>Add some sparkle to your avatar</h2>
+    <p><span data-gumroad-field="name">Star Pendant</span>. Instant download after checkout.</p>
+    <div class="buyrow" style="justify-content:center">
+      <a class="btn btn-buy" data-gumroad-action="buy" href="#buy" role="button">I want this! · <span data-gumroad-field="price">Buy now</span></a>
+    </div>
+  </div>
+</main>
+
+<footer>Made with love by Sammy 🏳️‍🌈 · Follow My Developer Projects: <strong>FoulFoxHacks</strong></footer>
+
+</body>
+</html>

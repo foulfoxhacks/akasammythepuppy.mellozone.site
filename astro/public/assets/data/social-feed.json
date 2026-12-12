@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-12T18:14:15.458Z",
+  "generatedAt": "2026-12-12T21:16:20.015Z",
   "polledAt": "2026-12-12",
   "itemCount": 16,
   "sources": {
@@ -36,6 +36,34 @@
     }
   },
   "items": [
+    {
+      "id": "7718515073253117215",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Why is Cash Windstar getting so much “beware” talk?",
+      "text": "Why is Cash Windstar getting so much “beware” talk? Maybe 🤔check the last video...",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7718515073253117215?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-12T20:20:49.000Z",
+      "duration": null,
+      "image": "/assets/social-cache/tiktok-03e95d939f155a650e.webp",
+      "imageWidth": 640,
+      "imageHeight": 853,
+      "imageAlt": "TikTok preview: Why is Cash Windstar getting so much “beware” talk?"
+    },
+    {
+      "id": "7718514767643594014",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "I hate to do it but I gave more than enough opportunity here it all started with a claim of AI…",
+      "text": "I hate to do it but I gave more than enough opportunity here it all started with a claim of AI music and I said I didn't oppose AI but the individual proceeded to claim the work as their own and I called them on it then they moved forward into removing me I went over to telegram with the initial message above with no bad intentions but following forward they proceeded to make the situation worse I just wanted accountability and them to just admit it was AI I didn't care at the end that it was t…",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7718514767643594014?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-12T20:19:35.000Z",
+      "duration": null,
+      "image": "/assets/social-cache/tiktok-7b0c5b3ee8b2578e81.webp",
+      "imageWidth": 640,
+      "imageHeight": 1278,
+      "imageAlt": "TikTok preview: I hate to do it but I gave more than enough opportunity here it all started with a claim of AI…"
+    },
     {
       "id": "7718475664428518669",
       "platform": "tiktok",
@@ -192,20 +220,6 @@
       "imageAlt": "Bluesky preview: When he matches your energy #Relationship #furry #energy #match #mypeople"
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4b7mjc7o22a",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
-      "text": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4b7mjc7o22a",
-      "published": "2026-12-09T20:35:06.639Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-242c006aa4cdc179f3.jpg",
-      "imageWidth": 1080,
-      "imageHeight": 1920,
-      "imageAlt": "Bluesky preview: wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme"
-    },
-    {
       "id": "d2c_SAjOZdk",
       "platform": "youtube",
       "kind": "video",
@@ -234,20 +248,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: When he matches your energy#Relationship #furry #energy #match #mypeople"
-    },
-    {
-      "id": "7717380696075013390",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
-      "text": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717380696075013390?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-09T18:58:47.000Z",
-      "duration": 7,
-      "image": "/assets/social-cache/tiktok-94ec0abead537ff956.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme"
     },
     {
       "id": "JudhEEWhcBE",

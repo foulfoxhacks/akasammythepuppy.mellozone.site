@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-13T08:21:06.851Z",
+  "generatedAt": "2026-12-13T20:26:42.302Z",
   "polledAt": "2026-12-13",
   "itemCount": 16,
   "sources": {
@@ -36,6 +36,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4l5rzm3oc2h",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "www.tiktok.com/@akasammythepuppy/live",
+      "text": "www.tiktok.com/@akasammythepuppy/live",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4l5rzm3oc2h",
+      "published": "2026-12-13T19:29:01.412Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4ixd5uowc2d",
       "platform": "bluesky",
@@ -219,20 +233,6 @@
       "imageWidth": 800,
       "imageHeight": 1000,
       "imageAlt": "Bluesky preview: People reveal where you truly stand through their actions, consistency, and effort—not their p…"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4b7nqbbw22a",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "When he matches your energy #Relationship #furry #energy #match #mypeople",
-      "text": "When he matches your energy #Relationship #furry #energy #match #mypeople",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4b7nqbbw22a",
-      "published": "2026-12-09T20:35:47.505Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-4ff1432be9a84c9c41.jpg",
-      "imageWidth": 1080,
-      "imageHeight": 1920,
-      "imageAlt": "Bluesky preview: When he matches your energy #Relationship #furry #energy #match #mypeople"
     },
     {
       "id": "d2c_SAjOZdk",

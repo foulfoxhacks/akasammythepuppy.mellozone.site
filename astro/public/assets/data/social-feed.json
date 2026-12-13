@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-12T23:17:43.497Z",
+  "generatedAt": "2026-12-13T03:19:25.000Z",
   "polledAt": "2026-12-13",
   "itemCount": 16,
   "sources": {
@@ -78,20 +78,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: Avoiding accountability instead deflecting, I saw wrong so I called it out."
-    },
-    {
-      "id": "7718514767643594014",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "I hate to do it but I gave more than enough opportunity here it all started with a claim of AI…",
-      "text": "I hate to do it but I gave more than enough opportunity here it all started with a claim of AI music and I said I didn't oppose AI but the individual proceeded to claim the work as their own and I called them on it then they moved forward into removing me I went over to telegram with the initial message above with no bad intentions but following forward they proceeded to make the situation worse I just wanted accountability and them to just admit it was AI I didn't care at the end that it was t…",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7718514767643594014?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-12T20:19:35.000Z",
-      "duration": null,
-      "image": "/assets/social-cache/tiktok-7b0c5b3ee8b2578e81.webp",
-      "imageWidth": 640,
-      "imageHeight": 1278,
-      "imageAlt": "TikTok preview: I hate to do it but I gave more than enough opportunity here it all started with a claim of AI…"
     },
     {
       "id": "7718475664428518669",
@@ -233,6 +219,20 @@
       "imageWidth": 800,
       "imageHeight": 1000,
       "imageAlt": "Bluesky preview: People reveal where you truly stand through their actions, consistency, and effort—not their p…"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4b7nqbbw22a",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "When he matches your energy #Relationship #furry #energy #match #mypeople",
+      "text": "When he matches your energy #Relationship #furry #energy #match #mypeople",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4b7nqbbw22a",
+      "published": "2026-12-09T20:35:47.505Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-4ff1432be9a84c9c41.jpg",
+      "imageWidth": 1080,
+      "imageHeight": 1920,
+      "imageAlt": "Bluesky preview: When he matches your energy #Relationship #furry #energy #match #mypeople"
     },
     {
       "id": "d2c_SAjOZdk",

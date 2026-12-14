@@ -1,5 +1,5 @@
 {
   "version": 1,
   "note": "Written on every day the scheduled publisher runs: by the site's own clock (worker/src/site-jobs.js), or by tools/publish-scheduled.mjs in .github/workflows/publish-scheduled-posts.yml as a fallback. polledAt is the UTC day of the last run; tools/feed-freshness.json holds its budget.",
-  "polledAt": "2026-12-13"
+  "polledAt": "2026-12-14"
 }

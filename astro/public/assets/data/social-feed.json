@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-13T20:26:42.302Z",
+  "generatedAt": "2026-12-14T01:30:24.421Z",
   "polledAt": "2026-12-14",
   "itemCount": 16,
   "sources": {
@@ -92,20 +92,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: Avoiding accountability instead deflecting, I saw wrong so I called it out."
-    },
-    {
-      "id": "7718475664428518669",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Nitrous Profile Steps, For @Don Toliver #howto #nitrous #banner #dontoliver #viral",
-      "text": "Nitrous Profile Steps, For @Don Toliver #howto #nitrous #banner #dontoliver #viral",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7718475664428518669?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-12T17:47:53.000Z",
-      "duration": 23,
-      "image": "/assets/social-cache/tiktok-a007f4945ff0f2f1d3.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Nitrous Profile Steps, For @Don Toliver #howto #nitrous #banner #dontoliver #viral"
     },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4fp2vatwc27",
@@ -263,6 +249,20 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: When he matches your energy#Relationship #furry #energy #match #mypeople"
+    },
+    {
+      "id": "7717380696075013390",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
+      "text": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717380696075013390?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-09T18:58:47.000Z",
+      "duration": 7,
+      "image": "/assets/social-cache/tiktok-94ec0abead537ff956.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme"
     }
   ]
 }

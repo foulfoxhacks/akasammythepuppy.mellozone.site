@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T18:36:39.667Z",
+  "generatedAt": "2026-12-14T19:36:48.796Z",
   "polledAt": "2026-12-14",
   "itemCount": 16,
   "sources": {
@@ -37,6 +37,49 @@
   },
   "items": [
     {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4nmlyj7x22r",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "I want a hamburger please sir… A HAMBURGER!",
+      "text": "I want a hamburger please sir… A HAMBURGER! 🍔😭 #vrchat #furry #hamburger #skits #meme",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4nmlyj7x22r",
+      "published": "2026-12-14T18:59:24.547Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-4230ee5a0fd9b0a806.jpg",
+      "imageWidth": 720,
+      "imageHeight": 1280,
+      "imageAlt": "Bluesky preview: I want a hamburger please sir… A HAMBURGER!"
+    },
+    {
+      "id": "lSIxHm4ZuWM",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "I want a hamburger please sir… A HAMBURGER!",
+      "text": "I want a hamburger please sir… A HAMBURGER! 🍔😭#vrchat #furry #hamburger #skits #meme",
+      "url": "https://www.youtube.com/shorts/lSIxHm4ZuWM",
+      "published": "2026-12-14T18:57:59+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-68fb0ebc5b9e8127b6.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: I want a hamburger please sir… A HAMBURGER!"
+    },
+    {
+      "id": "7719234454115421470",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "I want a hamburger please sir… A HAMBURGER!",
+      "text": "I want a hamburger please sir… A HAMBURGER! 🍔😭 #vrchat #furry #hamburger #skits #meme",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7719234454115421470?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-14T18:52:31.000Z",
+      "duration": 9,
+      "image": "/assets/social-cache/tiktok-e8a4cc3ec833fcf105.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: I want a hamburger please sir… A HAMBURGER!"
+    },
+    {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4l5rzm3oc2h",
       "platform": "bluesky",
       "kind": "post",
@@ -63,21 +106,6 @@
       "imageWidth": 1080,
       "imageHeight": 1920,
       "imageAlt": "Bluesky preview: Avoiding accountability instead deflecting, I saw wrong so I called it out."
-    },
-    {
-      "id": "8NMDcA5YY2M",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "I saw wrong so I called it out.#friendemies #furrycosplay #accountabilitycheck #furryfandom",
-      "text": "I saw wrong so I called it out.#friendemies #furrycosplay #accountabilitycheck #furryfandom",
-      "url": "https://www.youtube.com/shorts/8NMDcA5YY2M",
-      "published": "2026-12-12T22:27:01+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-a1896f5cabd25ea76a.jpg",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: I saw wrong so I called it out.#friendemies #furrycosplay #accountabilitycheck #furryfandom"
     },
     {
       "id": "7718544550242929934",
@@ -193,20 +221,6 @@
       "imageAlt": "TikTok preview: People reveal where you truly stand through their actions, consistency, and effort—not their p…"
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4d4qn47xs2a",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "People reveal where you truly stand through their actions, consistency, and effort—not their p…",
-      "text": "People reveal where you truly stand through their actions, consistency, and effort—not their promises. Protect your peace. Value your time. Recognize reciprocity. 🐾💜 #Furry #FurryTikTok #LetsGetReal #KnowYourWorth #ActionsSpeakLouder #FandomForward",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4d4qn47xs2a",
-      "published": "2026-12-10T14:49:03.096Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-bba11fd327f3dd5d9e.webp",
-      "imageWidth": 800,
-      "imageHeight": 1000,
-      "imageAlt": "Bluesky preview: People reveal where you truly stand through their actions, consistency, and effort—not their p…"
-    },
-    {
       "id": "d2c_SAjOZdk",
       "platform": "youtube",
       "kind": "video",
@@ -249,20 +263,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme"
-    },
-    {
-      "id": "7717029046366031134",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "When he matches your energy #relationship #furry #energy #match #mypeople",
-      "text": "When he matches your energy #relationship #furry #energy #match #mypeople",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717029046366031134?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-08T20:14:12.000Z",
-      "duration": 16,
-      "image": "/assets/social-cache/tiktok-8d166a474ad8e282a8.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: When he matches your energy #relationship #furry #energy #match #mypeople"
     }
   ]
 }

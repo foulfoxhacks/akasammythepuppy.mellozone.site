@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T07:43:26.334Z",
+  "generatedAt": "2026-12-15T08:43:58.160Z",
   "polledAt": "2026-12-15",
   "itemCount": 16,
   "sources": {
@@ -23,11 +23,10 @@
       "count": 12
     },
     "youtube": {
-      "ok": false,
+      "ok": true,
       "configured": true,
       "shown": true,
-      "count": 4,
-      "error": "HTTP 503; cached items preserved"
+      "count": 15
     },
     "facebook": {
       "ok": true,

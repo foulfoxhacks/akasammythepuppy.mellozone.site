@@ -20,9 +20,9 @@
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
-    "wrangler": "4.167.0",
+    "@types/node": "^22.18.0",
     "typescript": "~5.9.3",
-    "@types/node": "^22.18.0"
+    "wrangler": "4.175.0"
   },
   "overrides": {
     "undici": "7.30.5"

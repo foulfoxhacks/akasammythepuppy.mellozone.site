@@ -34,7 +34,7 @@
     "@foulfoxhacks/ametherian-schema": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-schema-0.1.0.tgz",
     "@tailwindcss/vite": "4.3.3",
     "tailwindcss": "4.3.3",
-    "wrangler": "4.167.0"
+    "wrangler": "4.175.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

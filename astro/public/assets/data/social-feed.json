@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-18T07:18:57.455Z",
+  "generatedAt": "2026-12-18T21:24:53.955Z",
   "polledAt": "2026-12-18",
   "itemCount": 16,
   "sources": {
@@ -36,20 +36,6 @@
     }
   },
   "items": [
-    {
-      "id": "7720535300866395422",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "I appreciated it so much!",
-      "text": "I appreciated it so much! Thank you, Progressive Geek! It was the first time I saw this Gift in my LIVE. #tiktoklive #livehighlights #livegift #snowglobe",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7720535300866395422?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-18T07:00:42.000Z",
-      "duration": 15,
-      "image": "/assets/social-cache/tiktok-7306801fe98c8d2830.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: I appreciated it so much!"
-    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4w7awr65k2u",
       "platform": "bluesky",
@@ -263,6 +249,20 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme"
+    },
+    {
+      "id": "7717029046366031134",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "When he matches your energy #relationship #furry #energy #match #mypeople",
+      "text": "When he matches your energy #relationship #furry #energy #match #mypeople",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717029046366031134?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-08T20:14:12.000Z",
+      "duration": 16,
+      "image": "/assets/social-cache/tiktok-8d166a474ad8e282a8.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: When he matches your energy #relationship #furry #energy #match #mypeople"
     }
   ]
 }

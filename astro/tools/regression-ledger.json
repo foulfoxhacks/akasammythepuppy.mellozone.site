@@ -479,6 +479,16 @@
         "tools/test-security-watch.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "phone-header-and-corner-buttons-fit",
+      "invariant": "From 320px wide, the site name and tagline in the header overlap none of the header buttons and take at most two lines, every header button is at least 24px square, and at the end of a page the Ko-fi and Discord corner buttons do not cover the footer's last row.",
+      "regression": "The narrow-screen header rules still addressed the language menu as a direct child of .header-inner after it moved into .header-tools, so they matched nothing: at 320px the name ran under the language button and at 390px it took three lines. The responsive check starts at 390px and looks for overflow, not overlap, so nothing failed. Separately, the fixed corner buttons covered the copyright line and build number at the end of every page.",
+      "firstSeen": "2026-12-18",
+      "enforcedBy": [
+        "tools/test-header-fit.mjs"
+      ],
+      "suite": "test:a11y"
     }
   ]
 }

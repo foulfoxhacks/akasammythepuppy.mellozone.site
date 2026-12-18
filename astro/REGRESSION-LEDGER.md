@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-46 invariants across 8 suites.
+47 invariants across 8 suites.
 
 ## audit
 
@@ -76,6 +76,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-responsive-a11y.mjs`  
 **First recorded:** 2026-09-30
+
+### phone-header-and-corner-buttons-fit
+
+**Must hold:** From 320px wide, the site name and tagline in the header overlap none of the header buttons and take at most two lines, every header button is at least 24px square, and at the end of a page the Ko-fi and Discord corner buttons do not cover the footer's last row.
+
+**What went wrong:** The narrow-screen header rules still addressed the language menu as a direct child of .header-inner after it moved into .header-tools, so they matched nothing: at 320px the name ran under the language button and at 390px it took three lines. The responsive check starts at 390px and looks for overflow, not overlap, so nothing failed. Separately, the fixed corner buttons covered the copyright line and build number at the end of every page.
+
+**Enforced by:** `tools/test-header-fit.mjs`  
+**First recorded:** 2026-12-18
 
 
 ## test:browser

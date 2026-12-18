@@ -1,5 +1,17 @@
 # Screaming Frog follow-up regression log
 
+## Layout density, phone header and primary images — 2026-12-18
+
+- At 320px the site name ran under the language button, and at 390px it took three lines. The narrow-screen rules in `site-display.css` still addressed `.header-inner > .language-menu` and `.header-inner > .display-toggle`; both moved into `.header-tools`, so the rules matched nothing. `test-responsive-a11y.mjs` passed throughout, because it starts at 390px and measures overflow, not overlap. The rules now address `.header-tools`, with a smaller step below 360px.
+- The fixed Ko-fi and Discord buttons covered the copyright line and the build number at the end of every page. The footer now leaves room under its last row, safe area included.
+- New guard `tools/test-header-fit.mjs` (in `test:a11y`, ledger row `phone-header-and-corner-buttons-fit`) checks 320, 360, 390 and 768px and the footer's last row at 375px. Run against a build of the previous commit, it failed on both: "/ at 320px: the name overlaps a header button" and "/: a corner button covers the footer's last row". With the fix it passes 136 checks.
+- `/about/` and `/connect/`, in all eight languages, gave `primaryImageOfPage` the page's own 1920 × 1080 WebP as `url` and the 1200 × 630 share card as `contentUrl`. `src/lib/page-topics.ts` merged the page's partial image over the card's object. A page that names its own image now keeps it whole; no built page but the noindex 404 has a `url` and `contentUrl` that differ, and the 404's only lacks `contentUrl`.
+- Section heights: the home hero, split scenes, feed and links sections, inner-page titles and heroes, and the shared `--flow-section` rhythm were reduced. Home measured 8,204 → 7,162px at 1366 × 900 and 11,852 → 10,869px at 390 × 844 on the local build. Inner pages changed by 3–250px, because their height is mostly authored text. The 3,500px and 5,000px home targets were not reached and are not claimed.
+- Checks on this tree: `test:delivery` 263 passed, `build`, `test:worker`, `test:built` 2,827 passed, `tools/audit.py`, `test:browser`, `test:a11y` (responsive 0 failures across 460 checks; text fit; themes on 227 routes; header fit 136 checks), and `test:lighthouse` locally on 149 routes: performance 96–100, accessibility 100, best practices 96–100, SEO 100, CLS 0, largest LCP 2.7s on the home page. Best practices is 96 on `/buttons/` because the sandbox blocks the third-party button images, which logs console errors.
+- `test:interactions` failed, and fails on a build of the previous commit as well, on a different assertion each run (`.photo-carousel-track` focus or scroll, `.community-photo-mosaic` focus). Its schedule step also needs `calendar.google.com`, which this environment blocks. Not changed here; it needs its own investigation.
+- The first preview run was stopped by a 30-minute process limit during `test-text-fit.mjs` (connection refused); it was rerun in full against a restarted preview and passed.
+- Not verified here: the production response, `robots.txt` as served, console and Lighthouse on production, and Search Console. This environment could not reach akasammythepuppy.me, and nothing was deployed.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 ## Social Poller runtime consolidation — 2026-12-07

@@ -364,7 +364,13 @@ export const injectPageKeywords = (source: string) => {
           height: imageHeight,
           caption: imageAlt
         };
-        page.primaryImageOfPage = { ...imageObject, ...(typeof page.primaryImageOfPage === 'object' ? page.primaryImageOfPage : {}) };
+        // A page that names its own primary image (about, connect, work, community, live) keeps
+        // it whole: merging it over the share card left the page's url and size beside the card's
+        // contentUrl, so one ImageObject described two different files.
+        const own = page.primaryImageOfPage && typeof page.primaryImageOfPage === 'object' ? page.primaryImageOfPage : {};
+        page.primaryImageOfPage = own.url
+          ? { '@type': 'ImageObject', '@id': imageId, caption: imageAlt, ...own, contentUrl: own.contentUrl || own.url }
+          : { ...imageObject, ...own };
         page.image ||= { '@id': imageId };
 
         const website = graph.find((node: any) => node?.['@type'] === 'WebSite');

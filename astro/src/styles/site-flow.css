@@ -28,7 +28,7 @@
   --flow-max: 76rem;
   --flow-measure: 42rem;
   --flow-gutter: clamp(1.15rem, 4vw, 3rem);
-  --flow-section: clamp(4.5rem, 9vw, 7.5rem);
+  --flow-section: clamp(3rem, 6vw, 5rem);
   --flow-stack: clamp(1.75rem, 3.5vw, 2.75rem);
   --flow-gap: clamp(.9rem, 1.8vw, 1.4rem);
   --flow-radius: .9rem;

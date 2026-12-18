@@ -196,10 +196,12 @@ main [id] {
 .hero-scene {
   /* The opening still fills most of the first screen; every later section sits at its own height
      with the same rhythm (src/styles/site-flow.css), so the page reads as one continuous story. */
-  min-height: 88svh;
+  /* December 2026: 88svh with 4.5rem of extra top padding left the first buttons below the fold on
+     a laptop; the scene keeps its backdrop at a shorter height. */
+  min-height: 74svh;
   display: grid;
   align-items: center;
-  padding: calc(var(--header-height) + 4.5rem) clamp(1.25rem, 7vw, 7rem) clamp(4rem, 8vh, 7rem);
+  padding: calc(var(--header-height) + 3rem) clamp(1.25rem, 7vw, 7rem) clamp(3rem, 6vh, 5rem);
   background: #050302;
 }
 .creator-scene.hero-scene:before {
@@ -451,7 +453,7 @@ main [id] {
   max-width: 8.5ch;
   margin: 0;
   color: #fff;
-  font-size: clamp(4rem, 8.9vw, 8.9rem);
+  font-size: clamp(3.4rem, 7vw, 7rem);
   font-weight: 950;
   line-height: .82;
   letter-spacing: -.075em;
@@ -630,8 +632,8 @@ main [id] {
 .scene-copy h2,
 .links-content h2,
 .feed-heading h2 {
-  max-width: min(7.1em, 100%);
-  margin: 0 0 1.5rem;
+  max-width: min(8em, 100%);
+  margin: 0 0 1.1rem;
   color: transparent;
   background:
     linear-gradient(
@@ -644,7 +646,7 @@ main [id] {
   background-clip: text;
   /* Capped at 5.6rem: past about 1240px the copy column stops widening while 7.25vw kept
      growing, and "DEVELOPMENT" split at 1440px. */
-  font-size: clamp(3.7rem, 7.25vw, 5.6rem);
+  font-size: clamp(2.8rem, 5vw, 4.4rem);
   font-weight: 950;
   line-height: .86;
   letter-spacing: -.065em;
@@ -841,7 +843,7 @@ main [id] {
 .feed-shell {
   width: min(100% - 2 * clamp(1.5rem, 4vw, 4.5rem), var(--content));
   margin-inline: auto;
-  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  padding-block: clamp(2.5rem, 4.5vw, 4rem);
 }
 .feed-heading {
   display: grid;
@@ -1052,7 +1054,7 @@ main [id] {
   min-height: 0;
   display: grid;
   align-items: center;
-  padding: clamp(4rem, 7vw, 6rem) clamp(1.25rem, 7vw, 7rem);
+  padding: clamp(3rem, 5vw, 4.5rem) clamp(1.25rem, 7vw, 7rem);
 }
 .links-backdrop img {
   object-position: center 37%;
@@ -1179,14 +1181,14 @@ main [id] {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: auto;
     align-items: start;
-    padding: clamp(2.5rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4.5rem);
+    padding: clamp(1.75rem, 3vw, 3rem) clamp(1.5rem, 4vw, 4.5rem);
   }
   .split-scene .scene-visual {
     grid-row: 1;
     position: sticky;
     top: calc(var(--header-height) + 2rem);
     min-height: 0;
-    height: min(70svh, 46rem);
+    height: min(64svh, 40rem);
     align-self: start;
     box-shadow: 0 3rem 7rem #0000007a;
   }
@@ -1195,7 +1197,7 @@ main [id] {
     z-index: 4;
     min-height: 0;
     align-self: start;
-    padding: clamp(2.5rem, 4vw, 4.25rem);
+    padding: clamp(2rem, 3vw, 3.25rem);
     border: 1px solid rgba(255, 200, 87, .16);
     box-shadow: 0 2rem 6rem #00000094;
   }
@@ -1251,12 +1253,14 @@ main [id] {
   /* Stacked, a portrait photo at full width ran to 1820px tall on a 1024px screen. */
   .scene-visual {
     min-height: 0;
-    height: min(72svh, 44rem);
+    height: min(56svh, 34rem);
     clip-path: polygon(0 0, 94% 0, 100% 7%, 100% 100%, 0 100%);
   }
+  /* Sized by its copy: a 70svh floor and 6.5rem of padding left a screen of empty card around
+     short sections on a tablet. */
   .scene-copy {
-    min-height: 70svh;
-    padding: 6.5rem clamp(1.25rem, 6vw, 3rem);
+    min-height: 0;
+    padding: clamp(3rem, 7vw, 4.5rem) clamp(1.25rem, 6vw, 3rem);
   }
   .feed-shell {
     width: min(100% - 2 * clamp(1.25rem, 6vw, 3rem), var(--content));
@@ -1275,7 +1279,7 @@ main [id] {
 @media (max-width: 42rem) {
   .hero-scene {
     align-items: end;
-    padding: calc(var(--header-height) + 3rem) 1.15rem 4.8rem;
+    padding: calc(var(--header-height) + 2.25rem) 1.15rem 3.25rem;
   }
   .hero-backdrop img {
     object-position: center 36%;
@@ -1299,7 +1303,7 @@ main [id] {
     opacity: .7;
   }
   .hero-content h1 {
-    font-size: clamp(3.3rem, 16vw, 5.3rem);
+    font-size: clamp(2.9rem, 14vw, 4.6rem);
   }
   .hero-content h1 span:nth-child(2) {
     margin-left: 0;
@@ -1310,23 +1314,25 @@ main [id] {
   .creator-tagline {
     font-size: .78rem;
   }
+  /* Square on a phone instead of 4:5, and 4:3 for a landscape shot: each section's --focus-y keeps
+     the faces in frame, and the copy starts about a hundred pixels sooner. */
   .scene-visual {
     min-height: 0;
     height: auto;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1 / 1;
   }
   .scene-visual-landscape {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 4 / 3;
   }
   .scene-copy {
     min-height: auto;
-    padding: 4.7rem 1.2rem 5rem;
+    padding: 2.75rem 1.2rem 3.25rem;
   }
   /* 15vw put "DEVELOPMENT" past the column on phones; 12.5vw keeps it whole down to 320px. */
   .scene-copy h2,
   .links-content h2,
   .feed-heading h2 {
-    font-size: clamp(2.3rem, 12.5vw, 5.2rem);
+    font-size: clamp(2.3rem, 11vw, 4rem);
   }
   .scene-copy > p,
   .links-content > p {
@@ -1338,7 +1344,7 @@ main [id] {
   }
   .feed-shell {
     width: min(100% - 2.4rem, var(--content));
-    padding-block: 5.5rem;
+    padding-block: 3.25rem;
   }
   .social-feed-grid {
     grid-template-columns: 1fr;
@@ -1347,7 +1353,7 @@ main [id] {
     aspect-ratio: 16 / 10;
   }
   .links-scene {
-    padding: 3.5rem 1.2rem 4rem;
+    padding: 2.75rem 1.2rem 3rem;
   }
   .links-shade {
     background:

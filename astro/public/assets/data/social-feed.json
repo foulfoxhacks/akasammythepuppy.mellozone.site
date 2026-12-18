@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-17T20:13:10.902Z",
+  "generatedAt": "2026-12-18T02:16:20.830Z",
   "polledAt": "2026-12-18",
   "itemCount": 16,
   "sources": {
@@ -36,6 +36,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4vun2jphc2x",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "tiktok.com/@akasammythe...",
+      "text": "tiktok.com/@akasammythe...",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4vun2jphc2x",
+      "published": "2026-12-18T01:44:28.055Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-daf072bcb7917d48a1.webp",
+      "imageWidth": 566,
+      "imageHeight": 1000,
+      "imageAlt": "Bluesky preview: tiktok.com/@akasammythe..."
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4nmlyj7x22r",
       "platform": "bluesky",
@@ -176,20 +190,6 @@
       "imageWidth": 720,
       "imageHeight": 1280,
       "imageAlt": "Bluesky preview: My toxic trait is...."
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4dcgixxw224",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "Creative expression is creative expression, are we mad because our fandom values money over co…",
-      "text": "Creative expression is creative expression, are we mad because our fandom values money over community and shared trauma which led us here.... #fandomforward #unfiltered #furryfandom #realitycheck #trueunity",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4dcgixxw224",
-      "published": "2026-12-10T16:30:45.677Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-1266c2bf59726e9d75.jpg",
-      "imageWidth": 720,
-      "imageHeight": 1280,
-      "imageAlt": "Bluesky preview: Creative expression is creative expression, are we mad because our fandom values money over co…"
     },
     {
       "id": "IbX5Z8ZDJHM",

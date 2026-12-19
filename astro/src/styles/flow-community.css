@@ -818,7 +818,7 @@
 }
 @media (max-width: 48rem) {
   .community-page-content {
-    width: min(100% - 1.2rem, 82rem);
+    width: min(100% - 2rem, 82rem);
   }
 }
 @media (max-width: 48rem) {
@@ -982,8 +982,8 @@
 .connect-hero-v12 h1 {
   margin: .4rem 0 0;
   color: #fff;
-  font-size: clamp(3.4rem, 7vw, 6.4rem);
-  line-height: .84;
+  font-size: var(--type-h1);
+  line-height: .9;
   letter-spacing: -.075em;
 }
 .schedule-hero-deck {
@@ -1254,13 +1254,7 @@
   .schedule-v12-content,
   .connect-hero-grid,
   .connect-v12-content {
-    width: min(100% - 1.2rem, 82rem);
-  }
-}
-@media (max-width: 40rem) {
-  .schedule-hero-v12 h1,
-  .connect-hero-v12 h1 {
-    font-size: clamp(3rem, 14vw, 5rem);
+    width: min(100% - 2rem, 82rem);
   }
 }
 @media (max-width: 40rem) {

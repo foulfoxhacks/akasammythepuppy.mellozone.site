@@ -808,7 +808,8 @@ main {
   .page-hero-inner,
   .page-content,
   .site-footer-inner {
-    width: min(100% - 1.25rem, var(--content));
+    /* 16px each side on phones, the blueprint's smallest gutter; 10px crowded the text. */
+    width: min(100% - 2rem, var(--content));
   }
   .brand-copy strong,
   .brand-word {

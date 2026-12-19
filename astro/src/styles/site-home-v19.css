@@ -194,14 +194,12 @@ main [id] {
   --zone-two: var(--violet);
 }
 .hero-scene {
-  /* The opening still fills most of the first screen; every later section sits at its own height
-     with the same rhythm (src/styles/site-flow.css), so the page reads as one continuous story. */
-  /* December 2026: 88svh with 4.5rem of extra top padding left the first buttons below the fold on
-     a laptop; the scene keeps its backdrop at a shorter height. */
-  min-height: 74svh;
+  /* The opening is as tall as its content, like every later section (src/styles/site-flow.css).
+     It once filled 88% and then 74% of the screen; the modernization blueprint drops the forced
+     height so the name, introduction and first actions sit together near the top. */
   display: grid;
   align-items: center;
-  padding: calc(var(--header-height) + 2rem) clamp(1.25rem, 7vw, 7rem) clamp(2.5rem, 5vh, 4.5rem);
+  padding: calc(var(--header-height) + var(--space-6)) clamp(1.25rem, 7vw, 7rem) var(--space-8);
   background: #050302;
 }
 .creator-scene.hero-scene:before {

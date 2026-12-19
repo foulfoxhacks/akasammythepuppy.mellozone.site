@@ -1,5 +1,15 @@
 # Screaming Frog follow-up regression log
 
+## Blueprint step 1: heading scale, spacing tokens, gutters — 2026-12-19
+
+- Baseline (production, 1536×702 / 390×844 heights; H1 desktop/phone): home 5,437/6,569 (84/55px), about 8,924/12,748 (96/55), work 13,157/17,104 (96/55), connect 5,276/8,426 (112/59), community 8,507/11,135 (92/55). Phone gutters 10px on /work/ and /community/.
+- Change: spacing tokens `--space-4…8` and `--type-h1/h2` in `site-flow.css`; `#main-content h1/h2` use them (H1 32→64px, H2 26→36px, 390→1536px). Removed the hero's forced `min-height: 74svh`. Phone `.page-hero-inner/.page-content` and the community/schedule/connect containers use `100% - 2rem` (16px gutters, was 10px). Removed the per-page H1 sizes on /schedule/ and /connect/ (`flow-community.css`, `connect-v20.css`, whose `!important` phone rules had kept /connect/ at 59px after the first pass).
+- Failed check and fix: `test-css-tokens.mjs` refused the unused scale steps `--space-1/2/3/9`; only the steps in use are defined.
+- After (local preview): home 5,393/6,473, about 8,380/12,436, work 12,926/16,839, connect 5,028/8,145, community 7,873/10,752; every canonical page H1 64/32px and H2 36/26px; phone gutters 16–25px on the nine canonical routes.
+- The home page is still about 2.1× the blueprint's 2,500px desktop target; reaching it needs the content restructure that waits for Sammy's approval.
+- Checks: `test:delivery` 266, `build`, `test:worker` 431, `test:built` 2863, `tools/audit.py` (151 pages) passed; `test:browser` 0 failures.
+- Failed check and fix: `test:a11y` responsive passed (0 of 468) but `test-text-fit.mjs` failed 3 times: the /media-kit/ title's "Media kit" line is `.3em` of the H1 and fell to 9.6px at 320px once the H1 shrank to 32px. Now `max(.3em, .875rem)`; the media kit's own H1 sizes were removed (`media-kit.css`). After the fix: text fit on 230 routes, themes on 230 routes, header fit 136, `test:delivery` 266, `test:built` 2875, audit 152 pages. `test:browser` and the responsive suite ran before this media-kit change and were not rerun. Not yet checked on production.
+
 ## Live review fixes — 2026-12-19
 
 - Production crawl after the 2026-12-19 deploy: 150 sitemap routes at 1366px and the 79 English routes at 390px (300 visits including the language copies at desktop). All 200, one H1 each, no first-party 4xx or failed requests, none slower than 4s. Every visit logged one CSP error: Cloudflare's JavaScript Detections (Bot Fight Mode) injects an inline `/cdn-cgi/challenge-platform/` precursor script at the edge, which the hash-only `script-src` refused.

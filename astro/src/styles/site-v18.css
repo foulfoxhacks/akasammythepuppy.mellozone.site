@@ -1915,10 +1915,10 @@ button.scene-button:disabled {
 }
 .section-heading {
   max-width: 56rem;
-  margin-bottom: 1.8rem;
+  margin-bottom: 1.2rem;
 }
 .section-heading h2 {
-  max-width: 12ch;
+  max-width: 18ch;
 }
 .section-heading > p {
   max-width: 52rem;

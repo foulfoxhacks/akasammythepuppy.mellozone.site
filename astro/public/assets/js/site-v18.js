@@ -803,6 +803,38 @@
     }
   }
 
+  // "Show more" on the home page's long sections, on tablets, phones and screens under 800px tall
+  // (site-home-v19.css).
+  // A section keeps its heading, first paragraph, status line and buttons in view; the other
+  // paragraphs, the quote and the skills list wait behind the button. Everything stays in the HTML,
+  // and a wider window, or no JavaScript, shows it all.
+  const readMoreViewport = window.matchMedia('(max-width: 64rem), (max-height: 50rem)');
+  document.querySelectorAll('[data-read-more]').forEach((box, index) => {
+    const paragraphs = [...box.children].filter((el) => el.tagName === 'P' && !el.matches('.feed-kicker, [data-discord-stats], .feed-updated'));
+    const parts = [...paragraphs.slice(1), ...box.querySelectorAll(':scope > .plain-link-list')];
+    if (!parts.length) return;
+    const id = box.id || `read-more-${index + 1}`;
+    box.id = id;
+    parts.forEach((part) => part.setAttribute('data-more-part', ''));
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'read-more-toggle';
+    button.setAttribute('aria-controls', id);
+    const set = (collapsed) => {
+      box.toggleAttribute('data-collapsed', collapsed);
+      button.setAttribute('aria-expanded', String(!collapsed));
+      button.textContent = collapsed ? say('Show more') : say('Show less');
+    };
+    button.addEventListener('click', () => {
+      const collapsed = !box.hasAttribute('data-collapsed');
+      set(collapsed);
+      if (collapsed) box.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    });
+    paragraphs[0].after(button);
+    set(readMoreViewport.matches);
+    readMoreViewport.addEventListener('change', (event) => set(event.matches));
+  });
+
   // Generic horizontal carousels. Controls can be inside the carousel or in the
   // immediately preceding heading row.
   document.querySelectorAll('[data-scroll-carousel]').forEach((carousel) => {

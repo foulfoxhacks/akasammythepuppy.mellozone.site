@@ -1,5 +1,15 @@
 # Screaming Frog follow-up regression log
 
+## One-screen home sections, folded copy and the monthly changelog — 2026-12-19
+
+- Home sections were resized to fit about one screen below the header. Measured as section height ÷ (viewport − header) on the local build: 1366 × 900 at most 1.04 (feed), 1280 × 720 at most 1.19 (feed), 768 × 1024 at most 0.97, 390 × 844 at most 1.11 (community). The 1280 × 720 feed and the phone community scene still exceed one screen and are not claimed to fit.
+- Below 64rem wide or 50rem tall, `site-v18.js` folds each scene's copy after its first paragraph behind a translated Show more / Show less button (`aria-expanded`, `aria-controls`). The folded text stays in the rendered HTML. The label was first "Read more", which sat next to the authored "Read more about me" link; it was renamed.
+- The changelog index groups entries in `<details>` by month, newest open. Height 28,686 → 5,483px at 1366 × 900 and 40,273 → 7,989px at 390 × 844. The theme generator added light and contrast rules for the new elements to `site-display.min.css`.
+- `tools/build-scene-bands.mjs` writes 2:1 crops of three scene portraits; `home.html` serves them below 64rem. Mobile home image bytes 438 → 263 KB; LCP image unchanged.
+- The first band run named the live scene's 720px file `-band-900`; the script now names each file by its real width.
+- Duplicate check by text shingles: largest overlap 38.5% (/avatars/ inside /work/); no merges or redirects made.
+- Checks on this tree: `test:delivery`, `build`, `test:worker`, `test:built` and `tools/audit.py` (149 pages) passed. `test:browser` and `test:a11y` were started and stopped by a container restart before they finished; they have not been rerun, so this change is not verified in the browser suites.
+
 ## Layout density, phone header and primary images — 2026-12-18
 
 - At 320px the site name ran under the language button, and at 390px it took three lines. The narrow-screen rules in `site-display.css` still addressed `.header-inner > .language-menu` and `.header-inner > .display-toggle`; both moved into `.header-tools`, so the rules matched nothing. `test-responsive-a11y.mjs` passed throughout, because it starts at 390px and measures overflow, not overlap. The rules now address `.header-tools`, with a smaller step below 360px.

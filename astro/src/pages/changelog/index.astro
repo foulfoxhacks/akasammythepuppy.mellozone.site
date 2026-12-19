@@ -14,14 +14,19 @@ const escapeHtml = (value: unknown) => String(value ?? '')
 const entries = (await getCollection('changelog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const months = Map.groupBy(entries, (entry) => entry.data.date.toISOString().slice(0, 7));
-const cards = Array.from(months, ([month, updates]) => {
+// The newest month is open; older months fold into a native <details>, so the index is a
+// few screens long instead of 28,000px. Every entry and link stays in the HTML, and the months open
+// without JavaScript.
+const OPEN_MONTHS = 1;
+const cards = Array.from(months, ([month, updates], index) => {
   const heading = updates[0].data.date.toLocaleDateString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
-  return `<section aria-labelledby="month-${month}"><h2 id="month-${month}">${heading}</h2><div class="content-list">${updates.map((entry) => {
+  const count = `${updates.length} ${updates.length === 1 ? 'update' : 'updates'}`;
+  return `<section aria-labelledby="month-${month}"><details class="changelog-month"${index < OPEN_MONTHS ? ' open' : ''}><summary><h2 id="month-${month}">${heading}</h2><span class="changelog-month-count">${count}</span></summary><div class="content-list">${updates.map((entry) => {
   const slug = entry.data.slug || entry.id.replace(/\.md$/i, '');
   const date = entry.data.date.toISOString().slice(0, 10);
   const label = categoryFor('changelog', entry.data.category)?.label;
   return `<article class="content-card"><time datetime="${date}">${date}</time><div>${label ? `<small>${escapeHtml(label)}</small>` : ''}<h3><a href="/changelog/${encodeURIComponent(slug)}/">${escapeHtml(entry.data.title)}</a></h3><p>${escapeHtml(entry.data.summary)}</p></div></article>`;
-}).join('')}</div></section>`;
+}).join('')}</div></details></section>`;
 }).join('');
 const document = source.replace('<div class="content-list"></div>', `<div class="content-list">${cards}</div><div data-ad-place="list" hidden></div>`);
 ---

@@ -1210,6 +1210,8 @@
   "client:YouTube Shorts: Fresh from the Fox": "YouTube Shorts：狐狸的新鲜出炉",
   "client:{platform} post": "{platform} 帖子",
   "client:Open ↗": "打开 ↗",
+  "client:Show more": "显示更多",
+  "client:Show less": "收起",
   "client:{platform} feed pending": "{platform} 动态即将上线",
   "client:Open my {platform} profile while this source is being connected.": "在这个来源连接期间，请打开我的 {platform} 主页。",
   "client:Feed refreshed {time}": "动态更新于：{time}",

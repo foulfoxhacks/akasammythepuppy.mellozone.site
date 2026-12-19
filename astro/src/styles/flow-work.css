@@ -237,7 +237,7 @@
 }
 .project-gallery-stage {
   position: relative;
-  min-height: min(19rem, 42svh);
+  min-height: min(24rem, 50svh);
   overflow: hidden;
   background: #09070a;
 }
@@ -419,7 +419,7 @@
 }
 @media (max-width: 64rem) {
   .project-gallery-stage {
-    min-height: min(19rem, 42svh);
+    min-height: min(24rem, 50svh);
   }
 }
 @media (max-width: 64rem) {
@@ -436,7 +436,7 @@
 }
 @media (max-width: 44rem) {
   .work-content {
-    width: min(100% - 1.2rem, 78rem);
+    width: min(100% - 2rem, 78rem);
   }
 }
 @media (max-width: 44rem) {
@@ -1081,8 +1081,10 @@
   .avatar-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* One card per row on a phone, its picture beside the text: a stacked 4:5 frame
-     made each card most of a screen tall. */
+}
+/* Below desktop each card puts its picture beside the text: a stacked 4:5 frame made every card
+   most of a screen tall, two to a row on a tablet and one on a phone. */
+@media (max-width: 64rem) {
   .avatar-card {
     display: grid;
     grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
@@ -1099,6 +1101,7 @@
     grid-column: 2;
   }
 }
+
 
 /* ---- phones: card grids as swipeable rows ---------------------------------------------------- */
 
@@ -1133,5 +1136,13 @@
   .mello-dev-card img {
     aspect-ratio: 2 / 1;
     max-height: none;
+  }
+}
+/* Between phone and desktop the capability and skill cards stay two to a row: the one-column
+   rule from 48rem left a 768px tablet with six full-width cards stacked. */
+@media (min-width: 42.01rem) and (max-width: 48rem) {
+  .work-capability-grid,
+  .professional-skill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

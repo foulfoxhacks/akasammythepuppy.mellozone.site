@@ -159,6 +159,17 @@ assert.match(csp, /script-src 'self' 'sha256-/);
 const scriptPolicy = csp.split(';').find(value => value.trim().startsWith('script-src'));
 assert.doesNotMatch(scriptPolicy, /unsafe-inline|unsafe-eval|\*/);
 assert.doesNotMatch(csp, /furryring|unsafe-hashes/, 'only the buttons page may run the webring widget');
+// Cloudflare's edge injects a bot-detection script into every HTML page and copies the nonce from
+// this header onto it; without one the browser refused it on every page. One fresh nonce per page
+// response, in script-src only, and none on files that are not pages.
+const withoutNonce = (policy) => policy.replace(/ 'nonce-[^']+'/, '');
+const nonceOf = (policy) => (policy.match(/'nonce-([A-Za-z0-9+/=]+)'/) || [])[1];
+assert.match(nonceOf(scriptPolicy) || '', /^[A-Za-z0-9+/]{22}==$/, 'a page carries a 128-bit nonce in script-src');
+assert.equal(csp.match(/'nonce-/g).length, 1, 'the nonce appears once, in script-src');
+const secondPage = await worker.fetch(new Request(`${SITE}/about/`), env);
+assert.notEqual(nonceOf(secondPage.headers.get('content-security-policy')), nonceOf(csp), 'each page response gets its own nonce');
+const stylesheetPolicy = (await worker.fetch(new Request(`${SITE}/assets/css/site.css`), env)).headers.get('content-security-policy') || '';
+assert.doesNotMatch(stylesheetPolicy, /'nonce-/, 'files that are not pages carry no nonce');
 // The Ko-fi and Discord panels in the corners of every page are frames from ko-fi.com and
 // WidgetBot, and only frames: neither runs a script on the site itself.
 const framePolicy = csp.split(';').find(value => value.trim().startsWith('frame-src'));
@@ -179,14 +190,14 @@ for (const route of ['/live/', '/es/live/', '/zh-cn/live/']) {
   const livePolicy = (await worker.fetch(new Request(`${SITE}${route}`), env)).headers.get('content-security-policy');
   const liveFrames = livePolicy.split(';').find(value => value.trim().startsWith('frame-src'));
   assert.match(liveFrames, / https:\/\/player\.twitch\.tv https:\/\/www\.twitch\.tv/, `${route} may frame the Twitch player and chat`);
-  assert.equal(livePolicy.split(';').find(value => value.trim().startsWith('script-src')), scriptPolicy, `${route} runs no extra scripts`);
+  assert.equal(withoutNonce(livePolicy.split(';').find(value => value.trim().startsWith('script-src'))), withoutNonce(scriptPolicy), `${route} runs no extra scripts`);
 }
 // The Discord panel is on every page, so /community/ gets the same policy as any other page.
 for (const route of ['/community/', '/de/community/']) {
   const communityPolicy = (await worker.fetch(new Request(`${SITE}${route}`), env)).headers.get('content-security-policy');
   const communityFrames = communityPolicy.split(';').find(value => value.trim().startsWith('frame-src'));
   assert.match(communityFrames, / https:\/\/e\.widgetbot\.io/, `${route} may frame the Discord chat panel`);
-  assert.equal(communityPolicy.split(';').find(value => value.trim().startsWith('script-src')), scriptPolicy, `${route} runs no extra scripts`);
+  assert.equal(withoutNonce(communityPolicy.split(';').find(value => value.trim().startsWith('script-src'))), withoutNonce(scriptPolicy), `${route} runs no extra scripts`);
 }
 
 const buttonsPage = await worker.fetch(new Request(`${SITE}/buttons/`), env);

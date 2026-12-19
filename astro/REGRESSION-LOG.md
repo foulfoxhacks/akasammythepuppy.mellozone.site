@@ -1,5 +1,14 @@
 # Screaming Frog follow-up regression log
 
+## Live review fixes — 2026-12-19
+
+- Production crawl after the 2026-12-19 deploy: 150 sitemap routes at 1366px and the 79 English routes at 390px (300 visits including the language copies at desktop). All 200, one H1 each, no first-party 4xx or failed requests, none slower than 4s. Every visit logged one CSP error: Cloudflare's JavaScript Detections (Bot Fight Mode) injects an inline `/cdn-cgi/challenge-platform/` precursor script at the edge, which the hash-only `script-src` refused.
+- Fix: `applyPageHeaders` adds a fresh 128-bit `'nonce-…'` to `script-src` on every HTML response (`scriptNonce()` in `content-security-policy.js`); Cloudflare copies a header nonce onto the scripts it injects. `test-worker.mjs` now asserts one nonce per page in `script-src`, a different one per response and none on non-page files; the live and community policy comparisons ignore the nonce. A `Cache-Control: no-transform` alternative was rejected because it also stops Cloudflare's compression.
+- Found and not fixed in code: the same injection, plus Cloudflare AI Search's `agent:*` meta tags, strips the ETag from every HTML page, so conditional requests now answer 200, not the 304 seen on 2026-12-18. `X-Robots-Tag` and robots.txt are unchanged (robots.txt byte-identical). Turning Bot Fight Mode off is a zone decision for Sammy.
+- `check:live` failed 8 checks on `www.akasammythepuppy.me` with ENOTFOUND; this environment's network does not allow that host, so the result says nothing about production DNS. Not verified.
+- Visual review at 390, 768 and 1366px of the pages changed on 2026-12-19 found: light-theme résumé band strips on /work/ (derived theme maps the band's box-shadow as a shadow; fixed in `site-display.css`), 10px phone gutters on /work/, six stacked skill cards at exactly 48rem, VRChat gallery images too small after the stage was shortened (19rem → 24rem), community blog heading with a 32rem flex basis acting as a height in a column (512px gap), community moments overflowing on desktop, the live player button full-width on phones, the live scene's 2:1 band cutting the face (focus 0.38 → 0.18), and tall avatar cards on tablets. All fixed.
+- Checks on this tree: `test:delivery`, `build`, `test:worker`, `test:built`, `tools/audit.py`, `test:browser` (0 failures) and `test:a11y` (responsive 0 of 464, text fit and themes on 228 routes, header fit 136) passed. Not yet checked on production after this change.
+
 ## One-screen home sections, folded copy and the monthly changelog — 2026-12-19
 
 - Home sections were resized to fit about one screen below the header. Measured as section height ÷ (viewport − header) on the local build: 1366 × 900 at most 1.04 (feed), 1280 × 720 at most 1.19 (feed), 768 × 1024 at most 0.97, 390 × 844 at most 1.11 (community). The 1280 × 720 feed and the phone community scene still exceed one screen and are not claimed to fit.

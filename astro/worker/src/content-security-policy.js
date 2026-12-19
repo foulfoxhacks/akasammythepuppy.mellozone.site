@@ -38,9 +38,28 @@ const LIVE_PAGE_POLICY = buildPolicy('', TWITCH_FRAMES);
 const AD_PAGE_POLICY = buildPolicy(GOOGLE_ADS, GOOGLE_ADS, GOOGLE_ADS);
 const LIVE_PAGE = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?live\/$/;
 
-export const contentSecurityPolicyFor = (pathname) => {
+const policyFor = (pathname) => {
   if (pathname === '/buttons/') return BUTTONS_PAGE_POLICY;
   if (LIVE_PAGE.test(pathname)) return LIVE_PAGE_POLICY;
   if (AD_PAGE.test(pathname)) return AD_PAGE_POLICY;
   return CONTENT_SECURITY_POLICY;
 };
+
+// Cloudflare's bot detection (Bot Fight Mode's JavaScript Detections, which a free zone cannot
+// turn off) injects an inline script into every HTML page at the edge, after this Worker. With
+// hashes alone the browser refused it on every page, a console error each time. Cloudflare reads
+// a nonce from this header and puts it on the script it injects, so each page response carries a
+// fresh one. The site's own inline scripts keep their build hashes and never use the nonce. A 304
+// cannot strand an old nonce: where Cloudflare injects, it also strips the page's ETag, so those
+// responses are never revalidated.
+export const contentSecurityPolicyFor = (pathname, nonce = '') => {
+  const policy = policyFor(pathname);
+  if (!nonce) return policy;
+  return policy.replace(/(script-src [^;]*)/, `$1 'nonce-${nonce}'`);
+};
+
+/** 128 random bits, base64: a CSP nonce for one response. */
+export function scriptNonce() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes));
+}

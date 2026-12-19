@@ -19,10 +19,12 @@ import sharp from 'sharp';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const images = path.join(root, 'public/assets/images');
 
-// Source photo, and the vertical focus its section sets with --focus-y in site-home-v19.css.
+// Source photo, and the vertical focus of its 2:1 strip. Usually the section's --focus-y in
+// site-home-v19.css; the live photo's 38% suits the near-portrait desktop frame but cut through
+// the face in a 2:1 strip, so its strip starts higher.
 export const SCENE_BANDS = [
   { name: 'scene-about', focus: 0.22 },
-  { name: 'scene-live', focus: 0.38 },
+  { name: 'scene-live', focus: 0.18 },
   { name: 'scene-community', focus: 0.45 }
 ];
 export const BAND_WIDTHS = [640, 900];

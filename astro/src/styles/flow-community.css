@@ -523,6 +523,17 @@
   font-size: clamp(.95rem, 1.7vw, 1.15rem);
   line-height: 1.45;
 }
+/* On a wide screen the four moments share the width, rather than running past the edge as if cut off. */
+@media (min-width: 64.01rem) {
+  .community-moment-run span {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .community-moment-run span:last-child {
+    margin-right: 0;
+    border-right: 0;
+  }
+}
 .community-standards {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(20rem, .8fr);
@@ -877,6 +888,10 @@
   .community-blog-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+  /* In a column the 32rem basis became a 32rem height, leaving a gap above the buttons. */
+  .community-blog-heading > div:first-child {
+    flex-basis: auto;
   }
 }
 @media (max-width: 48rem) {
@@ -1386,6 +1401,12 @@
     radial-gradient(circle at 50% 45%, rgba(255, 104, 30, .22), transparent 60%),
     #0d0805;
 }
+/* The load button stays a centred button inside the player; the phone rule that stretches
+   scene buttons to the full width made it touch both edges. */
+.live-watch-player .scene-button {
+  width: auto;
+  max-width: calc(100% - 2rem);
+}
 .live-watch-player iframe,
 .live-watch-chat iframe {
   display: block;
@@ -1478,5 +1499,33 @@
   }
   .community-blog-editorial .community-blog-copy {
     padding: .85rem 0 0;
+  }
+}
+/* On a tablet the three posts sit side by side, each picture above its text, instead of three
+   full-width pictures stacked. */
+@media (min-width: 42.01rem) and (max-width: 64rem) {
+  .community-blog-editorial .community-blog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 1.25rem;
+  }
+  .community-blog-editorial .community-blog-card,
+  .community-blog-editorial .community-blog-card.is-featured {
+    grid-row: auto;
+    grid-template-columns: 1fr;
+    align-content: start;
+    margin: 0;
+    padding-right: 0;
+  }
+  .community-blog-editorial .community-blog-card .community-blog-media,
+  .community-blog-editorial .community-blog-card.is-featured .community-blog-media {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+  .community-blog-editorial .community-blog-copy,
+  .community-blog-editorial .community-blog-card.is-featured .community-blog-copy {
+    padding: .85rem 0 0;
+  }
+  .community-blog-editorial .community-blog-card.is-featured h3 {
+    font-size: 1.25rem;
   }
 }

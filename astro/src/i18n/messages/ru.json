@@ -1210,6 +1210,8 @@
   "client:YouTube Shorts: Fresh from the Fox": "YouTube Shorts: свежее от лиса",
   "client:{platform} post": "Пост в {platform}",
   "client:Open ↗": "Открыть ↗",
+  "client:Show more": "Показать больше",
+  "client:Show less": "Свернуть",
   "client:{platform} feed pending": "Лента {platform} скоро появится",
   "client:Open my {platform} profile while this source is being connected.": "Откройте мой профиль в {platform}, пока этот источник подключается.",
   "client:Feed refreshed {time}": "Лента обновлена: {time}",

@@ -589,7 +589,7 @@ main {
 }
 .page-hero {
   position: relative;
-  min-height: 52svh;
+  min-height: 40svh;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -627,7 +627,7 @@ main {
   margin-inline: auto;
 }
 .page-hero-inner {
-  padding-block: clamp(5rem, 9vw, 7rem) 3.5rem;
+  padding-block: clamp(3.5rem, 6vw, 5rem) 2.75rem;
 }
 .breadcrumbs {
   display: flex;
@@ -1915,10 +1915,10 @@ button.scene-button:disabled {
 }
 .section-heading {
   max-width: 56rem;
-  margin-bottom: 1.8rem;
+  margin-bottom: 1.2rem;
 }
 .section-heading h2 {
-  max-width: 12ch;
+  max-width: 18ch;
 }
 .section-heading > p {
   max-width: 52rem;
@@ -2326,6 +2326,12 @@ li {
   color: #928b9d;
   font-size: .8rem;
 }
+/* The fixed Ko-fi and Discord buttons sit in the bottom corners, 3.25rem tall and 1rem in (or the
+   device's safe area). At the end of the page they covered the copyright line and the build
+   number, so the footer leaves that much room under its last row. */
+body:has(.site-floaters) .site-footer-inner {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
 .footer-brand {
   display: grid;
   gap: .2rem;
@@ -2712,7 +2718,8 @@ html:not(.js) .footer-cookie-choices {
 }
 .inner-page h1 {
   color: transparent;
-  font-size: clamp(4rem, 9vw, 8.8rem);
+  /* December 2026: capped at 6rem (was 8.8rem), so a page title no longer fills a laptop screen. */
+  font-size: clamp(3.2rem, 6.5vw, 6rem);
   line-height: .84;
   letter-spacing: -.065em;
   text-transform: uppercase;
@@ -2810,7 +2817,7 @@ html:not(.js) .footer-cookie-choices {
 }
 @media (max-width: 58rem) {
   .inner-page h1 {
-    font-size: clamp(3.35rem, 15vw, 6rem);
+    font-size: clamp(2.9rem, 13vw, 5rem);
   }
   .inner-page .page-hero:before,
   .inner-page .about-hero-v11:before,

@@ -138,7 +138,7 @@
   max-width: 58rem;
 }
 .community-blog-heading h2 {
-  max-width: 15ch;
+  max-width: 20ch;
 }
 .community-blog-heading .button {
   flex: 0 0 auto;
@@ -209,7 +209,7 @@
   max-width: none;
 }
 .community-page-hero-v10 {
-  min-height: clamp(42rem, 78svh, 58rem);
+  min-height: clamp(34rem, 64svh, 46rem);
   align-items: flex-end;
   background: #07050d;
 }
@@ -263,7 +263,7 @@
 }
 .community-hero-copy h1 {
   max-width: min(7.1em, 100%);
-  font-size: clamp(4rem, 8vw, 7.6rem);
+  font-size: clamp(3.2rem, 6vw, 5.8rem);
   line-height: .9;
   letter-spacing: -.065em;
 }
@@ -297,7 +297,7 @@
   border-bottom: 1px solid var(--line);
 }
 .community-opening-copy h2 {
-  max-width: 14ch;
+  max-width: 20ch;
 }
 .community-opening-quote {
   margin: 0;
@@ -331,7 +331,7 @@
   grid-template-columns: minmax(0, 1.28fr) minmax(20rem, .72fr);
   gap: clamp(2rem, 5vw, 5rem);
   align-items: start;
-  margin-top: clamp(2rem, 4vw, 3.5rem);
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
 }
 .community-pathways {
   list-style: none;
@@ -344,7 +344,7 @@
   grid-template-columns: 3rem minmax(0, 1fr) auto;
   gap: 1rem 1.3rem;
   align-items: start;
-  padding: clamp(1.35rem, 3vw, 2.1rem) 0;
+  padding: clamp(1rem, 2vw, 1.4rem) 0;
   border-bottom: 1px solid rgba(255, 255, 255, .16);
 }
 .pathway-number {
@@ -462,15 +462,15 @@
 }
 .community-photo-essay-copy {
   width: min(46rem, 100%);
-  margin-bottom: clamp(2rem, 5vw, 4rem);
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
 }
 .community-photo-essay-copy h2 {
-  max-width: 14ch;
+  max-width: 20ch;
 }
 .community-photo-mosaic {
   display: grid;
   grid-template-columns: minmax(15rem, .72fr) minmax(0, 1.28fr);
-  grid-template-rows: repeat(2, clamp(12rem, 22vw, 19rem));
+  grid-template-rows: repeat(2, clamp(10rem, 16vw, 14rem));
   gap: clamp(.6rem, 1.5vw, 1rem);
 }
 .community-photo-mosaic figure {
@@ -530,7 +530,7 @@
   padding-block: clamp(1rem, 3vw, 2rem);
 }
 .community-standards-copy h2 {
-  max-width: 12ch;
+  max-width: 18ch;
 }
 .community-standards-copy strong {
   color: #fff;
@@ -618,7 +618,7 @@
     #0b0910;
 }
 .community-blog-editorial .community-blog-card.is-featured .community-blog-media {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 21 / 9;
 }
 .community-blog-editorial .community-blog-copy {
   padding: .65rem 0 .65rem 1rem;
@@ -627,9 +627,9 @@
   padding: 1.15rem 0 0;
 }
 .community-blog-editorial .community-blog-card.is-featured h3 {
-  max-width: 18ch;
-  font-size: clamp(1.8rem, 3.8vw, 3.4rem);
-  line-height: .98;
+  max-width: 22ch;
+  font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+  line-height: 1;
 }
 .community-future {
   display: grid;
@@ -639,7 +639,7 @@
   border-top: 1px solid var(--line);
 }
 .community-future-copy h2 {
-  max-width: 12ch;
+  max-width: 18ch;
 }
 .community-future-lines {
   list-style: none;
@@ -737,7 +737,7 @@
 }
 @media (max-width: 64rem) {
   .community-page-hero-v10 {
-    min-height: 46rem;
+    min-height: 38rem;
   }
 }
 @media (max-width: 64rem) {
@@ -778,7 +778,7 @@
 @media (max-width: 64rem) {
   .community-photo-mosaic {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: minmax(24rem, 55vw) minmax(15rem, 34vw);
+    grid-template-rows: minmax(18rem, 40vw) minmax(11rem, 26vw);
   }
 }
 @media (max-width: 64rem) {
@@ -812,12 +812,12 @@
 }
 @media (max-width: 48rem) {
   .community-page-hero-v10 {
-    min-height: 44rem;
+    min-height: 34rem;
   }
 }
 @media (max-width: 48rem) {
   .community-hero-copy h1 {
-    font-size: clamp(3.35rem, 16vw, 5.5rem);
+    font-size: clamp(2.9rem, 13vw, 4.8rem);
   }
 }
 @media (max-width: 48rem) {
@@ -864,7 +864,7 @@
   .community-photo-mosaic figure,
   .community-photo-mosaic .community-photo-tall {
     flex: 0 0 86vw;
-    height: 31rem;
+    height: min(22rem, 52svh);
     scroll-snap-align: start;
   }
 }
@@ -957,17 +957,17 @@
   margin-inline: auto;
 }
 .schedule-hero-inner {
-  min-height: clamp(34rem, 70svh, 48rem);
+  min-height: clamp(28rem, 56svh, 40rem);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: calc(var(--header-height) + 5rem) 0 clamp(3rem, 7vw, 5.5rem);
+  padding: calc(var(--header-height) + 3.5rem) 0 clamp(2.5rem, 5vw, 4rem);
 }
 .schedule-hero-v12 h1,
 .connect-hero-v12 h1 {
   margin: .4rem 0 0;
   color: #fff;
-  font-size: clamp(4.2rem, 10vw, 9rem);
+  font-size: clamp(3.4rem, 7vw, 6.4rem);
   line-height: .84;
   letter-spacing: -.075em;
 }
@@ -1245,7 +1245,7 @@
 @media (max-width: 40rem) {
   .schedule-hero-v12 h1,
   .connect-hero-v12 h1 {
-    font-size: clamp(3.8rem, 18vw, 6rem);
+    font-size: clamp(3rem, 14vw, 5rem);
   }
 }
 @media (max-width: 40rem) {
@@ -1305,12 +1305,12 @@
   }
 }
 .live-status-hero {
-  min-height: 72vh;
+  min-height: 60vh;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(280px, .75fr);
   align-items: center;
   gap: clamp(2rem, 6vw, 6rem);
-  padding: clamp(7rem, 12vw, 11rem) clamp(1.2rem, 5vw, 5.5rem) clamp(4rem, 8vw, 7rem);
+  padding: calc(var(--header-height) + clamp(1.5rem, 3vw, 2.5rem)) clamp(1.2rem, 5vw, 5.5rem) clamp(2.5rem, 5vw, 4rem);
   max-width: 1500px;
   margin: 0 auto;
 }
@@ -1326,7 +1326,7 @@
   container-type: inline-size;
 }
 .inner-page .live-status-copy h1 {
-  font-size: min(clamp(4rem, 9vw, 8.8rem), 23cqi);
+  font-size: min(clamp(3.2rem, 6.5vw, 6rem), 23cqi);
 }
 @media (max-width: 58rem) {
   .inner-page .live-status-copy h1 {
@@ -1346,7 +1346,7 @@
 }
 .live-status-visual img {
   width: 100%;
-  max-height: 650px;
+  max-height: min(650px, calc(100svh - var(--header-height) - 6rem));
   object-fit: cover;
   border-radius: 2rem;
 }
@@ -1377,6 +1377,9 @@
 }
 .live-watch-player {
   aspect-ratio: 16 / 9;
+  width: 100%;
+  max-width: calc((100svh - var(--header-height) - 7rem) * 16 / 9);
+  margin-inline: auto;
   display: grid;
   place-items: center;
   background:
@@ -1416,7 +1419,7 @@
 }
 @media (max-width: 760px) {
   .live-status-visual img {
-    max-height: 48vh;
+    max-height: 34svh;
   }
 }
 .inner-page .live-status-visual {
@@ -1447,4 +1450,33 @@
 }
 .community-page-content > .page-section + .page-section {
   padding-top: clamp(2.5rem, 4vw, 4rem);
+}
+/* On a phone the three community posts are one swipeable row, like the home page's feed,
+   instead of three stacked cards. */
+@media (max-width: 42rem) {
+  .community-blog-editorial .community-blog-grid {
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    grid-template-columns: none;
+    gap: .75rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding-bottom: .75rem;
+  }
+  .community-blog-editorial .community-blog-card,
+  .community-blog-editorial .community-blog-card.is-featured {
+    grid-template-columns: 1fr;
+    align-content: start;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+  .community-blog-editorial .community-blog-card .community-blog-media {
+    aspect-ratio: 21 / 9;
+    min-height: 0;
+  }
+  .community-blog-editorial .community-blog-copy {
+    padding: .85rem 0 0;
+  }
 }

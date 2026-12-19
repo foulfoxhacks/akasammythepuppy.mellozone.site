@@ -1207,6 +1207,8 @@
   "client:YouTube Shorts: Fresh from the Fox": "YouTube Shorts: Novidades da raposa",
   "client:{platform} post": "Publicação no {platform}",
   "client:Open ↗": "Abrir ↗",
+  "client:Show more": "Mostrar mais",
+  "client:Show less": "Mostrar menos",
   "client:{platform} feed pending": "Feed do {platform} pendente",
   "client:Open my {platform} profile while this source is being connected.": "Abra meu perfil no {platform} enquanto esta fonte é conectada.",
   "client:Feed refreshed {time}": "Feed atualizado: {time}",

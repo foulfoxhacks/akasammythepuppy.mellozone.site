@@ -1210,6 +1210,8 @@
   "client:YouTube Shorts: Fresh from the Fox": "YouTube Shorts：キツネの新作",
   "client:{platform} post": "{platform}の投稿",
   "client:Open ↗": "開く ↗",
+  "client:Show more": "もっと見る",
+  "client:Show less": "閉じる",
   "client:{platform} feed pending": "{platform}のフィードは準備中",
   "client:Open my {platform} profile while this source is being connected.": "このソースの接続中は、{platform}のプロフィールをご覧ください。",
   "client:Feed refreshed {time}": "フィード更新：{time}",

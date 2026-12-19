@@ -244,58 +244,81 @@ html:not([data-display-ready]) .display-toggle {
   background: #0000000a;
 }
 @media (max-width: 58rem) {
-  .header-inner > .language-menu {
-    order: 2;
-    margin-left: auto;
-  }
-  .header-inner > .display-toggle {
-    order: 2;
-    margin-left: .5rem;
-  }
-  .header-inner:not(:has(> .language-menu)) > .display-toggle {
-    margin-left: auto;
-  }
   .header-inner > .nav-toggle {
     order: 3;
     margin-left: .5rem;
   }
 }
-/* A phone header now holds three buttons beside the name, which pushed the menu button off a 390px
-   screen. On narrow screens the buttons are a little smaller, the language button shows only the
-   globe, and the name may wrap onto two lines instead of pushing anything out. */
+/* A phone header holds three buttons beside the name. The language menu and the display button
+   sit together in .header-tools (site-chrome.ts; tools/i18n.mjs adds the menu), so these rules
+   address them there. On narrow screens the buttons are a little smaller, the language button
+   shows only the globe, and the name may wrap onto two lines instead of running under the buttons
+   (it did at 320px while these rules still pointed at the old header). */
 @media (max-width: 30rem) {
-  .header-inner:has(> .language-menu) > .language-menu > summary,
-  .header-inner:has(> .language-menu) > .display-toggle,
-  .header-inner:has(> .language-menu) > .nav-toggle {
+  .header-tools > .language-menu > summary,
+  .header-tools > .display-toggle,
+  .header-inner:has(.language-menu) > .nav-toggle {
     width: 2.5rem;
     height: 2.5rem;
   }
-  .header-inner:has(> .language-menu) > .language-menu > summary {
+  .header-tools > .language-menu > summary {
     justify-content: center;
     padding: 0;
   }
-  .header-inner:has(> .language-menu) > .language-menu > summary span {
+  .header-tools > .language-menu > summary span {
     display: none;
   }
-  .header-inner:has(> .language-menu) > :is(.display-toggle, .nav-toggle) {
+  .header-tools {
+    gap: .4rem;
+  }
+  .header-inner:has(.language-menu) > .nav-toggle {
     margin-left: .4rem;
   }
-  .header-inner:has(> .language-menu) .brand {
+  :root .site-header .brand {
     flex: 1 1 auto;
     min-width: 0;
     gap: .55rem;
   }
-  .header-inner:has(> .language-menu) .brand-copy {
+  :root .site-header .brand-copy {
     min-width: 0;
     white-space: normal;
   }
-  .header-inner:has(> .language-menu) .brand-copy strong {
+  :root .site-header .brand-copy strong {
     max-width: none;
     overflow: visible;
     font-size: .86rem;
     line-height: 1.12;
     text-overflow: clip;
     white-space: normal;
+  }
+}
+/* At 320-360px three 2.5rem buttons left the name about 85px, so it broke onto three lines and
+   "Creator Page" onto two. The buttons stay above the 24px target size (WCAG 2.5.8). */
+@media (max-width: 22.5rem) {
+  .header-tools > .language-menu > summary,
+  .header-tools > .display-toggle,
+  .header-inner:has(.language-menu) > .nav-toggle {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .header-tools {
+    gap: .3rem;
+  }
+  .header-inner:has(.language-menu) > .nav-toggle {
+    margin-left: .3rem;
+  }
+  :root .site-header .brand {
+    gap: .45rem;
+  }
+  :root .site-header .brand-mark {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+  :root .site-header .brand-copy strong {
+    font-size: .8rem;
+  }
+  :root .site-header .brand-copy small {
+    letter-spacing: .02em;
   }
 }
 

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T07:30:30.683Z",
-  "polledAt": "2026-12-19",
+  "generatedAt": "2026-12-20T00:36:57.897Z",
+  "polledAt": "2026-12-20",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -36,6 +36,34 @@
     }
   },
   "items": [
+    {
+      "id": "7721175961768627469",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "Which VRChat world would you bring a new friend to?",
+      "text": "Which VRChat world would you bring a new friend to? 🌀 I’m starting The Hypnotic Drop, an 18+ Discord for social VR, creative projects and consent-first hypnosis discussion. Come share a build or help pick our first world hop. Resonite friends welcome too. Read the rules, then ask staff for the Droplet role. Adults only. https://discord.gg/WQCzdgDUhn #VRChat #Resonite #SocialVR #TheHypnoticDrop",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7721175961768627469?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-20T00:26:30.000Z",
+      "duration": null,
+      "image": "/assets/social-cache/tiktok-d8901133245615d7bd.webp",
+      "imageWidth": 640,
+      "imageHeight": 640,
+      "imageAlt": "TikTok preview: Which VRChat world would you bring a new friend to?"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n52qmcqtbc22",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "I’m opening The Hypnotic Drop 🌀 An 18+ Discord for hypnosis, creativity and social VR.",
+      "text": "I’m opening The Hypnotic Drop 🌀 An 18+ Discord for hypnosis, creativity and social VR. Consent comes first. Read the rules before requesting access. What would you join first? A VRChat world hop, a Resonite hangout or a beginner Q&A? discord.gg/xptSZSWdw",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n52qmcqtbc22",
+      "published": "2026-12-20T00:15:46.849Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4w7awr65k2u",
       "platform": "bluesky",
@@ -178,20 +206,6 @@
       "imageAlt": ""
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4duscbz7s24",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "Why are we attacking the place meant to belong.",
-      "text": "Why are we attacking the place meant to belong. Repost and enforce so we can be #fandomforward #furryfandom #bethechange #riseup #LetsGetReal",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4duscbz7s24",
-      "published": "2026-12-10T21:59:28.666Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-dcbb9c1d17b756c2e6.jpg",
-      "imageWidth": 1080,
-      "imageHeight": 1920,
-      "imageAlt": "Bluesky preview: Why are we attacking the place meant to belong."
-    },
-    {
       "id": "IbX5Z8ZDJHM",
       "platform": "youtube",
       "kind": "video",
@@ -249,20 +263,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme"
-    },
-    {
-      "id": "7717029046366031134",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "When he matches your energy #relationship #furry #energy #match #mypeople",
-      "text": "When he matches your energy #relationship #furry #energy #match #mypeople",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717029046366031134?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-08T20:14:12.000Z",
-      "duration": 16,
-      "image": "/assets/social-cache/tiktok-8d166a474ad8e282a8.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: When he matches your energy #relationship #furry #energy #match #mypeople"
     }
   ]
 }

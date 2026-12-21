@@ -1,5 +1,5 @@
 {
-  "polledAt": "2026-12-07",
+  "polledAt": "2026-12-21",
   "source": "https://api.github.com",
   "projects": [
     {
@@ -31,7 +31,7 @@
       "available": true,
       "url": "https://github.com/foulfoxhacks/TikCord-Presence",
       "archived": false,
-      "pushedAt": "2026-09-07T21:49:26Z",
+      "pushedAt": "2026-12-17T09:13:20Z",
       "defaultBranch": "main",
       "hasIssues": true,
       "issuesUrl": "https://github.com/foulfoxhacks/TikCord-Presence/issues",
@@ -96,7 +96,7 @@
       "available": true,
       "url": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS",
       "archived": false,
-      "pushedAt": "2026-09-07T21:49:53Z",
+      "pushedAt": "2026-12-17T18:27:45Z",
       "defaultBranch": "main",
       "hasIssues": true,
       "issuesUrl": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS/issues",
@@ -121,7 +121,7 @@
       "available": true,
       "url": "https://github.com/foulfoxhacks/SDRNova-T25",
       "archived": false,
-      "pushedAt": "2026-12-03T17:47:26Z",
+      "pushedAt": "2026-12-17T08:39:57Z",
       "defaultBranch": "main",
       "hasIssues": true,
       "issuesUrl": "https://github.com/foulfoxhacks/SDRNova-T25/issues",

@@ -1,5 +1,5 @@
 {
-  "polledAt": "2026-12-07",
+  "polledAt": "2026-12-21",
   "source": "https://github.com/foulfoxhacks",
   "repos": [
     {
@@ -11,18 +11,18 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-07T19:49:40Z"
+      "pushedAt": "2026-12-21T10:17:18Z"
     },
     {
-      "name": "OpenRadio-Network",
-      "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
-      "description": "A free, open-source, community-powered global radio network for system discovery, live listening, reference data, interactive mapping, receiver sharing, and developer APIs.",
-      "language": "Rust",
-      "homepage": "https://openradio.foulfoxhacks.dev",
+      "name": "betteryts",
+      "url": "https://github.com/foulfoxhacks/betteryts",
+      "description": "BetterYTS by FoulFoxHacks — ad-free YouTube search API + front page with SponsorBlock, DeArrow, Return YouTube Dislike and VRChat redirects. Runs on Cloudflare Workers.",
+      "language": "JavaScript",
+      "homepage": "https://yts.foulfoxhacks.dev",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-07T16:29:27Z"
+      "pushedAt": "2026-12-19T01:08:06Z"
     },
     {
       "name": "MelloGram",
@@ -33,18 +33,7 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-04T10:23:20Z"
-    },
-    {
-      "name": "Ametherian-NodeJS",
-      "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS",
-      "description": "Modular Node.js and TypeScript infrastructure for SSRF-aware HTTP, webhook verification, bounded input validation, resilience, observability, and security tooling. Unpublished preview releases.",
-      "language": "HTML",
-      "homepage": "https://ametherian.foulfoxhacks.dev/",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-03T18:16:56Z"
+      "pushedAt": "2026-12-17T22:45:25Z"
     },
     {
       "name": "betteryts-music",
@@ -55,7 +44,128 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-03T18:00:28Z"
+      "pushedAt": "2026-12-17T18:40:17Z"
+    },
+    {
+      "name": "cargo-ndk",
+      "url": "https://github.com/foulfoxhacks/cargo-ndk",
+      "description": "Compile Rust projects with the Android NDK without hassle",
+      "language": "Rust",
+      "homepage": "https://lib.rs/crates/cargo-ndk",
+      "fork": true,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-17T18:29:59Z"
+    },
+    {
+      "name": "OpenRadio-Network",
+      "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
+      "description": "A free, open-source, community-powered global radio network for system discovery, live listening, reference data, interactive mapping, receiver sharing, and developer APIs.",
+      "language": "Rust",
+      "homepage": "https://openradio.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-17T18:28:26Z"
+    },
+    {
+      "name": "Rank-Math-for-NextJS",
+      "url": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS",
+      "description": "Independent Next.js App Router port of Rank Math SEO 1.0.275 concepts and runtime surfaces.",
+      "language": "TypeScript",
+      "homepage": "https://foulfoxhacks.dev/tools/rank-math-nextjs/",
+      "fork": false,
+      "archived": false,
+      "stars": 2,
+      "pushedAt": "2026-12-17T18:27:45Z"
+    },
+    {
+      "name": "ExpandVRC-Feedback",
+      "url": "https://github.com/foulfoxhacks/ExpandVRC-Feedback",
+      "description": "Report problems and suggest ideas for ExpandVRC Companion",
+      "language": "",
+      "homepage": "https://expandvrc.foulfoxhacks.dev/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-17T17:51:20Z"
+    },
+    {
+      "name": "SyncifyX",
+      "url": "https://github.com/foulfoxhacks/SyncifyX",
+      "description": "Review-first YouTube Music likes to Spotify migration workflow.",
+      "language": "TypeScript",
+      "homepage": "https://akasammythepuppy.me/work/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-17T10:26:06Z"
+    },
+    {
+      "name": "social-poller",
+      "url": "https://github.com/foulfoxhacks/social-poller",
+      "description": "Cloudflare Worker for source-labeled social statistics, authorized aggregate imports, exact profile lookup and embeddable widgets. No social-page scraping.",
+      "language": "TypeScript",
+      "homepage": "https://socialpoller.mellozone.site",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-17T09:34:59Z"
+    },
+    {
+      "name": "mellozone-android",
+      "url": "https://github.com/foulfoxhacks/mellozone-android",
+      "description": "Native Android app for mellozone.site: Rust engine + Jetpack Compose UI (com.foulfoxhacks.mellozone)",
+      "language": "Kotlin",
+      "homepage": "",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-17T09:27:05Z"
+    },
+    {
+      "name": "TikCord-Presence",
+      "url": "https://github.com/foulfoxhacks/TikCord-Presence",
+      "description": "Mirror TikTok LIVE state into Discord Rich Presence.",
+      "language": "TypeScript",
+      "homepage": "https://foulfoxhacks.dev/tools/tikcord/",
+      "fork": false,
+      "archived": false,
+      "stars": 1,
+      "pushedAt": "2026-12-17T09:13:20Z"
+    },
+    {
+      "name": "SDRNova-T25",
+      "url": "https://github.com/foulfoxhacks/SDRNova-T25",
+      "description": "An Android Built Trunking Scanner App for Android - Because SDRTrunk didn't exist in APK form!",
+      "language": "Kotlin",
+      "homepage": "https://sdrnova.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 1,
+      "pushedAt": "2026-12-17T08:39:57Z"
+    },
+    {
+      "name": "betteryts-vrchat",
+      "url": "https://github.com/foulfoxhacks/betteryts-vrchat",
+      "description": "BetterYTS by FoulFoxHacks for VRChat: in-world ad-free YouTube search, ProTV adapter and Unity editor tools (VPM packages).",
+      "language": "C#",
+      "homepage": "https://vpm.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-17T04:19:00Z"
+    },
+    {
+      "name": "Ametherian-NodeJS",
+      "url": "https://github.com/foulfoxhacks/Ametherian-NodeJS",
+      "description": "Modular Node.js and TypeScript infrastructure for SSRF-aware HTTP, webhook verification, bounded input validation, resilience, observability, and security tooling. Unpublished preview releases.",
+      "language": "HTML",
+      "homepage": "https://ametherian.foulfoxhacks.dev/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-11T00:12:17Z"
     },
     {
       "name": "vpm",
@@ -69,17 +179,6 @@
       "pushedAt": "2026-12-03T17:50:51Z"
     },
     {
-      "name": "mellozone-android",
-      "url": "https://github.com/foulfoxhacks/mellozone-android",
-      "description": "Native Android app for mellozone.site: Rust engine + Jetpack Compose UI (com.foulfoxhacks.mellozone)",
-      "language": "Kotlin",
-      "homepage": "",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-03T17:50:23Z"
-    },
-    {
       "name": "BetterYTS-Ecosystem",
       "url": "https://github.com/foulfoxhacks/BetterYTS-Ecosystem",
       "description": "Proposed feature and implementation and release notice, public facing repo for indexing/visibility notice and proof.  [CODE ISNT HOSTED HERE, ITS IN ITS RESPECTIVE RELEASE REPOS]",
@@ -89,17 +188,6 @@
       "archived": false,
       "stars": 0,
       "pushedAt": "2026-12-03T17:50:20Z"
-    },
-    {
-      "name": "social-poller",
-      "url": "https://github.com/foulfoxhacks/social-poller",
-      "description": "Cloudflare Worker for source-labeled social statistics, authorized aggregate imports, exact profile lookup and embeddable widgets. No social-page scraping.",
-      "language": "TypeScript",
-      "homepage": "https://socialpoller.mellozone.site",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-03T17:49:55Z"
     },
     {
       "name": "Temperature-Converter-But-Its-GAY",
@@ -122,83 +210,6 @@
       "archived": false,
       "stars": 2,
       "pushedAt": "2026-12-03T17:49:11Z"
-    },
-    {
-      "name": "SDRNova-T25",
-      "url": "https://github.com/foulfoxhacks/SDRNova-T25",
-      "description": "An Android Built Trunking Scanner App for Android - Because SDRTrunk didn't exist in APK form!",
-      "language": "Kotlin",
-      "homepage": "https://sdrnova.foulfoxhacks.dev",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-03T17:47:26Z"
-    },
-    {
-      "name": "betteryts",
-      "url": "https://github.com/foulfoxhacks/betteryts",
-      "description": "BetterYTS by FoulFoxHacks — ad-free YouTube search API + front page with SponsorBlock, DeArrow, Return YouTube Dislike and VRChat redirects. Runs on Cloudflare Workers.",
-      "language": "JavaScript",
-      "homepage": "https://yts.foulfoxhacks.dev",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-03T17:16:02Z"
-    },
-    {
-      "name": "cargo-ndk",
-      "url": "https://github.com/foulfoxhacks/cargo-ndk",
-      "description": "Compile Rust projects with the Android NDK without hassle",
-      "language": "Rust",
-      "homepage": "https://lib.rs/crates/cargo-ndk",
-      "fork": true,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-11-26T11:32:47Z"
-    },
-    {
-      "name": "betteryts-vrchat",
-      "url": "https://github.com/foulfoxhacks/betteryts-vrchat",
-      "description": "BetterYTS by FoulFoxHacks for VRChat: in-world ad-free YouTube search, ProTV adapter and Unity editor tools (VPM packages).",
-      "language": "C#",
-      "homepage": "https://vpm.foulfoxhacks.dev",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-11-21T22:07:03Z"
-    },
-    {
-      "name": "SyncifyX",
-      "url": "https://github.com/foulfoxhacks/SyncifyX",
-      "description": "Review-first YouTube Music likes to Spotify migration workflow.",
-      "language": "TypeScript",
-      "homepage": "https://akasammythepuppy.me/work/",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-09-07T21:50:02Z"
-    },
-    {
-      "name": "Rank-Math-for-NextJS",
-      "url": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS",
-      "description": "Independent Next.js App Router port of Rank Math SEO 1.0.275 concepts and runtime surfaces.",
-      "language": "TypeScript",
-      "homepage": "https://foulfoxhacks.dev/tools/rank-math-nextjs/",
-      "fork": false,
-      "archived": false,
-      "stars": 1,
-      "pushedAt": "2026-09-07T21:49:53Z"
-    },
-    {
-      "name": "TikCord-Presence",
-      "url": "https://github.com/foulfoxhacks/TikCord-Presence",
-      "description": "Mirror TikTok LIVE state into Discord Rich Presence.",
-      "language": "TypeScript",
-      "homepage": "https://foulfoxhacks.dev/tools/tikcord/",
-      "fork": false,
-      "archived": false,
-      "stars": 1,
-      "pushedAt": "2026-09-07T21:49:26Z"
     },
     {
       "name": "SEO-INDEX-VariScripts",

@@ -4,6 +4,7 @@
 import { defineConfig } from '@playwright/test';
 
 const PORT = 4322;
+const BASE = process.env.BASE_URL;
 
 export default defineConfig({
   testDir: 'tools/browser',
@@ -12,11 +13,11 @@ export default defineConfig({
   workers: 4,
   reporter: [['list']],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: BASE ?? `http://localhost:${PORT}`,
     channel: 'chrome',
     colorScheme: 'dark',
   },
-  webServer: {
+  webServer: BASE ? undefined : {
     command: `node node_modules/astro/bin/astro.mjs preview --port ${PORT}`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: true,

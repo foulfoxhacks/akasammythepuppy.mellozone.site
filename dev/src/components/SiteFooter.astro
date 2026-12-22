@@ -95,13 +95,29 @@ const focus = projects.filter((tool) => 'focus' in tool && tool.focus);
   </div>
   <div class="frame footer-base">
     <p class="made">Made with <span aria-label="love" role="img">❤️</span> by Sammy The Femboy Puppy</p>
-    <p>{SITE_NAME} sets no cookies and loads no analytics.</p>
+    <p>{SITE_NAME} sets no cookies and loads no analytics. <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <button class="privacy-open" data-privacy-open hidden type="button">Privacy choices</button></p>
     <p translate="no">© {year} Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</p>
     <p class="to-top"><a href="#main">Back to top</a></p>
   </div>
 </footer>
 
 <style>
+  .privacy-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .privacy-open:hover,
+  .privacy-open:focus-visible {
+    color: var(--accent-ink);
+  }
+
   .site-footer {
     background: var(--surface);
     font-size: var(--text-sm);

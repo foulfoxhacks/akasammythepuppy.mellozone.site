@@ -3,6 +3,8 @@
 // profile link that is already in the HTML stays. With tracks, a second copy of the list (hidden
 // from assistive technology and the tab order) follows the first, so the strip can loop.
 
+import { PRIVACY_EVENT, liveExtrasAllowed } from './privacy-choices';
+
 type Track = { title: string; artists: string; album: string; image: string; url: string; playedAt?: string };
 type Answer = { configured: boolean; nowPlaying: Track | null; tracks: Track[] };
 
@@ -25,7 +27,8 @@ function item(track: Track, live: boolean) {
   const link = document.createElement('a');
   link.href = track.url;
   link.rel = 'noopener';
-  if (track.image) {
+  // Album covers come from Spotify's image server, so they wait for the visitor's privacy choice.
+  if (track.image && liveExtrasAllowed()) {
     const image = document.createElement('img');
     image.src = track.image;
     image.alt = '';
@@ -89,4 +92,5 @@ export function setupNowPlaying() {
   }, { rootMargin: '200px' });
   observer.observe(section);
   window.addEventListener('pagehide', () => clearInterval(timer));
+  window.addEventListener(PRIVACY_EVENT, () => section.classList.contains('has-tracks') && load());
 }

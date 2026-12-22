@@ -8,6 +8,11 @@
       "lastSuccess": "2026-12-22"
     },
     {
+      "id": "vrchat-developer-updates",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
       "id": "creator-companion",
       "ok": true,
       "lastSuccess": "2026-12-22"
@@ -38,12 +43,32 @@
       "lastSuccess": "2026-12-22"
     },
     {
+      "id": "road-to-vr",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "uploadvr",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "flayrah",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
       "id": "unity-blog",
       "ok": true,
       "lastSuccess": "2026-12-22"
     },
     {
       "id": "discord-blog",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "discordjs",
       "ok": true,
       "lastSuccess": "2026-12-22"
     },
@@ -85,6 +110,12 @@
   ],
   "items": [
     {
+      "source": "road-to-vr",
+      "title": "‘GTA VI’ Comes to VR in Unofficial Mod (and why you might want to wait)",
+      "url": "https://roadtovr.com/gta-vi-pc-vr-mod-quest-3/",
+      "date": "2026-12-21"
+    },
+    {
       "source": "github-changelog",
       "title": "Claude Opus 5.6 and Claude Sonnet 5.6 in GitHub Copilot",
       "url": "https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/",
@@ -115,15 +146,15 @@
       "date": "2026-12-21"
     },
     {
-      "source": "threejs",
-      "title": "three.js r188",
-      "url": "https://github.com/mrdoob/three.js/releases/tag/r188",
+      "source": "road-to-vr",
+      "title": "Road to VR’s Favorite VR Games of 2026",
+      "url": "https://roadtovr.com/best-vr-games-2026-quest-3-psvr-2-steamvr/",
       "date": "2026-12-21"
     },
     {
-      "source": "vrcfury",
-      "title": "VRCFury v1.1562.0",
-      "url": "https://github.com/VRCFury/VRCFury/releases/tag/com.vrcfury.vrcfury%2F1.1562.0",
+      "source": "threejs",
+      "title": "three.js r188",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r188",
       "date": "2026-12-21"
     },
     {
@@ -139,9 +170,39 @@
       "date": "2026-12-20"
     },
     {
+      "source": "uploadvr",
+      "title": "CNN’s The Vanishing Edge Takes You To The Top Of The World In Apple Immersive Video",
+      "url": "https://www.uploadvr.com/cnns-the-vanishing-edge-takes-you-to-the-top-of-the-world-in-apple-immersive-video/",
+      "date": "2026-12-19"
+    },
+    {
+      "source": "uploadvr",
+      "title": "Meta's Realistic Hologram Avatars Begin Rolling Out On Meta Ray-Ban Display In The US",
+      "url": "https://www.uploadvr.com/metas-realistic-hologram-avatars-begin-rolling-out-on-meta-ray-ban-display-in-the-us/",
+      "date": "2026-12-19"
+    },
+    {
+      "source": "flayrah",
+      "title": "Three movie reviews, plus less-known upcoming titles for 2027",
+      "url": "https://www.flayrah.com/9676/three-movie-reviews-plus-less-known-upcoming-titles-2027",
+      "date": "2026-12-19"
+    },
+    {
+      "source": "uploadvr",
+      "title": "HBO Max, Paramount+, AMC+ & More Arrive On Quest, Peacock Gets 3D Movies",
+      "url": "https://www.uploadvr.com/hbo-max-paramount-amc-more-arrive-on-quest-peacock-gets-3d-movies/",
+      "date": "2026-12-18"
+    },
+    {
       "source": "unity-blog",
       "title": "How Elm Park Labs used AI to put experts in charge of VR training",
       "url": "https://unity.com/blog/elm-park-labs-vr-training",
+      "date": "2026-12-18"
+    },
+    {
+      "source": "road-to-vr",
+      "title": "New 3D Movies Land on Quest via Peacock as Meta Prepares for VR Glasses",
+      "url": "https://roadtovr.com/quest-3d-movies-peacock-app-vr-glasses/",
       "date": "2026-12-18"
     },
     {
@@ -149,6 +210,24 @@
       "title": "Observing BGP during an RPKI outage",
       "url": "https://blog.cloudflare.com/bgp-during-rpki-outage/",
       "date": "2026-12-18"
+    },
+    {
+      "source": "uploadvr",
+      "title": "Real VR Fishing Kicks Off Holiday Event This Week On Quest & PC VR",
+      "url": "https://www.uploadvr.com/real-vr-fishing-kicks-off-holiday-event-this-week-on-quest-pc-vr/",
+      "date": "2026-12-18"
+    },
+    {
+      "source": "road-to-vr",
+      "title": "Apple Reportedly Scales Back Vision Pro Sales as Store Availability Vanishes",
+      "url": "https://roadtovr.com/apple-vision-pro-scaled-back-store-availablity-discontinued/",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "vrchat-developer-updates",
+      "title": "Developer Update - 17 December 2026",
+      "url": "https://ask.vrchat.com/t/developer-update-17-december-2026/49720",
+      "date": "2026-12-17"
     },
     {
       "source": "unity-blog",
@@ -164,14 +243,14 @@
     },
     {
       "source": "modular-avatar",
-      "title": "Modular Avatar 1.20.0",
-      "url": "https://github.com/bdunderscore/modular-avatar/releases/tag/1.20.0",
+      "title": "Modular Avatar 1.20.1",
+      "url": "https://github.com/bdunderscore/modular-avatar/releases/tag/1.20.1",
       "date": "2026-12-17"
     },
     {
-      "source": "modular-avatar",
-      "title": "Modular Avatar 1.20.1",
-      "url": "https://github.com/bdunderscore/modular-avatar/releases/tag/1.20.1",
+      "source": "flayrah",
+      "title": "Multiple furry conventions hit by security breaches, attendee data leaked",
+      "url": "https://www.flayrah.com/9678/multiple-furry-conventions-hit-security-breaches-attendee-data-leaked",
       "date": "2026-12-17"
     },
     {
@@ -193,16 +272,16 @@
       "date": "2026-12-16"
     },
     {
+      "source": "flayrah",
+      "title": "Growl: New York City's furry rave party",
+      "url": "https://www.flayrah.com/9675/growl-new-york-citys-furry-rave-party",
+      "date": "2026-12-16"
+    },
+    {
       "source": "cloudflare-blog",
       "title": "You can't leak an OIDC token your Worker never sees: OIDC bindings for Workers",
       "url": "https://blog.cloudflare.com/oidc-workers-bindings/",
       "date": "2026-12-16"
-    },
-    {
-      "source": "vrc-get",
-      "title": "vrc-get and ALCOM gui-v1.2.0-beta.7",
-      "url": "https://github.com/vrc-get/vrc-get/releases/tag/gui-v1.2.0-beta.7",
-      "date": "2026-12-15"
     },
     {
       "source": "discord-blog",
@@ -217,6 +296,12 @@
       "date": "2026-12-14"
     },
     {
+      "source": "flayrah",
+      "title": "Red Fox: The sad death of Lt. Fox Vixen",
+      "url": "https://www.flayrah.com/9674/red-fox-sad-death-lt-fox-vixen",
+      "date": "2026-12-12"
+    },
+    {
       "source": "astro-blog",
       "title": "Astro 7.5",
       "url": "https://astro.build/blog/astro-750/",
@@ -229,16 +314,22 @@
       "date": "2026-12-09"
     },
     {
-      "source": "poiyomi",
-      "title": "Poiyomi Toon 10.0.31",
-      "url": "https://github.com/poiyomi/PoiyomiToonShader/releases/tag/v10.0.31",
-      "date": "2026-12-06"
+      "source": "discord-blog",
+      "title": "Discover the Checkpoint Lab: Discover Your 2026 Stats & Cook Up a Unique Character",
+      "url": "https://discord.com/blog/checkpoint-2026-discover-your-stats-cook-up-a-unique-character",
+      "date": "2026-12-08"
     },
     {
       "source": "poiyomi",
       "title": "Poiyomi Toon 10.0.32",
       "url": "https://github.com/poiyomi/PoiyomiToonShader/releases/tag/v10.0.32",
       "date": "2026-12-06"
+    },
+    {
+      "source": "vrchat-developer-updates",
+      "title": "Developer Update - 3 December 2026",
+      "url": "https://ask.vrchat.com/t/developer-update-3-december-2026/49498",
+      "date": "2026-12-03"
     },
     {
       "source": "search-central",
@@ -259,9 +350,27 @@
       "date": "2026-11-30"
     },
     {
+      "source": "discord-blog",
+      "title": "Black Friday Has Taken Over Discord",
+      "url": "https://discord.com/blog/black-friday-2026",
+      "date": "2026-11-24"
+    },
+    {
+      "source": "vrchat-developer-updates",
+      "title": "Beyond 2e: VRChat Edition Black Friday / Cyber Monday deal!",
+      "url": "https://ask.vrchat.com/t/beyond-2e-vrchat-edition-black-friday-cyber-monday-deal/49453",
+      "date": "2026-11-23"
+    },
+    {
       "source": "creator-companion",
       "title": "Creator Companion 2.5.0 Beta 3",
       "url": "https://github.com/vrchat-community/creator-companion/releases/tag/2.5.0-beta.3",
+      "date": "2026-11-19"
+    },
+    {
+      "source": "vrchat-developer-updates",
+      "title": "Developer Update - 19 November 2026",
+      "url": "https://ask.vrchat.com/t/developer-update-19-november-2026/49409",
       "date": "2026-11-19"
     },
     {
@@ -271,10 +380,10 @@
       "date": "2026-11-16"
     },
     {
-      "source": "discord-blog",
-      "title": "Discord Patch Notes: November 9, 2026",
-      "url": "https://discord.com/blog/discord-patch-notes-november-9-2026",
-      "date": "2026-11-09"
+      "source": "discordjs",
+      "title": "discord.js 14.28.1",
+      "url": "https://github.com/discordjs/discord.js/releases/tag/14.28.1",
+      "date": "2026-11-03"
     },
     {
       "source": "web-dev",
@@ -289,22 +398,10 @@
       "date": "2026-10-31"
     },
     {
-      "source": "threejs",
-      "title": "three.js r187",
-      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
-      "date": "2026-10-30"
-    },
-    {
       "source": "liltoon",
       "title": "lilToon 2.4.1",
       "url": "https://github.com/lilxyzw/lilToon/releases/tag/2.4.1",
       "date": "2026-10-20"
-    },
-    {
-      "source": "liltoon",
-      "title": "lilToon 2.4.0",
-      "url": "https://github.com/lilxyzw/lilToon/releases/tag/2.4.0",
-      "date": "2026-10-19"
     },
     {
       "source": "astro-blog",
@@ -317,12 +414,6 @@
       "title": "Experimental soft navigation metrics now available in CrUX",
       "url": "https://web.dev/blog/crux-experimental-soft-navs?hl=en",
       "date": "2026-10-13"
-    },
-    {
-      "source": "discord-blog",
-      "title": "Discord Patch Notes: October 6, 2026",
-      "url": "https://discord.com/blog/discord-patch-notes-october-6-2026",
-      "date": "2026-10-06"
     },
     {
       "source": "web-dev",

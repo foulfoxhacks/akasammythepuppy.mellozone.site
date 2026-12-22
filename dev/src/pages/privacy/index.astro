@@ -1,0 +1,100 @@
+---
+// What foulfoxhacks.dev does with information about visitors, described from how the site is built:
+// astro.config.mjs (the CSP's outside origins), wrangler.jsonc (logs), src/scripts/privacy-choices.ts,
+// src/lib/display.ts and worker/src/spotify.js. When any of those changes, change this page.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import RuledSection from '../../components/RuledSection.astro';
+import { EMAIL, SITE_NAME } from '../../lib/profile';
+import { CREATOR_SITE } from '../../lib/shared';
+import { formatDate } from '../../lib/content';
+import { DISPLAY_STORAGE_KEY } from '../../lib/display';
+import { PRIVACY_STORAGE_KEY } from '../../scripts/privacy-choices';
+import { CREATOR_PRIVACY_PATH, POLICY_EFFECTIVE } from '../../lib/legal';
+
+const effective = formatDate(new Date(`${POLICY_EFFECTIVE}T12:00:00Z`));
+---
+
+<BaseLayout
+  breadcrumbs={[['Privacy', '/privacy/']]}
+  description={`How ${SITE_NAME} handles information about visitors: no cookies, no analytics, two optional live extras, and Global Privacy Control honoured.`}
+  keywords={['privacy policy', 'Global Privacy Control', 'cookies', SITE_NAME]}
+  reading
+  title={`Privacy policy | ${SITE_NAME}`}
+>
+  <PageHead kind="Policy" standfirst={`${SITE_NAME} sets no cookies, loads no analytics and has no accounts or forms.`} title="Privacy policy">
+    <p class="label">Effective <time datetime={POLICY_EFFECTIVE}>{effective}</time>. Questions go to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+  </PageHead>
+
+  <RuledSection id="summary" title="Summary">
+    <div class="prose">
+      <ul>
+        <li>No cookies, no analytics, no advertising, no accounts, no sign-ups and no forms.</li>
+        <li>Two optional live extras connect to other companies, and only if you allow them in Privacy choices: Sammy's Discord status and the Spotify album covers.</li>
+        <li>When your browser sends Global Privacy Control, the live extras stay off and you are not asked.</li>
+        <li>Personal information is not sold, rented or shared for advertising.</li>
+      </ul>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="hosting" title="Hosting">
+    <div class="prose">
+      <p>
+        The site runs on Cloudflare. To deliver pages and protect the site, Cloudflare processes the technical details every web request carries: your IP address, your browser's user agent, the page you asked for and the page that linked to it. One request in ten is logged for troubleshooting and kept under Cloudflare's standard retention.
+      </p>
+      <p>Fonts, pictures and scripts are served from this site itself.</p>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="live-extras" title="Live extras">
+    <div class="prose">
+      <p>Both are off until you allow them, and you can change your answer at any time with Privacy choices at the foot of every page.</p>
+      <ul>
+        <li>
+          <strong>Discord status</strong>, on the home page: your browser connects to <a href="https://github.com/Phineas/lanyard" rel="noopener">Lanyard</a> (api.lanyard.rest), which publishes Sammy's own Discord presence. Lanyard receives your IP address and user agent like any website you visit. Only the status text is shown.
+        </li>
+        <li>
+          <strong>Spotify album covers</strong>, in the recently played strip above the footer: your browser loads the pictures from Spotify's image server (i.scdn.co). The track list itself comes from this site, which reads Sammy's own listening history from Spotify; your browser never talks to Spotify's API, and Spotify is not told who you are.
+        </li>
+      </ul>
+      <p>Without your permission the strip still lists the tracks, without covers, and the home page says the live status is off.</p>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="your-browser" title="Stored in your browser">
+    <div class="prose">
+      <p>The site keeps two small settings in your browser's local storage. They never leave your device.</p>
+      <ul>
+        <li><code>{PRIVACY_STORAGE_KEY}</code>: your answer in Privacy choices.</li>
+        <li><code>{DISPLAY_STORAGE_KEY}</code>: the display settings you pick (theme, text size, spacing, font, link underlines and motion), only after you change one.</li>
+      </ul>
+      <p>Clearing this site's data in your browser removes both.</p>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="gpc" title="Global Privacy Control">
+    <div class="prose">
+      <p>
+        When your browser sends a <a href="https://globalprivacycontrol.org/" rel="noopener">Global Privacy Control</a> signal, the site treats it as a no to the live extras: they stay off, the banner does not ask, and Privacy choices says why.
+      </p>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="links" title="Links and the reading list">
+    <div class="prose">
+      <p>
+        The reading list on the <a href="/blog/">blog</a> is read from public feeds by a scheduled job, not by your browser. Its cards and the project pages link to other websites, such as GitHub, VRChat and Discord; when you follow a link, that site's own privacy policy applies.
+      </p>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="elsewhere" title="Children, changes and contact">
+    <div class="prose">
+      <p>The site does not knowingly collect information from anyone, including children.</p>
+      <p>When this policy changes, its effective date moves and the change is recorded in the <a href="/changelog/">changelog</a>.</p>
+      <p>
+        Questions: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. Sammy's creator site, which works differently, has <a href={`${CREATOR_SITE}${CREATOR_PRIVACY_PATH}`}>its own privacy policy</a>.
+      </p>
+    </div>
+  </RuledSection>
+</BaseLayout>

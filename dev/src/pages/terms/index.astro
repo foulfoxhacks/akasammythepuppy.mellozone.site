@@ -1,0 +1,83 @@
+---
+// The terms for foulfoxhacks.dev. The passages shared with the creator site's terms are quoted from
+// src/lib/legal.ts, which names their source; the rest describes this site as it is built.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import RuledSection from '../../components/RuledSection.astro';
+import { EMAIL, SITE_NAME } from '../../lib/profile';
+import { CREATOR_SITE } from '../../lib/shared';
+import { formatDate } from '../../lib/content';
+import {
+  CREATOR_TERMS_PATH,
+  POLICY_EFFECTIVE,
+  TERMS_ACCEPTABLE_USE,
+  TERMS_DISCLAIMER,
+  TERMS_LAW,
+  TERMS_LIABILITY,
+  TERMS_LINKS,
+  TERMS_REUSE
+} from '../../lib/legal';
+
+const effective = formatDate(new Date(`${POLICY_EFFECTIVE}T12:00:00Z`));
+---
+
+<BaseLayout
+  breadcrumbs={[['Terms', '/terms/']]}
+  description={`The terms for using ${SITE_NAME}, Sammy's developer site: licenses for the projects, acceptable use, and the disclaimer.`}
+  keywords={['terms of service', 'software license', SITE_NAME]}
+  reading
+  title={`Terms of service | ${SITE_NAME}`}
+>
+  <PageHead kind="Policy" standfirst={`The terms for using ${SITE_NAME}, the developer site of Sammy (foulfoxhacks).`} title="Terms of service">
+    <p class="label">Effective <time datetime={POLICY_EFFECTIVE}>{effective}</time>.</p>
+  </PageHead>
+
+  <RuledSection id="using" title="Using the site">
+    <div class="prose">
+      <p>
+        By using {SITE_NAME} you agree to these terms and to the <a href="/privacy/">privacy policy</a>. The site presents Sammy's software projects, releases, case studies and writing. It has no visitor accounts and offers no paid services.
+      </p>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="licenses" title="Software and licenses">
+    <div class="prose">
+      <p>
+        Each project's page names its license, read from its repository. The license in the repository governs that code and its releases. A project marked "Not open source" has no public license.
+      </p>
+      <p>{TERMS_REUSE}</p>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="content" title="Content">
+    <div class="prose">
+      <p>
+        The writing, logo and branding on this site belong to Sammy. You are welcome to link to any page and share it with credit. Names and marks of other projects and platforms belong to their owners, and the reading list's entries belong to the sites they link to.
+      </p>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="acceptable-use" title="Acceptable use">
+    <div class="prose">
+      <ul>{TERMS_ACCEPTABLE_USE.map((rule) => <li>{rule}</li>)}</ul>
+      <p>{TERMS_LINKS}</p>
+    </div>
+  </RuledSection>
+
+  <RuledSection id="disclaimer" title="Disclaimer and liability">
+    <div class="prose">
+      {TERMS_DISCLAIMER.map((paragraph) => <p>{paragraph}</p>)}
+      {TERMS_LIABILITY.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </RuledSection>
+
+  <RuledSection id="law" title="Law, changes and contact">
+    <div class="prose">
+      {TERMS_LAW.map((paragraph) => <p>{paragraph}</p>)}
+      <p>When these terms change, their effective date moves and the change is recorded in the <a href="/changelog/">changelog</a>.</p>
+      <p>
+        Questions: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. Sammy's creator work is covered by <a href={`${CREATOR_SITE}${CREATOR_TERMS_PATH}`}>the creator site's terms</a>.
+      </p>
+    </div>
+  </RuledSection>
+</BaseLayout>

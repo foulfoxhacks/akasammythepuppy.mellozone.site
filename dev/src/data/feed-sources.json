@@ -6,6 +6,14 @@
       "title": "VRChat and avatars"
     },
     {
+      "id": "vr",
+      "title": "Virtual reality"
+    },
+    {
+      "id": "fandom",
+      "title": "Furry fandom"
+    },
+    {
       "id": "engines",
       "title": "Unity"
     },
@@ -26,7 +34,24 @@
       "feed": "https://hello.vrchat.com/blog/rss.xml",
       "topic": "vrchat",
       "kind": "articles",
-      "projects": ["betteryts-vrchat", "expandvrc", "unitycord"]
+      "projects": [
+        "betteryts-vrchat",
+        "expandvrc",
+        "unitycord"
+      ]
+    },
+    {
+      "id": "vrchat-developer-updates",
+      "name": "VRChat Developer Updates",
+      "site": "https://ask.vrchat.com/c/official/31",
+      "feed": "https://ask.vrchat.com/c/official/31.rss",
+      "topic": "vrchat",
+      "kind": "articles",
+      "projects": [
+        "betteryts-vrchat",
+        "expandvrc",
+        "unitycord"
+      ]
     },
     {
       "id": "creator-companion",
@@ -36,7 +61,10 @@
       "topic": "vrchat",
       "kind": "releases",
       "prereleases": true,
-      "projects": ["unitycord", "betteryts-vrchat"]
+      "projects": [
+        "unitycord",
+        "betteryts-vrchat"
+      ]
     },
     {
       "id": "vrc-get",
@@ -46,7 +74,10 @@
       "topic": "vrchat",
       "kind": "releases",
       "prereleases": true,
-      "projects": ["unitycord", "betteryts-vrchat"]
+      "projects": [
+        "unitycord",
+        "betteryts-vrchat"
+      ]
     },
     {
       "id": "modular-avatar",
@@ -85,13 +116,43 @@
       "projects": []
     },
     {
+      "id": "road-to-vr",
+      "name": "Road to VR",
+      "site": "https://www.roadtovr.com/",
+      "feed": "https://www.roadtovr.com/feed/",
+      "topic": "vr",
+      "kind": "articles",
+      "projects": []
+    },
+    {
+      "id": "uploadvr",
+      "name": "UploadVR",
+      "site": "https://www.uploadvr.com/",
+      "feed": "https://www.uploadvr.com/rss/",
+      "topic": "vr",
+      "kind": "articles",
+      "projects": []
+    },
+    {
+      "id": "flayrah",
+      "name": "Flayrah",
+      "site": "https://www.flayrah.com/",
+      "feed": "https://www.flayrah.com/rss.xml",
+      "topic": "fandom",
+      "kind": "articles",
+      "projects": []
+    },
+    {
       "id": "unity-blog",
       "name": "Unity blog",
       "site": "https://unity.com/blog",
       "feed": "https://unity.com/blog/rss",
       "topic": "engines",
       "kind": "articles",
-      "projects": ["betteryts-vrchat", "unitycord"]
+      "projects": [
+        "betteryts-vrchat",
+        "unitycord"
+      ]
     },
     {
       "id": "discord-blog",
@@ -100,8 +161,28 @@
       "feed": "https://discord.com/blog/rss.xml",
       "topic": "platforms",
       "kind": "articles",
-      "include": "engineering|developer|patch notes|\\bapi\\b|\\bbots?\\b|\\bapps?\\b|activities|how discord|safety|moderation",
-      "projects": ["mellogram", "mellocord", "tikcord", "unitycord", "pearconnect"]
+      "projects": [
+        "mellogram",
+        "mellocord",
+        "tikcord",
+        "unitycord",
+        "pearconnect"
+      ]
+    },
+    {
+      "id": "discordjs",
+      "name": "discord.js",
+      "site": "https://discord.js.org/",
+      "feed": "https://github.com/discordjs/discord.js/releases.atom",
+      "topic": "platforms",
+      "kind": "releases",
+      "projects": [
+        "mellogram",
+        "mellocord",
+        "tikcord",
+        "unitycord",
+        "pearconnect"
+      ]
     },
     {
       "id": "bluesky-developers",
@@ -119,7 +200,9 @@
       "feed": "https://blog.cloudflare.com/rss/",
       "topic": "platforms",
       "kind": "articles",
-      "projects": ["betteryts"]
+      "projects": [
+        "betteryts"
+      ]
     },
     {
       "id": "github-changelog",
@@ -155,7 +238,10 @@
       "feed": "https://developers.google.com/static/search/blog/feed.xml",
       "topic": "web",
       "kind": "articles",
-      "projects": ["seo-index-variscripts", "rank-math-nextjs"]
+      "projects": [
+        "seo-index-variscripts",
+        "rank-math-nextjs"
+      ]
     },
     {
       "id": "web-dev",
@@ -164,7 +250,9 @@
       "feed": "https://web.dev/static/blog/feed.xml",
       "topic": "web",
       "kind": "articles",
-      "projects": ["seo-index-variscripts"]
+      "projects": [
+        "seo-index-variscripts"
+      ]
     }
   ]
 }

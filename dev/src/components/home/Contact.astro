@@ -27,7 +27,13 @@ import { DISCORD_INVITE } from '../../lib/shared';
 
 <script>
   import { setupPresence } from '../../scripts/presence';
-  setupPresence();
+  import { liveExtrasAllowed, whenLiveExtrasAllowed } from '../../scripts/privacy-choices';
+  // The status comes from Lanyard, another company, so it waits for the visitor's privacy choice.
+  if (!liveExtrasAllowed()) {
+    const activity = document.querySelector<HTMLElement>('[data-presence-activity]');
+    if (activity) activity.textContent = 'Live status is off. Turn on live extras in Privacy choices, at the foot of the page, to see it.';
+  }
+  whenLiveExtrasAllowed(setupPresence);
 </script>
 
 <style>

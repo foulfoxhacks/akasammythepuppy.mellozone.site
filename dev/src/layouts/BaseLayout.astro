@@ -3,6 +3,7 @@ import '../styles/base.css';
 import displayFont from '../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
 import readFont from '../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import SiteHeader from '../components/SiteHeader.astro';
+import PrivacyChoices from '../components/PrivacyChoices.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { APPLY_SAVED } from '../lib/display';
@@ -123,6 +124,7 @@ const structuredData = {
       <slot />
     </main>
     <SiteFooter />
+    <PrivacyChoices />
     <script>
       import { setupCopy } from '../scripts/copy-code';
       setupCopy();

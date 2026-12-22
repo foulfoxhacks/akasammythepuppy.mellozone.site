@@ -10,6 +10,7 @@ import { entryModified, entryPath, published } from './content';
 import { ABOUT_UPDATED } from './about';
 import { CARD, cardPath } from './social-card.mjs';
 import { READING_ITEMS, READING_POLLED } from './reading';
+import { POLICY_EFFECTIVE } from './legal';
 import { GITHUB_POLLED, allReleases } from './directory';
 
 const releaseDates = (slug: string) => allReleases.filter(({ entry }) => entry.project.slug === slug).map(({ release }) => new Date(release.publishedAt));
@@ -96,6 +97,8 @@ export async function indexableRoutes(): Promise<Route[]> {
     { path: '/case-studies/', title: 'Case studies', lastmod: latest(studies.map((study) => study.data.updated)) },
     ...studies.map((study) => ({ path: `/case-studies/${study.data.slug}/`, title: study.data.title, lastmod: study.data.updated })),
     { path: '/changelog/', title: 'Changelog', lastmod: latest(changeDates) },
+    { path: '/privacy/', title: 'Privacy policy', lastmod: new Date(`${POLICY_EFFECTIVE}T12:00:00Z`) },
+    { path: '/terms/', title: 'Terms of service', lastmod: new Date(`${POLICY_EFFECTIVE}T12:00:00Z`) },
     ...changes.map((entry) => ({ path: entryPath('changelog', entry), title: entry.data.title, lastmod: entryModified(entry) }))
   ];
   // The blog index is indexable once it has a published post or a reading list; an empty one is

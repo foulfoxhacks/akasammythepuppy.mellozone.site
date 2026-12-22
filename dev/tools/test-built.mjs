@@ -31,7 +31,7 @@ const decode = (text) => text.replace(/&amp;/g, '&').replace(/&#39;/g, "'").repl
 
 test('the build produced the expected pages', () => {
   const paths = pages.map((page) => page.path).sort();
-  for (const expected of ['/', '/about/', '/tools/', '/case-studies/', '/case-studies/furry-con-archives/', '/blog/', '/changelog/', '/404']) assert.ok(paths.includes(expected), `${expected} is built`);
+  for (const expected of ['/', '/about/', '/tools/', '/case-studies/', '/case-studies/furry-con-archives/', '/blog/', '/changelog/', '/privacy/', '/terms/', '/404']) assert.ok(paths.includes(expected), `${expected} is built`);
 });
 
 for (const page of pages) {
@@ -217,4 +217,14 @@ test('the blog lists the reading list in HTML, links each entry to its source, a
     assert.ok(sitemap.includes('<loc>https://foulfoxhacks.dev/blog/</loc>'), 'and in the sitemap');
   }
   assert.doesNotMatch(blog.html, /<script[^>]+src="https?:\/\/(?!foulfoxhacks\.dev)/, 'no feed brings a script');
+});
+
+test('the privacy banner ships hidden, loads nothing from another company, and every page links the policies', () => {
+  for (const page of pages.filter((entry) => entry.path !== '/404')) {
+    assert.match(page.html, /<section[^>]*data-privacy-banner[^>]*hidden/, `${page.path} ships the banner hidden`);
+    assert.ok(page.html.includes('href="/privacy/"') && page.html.includes('href="/terms/"'), `${page.path} links the privacy policy and terms`);
+    assert.doesNotMatch(page.html, /<(?:script|img|link)[^>]+(?:src|href)="https:\/\/(?:api\.lanyard\.rest|i\.scdn\.co|cdn\.discordapp\.com)/, `${page.path} loads no live extra before the visitor allows it`);
+  }
+  const privacy = pages.find((page) => page.path === '/privacy/');
+  for (const fact of ['Global Privacy Control', 'foulfoxhacks:privacy', 'sammy-display', 'api.lanyard.rest', 'i.scdn.co']) assert.ok(privacy.html.includes(fact), `the privacy policy names ${fact}`);
 });

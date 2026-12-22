@@ -1,0 +1,131 @@
+---
+// The privacy banner: asks once whether the live extras (the Discord status and the Spotify album
+// covers) may connect to Lanyard and Spotify. Hidden in the HTML and opened by script, so a
+// visitor without JavaScript, or a crawler, gets the whole page and no third-party connection.
+// Behaviour: src/scripts/privacy-choices.ts.
+---
+
+<section aria-labelledby="privacy-banner-title" class="privacy-banner" data-privacy-banner hidden>
+  <div class="privacy-head">
+    <p class="label" id="privacy-banner-title">Privacy choices</p>
+    <button aria-label="Close privacy choices" class="privacy-close" data-privacy-close type="button">
+      <svg aria-hidden="true" height="14" viewBox="0 0 14 14" width="14"><path d="M2 2l10 10M12 2L2 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+    </button>
+  </div>
+  <p>
+    This site sets no cookies and loads no analytics. Two live extras connect to other companies if you allow them: Sammy's Discord status, from Lanyard, and the album covers in the Spotify strip, from Spotify.
+  </p>
+  <p class="privacy-gpc" data-privacy-gpc hidden>Your browser sends Global Privacy Control, so they stay off.</p>
+  <p class="label privacy-state" data-privacy-state></p>
+  <div class="privacy-actions" data-privacy-actions>
+    <button class="privacy-button is-primary" data-privacy-choose="on" type="button">Allow live extras</button>
+    <button class="privacy-button" data-privacy-choose="off" type="button">Keep them off</button>
+  </div>
+  <a class="privacy-more" href="/privacy/">Privacy policy</a>
+</section>
+
+<script>
+  import { setupPrivacyChoices } from '../scripts/privacy-choices';
+  setupPrivacyChoices();
+</script>
+
+<style>
+  .privacy-banner {
+    position: fixed;
+    z-index: var(--z-dialog);
+    left: max(var(--space-4), env(safe-area-inset-left));
+    bottom: max(var(--space-4), env(safe-area-inset-bottom));
+    display: grid;
+    gap: var(--space-3);
+    width: min(25rem, calc(100vw - var(--space-4) * 2));
+    padding: var(--space-5);
+    border: var(--rule-strong);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.7);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .privacy-banner[hidden] {
+    display: none;
+  }
+
+  .privacy-banner p {
+    margin: 0;
+  }
+
+  .privacy-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .privacy-close {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+
+  .privacy-close:hover,
+  .privacy-close:focus-visible {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+
+  .privacy-gpc {
+    color: var(--accent-ink);
+  }
+
+  .privacy-state {
+    color: var(--ink-3);
+  }
+
+  .privacy-state:empty {
+    display: none;
+  }
+
+  .privacy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .privacy-actions[hidden] {
+    display: none;
+  }
+
+  .privacy-button {
+    min-height: 2.5rem;
+    padding: 0.4rem 1rem;
+    border: var(--rule-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .privacy-button.is-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--obsidian);
+  }
+
+  .privacy-button:hover,
+  .privacy-button:focus-visible {
+    border-color: var(--accent);
+  }
+
+  .privacy-more {
+    width: fit-content;
+    color: var(--ink-2);
+  }
+</style>

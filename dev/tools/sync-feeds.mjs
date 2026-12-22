@@ -55,7 +55,7 @@ for (const source of config.sources) {
   }
 }
 
-const items = selectItems(bySource, { today, kinds: new Map(config.sources.map((source) => [source.id, source.kind])) });
+const items = selectItems(bySource, { today, perRelease: 1, kinds: new Map(config.sources.map((source) => [source.id, source.kind])) });
 const output = ItemsFile.parse({
   polledAt: today,
   about: 'Written by tools/sync-feeds.mjs from the feeds in feed-sources.json. Titles, addresses and dates only.',

@@ -1,6 +1,10 @@
 {
-  "about": "The public feeds behind the reading list on /blog/. Each source publishes its own RSS or Atom feed for anyone to read; tools/sync-feeds.mjs reads them and writes src/data/feed-items.json. Only titles, links, dates and the source are kept, never the articles themselves. `projects` names the project records (astro/src/data/projects.json) a source matters to.",
+  "about": "The public feeds behind the reading list on /blog/. Each source publishes its own RSS or Atom feed for anyone to read, or, for a blog without one (format \"sitemap\"), a sitemap whose post pages carry their own share tags; tools/sync-feeds.mjs reads them and writes src/data/feed-items.json. Only titles, links, dates, banner images and the source are kept, never the articles themselves. `projects` names the project records (astro/src/data/projects.json) a source matters to.",
   "topics": [
+    {
+      "id": "mellozone",
+      "title": "Mello Zone community"
+    },
     {
       "id": "vrchat",
       "title": "VRChat and avatars"
@@ -27,6 +31,28 @@
     }
   ],
   "sources": [
+    {
+      "id": "mellozone-blog",
+      "name": "Mello Zone blog",
+      "site": "https://mellozone.site/blog",
+      "feed": "https://mellozone.site/blog/feed.xml",
+      "topic": "mellozone",
+      "kind": "articles",
+      "evergreen": true,
+      "projects": []
+    },
+    {
+      "id": "mellozone-community-blog",
+      "name": "Mello Zone Community Blogpost",
+      "site": "https://blog.mellozone.site/blog",
+      "feed": "https://blog.mellozone.site/sitemap.xml",
+      "topic": "mellozone",
+      "kind": "articles",
+      "format": "sitemap",
+      "pathPrefix": "/blog",
+      "evergreen": true,
+      "projects": []
+    },
     {
       "id": "vrchat-blog",
       "name": "VRChat blog",

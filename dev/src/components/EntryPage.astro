@@ -19,9 +19,11 @@ interface Props {
 
 const { collection, entry, newer, older } = Astro.props;
 const { Content, headings } = await render(entry);
-// The table of contents: the article's own section headings, so it can never list a section the
-// article does not have.
-const contents = headings.filter((heading) => heading.depth === 2);
+// "On this page": the article's own section headings and their subsections, so it can never list a
+// section the article does not have. Laid out like the Mello Zone community blog's posts: a sticky
+// list beside the article on wide screens, above it on narrow ones.
+const contents = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const sections = contents.filter((heading) => heading.depth === 2).length;
 const section = collection === 'blog' ? 'Blog' : 'Changelog';
 const path = entryPath(collection, entry);
 const card = socialCard(path, entry.data.title);
@@ -86,13 +88,13 @@ const articleNode = {
         </figure>
       )
     }
-    <div class:list={['entry-body frame', contents.length > 2 && 'has-contents']}>
+    <div class:list={['entry-body frame', sections > 1 && 'has-contents']}>
       {
-        contents.length > 2 && (
+        sections > 1 && (
           <nav aria-labelledby="entry-contents-title" class="entry-contents">
-            <p class="label" id="entry-contents-title">Table of contents</p>
+            <p class="label" id="entry-contents-title">On this page</p>
             <ul>
-              {contents.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+              {contents.map((heading) => <li class:list={[heading.depth === 3 && 'is-sub']}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
             </ul>
           </nav>
         )
@@ -124,7 +126,7 @@ const articleNode = {
     {
       next.length > 0 && (
         <section aria-labelledby="read-next-title" class="frame entry-more">
-          <h2 class="entry-more-title" id="read-next-title">Read next</h2>
+          <h2 class="entry-more-title" id="read-next-title">Recommended</h2>
           <ol class="cards is-row">
             {next.map((suggestion) => <PostCard collection={suggestion.collection} entry={suggestion.entry} picture={false} />)}
           </ol>

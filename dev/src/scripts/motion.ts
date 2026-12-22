@@ -28,18 +28,20 @@ function parallax() {
   }
 }
 
-/** The blocks that slide in: section titles and the text under them. The hero is already on screen. */
+/**
+ * The blocks that slide in: section titles and the text under them. The hero is already on screen,
+ * and list items (principles, collection rows, ledger rows) already step in with CSS (base.css), so
+ * they are left to it: two animations on one element fight.
+ */
 const SLIDES = [
   'main section:not(.hero) .section-title',
   '.origin-lead',
   '.origin-quote',
   '.origin-story',
   '.routing-summary',
-  '.principle',
   '.work-intro',
   '.collection-note',
-  '.collection-group',
-  '.ledger-row',
+  '.web-work-title',
   '.contact-lead',
   '[data-slide]'
 ].join(', ');
@@ -48,8 +50,8 @@ function slides() {
   for (const block of gsap.utils.toArray<HTMLElement>(SLIDES)) {
     gsap.fromTo(
       block,
-      { x: -72, autoAlpha: 0 },
-      { x: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: block, start: 'top 94%', end: 'top 68%', scrub: 0.5 } }
+      { x: -72, opacity: 0 },
+      { x: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: block, start: 'top 94%', end: 'top 68%', scrub: 0.5 } }
     );
   }
 }
@@ -69,8 +71,18 @@ function start() {
   });
 }
 
+// The page changes height after load: the projects ring shows one write-up instead of six once it
+// draws, and fonts and pictures settle. Every trigger is measured again when that happens, or a
+// block below would wait for a scroll position that no longer exists and stay hidden.
+let pending = 0;
+const remeasure = () => {
+  cancelAnimationFrame(pending);
+  pending = requestAnimationFrame(() => ScrollTrigger.refresh());
+};
+
 export function setupMotion() {
   setupWordmark();
   start();
+  new ResizeObserver(remeasure).observe(document.body);
   document.addEventListener('ffh:display', start);
 }

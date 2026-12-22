@@ -13,7 +13,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { BANNER_DIR, copyBanner, removeStaleBanners } from './lib/banners.mjs';
 import { toolFetch } from './lib/http.mjs';
-import { ItemsFile, MAX_FEED_BYTES, SourcesFile, parseFeed, selectItems } from './lib/feeds.mjs';
+import { ItemsFile, MAX_FEED_BYTES, SourcesFile, pageItem, parseFeed, parseSitemap, selectItems } from './lib/feeds.mjs';
 
 const SOURCES = new URL('../src/data/feed-sources.json', import.meta.url);
 const OUTPUT = new URL('../src/data/feed-items.json', import.meta.url);
@@ -34,6 +34,24 @@ try {
 const today = new Date().toISOString().slice(0, 10);
 const headers = { Accept: 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8', 'User-Agent': 'foulfoxhacks.dev reading list (+https://foulfoxhacks.dev/blog/)' };
 
+/** A blog without a feed: each post page its sitemap lists, read for its share tags only. */
+async function sitemapItems(xml, source) {
+  const items = [];
+  for (const page of parseSitemap(xml, source)) {
+    try {
+      const response = await toolFetch(page.url, { headers: { Accept: 'text/html', 'User-Agent': headers['User-Agent'] } });
+      if (!response.ok) throw new Error(`answered ${response.status}`);
+      const html = await response.text();
+      if (html.length > MAX_FEED_BYTES) throw new Error('page is larger than the limit');
+      const item = pageItem(html, page, source);
+      if (item) items.push(item);
+    } catch (error) {
+      console.warn(`${source.id}: skipped ${page.url} (${String(error?.message ?? error).slice(0, 120)})`);
+    }
+  }
+  return items.sort((a, b) => b.date.localeCompare(a.date));
+}
+
 const bySource = new Map();
 const status = [];
 for (const source of config.sources) {
@@ -44,7 +62,7 @@ for (const source of config.sources) {
     if (!response.ok) throw new Error(`answered ${response.status}`);
     const xml = await response.text();
     if (xml.length > MAX_FEED_BYTES) throw new Error('feed is larger than the limit');
-    const items = parseFeed(xml, source);
+    const items = source.format === 'sitemap' ? await sitemapItems(xml, source) : parseFeed(xml, source);
     if (!items.length) throw new Error('no entry had a title, an https address and a date');
     bySource.set(source.id, items);
     status.push({ id: source.id, ok: true, lastSuccess: today });
@@ -57,7 +75,7 @@ for (const source of config.sources) {
   }
 }
 
-const chosen = selectItems(bySource, { today, perRelease: 1, kinds: new Map(config.sources.map((source) => [source.id, source.kind])) });
+const chosen = selectItems(bySource, { today, perRelease: 1, kinds: new Map(config.sources.map((source) => [source.id, source.kind])), evergreen: new Set(config.sources.filter((source) => source.evergreen).map((source) => source.id)) });
 
 // Banners, a few at a time. The source's address for the banner is not written to the file.
 await mkdir(BANNER_DIR, { recursive: true });

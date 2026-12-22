@@ -31,6 +31,14 @@ export const SourcesFile = object({
       prereleases: literal(true, false).optional(),
       /** For a broad feed: only entries whose title matches this pattern (case-insensitive). */
       include: string({ min: 1, max: 200 }).optional(),
+      /**
+       * `sitemap` for a blog with no feed: `feed` is its sitemap, and each post page under
+       * `pathPrefix` gives its title, date and banner from its own share tags.
+       */
+      format: literal('feed', 'sitemap').optional(),
+      pathPrefix: string({ pattern: /^\/[\w\/-]*$/, max: 100 }).optional(),
+      /** Kept however old its entries are: a community's guides stay worth reading. */
+      evergreen: literal(true, false).optional(),
       projects: array(string({ pattern: ID }), { max: 12 })
     }),
     { min: 1, max: 60 }
@@ -174,6 +182,48 @@ function day(block) {
   return Number.isNaN(time) ? null : new Date(time).toISOString().slice(0, 10);
 }
 
+export const MAX_SITEMAP_PAGES = 6;
+
+/**
+ * The post pages a sitemap lists for a source: https addresses on the source's own host, under its
+ * `pathPrefix` (and not the prefix itself), newest first by lastmod, at most MAX_SITEMAP_PAGES.
+ */
+export function parseSitemap(xml, source) {
+  if (typeof xml !== 'string' || xml.length > MAX_FEED_BYTES) return [];
+  const host = new URL(source.site).host;
+  const prefix = (source.pathPrefix ?? '/').replace(/\/?$/, '/');
+  const pages = [];
+  for (const [block] of xml.matchAll(/<url\b[\s\S]*?<\/url>/gi)) {
+    const loc = httpsUrl(text(field(block, ['loc'])), source.site);
+    if (!loc) continue;
+    const url = new URL(loc);
+    if (url.host !== host || !url.pathname.startsWith(prefix) || url.pathname.length <= prefix.length) continue;
+    const lastmod = Date.parse(text(field(block, ['lastmod'])));
+    pages.push({ url: loc, lastmod: Number.isNaN(lastmod) ? null : new Date(lastmod).toISOString().slice(0, 10) });
+  }
+  return pages.sort((a, b) => (b.lastmod ?? '').localeCompare(a.lastmod ?? '')).slice(0, MAX_SITEMAP_PAGES);
+}
+
+/** One post page as an item: its share title, its publication date (else the sitemap's) and its share image. */
+export function pageItem(html, page, source) {
+  const head = String(html).slice(0, 400_000).split(/<\/head>/i)[0];
+  const metaOf = (key) => {
+    for (const [tag] of head.matchAll(/<meta\b[^>]*>/gi)) {
+      const named = tag.match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+      if (named === key) return text(tag.match(/\bcontent\s*=\s*"([^"]*)"|\bcontent\s*=\s*'([^']*)'/i)?.slice(1).find(Boolean) ?? '');
+    }
+    return '';
+  };
+  let title = metaOf('og:title') || text(field(head, ['title']));
+  const published = Date.parse(metaOf('article:published_time'));
+  const date = Number.isNaN(published) ? page.lastmod : new Date(published).toISOString().slice(0, 10);
+  if (!title || !date) return null;
+  if (title.length > MAX_TITLE) title = `${title.slice(0, MAX_TITLE - 1).trimEnd()}…`;
+  const banner = shareImageOf(html, page.url);
+  const checked = Item.safeParse({ source: source.id, title, url: page.url, date, ...(banner ? { banner } : {}) });
+  return checked.ok ? checked.value : null;
+}
+
 /** A title that is only a version or tag ("v1.2.3", "r188", "gui-v1.2.0"), with no name. */
 const BARE_VERSION = /^(?:[a-z]+-)?v?r?\d[\w.+-]*$/i;
 const PRERELEASE = /\b(alpha|beta|rc\d*|pre|preview|nightly|canary)\b/i;
@@ -210,7 +260,7 @@ export function parseFeed(xml, source) {
  * at most `perSource` from each source (`perRelease` from a release feed, which can publish several
  * builds a day), one entry per address, newest first.
  */
-export function selectItems(bySource, { today, perSource = 4, perRelease = 2, kinds = new Map(), maxAgeDays = 120 }) {
+export function selectItems(bySource, { today, perSource = 4, perRelease = 2, kinds = new Map(), evergreen = new Set(), maxAgeDays = 120 }) {
   const oldest = new Date(Date.parse(`${today}T00:00:00Z`) - maxAgeDays * 86400000).toISOString().slice(0, 10);
   const seen = new Set();
   const chosen = [];
@@ -219,7 +269,7 @@ export function selectItems(bySource, { today, perSource = 4, perRelease = 2, ki
     let kept = 0;
     for (const item of items) {
       if (kept >= limit) break;
-      if (item.date < oldest || item.date > today || seen.has(item.url)) continue;
+      if ((item.date < oldest && !evergreen.has(id)) || item.date > today || seen.has(item.url)) continue;
       seen.add(item.url);
       chosen.push(item);
       kept += 1;

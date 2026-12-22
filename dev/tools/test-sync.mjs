@@ -58,7 +58,7 @@ test('issues keep their number, title, address and label names', () => {
 });
 
 // The reading list keeps titles, https addresses and dates from untrusted feeds, and nothing else.
-import { ItemsFile, SourcesFile, bannerOf, parseFeed, selectItems, shareImageOf, text } from './lib/feeds.mjs';
+import { ItemsFile, SourcesFile, bannerOf, pageItem, parseFeed, parseSitemap, selectItems, shareImageOf, text } from './lib/feeds.mjs';
 import { readFile } from 'node:fs/promises';
 
 const articles = { id: 'blog', name: 'Example blog', site: 'https://example.com/blog/', feed: 'https://example.com/rss.xml', topic: 'web', kind: 'articles', projects: [] };
@@ -144,4 +144,27 @@ test('a written reading list keeps a banner only as a file on this site', () => 
   const item = { source: 'blog', title: 'T', url: 'https://example.com/p', date: '2026-12-22' };
   assert.ok(ItemsFile.safeParse({ polledAt: '2026-12-22', about: 'x', sources: [], items: [{ ...item, image: '/reading/0123456789abcdef.webp', imageWidth: 960, imageHeight: 504 }] }).ok);
   assert.ok(!ItemsFile.safeParse({ polledAt: '2026-12-22', about: 'x', sources: [], items: [{ ...item, image: 'https://cdn.example.com/a.jpg' }] }).ok, 'a remote image address is refused');
+});
+
+test('a blog without a feed is read from its sitemap: its own posts, newest first, each from its share tags', () => {
+  const source = { id: 'community', name: 'Community', site: 'https://blog.example.com/blog', feed: 'https://blog.example.com/sitemap.xml', topic: 't', kind: 'articles', format: 'sitemap', pathPrefix: '/blog', projects: [] };
+  const xml = `<urlset>
+    <url><loc>https://blog.example.com/blog</loc></url>
+    <url><loc>https://blog.example.com/blog/older</loc><lastmod>2026-08-01T00:00:00Z</lastmod></url>
+    <url><loc>https://blog.example.com/blog/newer</loc><lastmod>2026-08-05T00:00:00Z</lastmod></url>
+    <url><loc>https://elsewhere.example.com/blog/not-ours</loc><lastmod>2026-09-01</lastmod></url>
+    <url><loc>https://blog.example.com/about</loc><lastmod>2026-09-01</lastmod></url>
+  </urlset>`;
+  const pages = parseSitemap(xml, source);
+  assert.deepEqual(pages.map((page) => page.url), ['https://blog.example.com/blog/newer', 'https://blog.example.com/blog/older']);
+  const html = '<head><title>Fallback</title><meta property="og:title" content="Safety &amp; you"/><meta property="article:published_time" content="2026-08-04T00:00:00.000Z"/><meta property="og:image" content="https://cdn.example.com/b.jpg"/></head><body>Article text that is never kept.</body>';
+  assert.deepEqual(pageItem(html, pages[0], source), { source: 'community', title: 'Safety & you', url: 'https://blog.example.com/blog/newer', date: '2026-08-04', banner: 'https://cdn.example.com/b.jpg' });
+  assert.equal(pageItem('<head><title>Only a title</title></head>', { url: 'https://blog.example.com/blog/x', lastmod: '2026-08-02' }, source).date, '2026-08-02', 'the sitemap date stands in');
+  assert.equal(pageItem('<head></head>', { url: 'https://blog.example.com/blog/x', lastmod: null }, source), null, 'no title or date: dropped');
+});
+
+test('an evergreen source keeps entries past the age limit', () => {
+  const old = { source: 'e', title: 'Guide', url: 'https://example.com/g', date: '2026-01-01' };
+  assert.equal(selectItems(new Map([['e', [old]]]), { today: '2026-12-22' }).length, 0);
+  assert.equal(selectItems(new Map([['e', [old]]]), { today: '2026-12-22', evergreen: new Set(['e']) }).length, 1);
 });

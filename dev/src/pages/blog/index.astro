@@ -37,9 +37,11 @@ const readingNode = READING_ITEMS.length
 
 <BaseLayout
   breadcrumbs={[['Blog', '/blog/']]}
-  description={`Write-ups from ${HANDLE}, and a reading list from VRChat, the avatar tools, virtual reality news, the furry fandom, Unity and the platforms Sammy's projects build on.`}
+  description={posts.length
+    ? `Write-ups from ${HANDLE}, and a reading list from Mello Zone, VRChat, the avatar tools, VR news, the furry fandom and the platforms Sammy's projects build on.`
+    : `A reading list from the Mello Zone community, VRChat, the avatar tools, VR news, the furry fandom, Unity and the platforms Sammy's projects build on.`}
   graph={readingNode ? [blogNode, readingNode] : [blogNode]}
-  keywords={['developer blog', 'VRChat news', 'VRChat developer updates', 'VRChat avatar tools', 'VR news', 'furry fandom news', 'Unity', 'Discord', 'discord.js', 'Cloudflare Workers', 'technical SEO', HANDLE]}
+  keywords={['developer blog', 'Mello Zone', 'VRChat news', 'VRChat developer updates', 'VRChat avatar tools', 'VR news', 'furry fandom news', 'Unity', 'Discord', 'discord.js', 'Cloudflare Workers', 'technical SEO', HANDLE]}
   noindex={posts.length === 0 && READING_ITEMS.length === 0}
   pageType="CollectionPage"
   title={`Blog and reading list | ${SITE_NAME}`}
@@ -120,7 +122,7 @@ const readingNode = READING_ITEMS.length
     READING_ITEMS.length > 0 && (
       <RuledSection id="reading-sources" title="Where the reading list comes from" wide>
         <p slot="note">
-          Feeds last read <time datetime={READING_POLLED}>{day(READING_POLLED)}</time>. Titles and links only; each card opens on its source.
+          Feeds last read <time datetime={READING_POLLED}>{day(READING_POLLED)}</time>. Only titles, links, dates and banner images are kept, never the articles; each card opens a page here that links to its source.
         </p>
         <ul class="sources">
           {READING_SOURCES.map((source) => (

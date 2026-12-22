@@ -50,6 +50,9 @@ test.describe('every route', () => {
     test(`${route} loads clean and passes axe`, async ({ page }) => {
       const problems = watch(page);
       await page.setViewportSize({ width: 1440, height: 900 });
+      // axe measures the page at rest: with motion, a card at the window's edge can be caught
+      // halfway through its step-in fade, which is a frame, not the page's colours.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       const response = await page.goto(route, { waitUntil: 'networkidle' });
       expect(response?.status()).toBe(200);
       await expect(page.locator('h1')).toHaveCount(1);
@@ -186,4 +189,28 @@ test.describe('the insignia scene', () => {
     expect(after).toBe(before);
     await context.close();
   });
+});
+
+test('after the projects ring draws, every home section below it is visible when scrolled to', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const ring = page.locator('[data-orbit]');
+  await ring.scrollIntoViewIfNeeded();
+  await expect(ring).toHaveAttribute('data-state', 'live', { timeout: 15_000 });
+  for (const selector of ['#collection-title', '.collection-row >> nth=0', '#web-work-title', '.ledger-row >> nth=0', '.ledger-row >> nth=-1']) {
+    const block = page.locator(selector);
+    await block.scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 120);
+    await expect
+      .poll(() => block.evaluate((element) => {
+        let node = element;
+        while (node) {
+          const style = getComputedStyle(node);
+          if (style.visibility === 'hidden' || Number(style.opacity) < 0.9) return false;
+          node = node.parentElement;
+        }
+        return true;
+      }), { message: `${selector} is visible` })
+      .toBe(true);
+  }
 });

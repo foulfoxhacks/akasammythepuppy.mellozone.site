@@ -1,12 +1,16 @@
 /* Entry pages: blog posts, changelog entries and the reading list's pages (EntryPage.astro,
-   ReadingPage.astro). */
+   ReadingPage.astro). The layout follows the Mello Zone community blog's posts: back link, title and
+   date in one column, the banner across the full width with rounded corners, then "On this page"
+   in a sticky column beside the article, and Recommended at the end. */
 .entry-head {
   display: grid;
   gap: var(--space-4);
   padding-top: var(--space-6);
   padding-bottom: var(--space-6);
-  max-width: calc(52rem + var(--gutter) * 2);
-  margin-left: 0;
+}
+
+.entry-head > * {
+  max-width: 52rem;
 }
 
 .entry-progress {
@@ -114,23 +118,25 @@
 }
 
 .entry-hero {
-  margin-block: 0 var(--space-6);
-  max-width: calc(52rem + var(--gutter) * 2);
-  margin-left: 0;
+  margin-block: 0 var(--space-7);
 }
 
 .entry-hero img {
   display: block;
   width: 100%;
   height: auto;
+  max-height: 34rem;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   border: var(--rule);
-  border-radius: 0.75rem;
+  border-radius: 0.9rem;
+  background: var(--surface-2);
 }
 
 .entry-body.has-contents {
   display: grid;
-  grid-template-columns: minmax(0, 52rem) minmax(12rem, 18rem);
-  gap: var(--space-7);
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 46rem);
+  gap: var(--space-8);
   align-items: start;
 }
 
@@ -139,46 +145,58 @@
 }
 
 .entry-contents {
-  order: 2;
   position: sticky;
-  top: 5rem;
-  padding: var(--space-4);
-  border: var(--rule);
-  border-radius: 0.75rem;
-  background: var(--surface);
+  top: 6rem;
+  max-height: calc(100vh - 8rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: var(--space-3);
 }
 
 .entry-contents ul {
-  list-style: disc;
+  list-style: none;
   margin: var(--space-3) 0 0;
-  padding-left: 1.1rem;
+  padding: 0;
   display: grid;
   gap: var(--space-2);
   font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.entry-contents .is-sub {
+  padding-left: var(--space-3);
 }
 
 .entry-contents a {
   color: var(--ink-2);
+  text-decoration: none;
 }
 
-.entry-contents a:hover {
+.entry-contents a:hover,
+.entry-contents a:focus-visible {
   color: var(--accent-ink);
+  text-decoration: underline;
 }
 
 @media (max-width: 64rem) {
   .entry-body.has-contents {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
   }
 
   .entry-contents {
-    order: 0;
     position: static;
+    max-height: none;
+    padding: var(--space-4);
+    border: var(--rule);
+    border-radius: 0.75rem;
+    background: var(--surface);
   }
 }
 
 .entry-title {
-  font-family: var(--font-read);
-  font-weight: 560;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: var(--display-md);
   line-height: 1.04;
   letter-spacing: -0.02em;
@@ -215,7 +233,7 @@
 }
 
 .entry-body .prose {
-  max-width: 40rem;
+  max-width: 46rem;
 }
 
 .entry-pager {
@@ -239,13 +257,6 @@
 
 .pager-newer {
   text-align: right;
-}
-
-@media (min-width: 75rem) {
-  .entry-head,
-  .entry-body {
-    padding-left: calc(var(--gutter) + 18rem);
-  }
 }
 
 @media (max-width: 40rem) {

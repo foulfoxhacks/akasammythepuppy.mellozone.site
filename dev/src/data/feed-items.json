@@ -3,6 +3,16 @@
   "about": "Written by tools/sync-feeds.mjs from the feeds in feed-sources.json. Titles, addresses, dates and banner images only.",
   "sources": [
     {
+      "id": "mellozone-blog",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "mellozone-community-blog",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
       "id": "vrchat-blog",
       "ok": true,
       "lastSuccess": "2026-12-22"
@@ -512,6 +522,15 @@
       "imageHeight": 540
     },
     {
+      "source": "mellozone-blog",
+      "title": "Furry Fandom News: Convention Announcements, New Events & Community Updates",
+      "url": "https://mellozone.site/blog/furry-fandom-news-november-2026",
+      "date": "2026-11-07",
+      "image": "/reading/ebf0220aa61debdb.webp",
+      "imageWidth": 960,
+      "imageHeight": 960
+    },
+    {
       "source": "discordjs",
       "title": "discord.js 14.28.1",
       "url": "https://github.com/discordjs/discord.js/releases/tag/14.28.1",
@@ -575,6 +594,33 @@
       "imageHeight": 531
     },
     {
+      "source": "mellozone-blog",
+      "title": "Barkada FurFest Sold Out Its Second-Year Hotel Experiment",
+      "url": "https://mellozone.site/blog/barkada-furfest-sold-out-operations-2026",
+      "date": "2026-09-05",
+      "image": "/reading/ae9c6a7fe237b248.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
+      "source": "mellozone-blog",
+      "title": "Camp Mani-Toebeans Is the Fandom's Anti-Hotel-Con Weekend",
+      "url": "https://mellozone.site/blog/camp-mani-toebeans-anti-hotel-con-2026",
+      "date": "2026-09-05",
+      "image": "/reading/4542e4d9babd2fcc.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
+      "source": "mellozone-blog",
+      "title": "JMoF's 10th Fursuit Competition Judges the Build, Not the Show",
+      "url": "https://mellozone.site/blog/jmof-fursuit-creators-competition-2027",
+      "date": "2026-09-05",
+      "image": "/reading/16cd4ecb27e7cbd7.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
       "source": "bluesky-developers",
       "title": "Using the Content Visibility Declaration",
       "url": "https://bsky.network/blog/content-visibility-declaration",
@@ -591,6 +637,42 @@
       "image": "/reading/4833c54076d99c50.webp",
       "imageWidth": 960,
       "imageHeight": 504
+    },
+    {
+      "source": "mellozone-community-blog",
+      "title": "Event Safety Guidelines for 18+ Discord & VRChat Meetups",
+      "url": "https://blog.mellozone.site/blog/event-safety-guidelines",
+      "date": "2026-08-05",
+      "image": "/reading/cee8c615af708e8b.webp",
+      "imageWidth": 960,
+      "imageHeight": 549
+    },
+    {
+      "source": "mellozone-community-blog",
+      "title": "Discord Beginner Guide for Furries, Artists & Gamers",
+      "url": "https://blog.mellozone.site/blog/discord-beginner-guide",
+      "date": "2026-08-04",
+      "image": "/reading/535383091fa7078d.webp",
+      "imageWidth": 960,
+      "imageHeight": 549
+    },
+    {
+      "source": "mellozone-community-blog",
+      "title": "VRChat Safety Settings: Customize and Protect Yourself",
+      "url": "https://blog.mellozone.site/blog/vrchat-safety-settings",
+      "date": "2026-08-03",
+      "image": "/reading/18d56d4b9a2e285d.webp",
+      "imageWidth": 960,
+      "imageHeight": 549
+    },
+    {
+      "source": "mellozone-community-blog",
+      "title": "Discord Age Verification: How to Complete Age Assurance",
+      "url": "https://blog.mellozone.site/blog/discord-age-verification",
+      "date": "2026-08-02",
+      "image": "/reading/0513fa437995ba3e.webp",
+      "imageWidth": 960,
+      "imageHeight": 549
     }
   ]
 }

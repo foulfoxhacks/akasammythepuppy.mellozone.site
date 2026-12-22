@@ -61,7 +61,7 @@ jobs:
       - name: Commit the repository list
         shell: bash
         run: |
-          git add dev/src/data/github-repos.json dev/src/data/github-projects.json dev/src/data/feed-items.json dev/public/reading
+          git add dev/src/data/github-repos.json dev/src/data/github-projects.json dev/src/data/feed-items.json dev/src/data/feed-articles.json dev/public/reading
           if git diff --cached --quiet; then
             echo "Repository list did not change."
             exit 0

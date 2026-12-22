@@ -586,21 +586,21 @@ label {
    and motion is welcome: the content is always in the HTML and never waits on script. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :is(.work-item, .collection-row > *, .ledger-row, .principle, .worlds-list > *, .spec-row, .log-changes li, .log-blog li, .cards > li, .footer-cols > div, main section:not(.hero) .section-title, .origin-lead, .origin-quote, .origin-story, .routing-summary, .work-intro, .collection-note, .web-work-title, .contact-lead) {
+    html:not([data-motion='reduce']) :is(.work-item, .collection-row > *, .ledger-row, .principle, .worlds-list > *, .spec-row, .log-changes li, .log-blog li, .cards:not(.is-feed) > li, .footer-cols > div, main section:not(.hero) .section-title, .origin-lead, .origin-quote, .origin-story, .routing-summary, .work-intro, .collection-note, .web-work-title, .contact-lead) {
       animation: step-in var(--ease-out) both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
 
-    :is(.collection-row, .principles, .worlds-list, .footer-cols) > :nth-child(4n + 2) {
+    html:not([data-motion='reduce']) :is(.collection-row, .principles, .worlds-list, .footer-cols) > :nth-child(4n + 2) {
       animation-range: entry 10% entry 100%;
     }
 
-    :is(.collection-row, .principles, .worlds-list, .footer-cols) > :nth-child(4n + 3) {
+    html:not([data-motion='reduce']) :is(.collection-row, .principles, .worlds-list, .footer-cols) > :nth-child(4n + 3) {
       animation-range: entry 20% cover 30%;
     }
 
-    :is(.collection-row, .principles, .worlds-list, .footer-cols) > :nth-child(4n + 4) {
+    html:not([data-motion='reduce']) :is(.collection-row, .principles, .worlds-list, .footer-cols) > :nth-child(4n + 4) {
       animation-range: entry 30% cover 36%;
     }
   }

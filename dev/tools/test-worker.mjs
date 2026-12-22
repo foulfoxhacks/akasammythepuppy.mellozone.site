@@ -97,6 +97,15 @@ test('the old /projects/ addresses redirect permanently to /tools/', async () =>
   assert.equal((await get('https://foulfoxhacks.dev/tools/')).status, 200);
 });
 
+test("the blog's first page answers at /blog/, and /blog/1/ redirects there", async () => {
+  for (const path of ['/blog/1/', '/blog/1']) {
+    const response = await get(`https://foulfoxhacks.dev${path}?ref=a`);
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('Location'), 'https://foulfoxhacks.dev/blog/?ref=a');
+  }
+  assert.notEqual((await get('https://foulfoxhacks.dev/blog/12/')).status, 301);
+});
+
 test('Markdown versions are noindex, so the HTML stays the search landing page', async () => {
   const markdown = await get('https://foulfoxhacks.dev/tools/tikcord.md');
   assert.equal(markdown.headers.get('X-Robots-Tag'), 'noindex, follow');

@@ -75,6 +75,18 @@ export function readingForEntry(current: Entry, limit = 3): ReadingItem[] {
   return chosen;
 }
 
+/**
+ * A varied feed, newest first: each source's newest entry, then each one's next, and so on, so no
+ * one busy feed fills the row. For the sideways rows on the home page and the blog.
+ */
+export function feedMix(limit = 12, items: ReadingItem[] = READING_ITEMS): ReadingItem[] {
+  const bySource = new Map<string, ReadingItem[]>();
+  for (const item of items) bySource.set(item.source.id, [...(bySource.get(item.source.id) ?? []), item]);
+  const rounds: ReadingItem[][] = [];
+  for (const entries of bySource.values()) entries.forEach((item, index) => (rounds[index] ??= []).push(item));
+  return rounds.flatMap((round) => round.sort((a, b) => b.date.localeCompare(a.date))).slice(0, limit);
+}
+
 /** The newest entry of each topic, newest first: a varied row for the home page. */
 export function latestAcrossTopics(limit = 3): ReadingItem[] {
   const seen = new Set<string>();

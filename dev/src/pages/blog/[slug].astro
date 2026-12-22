@@ -1,8 +1,13 @@
 ---
-// The blog's entries: Sammy's own posts, and a page for each reading-list entry (ReadingPage.astro).
+// The blog's entries and its later pages: Sammy's own posts, a page for each reading-list entry
+// (ReadingPage.astro), and the reading list's pages after the first, /blog/2/ and on
+// (BlogIndex.astro). An entry's address comes from its title and is never only digits, so the two
+// can never meet (src/lib/reading.ts); the build fails if they ever do.
+import BlogIndex from '../../components/BlogIndex.astro';
 import EntryPage from '../../components/EntryPage.astro';
 import ReadingPage from '../../components/ReadingPage.astro';
 import { entrySlug, published } from '../../lib/content';
+import { BLOG_PAGES } from '../../lib/blog-pages';
 import { READING_ITEMS } from '../../lib/reading';
 
 export async function getStaticPaths() {
@@ -11,13 +16,26 @@ export async function getStaticPaths() {
     params: { slug: entrySlug(entry) },
     props: { kind: 'post' as const, entry, newer: entries[index - 1], older: entries[index + 1] }
   }));
-  const own = new Set(posts.map((post) => post.params.slug));
-  const clash = READING_ITEMS.find((item) => own.has(item.slug));
-  if (clash) throw new Error(`The reading-list entry "${clash.title}" would take the address of a post, /blog/${clash.slug}/.`);
-  return [...posts, ...READING_ITEMS.map((item) => ({ params: { slug: item.slug }, props: { kind: 'reading' as const, item } }))];
+  const reading = READING_ITEMS.map((item) => ({ params: { slug: item.slug }, props: { kind: 'reading' as const, item } }));
+  const pages = BLOG_PAGES.slice(1).map((page) => ({ params: { slug: String(page.number) }, props: { kind: 'page' as const, page } }));
+  const all = [...posts, ...reading, ...pages];
+  const seen = new Set<string>();
+  for (const path of all) {
+    if (seen.has(path.params.slug)) throw new Error(`Two blog pages would share the address /blog/${path.params.slug}/.`);
+    seen.add(path.params.slug);
+  }
+  return all;
 }
 
 const props = Astro.props;
 ---
 
-{props.kind === 'post' ? <EntryPage collection="blog" entry={props.entry} newer={props.newer} older={props.older} /> : <ReadingPage item={props.item} />}
+{
+  props.kind === 'post' ? (
+    <EntryPage collection="blog" entry={props.entry} newer={props.newer} older={props.older} />
+  ) : props.kind === 'reading' ? (
+    <ReadingPage item={props.item} />
+  ) : (
+    <BlogIndex page={props.page} />
+  )
+}

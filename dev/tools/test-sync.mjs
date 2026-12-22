@@ -168,3 +168,55 @@ test('an evergreen source keeps entries past the age limit', () => {
   assert.equal(selectItems(new Map([['e', [old]]]), { today: '2026-12-22' }).length, 0);
   assert.equal(selectItems(new Map([['e', [old]]]), { today: '2026-12-22', evergreen: new Set(['e']) }).length, 1);
 });
+
+import { articleBody } from './lib/article.mjs';
+import { ArticlesFile } from './lib/feeds.mjs';
+
+const words = (n) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
+
+test('a full article keeps its text structure and nothing that could run or load', () => {
+  const page = `<html><body><nav>Menu</nav><article class="prose" data-x="1">
+    <h1>Title</h1>
+    <h2 id="safety" style="color:red">Safety <span class="x">first</span></h2>
+    <p onclick="alert(1)">${words(90)} <a href="/blog/other" class="link">another guide</a> <a href="javascript:alert(1)">bad</a> <a href="#safety">jump</a></p>
+    <script>alert(1)</script><style>p{}</style>
+    <img src="https://tracker.example/x.gif" onerror="alert(1)">
+    <iframe src="https://evil.example"></iframe>
+    <div><ul><li>One <strong>two</strong></li></ul></div>
+    <table><tr><td>cell</td></tr></table>
+    <h5>Deep</h5>
+  </article><footer>Foot</footer></body></html>`;
+  const body = articleBody(page, 'https://blog.mellozone.site/blog/guide');
+  assert.ok(body && body.words >= 90);
+  assert.doesNotMatch(body.html, /script|style|onclick|onerror|iframe|img|class=|id=|javascript:|<h1|Menu|Foot|alert/);
+  assert.match(body.html, /<h2>Safety first<\/h2>/);
+  assert.match(body.html, /<a href="https:\/\/blog\.mellozone\.site\/blog\/other" rel="noopener">another guide<\/a>/);
+  assert.match(body.html, /<a>bad<\/a>/);
+  assert.match(body.html, /<a>jump<\/a>/, 'a jump within the source page keeps its text only');
+  assert.match(body.html, /<ul><li>One <strong>two<\/strong><\/li><\/ul>/);
+  assert.match(body.html, /<table><tr><td>cell<\/td><\/tr><\/table>/);
+  assert.match(body.html, /<h4>Deep<\/h4>/);
+});
+
+test('a full article drops its own contents list, and a page without an article gives none', () => {
+  const page = `<article><h2>Table of Contents</h2><ol><li><a href="#a">A</a><ol><li>B</li></ol></li></ol><h2>A</h2><p>${words(100)}</p></article>`;
+  const body = articleBody(page, 'https://mellozone.site/blog/x');
+  assert.doesNotMatch(body.html, /Table of Contents|<ol>/);
+  assert.match(body.html, /^<h2>A<\/h2>/);
+  assert.equal(articleBody(`<main><p>${words(200)}</p></main>`, 'https://mellozone.site/'), null);
+  assert.equal(articleBody('<article><p>Too short.</p></article>', 'https://mellozone.site/'), null);
+});
+
+test('unclosed and stray tags are balanced', () => {
+  const body = articleBody(`<article><p><strong>${words(90)}</p></em><ul><li>x</article>`, 'https://mellozone.site/blog/x');
+  assert.equal(body.html, `<p><strong>${words(90)}</strong></p><ul><li>x</li></ul>`);
+});
+
+test('only the Mello Zone blogs are copied in full, and the copied articles are in the schema', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const sources = SourcesFile.parse(JSON.parse(await readFile(new URL('../src/data/feed-sources.json', import.meta.url), 'utf8')));
+  const full = sources.sources.filter((source) => source.fullText).map((source) => source.id);
+  assert.deepEqual(full.sort(), ['mellozone-blog', 'mellozone-community-blog']);
+  const file = ArticlesFile.parse(JSON.parse(await readFile(new URL('../src/data/feed-articles.json', import.meta.url), 'utf8')));
+  for (const article of file.articles) assert.match(article.url, /^https:\/\/(blog\.)?mellozone\.site\//);
+});

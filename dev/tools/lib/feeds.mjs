@@ -39,6 +39,11 @@ export const SourcesFile = object({
       pathPrefix: string({ pattern: /^\/[\w\/-]*$/, max: 100 }).optional(),
       /** Kept however old its entries are: a community's guides stay worth reading. */
       evergreen: literal(true, false).optional(),
+      /**
+       * Each entry's whole article is copied onto its page here (tools/lib/article.mjs). Only for
+       * Mello Zone's own blogs, approved by Sammy on 2026-12-22; never for anyone else's.
+       */
+      fullText: literal(true, false).optional(),
       projects: array(string({ pattern: ID }), { max: 12 })
     }),
     { min: 1, max: 60 }
@@ -56,6 +61,20 @@ export const Item = object({
   image: string({ pattern: /^\/reading\/[a-f0-9]{16}\.webp$/ }).optional(),
   imageWidth: number({ min: 1, max: 4000 }).optional(),
   imageHeight: number({ min: 1, max: 4000 }).optional()
+});
+
+/** The articles of the `fullText` sources, by address, written next to the items by the sync. */
+export const ArticlesFile = object({
+  polledAt: string({ pattern: ISO_DAY }),
+  about: string({ min: 1, max: 400 }),
+  articles: array(
+    object({
+      url: string({ pattern: /^https:\/\/\S+$/, max: 2048 }),
+      html: string({ min: 1, max: 200000 }),
+      words: number({ min: 0, max: 100000 })
+    }),
+    { max: 200 }
+  )
 });
 
 export const ItemsFile = object({

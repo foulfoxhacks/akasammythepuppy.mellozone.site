@@ -1,28 +1,33 @@
 ---
-// The home page's row from the blog: the newest entry of each reading-list topic, and the way in to
-// the rest. Chosen at build time (src/lib/related.ts).
+// The home page's row from the blog: a sideways feed of the newest reading-list entries, one
+// source at a time so no one feed fills it, and the way in to the rest. Chosen at build time
+// (src/lib/related.ts).
+import FeedRail from '../FeedRail.astro';
 import SectionHead from '../SectionHead.astro';
-import ReadingCard from '../ReadingCard.astro';
-import { latestAcrossTopics } from '../../lib/related';
+import { feedMix } from '../../lib/related';
 
-const items = latestAcrossTopics(3);
+const items = feedMix(12);
 ---
 
-{
-  items.length > 0 && (
-    <section aria-labelledby="reading-title" class="frame home-reading" id="reading">
-      <SectionHead id="reading-title" title="On the blog" />
-      <ol class="cards is-row">
-        {items.map((item) => <ReadingCard item={item} />)}
-      </ol>
-      <p class="home-reading-more"><a class="action action-quiet" href="/blog/">The whole reading list</a></p>
-    </section>
-  )
-}
+<div class="frame home-reading" id="reading">
+  <FeedRail headingId="reading-title" id="home-feed" items={items} title="On the blog">
+    <SectionHead id="reading-title" slot="head" title="On the blog" />
+    <p class="home-reading-more"><a class="action action-quiet" href="/blog/">The whole reading list</a></p>
+  </FeedRail>
+</div>
+
+<script>
+  import { setupFeeds } from '../../scripts/feed';
+  setupFeeds();
+</script>
 
 <style>
   .home-reading {
     padding-block: var(--space-8);
+  }
+
+  .home-reading :global(.section-head) {
+    margin-bottom: 0;
   }
 
   .home-reading-more {

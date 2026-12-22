@@ -16,10 +16,15 @@ export const SECURITY_HEADERS = Object.freeze({
 
 /**
  * Addresses this site has moved: /projects/ became /tools/ when the tool pages moved here. A 301,
- * so links and search history carry over.
+ * so links and search history carry over. The blog's first page is /blog/, so /blog/1/ goes there
+ * too; its later pages are /blog/2/ and on.
  */
 export function legacyRedirect(request) {
   const url = new URL(request.url);
+  if (/^\/blog\/1\/?$/.test(url.pathname)) {
+    url.pathname = '/blog/';
+    return new Response(null, { status: 301, headers: { Location: url.toString(), 'Cache-Control': 'public, max-age=86400' } });
+  }
   const moved = url.pathname.match(/^\/projects(?:\/([a-z0-9-]+))?\/?$/);
   if (!moved) return null;
   url.pathname = moved[1] ? `/tools/${moved[1]}/` : '/tools/';

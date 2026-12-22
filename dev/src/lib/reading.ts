@@ -55,6 +55,8 @@ export const READING_ITEMS: ReadingItem[] = feed.items.flatMap((raw) => {
   const source = sourceById.get(item.source);
   if (!source) return [];
   let slug = slugify(item.title) || source.id;
+  // Addresses that are only digits belong to the blog's pages (/blog/2/).
+  if (/^\d+$/.test(slug)) slug = `${source.id}-${slug}`;
   if (taken.has(slug)) slug = `${source.id}-${slug}`.slice(0, 90);
   const base = slug;
   for (let n = 2; taken.has(slug); n += 1) slug = `${base}-${n}`;

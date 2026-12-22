@@ -39,7 +39,8 @@
       "topic": "mellozone",
       "kind": "articles",
       "evergreen": true,
-      "projects": []
+      "projects": [],
+      "fullText": true
     },
     {
       "id": "mellozone-community-blog",
@@ -51,7 +52,8 @@
       "format": "sitemap",
       "pathPrefix": "/blog",
       "evergreen": true,
-      "projects": []
+      "projects": [],
+      "fullText": true
     },
     {
       "id": "vrchat-blog",

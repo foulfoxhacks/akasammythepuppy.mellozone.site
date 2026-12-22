@@ -118,7 +118,10 @@ const works = focus.map((tool) => ({ tool, entry: entryFor(tool.slug) }));
     </section>
 
     <section aria-labelledby="web-work-title" class="web-work">
-      <h3 class="web-work-title" id="web-work-title">Web work</h3>
+      <div class="web-work-side">
+        <h3 class="web-work-title" id="web-work-title">Web work</h3>
+        <div aria-hidden="true" class="web-work-model" data-layers></div>
+      </div>
       <ul class="ledger">
         {
           studies.map((study) => (
@@ -147,7 +150,9 @@ const works = focus.map((tool) => ({ tool, entry: entryFor(tool.slug) }));
 
 <script>
   import { setupOrbit } from '../../scripts/orbit/index';
+  import { setupLayers } from '../../scripts/layers';
   setupOrbit();
+  setupLayers();
 </script>
 
 <style>
@@ -459,6 +464,35 @@ const works = focus.map((tool) => ({ tool, entry: entryFor(tool.slug) }));
     border-top: var(--rule);
   }
 
+  /* The title and, where WebGL draws it, the layered model (src/scripts/layers/) stay in view
+     while the rows go by. */
+  .web-work-side {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .web-work-model {
+    position: relative;
+    aspect-ratio: 1;
+    max-width: 24rem;
+    opacity: 0;
+    transition: opacity 0.8s var(--ease-out);
+  }
+
+  .web-work-model[data-state='live'] {
+    opacity: 1;
+  }
+
+  .web-work-model :global(.layers-canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
   .web-work-title {
     font-size: var(--text-xl);
     font-weight: 560;
@@ -514,6 +548,14 @@ const works = focus.map((tool) => ({ tool, entry: entryFor(tool.slug) }));
     .web-work,
     .ledger-row {
       grid-template-columns: 1fr;
+    }
+
+    .web-work-side {
+      position: static;
+    }
+
+    .web-work-model {
+      display: none;
     }
 
     .ledger-text {

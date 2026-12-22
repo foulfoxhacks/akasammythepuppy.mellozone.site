@@ -1,11 +1,13 @@
 ---
 // One reading-list entry's page on this blog: the article's own banner, its title, source and
-// date, and the way to read it on the source. The article itself stays on the source: the feeds
-// give only the title, address, date and banner (AGENTS.md, rule 18), so this page points to it
-// and keeps the reader moving through the rest of the list.
+// date, and the way to read it on the source. For most sources the article stays on the source:
+// their feeds give only the title, address, date and banner (AGENTS.md, rule 18), so this page
+// points to it and keeps the reader moving through the rest of the list. Mello Zone's own blogs
+// are the exception: their whole article is copied by the sync (src/data/feed-articles.json, built
+// from an allowlist by tools/lib/article.mjs) and shown here with an "On this page" list.
 //
 // These pages are kept out of search (noindex, follow) and out of the sitemap: their words are
-// the source's title, not writing of this site's own.
+// the source's, not writing of this site's own, and the original stays the one to index.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ReadingCard from './ReadingCard.astro';
 import { SITE_NAME } from '../lib/profile';
@@ -13,6 +15,7 @@ import { WEBSITE_ID, absolute } from '../lib/seo';
 import { formatDate } from '../lib/content';
 import { toolPath } from '../lib/tools';
 import config from '../data/feed-sources.json';
+import fullText from '../data/feed-articles.json';
 import { READING_ITEMS, type ReadingItem } from '../lib/reading';
 import '../styles/entry.css';
 
@@ -27,6 +30,24 @@ const title = `${clip(item.title, 52)} | Reading list`;
 const kind = item.source.kind === 'releases' ? 'release' : 'article';
 const aKind = kind === 'article' ? 'an article' : 'a release';
 const description = clip(`${clip(item.title, 90)}: ${aKind} from ${item.source.name}, in the ${topic.toLowerCase()} part of the ${SITE_NAME} reading list.`, 168);
+
+// The whole article, where the source is one of Mello Zone's blogs. Its section headings get ids
+// here, for "On this page"; the HTML was already reduced to plain structure by the sync.
+const decode = (text: string) =>
+  text.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const article = fullText.articles.find((entry) => entry.url === item.url);
+const contents: Array<{ depth: number; id: string; text: string }> = [];
+const used = new Set<string>();
+const body = article?.html.replace(/<(h2|h3)>([\s\S]*?)<\/\1>/g, (_, level: string, inner: string) => {
+  const text = decode(inner);
+  let id = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'section';
+  for (let n = 2; used.has(id); n += 1) id = `${id.replace(/-\d+$/, '')}-${n}`;
+  used.add(id);
+  contents.push({ depth: Number(level[1]), id, text });
+  return `<${level} id="${id}">${inner}</${level}>`;
+});
+const sections = contents.filter((heading) => heading.depth === 2).length;
+const minutes = article ? Math.max(1, Math.round(article.words / 230)) : 0;
 
 // Keep reading: the same source first, then the same topic, then the newest from other topics.
 const others = READING_ITEMS.filter((entry) => entry.slug !== item.slug);
@@ -53,6 +74,7 @@ const articleNode = {
   inLanguage: 'en',
   publisher: { '@type': 'Organization', name: item.source.name, url: item.source.site },
   ...(item.banner ? { image: absolute(item.banner.src) } : {}),
+  ...(article ? { wordCount: article.words } : {}),
   isPartOf: { '@id': WEBSITE_ID }
 };
 ---
@@ -74,9 +96,10 @@ const articleNode = {
         <div><dt>From</dt><dd><a href={item.source.site} rel="noopener">{item.source.name}</a></dd></div>
         <div><dt>Topic</dt><dd>{topic}</dd></div>
         <div><dt>Kind</dt><dd>{item.source.kind === 'releases' ? 'Release' : 'Article'}</dd></div>
+        {article && <div><dt>Reading time</dt><dd>About {minutes} {minutes === 1 ? 'minute' : 'minutes'}</dd></div>}
       </dl>
       <p class="reading-actions">
-        <a class="action" href={item.url} rel="noopener">Read it on {item.source.name}</a>
+        <a class:list={['action', article && 'action-quiet']} href={item.url} rel="noopener">{article ? `The original on ${item.source.name}` : `Read it on ${item.source.name}`}</a>
       </p>
       <div class="entry-share" data-share hidden>
         <button class="chip" data-share-native hidden type="button">Share</button>
@@ -92,11 +115,39 @@ const articleNode = {
         </figure>
       )
     }
+    {
+      article && body && (
+        <div class:list={['entry-body frame', sections > 1 && 'has-contents']}>
+          {
+            sections > 1 && (
+              <nav aria-labelledby="entry-contents-title" class="entry-contents">
+                <p class="label" id="entry-contents-title">On this page</p>
+                <ul>
+                  {contents.map((heading) => <li class:list={[heading.depth === 3 && 'is-sub']}><a href={`#${heading.id}`}>{heading.text}</a></li>)}
+                </ul>
+              </nav>
+            )
+          }
+          <div class="entry-main">
+            <div class="prose reading-article" set:html={body} />
+          </div>
+        </div>
+      )
+    }
     <div class="frame reading-note">
-      <p>
-        This is {aKind} from {item.source.name}, one of the feeds on this blog's reading list. It is theirs, and it lives on their site:
-        <a href={item.url} rel="noopener">read the whole {kind} there</a>.
-      </p>
+      {
+        article ? (
+          <p>
+            This {kind} was published by {item.source.name}, part of the Mello Zone community, and is shown here in full. The original is on
+            {' '}<a href={item.url} rel="noopener">{item.source.name}</a>.
+          </p>
+        ) : (
+          <p>
+            This is {aKind} from {item.source.name}, one of the feeds on this blog's reading list. It is theirs, and it lives on their site:
+            <a href={item.url} rel="noopener">read the whole {kind} there</a>.
+          </p>
+        )
+      }
       {
         item.source.related.length > 0 && (
           <p class="card-related label">
@@ -146,6 +197,33 @@ const articleNode = {
   .reading-credit {
     margin-top: var(--space-2);
     color: var(--ink-3);
+  }
+
+  /* The copied article's tables: Mello Zone's guides use them for checklists and comparisons. */
+  .reading-article :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+  }
+
+  .reading-article :global(th),
+  .reading-article :global(td) {
+    padding: var(--space-2) var(--space-3);
+    border: var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .reading-article :global(th) {
+    background: var(--surface-2);
+  }
+
+  .reading-article :global(hr) {
+    border: 0;
+    border-top: var(--rule);
   }
 
   .reading-note {

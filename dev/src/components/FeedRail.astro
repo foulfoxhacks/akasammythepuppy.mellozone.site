@@ -1,0 +1,45 @@
+---
+// A row of reading-list cards that runs the full width of its section and scrolls sideways, used
+// on the home page and at the top of the blog. Every card is in the HTML; the scrollbar, swipe and
+// keyboard all move it without script, and src/scripts/feed.ts adds the back and forward buttons.
+// Cards glide in from the right as they scroll into the row (cards.css, .is-feed).
+import ReadingCard from './ReadingCard.astro';
+import type { ReadingItem } from '../lib/reading';
+
+interface Props {
+  id: string;
+  title: string;
+  items: ReadingItem[];
+  /** The heading's level: h2 on its own page section, h3 under a section heading. */
+  level?: 'h2' | 'h3';
+  /** The id of the heading, when a `head` slot draws its own (the home page's section heading). */
+  headingId?: string;
+}
+const { id, title, items, level = 'h2', headingId = `${id}-title` } = Astro.props;
+const Heading = level;
+const ownHead = Astro.slots.has('head');
+---
+
+{
+  items.length > 0 && (
+    <section aria-labelledby={headingId} class="feed-rail shelf" id={id}>
+      {ownHead && <slot name="head" />}
+      <div class="feed-head">
+        <div class="feed-title-block">
+          {!ownHead && <Heading class="shelf-title" id={headingId}>{title}</Heading>}
+          <slot name="note" />
+        </div>
+        <div aria-label={`Move through ${title.toLowerCase()}`} class="feed-controls" data-feed-controls hidden role="group">
+          <button aria-label="Back" class="feed-step" data-feed-step="-1" type="button"><span aria-hidden="true">←</span></button>
+          <button aria-label="Forward" class="feed-step" data-feed-step="1" type="button"><span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div aria-label={`${title}: scrolls sideways`} class="feed" data-feed role="region" tabindex="0">
+        <ol class="cards is-feed">
+          {items.map((item) => <ReadingCard item={item} />)}
+        </ol>
+      </div>
+      <slot />
+    </section>
+  )
+}

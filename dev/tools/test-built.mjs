@@ -28,6 +28,8 @@ const meta = (html, key) => attr(html, new RegExp(`<meta[^>]+(?:name|property)="
 const canonicalOf = (html) => attr(html, /<link[^>]+href="([^"]+)"[^>]+rel="canonical"/) ?? attr(html, /<link[^>]+rel="canonical"[^>]+href="([^"]+)"/);
 const isIndexable = (html) => /index, follow/.test(meta(html, 'robots') ?? '') && !/noindex/.test(meta(html, 'robots') ?? '');
 /** The reading list's own pages: /blog/<slug>/ pages that describe an article on another site. */
+/** The blog's later listing pages, /blog/2/ and on (src/lib/blog-pages.ts). */
+const isBlogListPage = (page) => /^\/blog\/\d+\/$/.test(page.path);
 const isReadingPage = (page) => page.path.startsWith('/blog/') && page.html.includes('#source-article"');
 const decode = (text) => text.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 
@@ -68,7 +70,7 @@ for (const page of pages) {
     assert.ok(types.includes('WebSite'), 'WebSite node');
     if (page.path !== '/' && page.path !== '/404') assert.ok(types.includes('BreadcrumbList'), 'BreadcrumbList on inner pages');
     if (page.path.startsWith('/changelog/') && page.path !== '/changelog/') assert.ok(types.includes('TechArticle'), 'changelog entries are TechArticles');
-    if (page.path.startsWith('/blog/') && page.path !== '/blog/') assert.ok(types.includes('BlogPosting'), 'blog entries are BlogPostings');
+    if (page.path.startsWith('/blog/') && page.path !== '/blog/' && !isBlogListPage(page)) assert.ok(types.includes('BlogPosting'), 'blog entries are BlogPostings');
   });
 
   test(`${page.path}: images carry alt text and dimensions`, () => {
@@ -214,7 +216,7 @@ test('the blog lists the reading list in HTML, gives each entry a page that link
     const page = readingPages.find((candidate) => candidate.html.includes(`"url":"${item.url.replace(/[\\"]/g, '\\$&')}"`) || candidate.html.includes(`href="${href}"`));
     assert.ok(page, `${item.url} has its own page on the blog`);
     assert.ok(page.html.includes(`href="${href}"`), `${page.path} links the source`);
-    assert.ok(blog.html.includes(`href="${page.path}"`), `/blog/ links ${page.path}`);
+    assert.ok([blog, ...pages.filter(isBlogListPage)].some((list) => list.html.includes(`href="${page.path}"`)), `a page of the blog links ${page.path}`);
   }
   assert.ok(blog.html.includes(`datetime="${feed.polledAt}"`), 'the page states the day the feeds were read');
   if (feed.items.length) {
@@ -235,9 +237,63 @@ test('the privacy banner ships hidden, loads nothing from another company, and e
   for (const fact of ['Global Privacy Control', 'foulfoxhacks:privacy', 'foulfoxhacks:blog-visit', 'sammy-display', 'api.lanyard.rest', 'i.scdn.co']) assert.ok(privacy.html.includes(fact), `the privacy policy names ${fact}`);
 });
 
+test('the reading list pages as /blog/, /blog/2/ and on, each entry on exactly one page, only the first indexed', () => {
+  const feed = JSON.parse(readFileSync(new URL('../src/data/feed-items.json', import.meta.url), 'utf8'));
+  const list = [pages.find((page) => page.path === '/blog/'), ...pages.filter(isBlogListPage).sort((a, b) => parseInt(a.path.slice(6)) - parseInt(b.path.slice(6)))];
+  assert.equal(list.length, Math.ceil(feed.items.length / 12), 'a dozen entries a page');
+  const sitemap = pages.find((page) => page.path === '/sitemap.xml')?.html ?? readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
+  list.forEach((page, index) => {
+    assert.equal(page.path, index === 0 ? '/blog/' : `/blog/${index + 1}/`);
+    const robots = page.html.match(/<meta content="([^"]+)" name="robots"/)?.[1] ?? '';
+    if (index === 0) assert.match(robots, /^index, follow/);
+    else {
+      assert.equal(robots, 'noindex, follow', `${page.path} is noindex, follow`);
+      assert.ok(!sitemap.includes(`https://foulfoxhacks.dev${page.path}<`), `${page.path} is not in the sitemap`);
+    }
+    const main = page.html.slice(page.html.indexOf('id="reading-page-title"'));
+    const cards = [...main.matchAll(/<li class="reading-card"/g)].length;
+    assert.ok(cards >= 1 && cards <= 12, `${page.path} lists up to a dozen entries (${cards})`);
+    for (const other of list) assert.ok(page.html.includes(`href="${other.path}"`), `${page.path}'s sidebar links ${other.path}`);
+    if (index > 0) assert.match(page.html, new RegExp(`<a class="pager-newer" href="${list[index - 1].path}" rel="prev"`), `${page.path} links the newer page`);
+    if (index < list.length - 1) assert.match(page.html, new RegExp(`<a class="pager-older" href="${list[index + 1].path}" rel="next"`), `${page.path} links the older page`);
+  });
+});
+
+test('Mello Zone entries carry the whole article, other sources only their title and link', () => {
+  const articles = JSON.parse(readFileSync(new URL('../src/data/feed-articles.json', import.meta.url), 'utf8')).articles;
+  assert.ok(articles.length > 0, 'the Mello Zone articles were copied');
+  const readingPages = pages.filter(isReadingPage);
+  for (const article of articles) {
+    const page = readingPages.find((candidate) => candidate.html.includes(`"url":"${article.url}"`));
+    assert.ok(page, `${article.url} has a page`);
+    const body = page.html.match(/<div class="prose reading-article"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/)?.[1] ?? '';
+    const words = body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    assert.ok(words >= article.words * 0.9, `${page.path} shows the whole article (${words} of ${article.words} words)`);
+    assert.doesNotMatch(body, /<(?:script|img|iframe|style|form)|\son\w+=|\sstyle=/, `${page.path}'s article has no script, image, frame or inline style`);
+    assert.match(page.html, /<meta content="noindex, follow" name="robots"/, `${page.path} stays out of search`);
+  }
+  const copied = new Set(articles.map((article) => article.url));
+  for (const page of readingPages) {
+    const url = page.html.match(/"@id":"[^"]+#source-article","@type":"BlogPosting","headline":"[^"]*","url":"([^"]+)"/)?.[1] ?? page.html.match(/#source-article"[^}]*?"url":"([^"]+)"/)?.[1];
+    if (url && !copied.has(url)) assert.ok(!page.html.includes('class="prose reading-article"'), `${page.path} does not copy an article from outside Mello Zone`);
+  }
+});
+
+test('the home page and the blog show sideways reading feeds with every card in the HTML', () => {
+  const home = pages.find((page) => page.path === '/');
+  const blog = pages.find((page) => page.path === '/blog/');
+  for (const [page, id] of [[home, 'home-feed'], [blog, 'latest'], [blog, 'reading-mellozone']]) {
+    const start = page.html.indexOf(`id="${id}"`);
+    assert.ok(start > 0, `${page.path} has the ${id} feed`);
+    const rail = page.html.slice(start, page.html.indexOf('</section>', start));
+    assert.match(rail, /class="feed" data-feed role="region" tabindex="0"/, `${id} scrolls by keyboard`);
+    assert.ok([...rail.matchAll(/<li class="reading-card"/g)].length >= 4, `${id} lists its cards in the HTML`);
+  }
+});
+
 test('readers always have somewhere to go next', () => {
   const feed = JSON.parse(readFileSync(new URL('../src/data/feed-items.json', import.meta.url), 'utf8'));
-  for (const page of pages.filter((entry) => /^\/(?:blog|changelog)\/[^/]+\/$/.test(entry.path))) {
+  for (const page of pages.filter((entry) => /^\/(?:blog|changelog)\/[^/]+\/$/.test(entry.path) && !isBlogListPage(entry))) {
     assert.ok(page.html.includes('id="read-next-title"'), `${page.path} ends with Read next`);
     if (!isReadingPage(page)) assert.match(page.html, /class="entry-progress"/, `${page.path} has the reading progress bar`);
   }

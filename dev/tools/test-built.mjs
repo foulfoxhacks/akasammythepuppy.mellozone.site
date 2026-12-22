@@ -226,5 +226,32 @@ test('the privacy banner ships hidden, loads nothing from another company, and e
     assert.doesNotMatch(page.html, /<(?:script|img|link)[^>]+(?:src|href)="https:\/\/(?:api\.lanyard\.rest|i\.scdn\.co|cdn\.discordapp\.com)/, `${page.path} loads no live extra before the visitor allows it`);
   }
   const privacy = pages.find((page) => page.path === '/privacy/');
-  for (const fact of ['Global Privacy Control', 'foulfoxhacks:privacy', 'sammy-display', 'api.lanyard.rest', 'i.scdn.co']) assert.ok(privacy.html.includes(fact), `the privacy policy names ${fact}`);
+  for (const fact of ['Global Privacy Control', 'foulfoxhacks:privacy', 'foulfoxhacks:blog-visit', 'sammy-display', 'api.lanyard.rest', 'i.scdn.co']) assert.ok(privacy.html.includes(fact), `the privacy policy names ${fact}`);
+});
+
+test('readers always have somewhere to go next', () => {
+  const feed = JSON.parse(readFileSync(new URL('../src/data/feed-items.json', import.meta.url), 'utf8'));
+  for (const page of pages.filter((entry) => /^\/(?:blog|changelog)\/[^/]+\/$/.test(entry.path))) {
+    assert.ok(page.html.includes('id="read-next-title"'), `${page.path} ends with Read next`);
+    assert.match(page.html, /class="entry-progress"/, `${page.path} has the reading progress bar`);
+  }
+  if (feed.items.length) {
+    const home = pages.find((page) => page.path === '/');
+    assert.ok(home.html.includes('id="reading-title"'), 'the home page shows the reading list');
+    const blog = pages.find((page) => page.path === '/blog/');
+    assert.ok(blog.html.includes('id="latest-title"') && blog.html.includes('data-blog-tools'), 'the blog opens with Latest and its filters');
+    const reading = readFileSync(join(dist, 'blog', 'reading.xml'), 'utf8');
+    for (const item of feed.items) assert.ok(reading.includes(item.url.replace(/&/g, '&amp;')), `the reading feed lists ${item.url}`);
+    assert.doesNotMatch(reading, /<content:encoded/, 'the reading feed carries no article text');
+    for (const [item] of reading.matchAll(/<item>.*?<\/item>/g)) assert.match(item, /<description>From [^<]+\.<\/description>/, 'an item describes only its source');
+  }
+});
+
+test('a blog post picture is on the site and described', () => {
+  for (const page of pages.filter((entry) => entry.path.startsWith('/blog/') && entry.path !== '/blog/')) {
+    for (const [, src, alt] of page.html.matchAll(/<figure class="entry-hero[^"]*"[^>]*>\s*<img alt="([^"]*)"[^>]*src="([^"]+)"/g) ?? []) {
+      assert.ok(src.startsWith('/') && existsSync(join(dist, src)), `${page.path}: ${src} exists`);
+      assert.ok(alt.length >= 5, `${page.path}: the picture is described`);
+    }
+  }
 });

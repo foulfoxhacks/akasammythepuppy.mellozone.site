@@ -9,6 +9,7 @@ import Hero from '../components/home/Hero.astro';
 import Origin from '../components/home/Origin.astro';
 import WorkIndex from '../components/home/WorkIndex.astro';
 import Capabilities from '../components/home/Capabilities.astro';
+import Reading from '../components/home/Reading.astro';
 import Log from '../components/home/Log.astro';
 import Contact from '../components/home/Contact.astro';
 import { engineeringNotes } from '../lib/shared';
@@ -34,8 +35,8 @@ const caseStudies = studies.map((study) => ({
 ---
 
 <BaseLayout
-  description="Sammy (foulfoxhacks) is an independent developer building BetterYTS, MelloGram, MelloCord, ExpandVRC Companion, OpenRadio Network and SEO-INDEX VariScripts."
-  keywords={['foulfoxhacks', 'Sammy', 'independent developer', 'BetterYTS', 'MelloGram', 'MelloCord', 'ExpandVRC', 'OpenRadio Network', 'VRChat tools', 'developer portfolio']}
+  description="Sammy (foulfoxhacks) is an independent developer building BetterYTS, MelloGram, ExpandVRC Companion, OpenRadio Network, UnityCord Presence and Ametherian."
+  keywords={['foulfoxhacks', 'Sammy', 'independent developer', 'BetterYTS', 'MelloGram', 'ExpandVRC', 'OpenRadio Network', 'UnityCord', 'Ametherian', 'VRChat tools', 'developer portfolio']}
   pageType="ProfilePage"
   title="Sammy (foulfoxhacks): independent developer and projects"
 >
@@ -47,6 +48,7 @@ const caseStudies = studies.map((study) => ({
   <Stripes class="seam seam-steep" tilt="steep" />
   <Capabilities />
   <Log notes={notes} posts={blog} />
+  <Reading />
   <Stripes class="seam seam-flip" tilt="lift" />
   <Contact />
 </BaseLayout>

@@ -13,6 +13,8 @@ import { SECURITY_CONTACT, SECURITY_TXT, projects, sourceLink, type Project } fr
 import { GITHUB_POLLED, entryFor, releaseAnchor, releaseChannel, releaseFeedPath } from '../../lib/directory';
 import { formatDate, isoDay } from '../../lib/content';
 import { PERSON_ID, absolute } from '../../lib/seo';
+import ReadingCard from '../../components/ReadingCard.astro';
+import { readingForProject } from '../../lib/related';
 import { presentation, relatedTools, releaseUrl, reviewedLabel, shortStatus, toolPath } from '../../lib/tools';
 
 export function getStaticPaths() {
@@ -24,6 +26,7 @@ const kind = presentation(tool);
 const path = toolPath(tool.slug);
 const canonical = absolute(path);
 const related = relatedTools(tool);
+const reading = readingForProject(tool.slug);
 const website = 'website' in tool ? (tool.website as string) : '';
 const websiteLabel = 'websiteLabel' in tool ? (tool.websiteLabel as string) : '';
 const RUNTIMES = ['React', 'Next.js', 'Node.js'];
@@ -47,7 +50,8 @@ const contents: Array<[string, string]> = [
   ['docs', 'Source and docs'],
   ['releases', 'Releases'],
   ['security', 'Security'],
-  ['contribute', 'Contribute']
+  ['contribute', 'Contribute'],
+  ...(reading.length ? ([['reading', 'From the reading list']] as Array<[string, string]>) : [])
 ];
 
 // A shipped app is a SoftwareApplication; one whose source is public is also SoftwareSourceCode.
@@ -267,6 +271,19 @@ const entity = {
             }
           </div>
         </section>
+
+        {
+          reading.length > 0 && (
+            <section aria-labelledby="reading" class="chapter project-reading">
+              <h2 id="reading">From the reading list</h2>
+              <p>Recent news from the sources {tool.name} builds on.</p>
+              <ol class="cards is-row">
+                {reading.map((item) => <ReadingCard item={item} />)}
+              </ol>
+              <p><a href="/blog/">The whole reading list</a></p>
+            </section>
+          )
+        }
 
         {
           related.length > 0 && (

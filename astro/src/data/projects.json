@@ -172,7 +172,6 @@
   {
     "slug": "mellocord",
     "name": "MelloCord",
-    "focus": true,
     "searchTitle": "MelloCord: Discord client mod for desktop and Android",
     "category": "Desktop and mobile apps",
     "summary": "A Discord client mod for the desktop app, Discord Phoenix and Android, with one set of plugins and settings that moves between them.",
@@ -483,8 +482,7 @@
     "related": [
       "rank-math-nextjs"
     ],
-    "releases": [],
-    "focus": true
+    "releases": []
   },
   {
     "slug": "betteryts-music",
@@ -800,6 +798,7 @@
   {
     "slug": "unitycord",
     "name": "UnityCord Presence",
+    "focus": true,
     "searchTitle": "UnityCord: Discord Rich Presence for Unity & VCC | Sammy",
     "category": "Editor integrations",
     "summary": "Editor-only Discord Rich Presence for Unity and VRChat Creator Companion projects, with project detection and editor activity updates.",
@@ -1022,6 +1021,7 @@
   {
     "slug": "ametherian",
     "name": "Ametherian",
+    "focus": true,
     "searchTitle": "Ametherian: modular Node.js and TypeScript infrastructure",
     "category": "Developer libraries",
     "summary": "A modular Node.js and TypeScript package ecosystem for networking, SSRF-aware HTTP, webhook verification, validation, resilience and observability.",

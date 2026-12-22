@@ -83,7 +83,7 @@ export const SKILLS: Skill[] = [
     title: 'Technical SEO & Search Engineering',
     summary: 'Indexing diagnostics, canonical and sitemap analysis, crawler-access checks, structured-data inspection, IndexNow, and search-quality auditing.',
     tools: ['Python', 'PowerShell', 'Shell', 'IndexNow', 'Structured data'],
-    evidence: [{ label: 'SEO-INDEX VariScripts', href: 'https://github.com/foulfoxhacks/SEO-INDEX-VariScripts' }, { label: 'Web Workbench', href: 'https://webtools.mellozone.site/' }]
+    evidence: [{ label: 'Rank Math for Next.js', href: 'https://github.com/foulfoxhacks/Rank-Math-for-NextJS' }, { label: 'Web Workbench', href: 'https://webtools.mellozone.site/' }]
   },
   {
     title: 'Unity & VRChat Development',

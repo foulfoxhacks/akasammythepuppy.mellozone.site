@@ -1,0 +1,266 @@
+/* Cards: the blog's post and reading-list cards, also shown on articles, the home page and project
+   pages (src/components/PostCard.astro, ReadingCard.astro). A list of cards is an <ol class="cards">. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-5);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards-posts {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+}
+
+.cards > li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  border: var(--rule);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.25s, transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+}
+
+.cards > li:hover,
+.cards > li:focus-within {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 1rem 2.5rem -1.5rem color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+}
+
+.card-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  background: var(--obsidian);
+}
+
+.cover-band {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 22%;
+  border-block: 3px solid var(--obsidian);
+  transform: rotate(-6deg);
+  transition: transform 0.6s var(--ease-out);
+}
+
+.cover-band-a {
+  top: 18%;
+  background: var(--copper-bright);
+}
+
+.cover-band-b {
+  top: 42%;
+  background: var(--phosphor);
+}
+
+.cover-vrchat .cover-band-a {
+  background: var(--phosphor);
+}
+
+.cover-vrchat .cover-band-b {
+  background: var(--copper-bright);
+}
+
+.cover-engines .cover-band-b,
+.cover-web .cover-band-a {
+  background: var(--amber);
+}
+
+.cover-vr .cover-band-a {
+  background: var(--steel);
+}
+
+.cover-vr .cover-band-b {
+  background: var(--phosphor);
+}
+
+.cover-fandom .cover-band-a {
+  background: var(--copper);
+}
+
+.cover-fandom .cover-band-b {
+  background: var(--bone);
+}
+
+.cover-fandom .cover-band {
+  transform: rotate(5deg);
+}
+
+.card:hover .cover-fandom .cover-band-a,
+.cover-fandom:is(:hover) .cover-band-a {
+  transform: rotate(5deg) translateX(-4%);
+}
+
+.card:hover .cover-band-a {
+  transform: rotate(-6deg) translateX(-4%);
+}
+
+.card:hover .cover-band-b {
+  transform: rotate(-6deg) translateX(4%);
+}
+
+.cover-source {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-3);
+  max-width: calc(100% - 7rem);
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 640;
+  line-height: 1.1;
+}
+
+.cover-kind {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--silver-dim);
+  border-radius: 999px;
+  color: var(--silver);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.card-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+}
+
+.pill {
+  width: fit-content;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 620;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.cards-posts .card-title {
+  font-size: var(--text-xl);
+}
+
+.card-text {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.card-related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  color: var(--ink-3);
+}
+
+
+.chip {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: var(--rule-strong);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* .is-row: on a narrow screen the list is a row that swipes sideways, so the page stays short. */
+@media (max-width: 40rem) {
+  .cards.is-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--space-3);
+    scrollbar-width: thin;
+  }
+
+  .cards.is-row > li {
+    scroll-snap-align: start;
+  }
+
+  .cards.is-row > li:hover,
+  .cards.is-row > li:focus-within {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards > li,
+  .cover-band {
+    transition: none;
+  }
+
+  .cards > li:hover,
+  .cards > li:focus-within {
+    transform: none;
+  }
+}
+
+.card-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pill-new {
+  background: var(--phosphor);
+  color: var(--obsidian);
+}
+
+.pill-new[hidden] {
+  display: none;
+}
+
+.pill-quiet {
+  background: transparent;
+  border: var(--rule);
+  color: var(--ink-3);
+}

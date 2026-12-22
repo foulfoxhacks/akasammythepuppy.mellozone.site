@@ -1,0 +1,30 @@
+---
+// One post or changelog entry as a card: its social picture, the date, the title and the summary.
+import { type Entry, type EntryCollection, entryPath, formatDate, isoDay } from '../lib/content';
+import { socialCard } from '../lib/seo';
+
+interface Props {
+  entry: Entry;
+  collection: EntryCollection;
+  /** Show the picture. Off for the smaller "read next" cards. */
+  picture?: boolean;
+}
+const { entry, collection, picture = true } = Astro.props;
+const path = entryPath(collection, entry);
+const card = socialCard(path, entry.data.title);
+---
+
+<li class="post-card" data-card data-date={isoDay(entry.data.date)} data-kind={collection}>
+  <a class="card" href={path}>
+    {picture && <img alt="" class="card-image" decoding="async" height={card.height} loading="lazy" src={card.src} width={card.width} />}
+    <span class="card-body">
+      <span class="card-dates">
+        <time class="pill" datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time>
+        {collection === 'changelog' && <span class="pill pill-quiet">Changelog</span>}
+        <span class="pill pill-new" data-new-badge hidden>New</span>
+      </span>
+      <span class="card-title">{entry.data.title}</span>
+      <span class="card-text">{entry.data.description ?? entry.data.summary}</span>
+    </span>
+  </a>
+</li>

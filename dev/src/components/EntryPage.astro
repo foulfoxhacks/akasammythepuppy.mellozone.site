@@ -5,6 +5,9 @@ import { render } from 'astro:content';
 import { SITE_NAME } from '../lib/profile';
 import { PERSON_ID, WEBSITE_ID, absolute, socialCard } from '../lib/seo';
 import { type Entry, type EntryCollection, entryModified, entryPath, formatDate, isoDay } from '../lib/content';
+import PostCard from './PostCard.astro';
+import ReadingCard from './ReadingCard.astro';
+import { readNext, readingForEntry, seriesOf } from '../lib/related';
 
 interface Props {
   collection: EntryCollection;
@@ -21,6 +24,9 @@ const contents = headings.filter((heading) => heading.depth === 2);
 const section = collection === 'blog' ? 'Blog' : 'Changelog';
 const path = entryPath(collection, entry);
 const card = socialCard(path, entry.data.title);
+const hero = entry.data.image ? { src: entry.data.image, alt: entry.data.imageAlt ?? '', width: card.width, height: card.height } : card;
+const [next, series] = await Promise.all([readNext(entry, collection), seriesOf(entry, collection)]);
+const reading = collection === 'blog' ? readingForEntry(entry) : [];
 const modified = entryModified(entry);
 const words = (entry.body ?? '').split(/\s+/).filter(Boolean).length;
 
@@ -54,6 +60,7 @@ const articleNode = {
   title={`${entry.data.title} | ${SITE_NAME}`}
 >
   <article class="entry">
+    <div aria-hidden="true" class="entry-progress"></div>
     <header class="entry-head frame">
       <a class="entry-back label" href={`/${collection}/`}><span aria-hidden="true">←</span> Back to the {section.toLowerCase()}</a>
       <h1 class="entry-title">{entry.data.title}</h1>
@@ -65,11 +72,16 @@ const articleNode = {
         <div><dt>Length</dt><dd>{Math.max(1, Math.round(words / 220))} min read</dd></div>
         {entry.data.draft && <div><dt>Status</dt><dd>Draft</dd></div>}
       </dl>
+      <div class="entry-share" data-share hidden>
+        <button class="chip" data-share-native hidden type="button">Share</button>
+        <button class="chip" data-share-copy type="button">Copy link</button>
+        <span aria-live="polite" class="label" data-share-status></span>
+      </div>
     </header>
     {
       collection === 'blog' && (
         <figure class="entry-hero frame">
-          <img alt={card.alt} decoding="async" height={card.height} src={card.src} width={card.width} />
+          <img alt={hero.alt} decoding="async" fetchpriority="high" height={hero.height} src={hero.src} width={hero.width} />
         </figure>
       )
     }
@@ -84,7 +96,21 @@ const articleNode = {
           </nav>
         )
       }
-      <div class="prose"><Content /></div>
+      <div class="entry-main">
+        {
+          series.length > 1 && (
+            <nav aria-labelledby="entry-series-title" class="entry-series">
+              <p class="label" id="entry-series-title">Part of the series {entry.data.series}</p>
+              <ul>
+                {series.map((part) =>
+                  part.entry.id === entry.id ? <li aria-current="page">{part.entry.data.title}</li> : <li><a href={entryPath(part.collection, part.entry)}>{part.entry.data.title}</a></li>
+                )}
+              </ul>
+            </nav>
+          )
+        }
+        <div class="prose"><Content /></div>
+      </div>
     </div>
     {
       (newer || older) && (
@@ -94,8 +120,34 @@ const articleNode = {
         </nav>
       )
     }
+    {
+      next.length > 0 && (
+        <section aria-labelledby="read-next-title" class="frame entry-more">
+          <h2 class="entry-more-title" id="read-next-title">Read next</h2>
+          <ol class="cards is-row">
+            {next.map((suggestion) => <PostCard collection={suggestion.collection} entry={suggestion.entry} picture={false} />)}
+          </ol>
+        </section>
+      )
+    }
+    {
+      reading.length > 0 && (
+        <section aria-labelledby="reading-next-title" class="frame entry-more">
+          <h2 class="entry-more-title" id="reading-next-title">From the reading list</h2>
+          <ol class="cards is-row">
+            {reading.map((item) => <ReadingCard item={item} />)}
+          </ol>
+          <p class="entry-more-link"><a href="/blog/">The whole reading list</a></p>
+        </section>
+      )
+    }
   </article>
 </BaseLayout>
+
+<script>
+  import { setupShare } from '../scripts/share';
+  setupShare();
+</script>
 
 <style>
   .entry-head {
@@ -105,6 +157,90 @@ const articleNode = {
     padding-bottom: var(--space-6);
     max-width: calc(52rem + var(--gutter) * 2);
     margin-left: 0;
+  }
+
+  .entry-progress {
+    display: none;
+  }
+
+  /* A bar across the top that fills as the article is read: CSS only, on browsers with scroll-driven
+     animations. */
+  @supports (animation-timeline: scroll()) {
+    .entry-progress {
+      display: block;
+      position: fixed;
+      z-index: var(--z-header);
+      inset: 0 0 auto;
+      height: 3px;
+      background: linear-gradient(90deg, var(--copper-bright), var(--phosphor));
+      transform-origin: 0 50%;
+      animation: entry-read linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes entry-read {
+      from {
+        transform: scaleX(0);
+      }
+
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+
+  .entry-share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .entry-share[hidden],
+  .entry-share [hidden] {
+    display: none;
+  }
+
+  .entry-share button {
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  .entry-series {
+    margin-bottom: var(--space-6);
+    padding: var(--space-4);
+    border: var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 0.5rem;
+  }
+
+  .entry-series ul {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .entry-series [aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .entry-more {
+    padding-top: var(--space-8);
+  }
+
+  .entry-more-title {
+    font-family: var(--font-display);
+    font-size: var(--display-sm);
+    font-weight: 640;
+    line-height: 1.1;
+  }
+
+  .entry-more-link {
+    margin-top: var(--space-4);
   }
 
   .entry-back {
@@ -146,6 +282,10 @@ const articleNode = {
     grid-template-columns: minmax(0, 52rem) minmax(12rem, 18rem);
     gap: var(--space-7);
     align-items: start;
+  }
+
+  .entry-main {
+    min-width: 0;
   }
 
   .entry-contents {

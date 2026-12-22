@@ -1,0 +1,37 @@
+---
+// One reading-list entry as a card: a cover in the site's stripes naming the source, the date, the
+// title (opening on the source) and chips for the related projects on this site. The data
+// attributes let the blog filter cards and mark the ones that are new since the last visit.
+import type { ReadingItem } from '../lib/reading';
+import { formatDate } from '../lib/content';
+import { toolPath } from '../lib/tools';
+
+interface Props {
+  item: ReadingItem;
+}
+const { item } = Astro.props;
+const day = formatDate(new Date(`${item.date}T12:00:00Z`));
+---
+
+<li class="reading-card" data-card data-date={item.date} data-kind={item.source.kind} data-topic={item.source.topic}>
+  <a class="card" href={item.url} rel="noopener">
+    <span aria-hidden="true" class:list={['card-cover', `cover-${item.source.topic}`]}>
+      <span class="cover-band cover-band-a"></span>
+      <span class="cover-band cover-band-b"></span>
+      <span class="cover-source">{item.source.name}</span>
+      <span class="cover-kind">{item.source.kind === 'releases' ? 'Release' : 'Article'}</span>
+    </span>
+    <span class="card-body">
+      <span class="card-dates"><time class="pill" datetime={item.date}>{day}</time><span class="pill pill-new" data-new-badge hidden>New</span></span>
+      <span class="card-title">{item.title}</span>
+      <span class="card-text">On {item.source.name} <span aria-hidden="true">↗</span></span>
+    </span>
+  </a>
+  {
+    item.source.related.length > 0 && (
+      <p class="card-related label">
+        Related: {item.source.related.map((project, index) => <>{index > 0 && ' '}<a class="chip" href={toolPath(project.slug)}>{project.name}</a></>)}
+      </p>
+    )
+  }
+</li>

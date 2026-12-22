@@ -20,7 +20,8 @@
     "check:freshness": "node tools/check-freshness.mjs",
     "test:tools": "node --test tools/test-sync.mjs",
     "test:browser": "playwright test",
-    "capture": "node tools/browser/capture.mjs test-results/capture"
+    "capture": "node tools/browser/capture.mjs test-results/capture",
+    "new:post": "node tools/new-post.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",

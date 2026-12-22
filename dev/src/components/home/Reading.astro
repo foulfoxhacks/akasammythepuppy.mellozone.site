@@ -1,0 +1,31 @@
+---
+// The home page's row from the blog: the newest entry of each reading-list topic, and the way in to
+// the rest. Chosen at build time (src/lib/related.ts).
+import SectionHead from '../SectionHead.astro';
+import ReadingCard from '../ReadingCard.astro';
+import { latestAcrossTopics } from '../../lib/related';
+
+const items = latestAcrossTopics(3);
+---
+
+{
+  items.length > 0 && (
+    <section aria-labelledby="reading-title" class="frame home-reading" id="reading">
+      <SectionHead id="reading-title" title="On the blog" />
+      <ol class="cards is-row">
+        {items.map((item) => <ReadingCard item={item} />)}
+      </ol>
+      <p class="home-reading-more"><a class="action action-quiet" href="/blog/">The whole reading list</a></p>
+    </section>
+  )
+}
+
+<style>
+  .home-reading {
+    padding-block: var(--space-8);
+  }
+
+  .home-reading-more {
+    margin-top: var(--space-5);
+  }
+</style>

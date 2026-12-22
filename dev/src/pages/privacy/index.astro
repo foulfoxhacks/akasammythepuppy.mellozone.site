@@ -10,6 +10,7 @@ import { CREATOR_SITE } from '../../lib/shared';
 import { formatDate } from '../../lib/content';
 import { DISPLAY_STORAGE_KEY } from '../../lib/display';
 import { PRIVACY_STORAGE_KEY } from '../../scripts/privacy-choices';
+import { BLOG_VISIT_KEY } from '../../scripts/blog';
 import { CREATOR_PRIVACY_PATH, POLICY_EFFECTIVE } from '../../lib/legal';
 
 const effective = formatDate(new Date(`${POLICY_EFFECTIVE}T12:00:00Z`));
@@ -63,12 +64,13 @@ const effective = formatDate(new Date(`${POLICY_EFFECTIVE}T12:00:00Z`));
 
   <RuledSection id="your-browser" title="Stored in your browser">
     <div class="prose">
-      <p>The site keeps two small settings in your browser's local storage. They never leave your device.</p>
+      <p>The site keeps a few small settings in your browser's local storage. They never leave your device, and nothing is sent to the site or anyone else to build them.</p>
       <ul>
         <li><code>{PRIVACY_STORAGE_KEY}</code>: your answer in Privacy choices.</li>
         <li><code>{DISPLAY_STORAGE_KEY}</code>: the display settings you pick (theme, text size, spacing, font, link underlines and motion), only after you change one.</li>
+        <li><code>{BLOG_VISIT_KEY}</code> and <code>{`${BLOG_VISIT_KEY}:today`}</code>: the days of your last two visits to the blog, so it can mark cards that are new since then.</li>
       </ul>
-      <p>Clearing this site's data in your browser removes both.</p>
+      <p>Clearing this site's data in your browser removes them all.</p>
     </div>
   </RuledSection>
 

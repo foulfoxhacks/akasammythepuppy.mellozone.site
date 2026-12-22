@@ -52,6 +52,7 @@
     "@foulfoxhacks/ametherian-http": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-http-0.1.0.tgz",
     "@foulfoxhacks/ametherian-resilience": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-resilience-0.1.0.tgz",
     "@foulfoxhacks/ametherian-schema": "https://github.com/foulfoxhacks/Ametherian-NodeJS/releases/download/v0.1.0-build.5/foulfoxhacks-ametherian-schema-0.1.0.tgz",
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "domutils": "4.1.2"
   }
 }

@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## domutils advisories — 2026-12-22
+
+- Failed check: `Validate Astro Cloudflare Worker` (and `Validate foulfoxhacks.dev`) failed at "Audit production dependency graph" from a08c079 on: six high-severity advisories published 2026-12-22 against domutils <=4.0.2, reached only through astro → svgo 4.1.0 → css-select 6.0.0 → domutils 3.2.2. `npm audit fix --force` would have downgraded Astro to 5.15.9, so it was not used.
+- Fix: `overrides.domutils = 4.1.2` in `astro/package.json` and `dev/package.json`. svgo's css-select selectors (`inlineStyles`, `removeAttributesBySelector`, `removeElementsByAttr`) still work with it; only the svgo branch of the lockfile changed (domutils, dom-serializer, domhandler, domelementtype, entities under it).
+- After: `npm audit --omit=dev --audit-level=high` reports 0 vulnerabilities in both; `test:delivery` 266, `build`, `test:worker` 431, `test:built` 2887, `tools/audit.py` (153 pages) passed. Remove the override once svgo depends on a css-select that uses domutils >=4.1.
+
 ## Sixteen project records and PearConnect's move — 2026-12-22
 
 - `src/data/projects.json` grew from six to sixteen records, each pinned to the commit it was reviewed at on 2026-12-21. Ten new 20261221 pictures were captured from each project's own site or store listing; SyncifyX has none, so its picture is its README flow drawn as a labelled diagram. Records can state `imageWidth`/`imageHeight`; `src/lib/projects.ts` reads them before its size rules.

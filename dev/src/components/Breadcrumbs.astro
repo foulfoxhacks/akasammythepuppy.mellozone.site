@@ -1,0 +1,49 @@
+---
+interface Props {
+  trail: ReadonlyArray<readonly [string, string]>;
+}
+const { trail } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="crumbs frame">
+  <ol>
+    <li><a href="/">Home</a></li>
+    {trail.map(([name, path], index) => <li>{index === trail.length - 1 ? <span aria-current="page">{name}</span> : <a href={path}>{name}</a>}</li>)}
+  </ol>
+</nav>
+
+<style>
+  .crumbs {
+    padding-top: var(--space-5);
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+
+  li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--line-strong);
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  [aria-current] {
+    color: var(--ink-2);
+  }
+</style>

@@ -1,20 +1,23 @@
 ---
-// The project directory. Every project is in the HTML, in the default order (most recently
-// updated on GitHub first); the search, filters and sorting only hide and reorder those cards, and
-// stay hidden without JavaScript.
+// The project directory, as a catalogue. Every project is in the HTML in the default order (most
+// recently updated on GitHub first); search, filters and sorting only hide and reorder rows
+// (src/scripts/directory.ts) and stay hidden without JavaScript.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
-import { GITHUB, HANDLE } from '../../lib/profile';
+import PageHead from '../../components/PageHead.astro';
+import Insignia from '../../components/Insignia.astro';
+import { GITHUB, HANDLE, SITE_NAME } from '../../lib/profile';
 import { OTHER_REPOSITORIES, REPOSITORIES_POLLED } from '../../lib/about';
 import { PERSON_ID, absolute } from '../../lib/seo';
 import { formatDate, isoDay } from '../../lib/content';
-import { toolPath } from '../../lib/tools';
-import { SITE_NAME } from '../../lib/profile';
+import { shortStatus, toolPath } from '../../lib/tools';
+import { projects } from '../../lib/shared';
+import { PLATES } from '../../lib/insignia';
 import { FILTERS, GITHUB_POLLED, LIFECYCLE, SITE_RELEASE_FEED, UNDETERMINED, directory, releaseChannel, slugify } from '../../lib/directory';
 
 const ordered = [...directory].sort((a, b) => (b.updated ?? '').localeCompare(a.updated ?? '') || a.project.name.localeCompare(b.project.name));
 const polled = formatDate(new Date(`${GITHUB_POLLED}T12:00:00Z`));
 const day = (value: string) => formatDate(new Date(value), 'short');
+const plateOf = (slug: string) => projects.findIndex((project) => project.slug === slug);
 
 const listNode = {
   '@type': 'ItemList',
@@ -40,62 +43,74 @@ const groups = [
   pageType="CollectionPage"
   title={`Project directory: developer tools by Sammy | ${SITE_NAME}`}
 >
-  <div class="col">
-    <p class="eyebrow">Projects</p>
-    <h1 class="title">Project directory</h1>
-    <p class="standfirst">Every entry says what the tool needs, how to install it, and where it falls short.</p>
-    <p>Releases, lifecycle and issues come from GitHub, last polled {polled}. <a href="/releases/">All releases</a> · <a href={SITE_RELEASE_FEED}>Release feed (Atom)</a> · <a href="/contribute/">Contribute</a></p>
+  <PageHead kind="Projects" standfirst="Every entry says what the tool needs, how to install it, and where it falls short." title="Project directory">
+    <p class="head-links label">
+      Releases, lifecycle and issues from GitHub, last polled {polled} ·
+      <a href="/releases/">All releases</a> · <a href={SITE_RELEASE_FEED}>Release feed (Atom)</a> · <a href="/contribute/">Contribute</a>
+    </p>
+  </PageHead>
 
-    <section aria-labelledby="reviewed" class="part wide">
-      <h2 id="reviewed">Reviewed projects</h2>
-      <form class="directory-tools" data-directory hidden role="search" aria-label="Search and filter projects">
-        <p class="directory-field directory-search">
-          <label for="directory-q">Search</label>
-          <input autocomplete="off" id="directory-q" name="q" placeholder="Name, summary, keyword…" type="search" />
-        </p>
-        {
-          groups.map(([key, label, options]) => (
-            <p class="directory-field">
-              <label for={`directory-${key}`}>{label}</label>
-              <select id={`directory-${key}`} name={key}>
-                <option value="">Any</option>
-                {options.map(([value, text]) => <option value={value}>{text}</option>)}
-              </select>
-            </p>
-          ))
-        }
-        <p class="directory-field directory-sort">
-          <label for="directory-sort">Sort by</label>
-          <select id="directory-sort" name="sort">
-            <option value="updated">Recently updated</option>
-            <option value="release">Latest release</option>
-            <option value="name">Name (A to Z)</option>
-            <option value="category">Category</option>
-          </select>
-        </p>
-        <p class="directory-count" aria-live="polite" data-count>{directory.length} projects</p>
-        <p class="directory-reset"><button class="btn btn-small btn-ghost" type="reset">Clear</button></p>
-      </form>
-      <ul class="project-grid" data-directory-list>
-        {
-          ordered.map((entry, index) => (
-            <ProjectCard
-              data={{
-                'data-name': entry.project.name.toLowerCase(),
-                'data-text': [entry.project.name, entry.project.summary, entry.project.category, ...entry.project.keywords, ...entry.project.languages, ...entry.platforms].join(' ').toLowerCase(),
-                'data-category': slugify(entry.project.category),
-                'data-platform': entry.platforms.map(slugify).join(' '),
-                'data-language': entry.project.languages.map(slugify).join(' '),
-                'data-lifecycle': entry.lifecycle.id,
-                'data-updated': entry.updated ?? '',
-                'data-release': entry.latest?.publishedAt ?? ''
-              }}
-              tone={`tone-${(index % 4) + 1}`}
-              tool={entry.project}
+  <section aria-labelledby="reviewed" class="catalogue frame">
+    <h2 class="visually-hidden" id="reviewed">Reviewed projects</h2>
+    <form aria-label="Search and filter projects" class="filters" data-directory hidden role="search">
+      <p class="field field-search">
+        <label for="directory-q">Search</label>
+        <input autocomplete="off" id="directory-q" name="q" placeholder="Name, summary, keyword…" type="search" />
+      </p>
+      {
+        groups.map(([key, label, options]) => (
+          <p class="field">
+            <label for={`directory-${key}`}>{label}</label>
+            <select id={`directory-${key}`} name={key}>
+              <option value="">Any</option>
+              {options.map(([value, text]) => <option value={value}>{text}</option>)}
+            </select>
+          </p>
+        ))
+      }
+      <p class="field">
+        <label for="directory-sort">Sort by</label>
+        <select id="directory-sort" name="sort">
+          <option value="updated">Recently updated</option>
+          <option value="release">Latest release</option>
+          <option value="name">Name (A to Z)</option>
+          <option value="category">Category</option>
+        </select>
+      </p>
+      <p aria-live="polite" class="count label" data-count>{directory.length} projects</p>
+      <p class="reset"><button class="reset-button" type="reset">Clear</button></p>
+    </form>
+
+    <ol class="entries" data-directory-list>
+      {
+        ordered.map((entry) => {
+          const index = plateOf(entry.project.slug);
+          return (
+            <li
+              class="entry"
+              data-entry
+              data-name={entry.project.name.toLowerCase()}
+              data-text={[entry.project.name, entry.project.summary, entry.project.category, ...entry.project.keywords, ...entry.project.languages, ...entry.platforms].join(' ').toLowerCase()}
+              data-category={slugify(entry.project.category)}
+              data-platform={entry.platforms.map(slugify).join(' ')}
+              data-language={entry.project.languages.map(slugify).join(' ')}
+              data-lifecycle={entry.lifecycle.id}
+              data-updated={entry.updated ?? ''}
+              data-release={entry.latest?.publishedAt ?? ''}
             >
-              <dl class="project-facts">
+              <div class="entry-mark">
+                <Insignia highlight={index >= 0 ? index : undefined} />
+                <span class="label">{PLATES[index]?.part}</span>
+              </div>
+              <div class="entry-main">
+                <p class="label">{entry.project.category} · {shortStatus(entry.project)}</p>
+                <h3 class="entry-name"><a href={toolPath(entry.project.slug)}>{entry.project.name}</a></h3>
+                <p class="entry-summary">{entry.project.summary}</p>
+              </div>
+              <dl class="facts entry-facts">
                 <div><dt>Lifecycle</dt><dd><a href="#lifecycle">{entry.lifecycle.label}</a></dd></div>
                 <div><dt>Platforms</dt><dd>{entry.platforms.join(', ')}</dd></div>
+                <div><dt>Written in</dt><dd>{entry.project.languages.join(', ')}</dd></div>
                 <div>
                   <dt>Latest release</dt>
                   <dd>
@@ -111,99 +126,228 @@ const groups = [
                   </dd>
                 </div>
               </dl>
-            </ProjectCard>
-          ))
-        }
-      </ul>
-      <p class="directory-empty" data-empty hidden>No project matches. <a href="/tools/">Show every project</a>.</p>
-    </section>
+            </li>
+          );
+        })
+      }
+    </ol>
+    <p class="empty" data-empty hidden>No project matches. <a href="/tools/">Show every project</a>.</p>
+  </section>
 
-    <section aria-labelledby="lifecycle" class="part">
+  <section aria-labelledby="lifecycle" class="lifecycle frame">
+    <div class="side-head">
       <h2 id="lifecycle">What the lifecycle stages mean</h2>
       <p>Active, maintenance and archived are worked out from GitHub's data at the last poll. The other stages are set by Sammy in the project record and shown only when it states one.</p>
-      <dl class="facts lifecycle-terms">
-        {
-          LIFECYCLE.map((stage) => (
-            <>
-              <dt>{stage.label}</dt>
-              <dd>{stage.definition}</dd>
-            </>
-          ))
-        }
-        <dt>{UNDETERMINED.label}</dt>
-        <dd>{UNDETERMINED.definition}</dd>
-      </dl>
-    </section>
+    </div>
+    <dl class="facts lifecycle-terms">
+      {
+        LIFECYCLE.map((stage) => (
+          <>
+            <dt>{stage.label}</dt>
+            <dd>{stage.definition}</dd>
+          </>
+        ))
+      }
+      <dt>{UNDETERMINED.label}</dt>
+      <dd>{UNDETERMINED.definition}</dd>
+    </dl>
+  </section>
 
-    <section aria-labelledby="more" class="part wide">
+  <section aria-labelledby="more" class="more frame">
+    <div class="side-head">
       <h2 id="more">More on GitHub</h2>
       <p>Public repositories without a reviewed entry yet. List as of {formatDate(new Date(`${REPOSITORIES_POLLED}T12:00:00Z`))}.</p>
+      <p><a class="action action-quiet" href={GITHUB} rel="me noopener">All repositories on GitHub</a></p>
+    </div>
+    <div class="table-scroll">
       <table class="stack">
         <thead><tr><th scope="col">Repository</th><th scope="col">Description</th><th scope="col">Language</th><th scope="col">Updated</th></tr></thead>
         <tbody>
           {OTHER_REPOSITORIES.map((repo) => <tr><th scope="row"><a href={repo.url} rel="noopener">{repo.name.replace(/-/g, ' ')}</a>{repo.fork && ' (fork)'}</th><td>{repo.description}</td><td class="nowrap">{repo.language}</td><td class="nowrap"><time datetime={isoDay(new Date(repo.pushedAt))}>{formatDate(new Date(repo.pushedAt), 'short')}</time></td></tr>)}
         </tbody>
       </table>
-      <p class="entry"><a href={GITHUB} rel="me noopener">All repositories on GitHub</a>.</p>
-    </section>
-  </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <script>
-  // Search, filters and sorting for the project directory. Every card is already in the HTML;
-  // this only hides and reorders them. The choices are kept in the address (?q=&category=...), so
-  // a filtered view can be shared and the back button works.
-  const form = document.querySelector<HTMLFormElement>('[data-directory]');
-  const list = document.querySelector<HTMLElement>('[data-directory-list]');
-  if (form && list) {
-    const cards = [...list.querySelectorAll<HTMLElement>('.project')];
-    const count = form.querySelector<HTMLElement>('[data-count]')!;
-    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
-    const keys = ['category', 'platform', 'language', 'lifecycle'] as const;
-    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
-    const compare: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
-      updated: (a, b) => (b.dataset.updated ?? '').localeCompare(a.dataset.updated ?? ''),
-      release: (a, b) => (b.dataset.release ?? '').localeCompare(a.dataset.release ?? ''),
-      name: (a, b) => (a.dataset.name ?? '').localeCompare(b.dataset.name ?? ''),
-      category: (a, b) => (a.dataset.category ?? '').localeCompare(b.dataset.category ?? '') || (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '')
-    };
-
-    const apply = (record: boolean) => {
-      const words = field('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      const chosen = keys.map((key) => [key, field(key).value] as const);
-      let shown = 0;
-      for (const card of cards) {
-        const text = card.dataset.text ?? '';
-        const visible =
-          words.every((word) => text.includes(word)) &&
-          chosen.every(([key, value]) => !value || (card.dataset[key] ?? '').split(' ').includes(value));
-        card.hidden = !visible;
-        if (visible) shown += 1;
-      }
-      const sort = field('sort').value;
-      [...cards].sort((a, b) => compare[sort](a, b) || compare.name(a, b)).forEach((card) => list.append(card));
-      count.textContent = shown === 1 ? '1 project' : `${shown} projects`;
-      empty.hidden = shown > 0;
-      if (record) {
-        const params = new URLSearchParams();
-        if (field('q').value.trim()) params.set('q', field('q').value.trim());
-        for (const [key, value] of chosen) if (value) params.set(key, value);
-        if (sort !== 'updated') params.set('sort', sort);
-        const query = params.toString();
-        history.replaceState(null, '', query ? `?${query}` : location.pathname);
-      }
-    };
-
-    const params = new URLSearchParams(location.search);
-    for (const name of ['q', ...keys, 'sort']) {
-      const value = params.get(name);
-      const control = field(name);
-      if (value && (control instanceof HTMLInputElement || [...control.options].some((option) => option.value === value))) control.value = value;
-    }
-    form.hidden = false;
-    form.addEventListener('input', () => apply(true));
-    form.addEventListener('submit', (event) => event.preventDefault());
-    form.addEventListener('reset', () => setTimeout(() => apply(true)));
-    apply(false);
-  }
+  import { setupDirectory } from '../../scripts/directory';
+  setupDirectory();
 </script>
+
+<style>
+  .head-links {
+    margin-top: var(--space-2);
+  }
+
+  .catalogue {
+    padding-top: var(--space-6);
+  }
+
+  /* ---------- Filters: one ruled toolbar ---------- */
+  .filters {
+    display: grid;
+    grid-template-columns: minmax(14rem, 2fr) repeat(5, minmax(8rem, 1fr));
+    gap: var(--space-3);
+    align-items: end;
+    padding-bottom: var(--space-5);
+    border-bottom: var(--rule-strong);
+  }
+
+  .filters:not([hidden]) {
+    display: grid;
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .count {
+    grid-column: 1 / span 5;
+  }
+
+  .reset {
+    justify-self: end;
+  }
+
+  .reset-button {
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    background: none;
+    border: var(--rule-strong);
+    font-size: var(--text-sm);
+  }
+
+  /* ---------- Entries ---------- */
+  .entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--space-5) var(--space-6);
+    padding-block: var(--space-6);
+    border-bottom: var(--rule);
+  }
+
+  .entry-mark {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    justify-items: start;
+  }
+
+  .entry-mark :global(svg) {
+    width: 3.25rem;
+  }
+
+  .entry-main {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .entry-name {
+    font-size: var(--display-sm);
+    font-weight: 600;
+    font-stretch: 84%;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .entry-name a {
+    text-decoration: none;
+  }
+
+  .entry-name a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .entry-summary {
+    font-family: var(--font-read);
+    font-size: var(--read-size);
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 36rem;
+  }
+
+  .empty {
+    padding-block: var(--space-6);
+  }
+
+  /* ---------- Reference sections ---------- */
+  .lifecycle,
+  .more {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-6);
+    padding-top: var(--space-8);
+  }
+
+  .side-head {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .side-head h2 {
+    font-size: var(--text-xl);
+    font-weight: 580;
+    font-stretch: 90%;
+  }
+
+  .side-head p {
+    font-family: var(--font-read);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  @media (max-width: 62rem) {
+    .filters:not([hidden]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field-search,
+    .count {
+      grid-column: 1 / -1;
+    }
+
+    .entry {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+    }
+
+    .entry-mark :global(svg) {
+      width: 2.5rem;
+    }
+
+    .entry-facts {
+      grid-column: 2;
+    }
+
+    .lifecycle,
+    .more {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .entry {
+      grid-template-columns: 1fr;
+    }
+
+    .entry-mark {
+      grid-auto-flow: column;
+      align-items: center;
+    }
+
+    .entry-facts {
+      grid-column: 1;
+    }
+  }
+</style>

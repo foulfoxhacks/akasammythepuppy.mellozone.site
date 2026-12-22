@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import RuledSection from '../../components/RuledSection.astro';
 import { HANDLE } from '../../lib/profile';
 import { SITE_NAME } from '../../lib/profile';
 import { CREATOR_SITE } from '../../lib/shared';
@@ -25,21 +27,72 @@ const blogNode = {
   pageType="CollectionPage"
   title={`Blog: engineering write-ups | ${SITE_NAME}`}
 >
-  <div class="col">
-    <p class="eyebrow">Writing</p>
-    <h1 class="title">Blog</h1>
-    <aside class="note"><p><a href="/rss.xml">RSS feed</a> for posts and changelog entries.</p></aside>
-    {
-      posts.length ? (
-        posts.map((post) => (
-          <article class="entry">
-            <h2 class="prose-h"><a href={entryPath('blog', post)}>{post.data.title}</a></h2>
-            <p><time datetime={isoDay(post.data.date)}>{formatDate(post.data.date)}</time>. {post.data.description ?? post.data.summary}</p>
-          </article>
-        ))
-      ) : (
-        <p class="standfirst">The first post is on its way. Until then, the <a href="/changelog/">changelog</a> records every change to this site, and the <a href={`${CREATOR_SITE}/blog/`}>creator site's blog</a> has the rest.</p>
-      )
-    }
-  </div>
+  <PageHead kind="Writing" title="Blog">
+    <p class="label"><a href="/rss.xml">RSS feed</a> for posts and changelog entries.</p>
+  </PageHead>
+
+  {
+    posts.length ? (
+      <RuledSection id="posts" title="Posts" wide>
+        <ol class="posts">
+          {posts.map((post) => (
+            <li>
+              <time class="label" datetime={isoDay(post.data.date)}>{formatDate(post.data.date)}</time>
+              <h3><a href={entryPath('blog', post)}>{post.data.title}</a></h3>
+              <p>{post.data.description ?? post.data.summary}</p>
+            </li>
+          ))}
+        </ol>
+      </RuledSection>
+    ) : (
+      <div class="frame">
+        <p class="empty">The first post is on its way. Until then, the <a href="/changelog/">changelog</a> records every change to this site, and the <a href={`${CREATOR_SITE}/blog/`}>creator site's blog</a> has the rest.</p>
+      </div>
+    )
+  }
+
+<style>
+  .posts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .posts li {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+    border-bottom: var(--rule);
+  }
+
+  .posts h3 {
+    font-family: var(--font-read);
+    font-style: italic;
+    font-weight: 500;
+    font-size: var(--display-sm);
+    line-height: 1.1;
+  }
+
+  .posts h3 a {
+    text-decoration: none;
+  }
+
+  .posts h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .posts p {
+    max-width: 40rem;
+    font-family: var(--font-read);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .empty {
+    padding-top: var(--space-7);
+    font-family: var(--font-read);
+    font-size: var(--text-xl);
+    max-width: 40rem;
+  }
+</style>
 </BaseLayout>

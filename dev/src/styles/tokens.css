@@ -1,0 +1,209 @@
+/*
+  Design tokens: the one place colours, type, spacing, lines and timing are defined.
+  Components use these custom properties and nothing else; a value written twice belongs here.
+
+  Themes: dark ("obsidian") is the site's own and the default. light ("paper") is for long reading
+  in daylight, contrast for visitors who ask their system for more contrast. The visitor's choice
+  is set on <html data-theme> by the head script (src/lib/display.ts).
+*/
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif';
+  src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif';
+  src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Metric-matched fallbacks, so the swap to the web font does not move the layout. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial');
+  size-adjust: 103%;
+  ascent-override: 88%;
+  descent-override: 21%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback';
+  src: local('Georgia');
+  size-adjust: 96%;
+  ascent-override: 96%;
+  descent-override: 32%;
+}
+
+:root {
+  /* Materials */
+  --obsidian: #0a0b0d;
+  --carbon: #101215;
+  --graphite: #171a1e;
+  --graphite-2: #20242a;
+  --steel: #2c3138;
+  --silver: #b4bac1;
+  --silver-dim: #8b929a;
+  --bone: #e8e4dc;
+  --copper: #c87a4b;
+  --copper-bright: #de9466;
+  --amber: #e2a552;
+  /* The one cold accent: focus rings and live states. Never decoration. */
+  --phosphor: #8fd6c4;
+
+  /* Roles (dark) */
+  --bg: var(--obsidian);
+  --surface: var(--carbon);
+  --surface-2: var(--graphite);
+  --ink: var(--bone);
+  --ink-2: var(--silver);
+  --ink-3: var(--silver-dim);
+  --line: #2a2f35;
+  --line-strong: #3d434b;
+  --accent: var(--copper-bright);
+  --accent-ink: var(--copper-bright);
+  --warn: var(--amber);
+  --focus: var(--phosphor);
+  --code-bg: #0e1013;
+  --selection: rgb(200 122 75 / 0.38);
+
+  /* Type families */
+  --font-display: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
+  --font-ui: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
+  --font-read: 'Source Serif', 'Source Serif Fallback', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Type scale: a 1.25 ratio for text, a steeper fluid ramp for display. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);
+  --display-sm: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  --display-md: clamp(2.25rem, 1.4rem + 3.2vw, 4rem);
+  --display-lg: clamp(3rem, 1.2rem + 7vw, 7.5rem);
+  --display-xl: clamp(3.4rem, 0.6rem + 11.5vw, 12.5rem);
+  --read-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --leading-tight: 0.92;
+  --leading-snug: 1.2;
+  --leading-read: 1.62;
+
+  /* Space: a 4 px base, named by use. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+  --gutter: clamp(1.125rem, 0.6rem + 2.4vw, 3rem);
+  --measure: 38rem;
+  --page-max: 92rem;
+
+  /* Lines and shape: square corners; the only radius is the focus ring's. */
+  --hair: 1px;
+  --rule: 1px solid var(--line);
+  --rule-strong: 1px solid var(--line-strong);
+  --radius-focus: 0;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-machined: cubic-bezier(0.7, 0, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-mid: 320ms;
+
+  /* Layers */
+  --z-header: 20;
+  --z-menu: 30;
+  --z-dialog: 40;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #eeebe4;
+  --surface: #e6e2da;
+  --surface-2: #dcd7cd;
+  --ink: #15171a;
+  --ink-2: #3a3f45;
+  --ink-3: #5b6168;
+  --line: #c9c3b8;
+  --line-strong: #a39d92;
+  --accent: #9b4f24;
+  --accent-ink: #8a4520;
+  --warn: #8a5a10;
+  --focus: #0f6b5c;
+  --code-bg: #e2ddd3;
+  --selection: rgb(155 79 36 / 0.25);
+  color-scheme: light;
+}
+
+:root[data-theme='contrast'] {
+  --bg: #000;
+  --surface: #000;
+  --surface-2: #0d0d0d;
+  --ink: #fff;
+  --ink-2: #fff;
+  --ink-3: #e6e6e6;
+  --line: #9a9a9a;
+  --line-strong: #fff;
+  --accent: #ffb27f;
+  --accent-ink: #ffc39b;
+  --warn: #ffd27a;
+  --focus: #9ff5e0;
+  --code-bg: #000;
+  color-scheme: dark;
+}
+
+/* Visitor display preferences (src/lib/display.ts). */
+:root[data-text='large'] { font-size: 112.5%; }
+:root[data-text='larger'] { font-size: 125%; }
+:root[data-spacing='wide'] { --leading-read: 1.9; letter-spacing: 0.012em; word-spacing: 0.08em; }
+:root[data-font='readable'] {
+  --font-display: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-ui: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-read: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-mid: 0ms; }
+}
+:root[data-motion='reduce'] { --dur-fast: 0ms; --dur-mid: 0ms; }

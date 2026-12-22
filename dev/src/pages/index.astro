@@ -1,15 +1,17 @@
 ---
-// The portfolio home page: who Sammy is, what Sammy builds, the work record, the skills behind it,
-// the latest writing and changes, and how to get in touch. Every sentence is Sammy's own, read from
-// src/lib/about.ts and src/lib/profile.ts (quoted from the creator site) or from the project records.
+// The home page: the insignia and the bill of materials, where the tools come from, the work,
+// capabilities, the log, and contact. Every sentence is Sammy's own, read from src/lib/about.ts
+// and src/lib/profile.ts (quoted from the creator site), from the project records, or from GitHub.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import LivePresence from '../components/LivePresence.svelte';
-import { CREDENTIALS, EMAIL, GITHUB, HANDLE, METHOD, SITE_NAME, SKILLS } from '../lib/profile';
-import { DEVELOPMENT_INTRO, EXPERIENCE_SUMMARY, LANGUAGES, OTHER_REPOSITORIES, PLATFORMS, WHY_I_BUILD } from '../lib/about';
-import { CREATOR_SITE, DISCORD_INVITE, engineeringNotes, projects } from '../lib/shared';
-import { entryPath, formatDate, isoDay, published } from '../lib/content';
+import Hero from '../components/home/Hero.astro';
+import Origin from '../components/home/Origin.astro';
+import WorkIndex from '../components/home/WorkIndex.astro';
+import Capabilities from '../components/home/Capabilities.astro';
+import Log from '../components/home/Log.astro';
+import Contact from '../components/home/Contact.astro';
+import { engineeringNotes } from '../lib/shared';
+import { entryPath, published } from '../lib/content';
 
 const [studies, posts, changes] = await Promise.all([getCollection('case-studies'), published('blog'), published('changelog')]);
 // This site's changelog and the creator site's, newest first, each marked with where it lives.
@@ -18,28 +20,16 @@ const notes = [
   ...engineeringNotes.map((note) => ({ title: note.title, date: note.date, url: note.url, site: 'Creator site' }))
 ]
   .sort((a, b) => b.date.getTime() - a.date.getTime())
-  .slice(0, 5);
-
-const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
-const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const WEB_WORK = 'Web work';
-const categories = [...new Set(projects.map((tool) => tool.category)), WEB_WORK];
-// Each category gets one of four tag colours, in the order the categories first appear.
-const tone = (category: string) => `tone-${(categories.indexOf(category) % 4) + 1}`;
-const pad = (value: number) => String(value).padStart(2, '0');
-
-const stats: Array<[string, string]> = [
-  [String(projects.length), 'tools'],
-  [String(repositoryCount), 'public repositories'],
-  [String(LANGUAGES.length), 'languages'],
-  [String(changes.length + engineeringNotes.length), 'changelog entries']
-];
-const facts: Array<[string, string]> = [
-  ['Name', 'Sammy'],
-  ['Also known as', HANDLE],
-  ['Languages', LANGUAGES.slice(0, 5).map(([language]) => language).join(', ')],
-  ['Credentials', CREDENTIALS.filter(({ kind }) => kind !== 'Harborcreek Youth Services High School').map(({ title }) => title).join(', ')]
-];
+  .slice(0, 6);
+const blog = posts.slice(0, 2).map((post) => ({ title: post.data.title, date: post.data.date, url: entryPath('blog', post), text: post.data.description ?? post.data.summary }));
+const caseStudies = studies.map((study) => ({
+  title: study.data.title,
+  summary: study.data.summary,
+  href: `/case-studies/${study.data.slug}/`,
+  website: study.data.website,
+  websiteLabel: study.data.websiteLabel,
+  status: study.data.status
+}));
 ---
 
 <BaseLayout
@@ -48,225 +38,15 @@ const facts: Array<[string, string]> = [
   pageType="ProfilePage"
   title="Sammy (foulfoxhacks): developer portfolio and open-source tools"
 >
-  <section aria-labelledby="hero" class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow"><span aria-hidden="true" class="dot"></span>{SITE_NAME}</p>
-      <h1 id="hero">Sammy, also known as <span class="mark">{HANDLE}</span></h1>
-      <p class="hero-lead">{DEVELOPMENT_INTRO}</p>
-      <p class="hero-actions">
-        <a class="btn" href="#projects">Projects</a>
-        <a class="btn btn-ghost" href="#contact">Contact</a>
-        <a class="btn btn-ghost" href={GITHUB} rel="me noopener">GitHub</a>
-      </p>
-    </div>
-    <div class="hero-card">
-      <figure class="sticker">
-        <img alt="Sammy The Femboy Puppy fox logo" fetchpriority="high" height="192" sizes="(max-width: 44rem) 10rem, 14rem" src="/assets/images/site-logo-192.webp" srcset="/assets/images/site-logo-192.webp 192w, /assets/images/site-logo-512.webp 512w" title="Sammy, also known as foulfoxhacks" width="192" />
-      </figure>
-      <blockquote class="bubble">
-        <p>“Why am I doing this manually?”</p>
-      </blockquote>
-      <aside aria-label="Right now" class="presence">
-        <p class="presence-label"><span aria-hidden="true" class="dot dot-live"></span>Right now</p>
-        <LivePresence client:visible />
-      </aside>
-    </div>
-    <ul class="stats">
-      {stats.map(([value, label]) => <li><b>{value}</b><span>{label}</span></li>)}
-    </ul>
-  </section>
-
-  <div class="page">
-    <section aria-labelledby="about" class="section" id="about-me">
-      <header class="section-head">
-        <p class="eyebrow">01</p>
-        <h2 id="about">About me</h2>
-      </header>
-      <div class="about">
-        <div class="about-text">
-          {WHY_I_BUILD.map((paragraph, index) => <p class={index === 0 ? 'lead' : undefined}>{paragraph}</p>)}
-          <ol aria-label="How I build" class="steps">
-            {METHOD.steps.map((step, index) => <li><span aria-hidden="true">{pad(index + 1)}</span>{step}</li>)}
-          </ol>
-          <p class="more"><a href="/about/">More on the About page</a></p>
-        </div>
-        <dl class="facts-card">
-          {facts.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
-          <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <section aria-labelledby="work" class="section" id="projects">
-      <header class="section-head">
-        <p class="eyebrow">02</p>
-        <h2 id="work">Projects</h2>
-      </header>
-      <div aria-label="Filter projects" class="filters" data-filters hidden role="toolbar">
-        <button aria-pressed="true" data-filter="all" type="button">All</button>
-        {categories.map((category) => <button aria-pressed="false" class={tone(category)} data-filter={slug(category)} type="button">{category}</button>)}
-      </div>
-      <ul class="project-grid">
-        {
-          projects.map((tool) => <ProjectCard category={slug(tool.category)} tone={tone(tool.category)} tool={tool} />)
-        }
-        {
-          studies.map((study) => (
-            <li class="project project-study" data-category={slug(WEB_WORK)}>
-              <div class="project-body">
-                <p class="project-meta"><span class={`tag ${tone(WEB_WORK)}`}>Case study</span><span class="status">{study.data.status}</span></p>
-                <h3><a href={`/case-studies/${study.data.slug}/`}>{study.data.title}</a></h3>
-                <p>{study.data.summary}</p>
-                <p class="project-actions">
-                  <a class="btn btn-small" href={`/case-studies/${study.data.slug}/`}>Details</a>
-                  <a class="btn btn-small btn-ghost" href={study.data.website} rel="noopener">{study.data.websiteLabel}</a>
-                </p>
-              </div>
-            </li>
-          ))
-        }
-        {
-          PLATFORMS.map((platform) => (
-            <li class="project project-platform" data-category={slug(WEB_WORK)}>
-              <div class="project-body">
-                <p class="project-meta"><span class={`tag ${tone(WEB_WORK)}`}>{WEB_WORK}</span></p>
-                <h3><a href={platform.href}>{platform.name}</a></h3>
-                <p>{platform.text}</p>
-                <ul aria-label="Areas" class="chips">{platform.tags.map((tag) => <li>{tag}</li>)}</ul>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="more"><a href="/tools/">Every tool and repository</a>, with install steps and known limits.</p>
-    </section>
-
-    <section aria-labelledby="record" class="section" id="experience">
-      <header class="section-head">
-        <p class="eyebrow">03</p>
-        <h2 id="record">Experience</h2>
-      </header>
-      <div class="experience">
-        <ol class="timeline">
-          {
-            EXPERIENCE_SUMMARY.map(({ role, org, when }, index) => (
-              <li>
-                <span aria-hidden="true" class="timeline-no">{pad(index + 1)}</span>
-                <div class="timeline-card">
-                  <p class="timeline-when">{when}</p>
-                  <h3>{role}</h3>
-                  <p>{org}</p>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-        <div class="credentials">
-          <h3>Credentials and education</h3>
-          <ul>
-            {CREDENTIALS.map(({ title, kind }) => <li><b>{title}</b><span>{kind}</span></li>)}
-          </ul>
-          <p class="more"><a href={`${CREATOR_SITE}/work/#work-professional`}>Role details</a> are on the Work page.</p>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="skills-title" class="section" id="skills">
-      <header class="section-head">
-        <p class="eyebrow">04</p>
-        <h2 id="skills-title">Skills</h2>
-      </header>
-      <ul class="skill-grid">
-        {
-          SKILLS.map((skill, index) => (
-            <li class={`skill tone-${(index % 4) + 1}`}>
-              <h3>{skill.title}</h3>
-              <p>{skill.summary}</p>
-              <ul aria-label="Tools" class="chips">{skill.tools.map((tool) => <li>{tool}</li>)}</ul>
-              <p class="skill-evidence">{skill.evidence.map((item) => <a href={item.href}>{item.label}</a>)}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="languages">
-        <h3>Languages</h3>
-        <p>Counted across the {repositoryCount} public repositories in <a href="/tools/">Projects</a> and on <a href={GITHUB} rel="me noopener">GitHub</a>.</p>
-        <ul class="language-cloud">
-          {LANGUAGES.map(([language, count]) => <li><span>{language}</span><b>{count}</b></li>)}
-        </ul>
-      </div>
-    </section>
-
-    <section aria-labelledby="updates-title" class="section" id="updates">
-      <header class="section-head">
-        <p class="eyebrow">05</p>
-        <h2 id="updates-title">Blog and changelog</h2>
-      </header>
-      <div class="updates">
-        <div class="update-col">
-          <h3>Blog</h3>
-          {
-            posts.length ? (
-              <ul class="update-list">
-                {posts.slice(0, 3).map((post) => (
-                  <li>
-                    <time datetime={isoDay(post.data.date)}>{formatDate(post.data.date, 'short')}</time>
-                    <a href={entryPath('blog', post)}>{post.data.title}</a>
-                    <p>{post.data.description ?? post.data.summary}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>The first post is on its way. Until then, the <a href="/changelog/">changelog</a> records every change to this site, and the <a href={`${CREATOR_SITE}/blog/`}>creator site's blog</a> has the rest.</p>
-            )
-          }
-          <p class="more"><a href="/blog/">Blog</a> · <a href="/rss.xml">RSS feed</a></p>
-        </div>
-        <div class="update-col">
-          <h3>Latest changes</h3>
-          <ul class="update-list">
-            {
-              notes.map((note) => (
-                <li>
-                  <time datetime={isoDay(note.date)}>{formatDate(note.date, 'short')}</time>
-                  <a href={note.url}>{note.title}</a>
-                  <span class="update-site">{note.site}</span>
-                </li>
-              ))
-            }
-          </ul>
-          <p class="more"><a href="/changelog/">The full changelog</a>.</p>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="contact-title" class="section contact" id="contact">
-      <p class="eyebrow">06</p>
-      <h2 id="contact-title">Contact</h2>
-      <p>Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>, open an issue on <a href={GITHUB} rel="me noopener">GitHub</a>, or find me on the <a href={DISCORD_INVITE}>Mello Zone Discord</a>.</p>
-      <p class="contact-actions">
-        <a class="btn" href={`mailto:${EMAIL}`}>Email</a>
-        <a class="btn btn-ghost" href={GITHUB} rel="me noopener">GitHub</a>
-        <a class="btn btn-ghost" href={DISCORD_INVITE}>Discord</a>
-      </p>
-    </section>
-  </div>
+  <Hero />
+  <Origin />
+  <WorkIndex studies={caseStudies} />
+  <Capabilities />
+  <Log notes={notes} posts={blog} />
+  <Contact />
 </BaseLayout>
 
 <script>
-  // Project filters: every card is in the HTML; this only hides the ones outside the chosen
-  // category. Without JavaScript the filter bar stays hidden and every project shows.
-  const bar = document.querySelector<HTMLElement>('[data-filters]');
-  if (bar) {
-    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button[data-filter]')];
-    const cards = [...document.querySelectorAll<HTMLElement>('.project[data-category]')];
-    bar.hidden = false;
-    bar.addEventListener('click', (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter]');
-      if (!button) return;
-      const filter = button.dataset.filter;
-      buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-      cards.forEach((card) => (card.hidden = filter !== 'all' && card.dataset.category !== filter));
-    });
-  }
+  import { setupMotion } from '../scripts/motion';
+  setupMotion();
 </script>

@@ -1,0 +1,94 @@
+---
+// A command block: a header naming the shell, the lines with comments set apart, and a Copy
+// button that appears once scripts can run (src/scripts/copy-code.ts, loaded by the layout).
+// Nothing is highlighted by guesswork; the only distinction drawn is the one the shell itself
+// makes, comment or command.
+interface Props {
+  code: string;
+  label?: string;
+}
+const { code, label = 'Shell' } = Astro.props;
+const lines = code.replace(/\s+$/, '').split('\n');
+---
+
+<div class="code" data-code>
+  <div class="code-bar">
+    <span class="label">{label}</span>
+    <button class="code-copy" data-copy hidden type="button">Copy</button>
+  </div>
+  <pre><code>{lines.map((line) => <span class:list={['line', /^\s*#/.test(line) && 'comment']}>{line}{'\n'}</span>)}</code></pre>
+</div>
+
+<style>
+  .code {
+    margin-block: var(--space-5);
+    border: var(--rule-strong);
+    background: var(--code-bg);
+  }
+
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0 0 var(--space-4);
+    border-bottom: var(--rule);
+  }
+
+  .code-copy {
+    min-height: 2.5rem;
+    min-width: 5rem;
+    padding: 0 var(--space-4);
+    background: none;
+    border: 0;
+    border-left: var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+
+  .code-copy:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  .code-copy[data-state='done'] {
+    color: var(--focus);
+  }
+
+  .code pre {
+    margin: 0;
+    border: 0;
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    counter-reset: line;
+    background: none;
+    font-size: 0.875rem;
+    line-height: 1.75;
+  }
+
+  .line {
+    display: block;
+    padding-left: 3rem;
+    text-indent: -3rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .line::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: 2rem;
+    margin-right: 1rem;
+    text-indent: 0;
+    text-align: right;
+    color: var(--ink-3);
+    opacity: 0.6;
+    user-select: none;
+  }
+
+  .comment {
+    color: var(--ink-3);
+    font-style: italic;
+  }
+</style>

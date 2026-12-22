@@ -1,6 +1,4 @@
 import { defineConfig } from 'astro/config';
-import svelte from '@astrojs/svelte';
-import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 
 // Projects, profile links and the Discord presence logic are read from the creator site in
@@ -10,9 +8,6 @@ const repositoryRoot = fileURLToPath(new URL('..', import.meta.url));
 export default defineConfig({
   site: 'https://foulfoxhacks.dev',
   output: 'static',
-  // Svelte renders the live islands (Discord presence, clocks, countdown, display settings)
-  // inside otherwise static pages, the same way the creator site does.
-  integrations: [svelte()],
   trailingSlash: 'always',
   build: {
     format: 'directory',
@@ -45,7 +40,6 @@ export default defineConfig({
     }
   },
   vite: {
-    plugins: [tailwindcss()],
     build: {
       target: 'es2022'
     },

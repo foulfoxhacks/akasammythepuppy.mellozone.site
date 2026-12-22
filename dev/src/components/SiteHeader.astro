@@ -1,0 +1,327 @@
+---
+// The header on every page: the mark, the sections, display settings and GitHub. On a phone the
+// sections fold behind a Menu button once scripts can run; without scripts they stay visible.
+import Insignia from './Insignia.astro';
+import DisplaySettings from './DisplaySettings.astro';
+import { GITHUB } from '../lib/profile';
+import { CONTACT_HREF, NAV } from '../lib/nav';
+
+const path = Astro.url.pathname;
+// The page itself is marked "page"; an entry inside a section marks its section as "location".
+const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'location' : undefined);
+---
+
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar frame">
+    <a aria-label="foulfoxhacks.dev, home" class="brand" href="/">
+      <Insignia class="brand-mark" />
+      <span class="brand-word">foulfoxhacks<span class="brand-tld">.dev</span></span>
+    </a>
+    <button aria-controls="site-nav" aria-expanded="false" class="menu-toggle" data-menu-toggle type="button">
+      <span class="menu-label">Menu</span>
+      <span aria-hidden="true" class="menu-glyph"></span>
+    </button>
+    <nav aria-label="Primary navigation" class="site-nav" data-menu id="site-nav">
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a aria-current={current(item.href)} href={item.href}>
+                <span aria-hidden="true" class="nav-no">{item.number}</span>
+                {item.title}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={CONTACT_HREF}><span aria-hidden="true" class="nav-no">06</span>Contact</a>
+        </li>
+      </ul>
+      <div class="nav-tools">
+        <DisplaySettings />
+        <a class="nav-github" href={GITHUB} rel="me noopener">GitHub</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import { setupMenu } from '../scripts/menu';
+  setupMenu();
+</script>
+
+<style>
+  .skip {
+    position: absolute;
+    left: var(--space-4);
+    top: -10rem;
+    z-index: calc(var(--z-dialog) + 1);
+    padding: var(--space-3) var(--space-4);
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .skip:focus {
+    top: var(--space-3);
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: var(--bg);
+    border-bottom: var(--rule);
+    view-transition-name: site-header;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: 3.75rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+    color: var(--ink);
+    margin-right: auto;
+  }
+
+  .brand :global(.brand-mark) {
+    width: 1.6rem;
+    height: auto;
+    color: var(--ink-2);
+  }
+
+  .brand-word {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 640;
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-tld {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    font-weight: 400;
+    color: var(--ink-3);
+    letter-spacing: 0;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding-block: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .nav-no {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--ink-3);
+  }
+
+  .site-nav ul a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.35rem;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-mid) var(--ease-machined);
+  }
+
+  .site-nav ul a:hover {
+    color: var(--ink);
+  }
+
+  .site-nav ul a:hover::after,
+  .site-nav ul a[aria-current]::after {
+    transform: scaleX(1);
+  }
+
+  .site-nav a[aria-current] {
+    color: var(--ink);
+  }
+
+  .site-nav a[aria-current] .nav-no {
+    color: var(--accent-ink);
+  }
+
+  .nav-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-left: var(--space-5);
+    border-left: var(--rule);
+  }
+
+  .nav-github {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs) !important;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  /* ---------- Phone and small tablet ---------- */
+  @media (max-width: 62rem) {
+    .bar {
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    /* Without scripts: the sections sit in a scrolling row under the brand. */
+    .site-nav {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: var(--space-2);
+    }
+
+    .site-nav ul {
+      gap: var(--space-4);
+    }
+
+    .site-nav a {
+      white-space: nowrap;
+    }
+
+    /* With scripts: a Menu button opens the sections as a full-height sheet. */
+    :global([data-js]) .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: 2.75rem;
+      padding: 0 var(--space-1) 0 var(--space-3);
+      background: none;
+      border: 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--ink);
+    }
+
+    /* Two bars that cross into an X while the menu is open. */
+    .menu-glyph {
+      position: relative;
+      width: 1.25rem;
+      height: 0.6rem;
+    }
+
+    .menu-glyph::before,
+    .menu-glyph::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: currentColor;
+      transition: transform var(--dur-mid) var(--ease-machined);
+    }
+
+    .menu-glyph::before {
+      top: 0;
+    }
+
+    .menu-glyph::after {
+      bottom: 0;
+    }
+
+    .menu-toggle[aria-expanded='true'] .menu-glyph::before {
+      transform: translateY(calc(0.3rem - 0.5px)) rotate(45deg);
+    }
+
+    .menu-toggle[aria-expanded='true'] .menu-glyph::after {
+      transform: translateY(calc(-0.3rem + 0.5px)) rotate(-45deg);
+    }
+
+    :global([data-js]) .site-nav {
+      position: fixed;
+      inset: 3.75rem 0 0 0;
+      z-index: var(--z-menu);
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-6);
+      padding: var(--space-6) var(--gutter) var(--space-7);
+      background: var(--bg);
+      overflow-y: auto;
+    }
+
+    :global([data-js]) .site-nav.is-open {
+      display: flex;
+    }
+
+    :global([data-js]) .site-nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    :global([data-js]) .site-nav ul a {
+      display: flex;
+      width: 100%;
+      padding-block: var(--space-4);
+      border-bottom: var(--rule);
+      font-family: var(--font-display);
+      font-size: var(--display-sm);
+      font-weight: 560;
+      font-stretch: 88%;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    :global([data-js]) .site-nav ul a::after {
+      display: none;
+    }
+
+    :global([data-js]) .nav-no {
+      min-width: 2.5rem;
+      font-size: var(--text-xs);
+    }
+
+    :global([data-js]) .nav-tools {
+      padding-left: 0;
+      border-left: 0;
+      justify-content: space-between;
+    }
+  }
+
+  @media print {
+    .site-header {
+      position: static;
+    }
+
+    .site-nav,
+    .menu-toggle {
+      display: none !important;
+    }
+  }
+</style>

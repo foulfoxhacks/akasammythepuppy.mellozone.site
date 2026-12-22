@@ -152,7 +152,7 @@ test('the directory, releases and contribute pages are built and in the sitemap'
   }
   const directory = pages.find((page) => page.path === '/tools/').html;
   for (const key of ['q', 'category', 'platform', 'language', 'lifecycle', 'sort']) assert.match(directory, new RegExp(`name="${key}"`), `the directory has a ${key} control`);
-  for (const stage of ['Idea', 'Planning', 'Active', 'Maintenance', 'Paused', 'Archived', 'Discontinued']) assert.match(directory, new RegExp(`<dt>${stage}</dt>`), `${stage} is defined`);
+  for (const stage of ['Idea', 'Planning', 'Active', 'Maintenance', 'Paused', 'Archived', 'Discontinued']) assert.match(directory, new RegExp(`<dt[^>]*>${stage}</dt>`), `${stage} is defined`);
   // Every project's name and summary are in the HTML, not added by the script.
   for (const project of JSON.parse(readFileSync(new URL('../../astro/src/data/projects.json', import.meta.url), 'utf8'))) {
     assert.ok(directory.includes(`href="/tools/${project.slug}/"`), `${project.slug} is listed`);

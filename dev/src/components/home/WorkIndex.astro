@@ -1,0 +1,373 @@
+---
+// The work: every reviewed project, each presented the way its own media asks for (see
+// presentation() in src/lib/tools.ts), then the web work for other projects as a short ledger.
+// Every line is the project record's or GitHub's.
+import SectionHead from '../SectionHead.astro';
+import ProjectImage from '../ProjectImage.astro';
+import { PLATES } from '../../lib/insignia';
+import { PLATFORMS } from '../../lib/about';
+import { entryFor, releaseChannel } from '../../lib/directory';
+import { formatDate } from '../../lib/content';
+import { projects } from '../../lib/shared';
+import { presentation, shortStatus, toolPath } from '../../lib/tools';
+
+interface Props {
+  studies: Array<{ title: string; summary: string; href: string; website: string; websiteLabel: string; status: string }>;
+}
+const { studies } = Astro.props;
+
+let spreads = 0;
+const works = projects.map((tool, index) => {
+  const entry = entryFor(tool.slug);
+  const kind = presentation(tool);
+  // Spreads alternate sides; the others keep their own composition.
+  const flipped = kind === 'spread' ? spreads++ % 2 === 1 : false;
+  return { tool, entry, kind, flipped, part: PLATES[index]?.part };
+});
+---
+
+<section aria-labelledby="work-title" class="work" id="projects">
+  <div class="frame">
+    <SectionHead id="work-title" note={`${projects.length} reviewed projects`} number="02" title="The work" />
+  </div>
+
+  <ol class="work-list">
+    {
+      works.map(({ tool, entry, kind, flipped, part }) => (
+        <li class:list={['work-item', `is-${kind}`, flipped && 'is-flipped']}>
+          <article aria-labelledby={`work-${tool.slug}`} class="work-article frame">
+            <div class="work-text">
+              <p class="label">
+                {part && <span class="label-accent">{part}</span>} · {tool.category}
+              </p>
+              <h3 class="work-name" id={`work-${tool.slug}`}>
+                <a href={toolPath(tool.slug)}>{tool.name}</a>
+              </h3>
+              <p class="work-summary">{tool.summary}</p>
+              <dl class="facts work-facts">
+                <div><dt>Status</dt><dd>{shortStatus(tool)}</dd></div>
+                <div><dt>Runs on</dt><dd>{entry.platforms.join(', ')}</dd></div>
+                <div><dt>Written in</dt><dd>{tool.languages.join(', ')}</dd></div>
+                {entry.latest && (
+                  <div>
+                    <dt>Latest</dt>
+                    <dd>{entry.latest.tag}, {releaseChannel(entry.latest).toLowerCase()}, {formatDate(new Date(entry.latest.publishedAt), 'short')}</dd>
+                  </div>
+                )}
+              </dl>
+              <p class="work-actions">
+                <a class="action" href={toolPath(tool.slug)}>Install and docs<span class="visually-hidden"> for {tool.name}</span></a>
+                <a class="action action-quiet" href={tool.repository} rel="noopener">Source<span class="visually-hidden"> of {tool.name} on GitHub</span></a>
+              </p>
+            </div>
+            <figure class="work-media">
+              <div class="work-image" data-parallax={kind === 'spread' ? '' : undefined}>
+                <ProjectImage alt={tool.mediaAlt} sizes={kind === 'detail' ? '(min-width: 48rem) 731px, 100vw' : '(min-width: 62rem) 56vw, 100vw'} src={tool.image} />
+              </div>
+              <figcaption class="label">{tool.mediaKind}. {tool.mediaCaption}</figcaption>
+            </figure>
+          </article>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="frame">
+    <section aria-labelledby="web-work-title" class="web-work">
+      <h3 class="web-work-title" id="web-work-title">Web work</h3>
+      <ul class="ledger">
+        {
+          studies.map((study) => (
+            <li class="ledger-row">
+              <p class="label">Case study · {study.status}</p>
+              <h4><a href={study.href}>{study.title}</a></h4>
+              <p class="ledger-text">{study.summary}</p>
+              <p class="ledger-link"><a href={study.website} rel="noopener">{study.websiteLabel}</a></p>
+            </li>
+          ))
+        }
+        {
+          PLATFORMS.map((platform) => (
+            <li class="ledger-row">
+              <p class="label">{platform.tags.join(' · ')}</p>
+              <h4><a href={platform.href}>{platform.name}</a></h4>
+              <p class="ledger-text">{platform.text}</p>
+              {'changelog' in platform && platform.changelog && <p class="ledger-link"><a href={platform.changelog}>Its changelog</a></p>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</section>
+
+<style>
+  .work {
+    padding-top: var(--space-9);
+  }
+
+  .work-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .work-item {
+    border-top: var(--rule);
+  }
+
+  .work-article {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    row-gap: var(--space-5);
+    padding-block: var(--space-7);
+  }
+
+  .work-text {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .work-name {
+    font-size: var(--display-sm);
+    font-weight: 600;
+    font-stretch: 86%;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+
+  .work-name a {
+    text-decoration: none;
+  }
+
+  .work-name a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .work-summary {
+    font-family: var(--font-read);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .work-facts {
+    margin-top: var(--space-2);
+  }
+
+  .work-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+  }
+
+  .work-media {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .work-image {
+    overflow: hidden;
+    border: var(--rule);
+    background: var(--surface);
+  }
+
+  .work-image :global(img) {
+    width: 100%;
+  }
+
+  .work-media figcaption {
+    max-width: 48rem;
+  }
+
+  /* Spread: text on five columns, the screenshot on seven, sides alternating. */
+  .is-spread .work-text {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+  }
+
+  .is-spread .work-media {
+    grid-column: 6 / span 7;
+    grid-row: 1;
+  }
+
+  .is-spread.is-flipped .work-text {
+    grid-column: 9 / span 4;
+  }
+
+  .is-spread.is-flipped .work-media {
+    grid-column: 1 / span 7;
+  }
+
+  .is-spread .work-image :global(img) {
+    /* A little taller than its frame, so the parallax has room to move. */
+    scale: 1.06;
+  }
+
+  /* Drawing: the diagram first, full width on its own plate; the text runs beneath in three parts. */
+  .is-drawing {
+    background: var(--surface);
+  }
+
+  .is-drawing .work-media {
+    grid-column: 2 / span 10;
+    grid-row: 1;
+  }
+
+  .is-drawing .work-image {
+    padding: clamp(0.75rem, 2.5vw, 2.5rem);
+    background: var(--obsidian);
+    border-color: var(--line-strong);
+  }
+
+  .is-drawing .work-text {
+    grid-column: 2 / span 10;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr);
+    column-gap: var(--space-6);
+  }
+
+  .is-drawing .work-text > .label,
+  .is-drawing .work-name {
+    grid-column: 1;
+  }
+
+  .is-drawing .work-summary {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .is-drawing .work-facts,
+  .is-drawing .work-actions {
+    grid-column: 3;
+  }
+
+  .is-drawing .work-facts {
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+
+  /* Detail: a small capture at its real size, held to the right of a wide text column. */
+  .is-detail .work-text {
+    grid-column: 1 / span 6;
+  }
+
+  .is-detail .work-media {
+    grid-column: 8 / span 5;
+    justify-items: end;
+  }
+
+  .is-detail .work-image {
+    max-width: 731px;
+  }
+
+  /* ---------- Web work ---------- */
+  .web-work {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-6);
+    padding-top: var(--space-8);
+    border-top: var(--rule);
+  }
+
+  .web-work-title {
+    font-size: var(--text-xl);
+    font-weight: 560;
+    font-stretch: 90%;
+  }
+
+  .ledger {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-strong);
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-5);
+    border-bottom: var(--rule);
+  }
+
+  .ledger-row .label {
+    grid-column: 1 / -1;
+  }
+
+  .ledger-row h4 {
+    font-size: var(--text-lg);
+    font-weight: 580;
+    font-stretch: 92%;
+  }
+
+  .ledger-row h4 a {
+    text-decoration: none;
+  }
+
+  .ledger-row h4 a:hover {
+    text-decoration: underline;
+  }
+
+  .ledger-text {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    font-family: var(--font-read);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .ledger-link {
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 62rem) {
+    .is-spread .work-text,
+    .is-spread .work-media,
+    .is-spread.is-flipped .work-text,
+    .is-spread.is-flipped .work-media,
+    .is-drawing .work-text,
+    .is-drawing .work-media,
+    .is-detail .work-text,
+    .is-detail .work-media {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+
+    .is-spread .work-media,
+    .is-detail .work-media {
+      order: -1;
+    }
+
+    .is-drawing .work-text {
+      grid-template-columns: 1fr;
+    }
+
+    .is-drawing .work-text > *,
+    .is-drawing .work-summary,
+    .is-drawing .work-facts,
+    .is-drawing .work-actions {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .is-detail .work-media {
+      justify-items: start;
+    }
+
+    .web-work,
+    .ledger-row {
+      grid-template-columns: 1fr;
+    }
+
+    .ledger-text {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+</style>

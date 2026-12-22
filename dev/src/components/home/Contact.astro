@@ -1,0 +1,143 @@
+---
+// Contact: the address set as large as the wordmark's little sibling, the other ways in, and
+// Sammy's live Discord status from Lanyard (src/scripts/presence.ts).
+import SectionHead from '../SectionHead.astro';
+import { EMAIL, GITHUB } from '../../lib/profile';
+import { DISCORD_INVITE } from '../../lib/shared';
+---
+
+<section aria-labelledby="contact-title" class="contact frame" id="contact">
+  <SectionHead id="contact-title" number="05" title="Contact" />
+  <div class="contact-grid">
+    <p class="contact-lead">Write to</p>
+    <p class="contact-address"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    <ul class="contact-ways">
+      <li><span class="label">Code and issues</span><a href={GITHUB} rel="me noopener">GitHub</a></li>
+      <li><span class="label">Community</span><a href={DISCORD_INVITE}>Mello Zone Discord</a></li>
+      <li><span class="label">Security</span><a href="/.well-known/security.txt">security.txt</a></li>
+    </ul>
+    <aside aria-label="Right now on Discord" class="presence" data-presence>
+      <p class="label"><span aria-hidden="true" class="presence-dot"></span>Right now</p>
+      <p class="presence-status" data-presence-status>Sammy.</p>
+      <p aria-live="polite" class="presence-activity" data-presence-activity>Live status loads when this section comes into view.</p>
+    </aside>
+  </div>
+</section>
+
+<script>
+  import { setupPresence } from '../../scripts/presence';
+  setupPresence();
+</script>
+
+<style>
+  .contact {
+    padding-top: var(--space-9);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    row-gap: var(--space-6);
+  }
+
+  .contact-lead {
+    grid-column: 1 / -1;
+    font-family: var(--font-read);
+    font-style: italic;
+    font-size: var(--text-xl);
+    color: var(--ink-3);
+  }
+
+  .contact-address {
+    grid-column: 1 / -1;
+    margin-top: calc(var(--space-6) * -1);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 0.4rem + 5.6vw, 6rem);
+    font-weight: 560;
+    font-stretch: 72%;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-address a {
+    text-decoration: none;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur-mid) var(--ease-machined);
+  }
+
+  .contact-address a:hover,
+  .contact-address a:focus-visible {
+    color: var(--ink);
+    background-size: 100% 2px;
+  }
+
+  .contact-ways {
+    grid-column: 1 / span 7;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: var(--space-4) 0 0;
+    list-style: none;
+    border-top: var(--rule-strong);
+  }
+
+  .contact-ways li {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .presence {
+    grid-column: 9 / span 4;
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    padding: var(--space-4) 0 0;
+    border-top: var(--rule-strong);
+  }
+
+  .presence-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: var(--space-2);
+    background: var(--ink-3);
+    vertical-align: 1px;
+  }
+
+  .presence[data-status='online'] .presence-dot {
+    background: var(--focus);
+  }
+
+  .presence[data-status='idle'] .presence-dot,
+  .presence[data-status='dnd'] .presence-dot {
+    background: var(--warn);
+  }
+
+  .presence-status {
+    font-weight: 560;
+  }
+
+  .presence-activity {
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 62rem) {
+    .contact-ways,
+    .presence {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .contact-ways {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

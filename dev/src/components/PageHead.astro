@@ -1,0 +1,72 @@
+---
+// The opening of an inner page: what kind of page it is, its title, and one standing line. The
+// title block reads like a drawing's title block; a slot on the right takes a part drawing or
+// facts when a page has them.
+interface Props {
+  kind: string;
+  title: string;
+  standfirst?: string;
+}
+const { kind, title, standfirst } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<header class:list={['page-head frame', hasAside && 'has-aside']}>
+  <div class="page-head-main">
+    <p class="label">{kind}</p>
+    <h1 class="page-title">{title}</h1>
+    {standfirst && <p class="standfirst">{standfirst}</p>}
+    <slot />
+  </div>
+  {hasAside && <div class="page-head-aside"><slot name="aside" /></div>}
+</header>
+
+<style>
+  .page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-7);
+    border-bottom: var(--rule);
+  }
+
+  .page-head.has-aside {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    align-items: start;
+  }
+
+  .page-head-main {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  /* Notes under the standfirst keep to a readable line. */
+  .page-head-main > :global(p.label) {
+    max-width: 72ch;
+  }
+
+  .page-title {
+    font-size: var(--display-lg);
+    font-weight: 600;
+    font-stretch: 74%;
+    letter-spacing: -0.03em;
+    line-height: 0.94;
+    max-width: 16ch;
+  }
+
+  .standfirst {
+    max-width: 40rem;
+    font-family: var(--font-read);
+    font-size: var(--text-xl);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 62rem) {
+    .page-head.has-aside {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

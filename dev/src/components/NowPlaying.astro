@@ -1,0 +1,88 @@
+---
+// Recently played on Spotify, from the Worker's /api/spotify/recent (worker/src/spotify.js). It is
+// fetched only when the footer comes into view; until then, and whenever the Worker has nothing,
+// it links to the Spotify profile. The list holds still: no marquee.
+import { SPOTIFY_PROFILE } from '../lib/profile';
+---
+
+<section aria-labelledby="now-playing-title" class="now-playing" data-now-playing>
+  <h2 class="label" id="now-playing-title">Recently played</h2>
+  <ol aria-live="polite" class="tracks" data-tracks>
+    <li class="track-fallback"><a href={SPOTIFY_PROFILE} rel="noopener">Spotify profile</a></li>
+  </ol>
+</section>
+
+<script>
+  import { setupNowPlaying } from '../scripts/now-playing';
+  setupNowPlaying();
+</script>
+
+<style>
+  .now-playing {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 2fr;
+    gap: var(--space-3) var(--space-6);
+    padding-top: var(--space-5);
+    border-top: var(--rule);
+  }
+
+  .tracks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--space-3) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tracks :global(a) {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0 var(--space-3);
+    align-items: center;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .tracks :global(a:hover) {
+    color: var(--ink);
+  }
+
+  .tracks :global(img) {
+    grid-row: span 2;
+    width: 2rem;
+    height: 2rem;
+    filter: grayscale(0.6) contrast(1.05);
+  }
+
+  .tracks :global(.track-title) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .tracks :global(.track-meta) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+
+  .tracks :global(.track-live) {
+    color: var(--focus);
+  }
+
+  .track-fallback a {
+    display: inline;
+  }
+
+  @media (max-width: 48rem) {
+    .now-playing {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

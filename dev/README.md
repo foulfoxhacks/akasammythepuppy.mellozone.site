@@ -8,7 +8,7 @@ is the developer work, sharing its identity, data and look with the creator site
 | --- | --- |
 | Canonical origin | `https://foulfoxhacks.dev` |
 | Alternate addresses | `https://dev.akasammythepuppy.me` and `https://www.foulfoxhacks.dev`, answered with a 301 to the same path on the canonical origin |
-| Stack | Astro 7, Svelte 5 islands, Tailwind CSS v4, a Cloudflare Worker serving `dist/` |
+| Stack | Astro 7 with plain TypeScript modules, Three.js (home page scene), GSAP with ScrollTrigger, hand-written CSS, a Cloudflare Worker serving `dist/` |
 | Worker | `foulfoxhacks-dev`, connected to this repository with Workers Builds (root directory `dev/`) |
 | Routes | `/`, `/tools/` and one page per tool, `/case-studies/` and entries, `/about/`, `/blog/` and entries, `/changelog/` and entries, `/rss.xml`, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/.well-known/security.txt` |
 
@@ -21,6 +21,8 @@ npm run dev           # http://localhost:4321 — drafts show here, never in a b
 npm run test:worker   # redirects, headers, caching, the Spotify endpoint
 npm run build
 npm run test:built    # every built page: one H1, canonical, robots, Open Graph, JSON-LD, links, sitemap
+npm run test:browser  # every built page in Chrome: console errors, axe, overflow at 375/768/1440, menu, scene, fallbacks
+npm run capture       # screenshots and load metrics of the built site into test-results/capture
 npm run preview       # the built site through the Worker, http://127.0.0.1:8788
 ```
 
@@ -74,17 +76,23 @@ The client secret and refresh token stay Worker secrets; no browser ever sees th
 
 ## Design, themes and display settings
 
-The site is Sammy's developer portfolio. The home page runs: hero, About me, Projects (with
-category filters), Experience, Skills, Blog and changelog, and Contact. Every sentence on it comes
-from `src/lib/about.ts`, `src/lib/profile.ts` or the project records; the filter script only hides
-cards, so every project is in the HTML. Tool cards are `src/components/ProjectCard.astro`, shared
-with the Projects page at `/tools/`. The header and footer links come from `src/lib/nav.ts`.
+The concept is an exploded view (see `docs/rebuild-2026-12.md` for the audit, the three concepts
+considered and why this one was chosen). The insignia is a fox mask of six machined plates, one per
+project, defined once in `src/lib/insignia.ts`. That geometry drives the header mark, the SVG
+drawings (`src/components/Insignia.astro`) and the Three.js assembly on the home page
+(`src/scripts/scene/`). The bill of materials gives each plate a part number, FFH-01 to FFH-06.
 
-The site follows the device's light or dark setting until a visitor chooses. Display settings offer
-the same choices as the creator site — theme (Light, Dark, High contrast, Match my device), text
-size, spacing, readable font, underlined links, reduced motion — saved in the browser only and
-applied before the first paint by the head script in `src/lib/display.ts`. A theme only changes the
-custom properties at the top of `src/styles/global.css`.
+- **Tokens** live in `src/styles/tokens.css` (palette, type scale, spacing, motion, themes); shared
+  rules in `src/styles/base.css`; everything else is scoped to its component.
+- **The scene** loads Three.js and GSAP only on the home page, on idle, once the scene is near the
+  screen. It renders on demand (nothing runs while it is still), pauses off-screen or in a hidden
+  tab, caps the pixel ratio by device class, follows the page theme, and frees the GPU on `pagehide`.
+  Without WebGL, with save-data, or after a lost context, the SVG drawing stays in its place.
+- **Motion**: GSAP for the scroll-linked explode and the wordmark's width-axis opening; CSS for
+  hover and focus. No scroll hijacking. Reduced motion (the OS setting or Display) holds one pose.
+- **Display settings** (dark by default, light, high contrast, the device's setting; text size,
+  spacing, readable font, underlined links, reduced motion) are saved in the browser only and applied
+  before the first paint by the head script in `src/lib/display.ts`.
 
 ## Search and performance
 
@@ -124,5 +132,6 @@ Astro emits a hashed Content-Security-Policy per page (`astro.config.mjs`); the 
 are Lanyard (`api.lanyard.rest`) for the live Discord presence, Discord's avatar CDN and Spotify's
 album-art CDN. The site sets no cookies and loads no analytics.
 
-The type is Bricolage Grotesque, Inter and JetBrains Mono (SIL Open Font License 1.1). Earlier releases adapted their layout from
-techtim-astro-bento-portfolio (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+The type is Archivo, Source Serif 4 and JetBrains Mono (SIL Open Font License 1.1); the scene uses
+three.js (MIT) and GSAP (standard no-charge license). Releases before The Fox Manual adapted their
+layout from techtim-astro-bento-portfolio (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

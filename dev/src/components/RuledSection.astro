@@ -1,0 +1,72 @@
+---
+// A reference section on an inner page: the heading and a short note in a narrow left column, the
+// content on the right, a rule above. The quiet counterpart to the home page's section heads.
+interface Props {
+  id: string;
+  title: string;
+  /** Wider content column, for tables and lists of releases. */
+  wide?: boolean;
+}
+const { id, title, wide = false } = Astro.props;
+---
+
+<section aria-labelledby={id} class:list={['ruled frame', wide && 'is-wide']}>
+  <div class="ruled-head">
+    <h2 id={id}>{title}</h2>
+    <slot name="note" />
+  </div>
+  <div class="ruled-body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .ruled {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-6);
+    padding-top: var(--space-8);
+  }
+
+  .ruled-head {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding-top: var(--space-4);
+    border-top: var(--rule-strong);
+  }
+
+  .ruled-head h2 {
+    font-size: var(--text-xl);
+    font-weight: 580;
+    font-stretch: 90%;
+  }
+
+  .ruled-head :global(p) {
+    font-family: var(--font-read);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .ruled-body {
+    min-width: 0;
+    padding-top: var(--space-4);
+    border-top: var(--rule);
+  }
+
+  .ruled:not(.is-wide) .ruled-body {
+    max-width: 46rem;
+  }
+
+  @media (max-width: 62rem) {
+    .ruled {
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    .ruled-body {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+</style>

@@ -1,18 +1,39 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import Insignia from '../components/Insignia.astro';
 import { SITE_NAME } from '../lib/profile';
 import { CONTACT_HREF, NAV } from '../lib/nav';
 ---
 
 <BaseLayout description="This page does not exist on foulfoxhacks.dev. The home page, the tools and the changelog are a click away." noindex title={`Page not found | ${SITE_NAME}`}>
-  <div class="col">
-    <p class="eyebrow">404</p>
-    <h1 class="title">Page not found</h1>
-    <p class="standfirst">Nothing lives at this address. Try one of the sections instead.</p>
-    <ul class="link-list">
+  <PageHead kind="Error 404" standfirst="Nothing lives at this address. Try one of the sections instead." title="Page not found">
+    <Fragment slot="aside">
+      <Insignia class="missing" variant="drawing" highlight={-1} />
+    </Fragment>
+  </PageHead>
+  <div class="frame">
+    <ul class="link-rows sections">
       <li><a href="/">Home</a></li>
       {NAV.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
       <li><a href={CONTACT_HREF}>Contact</a></li>
     </ul>
   </div>
 </BaseLayout>
+
+<style>
+  .sections {
+    max-width: 30rem;
+    padding-top: var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  .sections li:first-child {
+    padding-top: var(--space-3);
+  }
+
+  .missing {
+    max-width: 18rem;
+    opacity: 0.7;
+  }
+</style>

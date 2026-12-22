@@ -1,0 +1,139 @@
+---
+import Insignia from './Insignia.astro';
+import NowPlaying from './NowPlaying.astro';
+import { EMAIL, HANDLE, SITE_NAME } from '../lib/profile';
+import { CONTACT_HREF, NAV } from '../lib/nav';
+import { COMMUNITY_SITE, CREATOR_SITE, SOCIAL_LINKS } from '../lib/shared';
+
+const year = new Date().getFullYear();
+// Linked from every page, as on the creator site, so a crawler landing anywhere finds them.
+const MACHINE_LINKS: ReadonlyArray<readonly [string, string]> = [
+  ['/rss.xml', 'RSS'],
+  ['/releases.xml', 'Release feed'],
+  ['/sitemap.xml', 'Sitemap'],
+  ['/llms.txt', 'llms.txt'],
+  ['/robots.txt', 'robots.txt'],
+  ['/.well-known/security.txt', 'security.txt']
+];
+const profiles = SOCIAL_LINKS.filter((link) => link.rel === 'me');
+---
+
+<footer class="site-footer">
+  <div class="frame footer-grid">
+    <div class="footer-id">
+      <Insignia class="footer-mark" />
+      <p class="footer-word">{HANDLE}</p>
+      <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    </div>
+    <nav aria-label="Footer" class="footer-cols">
+      <div>
+        <p class="label">Site</p>
+        <ul>
+          <li><a href="/">Home</a></li>
+          {NAV.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/contribute/">Contribute</a></li>
+          <li><a href={CONTACT_HREF}>Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label">Elsewhere</p>
+        <ul translate="no">
+          <li><a href={`${CREATOR_SITE}/`}>Creator site</a></li>
+          <li><a href={COMMUNITY_SITE}>Mello Zone</a></li>
+          {profiles.map((link) => <li><a href={link.href} rel="me">{link.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="label">Feeds</p>
+        <ul translate="no">
+          {MACHINE_LINKS.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+        </ul>
+      </div>
+    </nav>
+    <NowPlaying />
+  </div>
+  <div class="frame footer-base">
+    <p>{SITE_NAME} is written by Sammy ({HANDLE}), set in Archivo, Source Serif and JetBrains Mono, and served from a Cloudflare Worker. It sets no cookies and loads no analytics.</p>
+    <p translate="no">© {year} Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-9);
+    border-top: var(--rule);
+    background: var(--surface);
+    font-size: var(--text-sm);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 2fr;
+    gap: var(--space-7) var(--space-6);
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .footer-id {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  .footer-id :global(.footer-mark) {
+    width: 2.75rem;
+    color: var(--ink-3);
+  }
+
+  .footer-word {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 620;
+    font-stretch: 112%;
+  }
+
+  .footer-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .footer-cols ul {
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .footer-cols a {
+    display: inline-block;
+    padding-block: 0.2rem;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .footer-cols a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .footer-base {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5) var(--space-6);
+    border-top: var(--rule);
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+  }
+
+  @media (max-width: 48rem) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .footer-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

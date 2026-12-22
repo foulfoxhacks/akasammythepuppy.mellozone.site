@@ -46,27 +46,124 @@ const articleNode = {
   graph={[articleNode]}
   keywords={entry.data.keywords}
   noindex={entry.data.draft}
+  reading
   title={`${entry.data.title} | ${SITE_NAME}`}
 >
-  <article class="col">
-    <h1 class="title">{entry.data.title}</h1>
-    <aside class="note">
-      <dl class="facts">
-        <dt>Published</dt><dd><time datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time></dd>
-        {modified.getTime() !== entry.data.date.getTime() && <dt>Updated</dt><dd><time datetime={isoDay(modified)}>{formatDate(modified)}</time></dd>}
-        <dt>Length</dt><dd>{Math.max(1, Math.round(words / 220))} min read</dd>
-        {entry.data.draft && <dt>Status</dt><dd>Draft</dd>}
+  <article class="entry">
+    <header class="entry-head frame">
+      <p class="label">{section}</p>
+      <h1 class="entry-title">{entry.data.title}</h1>
+      <p class="entry-standfirst">{entry.data.summary}</p>
+      <dl class="entry-meta label">
+        <div><dt>Published</dt><dd><time datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time></dd></div>
+        {modified.getTime() !== entry.data.date.getTime() && <div><dt>Updated</dt><dd><time datetime={isoDay(modified)}>{formatDate(modified)}</time></dd></div>}
+        <div><dt>Length</dt><dd>{Math.max(1, Math.round(words / 220))} min read</dd></div>
+        {entry.data.draft && <div><dt>Status</dt><dd>Draft</dd></div>}
       </dl>
-    </aside>
-    <p class="standfirst">{entry.data.summary}</p>
-    <div class="prose"><Content /></div>
+    </header>
+    <div class="entry-body frame">
+      <div class="prose"><Content /></div>
+    </div>
     {
       (newer || older) && (
-        <nav aria-label={`More from the ${section.toLowerCase()}`} class="entry">
-          {newer && <p>Newer: <a href={entryPath(collection, newer)}>{newer.data.title}</a></p>}
-          {older && <p>Older: <a href={entryPath(collection, older)}>{older.data.title}</a></p>}
+        <nav aria-label={`More from the ${section.toLowerCase()}`} class="entry-pager frame">
+          {older ? <a class="pager-older" href={entryPath(collection, older)}><span class="label">Older</span>{older.data.title}</a> : <span />}
+          {newer && <a class="pager-newer" href={entryPath(collection, newer)}><span class="label">Newer</span>{newer.data.title}</a>}
         </nav>
       )
     }
   </article>
 </BaseLayout>
+
+<style>
+  .entry-head {
+    display: grid;
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
+    max-width: calc(52rem + var(--gutter) * 2);
+    margin-left: 0;
+  }
+
+  .entry-title {
+    font-family: var(--font-read);
+    font-weight: 560;
+    font-size: var(--display-md);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+
+  .entry-standfirst {
+    font-family: var(--font-read);
+    font-style: italic;
+    font-size: var(--text-xl);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    padding-top: var(--space-3);
+    border-top: var(--rule);
+  }
+
+  .entry-meta div {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .entry-meta dd {
+    color: var(--ink-2);
+  }
+
+  .entry-body {
+    margin-left: 0;
+    padding-bottom: var(--space-7);
+  }
+
+  .entry-body .prose {
+    max-width: 40rem;
+  }
+
+  .entry-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+  }
+
+  .entry-pager a {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4) 0;
+    border-top: var(--rule-strong);
+    font-weight: 560;
+    text-decoration: none;
+  }
+
+  .entry-pager a:hover {
+    color: var(--accent-ink);
+  }
+
+  .pager-newer {
+    text-align: right;
+  }
+
+  @media (min-width: 75rem) {
+    .entry-head,
+    .entry-body {
+      padding-left: calc(var(--gutter) + 18rem);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .entry-pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager-newer {
+      text-align: left;
+    }
+  }
+</style>

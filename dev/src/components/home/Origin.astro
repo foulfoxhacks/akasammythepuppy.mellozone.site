@@ -1,0 +1,217 @@
+---
+// Why the tools exist and how they get built, in Sammy's words (src/lib/about.ts, profile.ts):
+// the question set large, the story beside it, and the method as an operation sheet, the way a
+// workshop routes a part from one station to the next.
+import SectionHead from '../SectionHead.astro';
+import { WHY_I_BUILD } from '../../lib/about';
+import { METHOD } from '../../lib/profile';
+
+// "A lot of my projects begin with a surprisingly dangerous sentence: “Why am I doing this manually?”"
+const [opening, ...story] = WHY_I_BUILD;
+const quote = opening.match(/“([^”]+)”/)?.[1] ?? '';
+const lead = opening.replace(/\s*“[^”]+”\s*$/, '');
+const operations = METHOD.steps.map((step, index) => ({ step, op: String((index + 1) * 10).padStart(3, '0') }));
+---
+
+<section aria-labelledby="origin-title" class="origin frame" id="about-me">
+  <SectionHead id="origin-title" number="01" title="Where the tools come from" />
+
+  <div class="origin-body">
+    <p class="origin-lead">{lead}</p>
+    <blockquote class="origin-quote">
+      <p>“{quote}”</p>
+    </blockquote>
+    <div class="origin-story">
+      {story.slice(0, 1).map((paragraph) => <p>{paragraph}</p>)}
+      <p><a class="action action-quiet" href="/about/">More on the About page</a></p>
+    </div>
+  </div>
+
+  <div class="routing">
+    <div class="routing-head">
+      <h3 class="routing-title">How I build</h3>
+      <p class="routing-summary">{METHOD.summary}</p>
+    </div>
+    <ol class="routing-sheet" data-routing>
+      {
+        operations.map(({ step, op }) => (
+          <li class="operation">
+            <span aria-hidden="true" class="op-no">OP {op}</span>
+            <span class="op-name">{step}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .origin {
+    padding-top: var(--space-9);
+  }
+
+  .origin-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    row-gap: var(--space-5);
+  }
+
+  .origin-lead {
+    grid-column: 2 / span 6;
+    font-family: var(--font-read);
+    font-size: var(--text-lg);
+    color: var(--ink-3);
+  }
+
+  .origin-quote {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .origin-quote p {
+    font-family: var(--font-read);
+    font-style: italic;
+    font-weight: 380;
+    font-size: var(--display-lg);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    max-width: 14ch;
+    text-wrap: balance;
+    hanging-punctuation: first;
+  }
+
+  .origin-story {
+    grid-column: 7 / span 5;
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    font-family: var(--font-read);
+    font-size: var(--read-size);
+    line-height: var(--leading-read);
+    color: var(--ink-2);
+  }
+
+  /* ---------- The operation sheet ---------- */
+  .routing {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-6);
+    margin-top: var(--space-9);
+    padding-top: var(--space-6);
+    border-top: var(--rule);
+  }
+
+  .routing-title {
+    font-size: var(--text-xl);
+    font-weight: 560;
+    font-stretch: 90%;
+  }
+
+  .routing-summary {
+    margin-top: var(--space-4);
+    font-family: var(--font-read);
+    color: var(--ink-2);
+    line-height: var(--leading-read);
+  }
+
+  .routing-sheet {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    align-self: start;
+    border-top: var(--rule-strong);
+  }
+
+  .operation {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-3) var(--space-4) 0;
+    border-right: var(--rule);
+    align-content: start;
+  }
+
+  .operation:last-child {
+    border-right: 0;
+  }
+
+  /* A tick on the line where each operation starts; filled once the scroll reaches it. */
+  .operation::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    transition: background-color var(--dur-mid) linear, border-color var(--dur-mid) linear;
+  }
+
+  .operation.is-reached::before,
+  :global(:root:not([data-js])) .operation::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .op-no {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+    padding-left: var(--space-4);
+  }
+
+  .op-name {
+    padding-left: var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 540;
+    font-stretch: 82%;
+    line-height: 1.15;
+  }
+
+  @media (max-width: 62rem) {
+    .origin-lead,
+    .origin-story {
+      grid-column: 1 / -1;
+    }
+
+    .routing {
+      grid-template-columns: 1fr;
+    }
+
+    .routing-sheet {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .operation:nth-child(3) {
+      border-right: 0;
+    }
+
+    .operation:nth-child(n + 4) {
+      border-top: var(--rule);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .routing-sheet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .operation:nth-child(3) {
+      border-right: var(--rule);
+    }
+
+    .operation:nth-child(even) {
+      border-right: 0;
+    }
+
+    .operation:nth-child(n + 3) {
+      border-top: var(--rule);
+    }
+  }
+</style>

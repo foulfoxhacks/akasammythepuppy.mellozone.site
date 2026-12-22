@@ -1,0 +1,95 @@
+---
+// A section's opening: its number in the margin, the heading, and a dimension line that is drawn
+// across the column as the section scrolls in (src/scripts/motion.ts). Without scripts, or with
+// reduced motion, the line is simply there.
+interface Props {
+  number: string;
+  id: string;
+  title: string;
+  /** A short note set against the far end of the dimension line. */
+  note?: string;
+  level?: 1 | 2;
+}
+const { number, id, title, note, level = 2 } = Astro.props;
+const Heading = `h${level}` as 'h1' | 'h2';
+---
+
+<header class="section-head">
+  <p aria-hidden="true" class="section-no label">§ {number}</p>
+  <Heading class="section-title" id={id}>{title}</Heading>
+  <div aria-hidden="true" class="dimension">
+    <span class="dimension-line" data-dimension></span>
+    {note && <span class="dimension-note label">{note}</span>}
+  </div>
+</header>
+
+<style>
+  .section-head {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    align-items: baseline;
+    row-gap: var(--space-4);
+    margin-bottom: var(--space-7);
+  }
+
+  .section-title {
+    font-size: var(--display-md);
+    font-weight: 560;
+    font-stretch: 84%;
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+  }
+
+  .dimension {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .dimension-line {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    background: var(--line-strong);
+    transform-origin: left center;
+  }
+
+  .dimension-line::before,
+  .dimension-line::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 1px;
+    height: 9px;
+    background: var(--line-strong);
+  }
+
+  .dimension-line::before {
+    left: 0;
+  }
+
+  .dimension-line::after {
+    right: 0;
+  }
+
+  .dimension-note {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    .section-head {
+      grid-template-columns: 1fr;
+    }
+
+    .dimension {
+      grid-column: 1;
+      flex-wrap: wrap;
+      row-gap: var(--space-2);
+    }
+
+    .dimension-line {
+      flex-basis: 100%;
+    }
+  }
+</style>

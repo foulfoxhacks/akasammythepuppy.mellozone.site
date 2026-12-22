@@ -9,6 +9,7 @@ import { AUTHOR, CREATOR_SITE, PROJECT_REVIEW_DATE, SOCIAL_LINKS, projects } fro
 import { entryModified, entryPath, published } from './content';
 import { ABOUT_UPDATED } from './about';
 import { CARD, cardPath } from './social-card.mjs';
+import { READING_ITEMS, READING_POLLED } from './reading';
 import { GITHUB_POLLED, allReleases } from './directory';
 
 const releaseDates = (slug: string) => allReleases.filter(({ entry }) => entry.project.slug === slug).map(({ release }) => new Date(release.publishedAt));
@@ -97,9 +98,11 @@ export async function indexableRoutes(): Promise<Route[]> {
     { path: '/changelog/', title: 'Changelog', lastmod: latest(changeDates) },
     ...changes.map((entry) => ({ path: entryPath('changelog', entry), title: entry.data.title, lastmod: entryModified(entry) }))
   ];
-  // An empty blog index is kept out of search until its first post is published.
-  if (posts.length) {
-    routes.push({ path: '/blog/', title: 'Blog', lastmod: latest(postDates) });
+  // The blog index is indexable once it has a published post or a reading list; an empty one is
+  // kept out of search. Its date moves with the posts and with the day the feeds were last read.
+  if (posts.length || READING_ITEMS.length) {
+    const read = READING_ITEMS.length ? [new Date(`${READING_POLLED}T12:00:00Z`)] : [];
+    routes.push({ path: '/blog/', title: 'Blog', lastmod: latest([...postDates, ...read]) });
     routes.push(...posts.map((entry) => ({ path: entryPath('blog', entry), title: entry.data.title, lastmod: entryModified(entry) })));
   }
   return routes;

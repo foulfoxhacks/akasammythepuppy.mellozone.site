@@ -1,98 +1,416 @@
 ---
+// The blog: Sammy's own posts (src/content/blog, checked against the collection schema at build, so a
+// malformed post fails the build instead of publishing), then the reading list: recent entries from
+// the public feeds of VRChat, the avatar tools, Unity and the platforms the projects build on
+// (src/lib/reading.ts). The reading list is refreshed by a scheduled poller, never at build time.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import RuledSection from '../../components/RuledSection.astro';
-import { HANDLE } from '../../lib/profile';
-import { SITE_NAME } from '../../lib/profile';
+import { HANDLE, SITE_NAME } from '../../lib/profile';
 import { CREATOR_SITE } from '../../lib/shared';
-import { absolute } from '../../lib/seo';
+import { absolute, socialCard } from '../../lib/seo';
 import { entryPath, formatDate, isoDay, published } from '../../lib/content';
+import { toolPath } from '../../lib/tools';
+import { READING_ITEMS, READING_POLLED, READING_SOURCES, READING_TOPICS } from '../../lib/reading';
 
 const posts = await published('blog');
+const day = (iso: string) => formatDate(new Date(`${iso}T12:00:00Z`));
 const blogNode = {
   '@type': 'Blog',
   '@id': `${absolute('/blog/')}#blog`,
   name: `${SITE_NAME} blog`,
   url: absolute('/blog/'),
-  blogPost: posts.map((post) => ({ '@id': `${absolute(entryPath('blog', post))}#article` }))
+  ...(posts.length ? { blogPost: posts.map((post) => ({ '@id': `${absolute(entryPath('blog', post))}#article` })) } : {})
 };
+const readingNode = READING_ITEMS.length
+  ? {
+      '@type': 'ItemList',
+      '@id': `${absolute('/blog/')}#reading`,
+      name: 'Reading list',
+      itemListElement: READING_ITEMS.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.title, url: item.url }))
+    }
+  : null;
 ---
 
 <BaseLayout
   breadcrumbs={[['Blog', '/blog/']]}
-  description={`Write-ups from ${HANDLE}: how Sammy's tools and websites are built, what went wrong along the way, and what changed because of it.`}
-  graph={[blogNode]}
-  keywords={['developer blog', 'engineering notes', 'technical SEO', 'Cloudflare Workers', HANDLE]}
-  noindex={posts.length === 0}
+  description={`Write-ups from ${HANDLE}, and a reading list from VRChat, the avatar tools, Unity and the platforms Sammy's projects build on.`}
+  graph={readingNode ? [blogNode, readingNode] : [blogNode]}
+  keywords={['developer blog', 'VRChat news', 'VRChat avatar tools', 'Unity', 'Discord', 'Cloudflare Workers', 'technical SEO', HANDLE]}
+  noindex={posts.length === 0 && READING_ITEMS.length === 0}
   pageType="CollectionPage"
-  title={`Blog: engineering write-ups | ${SITE_NAME}`}
+  title={`Blog and reading list | ${SITE_NAME}`}
 >
   <PageHead kind="Writing" title="Blog">
     <p class="label"><a href="/rss.xml">RSS feed</a> for posts and changelog entries.</p>
   </PageHead>
 
   {
-    posts.length ? (
-      <RuledSection id="posts" title="Posts" wide>
-        <ol class="posts">
-          {posts.map((post) => (
-            <li>
-              <time class="label" datetime={isoDay(post.data.date)}>{formatDate(post.data.date)}</time>
-              <h3><a href={entryPath('blog', post)}>{post.data.title}</a></h3>
-              <p>{post.data.description ?? post.data.summary}</p>
+    READING_TOPICS.length > 0 && (
+      <nav aria-label="Blog topics" class="frame topics">
+        {posts.length > 0 && <a href="#posts">Posts</a>}
+        {READING_TOPICS.map((topic) => <a href={`#reading-${topic.id}`}>{topic.title}</a>)}
+        <a href="#reading-sources">Sources</a>
+      </nav>
+    )
+  }
+
+  {
+    posts.length > 0 && (
+      <section aria-labelledby="posts-title" class="frame shelf" id="posts">
+        <h2 class="shelf-title" id="posts-title">Posts</h2>
+        <ol class="cards cards-posts">
+          {posts.map((post) => {
+            const card = socialCard(entryPath('blog', post), post.data.title);
+            return (
+              <li>
+                <a class="card" href={entryPath('blog', post)}>
+                  <img alt="" class="card-image" decoding="async" height={card.height} loading="lazy" src={card.src} width={card.width} />
+                  <span class="card-body">
+                    <time class="pill" datetime={isoDay(post.data.date)}>{formatDate(post.data.date)}</time>
+                    <span class="card-title">{post.data.title}</span>
+                    <span class="card-text">{post.data.description ?? post.data.summary}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    READING_TOPICS.map((topic) => (
+      <section aria-labelledby={`reading-${topic.id}-title`} class="frame shelf" id={`reading-${topic.id}`}>
+        <div class="shelf-head">
+          <h2 class="shelf-title" id={`reading-${topic.id}-title`}>{topic.title}</h2>
+          <p class="label shelf-note">
+            From {topic.sources.map((source, index) => <>{index > 0 && ', '}<a href={source.site} rel="noopener">{source.name}</a></>)}
+          </p>
+        </div>
+        <ol class="cards">
+          {topic.items.map((item) => (
+            <li class="reading-card">
+              <a class="card" href={item.url} rel="noopener">
+                <span aria-hidden="true" class:list={['card-cover', `cover-${topic.id}`]}>
+                  <span class="cover-band cover-band-a"></span>
+                  <span class="cover-band cover-band-b"></span>
+                  <span class="cover-source">{item.source.name}</span>
+                  <span class="cover-kind">{item.source.kind === 'releases' ? 'Release' : 'Article'}</span>
+                </span>
+                <span class="card-body">
+                  <time class="pill" datetime={item.date}>{day(item.date)}</time>
+                  <span class="card-title">{item.title}</span>
+                  <span class="card-text">On {item.source.name} <span aria-hidden="true">↗</span></span>
+                </span>
+              </a>
+              {item.source.related.length > 0 && (
+                <p class="card-related label">
+                  Related: {item.source.related.map((project, index) => <>{index > 0 && ' '}<a class="chip" href={toolPath(project.slug)}>{project.name}</a></>)}
+                </p>
+              )}
             </li>
           ))}
         </ol>
+      </section>
+    ))
+  }
+
+  {
+    READING_ITEMS.length > 0 && (
+      <RuledSection id="reading-sources" title="Where the reading list comes from" wide>
+        <p slot="note">
+          Feeds last read <time datetime={READING_POLLED}>{day(READING_POLLED)}</time>. Titles and links only; each card opens on its source.
+        </p>
+        <ul class="sources">
+          {READING_SOURCES.map((source) => (
+            <li>
+              <a href={source.site} rel="noopener">{source.name}</a>
+              <a class="label" href={source.feed} rel="noopener">Feed</a>
+              {!source.ok && <span class="label source-problem">Not answering{source.lastSuccess ? `; last read ${day(source.lastSuccess)}` : ''}</span>}
+            </li>
+          ))}
+        </ul>
       </RuledSection>
-    ) : (
+    )
+  }
+
+  {
+    posts.length === 0 && (
       <div class="frame">
-        <p class="empty">The first post is on its way. Until then, the <a href="/changelog/">changelog</a> records every change to this site, and the <a href={`${CREATOR_SITE}/blog/`}>creator site's blog</a> has the rest.</p>
+        <p class="elsewhere">The <a href="/changelog/">changelog</a> records every change to this site, and the <a href={`${CREATOR_SITE}/blog/`}>creator site's blog</a> has the rest.</p>
       </div>
     )
   }
 
 <style>
-  .posts {
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-5);
+  }
+
+  .topics a,
+  .chip {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    border: var(--rule-strong);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+
+  .topics a:hover,
+  .topics a:focus-visible,
+  .chip:hover,
+  .chip:focus-visible {
+    border-color: var(--accent);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .shelf {
+    padding-top: var(--space-8);
+    scroll-margin-top: 4rem;
+  }
+
+  .shelf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .shelf-title {
+    font-family: var(--font-display);
+    font-size: var(--display-sm);
+    font-weight: 640;
+    line-height: 1.1;
+  }
+
+  .shelf-note {
+    max-width: 44rem;
+    color: var(--ink-3);
+  }
+
+  .shelf-note a {
+    color: var(--ink-2);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-5);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cards-posts {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  }
+
+  .cards > li {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-width: 0;
+    border: var(--rule);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+  }
+
+  .cards > li:hover,
+  .cards > li:focus-within {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 1rem 2.5rem -1.5rem color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+  }
+
+  .card-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+    background: var(--obsidian);
+  }
+
+  .cover-band {
+    position: absolute;
+    left: -10%;
+    width: 120%;
+    height: 22%;
+    border-block: 3px solid var(--obsidian);
+    transform: rotate(-6deg);
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .cover-band-a {
+    top: 18%;
+    background: var(--copper-bright);
+  }
+
+  .cover-band-b {
+    top: 42%;
+    background: var(--phosphor);
+  }
+
+  .cover-vrchat .cover-band-a {
+    background: var(--phosphor);
+  }
+
+  .cover-vrchat .cover-band-b {
+    background: var(--copper-bright);
+  }
+
+  .cover-engines .cover-band-b,
+  .cover-web .cover-band-a {
+    background: var(--amber);
+  }
+
+  .card:hover .cover-band-a {
+    transform: rotate(-6deg) translateX(-4%);
+  }
+
+  .card:hover .cover-band-b {
+    transform: rotate(-6deg) translateX(4%);
+  }
+
+  .cover-source {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-3);
+    max-width: calc(100% - 7rem);
+    color: var(--bone);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 640;
+    line-height: 1.1;
+  }
+
+  .cover-kind {
+    position: absolute;
+    right: var(--space-4);
+    bottom: var(--space-3);
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--silver-dim);
+    border-radius: 999px;
+    color: var(--silver);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .card-body {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-5);
+  }
+
+  .pill {
+    width: fit-content;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 620;
+    line-height: 1.25;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .cards-posts .card-title {
+    font-size: var(--text-xl);
+  }
+
+  .card-text {
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .card-related {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0 var(--space-4) var(--space-4);
+    color: var(--ink-3);
+  }
+
+  .chip {
+    padding: 0.15rem 0.6rem;
+    font-size: var(--text-xs);
+  }
+
+  .sources {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-2) var(--space-5);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .posts li {
-    display: grid;
-    gap: var(--space-2);
-    padding-block: var(--space-5);
+  .sources li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-2);
     border-bottom: var(--rule);
   }
 
-  .posts h3 {
-    font-family: var(--font-read);
-    font-style: italic;
-    font-weight: 500;
-    font-size: var(--display-sm);
-    line-height: 1.1;
+  .source-problem {
+    color: var(--warn);
   }
 
-  .posts h3 a {
-    text-decoration: none;
-  }
-
-  .posts h3 a:hover {
-    text-decoration: underline;
-  }
-
-  .posts p {
-    max-width: 40rem;
-    font-family: var(--font-read);
-    color: var(--ink-2);
-    line-height: 1.55;
-  }
-
-  .empty {
+  .elsewhere {
     padding-top: var(--space-7);
     font-family: var(--font-read);
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
     max-width: 40rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cards > li,
+    .cover-band {
+      transition: none;
+    }
+
+    .cards > li:hover,
+    .cards > li:focus-within {
+      transform: none;
+    }
   }
 </style>
 </BaseLayout>

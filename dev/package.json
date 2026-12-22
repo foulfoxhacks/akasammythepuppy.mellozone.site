@@ -6,6 +6,7 @@
   "scripts": {
     "shared:assets": "node tools/copy-shared-assets.mjs",
     "sync:github": "node tools/sync-github-repos.mjs && node tools/sync-github-projects.mjs",
+    "sync:feeds": "node tools/sync-feeds.mjs",
     "spotify:authorize": "node tools/spotify-authorize.mjs",
     "predev": "npm run shared:assets",
     "dev": "astro dev",

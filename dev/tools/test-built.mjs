@@ -201,3 +201,20 @@ test('release feeds are Atom, one per public project plus the site-wide feed, li
     assert.ok(!existsSync(join(dist, 'tools', project.slug, 'releases.xml')), `no feed for ${project.slug}, whose repository GitHub did not answer for`);
   }
 });
+
+test('the blog lists the reading list in HTML, links each entry to its source, and says when the feeds were read', () => {
+  const feed = JSON.parse(readFileSync(new URL('../src/data/feed-items.json', import.meta.url), 'utf8'));
+  const blog = pages.find((page) => page.path === '/blog/');
+  assert.ok(blog, '/blog/ is built');
+  for (const item of feed.items) {
+    const href = item.url.replace(/&/g, '&amp;');
+    assert.ok(blog.html.includes(`href="${href}"`), `${item.url} is linked`);
+  }
+  assert.ok(blog.html.includes(`datetime="${feed.polledAt}"`), 'the page states the day the feeds were read');
+  if (feed.items.length) {
+    assert.match(blog.html, /<meta content="index, follow[^"]*" name="robots">/, 'a blog with a reading list is indexable');
+    const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+    assert.ok(sitemap.includes('<loc>https://foulfoxhacks.dev/blog/</loc>'), 'and in the sitemap');
+  }
+  assert.doesNotMatch(blog.html, /<script[^>]+src="https?:\/\/(?!foulfoxhacks\.dev)/, 'no feed brings a script');
+});

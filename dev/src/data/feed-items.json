@@ -1,0 +1,346 @@
+{
+  "polledAt": "2026-12-22",
+  "about": "Written by tools/sync-feeds.mjs from the feeds in feed-sources.json. Titles, addresses and dates only.",
+  "sources": [
+    {
+      "id": "vrchat-blog",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "creator-companion",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "vrc-get",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "modular-avatar",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "vrcfury",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "poiyomi",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "liltoon",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "unity-blog",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "discord-blog",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "bluesky-developers",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "cloudflare-blog",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "github-changelog",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "astro-blog",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "threejs",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "search-central",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    },
+    {
+      "id": "web-dev",
+      "ok": true,
+      "lastSuccess": "2026-12-22"
+    }
+  ],
+  "items": [
+    {
+      "source": "github-changelog",
+      "title": "Claude Opus 5.6 and Claude Sonnet 5.6 in GitHub Copilot",
+      "url": "https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/",
+      "date": "2026-12-21"
+    },
+    {
+      "source": "github-changelog",
+      "title": "Email notification fixes on github.com",
+      "url": "https://blog.github.com/changelog/2026-12-21-email-notification-fixes-on-github-com/",
+      "date": "2026-12-21"
+    },
+    {
+      "source": "github-changelog",
+      "title": "GPT-Ada is now in private preview for GitHub Copilot",
+      "url": "https://blog.github.com/changelog/2026-12-21-gpt-ada-is-now-in-private-preview-for-github-copilot/",
+      "date": "2026-12-21"
+    },
+    {
+      "source": "cloudflare-blog",
+      "title": "Introducing global rate limiting",
+      "url": "https://blog.cloudflare.com/global-rate-limiting/",
+      "date": "2026-12-21"
+    },
+    {
+      "source": "github-changelog",
+      "title": "Issue timeline preview on by default and draft issue status",
+      "url": "https://blog.github.com/changelog/2026-12-21-issue-timeline-preview-on-by-default-and-draft-issue-status/",
+      "date": "2026-12-21"
+    },
+    {
+      "source": "threejs",
+      "title": "three.js r188",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r188",
+      "date": "2026-12-21"
+    },
+    {
+      "source": "vrcfury",
+      "title": "VRCFury v1.1562.0",
+      "url": "https://github.com/VRCFury/VRCFury/releases/tag/com.vrcfury.vrcfury%2F1.1562.0",
+      "date": "2026-12-21"
+    },
+    {
+      "source": "vrcfury",
+      "title": "VRCFury v1.1563.0",
+      "url": "https://github.com/VRCFury/VRCFury/releases/tag/com.vrcfury.vrcfury%2F1.1563.0",
+      "date": "2026-12-21"
+    },
+    {
+      "source": "vrc-get",
+      "title": "vrc-get and ALCOM gui-v1.2.0-beta.8",
+      "url": "https://github.com/vrc-get/vrc-get/releases/tag/gui-v1.2.0-beta.8",
+      "date": "2026-12-20"
+    },
+    {
+      "source": "unity-blog",
+      "title": "How Elm Park Labs used AI to put experts in charge of VR training",
+      "url": "https://unity.com/blog/elm-park-labs-vr-training",
+      "date": "2026-12-18"
+    },
+    {
+      "source": "cloudflare-blog",
+      "title": "Observing BGP during an RPKI outage",
+      "url": "https://blog.cloudflare.com/bgp-during-rpki-outage/",
+      "date": "2026-12-18"
+    },
+    {
+      "source": "unity-blog",
+      "title": "Difficulty and balancing in video games: What to change",
+      "url": "https://unity.com/blog/difficulty-and-balancing-in-video-games",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "unity-blog",
+      "title": "How to design a recognizable character for your video game",
+      "url": "https://unity.com/blog/design-recognizable-video-game-characters",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "modular-avatar",
+      "title": "Modular Avatar 1.20.0",
+      "url": "https://github.com/bdunderscore/modular-avatar/releases/tag/1.20.0",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "modular-avatar",
+      "title": "Modular Avatar 1.20.1",
+      "url": "https://github.com/bdunderscore/modular-avatar/releases/tag/1.20.1",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "unity-blog",
+      "title": "Our commitment to meeting you where you work",
+      "url": "https://unity.com/blog/unity-pipeline-meet-you-where-you-work",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "discord-blog",
+      "title": "Shed the Load: How Discord Sheds the Right Traffic When Things Go Wrong",
+      "url": "https://discord.com/blog/how-discord-sheds-the-right-traffic-when-things-go-wrong",
+      "date": "2026-12-17"
+    },
+    {
+      "source": "cloudflare-blog",
+      "title": "A year in milliseconds: 2026 Radar Year in Review",
+      "url": "https://blog.cloudflare.com/radar-2026-year-in-review/",
+      "date": "2026-12-16"
+    },
+    {
+      "source": "cloudflare-blog",
+      "title": "You can't leak an OIDC token your Worker never sees: OIDC bindings for Workers",
+      "url": "https://blog.cloudflare.com/oidc-workers-bindings/",
+      "date": "2026-12-16"
+    },
+    {
+      "source": "vrc-get",
+      "title": "vrc-get and ALCOM gui-v1.2.0-beta.7",
+      "url": "https://github.com/vrc-get/vrc-get/releases/tag/gui-v1.2.0-beta.7",
+      "date": "2026-12-15"
+    },
+    {
+      "source": "discord-blog",
+      "title": "Discord Patch Notes: December 14, 2026",
+      "url": "https://discord.com/blog/discord-patch-notes-december-14-2026",
+      "date": "2026-12-14"
+    },
+    {
+      "source": "web-dev",
+      "title": "New to the web platform in November",
+      "url": "https://web.dev/blog/web-platform-11-2026?hl=en",
+      "date": "2026-12-14"
+    },
+    {
+      "source": "astro-blog",
+      "title": "Astro 7.5",
+      "url": "https://astro.build/blog/astro-750/",
+      "date": "2026-12-10"
+    },
+    {
+      "source": "search-central",
+      "title": "Generative AI performance data and platform properties in the Search Console API",
+      "url": "https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms",
+      "date": "2026-12-09"
+    },
+    {
+      "source": "poiyomi",
+      "title": "Poiyomi Toon 10.0.31",
+      "url": "https://github.com/poiyomi/PoiyomiToonShader/releases/tag/v10.0.31",
+      "date": "2026-12-06"
+    },
+    {
+      "source": "poiyomi",
+      "title": "Poiyomi Toon 10.0.32",
+      "url": "https://github.com/poiyomi/PoiyomiToonShader/releases/tag/v10.0.32",
+      "date": "2026-12-06"
+    },
+    {
+      "source": "search-central",
+      "title": "Deeper insights into your Search generative AI and property group performance in Search Console",
+      "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights",
+      "date": "2026-12-01"
+    },
+    {
+      "source": "search-central",
+      "title": "How to be heard within the AI search conversation",
+      "url": "https://developers.google.com/search/blog/2026/12/the-ai-search-conversation",
+      "date": "2026-12-01"
+    },
+    {
+      "source": "astro-blog",
+      "title": "What's new in Astro - November 2026",
+      "url": "https://astro.build/blog/whats-new-november-2026/",
+      "date": "2026-11-30"
+    },
+    {
+      "source": "creator-companion",
+      "title": "Creator Companion 2.5.0 Beta 3",
+      "url": "https://github.com/vrchat-community/creator-companion/releases/tag/2.5.0-beta.3",
+      "date": "2026-11-19"
+    },
+    {
+      "source": "search-central",
+      "title": "New filtering and reporting capabilities in the Search Analytics API",
+      "url": "https://developers.google.com/search/blog/2026/11/search-analytics-api-update",
+      "date": "2026-11-16"
+    },
+    {
+      "source": "discord-blog",
+      "title": "Discord Patch Notes: November 9, 2026",
+      "url": "https://discord.com/blog/discord-patch-notes-november-9-2026",
+      "date": "2026-11-09"
+    },
+    {
+      "source": "web-dev",
+      "title": "New to the web platform in October",
+      "url": "https://web.dev/blog/web-platform-10-2026?hl=en",
+      "date": "2026-11-02"
+    },
+    {
+      "source": "astro-blog",
+      "title": "What's new in Astro - October 2026",
+      "url": "https://astro.build/blog/whats-new-october-2026/",
+      "date": "2026-10-31"
+    },
+    {
+      "source": "threejs",
+      "title": "three.js r187",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+      "date": "2026-10-30"
+    },
+    {
+      "source": "liltoon",
+      "title": "lilToon 2.4.1",
+      "url": "https://github.com/lilxyzw/lilToon/releases/tag/2.4.1",
+      "date": "2026-10-20"
+    },
+    {
+      "source": "liltoon",
+      "title": "lilToon 2.4.0",
+      "url": "https://github.com/lilxyzw/lilToon/releases/tag/2.4.0",
+      "date": "2026-10-19"
+    },
+    {
+      "source": "astro-blog",
+      "title": "Astro 7.4",
+      "url": "https://astro.build/blog/astro-740/",
+      "date": "2026-10-15"
+    },
+    {
+      "source": "web-dev",
+      "title": "Experimental soft navigation metrics now available in CrUX",
+      "url": "https://web.dev/blog/crux-experimental-soft-navs?hl=en",
+      "date": "2026-10-13"
+    },
+    {
+      "source": "discord-blog",
+      "title": "Discord Patch Notes: October 6, 2026",
+      "url": "https://discord.com/blog/discord-patch-notes-october-6-2026",
+      "date": "2026-10-06"
+    },
+    {
+      "source": "web-dev",
+      "title": "New to the web platform in September",
+      "url": "https://web.dev/blog/web-platform-09-2026?hl=en",
+      "date": "2026-10-02"
+    },
+    {
+      "source": "bluesky-developers",
+      "title": "Using the Content Visibility Declaration",
+      "url": "https://bsky.network/blog/content-visibility-declaration",
+      "date": "2026-09-01"
+    },
+    {
+      "source": "bluesky-developers",
+      "title": "A Blog for Bluesky Protocol Services",
+      "url": "https://bsky.network/blog/welcome",
+      "date": "2026-08-30"
+    }
+  ]
+}

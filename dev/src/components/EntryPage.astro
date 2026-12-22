@@ -14,9 +14,13 @@ interface Props {
 }
 
 const { collection, entry, newer, older } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+// The table of contents: the article's own section headings, so it can never list a section the
+// article does not have.
+const contents = headings.filter((heading) => heading.depth === 2);
 const section = collection === 'blog' ? 'Blog' : 'Changelog';
 const path = entryPath(collection, entry);
+const card = socialCard(path, entry.data.title);
 const modified = entryModified(entry);
 const words = (entry.body ?? '').split(/\s+/).filter(Boolean).length;
 
@@ -31,7 +35,7 @@ const articleNode = {
   keywords: entry.data.keywords.join(', '),
   articleSection: section,
   wordCount: words,
-  image: absolute(socialCard(path, entry.data.title).src),
+  image: absolute(card.src),
   author: { '@id': PERSON_ID },
   publisher: { '@id': PERSON_ID },
   isPartOf: { '@id': WEBSITE_ID },
@@ -51,8 +55,9 @@ const articleNode = {
 >
   <article class="entry">
     <header class="entry-head frame">
-      <p class="label">{section}</p>
+      <a class="entry-back label" href={`/${collection}/`}><span aria-hidden="true">←</span> Back to the {section.toLowerCase()}</a>
       <h1 class="entry-title">{entry.data.title}</h1>
+      <p class="entry-pill"><time datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time></p>
       <p class="entry-standfirst">{entry.data.summary}</p>
       <dl class="entry-meta label">
         <div><dt>Published</dt><dd><time datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date)}</time></dd></div>
@@ -61,7 +66,24 @@ const articleNode = {
         {entry.data.draft && <div><dt>Status</dt><dd>Draft</dd></div>}
       </dl>
     </header>
-    <div class="entry-body frame">
+    {
+      collection === 'blog' && (
+        <figure class="entry-hero frame">
+          <img alt={card.alt} decoding="async" height={card.height} src={card.src} width={card.width} />
+        </figure>
+      )
+    }
+    <div class:list={['entry-body frame', contents.length > 2 && 'has-contents']}>
+      {
+        contents.length > 2 && (
+          <nav aria-labelledby="entry-contents-title" class="entry-contents">
+            <p class="label" id="entry-contents-title">Table of contents</p>
+            <ul>
+              {contents.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+            </ul>
+          </nav>
+        )
+      }
       <div class="prose"><Content /></div>
     </div>
     {
@@ -83,6 +105,85 @@ const articleNode = {
     padding-bottom: var(--space-6);
     max-width: calc(52rem + var(--gutter) * 2);
     margin-left: 0;
+  }
+
+  .entry-back {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .entry-back:hover {
+    color: var(--accent-ink);
+  }
+
+  .entry-pill {
+    width: fit-content;
+    margin: 0;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .entry-hero {
+    margin-block: 0 var(--space-6);
+    max-width: calc(52rem + var(--gutter) * 2);
+    margin-left: 0;
+  }
+
+  .entry-hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--rule);
+    border-radius: 0.75rem;
+  }
+
+  .entry-body.has-contents {
+    display: grid;
+    grid-template-columns: minmax(0, 52rem) minmax(12rem, 18rem);
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  .entry-contents {
+    order: 2;
+    position: sticky;
+    top: 5rem;
+    padding: var(--space-4);
+    border: var(--rule);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  .entry-contents ul {
+    list-style: disc;
+    margin: var(--space-3) 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .entry-contents a {
+    color: var(--ink-2);
+  }
+
+  .entry-contents a:hover {
+    color: var(--accent-ink);
+  }
+
+  @media (max-width: 64rem) {
+    .entry-body.has-contents {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .entry-contents {
+      order: 0;
+      position: static;
+    }
   }
 
   .entry-title {

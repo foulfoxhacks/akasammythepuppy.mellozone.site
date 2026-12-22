@@ -5,6 +5,7 @@ export const NAV = [
   { title: 'Projects', href: '/tools/' },
   { title: 'Releases', href: '/releases/' },
   { title: 'Case studies', href: '/case-studies/' },
+  { title: 'Blog', href: '/blog/' },
   { title: 'Changelog', href: '/changelog/' },
   { title: 'About', href: '/about/' }
 ] as const;

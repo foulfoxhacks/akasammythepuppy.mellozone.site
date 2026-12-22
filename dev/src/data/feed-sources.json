@@ -1,0 +1,170 @@
+{
+  "about": "The public feeds behind the reading list on /blog/. Each source publishes its own RSS or Atom feed for anyone to read; tools/sync-feeds.mjs reads them and writes src/data/feed-items.json. Only titles, links, dates and the source are kept, never the articles themselves. `projects` names the project records (astro/src/data/projects.json) a source matters to.",
+  "topics": [
+    {
+      "id": "vrchat",
+      "title": "VRChat and avatars"
+    },
+    {
+      "id": "engines",
+      "title": "Unity"
+    },
+    {
+      "id": "platforms",
+      "title": "Platforms the projects build on"
+    },
+    {
+      "id": "web",
+      "title": "Web and search"
+    }
+  ],
+  "sources": [
+    {
+      "id": "vrchat-blog",
+      "name": "VRChat blog",
+      "site": "https://hello.vrchat.com/blog",
+      "feed": "https://hello.vrchat.com/blog/rss.xml",
+      "topic": "vrchat",
+      "kind": "articles",
+      "projects": ["betteryts-vrchat", "expandvrc", "unitycord"]
+    },
+    {
+      "id": "creator-companion",
+      "name": "VRChat Creator Companion",
+      "site": "https://github.com/vrchat-community/creator-companion",
+      "feed": "https://github.com/vrchat-community/creator-companion/releases.atom",
+      "topic": "vrchat",
+      "kind": "releases",
+      "prereleases": true,
+      "projects": ["unitycord", "betteryts-vrchat"]
+    },
+    {
+      "id": "vrc-get",
+      "name": "vrc-get and ALCOM",
+      "site": "https://github.com/vrc-get/vrc-get",
+      "feed": "https://github.com/vrc-get/vrc-get/releases.atom",
+      "topic": "vrchat",
+      "kind": "releases",
+      "prereleases": true,
+      "projects": ["unitycord", "betteryts-vrchat"]
+    },
+    {
+      "id": "modular-avatar",
+      "name": "Modular Avatar",
+      "site": "https://github.com/bdunderscore/modular-avatar",
+      "feed": "https://github.com/bdunderscore/modular-avatar/releases.atom",
+      "topic": "vrchat",
+      "kind": "releases",
+      "projects": []
+    },
+    {
+      "id": "vrcfury",
+      "name": "VRCFury",
+      "site": "https://github.com/VRCFury/VRCFury",
+      "feed": "https://github.com/VRCFury/VRCFury/releases.atom",
+      "topic": "vrchat",
+      "kind": "releases",
+      "projects": []
+    },
+    {
+      "id": "poiyomi",
+      "name": "Poiyomi Toon Shader",
+      "site": "https://github.com/poiyomi/PoiyomiToonShader",
+      "feed": "https://github.com/poiyomi/PoiyomiToonShader/releases.atom",
+      "topic": "vrchat",
+      "kind": "releases",
+      "projects": []
+    },
+    {
+      "id": "liltoon",
+      "name": "lilToon",
+      "site": "https://github.com/lilxyzw/lilToon",
+      "feed": "https://github.com/lilxyzw/lilToon/releases.atom",
+      "topic": "vrchat",
+      "kind": "releases",
+      "projects": []
+    },
+    {
+      "id": "unity-blog",
+      "name": "Unity blog",
+      "site": "https://unity.com/blog",
+      "feed": "https://unity.com/blog/rss",
+      "topic": "engines",
+      "kind": "articles",
+      "projects": ["betteryts-vrchat", "unitycord"]
+    },
+    {
+      "id": "discord-blog",
+      "name": "Discord blog",
+      "site": "https://discord.com/blog",
+      "feed": "https://discord.com/blog/rss.xml",
+      "topic": "platforms",
+      "kind": "articles",
+      "include": "engineering|developer|patch notes|\\bapi\\b|\\bbots?\\b|\\bapps?\\b|activities|how discord|safety|moderation",
+      "projects": ["mellogram", "mellocord", "tikcord", "unitycord", "pearconnect"]
+    },
+    {
+      "id": "bluesky-developers",
+      "name": "Bluesky developer blog",
+      "site": "https://docs.bsky.app/blog",
+      "feed": "https://docs.bsky.app/blog/rss.xml",
+      "topic": "platforms",
+      "kind": "articles",
+      "projects": []
+    },
+    {
+      "id": "cloudflare-blog",
+      "name": "Cloudflare blog",
+      "site": "https://blog.cloudflare.com",
+      "feed": "https://blog.cloudflare.com/rss/",
+      "topic": "platforms",
+      "kind": "articles",
+      "projects": ["betteryts"]
+    },
+    {
+      "id": "github-changelog",
+      "name": "GitHub changelog",
+      "site": "https://github.blog/changelog/",
+      "feed": "https://github.blog/changelog/feed/",
+      "topic": "platforms",
+      "kind": "articles",
+      "projects": []
+    },
+    {
+      "id": "astro-blog",
+      "name": "Astro blog",
+      "site": "https://astro.build/blog/",
+      "feed": "https://astro.build/rss.xml",
+      "topic": "web",
+      "kind": "articles",
+      "projects": []
+    },
+    {
+      "id": "threejs",
+      "name": "three.js",
+      "site": "https://github.com/mrdoob/three.js",
+      "feed": "https://github.com/mrdoob/three.js/releases.atom",
+      "topic": "web",
+      "kind": "releases",
+      "projects": []
+    },
+    {
+      "id": "search-central",
+      "name": "Google Search Central blog",
+      "site": "https://developers.google.com/search/blog",
+      "feed": "https://developers.google.com/static/search/blog/feed.xml",
+      "topic": "web",
+      "kind": "articles",
+      "projects": ["seo-index-variscripts", "rank-math-nextjs"]
+    },
+    {
+      "id": "web-dev",
+      "name": "web.dev",
+      "site": "https://web.dev/blog",
+      "feed": "https://web.dev/static/blog/feed.xml",
+      "topic": "web",
+      "kind": "articles",
+      "projects": ["seo-index-variscripts"]
+    }
+  ]
+}

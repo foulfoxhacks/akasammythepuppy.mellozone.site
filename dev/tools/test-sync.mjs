@@ -56,3 +56,74 @@ test('issues keep their number, title, address and label names', () => {
     labels: ['good first issue', 'help wanted']
   });
 });
+
+// The reading list keeps titles, https addresses and dates from untrusted feeds, and nothing else.
+import { ItemsFile, SourcesFile, parseFeed, selectItems, text } from './lib/feeds.mjs';
+import { readFile } from 'node:fs/promises';
+
+const articles = { id: 'blog', name: 'Example blog', site: 'https://example.com/blog/', feed: 'https://example.com/rss.xml', topic: 'web', kind: 'articles', projects: [] };
+const releases = { ...articles, id: 'tool', name: 'Tool', kind: 'releases' };
+
+test('an RSS item keeps its title, address and day; markup and entities become plain text', () => {
+  const xml = `<rss><channel><title>Feed</title><item>
+    <title><![CDATA[Hello &amp; <b>welcome</b>]]></title>
+    <link>https://example.com/blog/hello</link>
+    <pubDate>Mon, 21 Dec 2026 16:01:34 +0000</pubDate>
+    <description><![CDATA[<script>alert(1)</script> Full article text]]></description>
+  </item></channel></rss>`;
+  assert.deepEqual(parseFeed(xml, articles), [{ source: 'blog', title: 'Hello & welcome', url: 'https://example.com/blog/hello', date: '2026-12-21' }]);
+});
+
+test('an Atom entry uses its alternate link, resolved against the site', () => {
+  const xml = `<feed><entry><title>Post</title><link rel="self" href="https://example.com/self"/><link rel="alternate" href="/blog/post"/><updated>2026-12-20T10:00:00Z</updated></entry></feed>`;
+  assert.equal(parseFeed(xml, articles)[0].url, 'https://example.com/blog/post');
+});
+
+test('an entry without an https address or a date is dropped, never guessed', () => {
+  const xml = `<rss><item><title>No date</title><link>https://example.com/a</link></item><item><title>Not https</title><link>http://example.com/b</link><pubDate>2026-12-20</pubDate></item><item><title>Script</title><link>javascript:alert(1)</link><pubDate>2026-12-20</pubDate></item></rss>`;
+  assert.deepEqual(parseFeed(xml, articles), []);
+});
+
+test('release feeds keep stable releases and name a bare version', () => {
+  const xml = `<feed>
+    <entry><title>v1.2.0</title><link href="https://github.com/o/tool/releases/tag/v1.2.0"/><updated>2026-12-20T00:00:00Z</updated></entry>
+    <entry><title>v1.3.0-beta.1</title><link href="https://github.com/o/tool/releases/tag/v1.3.0-beta.1"/><updated>2026-12-21T00:00:00Z</updated></entry>
+    <entry><title>Tool 1.1 with a name</title><link href="https://github.com/o/tool/releases/tag/v1.1"/><updated>2026-12-19T00:00:00Z</updated></entry>
+  </feed>`;
+  assert.deepEqual(parseFeed(xml, releases).map((item) => item.title), ['Tool v1.2.0', 'Tool 1.1 with a name']);
+  assert.equal(parseFeed(xml, { ...releases, prereleases: true }).length, 3, 'a source that ships betas keeps them');
+});
+
+test('a broad feed can be narrowed to the entries whose title matches', () => {
+  const xml = `<rss><item><title>Engineering: how it scales</title><link>https://example.com/1</link><pubDate>2026-12-20</pubDate></item><item><title>Holiday sale</title><link>https://example.com/2</link><pubDate>2026-12-20</pubDate></item></rss>`;
+  assert.deepEqual(parseFeed(xml, { ...articles, include: 'engineering' }).map((item) => item.title), ['Engineering: how it scales']);
+});
+
+test('the reading list keeps recent entries, a few per source, one per address', () => {
+  const item = (source, day, n) => ({ source, title: `${source} ${n}`, url: `https://example.com/${source}/${n}`, date: day });
+  const bySource = new Map([
+    ['a', [item('a', '2026-12-21', 1), item('a', '2026-12-20', 2), item('a', '2026-12-19', 3), item('a', '2026-01-01', 4)]],
+    ['r', [item('r', '2026-12-21', 1), item('r', '2026-12-21', 2), item('r', '2026-12-21', 3)]],
+    ['dup', [{ ...item('a', '2026-12-21', 1), source: 'dup' }]],
+    ['future', [item('future', '2027-02-01', 1)]]
+  ]);
+  const chosen = selectItems(bySource, { today: '2026-12-22', perSource: 3, kinds: new Map([['r', 'releases']]) });
+  assert.deepEqual(chosen.filter((entry) => entry.source === 'a').length, 3, 'an old entry is left out');
+  assert.equal(chosen.filter((entry) => entry.source === 'r').length, 2, 'a release feed keeps two');
+  assert.equal(chosen.filter((entry) => entry.source === 'dup').length, 0, 'an address already listed is not listed twice');
+  assert.equal(chosen.filter((entry) => entry.source === 'future').length, 0, 'a future date is refused');
+});
+
+test('text() never lets markup through, even escaped markup', () => {
+  assert.equal(text('&lt;img src=x onerror=alert(1)&gt;Title'), 'Title');
+  assert.equal(text('I &lt;3 VRChat'), 'I <3 VRChat');
+});
+
+test('the committed source list and reading list pass their schemas, and every source has a known topic', async () => {
+  const sources = SourcesFile.parse(JSON.parse(await readFile(new URL('../src/data/feed-sources.json', import.meta.url), 'utf8')));
+  const topics = new Set(sources.topics.map((topic) => topic.id));
+  for (const source of sources.sources) assert.ok(topics.has(source.topic), `${source.id} has a known topic`);
+  const items = ItemsFile.parse(JSON.parse(await readFile(new URL('../src/data/feed-items.json', import.meta.url), 'utf8')));
+  const ids = new Set(sources.sources.map((source) => source.id));
+  for (const item of items.items) assert.ok(ids.has(item.source), `${item.url} comes from a listed source`);
+});

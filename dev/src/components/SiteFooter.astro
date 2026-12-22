@@ -64,7 +64,6 @@ const focus = projects.filter((tool) => 'focus' in tool && tool.focus);
         <ul>
           <li><a href="/">Home</a></li>
           {NAV.filter((item) => item.href !== '/tools/').map((item) => <li><a href={item.href}>{item.title}</a></li>)}
-          <li><a href="/blog/">Blog</a></li>
           <li><a href="/contribute/">Contribute</a></li>
           <li><a href={CONTACT_HREF}>Contact</a></li>
         </ul>

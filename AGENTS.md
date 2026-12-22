@@ -24,7 +24,7 @@ For every repository change, including follow-up work:
 15. Keep the canonical origin `https://foulfoxhacks.dev`. `dev.akasammythepuppy.me` and `www.foulfoxhacks.dev` only ever answer a 301 to it, from the Worker.
 16. Copy nothing the creator site owns. Projects, profile links, the shared Person identity, changelog notes, shared images, fonts and the crawler policy are read from `astro/` at build time through `dev/src/lib/shared.ts`, `dev/tools/copy-shared-assets.mjs` and `dev/src/pages/robots.txt.ts`. Text quoted from creator pages lives in `dev/src/lib/profile.ts` and `dev/src/lib/about.ts`, marked with its source; change the creator page first.
 17. Before deployment, from `dev/`: `npm run test:worker`, `npm run build`, `npm run test:built`. The `Validate foulfoxhacks.dev` workflow runs these, and also runs when the shared inputs in `astro/` change.
-18. `dev/src/data/github-repos.json` is refreshed weekly by its own workflow, records `polledAt`, and is held to a 10-day budget by `npm run check:freshness` in `dev/`.
+18. `dev/src/data/github-repos.json`, `github-projects.json` and `feed-items.json` (the reading list on `/blog/`, from the public feeds in `feed-sources.json`) are refreshed weekly by their own workflow, record `polledAt`, and are held to a 10-day budget by `npm run check:freshness` in `dev/`. The build never fetches a feed. Keep only titles, addresses and dates from a feed, never article text.
 19. `dev/` is the home of the developer tool pages (`/tools/<slug>/`) and web case studies (`/case-studies/`). Do not build keyword landing pages for the same software on `astro/`. Project records stay in `astro/src/data/projects.json` until `astro/` no longer needs them.
 
 ## Retro site: `retro-static/` (retro.akasammythepuppy.me)

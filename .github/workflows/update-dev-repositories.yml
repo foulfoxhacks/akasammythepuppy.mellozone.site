@@ -1,7 +1,9 @@
 name: Update foulfoxhacks.dev repository list
 
 # Refreshes dev/src/data/github-repos.json, the public repositories on foulfoxhacks.dev/about/, and
-# dev/src/data/github-projects.json, each reviewed project's releases, issues and repository facts.
+# dev/src/data/github-projects.json, each reviewed project's releases, issues and repository facts,
+# and dev/src/data/feed-items.json, the reading list on foulfoxhacks.dev/blog/ from the public feeds
+# in dev/src/data/feed-sources.json.
 # Like the creator site's pollers it always records polledAt, so a stopped refresh is visible in Git,
 # and it fails when the list is older than its budget.
 on:
@@ -46,6 +48,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run --prefix dev sync:github
 
+      - name: Read the reading list's public feeds
+        run: npm run --prefix dev sync:feeds
+
       - name: Validate the refreshed site before publishing
         working-directory: dev
         run: |
@@ -56,7 +61,7 @@ jobs:
       - name: Commit the repository list
         shell: bash
         run: |
-          git add dev/src/data/github-repos.json dev/src/data/github-projects.json
+          git add dev/src/data/github-repos.json dev/src/data/github-projects.json dev/src/data/feed-items.json
           if git diff --cached --quiet; then
             echo "Repository list did not change."
             exit 0
@@ -64,7 +69,7 @@ jobs:
 
           git config user.name "Sammy Dev Site Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update foulfoxhacks.dev repository list and releases"
+          git commit -m "Update foulfoxhacks.dev repository list, releases and reading list"
           for attempt in 1 2 3; do
             git pull --rebase origin main
             if git push origin HEAD:main; then

@@ -585,7 +585,7 @@ label {
    and motion is welcome: the content is always in the HTML and never waits on script. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :is(.work-item, .collection-row > *, .ledger-row, .principle, .worlds-list > *, .spec-row, .log-changes li, .log-blog li, .footer-cols > div) {
+    :is(.work-item, .collection-row > *, .ledger-row, .principle, .worlds-list > *, .spec-row, .log-changes li, .log-blog li, .cards > li, .footer-cols > div) {
       animation: step-in var(--ease-out) both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;

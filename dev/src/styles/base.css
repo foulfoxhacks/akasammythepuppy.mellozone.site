@@ -579,13 +579,14 @@ label {
   }
 }
 
-/* Lists step in. Each project, principle, capability row, log entry and footer group slides in
-   from the left as it scrolls into view; items that share a row start a step apart, so a row
+/* Lists step in. Each section title and its text, and each project, principle, capability row, log
+   entry and footer group, slides in from the left as it scrolls into view, so lower blocks arrive
+   after, and stack under, the ones above; items that share a row start a step apart, so a row
    arrives one item after the next. CSS only, and only where scroll-driven animation is supported
    and motion is welcome: the content is always in the HTML and never waits on script. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :is(.work-item, .collection-row > *, .ledger-row, .principle, .worlds-list > *, .spec-row, .log-changes li, .log-blog li, .cards > li, .footer-cols > div) {
+    :is(.work-item, .collection-row > *, .ledger-row, .principle, .worlds-list > *, .spec-row, .log-changes li, .log-blog li, .cards > li, .footer-cols > div, main section:not(.hero) .section-title, .origin-lead, .origin-quote, .origin-story, .routing-summary, .work-intro, .collection-note, .web-work-title, .contact-lead) {
       animation: step-in var(--ease-out) both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;

@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import RuledSection from '../../components/RuledSection.astro';
 import { SITE_NAME } from '../../lib/profile';
 import { CREATOR_SITE, engineeringNotes } from '../../lib/shared';
 import { absolute } from '../../lib/seo';
@@ -26,31 +28,81 @@ const listNode = {
   pageType="CollectionPage"
   title={`Changelog: every revision | ${SITE_NAME}`}
 >
-  <div class="col">
-    <p class="eyebrow">Updates</p>
-    <h1 class="title">Changelog</h1>
-    <aside class="note"><p><a href="/rss.xml">RSS feed</a> for posts and changelog entries.</p></aside>
-    <p class="standfirst">Every revision of this site: what changed, how it works, and how it was checked.</p>
+  <PageHead kind="Updates" standfirst="Every revision of this site: what changed, how it works, and how it was checked." title="Changelog">
+    <p class="label"><a href="/rss.xml">RSS feed</a> for posts and changelog entries.</p>
+  </PageHead>
 
-    <section aria-labelledby="revisions" class="part wide">
-      <h2 id="revisions">Record of revisions</h2>
-      <table class="stack">
-        <thead><tr><th scope="col">Date</th><th scope="col">Revision</th></tr></thead>
-        <tbody>
-          {changes.map((entry) => <tr><td class="nowrap"><time datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date, 'short')}</time></td><th scope="row"><a href={entryPath('changelog', entry)}>{entry.data.title}</a></th></tr>)}
-        </tbody>
-      </table>
-    </section>
+  <RuledSection id="revisions" title="Record of revisions" wide>
+    <p slot="note">{changes.length} revisions of foulfoxhacks.dev.</p>
+    <ol class="revisions">
+      {
+        changes.map((entry, index) => (
+          <li>
+            <span aria-hidden="true" class="rev label">Rev. {String(changes.length - index).padStart(2, '0')}</span>
+            <time class="label" datetime={isoDay(entry.data.date)}>{formatDate(entry.data.date, 'short')}</time>
+            <a href={entryPath('changelog', entry)}>{entry.data.title}</a>
+            <p>{entry.data.description ?? entry.data.summary}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </RuledSection>
 
-    <section aria-labelledby="creator" class="part wide">
-      <h2 id="creator">Creator site engineering</h2>
-      <table class="stack">
-        <thead><tr><th scope="col">Date</th><th scope="col">Entry on akasammythepuppy.me</th></tr></thead>
-        <tbody>
-          {creatorNotes.map((note) => <tr><td class="nowrap"><time datetime={isoDay(note.date)}>{formatDate(note.date, 'short')}</time></td><th scope="row"><a href={note.url}>{note.title}</a></th></tr>)}
-        </tbody>
-      </table>
-      <p class="entry"><a href={`${CREATOR_SITE}/changelog/`}>All {engineeringNotes.length} entries</a> on the creator site.</p>
-    </section>
-  </div>
+  <RuledSection id="creator" title="Creator site engineering" wide>
+    <p slot="note">Recent entries from the changelog on akasammythepuppy.me. <a href={`${CREATOR_SITE}/changelog/`}>All {engineeringNotes.length} entries</a> are there.</p>
+    <table class="stack">
+      <thead><tr><th scope="col">Date</th><th scope="col">Entry on akasammythepuppy.me</th></tr></thead>
+      <tbody>
+        {creatorNotes.map((note) => <tr><td class="nowrap"><time datetime={isoDay(note.date)}>{formatDate(note.date, 'short')}</time></td><th scope="row"><a href={note.url}>{note.title}</a></th></tr>)}
+      </tbody>
+    </table>
+  </RuledSection>
+
+<style>
+  .revisions {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .revisions li {
+    display: grid;
+    grid-template-columns: 5rem 7.5rem minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-4);
+    border-bottom: var(--rule);
+  }
+
+  .revisions a {
+    font-weight: 580;
+    font-size: var(--text-lg);
+    text-decoration: none;
+  }
+
+  .revisions a:hover {
+    text-decoration: underline;
+  }
+
+  .revisions p {
+    grid-column: 3;
+    font-family: var(--font-read);
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .rev {
+    color: var(--accent-ink);
+  }
+
+  @media (max-width: 40rem) {
+    .revisions li {
+      grid-template-columns: auto 1fr;
+    }
+
+    .revisions a,
+    .revisions p {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
 </BaseLayout>

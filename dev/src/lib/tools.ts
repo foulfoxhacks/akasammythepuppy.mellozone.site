@@ -25,3 +25,12 @@ export const toolsByCategory = () => {
 
 /** The status without its version: "Beta", "Released", "Source release". */
 export const shortStatus = (tool: Project) => tool.status.split(' · ')[0];
+
+/**
+ * How a project is presented, chosen from its media rather than set by hand: an architecture or
+ * integration diagram is shown as a drawing on its own plate, a small capture beside its text at
+ * its real size, a full screenshot as a two-page spread.
+ */
+export type Presentation = 'drawing' | 'detail' | 'spread';
+export const presentation = (tool: Project): Presentation =>
+  /diagram/i.test(tool.mediaKind) ? 'drawing' : tool.imageWidth < 1000 ? 'detail' : 'spread';

@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import RuledSection from '../../components/RuledSection.astro';
 import { SITE_NAME } from '../../lib/profile';
 import { PLATFORMS } from '../../lib/about';
 
@@ -14,25 +16,82 @@ const studies = await getCollection('case-studies');
   pageType="CollectionPage"
   title={`Web case studies by Sammy | ${SITE_NAME}`}
 >
-  <div class="col">
-    <p class="eyebrow">Web work</p>
-    <h1 class="title">Case studies</h1>
-    <section aria-labelledby="studies" class="part">
-      <h2 id="studies">Studies</h2>
+  <PageHead kind="Web work" standfirst="Web work beyond standalone software: redesigns for other projects, and the platforms behind Mello Zone and the creator site." title="Case studies" />
+
+  <RuledSection id="studies" title="Studies" wide>
+    <ol class="studies">
       {
-        studies.map((study, index) => (
-          <article class="entry">
+        studies.map((study) => (
+          <li>
+            <p class="label">{study.data.kind} · {study.data.status}</p>
             <h3><a href={`/case-studies/${study.data.slug}/`}>{study.data.title}</a></h3>
-            <p>{study.data.description}</p>
-          </article>
+            <p class="study-text">{study.data.summary}</p>
+          </li>
         ))
       }
-    </section>
-    <section aria-labelledby="platforms" class="part">
-      <h2 id="platforms">Web platforms</h2>
-      <ul class="link-list">
-        {PLATFORMS.map((platform) => <li><a href={platform.href}>{platform.name}</a>: {platform.tags.join(', ').toLowerCase()}.</li>)}
-      </ul>
-    </section>
-  </div>
+    </ol>
+  </RuledSection>
+
+  <RuledSection id="platforms" title="Web platforms" wide>
+    <ul class="platforms">
+      {
+        PLATFORMS.map((platform) => (
+          <li>
+            <h3><a href={platform.href}>{platform.name}</a></h3>
+            <p class="study-text">{platform.text}</p>
+            <p class="label">{platform.tags.join(' · ')}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </RuledSection>
+
+<style>
+  .studies,
+  .platforms {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .studies li,
+  .platforms li {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+    border-bottom: var(--rule);
+  }
+
+  .studies li:first-child,
+  .platforms li:first-child {
+    padding-top: 0;
+  }
+
+  h3 {
+    font-size: var(--display-sm);
+    font-weight: 600;
+    font-stretch: 84%;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .platforms h3 {
+    font-size: var(--text-xl);
+  }
+
+  .study-text {
+    max-width: 42rem;
+    font-family: var(--font-read);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+</style>
 </BaseLayout>

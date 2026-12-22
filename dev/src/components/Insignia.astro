@@ -1,0 +1,158 @@
+---
+// The insignia as SVG, from the plate geometry in src/lib/insignia.ts.
+//   mark     the solid mark in the header and footer, in currentColor
+//   drawing  linework with centre lines and part numbers: the WebGL scene's stand-in, and a
+//            project page's part drawing when `highlight` names its plate
+import { PLATES, centroid, drawingBounds, platePath } from '../lib/insignia';
+
+interface Props {
+  variant?: 'mark' | 'drawing';
+  /** Index of the plate to pick out in a drawing. */
+  highlight?: number;
+  /** Accessible name; omit for a decorative use. */
+  title?: string;
+  class?: string;
+}
+
+const { variant = 'mark', highlight, title, class: className } = Astro.props;
+const S = 100;
+const box = drawingBounds(S, variant === 'drawing' ? 0.34 : 0.04);
+const viewBox = `${box.x} ${box.y} ${box.width} ${box.height}`;
+const plates = PLATES.map((plate, index) => {
+  const [cx, cy] = centroid(plate.points);
+  return { plate, index, d: platePath(plate, S), cx: cx * S, cy: -cy * S };
+});
+// Callouts: each label sits level with its plate's centre where it can, so leaders stay short;
+// labels on one side are pushed apart to keep 14 units between rows, and off the centre line.
+const sideOf = ({ cx, index }: { cx: number; index: number }) => (cx < -0.5 || (Math.abs(cx) <= 0.5 && index === 0) ? -1 : 1);
+const callouts = [-1, 1].flatMap((side) => {
+  const group = plates.filter((plate) => sideOf(plate) === side).sort((a, b) => a.cy - b.cy);
+  let floor = box.y + 14;
+  return group.map(({ plate, index, cx, cy }) => {
+    let y = Math.max(cy, floor);
+    if (Math.abs(y + 2) < 9) y = -2 + 9;
+    floor = y + 14;
+    const endX = side * (box.width / 2 - 6);
+    const elbowX = side * Math.max(Math.abs(cx) + 18, 78);
+    return { part: plate.part, index, cx, cy, side, endX, elbowX, y };
+  });
+});
+const role = title ? 'img' : undefined;
+const hidden = title ? undefined : 'true';
+---
+
+{
+  variant === 'mark' ? (
+    <svg aria-hidden={hidden} class:list={['insignia insignia-mark', className, highlight !== undefined && 'has-highlight']} role={role} viewBox={viewBox} xmlns="http://www.w3.org/2000/svg">
+      {title && <title>{title}</title>}
+      {plates.map(({ d, plate, index }) => <path class:list={['plate', plate.metal, index === highlight && 'is-highlight']} d={d} />)}
+    </svg>
+  ) : (
+    <svg aria-hidden={hidden} class:list={['insignia insignia-drawing', className, highlight !== undefined && 'has-highlight']} role={role} viewBox={viewBox} xmlns="http://www.w3.org/2000/svg">
+      {title && <title>{title}</title>}
+      <g class="centre-lines">
+        <line x1="0" x2="0" y1={box.y + 8} y2={box.y + box.height - 8} />
+        <line x1={box.x + 8} x2={box.x + box.width - 8} y1="-2" y2="-2" />
+      </g>
+      {plates.map(({ d, plate, index }) => <path class:list={['plate', plate.metal, index === highlight && 'is-highlight']} d={d} />)}
+      <g class="callouts">
+        {callouts.map((callout) => (
+          <g class:list={['callout', callout.index === highlight && 'is-highlight']}>
+            <circle cx={callout.cx} cy={callout.cy} r="2.2" />
+            <polyline points={`${callout.cx},${callout.cy} ${callout.elbowX},${callout.y} ${callout.endX},${callout.y}`} />
+            <text text-anchor={callout.side < 0 ? 'start' : 'end'} x={callout.endX} y={callout.y - 5}>{callout.part}</text>
+          </g>
+        ))}
+      </g>
+    </svg>
+  )
+}
+
+<style>
+  .insignia {
+    overflow: visible;
+  }
+
+  .insignia-mark .plate {
+    fill: currentColor;
+  }
+
+  .insignia-mark .plate.copper {
+    fill: var(--accent);
+  }
+
+  .insignia-mark.has-highlight .plate {
+    fill: var(--line-strong);
+  }
+
+  .insignia-mark.has-highlight .plate.is-highlight {
+    fill: var(--accent);
+  }
+
+  .insignia-drawing {
+    width: 100%;
+    height: auto;
+    color: var(--ink-3);
+  }
+
+  .insignia-drawing .plate {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 0.9;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: miter;
+  }
+
+  .insignia-drawing .plate.copper {
+    stroke: var(--accent);
+  }
+
+  .insignia-drawing.has-highlight .plate {
+    stroke: var(--line-strong);
+  }
+
+  .insignia-drawing .plate.is-highlight {
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+
+  .centre-lines line {
+    stroke: var(--line-strong);
+    stroke-width: 0.6;
+    stroke-dasharray: 10 3 2 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .callout polyline {
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 0.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .callout circle {
+    fill: var(--ink-3);
+  }
+
+  .callout text {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  .callout.is-highlight polyline,
+  .callout.is-highlight circle {
+    stroke: var(--accent);
+    fill: var(--accent);
+  }
+
+  .callout.is-highlight polyline {
+    fill: none;
+  }
+
+  .callout.is-highlight text {
+    fill: var(--accent-ink);
+  }
+</style>

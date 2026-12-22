@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
 import { SITE_NAME } from '../../lib/profile';
 import { PERSON_ID, WEBSITE_ID, absolute } from '../../lib/seo';
 import { formatDate, isoDay } from '../../lib/content';
@@ -33,21 +34,46 @@ const entity = {
   description={data.description}
   graph={[entity]}
   keywords={data.keywords}
+  reading
   title={`${data.title} | ${SITE_NAME}`}
 >
-  <article class="col">
-    <p class="eyebrow">Case study</p>
-    <h1 class="title">{data.title}</h1>
-    <aside class="note">
-      <dl class="facts">
-        <dt>Work</dt><dd>{data.work}</dd>
-        <dt>Subject</dt><dd>{data.subject}</dd>
-        <dt>Status</dt><dd>{data.status}</dd>
-        <dt>Reviewed</dt><dd><time datetime={isoDay(data.updated)}>{formatDate(data.updated)}</time></dd>
-        <dt>Site</dt><dd><a href={data.website} rel="noopener">{data.websiteLabel}</a></dd>
-      </dl>
-    </aside>
-    <p class="standfirst">{data.summary}</p>
-    <div class="prose"><Content /></div>
+  <article>
+    <PageHead kind={`Case study · ${data.kind}`} standfirst={data.summary} title={data.title}>
+      <Fragment slot="aside">
+        <dl class="facts">
+          <div><dt>Work</dt><dd>{data.work}</dd></div>
+          <div><dt>Subject</dt><dd>{data.subject}</dd></div>
+          <div><dt>Status</dt><dd>{data.status}</dd></div>
+          <div><dt>Reviewed</dt><dd><time datetime={isoDay(data.updated)}>{formatDate(data.updated)}</time></dd></div>
+          <div><dt>Site</dt><dd><a href={data.website} rel="noopener">{data.websiteLabel}</a></dd></div>
+        </dl>
+      </Fragment>
+    </PageHead>
+    <div class="frame study-body">
+      <div class="prose"><Content /></div>
+    </div>
   </article>
 </BaseLayout>
+
+<style>
+  .study-body {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-6);
+    padding-top: var(--space-7);
+  }
+
+  .study-body .prose {
+    grid-column: 2;
+  }
+
+  @media (max-width: 62rem) {
+    .study-body {
+      grid-template-columns: 1fr;
+    }
+
+    .study-body .prose {
+      grid-column: 1;
+    }
+  }
+</style>

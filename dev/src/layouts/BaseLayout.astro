@@ -1,9 +1,10 @@
 ---
-import '../styles/global.css';
-import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
-import textFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import '../styles/base.css';
+import displayFont from '../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import readFont from '../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { APPLY_SAVED } from '../lib/display';
 import { SITE_NAME } from '../lib/profile';
 import { AUTHOR, CREATOR_SITE } from '../lib/shared';
@@ -27,9 +28,11 @@ interface Props {
   /** Atom feeds this page offers, as [title, path]. */
   feeds?: ReadonlyArray<readonly [string, string]>;
   noindex?: boolean;
+  /** Preload the reading face: pages whose first screen is long-form text. */
+  reading?: boolean;
 }
 
-const { title, description, keywords = [], pageType = 'WebPage', breadcrumbs, graph = [], article, alternateMarkdown, feeds = [], noindex = false } = Astro.props;
+const { title, description, keywords = [], pageType = 'WebPage', breadcrumbs, graph = [], article, alternateMarkdown, feeds = [], noindex = false, reading = false } = Astro.props;
 const canonical = absolute(Astro.url.pathname);
 const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
@@ -64,7 +67,7 @@ const structuredData = {
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <script is:inline set:html={APPLY_SAVED} />
     <link as="font" crossorigin href={displayFont} rel="preload" type="font/woff2" />
-    <link as="font" crossorigin href={textFont} rel="preload" type="font/woff2" />
+    {reading && <link as="font" crossorigin href={readFont} rel="preload" type="font/woff2" />}
     <title>{title}</title>
     <meta content={description} name="description" />
     {keywords.length > 0 && <meta content={keywords.join(', ')} name="keywords" />}
@@ -83,8 +86,7 @@ const structuredData = {
     <link href="/rss.xml" rel="alternate" title={`${SITE_NAME} blog and changelog`} type="application/rss+xml" />
     {feeds.map(([feedTitle, href]) => <link href={href} rel="alternate" title={feedTitle} type="application/atom+xml" />)}
     <link href={`${CREATOR_SITE}/`} rel="me" />
-    <meta content="#fbfaf6" media="(prefers-color-scheme: light)" name="theme-color" />
-    <meta content="#111216" media="(prefers-color-scheme: dark)" name="theme-color" />
+    <meta content="#0a0b0d" name="theme-color" />
     <meta content={SITE_NAME} property="og:site_name" />
     <meta content="en_US" property="og:locale" />
     <meta content={article ? 'article' : pageType === 'ProfilePage' ? 'profile' : 'website'} property="og:type" />
@@ -114,20 +116,15 @@ const structuredData = {
     <script is:inline set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} type="application/ld+json" />
   </head>
   <body>
-    <Header />
+    <SiteHeader />
     <main id="main">
-      {
-        breadcrumbs && (
-          <nav aria-label="Breadcrumb" class="crumbs">
-            <ol>
-              <li><a href="/">Home</a></li>
-              {breadcrumbs.map(([name, path], index) => <li>{index === breadcrumbs.length - 1 ? <span aria-current="page">{name}</span> : <a href={path}>{name}</a>}</li>)}
-            </ol>
-          </nav>
-        )
-      }
+      {breadcrumbs && <Breadcrumbs trail={breadcrumbs} />}
       <slot />
     </main>
-    <Footer />
+    <SiteFooter />
+    <script>
+      import { setupCopy } from '../scripts/copy-code';
+      setupCopy();
+    </script>
   </body>
 </html>

@@ -1,0 +1,127 @@
+---
+// Skills as a specification table, in the wording of the creator site's Work page
+// (src/lib/profile.ts): what each capability covers, the tools behind it, and the evidence.
+import SectionHead from '../SectionHead.astro';
+import { SKILLS } from '../../lib/profile';
+import { LANGUAGES } from '../../lib/about';
+---
+
+<section aria-labelledby="skills-title" class="capabilities frame" id="skills">
+  <SectionHead id="skills-title" note={`${SKILLS.length} capabilities · ${LANGUAGES.length} languages`} number="03" title="Capabilities" />
+  <div class="spec">
+    <div aria-hidden="true" class="spec-head label">
+      <span>Capability</span><span>What it covers</span><span>Tools</span><span>Evidence</span>
+    </div>
+    <ul class="spec-rows">
+      {
+        SKILLS.map((skill, index) => (
+          <li class="spec-row">
+            <h3 class="spec-title">
+              <span aria-hidden="true" class="spec-no">{String(index + 1).padStart(2, '0')}</span>
+              {skill.title}
+            </h3>
+            <p class="spec-summary">{skill.summary}</p>
+            <p class="spec-tools"><span class="visually-hidden">Tools: </span>{skill.tools.join(' · ')}</p>
+            <p class="spec-evidence">
+              <span class="visually-hidden">Evidence: </span>
+              {skill.evidence.map((item) => <a href={item.href}>{item.label}</a>)}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="languages label">
+      Languages across the public repositories: {LANGUAGES.map(([language, count]) => `${language} (${count})`).join(', ')}.
+    </p>
+  </div>
+</section>
+
+<style>
+  .capabilities {
+    padding-top: var(--space-9);
+  }
+
+  .spec-head,
+  .spec-row {
+    display: grid;
+    grid-template-columns: minmax(0, 3.2fr) minmax(0, 4.5fr) minmax(0, 2.4fr) minmax(0, 2fr);
+    column-gap: var(--space-5);
+  }
+
+  .spec-head {
+    padding-bottom: var(--space-2);
+    border-bottom: var(--rule-strong);
+  }
+
+  .spec-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .spec-row {
+    padding-block: var(--space-5);
+    border-bottom: var(--rule);
+    align-items: baseline;
+    transition: background-color var(--dur-fast) linear;
+  }
+
+  .spec-title {
+    display: flex;
+    gap: var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: 580;
+    font-stretch: 90%;
+    line-height: 1.2;
+  }
+
+  .spec-no {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    color: var(--accent-ink);
+    padding-top: 0.25rem;
+  }
+
+  .spec-summary {
+    font-family: var(--font-read);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .spec-tools {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+    line-height: 1.7;
+  }
+
+  .spec-evidence {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .languages {
+    margin-top: var(--space-5);
+    max-width: 60rem;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 62rem) {
+    .spec-head {
+      display: none;
+    }
+
+    .spec-row {
+      grid-template-columns: 1fr;
+      row-gap: var(--space-3);
+    }
+
+    .spec-evidence {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+    }
+  }
+</style>

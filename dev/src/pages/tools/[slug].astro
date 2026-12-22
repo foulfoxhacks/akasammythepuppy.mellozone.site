@@ -1,21 +1,30 @@
 ---
-// One tool's chapter: the problem, whether it is ready, how to install it, and what it cannot do.
-// Headings are the questions people search; the answers are the reviewed record's own text.
+// One tool's documentation: the problem, whether it is ready, what it runs on, how to install it,
+// what it cannot do, where the source and docs are, releases, security and contributing. Headings
+// are the questions people search; the answers are the reviewed record's own text and GitHub's data.
+// The page reads like a technical manual: contents and the part's spec sheet in a side rail, the
+// manual in one readable column, installation reachable from the first screen.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Insignia from '../../components/Insignia.astro';
 import ProjectImage from '../../components/ProjectImage.astro';
 import ReleaseEntry from '../../components/ReleaseEntry.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
 import { HANDLE } from '../../lib/profile';
+import { PLATES } from '../../lib/insignia';
 import { SECURITY_CONTACT, SECURITY_TXT, projects, sourceLink, type Project } from '../../lib/shared';
 import { GITHUB_POLLED, entryFor, releaseAnchor, releaseChannel, releaseFeedPath } from '../../lib/directory';
 import { formatDate, isoDay } from '../../lib/content';
 import { PERSON_ID, absolute } from '../../lib/seo';
-import { relatedTools, releaseUrl, reviewedLabel, toolPath } from '../../lib/tools';
+import { presentation, relatedTools, releaseUrl, reviewedLabel, shortStatus, toolPath } from '../../lib/tools';
 
 export function getStaticPaths() {
   return projects.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
 }
 
 const { tool } = Astro.props as { tool: Project };
+const index = projects.indexOf(tool);
+const plate = PLATES[index];
+const kind = presentation(tool);
 const path = toolPath(tool.slug);
 const canonical = absolute(path);
 const related = relatedTools(tool);
@@ -32,6 +41,18 @@ const securityEmail = SECURITY_CONTACT.replace(/^mailto:/, '');
 // The newest stable release and the newest pre-release lead; the history below lists them all.
 const leading = [latestStable, latestPrerelease].filter((release): release is NonNullable<typeof release> => Boolean(release)).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 const earlier = releases.filter((release) => !leading.includes(release));
+
+const contents: Array<[string, string]> = [
+  ['problem', 'The problem'],
+  ['features', 'What it does'],
+  ['compatibility', 'What it runs on'],
+  ['install', 'Install'],
+  ['limits', 'Known limits'],
+  ['docs', 'Source and docs'],
+  ['releases', 'Releases'],
+  ['security', 'Security'],
+  ['contribute', 'Contribute']
+];
 
 const entity = {
   '@type': 'SoftwareSourceCode',
@@ -61,144 +82,577 @@ const entity = {
   description={tool.summary}
   graph={[entity]}
   keywords={keywords}
+  reading
   title={tool.searchTitle}
 >
-  <article class="col">
-    <p class="eyebrow">{tool.category}</p>
-    <h1 class="title">{tool.name}</h1>
-    <p class="page-actions">
-      <a class="btn" href={tool.repository} rel="noopener">GitHub</a>
-      {website && <a class="btn btn-ghost" href={website} rel="noopener">{websiteLabel}</a>}
-    </p>
-    <aside class="note">
-      <dl class="facts">
-        <dt>Type</dt><dd>{tool.category}</dd>
-        <dt>Status</dt><dd>{tool.status}</dd>
-        <dt>Lifecycle</dt><dd><a href="/tools/#lifecycle">{lifecycle.label}</a></dd>
-        <dt>Platforms</dt><dd>{platforms.join(', ')}</dd>
-        {entry.latest && <dt>Latest release</dt><dd><a href={`#${releaseAnchor(entry.latest)}`}>{entry.latest.tag}</a> ({releaseChannel(entry.latest)})</dd>}
-        <dt>Written in</dt><dd>{tool.languages.join(', ')}</dd>
-        <dt>License</dt><dd><a href={sourceLink(tool, tool.licensePath)} rel="noopener">{tool.license}</a></dd>
-        <dt>Source</dt><dd><a href={tool.repository} rel="noopener">GitHub repository</a></dd>
-        {website && <dt>Website</dt><dd><a href={website} rel="noopener">{websiteLabel}</a></dd>}
-        <dt>Reviewed</dt><dd><time datetime={tool.reviewed}>{reviewedLabel(tool)}</time>, at commit <a href={`${tool.repository}/tree/${tool.commit}`} rel="noopener"><code>{tool.commit.slice(0, 7)}</code></a></dd>
-        <dt>Maintainer</dt><dd><a href="/about/">Sammy ({HANDLE})</a></dd>
-      </dl>
-    </aside>
-    <p class="standfirst">{tool.summary}</p>
-
-    <div class="prose">
-      <h2 id="problem">What problem does {tool.name} solve?</h2>
-      <p>{tool.problem}</p>
-      <h3>Is it ready to use?</h3>
-      <p>{tool.statusDetail}</p>
-      <figure class="fig">
-        <ProjectImage alt={tool.mediaAlt} eager sizes="(min-width: 62rem) 39rem, 100vw" src={tool.image} title={`${tool.name}: ${tool.mediaKind}`} />
-        <figcaption>{tool.mediaCaption}</figcaption>
-      </figure>
-
-      <h2 id="features">What does it do?</h2>
-      <ul>{tool.features.map((feature) => <li>{feature}</li>)}</ul>
-
-      <h2 id="compatibility">What does it run on?</h2>
-      <p>Platforms: {platforms.join(', ')}. Written in {tool.languages.join(', ')}.</p>
-      <p>You will need:</p>
-      <ul>{tool.requirements.map((item) => <li>{item}</li>)}</ul>
-
-      <h2 id="install">How do I install {tool.name}?</h2>
-      <p>{tool.installIntro}</p>
-      <pre><code>{tool.install}</code></pre>
-      <p>{tool.installNote}</p>
-
-      <h2 id="limits">What are its known limits?</h2>
-      <div class="caution">
-        <p>Caution</p>
-        <ul>{tool.limitations.map((limit) => <li>{limit}</li>)}</ul>
+  <article class="manual">
+    <header class="manual-head frame">
+      <div class="manual-title">
+        <p class="label">{plate && <span class="label-accent">{plate.part} · </span>}{tool.category}</p>
+        <h1 class="manual-name">{tool.name}</h1>
+        <p class="manual-summary">{tool.summary}</p>
+        <p class="manual-actions">
+          <a class="action action-primary" href="#install">Install</a>
+          <a class="action" href={tool.repository} rel="noopener">Source on GitHub</a>
+          {website && <a class="action action-quiet" href={website} rel="noopener">{websiteLabel}</a>}
+        </p>
       </div>
-
-      <h2 id="docs">Where are the source, documentation, issues and license?</h2>
-      <ul>
-        <li><a href={tool.repository} rel="noopener">Source repository on GitHub</a>{!repo.available && <> (GitHub did not answer publicly for it on {polled})</>}</li>
-        {tool.docs.map((doc) => <li><a href={sourceLink(tool, doc.path)} rel="noopener">{doc.label}</a></li>)}
-        {repo.issuesUrl && <li><a href={repo.issuesUrl} rel="noopener">Issue tracker</a></li>}
-        <li><a href={sourceLink(tool, tool.licensePath)} rel="noopener">License: {tool.license}</a></li>
-      </ul>
-      <p>{tool.licenseNote}</p>
-
-      <h2 id="releases">What changed recently?</h2>
-      <p>{tool.releaseNote} {repo.available && <><a href={releaseUrl(tool)} rel="noopener">{tool.releaseLabel ?? 'Release history'}</a>.</>}</p>
       {
-        !repo.available ? (
-          <p>GitHub did not answer publicly for this repository when it was last polled, on {polled}, so no release data is shown here.</p>
-        ) : releases.length === 0 ? (
-          <p>No releases were published on GitHub as of {polled}.</p>
-        ) : (
-          <>
-            <p>Releases as GitHub publishes them, last polled {polled}. GitHub marks a pre-release as not ready for production; a stable release carries no such mark. Each SHA-256 is the digest GitHub records for the uploaded file. <a href={feed}>Release feed (Atom)</a>.</p>
-            {leading.map((release) => (
-              <section aria-labelledby={`latest-${release.prerelease ? 'pre' : 'stable'}`} class="release-lead">
-                <h3 id={`latest-${release.prerelease ? 'pre' : 'stable'}`}>{release.prerelease ? 'Latest pre-release' : 'Latest stable release'}</h3>
-                <ReleaseEntry anchor level={4} open release={release} />
-              </section>
-            ))}
-            {!latestStable && <p>No stable release has been published; every release so far is a pre-release.</p>}
-            {earlier.length > 0 && (
+        plate && (
+          <figure class="part-drawing">
+            <Insignia highlight={index} title={`Part drawing: ${plate.part}, the ${plate.name.toLowerCase()} plate of the FoulFoxHacks insignia, for ${tool.name}`} variant="drawing" />
+            <figcaption class="label">{plate.part} · {plate.name} · {plate.metal}</figcaption>
+          </figure>
+        )
+      }
+    </header>
+
+    <div class="manual-body frame">
+      <aside class="rail">
+        <nav aria-label="On this page" class="contents">
+          <details class="contents-details" open>
+            <summary class="label">Contents</summary>
+            <ol>
+              {contents.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+            </ol>
+          </details>
+        </nav>
+        <dl class="facts spec">
+          <div><dt>Status</dt><dd>{tool.status}</dd></div>
+          <div><dt>Lifecycle</dt><dd><a href="/tools/#lifecycle">{lifecycle.label}</a></dd></div>
+          <div><dt>Platforms</dt><dd>{platforms.join(', ')}</dd></div>
+          {entry.latest && <div><dt>Latest release</dt><dd><a href={`#${releaseAnchor(entry.latest)}`}>{entry.latest.tag}</a> ({releaseChannel(entry.latest)})</dd></div>}
+          <div><dt>Written in</dt><dd>{tool.languages.join(', ')}</dd></div>
+          <div><dt>License</dt><dd><a href={sourceLink(tool, tool.licensePath)} rel="noopener">{tool.license}</a></dd></div>
+          <div><dt>Reviewed</dt><dd><time datetime={tool.reviewed}>{reviewedLabel(tool)}</time>, at <a href={`${tool.repository}/tree/${tool.commit}`} rel="noopener"><code>{tool.commit.slice(0, 7)}</code></a></dd></div>
+          <div><dt>Maintainer</dt><dd><a href="/about/">Sammy ({HANDLE})</a></dd></div>
+        </dl>
+      </aside>
+
+      <div class="manual-text">
+        <section aria-labelledby="problem" class="chapter">
+          <h2 id="problem"><span aria-hidden="true" class="chapter-no">1</span>What problem does {tool.name} solve?</h2>
+          <div class="prose">
+            <p>{tool.problem}</p>
+            <h3>Is it ready to use?</h3>
+            <p><strong>{shortStatus(tool)}.</strong> {tool.statusDetail}</p>
+          </div>
+        </section>
+
+        <figure class:list={['plate-figure', `is-${kind}`]}>
+          <div class="plate-frame">
+            <ProjectImage alt={tool.mediaAlt} eager sizes={kind === 'detail' ? '731px' : '(min-width: 80rem) 60rem, 100vw'} src={tool.image} title={`${tool.name}: ${tool.mediaKind}`} />
+          </div>
+          <figcaption><span class="label">{tool.mediaKind}</span> {tool.mediaCaption}</figcaption>
+        </figure>
+
+        <section aria-labelledby="features" class="chapter">
+          <h2 id="features"><span aria-hidden="true" class="chapter-no">2</span>What does it do?</h2>
+          <ul class="feature-list">{tool.features.map((feature) => <li>{feature}</li>)}</ul>
+        </section>
+
+        <section aria-labelledby="compatibility" class="chapter">
+          <h2 id="compatibility"><span aria-hidden="true" class="chapter-no">3</span>What does it run on?</h2>
+          <div class="prose">
+            <p>Platforms: {platforms.join(', ')}. Written in {tool.languages.join(', ')}.</p>
+            <p>You will need:</p>
+            <ul>{tool.requirements.map((item) => <li>{item}</li>)}</ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="install" class="chapter chapter-install">
+          <h2 id="install"><span aria-hidden="true" class="chapter-no">4</span>How do I install {tool.name}?</h2>
+          <div class="prose"><p>{tool.installIntro}</p></div>
+          <CodeBlock code={tool.install} />
+          <div class="prose"><p>{tool.installNote}</p></div>
+        </section>
+
+        <section aria-labelledby="limits" class="chapter">
+          <h2 id="limits"><span aria-hidden="true" class="chapter-no">5</span>What are its known limits?</h2>
+          <div class="caution" role="note">
+            <p class="label">Caution</p>
+            <ul>{tool.limitations.map((limit) => <li>{limit}</li>)}</ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="docs" class="chapter">
+          <h2 id="docs"><span aria-hidden="true" class="chapter-no">6</span>Where are the source, documentation, issues and license?</h2>
+          <ul class="link-list">
+            <li><a href={tool.repository} rel="noopener">Source repository on GitHub</a>{!repo.available && <> (GitHub did not answer publicly for it on {polled})</>}</li>
+            {tool.docs.map((doc) => <li><a href={sourceLink(tool, doc.path)} rel="noopener">{doc.label}</a></li>)}
+            {repo.issuesUrl && <li><a href={repo.issuesUrl} rel="noopener">Issue tracker</a></li>}
+            <li><a href={sourceLink(tool, tool.licensePath)} rel="noopener">License: {tool.license}</a></li>
+          </ul>
+          <div class="prose"><p>{tool.licenseNote}</p></div>
+        </section>
+
+        <section aria-labelledby="releases" class="chapter">
+          <h2 id="releases"><span aria-hidden="true" class="chapter-no">7</span>What changed recently?</h2>
+          <div class="prose">
+            <p>{tool.releaseNote} {repo.available && <><a href={releaseUrl(tool)} rel="noopener">{tool.releaseLabel ?? 'Release history'}</a>.</>}</p>
+            {
+              !repo.available ? (
+                <p>GitHub did not answer publicly for this repository when it was last polled, on {polled}, so no release data is shown here.</p>
+              ) : releases.length === 0 ? (
+                <p>No releases were published on GitHub as of {polled}.</p>
+              ) : (
+                <p>Releases as GitHub publishes them, last polled {polled}. GitHub marks a pre-release as not ready for production; a stable release carries no such mark. Each SHA-256 is the digest GitHub records for the uploaded file. <a href={feed}>Release feed (Atom)</a>.</p>
+              )
+            }
+          </div>
+          {
+            repo.available && releases.length > 0 && (
               <>
-                <h3 id="release-history">Earlier releases</h3>
-                <ol class="release-list">
-                  {earlier.map((release) => <li><ReleaseEntry anchor level={4} release={release} /></li>)}
-                </ol>
+                {leading.map((release) => (
+                  <section aria-labelledby={`latest-${release.prerelease ? 'pre' : 'stable'}`} class="release-lead">
+                    <h3 class="release-kind label" id={`latest-${release.prerelease ? 'pre' : 'stable'}`}>{release.prerelease ? 'Latest pre-release' : 'Latest stable release'}</h3>
+                    <ReleaseEntry anchor level={4} open release={release} />
+                  </section>
+                ))}
+                {!latestStable && <p class="note">No stable release has been published; every release so far is a pre-release.</p>}
+                {earlier.length > 0 && (
+                  <>
+                    <h3 class="release-kind label" id="release-history">Earlier releases</h3>
+                    <ol class="release-list">
+                      {earlier.map((release) => <li><ReleaseEntry anchor level={4} release={release} /></li>)}
+                    </ol>
+                  </>
+                )}
               </>
-            )}
-          </>
-        )
-      }
+            )
+          }
+        </section>
 
-      <h2 id="security">How do I report a security problem?</h2>
-      {
-        repo.securityPolicy ? (
-          <p>Follow the repository's <a href={repo.securityPolicy} rel="noopener">security policy</a>.</p>
-        ) : (
-          <p>Report it privately to <a href={SECURITY_CONTACT}>{securityEmail}</a>, the contact in <a href={SECURITY_TXT} rel="noopener">security.txt</a>, rather than in a public issue. The repository publishes no security policy of its own.</p>
-        )
-      }
+        <section aria-labelledby="security" class="chapter">
+          <h2 id="security"><span aria-hidden="true" class="chapter-no">8</span>How do I report a security problem?</h2>
+          <div class="prose">
+            {
+              repo.securityPolicy ? (
+                <p>Follow the repository's <a href={repo.securityPolicy} rel="noopener">security policy</a>.</p>
+              ) : (
+                <p>Report it privately to <a href={SECURITY_CONTACT}>{securityEmail}</a>, the contact in <a href={SECURITY_TXT} rel="noopener">security.txt</a>, rather than in a public issue. The repository publishes no security policy of its own.</p>
+              )
+            }
+          </div>
+        </section>
 
-      <h2 id="contribute">How can I contribute?</h2>
-      {
-        !repo.available ? (
-          <p>The repository was not public on GitHub at the last poll, on {polled}.</p>
-        ) : (
-          <>
-            {issues.length > 0 ? (
-              <>
-                <p>Open issues labelled good first issue or help wanted, as of {polled}:</p>
-                <ul>
-                  {issues.map((item) => (
-                    <li>
-                      <a href={item.url} rel="noopener">#{item.number} {item.title}</a> ({item.labels.join(', ')}, opened <time datetime={isoDay(new Date(item.createdAt))}>{formatDate(new Date(item.createdAt), 'short')}</time>)
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p>No open issues were labelled good first issue or help wanted as of {polled}.</p>
-            )}
-            <ul>
-              {repo.issuesUrl && <li><a href={repo.issuesUrl} rel="noopener">Issue tracker</a></li>}
-              {repo.contributing && <li><a href={repo.contributing} rel="noopener">Contributing guide</a></li>}
-              {repo.codeOfConduct && <li><a href={repo.codeOfConduct} rel="noopener">Code of conduct</a></li>}
-              <li><a href="/contribute/">Ways to contribute across the projects</a></li>
-            </ul>
-          </>
-        )
-      }
-      {
-        related.length > 0 && (
-          <p>
-            See also {related.map((other, index) => <>{index > 0 && ' and '}<a href={toolPath(other.slug)}>{other.name}</a></>)}.
-          </p>
-        )
-      }
+        <section aria-labelledby="contribute" class="chapter">
+          <h2 id="contribute"><span aria-hidden="true" class="chapter-no">9</span>How can I contribute?</h2>
+          <div class="prose">
+            {
+              !repo.available ? (
+                <p>The repository was not public on GitHub at the last poll, on {polled}.</p>
+              ) : (
+                <>
+                  {issues.length > 0 ? (
+                    <>
+                      <p>Open issues labelled good first issue or help wanted, as of {polled}:</p>
+                      <ul>
+                        {issues.map((item) => (
+                          <li>
+                            <a href={item.url} rel="noopener">#{item.number} {item.title}</a> ({item.labels.join(', ')}, opened <time datetime={isoDay(new Date(item.createdAt))}>{formatDate(new Date(item.createdAt), 'short')}</time>)
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <p>No open issues were labelled good first issue or help wanted as of {polled}.</p>
+                  )}
+                  <ul>
+                    {repo.issuesUrl && <li><a href={repo.issuesUrl} rel="noopener">Issue tracker</a></li>}
+                    {repo.contributing && <li><a href={repo.contributing} rel="noopener">Contributing guide</a></li>}
+                    {repo.codeOfConduct && <li><a href={repo.codeOfConduct} rel="noopener">Code of conduct</a></li>}
+                    <li><a href="/contribute/">Ways to contribute across the projects</a></li>
+                  </ul>
+                </>
+              )
+            }
+          </div>
+        </section>
+
+        {
+          related.length > 0 && (
+            <nav aria-label="Related projects" class="related">
+              <p class="label">See also</p>
+              <ul>
+                {related.map((other) => (
+                  <li>
+                    <a href={toolPath(other.slug)}>
+                      <span class="related-part label">{PLATES[projects.indexOf(other)]?.part}</span>
+                      <span class="related-name">{other.name}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </div>
     </div>
   </article>
 </BaseLayout>
+
+<style>
+  /* ---------- Title block ---------- */
+  .manual-head {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--space-6);
+    align-items: end;
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-7);
+    border-bottom: var(--rule);
+  }
+
+  .manual-title {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .manual-name {
+    font-size: var(--display-lg);
+    font-weight: 620;
+    font-stretch: 72%;
+    letter-spacing: -0.03em;
+    line-height: 0.92;
+  }
+
+  .manual-summary {
+    max-width: 40rem;
+    font-family: var(--font-read);
+    font-size: var(--text-xl);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .manual-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .part-drawing {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 22rem;
+    justify-self: end;
+    width: 100%;
+  }
+
+  .part-drawing figcaption {
+    text-align: right;
+  }
+
+  /* ---------- Body: rail and manual ---------- */
+  .manual-body {
+    display: grid;
+    grid-template-columns: minmax(14rem, 3fr) minmax(0, 9fr);
+    gap: var(--space-8);
+    padding-top: var(--space-7);
+  }
+
+  .rail {
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+    display: grid;
+    gap: var(--space-6);
+    max-height: calc(100svh - 6rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: var(--space-4);
+  }
+
+  .contents summary {
+    cursor: pointer;
+    padding-bottom: var(--space-2);
+    list-style: none;
+  }
+
+  .contents summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .contents ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: chapter;
+    border-top: var(--rule-strong);
+  }
+
+  .contents li {
+    counter-increment: chapter;
+  }
+
+  .contents a {
+    display: flex;
+    gap: var(--space-3);
+    padding: 0.45rem 0;
+    border-bottom: var(--rule);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .contents a::before {
+    content: counter(chapter);
+    min-width: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+    padding-top: 0.1rem;
+  }
+
+  .contents a:hover,
+  .contents a.is-current {
+    color: var(--ink);
+  }
+
+  .contents a.is-current::before {
+    color: var(--accent-ink);
+  }
+
+  .spec dd {
+    font-size: var(--text-sm);
+  }
+
+  .manual-text {
+    min-width: 0;
+    max-width: 46rem;
+  }
+
+  .chapter + .chapter,
+  .plate-figure + .chapter {
+    margin-top: var(--space-8);
+  }
+
+  .chapter h2 {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-5);
+    border-bottom: var(--rule);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    font-stretch: 88%;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 5rem;
+  }
+
+  .chapter-no {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--accent-ink);
+    min-width: 1.25rem;
+  }
+
+  .feature-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: feature;
+    font-family: var(--font-read);
+    font-size: var(--read-size);
+    line-height: 1.55;
+  }
+
+  .feature-list li {
+    counter-increment: feature;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    padding-block: var(--space-3);
+    border-bottom: var(--rule);
+  }
+
+  .feature-list li::before {
+    content: counter(feature, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+    padding-top: 0.35rem;
+  }
+
+  .chapter-install {
+    padding: var(--space-5);
+    margin-inline: calc(var(--space-5) * -1);
+    background: var(--surface);
+    border: var(--rule);
+  }
+
+  .chapter-install :global(.code) {
+    background: var(--code-bg);
+  }
+
+  .caution {
+    padding: var(--space-4) var(--space-5);
+    border-left: 2px solid var(--warn);
+    background: color-mix(in srgb, var(--warn) 7%, transparent);
+  }
+
+  .caution .label {
+    color: var(--warn);
+    margin-bottom: var(--space-2);
+  }
+
+  .caution ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-family: var(--font-read);
+    font-size: var(--read-size);
+    line-height: 1.55;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .link-list {
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule);
+  }
+
+  .link-list li {
+    padding-block: var(--space-3);
+    border-bottom: var(--rule);
+  }
+
+  .release-lead {
+    margin-top: var(--space-6);
+  }
+
+  .release-kind {
+    margin: var(--space-6) 0 var(--space-3);
+    font-weight: 400;
+  }
+
+  .release-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .note {
+    margin-top: var(--space-4);
+    color: var(--ink-3);
+  }
+
+  /* ---------- The figure, composed by its media ---------- */
+  .plate-figure {
+    margin-top: var(--space-7);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .plate-frame {
+    border: var(--rule);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .plate-frame :global(img) {
+    width: 100%;
+  }
+
+  .plate-figure figcaption {
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    max-width: 40rem;
+  }
+
+  .plate-figure figcaption .label {
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+
+  /* A spread breaks out of the reading column toward the rail. */
+  .is-spread {
+    margin-left: calc(-1 * min(14vw, 12rem));
+  }
+
+  .is-drawing .plate-frame {
+    padding: clamp(0.75rem, 2vw, 2rem);
+    background: var(--obsidian);
+    border-color: var(--line-strong);
+  }
+
+  .is-detail .plate-frame {
+    max-width: 731px;
+  }
+
+  /* ---------- Related ---------- */
+  .related {
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: var(--rule-strong);
+  }
+
+  .related ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related a {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border: var(--rule);
+    text-decoration: none;
+  }
+
+  .related a:hover {
+    border-color: var(--accent);
+  }
+
+  .related-name {
+    font-weight: 580;
+  }
+
+  @media (max-width: 62rem) {
+    .manual-head,
+    .manual-body {
+      grid-template-columns: 1fr;
+    }
+
+    .manual-body {
+      gap: var(--space-6);
+    }
+
+    .part-drawing {
+      justify-self: start;
+      max-width: 16rem;
+    }
+
+    .part-drawing figcaption {
+      text-align: left;
+    }
+
+    .rail {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .is-spread {
+      margin-left: 0;
+    }
+
+    .chapter-install {
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      border-inline: 0;
+    }
+  }
+</style>
+
+<script>
+  import { setupContents } from '../../scripts/contents';
+  setupContents();
+</script>

@@ -1,6 +1,8 @@
 ---
 // Every project's GitHub releases on one page, newest first, stable and pre-release marked apart.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import RuledSection from '../../components/RuledSection.astro';
 import ReleaseEntry from '../../components/ReleaseEntry.astro';
 import { SITE_NAME } from '../../lib/profile';
 import { absolute } from '../../lib/seo';
@@ -30,37 +32,32 @@ const listNode = {
   pageType="CollectionPage"
   title={`Releases from every project | ${SITE_NAME}`}
 >
-  <div class="col">
-    <p class="eyebrow">Projects</p>
-    <h1 class="title">Releases</h1>
-    <aside class="note"><p><a href={SITE_RELEASE_FEED}>Atom feed</a> of every release; each project also has its own.</p></aside>
-    <p class="standfirst">Every release as GitHub publishes it, last polled {polled}. GitHub marks a pre-release as not ready for production; a stable release carries no such mark.</p>
-    <p>Each SHA-256 is the digest GitHub records for the uploaded file. Only files attached to a release are listed.</p>
+  <PageHead kind="Projects" standfirst={`Every release as GitHub publishes it, last polled ${polled}. GitHub marks a pre-release as not ready for production; a stable release carries no such mark.`} title="Releases">
+    <p class="label">Each SHA-256 is the digest GitHub records for the uploaded file. Only files attached to a release are listed. <a href={SITE_RELEASE_FEED}>Atom feed</a> of every release; each project also has its own.</p>
+  </PageHead>
 
-    <section aria-labelledby="all" class="part">
-      <h2 id="all">All releases</h2>
-      {
-        allReleases.length ? (
-          <ol class="release-list">
-            {allReleases.map(({ entry, release }) => (
-              <li>
-                <ReleaseEntry project={{ name: entry.project.name, href: `${toolPath(entry.project.slug)}#${releaseAnchor(release)}` }} release={release} />
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p>No releases were published on GitHub as of {polled}.</p>
-        )
-      }
-    </section>
+  <RuledSection id="all" title="All releases" wide>
+    <p slot="note">Newest first, across {directory.length} projects.</p>
+    {
+      allReleases.length ? (
+        <ol class="release-list">
+          {allReleases.map(({ entry, release }) => (
+            <li>
+              <ReleaseEntry project={{ name: entry.project.name, href: `${toolPath(entry.project.slug)}#${releaseAnchor(release)}` }} release={release} />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p>No releases were published on GitHub as of {polled}.</p>
+      )
+    }
+  </RuledSection>
 
-    <section aria-labelledby="feeds" class="part">
-      <h2 id="feeds">Release feeds</h2>
-      <ul>
-        <li><a href={SITE_RELEASE_FEED}>Every project</a></li>
-        {withFeeds.map((entry) => <li><a href={releaseFeedPath(entry.project.slug)}>{entry.project.name}</a></li>)}
-      </ul>
-      {withoutRepo.length > 0 && <p>No feed for {withoutRepo.map((entry) => entry.project.name).join(', ')}: GitHub did not answer publicly for {withoutRepo.length === 1 ? 'its repository' : 'their repositories'} on {polled}.</p>}
-    </section>
-  </div>
+  <RuledSection id="feeds" title="Release feeds">
+    <ul class="link-rows">
+      <li><a href={SITE_RELEASE_FEED}>Every project</a></li>
+      {withFeeds.map((entry) => <li><a href={releaseFeedPath(entry.project.slug)}>{entry.project.name}</a></li>)}
+    </ul>
+    {withoutRepo.length > 0 && <p class="after">No feed for {withoutRepo.map((entry) => entry.project.name).join(', ')}: GitHub did not answer publicly for {withoutRepo.length === 1 ? 'its repository' : 'their repositories'} on {polled}.</p>}
+  </RuledSection>
 </BaseLayout>

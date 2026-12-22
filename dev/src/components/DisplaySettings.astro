@@ -1,0 +1,159 @@
+---
+// Display settings: a button in the header and a native <dialog>. Hidden without scripts, because
+// it could not work; the site then follows its defaults. Behaviour: src/scripts/display-settings.ts.
+import { TEXT_SIZES, THEMES, TOGGLES } from '../lib/display';
+---
+
+<button aria-haspopup="dialog" class="display-open" data-display-open type="button">Display</button>
+<dialog aria-labelledby="display-title" class="display-dialog" data-display-dialog>
+  <form class="display-form" data-display-form method="dialog">
+    <header class="display-head">
+      <h2 id="display-title">Display</h2>
+      <p class="label">Saved in this browser only.</p>
+    </header>
+    <fieldset>
+      <legend>Theme</legend>
+      {
+        THEMES.map((theme) => (
+          <label class="option">
+            <input name="theme" type="radio" value={theme.id} />
+            <span>{theme.label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <fieldset>
+      <legend>Text size</legend>
+      {
+        TEXT_SIZES.map((size) => (
+          <label class="option">
+            <input name="text" type="radio" value={size.id} />
+            <span>{size.label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <fieldset>
+      <legend>Reading</legend>
+      {
+        TOGGLES.map((toggle) => (
+          <label class="option">
+            <input name={toggle.key} type="checkbox" value={toggle.value} />
+            <span>{toggle.label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <footer class="display-actions">
+      <button class="action-plain" data-display-reset type="button">Reset</button>
+      <button class="action-plain action-done" value="done">Done</button>
+    </footer>
+  </form>
+</dialog>
+
+<script>
+  import { setupDisplaySettings } from '../scripts/display-settings';
+  setupDisplaySettings();
+</script>
+
+<style>
+  .display-open {
+    display: none;
+    min-height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+
+  :global([data-js]) .display-open {
+    display: inline-block;
+  }
+
+  .display-open:hover {
+    color: var(--ink);
+  }
+
+  .display-dialog {
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: calc(100svh - 6rem);
+    margin: auto;
+    overflow-y: auto;
+    padding: 0;
+    background: var(--surface);
+    color: var(--ink);
+    border: var(--rule-strong);
+  }
+
+  .display-dialog::backdrop {
+    background: rgb(0 0 0 / 0.62);
+  }
+
+  .display-form {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-5);
+  }
+
+  .display-head h2 {
+    font-size: var(--text-xl);
+    font-stretch: 100%;
+  }
+
+  fieldset {
+    margin: 0;
+    padding: var(--space-3) 0 0;
+    border: 0;
+    border-top: var(--rule);
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  legend {
+    padding: 0 0 var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.5rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .option input {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .display-actions {
+    display: flex;
+    justify-content: space-between;
+    padding-top: var(--space-4);
+    border-top: var(--rule);
+  }
+
+  .action-plain {
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    background: none;
+    border: var(--rule-strong);
+    font-size: var(--text-sm);
+  }
+
+  .action-done {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+</style>

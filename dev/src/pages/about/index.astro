@@ -2,12 +2,14 @@
 // The author's note: why these tools exist and how they get built, in Sammy's own words, and the
 // record behind them. The personal story stays on the creator site's About page.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { CREDENTIALS, GITHUB, HANDLE, METHOD, SKILLS } from '../../lib/profile';
+import PageHead from '../../components/PageHead.astro';
+import RuledSection from '../../components/RuledSection.astro';
+import { CREDENTIALS, GITHUB, HANDLE, METHOD, SITE_NAME, SKILLS } from '../../lib/profile';
 import { CREATOR_SITE, projects } from '../../lib/shared';
 import { EXPERIENCE_SUMMARY, LANGUAGES, OTHER_REPOSITORIES, WHY_I_BUILD } from '../../lib/about';
-import { SITE_NAME } from '../../lib/profile';
 
 const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
+const most = LANGUAGES[0]?.[1] ?? 1;
 ---
 
 <BaseLayout
@@ -15,48 +17,134 @@ const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
   description={`About Sammy (${HANDLE}): why the tools exist, how they get built, the ${LANGUAGES.length} languages across ${repositoryCount} public repositories, and the work record.`}
   keywords={['Sammy', HANDLE, 'developer', 'open source', 'technical SEO', 'Unity', 'Discord integrations']}
   pageType="AboutPage"
+  reading
   title={`About Sammy, developer and builder | ${SITE_NAME}`}
 >
-  <div class="col">
-    <p class="eyebrow">About</p>
-    <h1 class="title">About Sammy</h1>
-    <aside class="note">
-      <figure>
-        <img alt="Sammy The Femboy Puppy fox logo" class="plate-img" fetchpriority="high" height="192" sizes="(min-width: 62rem) 15rem, 100vw" src="/assets/images/site-logo-192.webp" srcset="/assets/images/site-logo-192.webp 192w, /assets/images/site-logo-512.webp 512w" title="Sammy, also known as foulfoxhacks" width="192" />
-        <figcaption>Sammy, also known as {HANDLE}. <a href={`${CREATOR_SITE}/about/`}>The whole story</a> is on the creator site.</figcaption>
+  <PageHead kind="About" standfirst={WHY_I_BUILD[0]} title="About Sammy">
+    <Fragment slot="aside">
+      <figure class="portrait">
+        <img alt="Sammy The Femboy Puppy fox logo" fetchpriority="high" height="192" sizes="(min-width: 62rem) 12rem, 10rem" src="/assets/images/site-logo-192.webp" srcset="/assets/images/site-logo-192.webp 192w, /assets/images/site-logo-512.webp 512w" title="Sammy, also known as foulfoxhacks" width="192" />
+        <figcaption class="label">Sammy, also known as {HANDLE}. <a href={`${CREATOR_SITE}/about/`}>The whole story</a> is on the creator site.</figcaption>
       </figure>
-    </aside>
-    <p class="standfirst">{WHY_I_BUILD[0]}</p>
+    </Fragment>
+  </PageHead>
+
+  <div class="frame story">
     <div class="prose">
       {WHY_I_BUILD.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </div>
 
-      <h2 id="method">How I build</h2>
+  <RuledSection id="method" title="How I build">
+    <div class="prose">
       <p>{METHOD.summary}</p>
       <ol>{METHOD.steps.map((step) => <li>{step}</li>)}</ol>
-
-      <h2 id="languages">Languages</h2>
-      <p>Counted across the {repositoryCount} public repositories in <a href="/tools/">Projects</a> and on <a href={GITHUB} rel="me noopener">GitHub</a>.</p>
     </div>
-    <table>
+  </RuledSection>
+
+  <RuledSection id="languages" title="Languages">
+    <p slot="note">Counted across the {repositoryCount} public repositories in <a href="/tools/">Projects</a> and on <a href={GITHUB} rel="me noopener">GitHub</a>.</p>
+    <table class="languages">
       <thead><tr><th scope="col">Language or framework</th><th scope="col">Repositories</th></tr></thead>
-      <tbody>{LANGUAGES.map(([language, count]) => <tr><th scope="row">{language}</th><td>{count}</td></tr>)}</tbody>
+      <tbody>
+        {
+          LANGUAGES.map(([language, count]) => (
+            <tr>
+              <th scope="row">{language}</th>
+              <td>
+                <span class="meter-value">{count}</span>
+                <svg aria-hidden="true" class="meter" preserveAspectRatio="none" viewBox="0 0 100 4"><rect height="4" width={(count / most) * 100} /></svg>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
     </table>
+  </RuledSection>
 
-    <div class="prose">
-      <h2 id="skills">Skills</h2>
-      <ul>{SKILLS.map((skill) => <li>{skill.title}</li>)}</ul>
-      <p><a href={`${CREATOR_SITE}/work/#work-skills`}>The evidence for each</a> is on the Work page.</p>
+  <RuledSection id="skills" title="Skills">
+    <p slot="note"><a href={`${CREATOR_SITE}/work/#work-skills`}>The evidence for each</a> is on the Work page.</p>
+    <ul class="link-rows">{SKILLS.map((skill) => <li>{skill.title}</li>)}</ul>
+  </RuledSection>
 
-      <h2 id="record">Work record</h2>
-    </div>
+  <RuledSection id="record" title="Work record" wide>
+    <p slot="note"><a href={`${CREATOR_SITE}/work/#work-professional`}>Role details</a> are on the Work page.</p>
     <table class="stack">
       <thead><tr><th scope="col">Role</th><th scope="col">Organization</th><th scope="col">Dates</th></tr></thead>
       <tbody>{EXPERIENCE_SUMMARY.map(({ role, org, when }) => <tr><th scope="row">{role}</th><td>{org}</td><td class="nowrap">{when}</td></tr>)}</tbody>
     </table>
-    <div class="prose">
-      <p><a href={`${CREATOR_SITE}/work/#work-professional`}>Role details</a> are on the Work page.</p>
-      <h2 id="credentials">Credentials and education</h2>
-      <ul>{CREDENTIALS.map(({ title, kind }) => <li>{title} ({kind})</li>)}</ul>
-    </div>
-  </div>
+  </RuledSection>
+
+  <RuledSection id="credentials" title="Credentials and education">
+    <ul class="link-rows">{CREDENTIALS.map(({ title, kind }) => <li>{title} <span class="label">({kind})</span></li>)}</ul>
+  </RuledSection>
 </BaseLayout>
+
+<style>
+  .portrait {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: end;
+  }
+
+  .portrait img {
+    width: 12rem;
+    border: var(--rule);
+    filter: saturate(0.85);
+  }
+
+  .portrait figcaption {
+    max-width: 16rem;
+    text-align: right;
+  }
+
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-6);
+    padding-top: var(--space-7);
+  }
+
+  .story .prose {
+    grid-column: 2;
+  }
+
+  .languages td {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .meter {
+    width: 100%;
+    height: 4px;
+  }
+
+  .meter rect {
+    fill: var(--accent);
+  }
+
+  .meter-value {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  @media (max-width: 62rem) {
+    .portrait {
+      justify-items: start;
+    }
+
+    .portrait figcaption {
+      text-align: left;
+    }
+
+    .story {
+      grid-template-columns: 1fr;
+    }
+
+    .story .prose {
+      grid-column: 1;
+    }
+  }
+</style>

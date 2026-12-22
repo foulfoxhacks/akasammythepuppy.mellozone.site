@@ -3,7 +3,6 @@
 // ledger. Entries from the creator site link to their canonical page there.
 import SectionHead from '../SectionHead.astro';
 import { formatDate, isoDay } from '../../lib/content';
-import { CREATOR_SITE } from '../../lib/shared';
 
 interface Note {
   title: string;
@@ -25,8 +24,8 @@ const { notes, posts } = Astro.props;
 ---
 
 <section aria-labelledby="log-title" class="log frame" id="updates">
-  <SectionHead id="log-title" number="04" title="Log" />
-  <div class="log-grid">
+  <SectionHead id="log-title" title="Log" />
+  <div class:list={['log-grid', posts.length === 0 && 'is-single']}>
     <div class="log-changes">
       <h3 class="log-head">Latest changes</h3>
       <ol class="log-list">
@@ -42,10 +41,10 @@ const { notes, posts } = Astro.props;
       </ol>
       <p class="log-more"><a class="action action-quiet" href="/changelog/">The full changelog</a></p>
     </div>
-    <div class="log-blog">
-      <h3 class="log-head">Blog</h3>
-      {
-        posts.length ? (
+    {
+      posts.length > 0 && (
+        <div class="log-blog">
+          <h3 class="log-head">Blog</h3>
           <ul class="post-list">
             {posts.map((post) => (
               <li>
@@ -55,12 +54,10 @@ const { notes, posts } = Astro.props;
               </li>
             ))}
           </ul>
-        ) : (
-          <p>The first post is on its way. Until then, the <a href="/changelog/">changelog</a> records every change to this site, and the <a href={`${CREATOR_SITE}/blog/`}>creator site's blog</a> has the rest.</p>
-        )
-      }
-      <p class="log-more"><a href="/blog/">Blog</a> · <a href="/rss.xml">RSS feed</a></p>
-    </div>
+          <p class="log-more"><a href="/blog/">Blog</a> · <a href="/rss.xml">RSS feed</a></p>
+        </div>
+      )
+    }
   </div>
 </section>
 
@@ -73,6 +70,11 @@ const { notes, posts } = Astro.props;
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
     gap: var(--space-8);
+  }
+
+  .log-grid.is-single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 52rem;
   }
 
   .log-head {

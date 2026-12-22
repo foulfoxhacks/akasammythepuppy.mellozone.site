@@ -11,7 +11,6 @@ import { PERSON_ID, absolute } from '../../lib/seo';
 import { formatDate, isoDay } from '../../lib/content';
 import { shortStatus, toolPath } from '../../lib/tools';
 import { projects } from '../../lib/shared';
-import { PLATES } from '../../lib/insignia';
 import { FILTERS, GITHUB_POLLED, LIFECYCLE, SITE_RELEASE_FEED, UNDETERMINED, directory, releaseChannel, slugify } from '../../lib/directory';
 
 const ordered = [...directory].sort((a, b) => (b.updated ?? '').localeCompare(a.updated ?? '') || a.project.name.localeCompare(b.project.name));
@@ -55,7 +54,7 @@ const groups = [
     <form aria-label="Search and filter projects" class="filters" data-directory hidden role="search">
       <p class="field field-search">
         <label for="directory-q">Search</label>
-        <input autocomplete="off" id="directory-q" name="q" placeholder="Name, summary, keyword…" type="search" />
+        <input autocomplete="off" id="directory-q" name="q" type="search" />
       </p>
       {
         groups.map(([key, label, options]) => (
@@ -100,7 +99,6 @@ const groups = [
             >
               <div class="entry-mark">
                 <Insignia highlight={index >= 0 ? index : undefined} />
-                <span class="label">{PLATES[index]?.part}</span>
               </div>
               <div class="entry-main">
                 <p class="label">{entry.project.category} · {shortStatus(entry.project)}</p>

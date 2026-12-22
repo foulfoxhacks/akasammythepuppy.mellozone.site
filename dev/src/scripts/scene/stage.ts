@@ -122,7 +122,8 @@ export function createStage(options: StageOptions) {
     renderer.setSize(width.css, width.height, false);
     camera.aspect = width.css / width.height;
     // Narrow canvases pull the camera back so the exploded plates stay in frame.
-    const distance = camera.aspect < 0.8 ? 9.4 : camera.aspect < 1.1 ? 8 : 6.8;
+    // On a narrow screen the camera stands further back, leaving margins wide enough for the labels.
+    const distance = (camera.aspect < 0.8 ? 9.4 : camera.aspect < 1.1 ? 8 : 6.8) * (width.css < 560 ? 1.22 : 1);
     camera.position.set(0.15, 0.42, distance);
     camera.lookAt(target);
     camera.updateProjectionMatrix();

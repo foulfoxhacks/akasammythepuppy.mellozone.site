@@ -27,15 +27,12 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
         {
           NAV.map((item) => (
             <li>
-              <a aria-current={current(item.href)} href={item.href}>
-                <span aria-hidden="true" class="nav-no">{item.number}</span>
-                {item.title}
-              </a>
+              <a aria-current={current(item.href)} href={item.href}>{item.title}</a>
             </li>
           ))
         }
         <li>
-          <a href={CONTACT_HREF}><span aria-hidden="true" class="nav-no">06</span>Contact</a>
+          <a href={CONTACT_HREF}>Contact</a>
         </li>
       </ul>
       <div class="nav-tools">
@@ -140,11 +137,6 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     text-decoration: none;
   }
 
-  .nav-no {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    color: var(--ink-3);
-  }
 
   .site-nav ul a::after {
     content: '';
@@ -172,9 +164,6 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     color: var(--ink);
   }
 
-  .site-nav a[aria-current] .nav-no {
-    color: var(--accent-ink);
-  }
 
   .nav-tools {
     display: flex;
@@ -302,10 +291,6 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
       display: none;
     }
 
-    :global([data-js]) .nav-no {
-      min-width: 2.5rem;
-      font-size: var(--text-xs);
-    }
 
     :global([data-js]) .nav-tools {
       padding-left: 0;

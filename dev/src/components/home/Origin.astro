@@ -1,7 +1,7 @@
 ---
 // Why the tools exist and how they get built, in Sammy's words (src/lib/about.ts, profile.ts):
-// the question set large, the story beside it, and the method as an operation sheet, the way a
-// workshop routes a part from one station to the next.
+// the question set large, the story beside it, and the method as a row of stations, the way a
+// workshop routes a part from one to the next.
 import SectionHead from '../SectionHead.astro';
 import { WHY_I_BUILD } from '../../lib/about';
 import { METHOD } from '../../lib/profile';
@@ -10,11 +10,10 @@ import { METHOD } from '../../lib/profile';
 const [opening, ...story] = WHY_I_BUILD;
 const quote = opening.match(/“([^”]+)”/)?.[1] ?? '';
 const lead = opening.replace(/\s*“[^”]+”\s*$/, '');
-const operations = METHOD.steps.map((step, index) => ({ step, op: String((index + 1) * 10).padStart(3, '0') }));
 ---
 
 <section aria-labelledby="origin-title" class="origin frame" id="about-me">
-  <SectionHead id="origin-title" number="01" title="Where the tools come from" />
+  <SectionHead id="origin-title" title="Where the tools come from" />
 
   <div class="origin-body">
     <p class="origin-lead">{lead}</p>
@@ -34,9 +33,8 @@ const operations = METHOD.steps.map((step, index) => ({ step, op: String((index 
     </div>
     <ol class="routing-sheet" data-routing>
       {
-        operations.map(({ step, op }) => (
+        METHOD.steps.map((step) => (
           <li class="operation">
-            <span aria-hidden="true" class="op-no">OP {op}</span>
             <span class="op-name">{step}</span>
           </li>
         ))
@@ -129,8 +127,7 @@ const operations = METHOD.steps.map((step, index) => ({ step, op: String((index 
   .operation {
     position: relative;
     display: grid;
-    gap: var(--space-2);
-    padding: var(--space-4) var(--space-3) var(--space-4) 0;
+    padding: var(--space-5) var(--space-3) var(--space-4) 0;
     border-right: var(--rule);
     align-content: start;
   }
@@ -158,12 +155,6 @@ const operations = METHOD.steps.map((step, index) => ({ step, op: String((index 
     border-color: var(--accent);
   }
 
-  .op-no {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--ink-3);
-    padding-left: var(--space-4);
-  }
 
   .op-name {
     padding-left: var(--space-4);

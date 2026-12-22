@@ -4,7 +4,6 @@
 // Every line is the project record's or GitHub's.
 import SectionHead from '../SectionHead.astro';
 import ProjectImage from '../ProjectImage.astro';
-import { PLATES } from '../../lib/insignia';
 import { PLATFORMS } from '../../lib/about';
 import { entryFor, releaseChannel } from '../../lib/directory';
 import { formatDate } from '../../lib/content';
@@ -22,23 +21,23 @@ const works = projects.map((tool, index) => {
   const kind = presentation(tool);
   // Spreads alternate sides; the others keep their own composition.
   const flipped = kind === 'spread' ? spreads++ % 2 === 1 : false;
-  return { tool, entry, kind, flipped, part: PLATES[index]?.part };
+  return { tool, entry, kind, flipped };
 });
 ---
 
 <section aria-labelledby="work-title" class="work" id="projects">
   <div class="frame">
-    <SectionHead id="work-title" note={`${projects.length} reviewed projects`} number="02" title="The work" />
+    <SectionHead id="work-title" note={`${projects.length} reviewed projects`} title="The work" />
   </div>
 
   <ol class="work-list">
     {
-      works.map(({ tool, entry, kind, flipped, part }) => (
+      works.map(({ tool, entry, kind, flipped }) => (
         <li class:list={['work-item', `is-${kind}`, flipped && 'is-flipped']}>
           <article aria-labelledby={`work-${tool.slug}`} class="work-article frame">
             <div class="work-text">
               <p class="label">
-                {part && <span class="label-accent">{part}</span>} · {tool.category}
+                {tool.category}
               </p>
               <h3 class="work-name" id={`work-${tool.slug}`}>
                 <a href={toolPath(tool.slug)}>{tool.name}</a>

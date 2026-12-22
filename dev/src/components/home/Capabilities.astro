@@ -7,17 +7,16 @@ import { LANGUAGES } from '../../lib/about';
 ---
 
 <section aria-labelledby="skills-title" class="capabilities frame" id="skills">
-  <SectionHead id="skills-title" note={`${SKILLS.length} capabilities · ${LANGUAGES.length} languages`} number="03" title="Capabilities" />
+  <SectionHead id="skills-title" note={`${SKILLS.length} capabilities · ${LANGUAGES.length} languages`} title="Capabilities" />
   <div class="spec">
     <div aria-hidden="true" class="spec-head label">
       <span>Capability</span><span>What it covers</span><span>Tools</span><span>Evidence</span>
     </div>
     <ul class="spec-rows">
       {
-        SKILLS.map((skill, index) => (
+        SKILLS.map((skill) => (
           <li class="spec-row">
             <h3 class="spec-title">
-              <span aria-hidden="true" class="spec-no">{String(index + 1).padStart(2, '0')}</span>
               {skill.title}
             </h3>
             <p class="spec-summary">{skill.summary}</p>
@@ -75,13 +74,6 @@ import { LANGUAGES } from '../../lib/about';
     line-height: 1.2;
   }
 
-  .spec-no {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 400;
-    color: var(--accent-ink);
-    padding-top: 0.25rem;
-  }
 
   .spec-summary {
     font-family: var(--font-read);

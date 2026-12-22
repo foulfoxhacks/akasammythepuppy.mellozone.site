@@ -19,18 +19,18 @@ the releases, the feeds and the Worker are unchanged. Everything a visitor sees 
 ## What changed
 
 - **The insignia.** The [home page](/) opens on a fox mask made of six machined plates, one for each
-  project. The bill of materials beside it gives every plate a part number, FFH-01 to FFH-06, and
-  links it to the project's page. Point at a plate or a row and the two find each other. Scroll and
-  the assembly comes apart, with each part number on a leader line. It is drawn with Three.js and
+  project. The bill of materials beside it names every plate and links it to the project's page.
+  Point at a plate or a row and the two find each other. Scroll and the assembly comes apart, with
+  each plate's name on a leader line. It is drawn with Three.js and
   shaded in brushed steel and copper. Without WebGL, with the save-data setting on, or if the GPU
   drops the context, the same insignia is a line drawing.
 - **One geometry, everywhere.** The header mark, the drawing fallback and the part drawing at the
   top of every project page come from the same plate outlines as the 3D model.
 - **New type.** Archivo for headings and interface, with its width axis fitting the home page
-  wordmark to the window. Source Serif 4 for reading, and JetBrains Mono for part numbers and labels.
+  wordmark to the window. Source Serif 4 for reading, and JetBrains Mono for labels and code.
   Atkinson Hyperlegible is still one click away in Display.
 - **Project pages read as manuals.** Each page has a title block, contents that follow along, and
-  numbered chapters that answer the questions people ask: what the tool solves, what it runs on,
+  chapters that answer the questions people ask: what the tool solves, what it runs on,
   how to install it, and where it falls short. Install commands have a copy button.
 - **Display settings**: dark (the default), light, high contrast or the device's own setting, plus
   text size, wider spacing, a readable font, underlined links and reduced motion. The 3D scene

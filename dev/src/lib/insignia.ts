@@ -12,9 +12,7 @@
 export type Point = readonly [number, number];
 
 export interface Plate {
-  /** Part number, as printed in the bill of materials. */
-  part: string;
-  /** What the plate is, in drawing terms. */
+  /** What the plate is, as the bill of materials and the drawings name it. */
   name: string;
   /** Outline, counter-clockwise. */
   points: readonly Point[];
@@ -39,18 +37,17 @@ const mirror = ([x, y]: Point): Point => [-x, y];
 
 export const PLATES: readonly Plate[] = [
   {
-    part: 'FFH-01',
     name: 'Brow',
     points: [EAR_INNER, EYE, BRIDGE, mirror(EYE), mirror(EAR_INNER)],
     fold: { x: -0.12, y: 0 },
     z: 0.06,
     metal: 'copper'
   },
-  { part: 'FFH-02', name: 'Left ear', points: [EAR_TIP, TEMPLE, EAR_INNER], fold: { x: -0.32, y: 0.2 }, z: -0.04, metal: 'steel' },
-  { part: 'FFH-03', name: 'Right ear', points: [mirror(EAR_TIP), mirror(EAR_INNER), mirror(TEMPLE)], fold: { x: -0.32, y: -0.2 }, z: -0.04, metal: 'steel' },
-  { part: 'FFH-04', name: 'Left cheek', points: [CHEEK, JAW, EYE, EAR_INNER, TEMPLE], fold: { x: 0.02, y: 0.42 }, z: -0.02, metal: 'steel' },
-  { part: 'FFH-05', name: 'Right cheek', points: [mirror(CHEEK), mirror(TEMPLE), mirror(EAR_INNER), mirror(EYE), mirror(JAW)], fold: { x: 0.02, y: -0.42 }, z: -0.02, metal: 'steel' },
-  { part: 'FFH-06', name: 'Muzzle', points: [EYE, JAW, CHIN, mirror(JAW), mirror(EYE), BRIDGE], fold: { x: 0.22, y: 0 }, z: 0.12, metal: 'steel' }
+  { name: 'Left ear', points: [EAR_TIP, TEMPLE, EAR_INNER], fold: { x: -0.32, y: 0.2 }, z: -0.04, metal: 'steel' },
+  { name: 'Right ear', points: [mirror(EAR_TIP), mirror(EAR_INNER), mirror(TEMPLE)], fold: { x: -0.32, y: -0.2 }, z: -0.04, metal: 'steel' },
+  { name: 'Left cheek', points: [CHEEK, JAW, EYE, EAR_INNER, TEMPLE], fold: { x: 0.02, y: 0.42 }, z: -0.02, metal: 'steel' },
+  { name: 'Right cheek', points: [mirror(CHEEK), mirror(TEMPLE), mirror(EAR_INNER), mirror(EYE), mirror(JAW)], fold: { x: 0.02, y: -0.42 }, z: -0.02, metal: 'steel' },
+  { name: 'Muzzle', points: [EYE, JAW, CHIN, mirror(JAW), mirror(EYE), BRIDGE], fold: { x: 0.22, y: 0 }, z: 0.12, metal: 'steel' }
 ];
 
 /** The gap machined between neighbouring plates, in assembly units. */
@@ -111,7 +108,7 @@ export function explodeOffset(plate: Plate): { x: number; y: number; z: number }
   const dx = cx - ASSEMBLY_CENTRE[0];
   const dy = cy - ASSEMBLY_CENTRE[1];
   const length = Math.hypot(dx, dy) || 1;
-  // Outward in the face plane, and forward by part number so the plates stagger in depth.
+  // Outward in the face plane, and forward in list order so the plates stagger in depth.
   const reach = 0.46;
   const index = PLATES.indexOf(plate);
   return { x: (dx / length) * reach, y: (dy / length) * reach * 0.8, z: 0.25 + index * 0.09 };

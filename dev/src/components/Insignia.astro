@@ -1,7 +1,7 @@
 ---
 // The insignia as SVG, from the plate geometry in src/lib/insignia.ts.
 //   mark     the solid mark in the header and footer, in currentColor
-//   drawing  linework with centre lines and part numbers: the WebGL scene's stand-in, and a
+//   drawing  linework with centre lines and plate names: the WebGL scene's stand-in, and a
 //            project page's part drawing when `highlight` names its plate
 import { PLATES, centroid, drawingBounds, platePath } from '../lib/insignia';
 
@@ -16,7 +16,7 @@ interface Props {
 
 const { variant = 'mark', highlight, title, class: className } = Astro.props;
 const S = 100;
-const box = drawingBounds(S, variant === 'drawing' ? 0.34 : 0.04);
+const box = drawingBounds(S, variant === 'drawing' ? 0.62 : 0.04);
 const viewBox = `${box.x} ${box.y} ${box.width} ${box.height}`;
 const plates = PLATES.map((plate, index) => {
   const [cx, cy] = centroid(plate.points);
@@ -34,7 +34,7 @@ const callouts = [-1, 1].flatMap((side) => {
     floor = y + 14;
     const endX = side * (box.width / 2 - 6);
     const elbowX = side * Math.max(Math.abs(cx) + 18, 78);
-    return { part: plate.part, index, cx, cy, side, endX, elbowX, y };
+    return { name: plate.name, index, cx, cy, side, endX, elbowX, y };
   });
 });
 const role = title ? 'img' : undefined;
@@ -60,7 +60,7 @@ const hidden = title ? undefined : 'true';
           <g class:list={['callout', callout.index === highlight && 'is-highlight']}>
             <circle cx={callout.cx} cy={callout.cy} r="2.2" />
             <polyline points={`${callout.cx},${callout.cy} ${callout.elbowX},${callout.y} ${callout.endX},${callout.y}`} />
-            <text text-anchor={callout.side < 0 ? 'start' : 'end'} x={callout.endX} y={callout.y - 5}>{callout.part}</text>
+            <text text-anchor={callout.side < 0 ? 'start' : 'end'} x={callout.endX} y={callout.y - 5}>{callout.name}</text>
           </g>
         ))}
       </g>
@@ -137,7 +137,7 @@ const hidden = title ? undefined : 'true';
 
   .callout text {
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 10px;
     fill: var(--ink-3);
     letter-spacing: 0.04em;
   }

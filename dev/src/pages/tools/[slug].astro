@@ -88,7 +88,7 @@ const entity = {
   <article class="manual">
     <header class="manual-head frame">
       <div class="manual-title">
-        <p class="label">{plate && <span class="label-accent">{plate.part} · </span>}{tool.category}</p>
+        <p class="label">{tool.category}</p>
         <h1 class="manual-name">{tool.name}</h1>
         <p class="manual-summary">{tool.summary}</p>
         <p class="manual-actions">
@@ -100,8 +100,8 @@ const entity = {
       {
         plate && (
           <figure class="part-drawing">
-            <Insignia highlight={index} title={`Part drawing: ${plate.part}, the ${plate.name.toLowerCase()} plate of the FoulFoxHacks insignia, for ${tool.name}`} variant="drawing" />
-            <figcaption class="label">{plate.part} · {plate.name} · {plate.metal}</figcaption>
+            <Insignia highlight={index} title={`Part drawing: the ${plate.name.toLowerCase()} plate of the FoulFoxHacks insignia, the part for ${tool.name}`} variant="drawing" />
+            <figcaption class="label">{plate.name}, {plate.metal}</figcaption>
           </figure>
         )
       }
@@ -131,7 +131,7 @@ const entity = {
 
       <div class="manual-text">
         <section aria-labelledby="problem" class="chapter">
-          <h2 id="problem"><span aria-hidden="true" class="chapter-no">1</span>What problem does {tool.name} solve?</h2>
+          <h2 id="problem">What problem does {tool.name} solve?</h2>
           <div class="prose">
             <p>{tool.problem}</p>
             <h3>Is it ready to use?</h3>
@@ -147,12 +147,12 @@ const entity = {
         </figure>
 
         <section aria-labelledby="features" class="chapter">
-          <h2 id="features"><span aria-hidden="true" class="chapter-no">2</span>What does it do?</h2>
+          <h2 id="features">What does it do?</h2>
           <ul class="feature-list">{tool.features.map((feature) => <li>{feature}</li>)}</ul>
         </section>
 
         <section aria-labelledby="compatibility" class="chapter">
-          <h2 id="compatibility"><span aria-hidden="true" class="chapter-no">3</span>What does it run on?</h2>
+          <h2 id="compatibility">What does it run on?</h2>
           <div class="prose">
             <p>Platforms: {platforms.join(', ')}. Written in {tool.languages.join(', ')}.</p>
             <p>You will need:</p>
@@ -161,14 +161,14 @@ const entity = {
         </section>
 
         <section aria-labelledby="install" class="chapter chapter-install">
-          <h2 id="install"><span aria-hidden="true" class="chapter-no">4</span>How do I install {tool.name}?</h2>
+          <h2 id="install">How do I install {tool.name}?</h2>
           <div class="prose"><p>{tool.installIntro}</p></div>
           <CodeBlock code={tool.install} />
           <div class="prose"><p>{tool.installNote}</p></div>
         </section>
 
         <section aria-labelledby="limits" class="chapter">
-          <h2 id="limits"><span aria-hidden="true" class="chapter-no">5</span>What are its known limits?</h2>
+          <h2 id="limits">What are its known limits?</h2>
           <div class="caution" role="note">
             <p class="label">Caution</p>
             <ul>{tool.limitations.map((limit) => <li>{limit}</li>)}</ul>
@@ -176,7 +176,7 @@ const entity = {
         </section>
 
         <section aria-labelledby="docs" class="chapter">
-          <h2 id="docs"><span aria-hidden="true" class="chapter-no">6</span>Where are the source, documentation, issues and license?</h2>
+          <h2 id="docs">Where are the source, documentation, issues and license?</h2>
           <ul class="link-list">
             <li><a href={tool.repository} rel="noopener">Source repository on GitHub</a>{!repo.available && <> (GitHub did not answer publicly for it on {polled})</>}</li>
             {tool.docs.map((doc) => <li><a href={sourceLink(tool, doc.path)} rel="noopener">{doc.label}</a></li>)}
@@ -187,7 +187,7 @@ const entity = {
         </section>
 
         <section aria-labelledby="releases" class="chapter">
-          <h2 id="releases"><span aria-hidden="true" class="chapter-no">7</span>What changed recently?</h2>
+          <h2 id="releases">What changed recently?</h2>
           <div class="prose">
             <p>{tool.releaseNote} {repo.available && <><a href={releaseUrl(tool)} rel="noopener">{tool.releaseLabel ?? 'Release history'}</a>.</>}</p>
             {
@@ -224,7 +224,7 @@ const entity = {
         </section>
 
         <section aria-labelledby="security" class="chapter">
-          <h2 id="security"><span aria-hidden="true" class="chapter-no">8</span>How do I report a security problem?</h2>
+          <h2 id="security">How do I report a security problem?</h2>
           <div class="prose">
             {
               repo.securityPolicy ? (
@@ -237,7 +237,7 @@ const entity = {
         </section>
 
         <section aria-labelledby="contribute" class="chapter">
-          <h2 id="contribute"><span aria-hidden="true" class="chapter-no">9</span>How can I contribute?</h2>
+          <h2 id="contribute">How can I contribute?</h2>
           <div class="prose">
             {
               !repo.available ? (
@@ -278,7 +278,7 @@ const entity = {
                 {related.map((other) => (
                   <li>
                     <a href={toolPath(other.slug)}>
-                      <span class="related-part label">{PLATES[projects.indexOf(other)]?.part}</span>
+                      <span class="related-part label">{other.category}</span>
                       <span class="related-name">{other.name}</span>
                     </a>
                   </li>
@@ -378,12 +378,7 @@ const entity = {
     margin: 0;
     padding: 0;
     list-style: none;
-    counter-reset: chapter;
     border-top: var(--rule-strong);
-  }
-
-  .contents li {
-    counter-increment: chapter;
   }
 
   .contents a {
@@ -396,13 +391,14 @@ const entity = {
     text-decoration: none;
   }
 
+  /* A short tick before each entry; it turns copper for the chapter in view. */
   .contents a::before {
-    content: counter(chapter);
-    min-width: 1.25rem;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--ink-3);
-    padding-top: 0.1rem;
+    content: '';
+    flex: none;
+    width: 0.75rem;
+    height: 1px;
+    margin-top: 0.7em;
+    background: var(--line-strong);
   }
 
   .contents a:hover,
@@ -411,7 +407,7 @@ const entity = {
   }
 
   .contents a.is-current::before {
-    color: var(--accent-ink);
+    background: var(--accent);
   }
 
   .spec dd {
@@ -442,38 +438,29 @@ const entity = {
     scroll-margin-top: 5rem;
   }
 
-  .chapter-no {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 400;
-    color: var(--accent-ink);
-    min-width: 1.25rem;
-  }
 
   .feature-list {
     margin: 0;
     padding: 0;
     list-style: none;
-    counter-reset: feature;
     font-family: var(--font-read);
     font-size: var(--read-size);
     line-height: 1.55;
   }
 
   .feature-list li {
-    counter-increment: feature;
     display: grid;
-    grid-template-columns: 2.5rem 1fr;
+    grid-template-columns: 1.75rem 1fr;
     padding-block: var(--space-3);
     border-bottom: var(--rule);
   }
 
   .feature-list li::before {
-    content: counter(feature, decimal-leading-zero);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--ink-3);
-    padding-top: 0.35rem;
+    content: '';
+    width: 0.75rem;
+    height: 1px;
+    margin-top: 0.8em;
+    background: var(--line-strong);
   }
 
   .chapter-install {

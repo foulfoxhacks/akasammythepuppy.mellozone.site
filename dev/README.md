@@ -80,7 +80,9 @@ The concept is an exploded view (see `docs/rebuild-2026-12.md` for the audit, th
 considered and why this one was chosen). The insignia is a fox mask of six machined plates, one per
 project, defined once in `src/lib/insignia.ts`. That geometry drives the header mark, the SVG
 drawings (`src/components/Insignia.astro`) and the Three.js assembly on the home page
-(`src/scripts/scene/`). The bill of materials gives each plate a part number, FFH-01 to FFH-06.
+(`src/scripts/scene/`). The bill of materials names each plate and the project it stands for.
+The site uses no numbering systems (part numbers, numbered navigation or sections, figure or
+revision numbers) and no placeholder copy: things are called by their names.
 
 - **Tokens** live in `src/styles/tokens.css` (palette, type scale, spacing, motion, themes); shared
   rules in `src/styles/base.css`; everything else is scoped to its component.

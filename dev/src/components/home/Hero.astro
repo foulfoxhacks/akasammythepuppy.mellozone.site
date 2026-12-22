@@ -29,15 +29,15 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
 
     <div class="bom">
       <table class="bom-table">
-        <caption class="label">Bill of materials · one plate per project</caption>
+        <caption class="label">Bill of materials: one plate per project</caption>
         <thead>
-          <tr><th scope="col">Part</th><th scope="col">Project</th><th class="bom-wide" scope="col">Category</th><th scope="col">Status</th></tr>
+          <tr><th scope="col">Plate</th><th scope="col">Project</th><th class="bom-wide" scope="col">Category</th><th scope="col">Status</th></tr>
         </thead>
         <tbody>
           {
             parts.map(({ tool, plate, index }) => (
               <tr class:list={['bom-row', plate.metal === 'copper' && 'is-copper']} data-part={index}>
-                <td class="bom-part">{plate.part}</td>
+                <td class="bom-part">{plate.name}</td>
                 <th scope="row"><a href={toolPath(tool.slug)}>{tool.name}</a></th>
                 <td class="bom-wide">{tool.category}</td>
                 <td class="bom-status">{shortStatus(tool)}</td>
@@ -63,14 +63,14 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
           {
             parts.map(({ tool, plate, index }) => (
               <span class="callout" data-callout={index}>
-                <span class="callout-part">{plate.part}</span><span class="callout-name"> {tool.name}</span>
+                <span class="callout-part">{plate.name}</span><span class="callout-name"> · {tool.name}</span>
               </span>
             ))
           }
         </div>
       </div>
       <figcaption class="hero-caption">
-        <span class="label">Fig. 1 · Insignia assembly, six plates</span>
+        <span class="label">The insignia, assembled from the plates in the bill of materials</span>
       </figcaption>
     </figure>
   </div>
@@ -331,7 +331,7 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
     color: var(--accent-ink);
   }
 
-  /* Part numbers only, as on an assembly drawing; the name appears for the plate under the
+  /* Plate names only, as on an assembly drawing; the project name appears for the plate under the
      pointer or the bill-of-materials row in focus. */
   .callout-name {
     display: none;

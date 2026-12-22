@@ -109,7 +109,7 @@ test('every reviewed tool has its own page, a software entity, install answer an
   const tools = pages.filter((page) => /^\/tools\/[^/]+\/$/.test(page.path));
   assert.ok(tools.length >= 5, `found ${tools.length} tool pages`);
   for (const tool of tools) {
-    assert.match(tool.html, /"@type":"SoftwareSourceCode"/, `${tool.path} has a software entity`);
+    assert.match(tool.html, /"@type":(\["SoftwareApplication","SoftwareSourceCode"\]|"SoftwareApplication")/, `${tool.path} has a software entity`);
     assert.match(tool.html, /<h2[^>]*>(?:<span[^>]*>[^<]*<\/span>)?How do I install /, `${tool.path} answers how to install`);
     assert.match(tool.html, /rel="alternate" type="text\/markdown"/, `${tool.path} links its Markdown version`);
     assert.ok(existsSync(join(dist, `${tool.path.replace(/\/$/, '')}.md`)), `${tool.path} has a Markdown version`);

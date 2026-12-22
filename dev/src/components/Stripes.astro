@@ -1,0 +1,191 @@
+---
+// Two slanted bands, copper over phosphor, each edged in black: the seam between home sections and
+// the head of the footer. Decoration only, hidden from assistive technology, and drawn in CSS so the
+// page's text never waits on it. Where the browser supports scroll-driven animation the bands slide
+// in from opposite sides as the seam scrolls into view; otherwise, and with reduced motion, they
+// simply sit in place.
+//
+// `tilt` sets the direction and steepness: `fall` (the default), `rise`, `steep` or `lift`. It is a
+// class, not an inline style, because the page CSP allows no style attributes. `mark`
+// shows the winking fox, ringed in copper, where the bands meet the right edge.
+interface Props {
+  tilt?: 'fall' | 'rise' | 'steep' | 'lift';
+  mark?: boolean;
+  class?: string;
+}
+const { tilt = 'fall', mark = false, class: className } = Astro.props;
+---
+
+<div aria-hidden="true" class:list={['stripes', `tilt-${tilt}`, className]}>
+  <span class="band band-copper"></span>
+  <span class="band band-phosphor"></span>
+  <span class="band band-ghost"></span>
+  {mark && <img alt="" class="stripes-mark" decoding="async" height="192" loading="lazy" src="/brand/logo-192.webp" width="192" />}
+</div>
+
+<style>
+  .tilt-fall {
+    --tilt: -2.4deg;
+  }
+
+  .tilt-rise {
+    --tilt: 1.8deg;
+  }
+
+  .tilt-steep {
+    --tilt: -4deg;
+  }
+
+  .tilt-lift {
+    --tilt: 2.6deg;
+  }
+
+  .stripes {
+    position: relative;
+    height: clamp(5.5rem, 4rem + 6vw, 10rem);
+    overflow: hidden;
+    pointer-events: none;
+    contain: paint;
+  }
+
+  .band {
+    position: absolute;
+    left: -10%;
+    width: 120%;
+    height: 32%;
+    border-block: clamp(3px, 0.35vw, 6px) solid var(--obsidian);
+    transform: rotate(var(--tilt));
+    transform-origin: 50% 50%;
+  }
+
+  .band-copper {
+    top: 14%;
+    background: var(--copper-bright);
+  }
+
+  .band-phosphor {
+    top: 44%;
+    background: var(--phosphor);
+  }
+
+  .band-ghost {
+    top: 80%;
+    height: 0;
+    border-block: 0;
+    border-top: 2px dashed var(--line-strong);
+  }
+
+  .seam {
+    margin-block: var(--space-6);
+  }
+
+  .seam-flip .band-copper {
+    top: 44%;
+  }
+
+  .seam-flip .band-phosphor {
+    top: 14%;
+  }
+
+  .seam-flip .band-ghost {
+    top: 6%;
+  }
+
+  .seam-steep {
+    height: clamp(6.5rem, 4rem + 9vw, 13rem);
+  }
+
+  .seam-steep .band {
+    height: 22%;
+  }
+
+  .seam-steep .band-phosphor {
+    top: 40%;
+  }
+
+  .stripes-mark {
+    position: absolute;
+    right: clamp(1rem, 6vw, 7rem);
+    top: 50%;
+    width: clamp(4.5rem, 3rem + 6vw, 9rem);
+    height: auto;
+    border-radius: 50%;
+    border: clamp(3px, 0.35vw, 6px) solid var(--obsidian);
+    box-shadow: 0 0 0 2px var(--copper-bright);
+    transform: translateY(-50%) rotate(calc(var(--tilt) * -4));
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .band-copper {
+        animation: band-from-left linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+
+      .band-phosphor {
+        animation: band-from-right linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 55%;
+      }
+
+      .band-ghost {
+        animation: ghost-drift linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+
+      .stripes-mark {
+        animation: mark-turn linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+
+  @keyframes band-from-left {
+    from {
+      transform: translateX(-60%) rotate(var(--tilt));
+    }
+
+    to {
+      transform: translateX(0) rotate(var(--tilt));
+    }
+  }
+
+  @keyframes band-from-right {
+    from {
+      transform: translateX(60%) rotate(var(--tilt));
+    }
+
+    to {
+      transform: translateX(0) rotate(var(--tilt));
+    }
+  }
+
+  @keyframes ghost-drift {
+    from {
+      transform: translateX(12%) rotate(var(--tilt));
+    }
+
+    to {
+      transform: translateX(-12%) rotate(var(--tilt));
+    }
+  }
+
+  @keyframes mark-turn {
+    from {
+      transform: translateY(-50%) rotate(-14deg);
+    }
+
+    to {
+      transform: translateY(-50%) rotate(10deg);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .stripes {
+      display: none;
+    }
+  }
+</style>

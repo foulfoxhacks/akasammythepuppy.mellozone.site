@@ -2,13 +2,14 @@
 // Contact: the address set as large as the wordmark's little sibling, the other ways in, and
 // Sammy's live Discord status from Lanyard (src/scripts/presence.ts).
 import SectionHead from '../SectionHead.astro';
-import { EMAIL, GITHUB } from '../../lib/profile';
+import { COLLABORATION, EMAIL, GITHUB } from '../../lib/profile';
 import { DISCORD_INVITE } from '../../lib/shared';
 ---
 
 <section aria-labelledby="contact-title" class="contact frame" id="contact">
   <SectionHead id="contact-title" title="Contact" />
   <div class="contact-grid">
+    <p class="contact-collab">{COLLABORATION}</p>
     <p class="contact-lead">Write to</p>
     <p class="contact-address"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
     <ul class="contact-ways">
@@ -39,6 +40,20 @@ import { DISCORD_INVITE } from '../../lib/shared';
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--space-5);
     row-gap: var(--space-6);
+  }
+
+  .contact-collab {
+    grid-column: 1 / span 8;
+    font-family: var(--font-read);
+    font-size: var(--text-lg);
+    line-height: var(--leading-read);
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 62rem) {
+    .contact-collab {
+      grid-column: 1 / -1;
+    }
   }
 
   .contact-lead {

@@ -33,7 +33,7 @@ const listNode = {
   </PageHead>
 
   <RuledSection id="revisions" title="Record of revisions" wide>
-    <p slot="note">{changes.length} revisions of foulfoxhacks.dev.</p>
+    <p slot="note">Every revision of foulfoxhacks.dev, newest first.</p>
     <ol class="revisions">
       {
         changes.map((entry) => (
@@ -48,7 +48,7 @@ const listNode = {
   </RuledSection>
 
   <RuledSection id="creator" title="Creator site engineering" wide>
-    <p slot="note">Recent entries from the changelog on akasammythepuppy.me. <a href={`${CREATOR_SITE}/changelog/`}>All {engineeringNotes.length} entries</a> are there.</p>
+    <p slot="note">Recent entries from the changelog on akasammythepuppy.me. <a href={`${CREATOR_SITE}/changelog/`}>All entries</a> are there.</p>
     <table class="stack">
       <thead><tr><th scope="col">Date</th><th scope="col">Entry on akasammythepuppy.me</th></tr></thead>
       <tbody>

@@ -1,15 +1,27 @@
 ---
-// Recently played on Spotify, from the Worker's /api/spotify/recent (worker/src/spotify.js). It is
-// fetched only when the footer comes into view; until then, and whenever the Worker has nothing,
-// it links to the Spotify profile. The list holds still: no marquee.
+// Recently played on Spotify, from the Worker's /api/spotify/recent (worker/src/spotify.js), as a
+// strip that runs across the page above the footer. It is fetched only when the strip comes into
+// view; until then, and whenever the Worker has nothing, it links to the Spotify profile.
+//
+// With tracks, the strip scrolls slowly on its own (a second, hidden copy of the list makes the
+// loop seamless), pauses while pointed at or focused, and can be scrolled by hand. With reduced
+// motion it holds still and scrolls only by hand.
 import { SPOTIFY_PROFILE } from '../lib/profile';
 ---
 
 <section aria-labelledby="now-playing-title" class="now-playing" data-now-playing>
-  <h2 class="label" id="now-playing-title">Recently played</h2>
-  <ol aria-live="polite" class="tracks" data-tracks>
-    <li class="track-fallback"><a href={SPOTIFY_PROFILE} rel="noopener">Spotify profile</a></li>
-  </ol>
+  <div class="frame now-head">
+    <p class="label" id="now-playing-title">
+      <svg aria-hidden="true" class="now-icon" height="16" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" fill="currentColor" /></svg>
+      Recently played
+    </p>
+    <a class="now-profile" href={SPOTIFY_PROFILE} rel="noopener">Spotify profile</a>
+  </div>
+  <div class="track-window" data-track-window>
+    <div class="track-reel" data-reel>
+      <ol aria-live="polite" class="tracks" data-tracks></ol>
+    </div>
+  </div>
 </section>
 
 <script>
@@ -19,41 +31,95 @@ import { SPOTIFY_PROFILE } from '../lib/profile';
 
 <style>
   .now-playing {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(12rem, 1fr) 2fr;
-    gap: var(--space-3) var(--space-6);
-    padding-top: var(--space-5);
+    margin-top: var(--space-9);
+    padding-block: var(--space-5);
     border-top: var(--rule);
+    background: var(--surface);
+  }
+
+  .now-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .now-head .label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .now-icon {
+    color: var(--phosphor);
+  }
+
+  .now-profile {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+  }
+
+  .track-window {
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  }
+
+  .track-window::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track-window:empty,
+  .now-playing:not(.has-tracks) .track-window {
+    display: none;
+  }
+
+  .track-reel {
+    display: flex;
+    width: max-content;
+    padding-top: var(--space-4);
   }
 
   .tracks {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: var(--space-3) var(--space-5);
+    display: flex;
+    gap: var(--space-3);
     margin: 0;
-    padding: 0;
+    padding: 0 var(--space-3) 0 0;
     list-style: none;
+  }
+
+  .tracks :global(li) {
+    flex: none;
+    width: 17rem;
   }
 
   .tracks :global(a) {
     display: grid;
-    grid-template-columns: 2rem 1fr;
-    gap: 0 var(--space-3);
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: 0.15rem var(--space-3);
     align-items: center;
+    padding: var(--space-2);
+    border: var(--rule);
+    background: var(--bg);
     color: var(--ink-2);
     text-decoration: none;
+    transition: border-color 0.2s, transform 0.3s var(--ease-out);
   }
 
-  .tracks :global(a:hover) {
+  .tracks :global(a:hover),
+  .tracks :global(a:focus-visible) {
+    border-color: var(--accent);
     color: var(--ink);
+    transform: translateY(-2px);
   }
 
   .tracks :global(img) {
     grid-row: span 2;
-    width: 2rem;
-    height: 2rem;
-    filter: grayscale(0.6) contrast(1.05);
+    width: 3.25rem;
+    height: 3.25rem;
+    object-fit: cover;
   }
 
   .tracks :global(.track-title) {
@@ -61,6 +127,7 @@ import { SPOTIFY_PROFILE } from '../lib/profile';
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--ink);
+    font-weight: 600;
   }
 
   .tracks :global(.track-meta) {
@@ -76,13 +143,20 @@ import { SPOTIFY_PROFILE } from '../lib/profile';
     color: var(--focus);
   }
 
-  .track-fallback a {
-    display: inline;
+  @media (prefers-reduced-motion: no-preference) {
+    .now-playing.is-looping .track-reel {
+      animation: reel var(--reel-duration, 60s) linear infinite;
+    }
+
+    .now-playing.is-looping .track-window:hover .track-reel,
+    .now-playing.is-looping .track-window:focus-within .track-reel {
+      animation-play-state: paused;
+    }
   }
 
-  @media (max-width: 48rem) {
-    .now-playing {
-      grid-template-columns: 1fr;
+  @keyframes reel {
+    to {
+      transform: translateX(-50%);
     }
   }
 </style>

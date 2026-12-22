@@ -26,6 +26,20 @@ export function legacyRedirect(request) {
   return new Response(null, { status: 301, headers: { Location: url.toString(), 'Cache-Control': 'public, max-age=86400' } });
 }
 
+/**
+ * The asset layer adds a missing trailing slash with a 307, a temporary redirect, so search
+ * engines would keep both addresses. The move is permanent; this answers it as a 301.
+ */
+export function permanentSlash(request, response) {
+  if (response.status !== 307) return response;
+  const location = response.headers.get('Location');
+  if (!location) return response;
+  const from = new URL(request.url);
+  const to = new URL(location, from);
+  if (to.origin !== from.origin || to.pathname !== `${from.pathname}/` || to.search !== from.search) return response;
+  return new Response(null, { status: 301, headers: { Location: to.pathname + to.search, 'Cache-Control': 'public, max-age=86400' } });
+}
+
 /** A 301 to the same path on the canonical origin for an alternate hostname, otherwise null. */
 export function canonicalRedirect(request) {
   const url = new URL(request.url);
@@ -44,6 +58,8 @@ export function canonicalRedirect(request) {
 export function cacheControl(pathname) {
   if (pathname.startsWith('/_astro/')) return 'public, max-age=31536000, immutable';
   if (pathname.startsWith('/assets/')) return 'public, max-age=604800, stale-while-revalidate=86400';
+  // The logo and social cards keep their names when they are rebuilt, so they are cached for a day.
+  if (pathname.startsWith('/brand/') || pathname.startsWith('/og/')) return 'public, max-age=86400, stale-while-revalidate=604800';
   return null;
 }
 

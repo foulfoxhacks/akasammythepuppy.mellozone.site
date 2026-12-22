@@ -122,8 +122,16 @@ const notes = release.body ? renderNotes(release.body, level + 1) : '';
     color: var(--warn);
   }
 
+  /* On a phone the hash column is wider than the screen: the table scrolls inside its own box
+     instead of widening the page, and long file names may break. */
   .table-scroll {
     margin-top: var(--space-4);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .assets th a {
+    overflow-wrap: anywhere;
   }
 
   .assets-label {

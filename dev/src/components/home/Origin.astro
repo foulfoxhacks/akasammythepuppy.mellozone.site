@@ -1,10 +1,9 @@
 ---
-// Why the tools exist and how they get built, in Sammy's words (src/lib/about.ts, profile.ts):
-// the question set large, the story beside it, and the method as a row of stations, the way a
-// workshop routes a part from one to the next.
+// How Sammy works, in Sammy's words (src/lib/about.ts, profile.ts): the question that starts most
+// projects set large, the story beside it, then the four principles from the GitHub profile.
 import SectionHead from '../SectionHead.astro';
 import { WHY_I_BUILD } from '../../lib/about';
-import { METHOD } from '../../lib/profile';
+import { HOW_I_WORK, WHAT_I_CARE_ABOUT } from '../../lib/profile';
 
 // "A lot of my projects begin with a surprisingly dangerous sentence: “Why am I doing this manually?”"
 const [opening, ...story] = WHY_I_BUILD;
@@ -13,7 +12,7 @@ const lead = opening.replace(/\s*“[^”]+”\s*$/, '');
 ---
 
 <section aria-labelledby="origin-title" class="origin frame" id="about-me">
-  <SectionHead id="origin-title" title="Where the tools come from" />
+  <SectionHead id="origin-title" title="How I work" />
 
   <div class="origin-body">
     <p class="origin-lead">{lead}</p>
@@ -28,18 +27,18 @@ const lead = opening.replace(/\s*“[^”]+”\s*$/, '');
 
   <div class="routing">
     <div class="routing-head">
-      <h3 class="routing-title">How I build</h3>
-      <p class="routing-summary">{METHOD.summary}</p>
+      <p class="routing-summary">{WHAT_I_CARE_ABOUT}</p>
     </div>
-    <ol class="routing-sheet" data-routing>
+    <ul class="principles">
       {
-        METHOD.steps.map((step) => (
-          <li class="operation">
-            <span class="op-name">{step}</span>
+        HOW_I_WORK.map((item) => (
+          <li class="principle">
+            <h3 class="principle-rule">{item.rule}</h3>
+            <p class="principle-detail">{item.detail}</p>
           </li>
         ))
       }
-    </ol>
+    </ul>
   </div>
 </section>
 
@@ -91,7 +90,7 @@ const lead = opening.replace(/\s*“[^”]+”\s*$/, '');
     color: var(--ink-2);
   }
 
-  /* ---------- The operation sheet ---------- */
+  /* ---------- The principles ---------- */
   .routing {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -101,68 +100,40 @@ const lead = opening.replace(/\s*“[^”]+”\s*$/, '');
     border-top: var(--rule);
   }
 
-  .routing-title {
-    font-size: var(--text-xl);
-    font-weight: 560;
-    font-stretch: 90%;
-  }
-
   .routing-summary {
-    margin-top: var(--space-4);
     font-family: var(--font-read);
+    font-size: var(--text-lg);
     color: var(--ink-2);
     line-height: var(--leading-read);
   }
 
-  .routing-sheet {
+  .principles {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0;
     padding: 0;
     list-style: none;
-    align-self: start;
     border-top: var(--rule-strong);
   }
 
-  .operation {
-    position: relative;
+  .principle {
     display: grid;
-    padding: var(--space-5) var(--space-3) var(--space-4) 0;
-    border-right: var(--rule);
+    gap: var(--space-2);
     align-content: start;
+    padding: var(--space-5) var(--space-5) var(--space-5) 0;
+    border-bottom: var(--rule);
   }
 
-  .operation:last-child {
-    border-right: 0;
-  }
-
-  /* A tick on the line where each operation starts; filled once the scroll reaches it. */
-  .operation::before {
-    content: '';
-    position: absolute;
-    top: -5px;
-    left: 0;
-    width: 9px;
-    height: 9px;
-    border: 1px solid var(--line-strong);
-    background: var(--bg);
-    transition: background-color var(--dur-mid) linear, border-color var(--dur-mid) linear;
-  }
-
-  .operation.is-reached::before,
-  :global(:root:not([data-js])) .operation::before {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-
-
-  .op-name {
-    padding-left: var(--space-4);
+  .principle-rule {
     font-family: var(--font-display);
     font-size: var(--text-md);
-    font-weight: 540;
+    font-weight: 600;
     font-stretch: 82%;
     line-height: 1.15;
+  }
+
+  .principle-detail {
+    color: var(--ink-2);
   }
 
   @media (max-width: 62rem) {
@@ -174,35 +145,11 @@ const lead = opening.replace(/\s*“[^”]+”\s*$/, '');
     .routing {
       grid-template-columns: 1fr;
     }
-
-    .routing-sheet {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .operation:nth-child(3) {
-      border-right: 0;
-    }
-
-    .operation:nth-child(n + 4) {
-      border-top: var(--rule);
-    }
   }
 
-  @media (max-width: 30rem) {
-    .routing-sheet {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .operation:nth-child(3) {
-      border-right: var(--rule);
-    }
-
-    .operation:nth-child(even) {
-      border-right: 0;
-    }
-
-    .operation:nth-child(n + 3) {
-      border-top: var(--rule);
+  @media (max-width: 40rem) {
+    .principles {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

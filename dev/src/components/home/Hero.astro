@@ -1,78 +1,44 @@
 ---
-// The opening: the wordmark, Sammy's own description of the work, the bill of materials (one row
-// per project, each a link to its page) and the insignia assembly. On a desktop the section is
-// taller than the window and its frame stays pinned while the scroll takes the assembly apart;
-// the page scrolls normally the whole time.
+// The opening: the wordmark, Sammy's introduction and the four areas the work crosses, in Sammy's
+// own words from the GitHub profile README (src/lib/profile.ts), beside the 3D fox mask. On a
+// desktop the section is taller than the window and its frame stays pinned while the scroll takes
+// the mask apart; the page scrolls normally the whole time.
 import Insignia from '../Insignia.astro';
-import { PLATES } from '../../lib/insignia';
-import { DEVELOPMENT_INTRO } from '../../lib/about';
-import { GITHUB } from '../../lib/profile';
-import { projects } from '../../lib/shared';
-import { shortStatus, toolPath } from '../../lib/tools';
-
+import { ABOUT_ME, GITHUB, ROLES, TAGLINE, WORLDS } from '../../lib/profile';
 
 const WORD = 'foulfoxhacks';
-const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, plate: PLATES[index], index }));
 ---
 
 <section aria-labelledby="hero-title" class="hero" data-hero>
   <div class="hero-frame frame">
     <h1 class="hero-title" id="hero-title">
-      <span class="visually-hidden">foulfoxhacks: developer tools by Sammy</span>
+      <span class="visually-hidden">foulfoxhacks: Sammy's developer site</span>
       <span aria-hidden="true" class="wordmark" data-wordmark>{[...WORD].map((char) => <span class="char">{char}</span>)}</span>
     </h1>
 
     <div class="hero-intro">
-      <p class="label"><span class="label-accent">foulfoxhacks.dev</span> · developer tools by Sammy</p>
-      <p class="hero-lead">{DEVELOPMENT_INTRO}</p>
+      <p class="label"><span class="label-accent">Sammy</span> · {ROLES.join(' · ')}</p>
+      <p class="hero-lead">{ABOUT_ME}</p>
+      <p class="hero-tagline">{TAGLINE}</p>
     </div>
 
-    <div class="bom">
-      <table class="bom-table">
-        <caption class="label">Bill of materials: one plate per project</caption>
-        <thead>
-          <tr><th scope="col">Plate</th><th scope="col">Project</th><th class="bom-wide" scope="col">Category</th><th scope="col">Status</th></tr>
-        </thead>
-        <tbody>
-          {
-            parts.map(({ tool, plate, index }) => (
-              <tr class:list={['bom-row', plate.metal === 'copper' && 'is-copper']} data-part={index}>
-                <td class="bom-part">{plate.name}</td>
-                <th scope="row"><a href={toolPath(tool.slug)}>{tool.name}</a></th>
-                <td class="bom-wide">{tool.category}</td>
-                <td class="bom-status">{shortStatus(tool)}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+    <div class="worlds">
+      <p class="label">My work crosses four overlapping worlds</p>
+      <dl class="worlds-list">
+        {WORLDS.map((world) => <div><dt>{world.title}</dt><dd>{world.detail}</dd></div>)}
+      </dl>
       <p class="hero-actions">
-        <a class="action action-primary" href="/tools/">Project directory</a>
-        <a class="action" href={GITHUB} rel="me noopener">GitHub</a>
+        <a class="action action-primary" href="#building">What I'm building</a>
+        <a class="action" href="/tools/">All projects</a>
+        <a class="action action-quiet" href={GITHUB} rel="me noopener">GitHub</a>
       </p>
     </div>
 
-    <figure class="hero-figure">
-      <div aria-label="The FoulFoxHacks insignia: a fox mask assembled from six machined plates, one for each project in the bill of materials." class="scene" data-scene role="img">
+    <div class="hero-figure">
+      <div aria-hidden="true" class="scene" data-scene>
         <Insignia class="scene-drawing" variant="drawing" />
-        <div aria-hidden="true" class="scene-callouts">
-          <svg class="scene-leaders">
-            {parts.map(() => <line data-leader x1="0" x2="0" y1="0" y2="0" />)}
-            {parts.map(() => <circle data-leader-end cx="0" cy="0" r="2.5" />)}
-          </svg>
-          {
-            parts.map(({ tool, plate, index }) => (
-              <span class="callout" data-callout={index}>
-                <span class="callout-part">{plate.name}</span><span class="callout-name"> · {tool.name}</span>
-              </span>
-            ))
-          }
-        </div>
       </div>
-      <figcaption class="hero-caption">
-        <span class="label">The insignia, assembled from the plates in the bill of materials</span>
-      </figcaption>
-    </figure>
+    </div>
   </div>
 </section>
 
@@ -94,7 +60,7 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
       'intro figure'
-      'bom figure'
+      'worlds figure'
       'word word';
     column-gap: var(--space-7);
     row-gap: var(--space-5);
@@ -145,12 +111,12 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
     display: inline-block;
   }
 
-  /* The second f, where fox begins, carries the brow plate's copper. */
+  /* The second f, where fox begins, is set in the accent colour. */
   .char:nth-child(5) {
     color: var(--accent);
   }
 
-  /* ---------- Intro and bill of materials ---------- */
+  /* ---------- Introduction and the four worlds ---------- */
   .hero-intro {
     grid-area: intro;
     display: grid;
@@ -166,76 +132,43 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
     color: var(--ink-2);
   }
 
-  .bom {
-    grid-area: bom;
+  .hero-tagline {
+    font-family: var(--font-read);
+    font-style: italic;
+    color: var(--ink-3);
+  }
+
+  .worlds {
+    grid-area: worlds;
     align-self: end;
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-4);
   }
 
-  .bom-table caption {
-    text-align: left;
-    padding-bottom: var(--space-2);
+  .worlds-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-top: var(--rule);
   }
 
-  .bom-table th,
-  .bom-table td {
-    padding-block: clamp(0.35rem, 0.9svh, 0.6rem);
+  .worlds-list > div {
+    padding: var(--space-3) var(--space-3) var(--space-3) 0;
+    border-bottom: var(--rule);
   }
 
-  .bom-row {
-    transition: background-color var(--dur-fast) linear;
+  .worlds-list dt {
+    font-family: var(--font-display);
+    font-weight: 620;
+    font-stretch: 80%;
+    font-size: var(--text-lg);
+    line-height: 1.1;
   }
 
-  .bom-row th a {
-    font-weight: 560;
-    text-decoration: none;
-  }
-
-  .bom-row th a::after {
-    /* The whole row is the link's target area. */
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  .bom-row {
-    position: relative;
-  }
-
-  .bom-part {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
+  .worlds-list dd {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
     color: var(--ink-3);
-    white-space: nowrap;
-  }
-
-  .bom-status,
-  .bom-wide {
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-  }
-
-  .bom-row:hover,
-  .bom-row:focus-within,
-  .bom-row.is-pointed {
-    background: var(--surface-2);
-  }
-
-  .bom-row:hover .bom-part,
-  .bom-row:focus-within .bom-part,
-  .bom-row.is-pointed .bom-part,
-  .bom-row.is-copper .bom-part {
-    color: var(--accent-ink);
-  }
-
-  .bom-row:focus-within a {
-    outline: none;
-  }
-
-  .bom-row:has(a:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
   }
 
   .hero-actions {
@@ -248,7 +181,6 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
   .hero-figure {
     grid-area: figure;
     display: grid;
-    grid-template-rows: 1fr auto;
     min-height: 0;
     border: var(--rule);
     background: var(--obsidian);
@@ -286,80 +218,7 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
     opacity: 0;
   }
 
-  .scene-callouts {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-  }
-
-  .scene[data-state='live'] .scene-callouts {
-    opacity: clamp(0, calc((var(--explode) - 0.3) * 2.6), 1);
-  }
-
-  .scene-leaders {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  .scene-leaders circle {
-    fill: var(--ink-2);
-  }
-
-  .scene-leaders line {
-    stroke: var(--ink-3);
-    stroke-width: 1;
-  }
-
-  .callout {
-    position: absolute;
-    left: 0;
-    top: 0;
-    padding: 1px 4px 2px;
-    background: var(--bg);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--ink-2);
-    white-space: nowrap;
-    border-bottom: 1px solid var(--line-strong);
-  }
-
-  .callout-part {
-    color: var(--accent-ink);
-  }
-
-  /* Plate names only, as on an assembly drawing; the project name appears for the plate under the
-     pointer or the bill-of-materials row in focus. */
-  .callout-name {
-    display: none;
-  }
-
-  .callout.is-pointed {
-    z-index: 1;
-    color: var(--ink);
-    border-color: var(--accent-ink);
-  }
-
-  .callout.is-pointed .callout-name {
-    display: inline;
-  }
-
-  .hero-caption {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
-    padding: var(--space-3) var(--space-4);
-    border-top: var(--rule);
-    background: var(--bg);
-  }
-
-
-
-  /* ---------- Tablet and phone: one column, the scene between intro and parts ---------- */
+  /* ---------- Tablet and phone: one column, the scene between the introduction and the four worlds ---------- */
   @media (max-width: 62rem) {
     .hero-frame {
       grid-template-columns: minmax(0, 1fr);
@@ -367,7 +226,7 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
         'word'
         'intro'
         'figure'
-        'bom';
+        'worlds';
       row-gap: var(--space-6);
       padding-bottom: var(--space-7);
     }
@@ -394,8 +253,8 @@ const parts = projects.slice(0, PLATES.length).map((tool, index) => ({ tool, pla
   }
 
   @media (max-width: 30rem) {
-    .bom-wide {
-      display: none;
+    .worlds-list {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

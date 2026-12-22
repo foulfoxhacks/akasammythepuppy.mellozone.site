@@ -60,7 +60,6 @@ const hidden = title ? undefined : 'true';
           <g class:list={['callout', callout.index === highlight && 'is-highlight']}>
             <circle cx={callout.cx} cy={callout.cy} r="2.2" />
             <polyline points={`${callout.cx},${callout.cy} ${callout.elbowX},${callout.y} ${callout.endX},${callout.y}`} />
-            <text text-anchor={callout.side < 0 ? 'start' : 'end'} x={callout.endX} y={callout.y - 5}>{callout.name}</text>
           </g>
         ))}
       </g>

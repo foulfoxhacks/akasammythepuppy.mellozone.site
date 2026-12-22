@@ -7,7 +7,7 @@ import { LANGUAGES } from '../../lib/about';
 ---
 
 <section aria-labelledby="skills-title" class="capabilities frame" id="skills">
-  <SectionHead id="skills-title" note={`${SKILLS.length} capabilities · ${LANGUAGES.length} languages`} title="Capabilities" />
+  <SectionHead id="skills-title" title="Capabilities" />
   <div class="spec">
     <div aria-hidden="true" class="spec-head label">
       <span>Capability</span><span>What it covers</span><span>Tools</span><span>Evidence</span>
@@ -30,7 +30,7 @@ import { LANGUAGES } from '../../lib/about';
       }
     </ul>
     <p class="languages label">
-      Languages across the public repositories: {LANGUAGES.map(([language, count]) => `${language} (${count})`).join(', ')}.
+      Languages across the public repositories: {LANGUAGES.map(([language]) => language).join(', ')}.
     </p>
   </div>
 </section>

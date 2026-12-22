@@ -1,7 +1,6 @@
-// The home page's motion, choreographed with GSAP. Four movements, each tied to something real:
+// The home page's motion, choreographed with GSAP. Three movements, each tied to something real:
 //   the wordmark opens from Archivo's narrowest cut to the width that fills its column;
 //   each section's dimension line is drawn across as the section arrives;
-//   the operation sheet ticks off its stations as it scrolls past;
 //   spread screenshots drift a few percent inside their frames.
 // Nothing hides content: every element is visible without this script, and with reduced motion
 // none of it runs. Scrolling is never taken over; every movement is scrubbed by the native scroll.
@@ -19,21 +18,6 @@ function dimensions() {
   }
 }
 
-function routing() {
-  const sheet = document.querySelector<HTMLElement>('[data-routing]');
-  if (!sheet) return;
-  const operations = [...sheet.children] as HTMLElement[];
-  ScrollTrigger.create({
-    trigger: sheet,
-    start: 'top 85%',
-    end: 'bottom 55%',
-    onUpdate: ({ progress }) => {
-      const reached = Math.round(progress * operations.length);
-      operations.forEach((operation, index) => operation.classList.toggle('is-reached', index < reached));
-    }
-  });
-}
-
 function parallax() {
   for (const frame of gsap.utils.toArray<HTMLElement>('[data-parallax]')) {
     const image = frame.querySelector('img');
@@ -48,12 +32,10 @@ function start() {
   context?.revert();
   context = null;
   if (motionReduced()) {
-    document.querySelectorAll('[data-routing] > *').forEach((operation) => operation.classList.add('is-reached'));
     return;
   }
   context = gsap.context(() => {
     dimensions();
-    routing();
     parallax();
   });
 }

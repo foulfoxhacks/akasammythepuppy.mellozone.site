@@ -15,6 +15,50 @@ export const SPOTIFY_PROFILE = 'https://open.spotify.com/user/2z4kruowiuhpf3w0vv
 /** Structured-data description of Sammy, as published on every creator page. */
 export const PERSON_DESCRIPTION = 'Furry creator, VRChat storyteller, streamer, developer, community advocate, and founder of Mello Zone.';
 
+// Copy marked "profile README" is Sammy's own wording from the GitHub profile README
+// (github.com/foulfoxhacks/foulfoxhacks, README.md), kept word for word. Change it there first.
+export const PROFILE_README = 'https://github.com/foulfoxhacks/foulfoxhacks';
+
+/** profile README, the line under the name. */
+export const ROLES = ['Independent developer', 'VRChat creator', 'Community founder'];
+
+/** profile README, the line under the roles. */
+export const TAGLINE = 'Building tools, worlds, and infrastructure that bring people and platforms together.';
+
+/** profile README, A little about me. */
+export const ABOUT_ME = 'I’m an independent developer, furry creator, and community builder. I like understanding how systems work, finding the friction between them, and building tools that make the experience better.';
+
+/** profile README, A little about me: “My work crosses four overlapping worlds”. */
+export const WORLDS = [
+  { title: 'Software', detail: 'Apps, APIs, automation' },
+  { title: 'Web & infrastructure', detail: 'Platforms, SEO, accessibility' },
+  { title: 'Social VR', detail: 'Unity, VRChat, UdonSharp' },
+  { title: 'Creator ecosystems', detail: 'Streaming, analytics, moderation' }
+];
+
+/** profile README, A little about me. */
+export const WHAT_I_CARE_ABOUT = 'I care about the full experience: thoughtful architecture, approachable interfaces, privacy, accessibility, clear documentation, and features that are actually tested.';
+
+/** profile README, The things I’m building. */
+export const BUILDING_INTRO = 'These are the projects that best represent my current direction. Each repository documents its own implementation status.';
+
+/** profile README, The project collection. */
+export const HONEST_LABELS = 'Not every repository is a finished product. I prefer to label prototypes and plans honestly; check the individual README and release pages for current status.';
+
+/** profile README, How I work. */
+export const HOW_I_WORK = [
+  { rule: 'Research before rebuilding.', detail: 'Understand the problem, existing tools, APIs, and constraints first.' },
+  { rule: 'Design for the whole experience.', detail: 'Architecture matters, but so do interface design, accessibility, and documentation.' },
+  { rule: 'Treat security as a feature.', detail: 'Permissions, data minimization, safe defaults, and clear trust boundaries belong in the design.' },
+  { rule: 'Verify the result.', detail: 'Test real behavior and label experimental work honestly. A commit is not proof that a feature works.' }
+];
+
+/** profile README, How I work. */
+export const COLLABORATION = 'I’m open to collaborating on open-source community infrastructure, Unity and VRChat tools, streaming and social integrations, moderation and safety systems, creator tooling, and technical SEO.';
+
+/** profile README, the sign-off. */
+export const SIGN_OFF = 'Small creators can build big things.';
+
 /** work.html, page introduction. */
 export const WORK_INTRO = 'A first-party record of what I build, the tools I use, and the projects that support each capability claim.';
 
@@ -51,7 +95,7 @@ export const SKILLS: Skill[] = [
     title: 'Automation & Integrations',
     summary: 'Event-driven creator integrations, Discord Rich Presence, live-platform state, reconnect handling, local APIs, and streaming automation.',
     tools: ['TypeScript', 'Node.js', 'JavaScript', 'Discord RPC', 'Live APIs'],
-    evidence: [{ label: 'TikCord Presence', href: 'https://github.com/foulfoxhacks/TikCord-Presence' }, { label: 'PearConnect', href: 'https://github.com/foulfoxhacks/PearConnect-Song-Requests' }]
+    evidence: [{ label: 'TikCord Presence', href: 'https://github.com/foulfoxhacks/TikCord-Presence' }, { label: 'PearConnect', href: 'https://github.com/foulfoxhacks/betteryts' }]
   },
   {
     title: 'Creator Systems',

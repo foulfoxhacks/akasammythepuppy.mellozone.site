@@ -5,16 +5,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import RuledSection from '../../components/RuledSection.astro';
 import { CREDENTIALS, GITHUB, HANDLE, METHOD, SITE_NAME, SKILLS } from '../../lib/profile';
-import { CREATOR_SITE, projects } from '../../lib/shared';
-import { EXPERIENCE_SUMMARY, LANGUAGES, OTHER_REPOSITORIES, WHY_I_BUILD } from '../../lib/about';
+import { CREATOR_SITE } from '../../lib/shared';
+import { EXPERIENCE_SUMMARY, LANGUAGES, WHY_I_BUILD } from '../../lib/about';
 
-const repositoryCount = projects.length + OTHER_REPOSITORIES.length;
 const most = LANGUAGES[0]?.[1] ?? 1;
 ---
 
 <BaseLayout
   breadcrumbs={[['About', '/about/']]}
-  description={`About Sammy (${HANDLE}): why the tools exist, how they get built, the ${LANGUAGES.length} languages across ${repositoryCount} public repositories, and the work record.`}
+  description={`About Sammy (${HANDLE}): why the tools exist, how they get built, the languages across the public repositories, and the work record.`}
   keywords={['Sammy', HANDLE, 'developer', 'open source', 'technical SEO', 'Unity', 'Discord integrations']}
   pageType="AboutPage"
   reading
@@ -23,7 +22,7 @@ const most = LANGUAGES[0]?.[1] ?? 1;
   <PageHead kind="About" standfirst={WHY_I_BUILD[0]} title="About Sammy">
     <Fragment slot="aside">
       <figure class="portrait">
-        <img alt="Sammy The Femboy Puppy fox logo" fetchpriority="high" height="192" sizes="(min-width: 62rem) 12rem, 10rem" src="/assets/images/site-logo-192.webp" srcset="/assets/images/site-logo-192.webp 192w, /assets/images/site-logo-512.webp 512w" title="Sammy, also known as foulfoxhacks" width="192" />
+        <img alt="Sammy's fox logo, winking" fetchpriority="high" height="192" sizes="(min-width: 62rem) 12rem, 10rem" src="/brand/logo-192.webp" srcset="/brand/logo-192.webp 192w, /brand/logo-512.webp 512w" width="192" />
         <figcaption class="label">Sammy, also known as {HANDLE}. <a href={`${CREATOR_SITE}/about/`}>The whole story</a> is on the creator site.</figcaption>
       </figure>
     </Fragment>
@@ -43,7 +42,7 @@ const most = LANGUAGES[0]?.[1] ?? 1;
   </RuledSection>
 
   <RuledSection id="languages" title="Languages">
-    <p slot="note">Counted across the {repositoryCount} public repositories in <a href="/tools/">Projects</a> and on <a href={GITHUB} rel="me noopener">GitHub</a>.</p>
+    <p slot="note">Counted across the public repositories in <a href="/tools/">Projects</a> and on <a href={GITHUB} rel="me noopener">GitHub</a>.</p>
     <table class="languages">
       <thead><tr><th scope="col">Language or framework</th><th scope="col">Repositories</th></tr></thead>
       <tbody>

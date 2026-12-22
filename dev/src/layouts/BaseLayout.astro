@@ -8,7 +8,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { APPLY_SAVED } from '../lib/display';
 import { SITE_NAME } from '../lib/profile';
 import { AUTHOR, CREATOR_SITE } from '../lib/shared';
-import { PERSON_ID, SOCIAL_CARD, WEBSITE_ID, absolute, breadcrumbNode, personNode, websiteNode } from '../lib/seo';
+import { PERSON_ID, WEBSITE_ID, absolute, breadcrumbNode, personNode, socialCard, websiteNode } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -34,6 +34,7 @@ interface Props {
 
 const { title, description, keywords = [], pageType = 'WebPage', breadcrumbs, graph = [], article, alternateMarkdown, feeds = [], noindex = false, reading = false } = Astro.props;
 const canonical = absolute(Astro.url.pathname);
+const SOCIAL_CARD = socialCard(Astro.url.pathname, title);
 const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 const structuredData = {
@@ -49,7 +50,7 @@ const structuredData = {
       inLanguage: 'en-US',
       isPartOf: { '@id': WEBSITE_ID },
       about: { '@id': PERSON_ID },
-      primaryImageOfPage: { '@type': 'ImageObject', url: absolute(SOCIAL_CARD.src), width: SOCIAL_CARD.width, height: SOCIAL_CARD.height },
+      primaryImageOfPage: { '@type': 'ImageObject', url: absolute(SOCIAL_CARD.src), width: SOCIAL_CARD.width, height: SOCIAL_CARD.height, caption: SOCIAL_CARD.alt },
       ...(breadcrumbs ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}),
       ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': PERSON_ID } } : {})
     },
@@ -78,9 +79,9 @@ const structuredData = {
     <link href={canonical} rel="canonical" />
     <link href={canonical} hreflang="en-US" rel="alternate" />
     <link href={canonical} hreflang="x-default" rel="alternate" />
-    <link href="/assets/images/favicon.svg" rel="icon" type="image/svg+xml" />
-    <link href="/assets/images/favicon-v8.png" rel="icon" sizes="192x192" type="image/png" />
-    <link href="/assets/images/apple-touch-icon-v8.png" rel="apple-touch-icon" />
+    <link href="/brand/favicon-32.png" rel="icon" sizes="32x32" type="image/png" />
+    <link href="/brand/icon-192.png" rel="icon" sizes="192x192" type="image/png" />
+    <link href="/brand/apple-touch-icon.png" rel="apple-touch-icon" />
     <link href="/sitemap.xml" rel="sitemap" type="application/xml" />
     {alternateMarkdown && <link href={alternateMarkdown} rel="alternate" type="text/markdown" />}
     <link href="/rss.xml" rel="alternate" title={`${SITE_NAME} blog and changelog`} type="application/rss+xml" />

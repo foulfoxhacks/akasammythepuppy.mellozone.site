@@ -1,9 +1,10 @@
 ---
-import Insignia from './Insignia.astro';
 import NowPlaying from './NowPlaying.astro';
-import { EMAIL, HANDLE, SITE_NAME } from '../lib/profile';
+import Stripes from './Stripes.astro';
+import { EMAIL, GITHUB, HANDLE, SIGN_OFF, SITE_NAME } from '../lib/profile';
 import { CONTACT_HREF, NAV } from '../lib/nav';
-import { COMMUNITY_SITE, CREATOR_SITE, SOCIAL_LINKS } from '../lib/shared';
+import { COMMUNITY_SITE, CREATOR_SITE, SOCIAL_LINKS, projects } from '../lib/shared';
+import { toolPath } from '../lib/tools';
 
 const year = new Date().getFullYear();
 // Linked from every page, as on the creator site, so a crawler landing anywhere finds them.
@@ -16,21 +17,53 @@ const MACHINE_LINKS: ReadonlyArray<readonly [string, string]> = [
   ['/.well-known/security.txt', 'security.txt']
 ];
 const profiles = SOCIAL_LINKS.filter((link) => link.rel === 'me');
+const focus = projects.filter((tool) => 'focus' in tool && tool.focus);
 ---
 
+<NowPlaying />
 <footer class="site-footer">
+  <div class="footer-band">
+    <Stripes class="footer-stripes" mark tilt="fall" />
+    <div class="frame footer-statement">
+      <p class="statement">{SIGN_OFF}</p>
+      <p class="statement-actions">
+        <a class="action action-primary" href={CONTACT_HREF}>Contact</a>
+        <a class="action action-quiet" href={GITHUB} rel="me noopener">GitHub</a>
+      </p>
+    </div>
+  </div>
   <div class="frame footer-grid">
     <div class="footer-id">
-      <Insignia class="footer-mark" />
-      <p class="footer-word">{HANDLE}</p>
+      <a aria-label={`${SITE_NAME} home`} class="footer-home" href="/">
+        <img alt="" class="footer-mark" decoding="async" height="192" loading="lazy" src="/brand/logo-192.webp" width="192" />
+        <span class="footer-word" translate="no">{HANDLE}</span>
+      </a>
       <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      <ul class="footer-social" translate="no">
+        {
+          SOCIAL_LINKS.map((link) => (
+            <li>
+              <a aria-label={link.label} href={link.href} rel={link.rel || undefined} title={link.label}>
+                <svg aria-hidden="true" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg" {...Object.fromEntries([...link.svg.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]))} set:html={link.icon} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
     <nav aria-label="Footer" class="footer-cols">
+      <div>
+        <p class="label">Building</p>
+        <ul translate="no">
+          {focus.map((tool) => <li><a href={toolPath(tool.slug)}>{tool.name}</a></li>)}
+          <li><a class="more" href="/tools/">All projects</a></li>
+        </ul>
+      </div>
       <div>
         <p class="label">Site</p>
         <ul>
           <li><a href="/">Home</a></li>
-          {NAV.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
+          {NAV.filter((item) => item.href !== '/tools/').map((item) => <li><a href={item.href}>{item.title}</a></li>)}
           <li><a href="/blog/">Blog</a></li>
           <li><a href="/contribute/">Contribute</a></li>
           <li><a href={CONTACT_HREF}>Contact</a></li>
@@ -41,7 +74,16 @@ const profiles = SOCIAL_LINKS.filter((link) => link.rel === 'me');
         <ul translate="no">
           <li><a href={`${CREATOR_SITE}/`}>Creator site</a></li>
           <li><a href={COMMUNITY_SITE}>Mello Zone</a></li>
-          {profiles.map((link) => <li><a href={link.href} rel="me">{link.label}</a></li>)}
+          {
+            profiles.map((link) => (
+              <li>
+                <a class="with-icon" href={link.href} rel="me">
+                  <svg aria-hidden="true" height="16" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg" {...Object.fromEntries([...link.svg.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]))} set:html={link.icon} />
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
         </ul>
       </div>
       <div>
@@ -51,25 +93,59 @@ const profiles = SOCIAL_LINKS.filter((link) => link.rel === 'me');
         </ul>
       </div>
     </nav>
-    <NowPlaying />
   </div>
   <div class="frame footer-base">
-    <p>{SITE_NAME} is written by Sammy ({HANDLE}), set in Archivo, Source Serif and JetBrains Mono, and served from a Cloudflare Worker. It sets no cookies and loads no analytics.</p>
+    <p class="made">Made with <span aria-label="love" role="img">❤️</span> by Sammy The Femboy Puppy</p>
+    <p>{SITE_NAME} sets no cookies and loads no analytics.</p>
     <p translate="no">© {year} Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</p>
+    <p class="to-top"><a href="#main">Back to top</a></p>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    margin-top: var(--space-9);
-    border-top: var(--rule);
     background: var(--surface);
     font-size: var(--text-sm);
   }
 
+  .footer-band {
+    position: relative;
+    background: var(--obsidian);
+    color: var(--bone);
+    border-block: var(--rule);
+  }
+
+  .footer-statement {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-block: var(--space-3) var(--space-7);
+  }
+
+  .statement {
+    max-width: 18ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--display-md);
+    font-weight: 640;
+    font-stretch: 108%;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .statement-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
   .footer-grid {
     display: grid;
-    grid-template-columns: minmax(12rem, 1fr) 2fr;
+    grid-template-columns: minmax(14rem, 1fr) 3fr;
     gap: var(--space-7) var(--space-6);
     padding-block: var(--space-7) var(--space-6);
   }
@@ -77,12 +153,27 @@ const profiles = SOCIAL_LINKS.filter((link) => link.rel === 'me');
   .footer-id {
     display: grid;
     align-content: start;
-    gap: var(--space-3);
+    gap: var(--space-4);
+    min-width: 0;
   }
 
-  .footer-id :global(.footer-mark) {
-    width: 2.75rem;
-    color: var(--ink-3);
+  .footer-home {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .footer-mark {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .footer-home:hover .footer-mark {
+    transform: rotate(-12deg) scale(1.06);
   }
 
   .footer-word {
@@ -94,8 +185,15 @@ const profiles = SOCIAL_LINKS.filter((link) => link.rel === 'me');
 
   .footer-cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .footer-cols .label {
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--accent);
+    width: fit-content;
   }
 
   .footer-cols ul {
@@ -107,33 +205,129 @@ const profiles = SOCIAL_LINKS.filter((link) => link.rel === 'me');
   }
 
   .footer-cols a {
+    position: relative;
     display: inline-block;
     padding-block: 0.2rem;
     color: var(--ink-2);
     text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.2s, transform 0.3s var(--ease-out);
   }
 
-  .footer-cols a:hover {
+  .footer-cols a::before {
+    content: '';
+    position: absolute;
+    left: -0.9rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .footer-cols a:hover,
+  .footer-cols a:focus-visible {
     color: var(--ink);
-    text-decoration: underline;
+    transform: translateX(0.6rem);
+  }
+
+  .footer-cols a:hover::before,
+  .footer-cols a:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .footer-cols .more {
+    color: var(--accent-ink);
+  }
+
+  .footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-social a {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: var(--rule-strong);
+    border-radius: 50%;
+    color: var(--ink-2);
+    transition: color 0.2s, border-color 0.2s, transform 0.3s var(--ease-out), background-color 0.2s;
+  }
+
+  .footer-social a:hover,
+  .footer-social a:focus-visible {
+    color: var(--obsidian);
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: translateY(-3px) rotate(-6deg);
+  }
+
+  .footer-cols .with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .footer-cols .with-icon svg {
+    flex: none;
+    opacity: 0.8;
   }
 
   .footer-base {
-    display: grid;
-    gap: var(--space-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
     padding-block: var(--space-5) var(--space-6);
     border-top: var(--rule);
     color: var(--ink-3);
     font-size: var(--text-xs);
   }
 
-  @media (max-width: 48rem) {
+  .footer-base p {
+    margin: 0;
+  }
+
+  .made {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .to-top {
+    margin-left: auto !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-cols a,
+    .footer-cols a::before,
+    .footer-mark,
+    .footer-social a {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 64rem) {
     .footer-grid {
       grid-template-columns: 1fr;
     }
+  }
 
+  @media (max-width: 40rem) {
     .footer-cols {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .to-top {
+      margin-left: 0 !important;
     }
   }
 </style>

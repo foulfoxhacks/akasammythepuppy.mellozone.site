@@ -1,9 +1,10 @@
 ---
-// The home page: the insignia and the bill of materials, where the tools come from, the work,
+// The home page: Sammy's introduction beside the 3D fox mask, how Sammy works, the projects,
 // capabilities, the log, and contact. Every sentence is Sammy's own, read from src/lib/about.ts
 // and src/lib/profile.ts (quoted from the creator site), from the project records, or from GitHub.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Stripes from '../components/Stripes.astro';
 import Hero from '../components/home/Hero.astro';
 import Origin from '../components/home/Origin.astro';
 import WorkIndex from '../components/home/WorkIndex.astro';
@@ -33,16 +34,20 @@ const caseStudies = studies.map((study) => ({
 ---
 
 <BaseLayout
-  description="Sammy (foulfoxhacks) builds open-source developer tools: a technical SEO toolkit, Discord Rich Presence bridges, stream song requests and Unity editor tooling."
-  keywords={['foulfoxhacks', 'developer portfolio', 'developer tools', 'technical SEO toolkit', 'Discord Rich Presence', 'stream song requests', 'Unity editor tools', 'open source']}
+  description="Sammy (foulfoxhacks) is an independent developer building BetterYTS, MelloGram, MelloCord, ExpandVRC Companion, OpenRadio Network and SEO-INDEX VariScripts."
+  keywords={['foulfoxhacks', 'Sammy', 'independent developer', 'BetterYTS', 'MelloGram', 'MelloCord', 'ExpandVRC', 'OpenRadio Network', 'VRChat tools', 'developer portfolio']}
   pageType="ProfilePage"
-  title="Sammy (foulfoxhacks): developer portfolio and open-source tools"
+  title="Sammy (foulfoxhacks): independent developer and projects"
 >
   <Hero />
+  <Stripes class="seam" tilt="fall" />
   <Origin />
+  <Stripes class="seam seam-flip" tilt="rise" />
   <WorkIndex studies={caseStudies} />
+  <Stripes class="seam seam-steep" tilt="steep" />
   <Capabilities />
   <Log notes={notes} posts={blog} />
+  <Stripes class="seam seam-flip" tilt="lift" />
   <Contact />
 </BaseLayout>
 

@@ -1,13 +1,15 @@
 ---
-// The work: every reviewed project, each presented the way its own media asks for (see
-// presentation() in src/lib/tools.ts), then the web work for other projects as a short ledger.
-// Every line is the project record's or GitHub's.
+// The work, in the two parts of Sammy's GitHub profile README: the projects that best represent
+// the current direction (records marked focus), each presented the way its own media asks for (see
+// presentation() in src/lib/tools.ts), then the rest of the collection as a list by category, then
+// the web work for other projects. Every line is Sammy's, the project record's or GitHub's.
 import SectionHead from '../SectionHead.astro';
 import ProjectImage from '../ProjectImage.astro';
 import { PLATFORMS } from '../../lib/about';
 import { entryFor, releaseChannel } from '../../lib/directory';
 import { formatDate } from '../../lib/content';
 import { projects } from '../../lib/shared';
+import { BUILDING_INTRO, HONEST_LABELS } from '../../lib/profile';
 import { presentation, shortStatus, toolPath } from '../../lib/tools';
 
 interface Props {
@@ -15,8 +17,12 @@ interface Props {
 }
 const { studies } = Astro.props;
 
+const focus = projects.filter((tool) => 'focus' in tool && tool.focus);
+const collection = projects.filter((tool) => !focus.includes(tool));
+const categories = [...new Set(collection.map((tool) => tool.category))];
+
 let spreads = 0;
-const works = projects.map((tool, index) => {
+const works = focus.map((tool) => {
   const entry = entryFor(tool.slug);
   const kind = presentation(tool);
   // Spreads alternate sides; the others keep their own composition.
@@ -25,9 +31,10 @@ const works = projects.map((tool, index) => {
 });
 ---
 
-<section aria-labelledby="work-title" class="work" id="projects">
+<section aria-labelledby="work-title" class="work" id="building">
   <div class="frame">
-    <SectionHead id="work-title" note={`${projects.length} reviewed projects`} title="The work" />
+    <SectionHead id="work-title" title="The things I'm building" />
+    <p class="work-intro">{BUILDING_INTRO}</p>
   </div>
 
   <ol class="work-list">
@@ -72,6 +79,27 @@ const works = projects.map((tool, index) => {
   </ol>
 
   <div class="frame">
+    <section aria-labelledby="collection-title" class="collection" id="projects">
+      <h3 class="web-work-title" id="collection-title">The project collection</h3>
+      <p class="collection-note">{HONEST_LABELS}</p>
+      {
+        categories.map((category) => (
+          <section aria-label={category} class="collection-group">
+            <p class="label">{category}</p>
+            <ul class="collection-list">
+              {collection.filter((tool) => tool.category === category).map((tool) => (
+                <li class="collection-row">
+                  <h4><a href={toolPath(tool.slug)}>{tool.name}</a></h4>
+                  <p class="collection-summary">{tool.summary}</p>
+                  <p class="collection-meta">{shortStatus(tool)} · {tool.languages.join(', ')}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </section>
+
     <section aria-labelledby="web-work-title" class="web-work">
       <h3 class="web-work-title" id="web-work-title">Web work</h3>
       <ul class="ledger">
@@ -103,6 +131,64 @@ const works = projects.map((tool, index) => {
 <style>
   .work {
     padding-top: var(--space-9);
+  }
+
+  .work-intro,
+  .collection-note {
+    max-width: 44rem;
+    margin-bottom: var(--space-6);
+    font-family: var(--font-read);
+    font-size: var(--text-lg);
+    color: var(--ink-2);
+  }
+
+  .collection {
+    padding-top: var(--space-8);
+  }
+
+  .collection-group {
+    margin-top: var(--space-6);
+  }
+
+  .collection-list {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule);
+  }
+
+  .collection-row {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+    column-gap: var(--space-5);
+    row-gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-bottom: var(--rule);
+  }
+
+  .collection-row h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    font-stretch: 82%;
+    line-height: 1.15;
+  }
+
+  .collection-summary {
+    color: var(--ink-2);
+  }
+
+  .collection-meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 48rem) {
+    .collection-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .work-list {

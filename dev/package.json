@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "prebuild": "npm run shared:assets",
     "build": "astro build",
+    "brand": "node tools/build-brand-images.mjs",
     "preview": "wrangler dev --local --port 8788 --route \"localhost/*\" --route \"127.0.0.1/*\"",
     "deploy": "npm run build && wrangler deploy",
     "test:worker": "node --test tools/test-worker.mjs",

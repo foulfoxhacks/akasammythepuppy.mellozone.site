@@ -25,6 +25,15 @@ test('the canonical host serves the build with security headers', async () => {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) assert.equal(response.headers.get(name), value);
 });
 
+test('a missing trailing slash is a permanent redirect, not the asset layer\'s temporary one', async () => {
+  const slashing = { fetch: async () => new Response(null, { status: 307, headers: { Location: '/about/?a=1' } }) };
+  const response = await worker.fetch(new Request('https://foulfoxhacks.dev/about?a=1'), { ASSETS: slashing }, { waitUntil() {} });
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('Location'), '/about/?a=1');
+  const elsewhere = { fetch: async () => new Response(null, { status: 307, headers: { Location: 'https://example.com/' } }) };
+  assert.equal((await worker.fetch(new Request('https://foulfoxhacks.dev/x'), { ASSETS: elsewhere }, { waitUntil() {} })).status, 307);
+});
+
 test('a local preview is served, not redirected', async () => {
   const response = await get('http://127.0.0.1:8787/');
   assert.equal(response.status, 200);
@@ -37,7 +46,9 @@ test('the entry module exports only the handler, since the runtime treats every 
 
 test('fingerprinted assets are cached for a year, shared assets for a week, HTML not overridden', async () => {
   assert.equal(cacheControl('/_astro/client.C1Zroolg.js'), 'public, max-age=31536000, immutable');
-  assert.match(cacheControl('/assets/images/site-logo-96.webp'), /max-age=604800/);
+  assert.match(cacheControl('/assets/images/projects/betteryts-20261221.webp'), /max-age=604800/);
+  assert.match(cacheControl('/brand/logo-96.webp'), /max-age=86400/);
+  assert.match(cacheControl('/og/home.jpg'), /max-age=86400/);
   assert.equal(cacheControl('/about/'), null);
   const response = await get('https://foulfoxhacks.dev/_astro/x.js');
   assert.equal(response.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');

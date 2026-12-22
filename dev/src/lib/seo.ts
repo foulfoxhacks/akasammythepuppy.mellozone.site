@@ -8,6 +8,7 @@ import { getCollection } from 'astro:content';
 import { AUTHOR, CREATOR_SITE, PROJECT_REVIEW_DATE, SOCIAL_LINKS, projects } from './shared';
 import { entryModified, entryPath, published } from './content';
 import { ABOUT_UPDATED } from './about';
+import { CARD, cardPath } from './social-card.mjs';
 import { GITHUB_POLLED, allReleases } from './directory';
 
 const releaseDates = (slug: string) => allReleases.filter(({ entry }) => entry.project.slug === slug).map(({ release }) => new Date(release.publishedAt));
@@ -18,7 +19,11 @@ export const WEBSITE_ID = `${SITE}/#website`;
 
 export const absolute = (path: string) => new URL(path, SITE).href;
 
-export const SOCIAL_CARD = { src: '/assets/images/social-card-v8.jpg', width: 1200, height: 630, alt: 'Sammy The Femboy Puppy fox logo' };
+/** The page's social card (src/lib/social-card.mjs), made by tools/build-brand-images.mjs. */
+export const socialCard = (path: string, title: string) => ({ src: cardPath(path), width: CARD.width, height: CARD.height, alt: `${title}: social card for ${SITE_NAME}` });
+
+/** foulfoxhacks.dev's own logo, Sammy's winking fox (tools/build-brand-images.mjs). */
+export const SITE_LOGO = { src: '/brand/logo-512.webp', width: 512, height: 512 };
 
 export function personNode() {
   return {
@@ -39,7 +44,8 @@ export function websiteNode() {
     '@id': WEBSITE_ID,
     url: `${SITE}/`,
     name: SITE_NAME,
-    alternateName: ['The Fox Manual', `${HANDLE}.dev`],
+    alternateName: [`${HANDLE}.dev`, 'FoulFoxHacks'],
+    image: { '@type': 'ImageObject', url: absolute(SITE_LOGO.src), width: SITE_LOGO.width, height: SITE_LOGO.height },
     inLanguage: 'en-US',
     publisher: { '@id': PERSON_ID },
     author: { '@id': PERSON_ID }

@@ -2,15 +2,13 @@
 // One tool's documentation: the problem, whether it is ready, what it runs on, how to install it,
 // what it cannot do, where the source and docs are, releases, security and contributing. Headings
 // are the questions people search; the answers are the reviewed record's own text and GitHub's data.
-// The page reads like a technical manual: contents and the part's spec sheet in a side rail, the
-// manual in one readable column, installation reachable from the first screen.
+// Contents and the key facts in a side rail, the documentation in one readable column, and
+// installation reachable from the first screen.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Insignia from '../../components/Insignia.astro';
 import ProjectImage from '../../components/ProjectImage.astro';
 import ReleaseEntry from '../../components/ReleaseEntry.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import { HANDLE } from '../../lib/profile';
-import { PLATES } from '../../lib/insignia';
 import { SECURITY_CONTACT, SECURITY_TXT, projects, sourceLink, type Project } from '../../lib/shared';
 import { GITHUB_POLLED, entryFor, releaseAnchor, releaseChannel, releaseFeedPath } from '../../lib/directory';
 import { formatDate, isoDay } from '../../lib/content';
@@ -22,8 +20,6 @@ export function getStaticPaths() {
 }
 
 const { tool } = Astro.props as { tool: Project };
-const index = projects.indexOf(tool);
-const plate = PLATES[index];
 const kind = presentation(tool);
 const path = toolPath(tool.slug);
 const canonical = absolute(path);
@@ -54,23 +50,33 @@ const contents: Array<[string, string]> = [
   ['contribute', 'Contribute']
 ];
 
+// A shipped app is a SoftwareApplication; one whose source is public is also SoftwareSourceCode.
+// A license is stated only where the repository has a license file, and a repository only where
+// the source is public.
+const sourcePublic = tool.license !== 'Not open source';
+const hasLicenseFile = !/^README/i.test(tool.licensePath);
+const languages = tool.languages.filter((name) => !RUNTIMES.includes(name));
+const runtimes = tool.languages.filter((name) => RUNTIMES.includes(name));
+const version = entry.latest?.tag.match(/v?(\d+\.\d+(?:\.\d+)?(?:[-.][0-9A-Za-z.]+)?)/)?.[1];
 const entity = {
-  '@type': 'SoftwareSourceCode',
+  '@type': sourcePublic ? ['SoftwareApplication', 'SoftwareSourceCode'] : 'SoftwareApplication',
   '@id': `${canonical}#software`,
   name: tool.name,
   url: canonical,
   description: tool.summary,
-  ...(entry.latest ? { version: entry.latest.tag } : {}),
+  applicationCategory: 'DeveloperApplication',
+  ...(version ? { softwareVersion: version } : {}),
   ...(platforms.length ? { operatingSystem: platforms.join(', ') } : {}),
-  codeRepository: tool.repository,
-  programmingLanguage: tool.languages.filter((name) => !RUNTIMES.includes(name)),
-  runtimePlatform: tool.languages.filter((name) => RUNTIMES.includes(name)),
-  license: sourceLink(tool, tool.licensePath),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  ...(sourcePublic ? { codeRepository: tool.repository } : {}),
+  ...(sourcePublic && languages.length ? { programmingLanguage: languages } : {}),
+  ...(sourcePublic && runtimes.length ? { runtimePlatform: runtimes } : {}),
+  ...(hasLicenseFile ? { license: sourceLink(tool, tool.licensePath) } : {}),
   keywords: keywords.join(', '),
-  dateModified: tool.reviewed,
+  dateModified: (repo.pushedAt ?? tool.reviewed).slice(0, 10),
   author: { '@id': PERSON_ID },
   maintainer: { '@id': PERSON_ID },
-  isPartOf: { '@id': `${absolute('/tools/')}#tools` },
+  isPartOf: { '@id': `${absolute('/tools/')}#webpage` },
   image: absolute(tool.image)
 };
 ---
@@ -78,7 +84,7 @@ const entity = {
 <BaseLayout
   alternateMarkdown={`/tools/${tool.slug}.md`}
   breadcrumbs={[['Projects', '/tools/'], [tool.name, path]]}
-  feeds={repo.available ? [[`${tool.name} releases`, feed]] : []}
+  feeds={repo.available && releases.length > 0 ? [[`${tool.name} releases`, feed]] : []}
   description={tool.summary}
   graph={[entity]}
   keywords={keywords}
@@ -97,14 +103,6 @@ const entity = {
           {website && <a class="action action-quiet" href={website} rel="noopener">{websiteLabel}</a>}
         </p>
       </div>
-      {
-        plate && (
-          <figure class="part-drawing">
-            <Insignia highlight={index} title={`Part drawing: the ${plate.name.toLowerCase()} plate of the FoulFoxHacks insignia, the part for ${tool.name}`} variant="drawing" />
-            <figcaption class="label">{plate.name}, {plate.metal}</figcaption>
-          </figure>
-        )
-      }
     </header>
 
     <div class="manual-body frame">
@@ -296,9 +294,8 @@ const entity = {
   /* ---------- Title block ---------- */
   .manual-head {
     display: grid;
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
-    align-items: end;
     padding-top: var(--space-6);
     padding-bottom: var(--space-7);
     border-bottom: var(--rule);
@@ -330,18 +327,6 @@ const entity = {
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-top: var(--space-2);
-  }
-
-  .part-drawing {
-    display: grid;
-    gap: var(--space-2);
-    max-width: 22rem;
-    justify-self: end;
-    width: 100%;
-  }
-
-  .part-drawing figcaption {
-    text-align: right;
   }
 
   /* ---------- Body: rail and manual ---------- */
@@ -610,15 +595,6 @@ const entity = {
 
     .manual-body {
       gap: var(--space-6);
-    }
-
-    .part-drawing {
-      justify-self: start;
-      max-width: 16rem;
-    }
-
-    .part-drawing figcaption {
-      text-align: left;
     }
 
     .rail {

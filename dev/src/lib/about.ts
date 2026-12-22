@@ -58,15 +58,33 @@ type Repo = (typeof repos.repos)[number];
 
 const reviewedRepositories = new Set(projects.map((project) => project.repository.toLowerCase()));
 
-/** Public repositories that are not one of the reviewed projects, newest push first. */
-export const OTHER_REPOSITORIES: Repo[] = repos.repos.filter((repo) => !reviewedRepositories.has(repo.url.toLowerCase()));
+/**
+ * Repositories that belong to a reviewed project without being its source: the VCC listing that
+ * publishes BetterYTS for VRChat, and the BetterYTS release notice.
+ */
+const PART_OF_A_PROJECT = new Set(['vpm', 'betteryts-ecosystem']);
+
+/**
+ * Public repositories that are not one of the reviewed projects, newest push first. An empty
+ * repository with no description says nothing yet, so it waits until it does.
+ */
+export const OTHER_REPOSITORIES: Repo[] = repos.repos.filter(
+  (repo) => !reviewedRepositories.has(repo.url.toLowerCase()) && !PART_OF_A_PROJECT.has(repo.name.toLowerCase()) && !repo.fork && (repo.description || repo.language)
+);
 export const REPOSITORIES_POLLED = repos.polledAt;
 
 /** Every language across the reviewed projects and public repositories, most used first. */
 export const LANGUAGES: Array<[string, number]> = (() => {
   const counts = new Map<string, number>();
   const add = (language: string) => language && counts.set(language, (counts.get(language) ?? 0) + 1);
-  projects.forEach((project) => project.languages.forEach(add));
+  // Projects that share a repository (PearConnect lives in BetterYTS) count it once.
+  const seen = new Set<string>();
+  projects.forEach((project) => {
+    const key = project.repository.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    project.languages.forEach(add);
+  });
   OTHER_REPOSITORIES.forEach((repo) => add(repo.language));
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 })();

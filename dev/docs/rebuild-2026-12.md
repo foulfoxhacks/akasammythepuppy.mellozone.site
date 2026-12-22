@@ -199,3 +199,10 @@ resize the viewport) and a teal tint (sub-pixel text fringing; the computed colo
 - The page through the Worker (`npm run preview`, needs `workerd`, which `npm ci` did not install
   here because its install script is blocked by the local npm policy).
 - Screen readers. Only axe and keyboard checks were run.
+
+## Revision, 2026-12-22
+
+Sammy asked for the design to stop describing itself. The bill of materials, the plate labels and
+callouts, and the per-project plate drawings were removed; the mask stays as a picture. The opening,
+"How I work" and the project collection now use Sammy's own words from the GitHub profile. See the
+changelog entry "In Sammy's words, with every project".

@@ -4,19 +4,16 @@
 // (src/scripts/directory.ts) and stay hidden without JavaScript.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import Insignia from '../../components/Insignia.astro';
-import { GITHUB, HANDLE, SITE_NAME } from '../../lib/profile';
+import { GITHUB, HANDLE, HONEST_LABELS, SITE_NAME } from '../../lib/profile';
 import { OTHER_REPOSITORIES, REPOSITORIES_POLLED } from '../../lib/about';
 import { PERSON_ID, absolute } from '../../lib/seo';
 import { formatDate, isoDay } from '../../lib/content';
 import { shortStatus, toolPath } from '../../lib/tools';
-import { projects } from '../../lib/shared';
 import { FILTERS, GITHUB_POLLED, LIFECYCLE, SITE_RELEASE_FEED, UNDETERMINED, directory, releaseChannel, slugify } from '../../lib/directory';
 
 const ordered = [...directory].sort((a, b) => (b.updated ?? '').localeCompare(a.updated ?? '') || a.project.name.localeCompare(b.project.name));
 const polled = formatDate(new Date(`${GITHUB_POLLED}T12:00:00Z`));
 const day = (value: string) => formatDate(new Date(value), 'short');
-const plateOf = (slug: string) => projects.findIndex((project) => project.slug === slug);
 
 const listNode = {
   '@type': 'ItemList',
@@ -36,13 +33,13 @@ const groups = [
 
 <BaseLayout
   breadcrumbs={[['Projects', '/tools/']]}
-  description="Directory of Sammy's open-source projects (foulfoxhacks): search and filter by category, platform, language and lifecycle, with releases from GitHub."
+  description="Directory of Sammy's software projects (foulfoxhacks): search and filter by category, platform, language and lifecycle, with releases from GitHub."
   graph={[listNode]}
   keywords={['developer tools', 'open source', 'project directory', 'releases', 'technical SEO toolkit', 'Discord Rich Presence', HANDLE]}
   pageType="CollectionPage"
-  title={`Project directory: developer tools by Sammy | ${SITE_NAME}`}
+  title={`Projects by Sammy (foulfoxhacks) | ${SITE_NAME}`}
 >
-  <PageHead kind="Projects" standfirst="Every entry says what the tool needs, how to install it, and where it falls short." title="Project directory">
+  <PageHead kind="Projects" standfirst={HONEST_LABELS} title="Project directory">
     <p class="head-links label">
       Releases, lifecycle and issues from GitHub, last polled {polled} ·
       <a href="/releases/">All releases</a> · <a href={SITE_RELEASE_FEED}>Release feed (Atom)</a> · <a href="/contribute/">Contribute</a>
@@ -83,7 +80,6 @@ const groups = [
     <ol class="entries" data-directory-list>
       {
         ordered.map((entry) => {
-          const index = plateOf(entry.project.slug);
           return (
             <li
               class="entry"
@@ -97,9 +93,6 @@ const groups = [
               data-updated={entry.updated ?? ''}
               data-release={entry.latest?.publishedAt ?? ''}
             >
-              <div class="entry-mark">
-                <Insignia highlight={index >= 0 ? index : undefined} />
-              </div>
               <div class="entry-main">
                 <p class="label">{entry.project.category} · {shortStatus(entry.project)}</p>
                 <h3 class="entry-name"><a href={toolPath(entry.project.slug)}>{entry.project.name}</a></h3>
@@ -227,21 +220,10 @@ const groups = [
   .entry {
     position: relative;
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
     gap: var(--space-5) var(--space-6);
     padding-block: var(--space-6);
     border-bottom: var(--rule);
-  }
-
-  .entry-mark {
-    display: grid;
-    gap: var(--space-2);
-    align-content: start;
-    justify-items: start;
-  }
-
-  .entry-mark :global(svg) {
-    width: 3.25rem;
   }
 
   .entry-main {
@@ -317,15 +299,7 @@ const groups = [
     }
 
     .entry {
-      grid-template-columns: 3.5rem minmax(0, 1fr);
-    }
-
-    .entry-mark :global(svg) {
-      width: 2.5rem;
-    }
-
-    .entry-facts {
-      grid-column: 2;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .lifecycle,
@@ -337,11 +311,6 @@ const groups = [
   @media (max-width: 34rem) {
     .entry {
       grid-template-columns: 1fr;
-    }
-
-    .entry-mark {
-      grid-auto-flow: column;
-      align-items: center;
     }
 
     .entry-facts {

@@ -1,5 +1,5 @@
 {
-  "polledAt": "2026-12-21",
+  "polledAt": "2026-12-22",
   "source": "https://github.com/foulfoxhacks",
   "repos": [
     {
@@ -11,7 +11,29 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-21T10:17:18Z"
+      "pushedAt": "2026-12-22T03:38:58Z"
+    },
+    {
+      "name": "ExpandVRC-EstimationForVRC",
+      "url": "https://github.com/foulfoxhacks/ExpandVRC-EstimationForVRC",
+      "description": "",
+      "language": "",
+      "homepage": "",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-22T03:34:22Z"
+    },
+    {
+      "name": "MelloCord",
+      "url": "https://github.com/foulfoxhacks/MelloCord",
+      "description": "The most practical cross-platform client mod for Discord (Android, Desktop, Phoenix, & Web), made by a Fox.",
+      "language": "JavaScript",
+      "homepage": "https://mellocord.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-22T02:26:10Z"
     },
     {
       "name": "betteryts",
@@ -22,7 +44,18 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-19T01:08:06Z"
+      "pushedAt": "2026-12-22T00:10:05Z"
+    },
+    {
+      "name": "OpenRadio-Network",
+      "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
+      "description": "A free, open-source, community-powered global radio network for system discovery, live listening, reference data, interactive mapping, receiver sharing, and developer APIs.",
+      "language": "Rust",
+      "homepage": "https://openradio.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-21T19:07:22Z"
     },
     {
       "name": "MelloGram",
@@ -33,7 +66,7 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-17T22:45:25Z"
+      "pushedAt": "2026-12-21T18:37:36Z"
     },
     {
       "name": "betteryts-music",
@@ -56,17 +89,6 @@
       "archived": false,
       "stars": 0,
       "pushedAt": "2026-12-17T18:29:59Z"
-    },
-    {
-      "name": "OpenRadio-Network",
-      "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
-      "description": "A free, open-source, community-powered global radio network for system discovery, live listening, reference data, interactive mapping, receiver sharing, and developer APIs.",
-      "language": "Rust",
-      "homepage": "https://openradio.foulfoxhacks.dev",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-17T18:28:26Z"
     },
     {
       "name": "Rank-Math-for-NextJS",

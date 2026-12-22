@@ -76,11 +76,19 @@ The client secret and refresh token stay Worker secrets; no browser ever sees th
 
 ## Design, themes and display settings
 
-The concept is an exploded view (see `docs/rebuild-2026-12.md` for the audit, the three concepts
-considered and why this one was chosen). The insignia is a fox mask of six machined plates, one per
-project, defined once in `src/lib/insignia.ts`. That geometry drives the header mark, the SVG
-drawings (`src/components/Insignia.astro`) and the Three.js assembly on the home page
-(`src/scripts/scene/`). The bill of materials names each plate and the project it stands for.
+The concept began as an exploded view (see `docs/rebuild-2026-12.md` for the audit, the three
+concepts considered and why this one was chosen). Since 2026-12-22 the words come first: the
+opening and "How I work" quote Sammy's GitHub profile (`src/lib/profile.ts`), and the fox mask of
+six machined plates (`src/lib/insignia.ts`) is only a picture, drawn by the Three.js assembly on
+the home page (`src/scripts/scene/`) and, as unlabelled linework, on the 404 page
+(`src/components/Insignia.astro`). The site's logo is the winking fox (`src/assets/brand/`):
+`npm run brand` (`tools/build-brand-images.mjs`) writes the logo and icon sizes to `public/brand/`
+and, from the built pages' titles and descriptions, one social card per page to `public/og/`.
+Run it after `npm run build` when a page's title or description changes.
+
+The slanted copper and phosphor stripes (`src/components/Stripes.astro`) head the footer and seam
+the home sections. They, the step-in of lists and the recently played strip's scroll are CSS only,
+with scroll-driven animation where supported and nothing moving for reduced motion.
 The site uses no numbering systems (part numbers, numbered navigation or sections, figure or
 revision numbers) and no placeholder copy: things are called by their names.
 

@@ -578,3 +578,59 @@ label {
     word-break: break-all;
   }
 }
+
+/* Lists step in. Each project, principle, capability row, log entry and footer group slides in
+   from the left as it scrolls into view; items that share a row start a step apart, so a row
+   arrives one item after the next. CSS only, and only where scroll-driven animation is supported
+   and motion is welcome: the content is always in the HTML and never waits on script. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.work-item, .collection-row > *, .ledger-row, .principle, .worlds-list > *, .spec-row, .log-changes li, .log-blog li, .footer-cols > div) {
+      animation: step-in var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    :is(.collection-row, .principles, .worlds-list, .footer-cols) > :nth-child(4n + 2) {
+      animation-range: entry 10% entry 100%;
+    }
+
+    :is(.collection-row, .principles, .worlds-list, .footer-cols) > :nth-child(4n + 3) {
+      animation-range: entry 20% cover 30%;
+    }
+
+    :is(.collection-row, .principles, .worlds-list, .footer-cols) > :nth-child(4n + 4) {
+      animation-range: entry 30% cover 36%;
+    }
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(-1.75rem);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A link whose text is a whole address (release notes quote GitHub's compare and pull-request
+   URLs) breaks where it must, so it never widens a phone screen. */
+main :is(p, li, td, dd) a,
+main .prose :is(p, li) {
+  overflow-wrap: anywhere;
+}
+
+/* Tables inside rendered notes (release notes list hashes in Markdown tables) scroll in place. */
+main :is(.release-notes, .prose) table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}

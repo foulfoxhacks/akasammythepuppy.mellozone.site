@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { HANDLE, PERSON_DESCRIPTION, SITE_NAME } from '../lib/profile';
+import { ABOUT_ME, HANDLE, SITE_NAME } from '../lib/profile';
 import { DEVELOPMENT_INTRO, OTHER_REPOSITORIES } from '../lib/about';
 import { AUTHOR, CREATOR_SITE, projects } from '../lib/shared';
 import { absolute, indexableRoutes } from '../lib/seo';
@@ -12,9 +12,9 @@ export const GET: APIRoute = async () => {
   const lines = [
     `# ${SITE_NAME}`,
     '',
-    `> ${AUTHOR} (${HANDLE}) — ${PERSON_DESCRIPTION} ${DEVELOPMENT_INTRO}`,
+    `> ${AUTHOR} (${HANDLE}): ${ABOUT_ME} ${DEVELOPMENT_INTRO}`,
     '',
-    `This is where Sammy's software lives: install guides, known limits and releases. The creator site is ${CREATOR_SITE}/, and both describe the same person.`,
+    `This is where Sammy's software lives: install guides, known limits and releases. Where a project's source is in another project's repository, or is private, its Source link says so on the project page. The creator site is ${CREATOR_SITE}/, and both describe the same person.`,
     '',
     '## Tools',
     '',

@@ -8,7 +8,7 @@ import { TEXT_SIZES, THEMES, TOGGLES } from '../lib/display';
 <dialog aria-labelledby="display-title" class="display-dialog" data-display-dialog>
   <form class="display-form" data-display-form method="dialog">
     <header class="display-head">
-      <h2 id="display-title">Display</h2>
+      <p class="display-title" id="display-title">Display</p>
       <p class="label">Saved in this browser only.</p>
     </header>
     <fieldset>
@@ -97,7 +97,7 @@ import { TEXT_SIZES, THEMES, TOGGLES } from '../lib/display';
     padding: var(--space-5);
   }
 
-  .display-head h2 {
+  .display-head .display-title {
     font-size: var(--text-xl);
     font-stretch: 100%;
   }

@@ -3,7 +3,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { render } from 'astro:content';
 import { SITE_NAME } from '../lib/profile';
-import { PERSON_ID, SOCIAL_CARD, WEBSITE_ID, absolute } from '../lib/seo';
+import { PERSON_ID, WEBSITE_ID, absolute, socialCard } from '../lib/seo';
 import { type Entry, type EntryCollection, entryModified, entryPath, formatDate, isoDay } from '../lib/content';
 
 interface Props {
@@ -31,7 +31,7 @@ const articleNode = {
   keywords: entry.data.keywords.join(', '),
   articleSection: section,
   wordCount: words,
-  image: absolute(SOCIAL_CARD.src),
+  image: absolute(socialCard(path, entry.data.title).src),
   author: { '@id': PERSON_ID },
   publisher: { '@id': PERSON_ID },
   isPartOf: { '@id': WEBSITE_ID },

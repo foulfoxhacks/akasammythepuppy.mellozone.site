@@ -1,7 +1,6 @@
 ---
 // The header on every page: the mark, the sections, display settings and GitHub. On a phone the
 // sections fold behind a Menu button once scripts can run; without scripts they stay visible.
-import Insignia from './Insignia.astro';
 import DisplaySettings from './DisplaySettings.astro';
 import { GITHUB } from '../lib/profile';
 import { CONTACT_HREF, NAV } from '../lib/nav';
@@ -15,7 +14,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
 <header class="site-header">
   <div class="bar frame">
     <a aria-label="foulfoxhacks.dev, home" class="brand" href="/">
-      <Insignia class="brand-mark" />
+      <img alt="" class="brand-mark" decoding="async" height="96" src="/brand/logo-96.webp" width="96" />
       <span class="brand-word">foulfoxhacks<span class="brand-tld">.dev</span></span>
     </a>
     <button aria-controls="site-nav" aria-expanded="false" class="menu-toggle" data-menu-toggle type="button">
@@ -89,10 +88,10 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     margin-right: auto;
   }
 
-  .brand :global(.brand-mark) {
-    width: 1.6rem;
-    height: auto;
-    color: var(--ink-2);
+  .brand-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
   }
 
   .brand-word {

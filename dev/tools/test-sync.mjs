@@ -58,7 +58,7 @@ test('issues keep their number, title, address and label names', () => {
 });
 
 // The reading list keeps titles, https addresses and dates from untrusted feeds, and nothing else.
-import { ItemsFile, SourcesFile, parseFeed, selectItems, text } from './lib/feeds.mjs';
+import { ItemsFile, SourcesFile, bannerOf, parseFeed, selectItems, shareImageOf, text } from './lib/feeds.mjs';
 import { readFile } from 'node:fs/promises';
 
 const articles = { id: 'blog', name: 'Example blog', site: 'https://example.com/blog/', feed: 'https://example.com/rss.xml', topic: 'web', kind: 'articles', projects: [] };
@@ -126,4 +126,22 @@ test('the committed source list and reading list pass their schemas, and every s
   const items = ItemsFile.parse(JSON.parse(await readFile(new URL('../src/data/feed-items.json', import.meta.url), 'utf8')));
   const ids = new Set(sources.sources.map((source) => source.id));
   for (const item of items.items) assert.ok(ids.has(item.source), `${item.url} comes from a listed source`);
+});
+
+test('a feed entry names its banner by Media RSS, an image enclosure or its first image; a page by its share image', () => {
+  const base = 'https://example.com/blog/post';
+  assert.equal(bannerOf('<item><media:content url="https://cdn.example.com/a.jpg" medium="image"/></item>', base), 'https://cdn.example.com/a.jpg');
+  assert.equal(bannerOf('<item><media:content url="https://cdn.example.com/v.mp4" type="video/mp4"/><enclosure url="/b.png" type="image/png"/></item>', base), 'https://example.com/b.png');
+  assert.equal(bannerOf('<item><description>&lt;p&gt;&lt;img src="/c.webp"&gt;</description></item>', base), 'https://example.com/c.webp');
+  assert.equal(bannerOf('<item><description>&lt;img src="http://insecure.example.com/d.jpg"&gt;</description></item>', base), null, 'only https');
+  assert.equal(bannerOf('<item><title>No picture</title></item>', base), null);
+  assert.equal(shareImageOf('<html><head><meta content="https://example.com/og.png" property="og:image"></head><body><img src="/x.png"></body></html>', base), 'https://example.com/og.png');
+  assert.equal(shareImageOf('<head><meta name="twitter:image" content="/tw.png"></head>', base), 'https://example.com/tw.png');
+  assert.equal(shareImageOf('<head></head><body><meta property="og:image" content="https://example.com/late.png"></body>', base), null, 'only the head counts');
+});
+
+test('a written reading list keeps a banner only as a file on this site', () => {
+  const item = { source: 'blog', title: 'T', url: 'https://example.com/p', date: '2026-12-22' };
+  assert.ok(ItemsFile.safeParse({ polledAt: '2026-12-22', about: 'x', sources: [], items: [{ ...item, image: '/reading/0123456789abcdef.webp', imageWidth: 960, imageHeight: 504 }] }).ok);
+  assert.ok(!ItemsFile.safeParse({ polledAt: '2026-12-22', about: 'x', sources: [], items: [{ ...item, image: 'https://cdn.example.com/a.jpg' }] }).ok, 'a remote image address is refused');
 });

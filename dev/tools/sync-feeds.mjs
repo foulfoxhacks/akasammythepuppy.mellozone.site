@@ -5,11 +5,13 @@
 // cannot break the site. When a source fails, its last good entries stay and its row says what
 // went wrong, so a broken feed is visible instead of silently emptying a section. Like every
 // poller here, it always records polledAt (AGENTS.md, rule 13), and npm run check:freshness fails
-// when the list is older than its budget.
+// when the list is older than its budget. Each entry's banner is copied into public/reading/
+// (tools/lib/banners.mjs); an entry whose banner cannot be copied keeps its stripes cover.
 //
 //   npm run sync:feeds
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { BANNER_DIR, copyBanner, removeStaleBanners } from './lib/banners.mjs';
 import { toolFetch } from './lib/http.mjs';
 import { ItemsFile, MAX_FEED_BYTES, SourcesFile, parseFeed, selectItems } from './lib/feeds.mjs';
 
@@ -55,16 +57,41 @@ for (const source of config.sources) {
   }
 }
 
-const items = selectItems(bySource, { today, perRelease: 1, kinds: new Map(config.sources.map((source) => [source.id, source.kind])) });
+const chosen = selectItems(bySource, { today, perRelease: 1, kinds: new Map(config.sources.map((source) => [source.id, source.kind])) });
+
+// Banners, a few at a time. The source's address for the banner is not written to the file.
+await mkdir(BANNER_DIR, { recursive: true });
+const previousByUrl = new Map(previous.items.map((item) => [item.url, item]));
+const items = new Array(chosen.length);
+let next = 0;
+let copied = 0;
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    while (next < chosen.length) {
+      const index = next++;
+      const { banner, ...item } = chosen[index];
+      try {
+        const image = await copyBanner({ ...item, banner }, previousByUrl.get(item.url));
+        items[index] = image ? { ...item, ...image } : item;
+        if (image) copied += 1;
+      } catch (error) {
+        items[index] = item;
+        console.warn(`${item.source}: no banner for ${item.url} (${String(error?.message ?? error).slice(0, 120)})`);
+      }
+    }
+  })
+);
+await removeStaleBanners(items);
+
 const output = ItemsFile.parse({
   polledAt: today,
-  about: 'Written by tools/sync-feeds.mjs from the feeds in feed-sources.json. Titles, addresses and dates only.',
+  about: 'Written by tools/sync-feeds.mjs from the feeds in feed-sources.json. Titles, addresses, dates and banner images only.',
   sources: status,
   items
 });
 await writeFile(OUTPUT, `${JSON.stringify(output, null, 2)}\n`);
 const failed = status.filter((row) => !row.ok).length;
-console.log(`${items.length} entries from ${status.length - failed} of ${status.length} sources; polledAt ${today}.`);
+console.log(`${items.length} entries from ${status.length - failed} of ${status.length} sources, ${copied} with banners; polledAt ${today}.`);
 if (failed === status.length) {
   console.error('::error::Every feed failed; the reading list kept its previous entries.');
   process.exit(1);

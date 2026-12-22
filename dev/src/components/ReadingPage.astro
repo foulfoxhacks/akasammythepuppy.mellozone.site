@@ -1,0 +1,161 @@
+---
+// One reading-list entry's page on this blog: the article's own banner, its title, source and
+// date, and the way to read it on the source. The article itself stays on the source: the feeds
+// give only the title, address, date and banner (AGENTS.md, rule 18), so this page points to it
+// and keeps the reader moving through the rest of the list.
+//
+// These pages are kept out of search (noindex, follow) and out of the sitemap: their words are
+// the source's title, not writing of this site's own.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReadingCard from './ReadingCard.astro';
+import { SITE_NAME } from '../lib/profile';
+import { WEBSITE_ID, absolute } from '../lib/seo';
+import { formatDate } from '../lib/content';
+import { toolPath } from '../lib/tools';
+import config from '../data/feed-sources.json';
+import { READING_ITEMS, type ReadingItem } from '../lib/reading';
+import '../styles/entry.css';
+
+interface Props {
+  item: ReadingItem;
+}
+const { item } = Astro.props;
+const topic = config.topics.find((entry) => entry.id === item.source.topic)?.title ?? 'Reading list';
+const day = formatDate(new Date(`${item.date}T12:00:00Z`));
+const clip = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`);
+const title = `${clip(item.title, 52)} | Reading list`;
+const kind = item.source.kind === 'releases' ? 'release' : 'article';
+const aKind = kind === 'article' ? 'an article' : 'a release';
+const description = clip(`${clip(item.title, 90)}: ${aKind} from ${item.source.name}, in the ${topic.toLowerCase()} part of the ${SITE_NAME} reading list.`, 168);
+
+// Keep reading: the same source first, then the same topic, then the newest from other topics.
+const others = READING_ITEMS.filter((entry) => entry.slug !== item.slug);
+const sameSource = others.filter((entry) => entry.source.id === item.source.id).slice(0, 3);
+const shown = new Set(sameSource.map((entry) => entry.slug));
+const sameTopic = others.filter((entry) => entry.source.topic === item.source.topic && !shown.has(entry.slug)).slice(0, 3);
+sameTopic.forEach((entry) => shown.add(entry.slug));
+const seenTopics = new Set([item.source.topic]);
+const elsewhere: ReadingItem[] = [];
+for (const entry of others) {
+  if (shown.has(entry.slug) || seenTopics.has(entry.source.topic)) continue;
+  seenTopics.add(entry.source.topic);
+  elsewhere.push(entry);
+  if (elsewhere.length === 3) break;
+}
+
+// The article as the source published it, so structured data credits its publisher, not this site.
+const articleNode = {
+  '@type': 'BlogPosting',
+  '@id': `${absolute(item.path)}#source-article`,
+  headline: item.title,
+  url: item.url,
+  datePublished: item.date,
+  inLanguage: 'en',
+  publisher: { '@type': 'Organization', name: item.source.name, url: item.source.site },
+  ...(item.banner ? { image: absolute(item.banner.src) } : {}),
+  isPartOf: { '@id': WEBSITE_ID }
+};
+---
+
+<BaseLayout
+  breadcrumbs={[['Blog', '/blog/'], [clip(item.title, 60), item.path]]}
+  description={description}
+  graph={[articleNode]}
+  keywords={[item.source.name, topic]}
+  noindex
+  title={title}
+>
+  <article class="entry reading-entry">
+    <header class="entry-head frame">
+      <a class="entry-back label" href="/blog/"><span aria-hidden="true">←</span> Back to the blog</a>
+      <h1 class="entry-title">{item.title}</h1>
+      <p class="entry-pill"><time datetime={item.date}>{day}</time></p>
+      <dl class="entry-meta label">
+        <div><dt>From</dt><dd><a href={item.source.site} rel="noopener">{item.source.name}</a></dd></div>
+        <div><dt>Topic</dt><dd>{topic}</dd></div>
+        <div><dt>Kind</dt><dd>{item.source.kind === 'releases' ? 'Release' : 'Article'}</dd></div>
+      </dl>
+      <p class="reading-actions">
+        <a class="action" href={item.url} rel="noopener">Read it on {item.source.name}</a>
+      </p>
+      <div class="entry-share" data-share hidden>
+        <button class="chip" data-share-native hidden type="button">Share</button>
+        <button class="chip" data-share-copy type="button">Copy link</button>
+        <span aria-live="polite" class="label" data-share-status></span>
+      </div>
+    </header>
+    {
+      item.banner && (
+        <figure class="entry-hero frame">
+          <img alt="" decoding="async" fetchpriority="high" height={item.banner.height} src={item.banner.src} width={item.banner.width} />
+          <figcaption class="label reading-credit">Banner from the {kind} on {item.source.name}.</figcaption>
+        </figure>
+      )
+    }
+    <div class="frame reading-note">
+      <p>
+        This is {aKind} from {item.source.name}, one of the feeds on this blog's reading list. It is theirs, and it lives on their site:
+        <a href={item.url} rel="noopener">read the whole {kind} there</a>.
+      </p>
+      {
+        item.source.related.length > 0 && (
+          <p class="card-related label">
+            Related here: {item.source.related.map((project, index) => <>{index > 0 && ' '}<a class="chip" href={toolPath(project.slug)}>{project.name}</a></>)}
+          </p>
+        )
+      }
+    </div>
+    {
+      sameSource.length > 0 && (
+        <section aria-labelledby="same-source-title" class="frame entry-more">
+          <h2 class="entry-more-title" id="same-source-title">More from {item.source.name}</h2>
+          <ol class="cards is-row">{sameSource.map((entry) => <ReadingCard item={entry} />)}</ol>
+        </section>
+      )
+    }
+    {
+      sameTopic.length > 0 && (
+        <section aria-labelledby="same-topic-title" class="frame entry-more">
+          <h2 class="entry-more-title" id="same-topic-title">More in {topic.toLowerCase()}</h2>
+          <ol class="cards is-row">{sameTopic.map((entry) => <ReadingCard item={entry} />)}</ol>
+        </section>
+      )
+    }
+    {
+      elsewhere.length > 0 && (
+        <section aria-labelledby="read-next-title" class="frame entry-more">
+          <h2 class="entry-more-title" id="read-next-title">Read next</h2>
+          <ol class="cards is-row">{elsewhere.map((entry) => <ReadingCard item={entry} />)}</ol>
+          <p class="entry-more-link"><a href="/blog/">The whole reading list</a></p>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<script>
+  import { setupShare } from '../scripts/share';
+  setupShare();
+</script>
+
+<style>
+  .reading-actions {
+    margin-top: var(--space-5);
+  }
+
+  .reading-credit {
+    margin-top: var(--space-2);
+    color: var(--ink-3);
+  }
+
+  .reading-note {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 48rem;
+    padding-block: var(--space-6);
+    font-family: var(--font-read);
+    font-size: var(--text-lg);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+</style>

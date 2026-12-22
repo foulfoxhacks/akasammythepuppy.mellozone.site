@@ -1,16 +1,23 @@
 ---
+// The blog's entries: Sammy's own posts, and a page for each reading-list entry (ReadingPage.astro).
 import EntryPage from '../../components/EntryPage.astro';
+import ReadingPage from '../../components/ReadingPage.astro';
 import { entrySlug, published } from '../../lib/content';
+import { READING_ITEMS } from '../../lib/reading';
 
 export async function getStaticPaths() {
   const entries = await published('blog');
-  return entries.map((entry, index) => ({
+  const posts = entries.map((entry, index) => ({
     params: { slug: entrySlug(entry) },
-    props: { entry, newer: entries[index - 1], older: entries[index + 1] }
+    props: { kind: 'post' as const, entry, newer: entries[index - 1], older: entries[index + 1] }
   }));
+  const own = new Set(posts.map((post) => post.params.slug));
+  const clash = READING_ITEMS.find((item) => own.has(item.slug));
+  if (clash) throw new Error(`The reading-list entry "${clash.title}" would take the address of a post, /blog/${clash.slug}/.`);
+  return [...posts, ...READING_ITEMS.map((item) => ({ params: { slug: item.slug }, props: { kind: 'reading' as const, item } }))];
 }
 
-const { entry, newer, older } = Astro.props;
+const props = Astro.props;
 ---
 
-<EntryPage collection="blog" entry={entry} newer={newer} older={older} />
+{props.kind === 'post' ? <EntryPage collection="blog" entry={props.entry} newer={props.newer} older={props.older} /> : <ReadingPage item={props.item} />}

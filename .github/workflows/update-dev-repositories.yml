@@ -3,7 +3,7 @@ name: Update foulfoxhacks.dev repository list
 # Refreshes dev/src/data/github-repos.json, the public repositories on foulfoxhacks.dev/about/, and
 # dev/src/data/github-projects.json, each reviewed project's releases, issues and repository facts,
 # and dev/src/data/feed-items.json, the reading list on foulfoxhacks.dev/blog/ from the public feeds
-# in dev/src/data/feed-sources.json.
+# in dev/src/data/feed-sources.json, with each entry's banner copied into dev/public/reading/.
 # Like the creator site's pollers it always records polledAt, so a stopped refresh is visible in Git,
 # and it fails when the list is older than its budget.
 on:
@@ -61,7 +61,7 @@ jobs:
       - name: Commit the repository list
         shell: bash
         run: |
-          git add dev/src/data/github-repos.json dev/src/data/github-projects.json dev/src/data/feed-items.json
+          git add dev/src/data/github-repos.json dev/src/data/github-projects.json dev/src/data/feed-items.json dev/public/reading
           if git diff --cached --quiet; then
             echo "Repository list did not change."
             exit 0

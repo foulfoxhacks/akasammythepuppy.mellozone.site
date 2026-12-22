@@ -4,8 +4,11 @@
 // document, and only its title, address and date are kept, as plain text, then checked with
 // ametherian-schema. An entry without a valid https address or a date is dropped, never guessed.
 // No article text is kept: the reading list links to the source, which is the source's own page.
+// The one thing kept besides the title, address and date is the article's banner image, which
+// Sammy approved on 2026-12-22: tools/sync-feeds.mjs copies it onto the site, so a visitor's browser
+// never asks the source for it.
 
-import { array, literal, object, string } from '@foulfoxhacks/ametherian-schema';
+import { array, literal, number, object, string } from '@foulfoxhacks/ametherian-schema';
 
 export const MAX_FEED_BYTES = 3 * 1024 * 1024;
 export const MAX_TITLE = 160;
@@ -38,7 +41,13 @@ export const Item = object({
   source: string({ pattern: ID }),
   title: string({ min: 1, max: MAX_TITLE }),
   url: string({ pattern: /^https:\/\/\S+$/, max: 2048 }),
-  date: string({ pattern: ISO_DAY })
+  date: string({ pattern: ISO_DAY }),
+  /** The banner's address at the source, while syncing only; never written to the file. */
+  banner: string({ pattern: /^https:\/\/\S+$/, max: 2048 }).optional(),
+  /** The banner as copied onto this site, under /reading/, with its size. */
+  image: string({ pattern: /^\/reading\/[a-f0-9]{16}\.webp$/ }).optional(),
+  imageWidth: number({ min: 1, max: 4000 }).optional(),
+  imageHeight: number({ min: 1, max: 4000 }).optional()
 });
 
 export const ItemsFile = object({
@@ -109,6 +118,56 @@ function link(block, base) {
   return null;
 }
 
+const httpsUrl = (raw, base) => {
+  if (!raw) return null;
+  try {
+    const url = new URL(decode(raw.trim()), base);
+    return url.protocol === 'https:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * An entry's banner, as the feed names it: a Media RSS image, an image enclosure, or else the first
+ * image in its summary or content. Only the address is read; nothing of the summary is kept.
+ */
+export function bannerOf(block, base) {
+  const attrValue = (attrs, name) => {
+    const match = attrs.match(new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"|\\b${name}\\s*=\\s*'([^']*)'`, 'i'));
+    return match ? (match[1] ?? match[2]) : '';
+  };
+  for (const [, attrs] of block.matchAll(/<media:(?:content|thumbnail)\b([^>]*)>/gi)) {
+    const medium = attrValue(attrs, 'medium');
+    const type = attrValue(attrs, 'type');
+    if ((medium && medium !== 'image') || (type && !type.startsWith('image/'))) continue;
+    const url = httpsUrl(attrValue(attrs, 'url'), base);
+    if (url) return url;
+  }
+  for (const [, attrs] of block.matchAll(/<enclosure\b([^>]*)>/gi)) {
+    if (!attrValue(attrs, 'type').startsWith('image/')) continue;
+    const url = httpsUrl(attrValue(attrs, 'url'), base);
+    if (url) return url;
+  }
+  const body = decode(field(block, ['content:encoded', 'content', 'description', 'summary']).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'));
+  const img = body.match(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i);
+  return img ? httpsUrl(img[1], base) : null;
+}
+
+/** The page's own share image (Open Graph, then Twitter), from the <head> of an article page. */
+export function shareImageOf(html, base) {
+  const head = String(html).slice(0, 400_000).split(/<\/head>/i)[0];
+  for (const key of ['og:image:secure_url', 'og:image', 'twitter:image', 'twitter:image:src']) {
+    for (const [tag] of head.matchAll(/<meta\b[^>]*>/gi)) {
+      const named = tag.match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+      if (named !== key) continue;
+      const url = httpsUrl(tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1] ?? '', base);
+      if (url) return url;
+    }
+  }
+  return null;
+}
+
 function day(block) {
   const raw = text(field(block, ['pubDate', 'published', 'updated', 'dc:date']));
   const time = Date.parse(raw);
@@ -139,7 +198,8 @@ export function parseFeed(xml, source) {
       if (BARE_VERSION.test(title)) title = `${source.name} ${title}`;
     }
     if (title.length > MAX_TITLE) title = `${title.slice(0, MAX_TITLE - 1).trimEnd()}…`;
-    const checked = Item.safeParse({ source: source.id, title, url, date });
+    const banner = bannerOf(block, url);
+    const checked = Item.safeParse({ source: source.id, title, url, date, ...(banner ? { banner } : {}) });
     if (checked.ok) items.push(checked.value);
   }
   return items.sort((a, b) => b.date.localeCompare(a.date));

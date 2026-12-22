@@ -27,6 +27,8 @@ const meta = (html, key) => attr(html, new RegExp(`<meta[^>]+(?:name|property)="
   ?? html.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]+(?:name|property)="${key}"`))?.[1];
 const canonicalOf = (html) => attr(html, /<link[^>]+href="([^"]+)"[^>]+rel="canonical"/) ?? attr(html, /<link[^>]+rel="canonical"[^>]+href="([^"]+)"/);
 const isIndexable = (html) => /index, follow/.test(meta(html, 'robots') ?? '') && !/noindex/.test(meta(html, 'robots') ?? '');
+/** The reading list's own pages: /blog/<slug>/ pages that describe an article on another site. */
+const isReadingPage = (page) => page.path.startsWith('/blog/') && page.html.includes('#source-article"');
 const decode = (text) => text.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 
 test('the build produced the expected pages', () => {
@@ -202,13 +204,17 @@ test('release feeds are Atom, one per public project plus the site-wide feed, li
   }
 });
 
-test('the blog lists the reading list in HTML, links each entry to its source, and says when the feeds were read', () => {
+test('the blog lists the reading list in HTML, gives each entry a page that links its source, and says when the feeds were read', () => {
   const feed = JSON.parse(readFileSync(new URL('../src/data/feed-items.json', import.meta.url), 'utf8'));
   const blog = pages.find((page) => page.path === '/blog/');
   assert.ok(blog, '/blog/ is built');
+  const readingPages = pages.filter(isReadingPage);
   for (const item of feed.items) {
     const href = item.url.replace(/&/g, '&amp;');
-    assert.ok(blog.html.includes(`href="${href}"`), `${item.url} is linked`);
+    const page = readingPages.find((candidate) => candidate.html.includes(`"url":"${item.url.replace(/[\\"]/g, '\\$&')}"`) || candidate.html.includes(`href="${href}"`));
+    assert.ok(page, `${item.url} has its own page on the blog`);
+    assert.ok(page.html.includes(`href="${href}"`), `${page.path} links the source`);
+    assert.ok(blog.html.includes(`href="${page.path}"`), `/blog/ links ${page.path}`);
   }
   assert.ok(blog.html.includes(`datetime="${feed.polledAt}"`), 'the page states the day the feeds were read');
   if (feed.items.length) {
@@ -233,7 +239,7 @@ test('readers always have somewhere to go next', () => {
   const feed = JSON.parse(readFileSync(new URL('../src/data/feed-items.json', import.meta.url), 'utf8'));
   for (const page of pages.filter((entry) => /^\/(?:blog|changelog)\/[^/]+\/$/.test(entry.path))) {
     assert.ok(page.html.includes('id="read-next-title"'), `${page.path} ends with Read next`);
-    assert.match(page.html, /class="entry-progress"/, `${page.path} has the reading progress bar`);
+    if (!isReadingPage(page)) assert.match(page.html, /class="entry-progress"/, `${page.path} has the reading progress bar`);
   }
   if (feed.items.length) {
     const home = pages.find((page) => page.path === '/');
@@ -248,8 +254,8 @@ test('readers always have somewhere to go next', () => {
 });
 
 test('a blog post picture is on the site and described', () => {
-  for (const page of pages.filter((entry) => entry.path.startsWith('/blog/') && entry.path !== '/blog/')) {
-    for (const [, src, alt] of page.html.matchAll(/<figure class="entry-hero[^"]*"[^>]*>\s*<img alt="([^"]*)"[^>]*src="([^"]+)"/g) ?? []) {
+  for (const page of pages.filter((entry) => entry.path.startsWith('/blog/') && entry.path !== '/blog/' && !isReadingPage(entry))) {
+    for (const [, alt, src] of page.html.matchAll(/<figure class="entry-hero[^"]*"[^>]*>\s*<img alt="([^"]*)"[^>]*src="([^"]+)"/g) ?? []) {
       assert.ok(src.startsWith('/') && existsSync(join(dist, src)), `${page.path}: ${src} exists`);
       assert.ok(alt.length >= 5, `${page.path}: the picture is described`);
     }
@@ -270,4 +276,25 @@ test('the projects ring is drawn over write-ups that are all in the HTML', () =>
   }
   for (const record of focus) assert.ok(home.html.includes(`id="work-${record.slug}"`), `${record.name} has its write-up`);
   assert.equal((home.html.match(/class="work-list"/g) ?? []).length, 0, 'the projects are not listed twice');
+});
+
+test("a reading-list page shows the source's banner from this site, credits it, and stays out of search", () => {
+  const feed = JSON.parse(readFileSync(new URL('../src/data/feed-items.json', import.meta.url), 'utf8'));
+  const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+  const readingPages = pages.filter(isReadingPage);
+  assert.equal(readingPages.length, feed.items.length, 'one page per reading-list entry');
+  for (const page of readingPages) {
+    assert.match(meta(page.html, 'robots') ?? '', /noindex, follow/, `${page.path} is noindex, follow`);
+    assert.ok(!sitemap.includes(`${SITE}${page.path}<`), `${page.path} is not in the sitemap`);
+    for (const [tag] of page.html.matchAll(/<img\b[^>]*>/g)) {
+      const src = attr(tag, /\ssrc="([^"]+)"/);
+      assert.ok(src?.startsWith('/'), `${page.path}: every picture is served from this site (${src})`);
+    }
+  }
+  for (const item of feed.items.filter((entry) => entry.image)) {
+    assert.ok(existsSync(join(dist, item.image)), `${item.image} was copied into the build`);
+    const page = readingPages.find((candidate) => candidate.html.includes(`src="${item.image}"`) && candidate.html.includes('reading-credit'));
+    assert.ok(page, `${item.image} is shown, with its credit, on its entry's page`);
+  }
+  for (const item of feed.items) assert.ok(!('banner' in item), 'the source address of a banner is not kept');
 });

@@ -1,6 +1,6 @@
 {
   "polledAt": "2026-12-22",
-  "about": "Written by tools/sync-feeds.mjs from the feeds in feed-sources.json. Titles, addresses and dates only.",
+  "about": "Written by tools/sync-feeds.mjs from the feeds in feed-sources.json. Titles, addresses, dates and banner images only.",
   "sources": [
     {
       "id": "vrchat-blog",
@@ -110,142 +110,247 @@
   ],
   "items": [
     {
+      "source": "discord-blog",
+      "title": "Discord Update: December 22, 2026",
+      "url": "https://discord.com/blog/discord-update-december-22-2026",
+      "date": "2026-12-22",
+      "image": "/reading/87d67159a1972bbe.webp",
+      "imageWidth": 960,
+      "imageHeight": 384
+    },
+    {
+      "source": "cloudflare-blog",
+      "title": "How we built UDP flood protection for Cloudflare Realtime",
+      "url": "https://blog.cloudflare.com/dos-protection-stun-turn/",
+      "date": "2026-12-22",
+      "image": "/reading/e758e34902196725.webp",
+      "imageWidth": 960,
+      "imageHeight": 304
+    },
+    {
+      "source": "cloudflare-blog",
+      "title": "Introducing Autonomous WAF: The attack is in the pattern",
+      "url": "https://blog.cloudflare.com/autonomous-waf/",
+      "date": "2026-12-22",
+      "image": "/reading/e12c09c1f45ab133.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
+      "source": "uploadvr",
+      "title": "Kaiju Battle Simulator Impressions: Basically Good Mech V Monster Combat",
+      "url": "https://www.uploadvr.com/kaiju-battle-simulator-impressions-basically-good-mech-v-monster-combat/",
+      "date": "2026-12-22",
+      "image": "/reading/72e2235a160b2886.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
+      "source": "cloudflare-blog",
+      "title": "Lessons from the front lines: Defending against AI-powered cyber attacks",
+      "url": "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/",
+      "date": "2026-12-22",
+      "image": "/reading/4d01301b1d80e278.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
+      "source": "road-to-vr",
+      "title": "Meta Brings Photorealistic ‘Hologram’ Avatars to Ray-Ban Display Video Calls",
+      "url": "https://roadtovr.com/meta-photorealistic-avatars-ray-ban-display-vr-glasses/",
+      "date": "2026-12-22",
+      "image": "/reading/66c62663ef45f313.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
+      "source": "github-changelog",
+      "title": "Public monitoring adds alerts for generic patterns",
+      "url": "https://blog.github.com/changelog/2026-12-22-public-monitoring-adds-alerts-for-generic-patterns/",
+      "date": "2026-12-22",
+      "image": "/reading/996f6827bf6d5864.webp",
+      "imageWidth": 960,
+      "imageHeight": 505
+    },
+    {
+      "source": "github-changelog",
+      "title": "Secret scanning adds a detector for Confluent",
+      "url": "https://blog.github.com/changelog/2026-12-22-secret-scanning-adds-a-detector-for-confluent/",
+      "date": "2026-12-22",
+      "image": "/reading/95a94cb2704f25f1.webp",
+      "imageWidth": 960,
+      "imageHeight": 505
+    },
+    {
+      "source": "unity-blog",
+      "title": "What is a roguelike game?",
+      "url": "https://unity.com/blog/what-is-a-roguelike-game",
+      "date": "2026-12-22",
+      "image": "/reading/f4f32e37fa7692be.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
+    },
+    {
       "source": "road-to-vr",
       "title": "‘GTA VI’ Comes to VR in Unofficial Mod (and why you might want to wait)",
       "url": "https://roadtovr.com/gta-vi-pc-vr-mod-quest-3/",
-      "date": "2026-12-21"
+      "date": "2026-12-21",
+      "image": "/reading/634a8f91e4fdbf46.webp",
+      "imageWidth": 960,
+      "imageHeight": 640
     },
     {
       "source": "github-changelog",
       "title": "Claude Opus 5.6 and Claude Sonnet 5.6 in GitHub Copilot",
       "url": "https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/",
-      "date": "2026-12-21"
+      "date": "2026-12-21",
+      "image": "/reading/f210ac39a3d175f1.webp",
+      "imageWidth": 960,
+      "imageHeight": 504
     },
     {
       "source": "github-changelog",
       "title": "Email notification fixes on github.com",
       "url": "https://blog.github.com/changelog/2026-12-21-email-notification-fixes-on-github-com/",
-      "date": "2026-12-21"
+      "date": "2026-12-21",
+      "image": "/reading/650244d1ea43abf1.webp",
+      "imageWidth": 960,
+      "imageHeight": 505
     },
     {
-      "source": "github-changelog",
-      "title": "GPT-Ada is now in private preview for GitHub Copilot",
-      "url": "https://blog.github.com/changelog/2026-12-21-gpt-ada-is-now-in-private-preview-for-github-copilot/",
-      "date": "2026-12-21"
+      "source": "unity-blog",
+      "title": "How Boyoung turned a childhood memory into a game with Unity Spark",
+      "url": "https://unity.com/blog/boyoung-movie-tribute-game-unity-spark",
+      "date": "2026-12-21",
+      "image": "/reading/1c4b930ffba71892.webp",
+      "imageWidth": 960,
+      "imageHeight": 538
     },
     {
       "source": "cloudflare-blog",
       "title": "Introducing global rate limiting",
       "url": "https://blog.cloudflare.com/global-rate-limiting/",
-      "date": "2026-12-21"
-    },
-    {
-      "source": "github-changelog",
-      "title": "Issue timeline preview on by default and draft issue status",
-      "url": "https://blog.github.com/changelog/2026-12-21-issue-timeline-preview-on-by-default-and-draft-issue-status/",
-      "date": "2026-12-21"
+      "date": "2026-12-21",
+      "image": "/reading/e1ac2f73eb91cd74.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "road-to-vr",
       "title": "Road to VR’s Favorite VR Games of 2026",
       "url": "https://roadtovr.com/best-vr-games-2026-quest-3-psvr-2-steamvr/",
-      "date": "2026-12-21"
+      "date": "2026-12-21",
+      "image": "/reading/aa1ec2d28a88e49c.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "threejs",
       "title": "three.js r188",
       "url": "https://github.com/mrdoob/three.js/releases/tag/r188",
-      "date": "2026-12-21"
+      "date": "2026-12-21",
+      "image": "/reading/3c081a80c8b9580d.webp",
+      "imageWidth": 960,
+      "imageHeight": 480
     },
     {
       "source": "vrcfury",
       "title": "VRCFury v1.1563.0",
       "url": "https://github.com/VRCFury/VRCFury/releases/tag/com.vrcfury.vrcfury%2F1.1563.0",
-      "date": "2026-12-21"
+      "date": "2026-12-21",
+      "image": "/reading/edfa45a3e9b5ff07.webp",
+      "imageWidth": 960,
+      "imageHeight": 480
     },
     {
       "source": "vrc-get",
       "title": "vrc-get and ALCOM gui-v1.2.0-beta.8",
       "url": "https://github.com/vrc-get/vrc-get/releases/tag/gui-v1.2.0-beta.8",
-      "date": "2026-12-20"
+      "date": "2026-12-20",
+      "image": "/reading/90c87a01ef8f4954.webp",
+      "imageWidth": 960,
+      "imageHeight": 480
     },
     {
       "source": "uploadvr",
       "title": "CNN’s The Vanishing Edge Takes You To The Top Of The World In Apple Immersive Video",
       "url": "https://www.uploadvr.com/cnns-the-vanishing-edge-takes-you-to-the-top-of-the-world-in-apple-immersive-video/",
-      "date": "2026-12-19"
+      "date": "2026-12-19",
+      "image": "/reading/adbb2100836cc545.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "uploadvr",
       "title": "Meta's Realistic Hologram Avatars Begin Rolling Out On Meta Ray-Ban Display In The US",
       "url": "https://www.uploadvr.com/metas-realistic-hologram-avatars-begin-rolling-out-on-meta-ray-ban-display-in-the-us/",
-      "date": "2026-12-19"
+      "date": "2026-12-19",
+      "image": "/reading/eb810f399856d223.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "flayrah",
       "title": "Three movie reviews, plus less-known upcoming titles for 2027",
       "url": "https://www.flayrah.com/9676/three-movie-reviews-plus-less-known-upcoming-titles-2027",
-      "date": "2026-12-19"
-    },
-    {
-      "source": "uploadvr",
-      "title": "HBO Max, Paramount+, AMC+ & More Arrive On Quest, Peacock Gets 3D Movies",
-      "url": "https://www.uploadvr.com/hbo-max-paramount-amc-more-arrive-on-quest-peacock-gets-3d-movies/",
-      "date": "2026-12-18"
+      "date": "2026-12-19",
+      "image": "/reading/df341c0d29d510db.webp",
+      "imageWidth": 223,
+      "imageHeight": 300
     },
     {
       "source": "unity-blog",
       "title": "How Elm Park Labs used AI to put experts in charge of VR training",
       "url": "https://unity.com/blog/elm-park-labs-vr-training",
-      "date": "2026-12-18"
+      "date": "2026-12-18",
+      "image": "/reading/11566a445cea2ce0.webp",
+      "imageWidth": 960,
+      "imageHeight": 946
     },
     {
       "source": "road-to-vr",
       "title": "New 3D Movies Land on Quest via Peacock as Meta Prepares for VR Glasses",
       "url": "https://roadtovr.com/quest-3d-movies-peacock-app-vr-glasses/",
-      "date": "2026-12-18"
-    },
-    {
-      "source": "cloudflare-blog",
-      "title": "Observing BGP during an RPKI outage",
-      "url": "https://blog.cloudflare.com/bgp-during-rpki-outage/",
-      "date": "2026-12-18"
+      "date": "2026-12-18",
+      "image": "/reading/d4ef243c6a9aea4f.webp",
+      "imageWidth": 960,
+      "imageHeight": 640
     },
     {
       "source": "uploadvr",
       "title": "Real VR Fishing Kicks Off Holiday Event This Week On Quest & PC VR",
       "url": "https://www.uploadvr.com/real-vr-fishing-kicks-off-holiday-event-this-week-on-quest-pc-vr/",
-      "date": "2026-12-18"
-    },
-    {
-      "source": "road-to-vr",
-      "title": "Apple Reportedly Scales Back Vision Pro Sales as Store Availability Vanishes",
-      "url": "https://roadtovr.com/apple-vision-pro-scaled-back-store-availablity-discontinued/",
-      "date": "2026-12-17"
+      "date": "2026-12-18",
+      "image": "/reading/607cd286265a0fcc.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "vrchat-developer-updates",
       "title": "Developer Update - 17 December 2026",
       "url": "https://ask.vrchat.com/t/developer-update-17-december-2026/49720",
-      "date": "2026-12-17"
+      "date": "2026-12-17",
+      "image": "/reading/570f53e2c3291faa.webp",
+      "imageWidth": 690,
+      "imageHeight": 388
     },
     {
       "source": "unity-blog",
       "title": "Difficulty and balancing in video games: What to change",
       "url": "https://unity.com/blog/difficulty-and-balancing-in-video-games",
-      "date": "2026-12-17"
-    },
-    {
-      "source": "unity-blog",
-      "title": "How to design a recognizable character for your video game",
-      "url": "https://unity.com/blog/design-recognizable-video-game-characters",
-      "date": "2026-12-17"
+      "date": "2026-12-17",
+      "image": "/reading/9acbae8b1f7cba61.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "modular-avatar",
       "title": "Modular Avatar 1.20.1",
       "url": "https://github.com/bdunderscore/modular-avatar/releases/tag/1.20.1",
-      "date": "2026-12-17"
+      "date": "2026-12-17",
+      "image": "/reading/61fc303cbe2f3ea1.webp",
+      "imageWidth": 960,
+      "imageHeight": 480
     },
     {
       "source": "flayrah",
@@ -254,184 +359,238 @@
       "date": "2026-12-17"
     },
     {
-      "source": "unity-blog",
-      "title": "Our commitment to meeting you where you work",
-      "url": "https://unity.com/blog/unity-pipeline-meet-you-where-you-work",
-      "date": "2026-12-17"
-    },
-    {
       "source": "discord-blog",
       "title": "Shed the Load: How Discord Sheds the Right Traffic When Things Go Wrong",
       "url": "https://discord.com/blog/how-discord-sheds-the-right-traffic-when-things-go-wrong",
-      "date": "2026-12-17"
-    },
-    {
-      "source": "cloudflare-blog",
-      "title": "A year in milliseconds: 2026 Radar Year in Review",
-      "url": "https://blog.cloudflare.com/radar-2026-year-in-review/",
-      "date": "2026-12-16"
+      "date": "2026-12-17",
+      "image": "/reading/01aa61fa5b855347.webp",
+      "imageWidth": 960,
+      "imageHeight": 384
     },
     {
       "source": "flayrah",
       "title": "Growl: New York City's furry rave party",
       "url": "https://www.flayrah.com/9675/growl-new-york-citys-furry-rave-party",
-      "date": "2026-12-16"
-    },
-    {
-      "source": "cloudflare-blog",
-      "title": "You can't leak an OIDC token your Worker never sees: OIDC bindings for Workers",
-      "url": "https://blog.cloudflare.com/oidc-workers-bindings/",
-      "date": "2026-12-16"
+      "date": "2026-12-16",
+      "image": "/reading/7fc2b4e898e4d10c.webp",
+      "imageWidth": 768,
+      "imageHeight": 511
     },
     {
       "source": "discord-blog",
       "title": "Discord Patch Notes: December 14, 2026",
       "url": "https://discord.com/blog/discord-patch-notes-december-14-2026",
-      "date": "2026-12-14"
+      "date": "2026-12-14",
+      "image": "/reading/f9bb17b69f884e74.webp",
+      "imageWidth": 960,
+      "imageHeight": 384
     },
     {
       "source": "web-dev",
       "title": "New to the web platform in November",
       "url": "https://web.dev/blog/web-platform-11-2026?hl=en",
-      "date": "2026-12-14"
+      "date": "2026-12-14",
+      "image": "/reading/bfbff0c4d8ebd2fe.webp",
+      "imageWidth": 960,
+      "imageHeight": 532
     },
     {
       "source": "flayrah",
       "title": "Red Fox: The sad death of Lt. Fox Vixen",
       "url": "https://www.flayrah.com/9674/red-fox-sad-death-lt-fox-vixen",
-      "date": "2026-12-12"
+      "date": "2026-12-12",
+      "image": "/reading/c4ef12f50efd1793.webp",
+      "imageWidth": 280,
+      "imageHeight": 581
     },
     {
       "source": "astro-blog",
       "title": "Astro 7.5",
       "url": "https://astro.build/blog/astro-750/",
-      "date": "2026-12-10"
+      "date": "2026-12-10",
+      "image": "/reading/1b682eba5cc17768.webp",
+      "imageWidth": 960,
+      "imageHeight": 504
     },
     {
       "source": "search-central",
       "title": "Generative AI performance data and platform properties in the Search Console API",
       "url": "https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms",
-      "date": "2026-12-09"
+      "date": "2026-12-09",
+      "image": "/reading/55da11fe5b4e466e.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "discord-blog",
       "title": "Discover the Checkpoint Lab: Discover Your 2026 Stats & Cook Up a Unique Character",
       "url": "https://discord.com/blog/checkpoint-2026-discover-your-stats-cook-up-a-unique-character",
-      "date": "2026-12-08"
+      "date": "2026-12-08",
+      "image": "/reading/167c5e99af3c6d21.webp",
+      "imageWidth": 960,
+      "imageHeight": 384
     },
     {
       "source": "poiyomi",
       "title": "Poiyomi Toon 10.0.32",
       "url": "https://github.com/poiyomi/PoiyomiToonShader/releases/tag/v10.0.32",
-      "date": "2026-12-06"
+      "date": "2026-12-06",
+      "image": "/reading/96134ec7f48c2a21.webp",
+      "imageWidth": 960,
+      "imageHeight": 480
     },
     {
       "source": "vrchat-developer-updates",
       "title": "Developer Update - 3 December 2026",
       "url": "https://ask.vrchat.com/t/developer-update-3-december-2026/49498",
-      "date": "2026-12-03"
+      "date": "2026-12-03",
+      "image": "/reading/cd772da6bb15585f.webp",
+      "imageWidth": 690,
+      "imageHeight": 388
     },
     {
       "source": "search-central",
       "title": "Deeper insights into your Search generative AI and property group performance in Search Console",
       "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights",
-      "date": "2026-12-01"
+      "date": "2026-12-01",
+      "image": "/reading/13be153ddf090b41.webp",
+      "imageWidth": 960,
+      "imageHeight": 804
     },
     {
       "source": "search-central",
       "title": "How to be heard within the AI search conversation",
       "url": "https://developers.google.com/search/blog/2026/12/the-ai-search-conversation",
-      "date": "2026-12-01"
+      "date": "2026-12-01",
+      "image": "/reading/0245e72fe5b73c83.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "astro-blog",
       "title": "What's new in Astro - November 2026",
       "url": "https://astro.build/blog/whats-new-november-2026/",
-      "date": "2026-11-30"
-    },
-    {
-      "source": "discord-blog",
-      "title": "Black Friday Has Taken Over Discord",
-      "url": "https://discord.com/blog/black-friday-2026",
-      "date": "2026-11-24"
+      "date": "2026-11-30",
+      "image": "/reading/17f14cc5a987039e.webp",
+      "imageWidth": 960,
+      "imageHeight": 504
     },
     {
       "source": "vrchat-developer-updates",
       "title": "Beyond 2e: VRChat Edition Black Friday / Cyber Monday deal!",
       "url": "https://ask.vrchat.com/t/beyond-2e-vrchat-edition-black-friday-cyber-monday-deal/49453",
-      "date": "2026-11-23"
+      "date": "2026-11-23",
+      "image": "/reading/e8c349d3fd40cf36.webp",
+      "imageWidth": 690,
+      "imageHeight": 388
     },
     {
       "source": "creator-companion",
       "title": "Creator Companion 2.5.0 Beta 3",
       "url": "https://github.com/vrchat-community/creator-companion/releases/tag/2.5.0-beta.3",
-      "date": "2026-11-19"
+      "date": "2026-11-19",
+      "image": "/reading/03c5d72204a9f1aa.webp",
+      "imageWidth": 960,
+      "imageHeight": 480
     },
     {
       "source": "vrchat-developer-updates",
       "title": "Developer Update - 19 November 2026",
       "url": "https://ask.vrchat.com/t/developer-update-19-november-2026/49409",
-      "date": "2026-11-19"
+      "date": "2026-11-19",
+      "image": "/reading/97bf9108e3184f37.webp",
+      "imageWidth": 690,
+      "imageHeight": 388
     },
     {
       "source": "search-central",
       "title": "New filtering and reporting capabilities in the Search Analytics API",
       "url": "https://developers.google.com/search/blog/2026/11/search-analytics-api-update",
-      "date": "2026-11-16"
+      "date": "2026-11-16",
+      "image": "/reading/c16df178b3bcf0e7.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "discordjs",
       "title": "discord.js 14.28.1",
       "url": "https://github.com/discordjs/discord.js/releases/tag/14.28.1",
-      "date": "2026-11-03"
+      "date": "2026-11-03",
+      "image": "/reading/75b8f22bb3eb6c2d.webp",
+      "imageWidth": 960,
+      "imageHeight": 480
     },
     {
       "source": "web-dev",
       "title": "New to the web platform in October",
       "url": "https://web.dev/blog/web-platform-10-2026?hl=en",
-      "date": "2026-11-02"
+      "date": "2026-11-02",
+      "image": "/reading/e868f6ac733ef179.webp",
+      "imageWidth": 960,
+      "imageHeight": 531
     },
     {
       "source": "astro-blog",
       "title": "What's new in Astro - October 2026",
       "url": "https://astro.build/blog/whats-new-october-2026/",
-      "date": "2026-10-31"
+      "date": "2026-10-31",
+      "image": "/reading/e5cdfa5a5ad03fb3.webp",
+      "imageWidth": 960,
+      "imageHeight": 504
     },
     {
       "source": "liltoon",
       "title": "lilToon 2.4.1",
       "url": "https://github.com/lilxyzw/lilToon/releases/tag/2.4.1",
-      "date": "2026-10-20"
+      "date": "2026-10-20",
+      "image": "/reading/617e6ff1842b448c.webp",
+      "imageWidth": 960,
+      "imageHeight": 480
     },
     {
       "source": "astro-blog",
       "title": "Astro 7.4",
       "url": "https://astro.build/blog/astro-740/",
-      "date": "2026-10-15"
+      "date": "2026-10-15",
+      "image": "/reading/836c88401e3b8127.webp",
+      "imageWidth": 960,
+      "imageHeight": 504
     },
     {
       "source": "web-dev",
       "title": "Experimental soft navigation metrics now available in CrUX",
       "url": "https://web.dev/blog/crux-experimental-soft-navs?hl=en",
-      "date": "2026-10-13"
+      "date": "2026-10-13",
+      "image": "/reading/3b56cebb819755ad.webp",
+      "imageWidth": 960,
+      "imageHeight": 540
     },
     {
       "source": "web-dev",
       "title": "New to the web platform in September",
       "url": "https://web.dev/blog/web-platform-09-2026?hl=en",
-      "date": "2026-10-02"
+      "date": "2026-10-02",
+      "image": "/reading/065ba1ed222543f6.webp",
+      "imageWidth": 960,
+      "imageHeight": 531
     },
     {
       "source": "bluesky-developers",
       "title": "Using the Content Visibility Declaration",
       "url": "https://bsky.network/blog/content-visibility-declaration",
-      "date": "2026-09-01"
+      "date": "2026-09-01",
+      "image": "/reading/50193abb93fd4607.webp",
+      "imageWidth": 768,
+      "imageHeight": 960
     },
     {
       "source": "bluesky-developers",
       "title": "A Blog for Bluesky Protocol Services",
       "url": "https://bsky.network/blog/welcome",
-      "date": "2026-08-30"
+      "date": "2026-08-30",
+      "image": "/reading/4833c54076d99c50.webp",
+      "imageWidth": 960,
+      "imageHeight": 504
     }
   ]
 }

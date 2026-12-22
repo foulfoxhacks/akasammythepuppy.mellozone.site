@@ -1,6 +1,7 @@
 ---
-// One reading-list entry as a card: a cover in the site's stripes naming the source, the date, the
-// title (opening on the source) and chips for the related projects on this site. The data
+// One reading-list entry as a card: the article's own banner (or, without one, a cover in the
+// site's stripes), the source, the date, the title (opening its page on this blog) and chips for
+// the related projects on this site. The data
 // attributes let the blog filter cards and mark the ones that are new since the last visit.
 import type { ReadingItem } from '../lib/reading';
 import { formatDate } from '../lib/content';
@@ -14,17 +15,25 @@ const day = formatDate(new Date(`${item.date}T12:00:00Z`));
 ---
 
 <li class="reading-card" data-card data-date={item.date} data-kind={item.source.kind} data-topic={item.source.topic}>
-  <a class="card" href={item.url} rel="noopener">
-    <span aria-hidden="true" class:list={['card-cover', `cover-${item.source.topic}`]}>
-      <span class="cover-band cover-band-a"></span>
-      <span class="cover-band cover-band-b"></span>
+  <a class="card" href={item.path}>
+    <span aria-hidden="true" class:list={['card-cover', `cover-${item.source.topic}`, { 'has-banner': item.banner }]}>
+      {
+        item.banner ? (
+          <img alt="" class="card-banner" decoding="async" height={item.banner.height} loading="lazy" src={item.banner.src} width={item.banner.width} />
+        ) : (
+          <>
+            <span class="cover-band cover-band-a"></span>
+            <span class="cover-band cover-band-b"></span>
+          </>
+        )
+      }
       <span class="cover-source">{item.source.name}</span>
       <span class="cover-kind">{item.source.kind === 'releases' ? 'Release' : 'Article'}</span>
     </span>
     <span class="card-body">
       <span class="card-dates"><time class="pill" datetime={item.date}>{day}</time><span class="pill pill-new" data-new-badge hidden>New</span></span>
       <span class="card-title">{item.title}</span>
-      <span class="card-text">On {item.source.name} <span aria-hidden="true">↗</span></span>
+      <span class="card-text">From {item.source.name}</span>
     </span>
   </a>
   {

@@ -7,7 +7,17 @@ import { projects } from './shared';
 
 type SourceConfig = (typeof config.sources)[number];
 export type ReadingSource = SourceConfig & { ok: boolean; lastSuccess?: string; problem?: string; related: Array<{ slug: string; name: string }> };
-export type ReadingItem = { source: ReadingSource; title: string; url: string; date: string };
+export type ReadingItem = {
+  source: ReadingSource;
+  title: string;
+  url: string;
+  date: string;
+  /** Its page on this site, /blog/<slug>/. */
+  slug: string;
+  path: string;
+  /** The article's banner, copied onto this site by the sync (tools/lib/banners.mjs). */
+  banner?: { src: string; width: number; height: number };
+};
 
 /** The day the feeds were last read, as the poller recorded it. */
 export const READING_POLLED = feed.polledAt;
@@ -28,9 +38,29 @@ export const READING_SOURCES: ReadingSource[] = config.sources.map((source) => {
 
 const sourceById = new Map(READING_SOURCES.map((source) => [source.id, source]));
 
-export const READING_ITEMS: ReadingItem[] = feed.items.flatMap((item) => {
+const slugify = (title: string) =>
+  title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 72)
+    .replace(/-+$/, '');
+
+// Each entry's page address comes from its title; a title two sources share takes its source's id.
+const taken = new Set<string>();
+export const READING_ITEMS: ReadingItem[] = feed.items.flatMap((raw) => {
+  const item = raw as typeof raw & { image?: string; imageWidth?: number; imageHeight?: number };
   const source = sourceById.get(item.source);
-  return source ? [{ ...item, source }] : [];
+  if (!source) return [];
+  let slug = slugify(item.title) || source.id;
+  if (taken.has(slug)) slug = `${source.id}-${slug}`.slice(0, 90);
+  const base = slug;
+  for (let n = 2; taken.has(slug); n += 1) slug = `${base}-${n}`;
+  taken.add(slug);
+  const banner = item.image && item.imageWidth && item.imageHeight ? { src: item.image, width: item.imageWidth, height: item.imageHeight } : undefined;
+  return [{ source, title: item.title, url: item.url, date: item.date, slug, path: `/blog/${slug}/`, banner }];
 });
 
 /** Each topic with its entries, newest first, in the order the topics are listed. */

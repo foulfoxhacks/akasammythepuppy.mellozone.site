@@ -1,7 +1,9 @@
 // The home page's motion, choreographed with GSAP. Three movements, each tied to something real:
 //   the wordmark opens from Archivo's narrowest cut to the width that fills its column;
 //   each section's dimension line is drawn across as the section arrives;
-//   spread screenshots drift a few percent inside their frames.
+//   spread screenshots drift a few percent inside their frames;
+//   each section's title and text blocks slide in from the left as they reach the window, so the
+//   lower blocks arrive after, and stack under, the ones above them.
 // Nothing hides content: every element is visible without this script, and with reduced motion
 // none of it runs. Scrolling is never taken over; every movement is scrubbed by the native scroll.
 
@@ -26,6 +28,32 @@ function parallax() {
   }
 }
 
+/** The blocks that slide in: section titles and the text under them. The hero is already on screen. */
+const SLIDES = [
+  'main section:not(.hero) .section-title',
+  '.origin-lead',
+  '.origin-quote',
+  '.origin-story',
+  '.routing-summary',
+  '.principle',
+  '.work-intro',
+  '.collection-note',
+  '.collection-group',
+  '.ledger-row',
+  '.contact-lead',
+  '[data-slide]'
+].join(', ');
+
+function slides() {
+  for (const block of gsap.utils.toArray<HTMLElement>(SLIDES)) {
+    gsap.fromTo(
+      block,
+      { x: -72, autoAlpha: 0 },
+      { x: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: block, start: 'top 94%', end: 'top 68%', scrub: 0.5 } }
+    );
+  }
+}
+
 let context: gsap.Context | null = null;
 
 function start() {
@@ -37,6 +65,7 @@ function start() {
   context = gsap.context(() => {
     dimensions();
     parallax();
+    slides();
   });
 }
 

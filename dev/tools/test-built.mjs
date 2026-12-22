@@ -255,3 +255,19 @@ test('a blog post picture is on the site and described', () => {
     }
   }
 });
+
+test('the projects ring is drawn over write-ups that are all in the HTML', () => {
+  const home = pages.find((page) => page.path === '/');
+  const records = JSON.parse(readFileSync(new URL('../../astro/src/data/projects.json', import.meta.url), 'utf8'));
+  const focus = (Array.isArray(records) ? records : records.projects).filter((record) => record.focus);
+  const panels = [...home.html.matchAll(/<li[^>]*data-orbit-panel[^>]*>/g)].map((match) => match[0]);
+  assert.equal(panels.length, focus.length, 'one write-up per focus project');
+  for (const panel of panels) {
+    assert.doesNotMatch(panel, /\shidden/, 'no write-up is hidden before the ring draws');
+    const image = attr(panel, /data-image="([^"]+)"/);
+    assert.ok(image?.startsWith('/'), 'each plate picture is on the site');
+    assert.ok(existsSync(join(dist, decode(image).split('?')[0])), `${image} was built`);
+  }
+  for (const record of focus) assert.ok(home.html.includes(`id="work-${record.slug}"`), `${record.name} has its write-up`);
+  assert.equal((home.html.match(/class="work-list"/g) ?? []).length, 0, 'the projects are not listed twice');
+});

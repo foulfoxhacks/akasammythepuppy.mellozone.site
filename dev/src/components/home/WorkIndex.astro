@@ -1,16 +1,18 @@
 ---
 // The work, in the two parts of Sammy's GitHub profile README: the projects that best represent
-// the current direction (records marked focus), each presented the way its own media asks for (see
-// presentation() in src/lib/tools.ts), then the rest of the collection as a list by category, then
-// the web work for other projects. Every line is Sammy's, the project record's or GitHub's.
+// the current direction (records marked focus), on a ring of plates drawn with three.js
+// (src/scripts/orbit/) over their write-ups in HTML, then the rest of the collection as a list by
+// category, then the web work for other projects. Without WebGL the write-ups are listed in full. Every line is Sammy's, the project record's or GitHub's.
 import SectionHead from '../SectionHead.astro';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import ProjectImage from '../ProjectImage.astro';
 import { PLATFORMS } from '../../lib/about';
 import { entryFor, releaseChannel } from '../../lib/directory';
 import { formatDate } from '../../lib/content';
 import { projects } from '../../lib/shared';
 import { BUILDING_INTRO, HONEST_LABELS } from '../../lib/profile';
-import { presentation, shortStatus, toolPath } from '../../lib/tools';
+import { shortStatus, toolPath } from '../../lib/tools';
 
 interface Props {
   studies: Array<{ title: string; summary: string; href: string; website: string; websiteLabel: string; status: string }>;
@@ -23,14 +25,17 @@ const HOME_HIDDEN = new Set(['mellocord', 'seo-index-variscripts']);
 const collection = projects.filter((tool) => !focus.includes(tool) && !HOME_HIDDEN.has(tool.slug));
 const categories = [...new Set(collection.map((tool) => tool.category))];
 
-let spreads = 0;
-const works = focus.map((tool) => {
-  const entry = entryFor(tool.slug);
-  const kind = presentation(tool);
-  // Spreads alternate sides; the others keep their own composition.
-  const flipped = kind === 'spread' ? spreads++ % 2 === 1 : false;
-  return { tool, entry, kind, flipped };
-});
+// Each focus project's picture at plate size, for the ring's faces (same-origin, so the canvas can
+// draw it).
+const originals = import.meta.glob<{ default: ImageMetadata }>('../../../../astro/public/assets/images/projects/*.webp', { eager: true });
+const plateImage = async (src: string) => {
+  const file = src.split('/').pop();
+  const original = Object.entries(originals).find(([path]) => path.endsWith(`/${file}`))?.[1].default;
+  return original ? (await getImage({ src: original, width: 720, format: 'webp' })).src : '';
+};
+const plateImages = await Promise.all(focus.map((tool) => plateImage(tool.image)));
+
+const works = focus.map((tool) => ({ tool, entry: entryFor(tool.slug) }));
 ---
 
 <section aria-labelledby="work-title" class="work" id="building">
@@ -39,46 +44,56 @@ const works = focus.map((tool) => {
     <p class="work-intro">{BUILDING_INTRO}</p>
   </div>
 
-  <ol class="work-list">
-    {
-      works.map(({ tool, entry, kind, flipped }) => (
-        <li class:list={['work-item', `is-${kind}`, flipped && 'is-flipped']}>
-          <article aria-labelledby={`work-${tool.slug}`} class="work-article frame">
-            <div class="work-text">
-              <p class="label">
-                {tool.category}
-              </p>
-              <h3 class="work-name" id={`work-${tool.slug}`}>
-                <a href={toolPath(tool.slug)}>{tool.name}</a>
-              </h3>
-              <p class="work-summary">{tool.summary}</p>
-              <dl class="facts work-facts">
-                <div><dt>Status</dt><dd>{shortStatus(tool)}</dd></div>
-                <div><dt>Runs on</dt><dd>{entry.platforms.join(', ')}</dd></div>
-                <div><dt>Written in</dt><dd>{tool.languages.join(', ')}</dd></div>
-                {entry.latest && (
-                  <div>
-                    <dt>Latest</dt>
-                    <dd>{entry.latest.tag}, {releaseChannel(entry.latest).toLowerCase()}, {formatDate(new Date(entry.latest.publishedAt), 'short')}</dd>
-                  </div>
-                )}
-              </dl>
-              <p class="work-actions">
-                <a class="action" href={toolPath(tool.slug)}>Install and docs<span class="visually-hidden"> for {tool.name}</span></a>
-                <a class="action action-quiet" href={tool.repository} rel="noopener">Source<span class="visually-hidden"> of {tool.name} on GitHub</span></a>
-              </p>
-            </div>
-            <figure class="work-media">
-              <div class="work-image" data-parallax={kind === 'spread' ? '' : undefined}>
-                <ProjectImage alt={tool.mediaAlt} sizes={kind === 'detail' ? '(min-width: 48rem) 731px, 100vw' : '(min-width: 62rem) 56vw, 100vw'} src={tool.image} />
-              </div>
-              <figcaption class="label">{tool.mediaKind}. {tool.mediaCaption}</figcaption>
-            </figure>
-          </article>
-        </li>
-      ))
-    }
-  </ol>
+  <div class="orbit" data-orbit>
+    <div aria-hidden="true" class="orbit-stage" data-orbit-stage>
+      <span class="orbit-band orbit-band-a"></span>
+      <span class="orbit-band orbit-band-b"></span>
+      <p class="orbit-hint label">Drag to turn the ring. Click a plate to open it.</p>
+    </div>
+
+    <div class="frame orbit-details">
+      <div aria-label="Choose a project" class="orbit-controls" data-orbit-controls hidden role="group">
+        <button class="chip" data-orbit-step="-1" type="button"><span aria-hidden="true">←</span> Previous</button>
+        <button class="chip" data-orbit-step="1" type="button">Next <span aria-hidden="true">→</span></button>
+      </div>
+      <ol aria-live="polite" class="orbit-panels">
+        {
+          works.map(({ tool, entry }, index) => (
+            <li class="orbit-panel" data-category={tool.category} data-image={plateImages[index]} data-name={tool.name} data-orbit-panel data-slug={tool.slug} data-status={shortStatus(tool)}>
+              <article aria-labelledby={`work-${tool.slug}`} class="orbit-article">
+                <div class="orbit-text">
+                  <p class="label">{tool.category}</p>
+                  <h3 class="work-name" id={`work-${tool.slug}`}>
+                    <a href={toolPath(tool.slug)}>{tool.name}</a>
+                  </h3>
+                  <p class="work-summary">{tool.summary}</p>
+                  <p class="work-actions">
+                    <a class="action" href={toolPath(tool.slug)}>Install and docs<span class="visually-hidden"> for {tool.name}</span></a>
+                    <a class="action action-quiet" href={tool.repository} rel="noopener">Source<span class="visually-hidden"> of {tool.name} on GitHub</span></a>
+                  </p>
+                </div>
+                <dl class="facts work-facts">
+                  <div><dt>Status</dt><dd>{shortStatus(tool)}</dd></div>
+                  <div><dt>Runs on</dt><dd>{entry.platforms.join(', ')}</dd></div>
+                  <div><dt>Written in</dt><dd>{tool.languages.join(', ')}</dd></div>
+                  {entry.latest && (
+                    <div>
+                      <dt>Latest</dt>
+                      <dd>{entry.latest.tag}, {releaseChannel(entry.latest).toLowerCase()}, {formatDate(new Date(entry.latest.publishedAt), 'short')}</dd>
+                    </div>
+                  )}
+                </dl>
+                <figure class="orbit-media">
+                  <ProjectImage alt={tool.mediaAlt} sizes="(min-width: 62rem) 40vw, 100vw" src={tool.image} />
+                  <figcaption class="label">{tool.mediaKind}. {tool.mediaCaption}</figcaption>
+                </figure>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
 
   <div class="frame">
     <section aria-labelledby="collection-title" class="collection" id="projects">
@@ -130,7 +145,215 @@ const works = focus.map((tool) => {
   </div>
 </section>
 
+<script>
+  import { setupOrbit } from '../../scripts/orbit/index';
+  setupOrbit();
+</script>
+
 <style>
+  /* ---------- The projects ring ---------- */
+  /* The section: the drafting grid runs edge to edge behind the ring and its details. */
+  .orbit {
+    position: relative;
+    margin-bottom: var(--space-8);
+    padding-bottom: var(--space-7);
+    border-block: var(--rule);
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: center top;
+  }
+
+  /* The stage is the page itself: no band of its own, only the drafting grid the hero uses, fading
+     out at the edges, so the ring sits in the layout in either theme. */
+  .orbit-stage {
+    position: relative;
+    height: clamp(24rem, 78vh, 50rem);
+    overflow: hidden;
+  }
+
+  .orbit-stage :global(.orbit-canvas) {
+    cursor: grab;
+  }
+
+  .orbit-stage :global(.orbit-canvas:active) {
+    cursor: grabbing;
+  }
+
+  /* The bands are the band's picture until the ring draws its first frame, and stay when WebGL is
+     missing. */
+  .orbit-band {
+    position: absolute;
+    left: -10%;
+    width: 120%;
+    height: 14%;
+    border-block: 3px solid var(--obsidian);
+    transform: rotate(-5deg);
+    transition: opacity 0.8s var(--ease-out);
+  }
+
+  .orbit-band-a {
+    top: 34%;
+    background: var(--copper-bright);
+  }
+
+  .orbit-band-b {
+    top: 50%;
+    background: var(--phosphor);
+  }
+
+  .orbit-stage :global(.orbit-canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.9s var(--ease-out);
+    touch-action: pan-y;
+  }
+
+  .orbit[data-state='live'] .orbit-stage :global(.orbit-canvas) {
+    opacity: 1;
+  }
+
+  .orbit[data-state='live'] .orbit-band {
+    opacity: 0;
+  }
+
+  .orbit-hint {
+    display: none;
+  }
+
+  .orbit[data-state='live'] .orbit-hint {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: var(--space-4);
+    transform: translateX(-50%);
+    margin: 0;
+    width: min(90%, 40rem);
+    color: var(--ink-3);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /* The details. Without the ring every project is listed in full, as cards with their pictures.
+     With it, the panel shows the plate at the front, and the picture is the plate's. */
+  .orbit-panels {
+    display: grid;
+    gap: var(--space-6);
+    margin: 0;
+    padding: var(--space-6) 0 0;
+    list-style: none;
+  }
+
+  .orbit-panel {
+    padding: var(--space-6);
+    border: var(--rule);
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .orbit-panel[hidden] {
+    display: none;
+  }
+
+  .orbit-article {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-5) var(--space-7);
+    align-items: start;
+  }
+
+  .orbit-media {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .orbit-media :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--rule);
+    border-radius: 0.5rem;
+  }
+
+  .orbit-media figcaption {
+    margin-top: var(--space-2);
+    color: var(--ink-3);
+  }
+
+  .orbit[data-state='live'] .orbit-media {
+    display: none;
+  }
+
+  .orbit[data-state='live'] .orbit-details {
+    margin-top: calc(var(--space-7) * -1);
+    position: relative;
+  }
+
+  .orbit[data-state='live'] .orbit-panels {
+    padding-top: var(--space-4);
+  }
+
+  .orbit[data-state='live'] .orbit-panel {
+    animation: orbit-panel-in 0.45s var(--ease-out) both;
+  }
+
+  @keyframes orbit-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  .orbit-controls {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+  }
+
+  .orbit-controls[hidden] {
+    display: none;
+  }
+
+  .orbit-controls button {
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+    min-height: 2.5rem;
+    padding-inline: var(--space-4);
+  }
+
+  @media (max-width: 48rem) {
+    .orbit-stage {
+      height: clamp(18rem, 70vw, 26rem);
+    }
+
+    .orbit-article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .orbit-panel {
+      padding: var(--space-5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-band,
+    .orbit-stage :global(.orbit-canvas) {
+      transition: none;
+    }
+
+    .orbit[data-state='live'] .orbit-panel {
+      animation: none;
+    }
+  }
+
   .work {
     padding-top: var(--space-9);
   }
@@ -193,30 +416,6 @@ const works = focus.map((tool) => {
     }
   }
 
-  .work-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .work-item {
-    border-top: var(--rule);
-  }
-
-  .work-article {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--space-5);
-    row-gap: var(--space-5);
-    padding-block: var(--space-7);
-  }
-
-  .work-text {
-    display: grid;
-    align-content: start;
-    gap: var(--space-4);
-  }
-
   .work-name {
     font-size: var(--display-sm);
     font-weight: 600;
@@ -252,108 +451,6 @@ const works = focus.map((tool) => {
     margin-top: var(--space-2);
   }
 
-  .work-media {
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
-  }
-
-  .work-image {
-    overflow: hidden;
-    border: var(--rule);
-    background: var(--surface);
-  }
-
-  .work-image :global(img) {
-    width: 100%;
-  }
-
-  .work-media figcaption {
-    max-width: 48rem;
-  }
-
-  /* Spread: text on five columns, the screenshot on seven, sides alternating. */
-  .is-spread .work-text {
-    grid-column: 1 / span 4;
-    grid-row: 1;
-  }
-
-  .is-spread .work-media {
-    grid-column: 6 / span 7;
-    grid-row: 1;
-  }
-
-  .is-spread.is-flipped .work-text {
-    grid-column: 9 / span 4;
-  }
-
-  .is-spread.is-flipped .work-media {
-    grid-column: 1 / span 7;
-  }
-
-  .is-spread .work-image :global(img) {
-    /* A little taller than its frame, so the parallax has room to move. */
-    scale: 1.06;
-  }
-
-  /* Drawing: the diagram first, full width on its own plate; the text runs beneath in three parts. */
-  .is-drawing {
-    background: var(--surface);
-  }
-
-  .is-drawing .work-media {
-    grid-column: 2 / span 10;
-    grid-row: 1;
-  }
-
-  .is-drawing .work-image {
-    padding: clamp(0.75rem, 2.5vw, 2.5rem);
-    background: var(--obsidian);
-    border-color: var(--line-strong);
-  }
-
-  .is-drawing .work-text {
-    grid-column: 2 / span 10;
-    grid-row: 2;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr);
-    column-gap: var(--space-6);
-  }
-
-  .is-drawing .work-text > .label,
-  .is-drawing .work-name {
-    grid-column: 1;
-  }
-
-  .is-drawing .work-summary {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-  }
-
-  .is-drawing .work-facts,
-  .is-drawing .work-actions {
-    grid-column: 3;
-  }
-
-  .is-drawing .work-facts {
-    grid-row: 1 / span 2;
-    margin-top: 0;
-  }
-
-  /* Detail: a small capture at its real size, held to the right of a wide text column. */
-  .is-detail .work-text {
-    grid-column: 1 / span 6;
-  }
-
-  .is-detail .work-media {
-    grid-column: 8 / span 5;
-    justify-items: end;
-  }
-
-  .is-detail .work-image {
-    max-width: 731px;
-  }
-
-  /* ---------- Web work ---------- */
   .web-work {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -414,39 +511,6 @@ const works = focus.map((tool) => {
   }
 
   @media (max-width: 62rem) {
-    .is-spread .work-text,
-    .is-spread .work-media,
-    .is-spread.is-flipped .work-text,
-    .is-spread.is-flipped .work-media,
-    .is-drawing .work-text,
-    .is-drawing .work-media,
-    .is-detail .work-text,
-    .is-detail .work-media {
-      grid-column: 1 / -1;
-      grid-row: auto;
-    }
-
-    .is-spread .work-media,
-    .is-detail .work-media {
-      order: -1;
-    }
-
-    .is-drawing .work-text {
-      grid-template-columns: 1fr;
-    }
-
-    .is-drawing .work-text > *,
-    .is-drawing .work-summary,
-    .is-drawing .work-facts,
-    .is-drawing .work-actions {
-      grid-column: 1;
-      grid-row: auto;
-    }
-
-    .is-detail .work-media {
-      justify-items: start;
-    }
-
     .web-work,
     .ledger-row {
       grid-template-columns: 1fr;

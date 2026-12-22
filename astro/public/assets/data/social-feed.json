@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-22T21:19:23.332Z",
+  "generatedAt": "2026-12-22T22:20:14.729Z",
   "polledAt": "2026-12-22",
   "itemCount": 16,
   "sources": {
@@ -77,20 +77,6 @@
       "imageWidth": 450,
       "imageHeight": 1000,
       "imageAlt": "Bluesky preview: Hanging over on tiktok wanted to invite y'all: tiktok.com/@akasammythe..."
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4vun2jphc2x",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "tiktok.com/@akasammythe...",
-      "text": "tiktok.com/@akasammythe...",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4vun2jphc2x",
-      "published": "2026-12-18T01:44:28.055Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-daf072bcb7917d48a1.webp",
-      "imageWidth": 566,
-      "imageHeight": 1000,
-      "imageAlt": "Bluesky preview: tiktok.com/@akasammythe..."
     },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4nmlyj7x22r",
@@ -190,6 +176,20 @@
       "imageWidth": 1000,
       "imageHeight": 525,
       "imageAlt": "Bluesky preview: Check out @RealPHYXNMusic: @RealPHYXNMusic on YouTube, SoundCloud, Apple Music, and Amazon, Ti…"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4e6sttcvk2f",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "www.npmjs.com/~akasammythe...",
+      "text": "www.npmjs.com/~akasammythe...",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4e6sttcvk2f",
+      "published": "2026-12-11T00:58:44.486Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
     },
     {
       "id": "IbX5Z8ZDJHM",

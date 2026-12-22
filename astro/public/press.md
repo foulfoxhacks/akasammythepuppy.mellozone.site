@@ -40,7 +40,7 @@ His public projects include SEO-INDEX VariScripts, PearConnect, TikCord Presence
 The [project reference hub](https://akasammythepuppy.me/projects/) includes setup instructions, source evidence, licenses, and review dates.
 
 - [SEO-INDEX VariScripts](https://foulfoxhacks.dev/tools/seo-index-variscripts/): Cross-platform scripts for indexing checks and technical search diagnostics. [SEO-INDEX repository](https://github.com/foulfoxhacks/SEO-INDEX-VariScripts).
-- [PearConnect](https://foulfoxhacks.dev/tools/pearconnect/): A song-request bridge connecting livestream platforms with Pear Desktop. [PearConnect repository](https://github.com/foulfoxhacks/PearConnect-Song-Requests).
+- [PearConnect](https://foulfoxhacks.dev/tools/pearconnect/): A song-request bridge connecting livestream platforms with Pear Desktop. [PearConnect repository](https://github.com/foulfoxhacks/betteryts).
 - [TikCord Presence](https://foulfoxhacks.dev/tools/tikcord/): A bridge between TikTok LIVE and Discord Rich Presence. [TikCord repository](https://github.com/foulfoxhacks/TikCord-Presence).
 - [UnityCord Presence](https://foulfoxhacks.dev/tools/unitycord/): Discord Rich Presence for Unity and VRChat Creator Companion workflows. [UnityCord repository](https://github.com/foulfoxhacks/UnityCord-Presence).
 - [Rank Math for Next.js](https://foulfoxhacks.dev/tools/rank-math-nextjs/): An independent Next.js App Router port of the Rank Math SEO interface and runtime. [Rank Math for Next.js repository](https://github.com/foulfoxhacks/Rank-Math-for-NextJS).

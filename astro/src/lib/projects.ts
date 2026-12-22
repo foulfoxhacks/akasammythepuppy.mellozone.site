@@ -11,7 +11,7 @@ export const sourceLink = (project: typeof records[number], file = 'README.md') 
 export const projects = records.map(project => ({
   ...project,
   image: `/assets/images/projects/${project.slug}-${(project as { imageDate?: string }).imageDate ?? '20260907'}.webp`,
-  imageWidth: project.slug === 'tikcord' ? 731 : 1440,
-  imageHeight: project.slug === 'tikcord' ? 496 : project.slug === 'pearconnect' ? 955 : 1000,
+  imageWidth: (project as { imageWidth?: number }).imageWidth ?? (project.slug === 'tikcord' ? 731 : 1440),
+  imageHeight: (project as { imageHeight?: number }).imageHeight ?? (project.slug === 'tikcord' ? 496 : project.slug === 'pearconnect' ? 955 : 1000),
 }));
 export type Project = typeof projects[number];

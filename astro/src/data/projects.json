@@ -1,5 +1,412 @@
 [
   {
+    "slug": "betteryts",
+    "name": "BetterYTS",
+    "focus": true,
+    "searchTitle": "BetterYTS: ad-free YouTube search API and VRChat links",
+    "category": "Media and VRChat",
+    "summary": "An ad-free YouTube search API, a web front page and VRChat-ready search links, running on one Cloudflare Worker.",
+    "problem": "YouTube search results carry ad slots, promoted videos and filler shelves, and a VRChat video player cannot search at all. BetterYTS strips the ads and promotions from search results, serves them as a page and a JSON API, and turns a search into a link a VRChat player can play.",
+    "status": "Available · beta site",
+    "statusDetail": "The search page, JSON API and VRChat redirect links are available. Community plugins are in beta, and sign-in with Google, Spotify and TikTok is limited to tester accounts until each provider approves the app. The README keeps a status table for every feature.",
+    "repository": "https://github.com/foulfoxhacks/betteryts",
+    "commit": "135721600f4585066399081dff955480af2ffa45",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "TypeScript",
+      "JavaScript"
+    ],
+    "platforms": [
+      "Web",
+      "Cloudflare Workers",
+      "VRChat"
+    ],
+    "keywords": [
+      "BetterYTS",
+      "ad-free YouTube search",
+      "YouTube search API",
+      "VRChat video links",
+      "SponsorBlock",
+      "Cloudflare Workers"
+    ],
+    "features": [
+      "Search YouTube without ad slots, promoted videos, Shorts shelves or filler shelves; every response reports what it removed.",
+      "Paste a search link into a VRChat video player and it plays the top result; open the same link in a browser and you get the results page.",
+      "Query a JSON API for search, video details, playlists, channels and autocomplete, with an OpenAPI 3.1 spec.",
+      "See SponsorBlock segments, DeArrow titles and Return YouTube Dislike counts alongside a video.",
+      "Keep playlists, a queue and history in your own browser, run watch parties, and export ProTV playlist files."
+    ],
+    "requirements": [
+      "Nothing to install to use it: open yts.foulfoxhacks.dev in a browser or paste a link into a video player.",
+      "In VRChat, players need Allow Untrusted URLs turned on (Settings, Comfort & Safety), as with any custom search domain.",
+      "To self-host: Node.js 22.23+ or 24.22+, the cf CLI, and a Cloudflare account with your own domain."
+    ],
+    "installIntro": "Use the hosted site, or run your own copy on Cloudflare Workers:",
+    "install": "git clone https://github.com/foulfoxhacks/betteryts.git\ncd betteryts\nnpm install\nnpm run dev        # http://localhost:5173\nnpm test\n# Deploy to your own Cloudflare account:\nnpm run deploy",
+    "installNote": "Google, Spotify and TikTok sign-in need their own keys and hide themselves when the keys are not set. Secrets are set with the cf CLI and never committed.",
+    "limitations": [
+      "\"Ad-free\" applies to search results. Videos still play from YouTube, and YouTube can show its own ads inside the embedded player.",
+      "Captions and transcripts need an attestation token that server-side code cannot produce, so BetterYTS shows YouTube's own captions instead of faking them.",
+      "Not affiliated with YouTube or Google. If YouTube changes its InnerTube client, searches can fail until the client version is updated."
+    ],
+    "docs": [
+      {
+        "label": "README: endpoints, status and deployment",
+        "path": "README.md"
+      },
+      {
+        "label": "VRChat install guide",
+        "path": "docs/vrchat-install.md"
+      },
+      {
+        "label": "VRChat in-world protocol",
+        "path": "docs/vrchat-protocol.md"
+      }
+    ],
+    "website": "https://yts.foulfoxhacks.dev/",
+    "websiteLabel": "Open BetterYTS",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "licenseNote": "The code is MIT. SponsorBlock and DeArrow data are CC BY-NC-SA 4.0, and dislike estimates come from Return YouTube Dislike.",
+    "releasePath": "CHANGELOG.md",
+    "releaseLabel": "Changelog",
+    "releaseNote": "The same repository now holds BetterYTS Stream, the successor to PearConnect, and PearConnect itself under apps/pearconnect.",
+    "mediaKind": "Website screenshot",
+    "mediaAlt": "BetterYTS front page with the search box and example searches",
+    "mediaCaption": "The BetterYTS front page at yts.foulfoxhacks.dev, captured December 21, 2026.",
+    "mediaSource": "https://yts.foulfoxhacks.dev/",
+    "imageDate": "20261221",
+    "imageWidth": 1440,
+    "imageHeight": 900,
+    "related": [
+      "betteryts-music",
+      "betteryts-vrchat",
+      "pearconnect"
+    ],
+    "releases": []
+  },
+  {
+    "slug": "mellogram",
+    "name": "MelloGram",
+    "focus": true,
+    "searchTitle": "MelloGram: a customisable Telegram client in Rust",
+    "category": "Desktop and mobile apps",
+    "summary": "A customisable Telegram client for Windows, Linux and Android, written in Rust, with a plugin manager, themes, QuickCSS and backup built in.",
+    "problem": "Client mods for chat apps usually patch the official client and break when it updates. MelloGram brings the plugin manager, themes, QuickCSS and backup of a client mod to Telegram as a client of its own instead of a patch.",
+    "status": "Preview · 0.1",
+    "statusDetail": "The README describes what is in 0.1. CI builds Linux packages, Windows installers and an Android APK, and GitHub publishes them as numbered builds.",
+    "repository": "https://github.com/foulfoxhacks/MelloGram",
+    "commit": "b159c9c3eaa1b270c5e9369e242d2710c2825ece",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "Rust",
+      "JavaScript"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "Android"
+    ],
+    "keywords": [
+      "MelloGram",
+      "Telegram client",
+      "Telegram client mod",
+      "Rust",
+      "Tauri",
+      "plugins and themes"
+    ],
+    "features": [
+      "Manage plugins with search, filters, generated settings panels and dependency handling; a crashing plugin is isolated and paused.",
+      "Use 30 built-in plugins, each declaring its permissions, such as Link Scrubber, Message History, Secret Guard and Chat Export.",
+      "Style chats in the Appearance Studio, install themes, and edit CSS live with QuickCSS.",
+      "Switch between whole setups with workspaces, and share one as a profile file that is inspected before import.",
+      "Lock the app with a PIN, blur private content with Privacy Mode, and back up everything except your Telegram credentials to one file."
+    ],
+    "requirements": [
+      "Your own Telegram API ID and hash from my.telegram.org.",
+      "To build: Rust 1.80 or newer and the Tauri system dependencies; WebView2 on Windows, WebKitGTK on Linux.",
+      "For Android builds, the Android SDK, NDK and the Android Rust targets."
+    ],
+    "installIntro": "Download a build from the releases page, or build the desktop app from source:",
+    "install": "git clone https://github.com/foulfoxhacks/MelloGram.git\ncd MelloGram/mellogram\ncargo install tauri-cli --version \"^2\" --locked\ncd app/src-tauri\ncargo tauri dev\n# Installers for this platform:\n# cargo tauri build",
+    "installNote": "On first run, paste your API ID and hash, then sign in with your phone number, the code Telegram sends and your two-step password. Keep telegram.session private: it is your login.",
+    "limitations": [
+      "Unofficial and not affiliated with Telegram.",
+      "Release APKs are unsigned and must be signed before Android will install them; use a debug build for local testing.",
+      "MelloID public profiles need your own BotFather, GitHub and Discord OAuth credentials and a domain before they can be deployed."
+    ],
+    "docs": [
+      {
+        "label": "README: features, architecture and building",
+        "path": "README.md"
+      },
+      {
+        "label": "Changelog",
+        "path": "CHANGELOG.md"
+      },
+      {
+        "label": "Security policy",
+        "path": "SECURITY.md"
+      }
+    ],
+    "website": "https://mellogram.foulfoxhacks.dev/",
+    "websiteLabel": "Visit the MelloGram site",
+    "license": "GPL-3.0",
+    "licensePath": "LICENSE",
+    "licenseNote": "GPL-3.0-or-later. The README states MelloGram is an independent implementation with no Vencord or Telegram Desktop code.",
+    "releasePath": "CHANGELOG.md",
+    "releaseLabel": "Changelog",
+    "releaseNote": "Recent builds add MelloRPC, an opt-in local presence bridge compatible with Discord Rich Presence, and the MelloID profile studio.",
+    "mediaKind": "Website screenshot",
+    "mediaAlt": "MelloGram website with Android and desktop downloads",
+    "mediaCaption": "The MelloGram site at mellogram.foulfoxhacks.dev, captured December 21, 2026.",
+    "mediaSource": "https://mellogram.foulfoxhacks.dev/",
+    "imageDate": "20261221",
+    "imageWidth": 1440,
+    "imageHeight": 900,
+    "related": [
+      "mellocord"
+    ],
+    "releases": []
+  },
+  {
+    "slug": "mellocord",
+    "name": "MelloCord",
+    "focus": true,
+    "searchTitle": "MelloCord: Discord client mod for desktop and Android",
+    "category": "Desktop and mobile apps",
+    "summary": "A Discord client mod for the desktop app, Discord Phoenix and Android, with one set of plugins and settings that moves between them.",
+    "problem": "Discord client mods have lived on the desktop, so plugins and settings stop at the phone. MelloCord runs the same plugins and settings on the desktop app and on Android, and carries a profile between them.",
+    "status": "Available · Phoenix in development",
+    "statusDetail": "The site marks the desktop app (Windows, macOS, Linux) and both Android methods as available. Attaching to Discord Phoenix is still being reverse-engineered; its native plugin API and profile import are done.",
+    "repository": "https://github.com/foulfoxhacks/MelloCord",
+    "commit": "22e4f103ab53a4a1955f946fb1bda61e74dfb565",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "JavaScript",
+      "TypeScript",
+      "Kotlin",
+      "Rust"
+    ],
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux",
+      "Android"
+    ],
+    "keywords": [
+      "MelloCord",
+      "Discord client mod",
+      "Vencord fork",
+      "Discord Android mod",
+      "Discord Phoenix"
+    ],
+    "features": [
+      "Run plugins on the desktop app (stable, PTB and Canary) and on Android, with or without root.",
+      "Export plugins, settings and Quick CSS with /mellocord-export and load them on Android or in the Phoenix loader.",
+      "Get Keyword Alerts for a word or regex, and bookmark messages to search later with /bookmarks.",
+      "Use Vencord userplugins unchanged: MelloCord keeps the Vencord plugin API.",
+      "Block Discord's analytics and crash tracking out of the box."
+    ],
+    "requirements": [
+      "The Discord app you already have: MelloCord patches it and never ships a copy of Discord.",
+      "On macOS and Linux, Node.js and pnpm to build from source.",
+      "On Android, the MelloCord Manager, plus LSPosed (root) or LSPatch (no root)."
+    ],
+    "installIntro": "On Windows, the site's installer closes Discord, installs MelloCord and keeps a backup of Discord's original files. Run it in PowerShell:",
+    "install": "irm https://mellocord.foulfoxhacks.dev/install.ps1 | iex\n# macOS and Linux, from the desktop source archive:\n# unzip mellocord-desktop-src.zip -d mellocord && cd mellocord\n# pnpm install --frozen-lockfile\n# pnpm build\n# pnpm inject",
+    "installNote": "The site has the PTB, Canary and uninstall commands, the Android steps for each method, and the source archive next to every download.",
+    "limitations": [
+      "Client mods break Discord's Terms of Service. Use them at your own risk.",
+      "Discord Phoenix cannot run JavaScript plugins, and attaching to the running Phoenix app is not released yet.",
+      "Not affiliated with Discord or with Vencord."
+    ],
+    "docs": [
+      {
+        "label": "README: repository layout",
+        "path": "README.md"
+      }
+    ],
+    "website": "https://mellocord.foulfoxhacks.dev/",
+    "websiteLabel": "Visit the MelloCord site",
+    "license": "GPL-3.0",
+    "licensePath": "README.md",
+    "licenseNote": "The MelloCord site publishes it as free software under the GPL-3.0 or later, as a fork of Vencord by Vendicated and contributors. The repository at the reviewed commit has no root LICENSE file.",
+    "releaseNote": "Downloads are published on the MelloCord site, with the source next to each binary.",
+    "mediaKind": "Website screenshot",
+    "mediaAlt": "MelloCord website: Discord, your way, everywhere you use it",
+    "mediaCaption": "The MelloCord site at mellocord.foulfoxhacks.dev, captured December 21, 2026.",
+    "mediaSource": "https://mellocord.foulfoxhacks.dev/",
+    "imageDate": "20261221",
+    "imageWidth": 1440,
+    "imageHeight": 900,
+    "related": [
+      "mellogram",
+      "unitycord"
+    ],
+    "releases": []
+  },
+  {
+    "slug": "expandvrc",
+    "name": "ExpandVRC Companion",
+    "focus": true,
+    "searchTitle": "ExpandVRC Companion: one companion app for VRChat",
+    "category": "Media and VRChat",
+    "summary": "One companion application for VRChat: OSC and avatar control, social history, media, speech, overlays, devices and automation sharing one runtime.",
+    "problem": "A VRChat regular ends up running a social tracker, an OSC router, a chatbox tool, a transcriber, an overlay and more, each with its own settings and permissions. ExpandVRC puts those modules on one runtime with one settings model, one permission center and one automation engine.",
+    "status": "Preview · Windows 0.1.4",
+    "statusDetail": "An early preview for 64-bit Windows 10 and 11. The download page says much of it has only been tested on one PC: installing, updating, uninstalling, and OSC, automations and hotkeys with VRChat running on Windows 11.",
+    "repository": "https://github.com/foulfoxhacks/ExpandVRC-Feedback",
+    "commit": "d44a0a3c8b2969ad15c19549f17bdd90380743ed",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "Rust"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "keywords": [
+      "ExpandVRC",
+      "VRChat companion app",
+      "VRChat OSC",
+      "avatar control",
+      "VRChat automation"
+    ],
+    "features": [
+      "Run modules on one shared core that owns storage, events, profiles and permissions, instead of separate apps.",
+      "Read the same state from the desktop app, the VR overlay and your browser through one command gateway.",
+      "See what every module needs before it runs: microphone, activity history, photos, haptics and VRChat sign-in are off until you turn them on.",
+      "Work alongside trackers, haptics and runtimes, which keep their own software."
+    ],
+    "requirements": [
+      "64-bit Windows 10 or 11.",
+      "Microsoft Edge WebView2, which Windows 11 includes; ExpandVRC says if it is missing.",
+      "VRChat, for OSC, automations and hotkeys."
+    ],
+    "installIntro": "Download the installer from the ExpandVRC site. It installs for your Windows account only and needs no administrator rights. Before running it, compare its hash with the SHA-256 checksum on the download page:",
+    "install": "Get-FileHash ExpandVRC-Setup-0.1.4.exe",
+    "installNote": "The installer is not signed yet, so Windows may warn about an unknown publisher. ExpandVRC checks for new versions once a day but never updates itself; install new versions over the old one.",
+    "limitations": [
+      "Nothing is finished. Every capability on the site is labelled with its real status.",
+      "Not yet tested on Windows 10, with a VR headset or with real haptic devices.",
+      "The application source is not public. The public repository is for problem reports and suggestions.",
+      "Independent project, not affiliated with VRChat Inc."
+    ],
+    "docs": [
+      {
+        "label": "How to report a problem or suggest something",
+        "path": "README.md"
+      },
+      {
+        "label": "Security policy",
+        "path": "SECURITY.md"
+      }
+    ],
+    "website": "https://expandvrc.foulfoxhacks.dev/",
+    "websiteLabel": "Visit the ExpandVRC site",
+    "license": "Not open source",
+    "licensePath": "README.md",
+    "licenseNote": "The application source is not published, and the feedback repository grants no license. The download is free.",
+    "releaseNote": "Version 0.1.4 is the current Windows preview on the download page.",
+    "mediaKind": "Website screenshot",
+    "mediaAlt": "ExpandVRC website: one companion for the VRChat ecosystem",
+    "mediaCaption": "The ExpandVRC site at expandvrc.foulfoxhacks.dev, captured December 21, 2026.",
+    "mediaSource": "https://expandvrc.foulfoxhacks.dev/",
+    "imageDate": "20261221",
+    "imageWidth": 1440,
+    "imageHeight": 900,
+    "related": [
+      "betteryts-vrchat",
+      "unitycord"
+    ],
+    "releases": []
+  },
+  {
+    "slug": "openradio-network",
+    "name": "OpenRadio Network",
+    "focus": true,
+    "searchTitle": "OpenRadio Network: open radio directory and API",
+    "category": "Radio & SDR",
+    "summary": "A free, open-source, community-powered radio network for system discovery, live listening, reference data, mapping, receiver sharing and developer APIs.",
+    "problem": "Radio information and listening are split across directories, streaming services, scanner-programming tools and government records, and much of it sits behind subscriptions and closed interfaces. OpenRadio aims to make the core of it open: searchable reference data, an API without a paywall, and community stewardship with provenance.",
+    "status": "Early · Ohio pilot",
+    "statusDetail": "Working and tested: the read-only API, server-rendered directory pages for an Ohio pilot, SDRTrunk v4 playlist tools, the source-licensing policy engine and the PostGIS schema. The README marks everything else as the plan.",
+    "repository": "https://github.com/foulfoxhacks/OpenRadio-Network",
+    "commit": "e6aa2e972667ee203456b7113d6e1f3ab4f5df31",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "Rust"
+    ],
+    "platforms": [
+      "Web",
+      "Linux",
+      "Windows"
+    ],
+    "keywords": [
+      "OpenRadio Network",
+      "radio directory",
+      "scanner frequencies",
+      "talkgroups",
+      "SDRTrunk playlists",
+      "open radio API"
+    ],
+    "features": [
+      "Browse server-rendered directory pages of documented radio systems, sites, frequencies and talkgroups.",
+      "Query a read-only API that filters records by their source-licensing policy.",
+      "Generate and validate SDRTrunk v4 playlists.",
+      "Store geographic records in a PostGIS schema built for countries, regions and local areas from the start."
+    ],
+    "requirements": [
+      "Rust and Cargo to build and test the workspace.",
+      "PostgreSQL with PostGIS for the geographic schema."
+    ],
+    "installIntro": "Run the tests and the API locally:",
+    "install": "git clone https://github.com/foulfoxhacks/OpenRadio-Network.git\ncd OpenRadio-Network\ncargo test --workspace\ncargo run -p openradio-api      # http://127.0.0.1:8080",
+    "installNote": "ROADMAP.md says which parts are built and which are planned.",
+    "limitations": [
+      "Most of the README describes the intended product. A feature is not implemented until working code, tests, documentation and operational evidence are published.",
+      "The Ohio pilot has 88 counties inventoried and none assessed yet.",
+      "No partnership, third-party license or feed authorization is implied."
+    ],
+    "docs": [
+      {
+        "label": "README: vision and architecture",
+        "path": "README.md"
+      },
+      {
+        "label": "Roadmap and implementation status",
+        "path": "ROADMAP.md"
+      },
+      {
+        "label": "Contributing",
+        "path": "CONTRIBUTING.md"
+      },
+      {
+        "label": "Security policy",
+        "path": "SECURITY.md"
+      }
+    ],
+    "website": "https://openradio.foulfoxhacks.dev/",
+    "websiteLabel": "Open the directory",
+    "license": "AGPL-3.0",
+    "licensePath": "LICENSE",
+    "licenseNote": "The repository is AGPL-3.0; its LICENSES folder holds the terms for other material.",
+    "releasePath": "CHANGELOG.md",
+    "releaseLabel": "Changelog",
+    "releaseNote": "No releases yet; CHANGELOG.md records changes to the workspace.",
+    "mediaKind": "Website screenshot",
+    "mediaAlt": "OpenRadio website: radio information, open to everyone, with a search box and a map",
+    "mediaCaption": "The OpenRadio directory at openradio.foulfoxhacks.dev, captured December 21, 2026.",
+    "mediaSource": "https://openradio.foulfoxhacks.dev/",
+    "imageDate": "20261221",
+    "imageWidth": 1440,
+    "imageHeight": 900,
+    "related": [
+      "sdrnova-t25"
+    ],
+    "releases": []
+  },
+  {
     "slug": "seo-index-variscripts",
     "name": "SEO-INDEX VariScripts",
     "searchTitle": "SEO-INDEX VariScripts: Technical SEO & Indexing Toolkit",
@@ -11,16 +418,56 @@
     "repository": "https://github.com/foulfoxhacks/SEO-INDEX-VariScripts",
     "commit": "88f9103ad290cc32784b877f05d23e26582c2a76",
     "reviewed": "2026-09-07",
-    "languages": ["Python", "PowerShell", "Shell", "JavaScript"],
-    "platforms": ["Windows", "macOS", "Linux"],
-    "keywords": ["SEO-INDEX VariScripts", "technical SEO diagnostics", "internal link graph", "crawler access", "Sammy The Femboy Puppy"],
-    "features": ["Page Quality Audit checks page metadata, crawl eligibility, images, accessibility signals, response headers and JSON-LD.", "Internal Link Graph reports click depth, dead ends, orphan candidates, duplicate titles and links to broken or redirected pages.", "Redirect Lab, Crawler Access Matrix, Hreflang Auditor, Canonical Guard and Sitemap Doctor provide focused investigations.", "Export JSON and Markdown evidence, or explore the standalone HTML link graph.", "Run a loopback-only workbench with a session token and bounded, host-scoped audit requests."],
-    "requirements": ["Use the launcher for Windows, macOS or Linux. The repository documents a dependency-light Python engine and tests Python 3.10–3.14.", "Review installation scripts before running them. Restrict crawls to sites you own or are authorized to test."],
+    "languages": [
+      "Python",
+      "PowerShell",
+      "Shell",
+      "JavaScript"
+    ],
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "keywords": [
+      "SEO-INDEX VariScripts",
+      "technical SEO diagnostics",
+      "internal link graph",
+      "crawler access",
+      "Sammy The Femboy Puppy"
+    ],
+    "features": [
+      "Page Quality Audit checks page metadata, crawl eligibility, images, accessibility signals, response headers and JSON-LD.",
+      "Internal Link Graph reports click depth, dead ends, orphan candidates, duplicate titles and links to broken or redirected pages.",
+      "Redirect Lab, Crawler Access Matrix, Hreflang Auditor, Canonical Guard and Sitemap Doctor provide focused investigations.",
+      "Export JSON and Markdown evidence, or explore the standalone HTML link graph.",
+      "Run a loopback-only workbench with a session token and bounded, host-scoped audit requests."
+    ],
+    "requirements": [
+      "Use the launcher for Windows, macOS or Linux. The repository documents a dependency-light Python engine and tests Python 3.10–3.14.",
+      "Review installation scripts before running them. Restrict crawls to sites you own or are authorized to test."
+    ],
     "installIntro": "Clone the source and review its README before choosing an operating-system launcher. These commands do not submit any URLs to a search engine.",
     "install": "git clone https://github.com/foulfoxhacks/SEO-INDEX-VariScripts.git\ncd SEO-INDEX-VariScripts\n# Windows PowerShell launcher:\n.\\Win\\Start-SEOIndexToolkit.ps1",
     "installNote": "The README also covers install.sh, macOS and Linux launchers, CLI commands and the token-protected local workbench. The hosted workbench accepts pasted evidence and CLI reports; it is not a public arbitrary-URL audit proxy.",
-    "limitations": ["Toolkit scores are diagnostic heuristics, not Google or Bing scores. They do not guarantee indexing, rankings or AI citations.", "Live checks depend on the target server, network conditions and crawler-access policy. A crawler user-agent comparison does not prove how a search engine has indexed a page."],
-    "docs": [{"label":"README and installation guide","path":"README.md"},{"label":"Scoring methodology","path":"docs/SCORING-METHODOLOGY.md"},{"label":"Diagnostic tool categories","path":"docs/TOOL-CATEGORIES.md"}],
+    "limitations": [
+      "Toolkit scores are diagnostic heuristics, not Google or Bing scores. They do not guarantee indexing, rankings or AI citations.",
+      "Live checks depend on the target server, network conditions and crawler-access policy. A crawler user-agent comparison does not prove how a search engine has indexed a page."
+    ],
+    "docs": [
+      {
+        "label": "README and installation guide",
+        "path": "README.md"
+      },
+      {
+        "label": "Scoring methodology",
+        "path": "docs/SCORING-METHODOLOGY.md"
+      },
+      {
+        "label": "Diagnostic tool categories",
+        "path": "docs/TOOL-CATEGORIES.md"
+      }
+    ],
     "website": "https://webtools.mellozone.site/docs/",
     "websiteLabel": "Open the hosted workbench",
     "license": "MIT",
@@ -33,8 +480,167 @@
     "mediaAlt": "SEO-INDEX VariScripts hosted diagnostic workbench",
     "mediaCaption": "The public hosted workbench, captured September 7, 2026. This is the evidence-review interface, not a measured audit result.",
     "mediaSource": "https://webtools.mellozone.site/docs/",
-    "related": ["rank-math-nextjs"],
+    "related": [
+      "rank-math-nextjs"
+    ],
+    "releases": [],
+    "focus": true
+  },
+  {
+    "slug": "betteryts-music",
+    "name": "BetterYTS Music",
+    "searchTitle": "BetterYTS Music: ad-free music app for Android",
+    "category": "Media and VRChat",
+    "summary": "An ad-free music app for Android, Windows and Linux on the BetterYTS API, with a shared Rust core and no Google account.",
+    "problem": "Listening to music from YouTube on a phone means ads and a Google account. BetterYTS Music searches through the BetterYTS API and keeps favourites, playlists and history on the device.",
+    "status": "Beta · v0.10.0",
+    "statusDetail": "Sideload builds for Android with an in-app updater, and desktop builds for Windows and Linux. It is not on Google Play yet.",
+    "repository": "https://github.com/foulfoxhacks/betteryts-music",
+    "commit": "69bf67cf8f79ac29504c87cfc899770eb540978f",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "Rust",
+      "Kotlin"
+    ],
+    "platforms": [
+      "Android",
+      "Windows",
+      "Linux"
+    ],
+    "keywords": [
+      "BetterYTS Music",
+      "ad-free music app",
+      "Android music player",
+      "Rust core",
+      "Jetpack Compose"
+    ],
+    "features": [
+      "Search songs, artists and playlists, follow artists, and keep favourites and playlists on the phone.",
+      "Keep a queue with shuffle that remembers history, repeat, play next, and the last ten queues to go back to.",
+      "Play in picture-in-picture over other apps; the sideload build also plays in the background.",
+      "Update itself: the updater checks the SHA-256, size, version and signing certificate before offering a new APK.",
+      "Play together across a computer and a phone on the same network with BTLink."
+    ],
+    "requirements": [
+      "Android 8 or newer for the APK.",
+      "To build: Rust with the Android targets and cargo-ndk, the Android SDK (platform 36) and NDK, and JDK 17 or newer."
+    ],
+    "installIntro": "Download the signed APK from the BetterYTS site; after that the app updates itself. To build the Android app from source:",
+    "install": "rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android\ncargo install cargo-ndk\n./scripts/build-core.ps1\ncd android\n./gradlew assembleSideloadDebug",
+    "installNote": "Every passing build of the main branch publishes a GitHub release with a signed APK, SHA256SUMS.txt and build information.",
+    "limitations": [
+      "Playback uses YouTube's embedded player, and uploads whose owners block embedding are skipped.",
+      "Background play is only in the sideload build.",
+      "The mini player and some picture-in-picture windows are smaller than YouTube's 200 by 200 minimum player size."
+    ],
+    "docs": [
+      {
+        "label": "README: architecture, builds and releases",
+        "path": "README.md"
+      }
+    ],
+    "website": "https://yts.foulfoxhacks.dev/ecosystem#music",
+    "websiteLabel": "Download the APK",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "licenseNote": "The repository includes an MIT license. Not affiliated with YouTube or Google.",
+    "releaseUrl": "https://github.com/foulfoxhacks/betteryts-music/releases",
+    "releaseLabel": "Releases",
+    "releaseNote": "Builds of 0.10.0 are published on GitHub as they pass.",
+    "mediaKind": "Download card",
+    "mediaAlt": "BetterYTS Music download card with the APK version, size and SHA-256",
+    "mediaCaption": "The BetterYTS Music download card on yts.foulfoxhacks.dev, captured December 21, 2026. It is the download page, not a screenshot of the app.",
+    "mediaSource": "https://yts.foulfoxhacks.dev/ecosystem#music",
+    "imageDate": "20261221",
+    "imageWidth": 718,
+    "imageHeight": 956,
+    "related": [
+      "betteryts",
+      "betteryts-vrchat"
+    ],
     "releases": []
+  },
+  {
+    "slug": "betteryts-vrchat",
+    "name": "BetterYTS for VRChat",
+    "searchTitle": "BetterYTS for VRChat: in-world YouTube search (VPM)",
+    "category": "Media and VRChat",
+    "summary": "VRChat world packages for BetterYTS: in-world YouTube search, a ProTV connector and Unity editor tools, from the FoulFoxHacks VCC listing.",
+    "problem": "Udon cannot build URLs at runtime, so a VRChat world cannot search for a video by itself. These packages bake a pool of BetterYTS links into the world, and the server tells the world which link plays each result.",
+    "status": "Released · v1.0.1",
+    "statusDetail": "Version 1.0.1 was released on GitHub on November 17, 2026, and is in the FoulFoxHacks VCC listing.",
+    "repository": "https://github.com/foulfoxhacks/betteryts-vrchat",
+    "commit": "f5bb6e6b3364ee8af8f43fd7e2f983c52f3d87d6",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "C#",
+      "UdonSharp"
+    ],
+    "platforms": [
+      "Unity",
+      "VRChat"
+    ],
+    "keywords": [
+      "BetterYTS for VRChat",
+      "VRChat YouTube search",
+      "VPM package",
+      "ProTV",
+      "UdonSharp",
+      "VRChat world tools"
+    ],
+    "features": [
+      "Add an in-world search panel with a thumbnail grid: search, then click to play on your world's video player.",
+      "Play results on a ProTV 3 TV with its sync, queue and lock rules.",
+      "Set the panel up in one click from Tools, FoulFoxHacks, Create BetterYTS Search Panel.",
+      "Import YouTube searches and playlists into a ProTV playlist with links the editor window builds."
+    ],
+    "requirements": [
+      "VRChat Creator Companion or ALCOM, and a VRChat world project.",
+      "A video player in the scene; ProTV is recommended.",
+      "Players need Allow Untrusted URLs turned on to use any custom search service in VRChat."
+    ],
+    "installIntro": "Add the FoulFoxHacks listing to VRChat Creator Companion, then add the BetterYTS packages to your world:",
+    "install": "https://vpm.foulfoxhacks.dev/index.json",
+    "installNote": "Then run Tools, FoulFoxHacks, Create BetterYTS Search Panel. The panel, URL pool, player link and button events are set up for you.",
+    "limitations": [
+      "Searches depend on the hosted BetterYTS service at yts.foulfoxhacks.dev.",
+      "In-world account linking v2 is ready on the server but not in a released world package."
+    ],
+    "docs": [
+      {
+        "label": "README: packages and quick start",
+        "path": "README.md"
+      }
+    ],
+    "website": "https://vpm.foulfoxhacks.dev/",
+    "websiteLabel": "Open the VCC listing",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "licenseNote": "The packages are MIT. VRChat, Unity and ProTV keep their own terms.",
+    "releaseUrl": "https://github.com/foulfoxhacks/betteryts-vrchat/releases/tag/v1.0.1",
+    "releaseLabel": "v1.0.1 release",
+    "releaseNote": "Version 1.0.1 followed 1.0.0 a day later; the four packages move in lockstep.",
+    "mediaKind": "Package listing screenshot",
+    "mediaAlt": "FoulFoxHacks VCC package listing with the BetterYTS packages and Add to VCC buttons",
+    "mediaCaption": "The FoulFoxHacks package listing at vpm.foulfoxhacks.dev, captured December 21, 2026.",
+    "mediaSource": "https://vpm.foulfoxhacks.dev/",
+    "imageDate": "20261221",
+    "imageWidth": 1440,
+    "imageHeight": 900,
+    "related": [
+      "betteryts",
+      "unitycord",
+      "expandvrc"
+    ],
+    "releases": [
+      {
+        "version": "v1.0.1",
+        "channel": "stable",
+        "date": "2026-11-17",
+        "url": "https://github.com/foulfoxhacks/betteryts-vrchat/releases/tag/v1.0.1",
+        "notes": "BetterYTS for VRChat 1.0.1."
+      }
+    ]
   },
   {
     "slug": "pearconnect",
@@ -43,43 +649,78 @@
     "category": "Streaming tools",
     "summary": "A local-first song-request bridge that connects Twitch, TikTok through TikFinity, and YouTube Live to a shared Pear Desktop queue.",
     "problem": "Requests from several streaming platforms need one queue, consistent rules and a way for the streamer to verify the player connection. PearConnect brings the adapters, request rules and local controls together.",
-    "status": "Beta · v0.3.0-beta.5",
-    "statusDetail": "The latest reviewed GitHub prerelease is v0.3.0-beta.5, published September 6, 2026. Test the player connection and request flow before using it during a stream.",
-    "repository": "https://github.com/foulfoxhacks/PearConnect-Song-Requests",
-    "commit": "c4495128591010fe1c9fab4ba9b2534e5f35eb0d",
-    "reviewed": "2026-09-07",
-    "languages": ["JavaScript", "Node.js"],
-    "platforms": ["Windows", "Node.js"],
-    "keywords": ["PearConnect", "song request bridge", "Pear Desktop", "TikFinity", "Sammy The Femboy Puppy"],
-    "features": ["Use the desktop console or CLI with the same local request engine.", "Combine Twitch, TikTok through TikFinity, and YouTube Live requests under shared queue rules.", "Configure cooldowns, length checks, a blocklist and allowlisted skip controls.", "Use now-playing, next-track and live-player queue overlays, including a portrait TikTok Studio layout.", "Validate configuration and rehearse requests in dry-run mode before accepting live requests."],
-    "requirements": ["For a source checkout, use Node.js 22 or 24. The desktop build requires Node.js 22.12 or newer; the Windows portable bundle includes its runtime.", "Enable the Pear Desktop API plugin on localhost. TikTok Simple mode needs TikFinity on the same PC; Advanced mode uses Streamer.bot.", "Keep local environment files, player authorization tokens and platform credentials private."],
+    "status": "Beta · v0.3.0-beta.6",
+    "statusDetail": "PearConnect now lives in the BetterYTS repository under apps/pearconnect, at version 0.3.0-beta.6. That preview adds an optional BetterYTS Stream backend and dependency security updates. Test the player connection and request flow before using it during a stream.",
+    "repository": "https://github.com/foulfoxhacks/betteryts",
+    "commit": "135721600f4585066399081dff955480af2ffa45",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "JavaScript",
+      "Node.js"
+    ],
+    "platforms": [
+      "Windows",
+      "Node.js"
+    ],
+    "keywords": [
+      "PearConnect",
+      "song request bridge",
+      "Pear Desktop",
+      "TikFinity",
+      "Sammy The Femboy Puppy"
+    ],
+    "features": [
+      "Use the desktop console or CLI with the same local request engine.",
+      "Combine Twitch, TikTok through TikFinity, and YouTube Live requests under shared queue rules.",
+      "Configure cooldowns, length checks, a blocklist and allowlisted skip controls.",
+      "Use now-playing, next-track and live-player queue overlays, including a portrait TikTok Studio layout.",
+      "Validate configuration and rehearse requests in dry-run mode before accepting live requests."
+    ],
+    "requirements": [
+      "For a source checkout, use Node.js 22 or 24. The desktop build requires Node.js 22.12 or newer; the Windows portable bundle includes its runtime.",
+      "Enable the Pear Desktop API plugin on localhost. TikTok Simple mode needs TikFinity on the same PC; Advanced mode uses Streamer.bot.",
+      "Keep local environment files, player authorization tokens and platform credentials private."
+    ],
     "installIntro": "The releases page provides the desktop builds. For the CLI source workflow, install dependencies and run the guided setup:",
-    "install": "git clone https://github.com/foulfoxhacks/PearConnect-Song-Requests.git\ncd PearConnect-Song-Requests\nnpm ci --omit=dev --ignore-scripts\nnpm run setup\n# Rehearse without sending tracks to the player:\nnpm run start:dry-run -- --accept-requests",
+    "install": "git clone https://github.com/foulfoxhacks/betteryts.git\ncd betteryts/apps/pearconnect\nnpm ci --omit=dev --ignore-scripts\nnpm run setup\n# Rehearse without sending tracks to the player:\nnpm run start:dry-run -- --accept-requests",
     "installNote": "Follow the README for player authorization and platform configuration before switching from dry-run to live mode. Setup creates local configuration without overwriting an existing file.",
-    "limitations": ["The README records an upstream YouTube Music Desktop 3.11.0 queue compatibility issue: an enqueue acknowledgement may arrive without a new player queue entry. Verify actual playback; the bridge does not repair the player.", "The YouTube adapter is unofficial and cannot reply in chat. TikTok Simple mode also has no chat-reply path. Select one TikTok input mode to avoid duplicate requests."],
-    "docs": [{"label":"README and CLI setup","path":"README.md"},{"label":"Desktop guide","path":"docs/DESKTOP.md"}],
-    "website": "https://pearconnect.mellozone.site/",
-    "websiteLabel": "Visit the PearConnect site",
+    "limitations": [
+      "The README records an upstream YouTube Music Desktop 3.11.0 queue compatibility issue: an enqueue acknowledgement may arrive without a new player queue entry. Verify actual playback; the bridge does not repair the player.",
+      "The YouTube adapter is unofficial and cannot reply in chat. TikTok Simple mode also has no chat-reply path. Select one TikTok input mode to avoid duplicate requests."
+    ],
+    "docs": [
+      {
+        "label": "README and CLI setup",
+        "path": "apps/pearconnect/README.md"
+      },
+      {
+        "label": "Desktop guide",
+        "path": "apps/pearconnect/docs/DESKTOP.md"
+      }
+    ],
     "license": "MIT",
-    "licensePath": "LICENSE",
+    "licensePath": "apps/pearconnect/LICENSE",
     "licenseNote": "The reviewed repository includes an MIT license. Platform accounts, player software and their terms remain separate requirements.",
-    "releaseUrl": "https://github.com/foulfoxhacks/PearConnect-Song-Requests/releases/tag/v0.3.0-beta.5",
-    "releaseLabel": "v0.3.0-beta.5 release notes and downloads",
-    "releaseNote": "The reviewed beta adds live-player queue overlays, portrait layouts, separate social tickers and desktop Discord Rich Presence.",
+    "releaseLabel": "PearConnect README",
+    "releaseNote": "Version 0.3.0-beta.6 moves PearConnect into the BetterYTS repository, where BetterYTS Stream is its successor. The 0.3.0-beta.5 preview added live-player queue overlays, portrait layouts, separate social tickers and desktop Discord Rich Presence.",
     "mediaKind": "Desktop screenshot",
     "mediaAlt": "PearConnect desktop console with connection and queue controls",
     "mediaCaption": "Desktop overview supplied in the PearConnect repository. This is a repository screenshot, not a claim that a live player session was tested for this page.",
-    "mediaSource": "https://github.com/foulfoxhacks/PearConnect-Song-Requests/blob/c4495128591010fe1c9fab4ba9b2534e5f35eb0d/docs/images/desktop-overview.png",
-    "related": ["tikcord"],
+    "mediaSource": "https://github.com/foulfoxhacks/betteryts/blob/135721600f4585066399081dff955480af2ffa45/apps/pearconnect/docs/images/desktop-overview.png",
+    "related": [
+      "betteryts",
+      "tikcord"
+    ],
     "releases": [
       {
-        "version": "v0.3.0-beta.5",
+        "version": "v0.3.0-beta.6",
         "channel": "prerelease",
-        "date": "2026-09-06",
-        "url": "https://github.com/foulfoxhacks/PearConnect-Song-Requests/releases/tag/v0.3.0-beta.5",
-        "notes": "The reviewed beta adds live-player queue overlays, portrait layouts, separate social tickers and desktop Discord Rich Presence."
+        "date": "2026-11-24",
+        "url": "https://github.com/foulfoxhacks/betteryts/releases/tag/pearconnect-v0.3.0-beta.6",
+        "notes": "PearConnect Desktop 0.3.0-beta.6 (Windows x64 portable, unsigned community build)."
       }
-    ]
+    ],
+    "releasePath": "apps/pearconnect/README.md"
   },
   {
     "slug": "tikcord",
@@ -93,16 +734,45 @@
     "repository": "https://github.com/foulfoxhacks/TikCord-Presence",
     "commit": "649571fe187d39b1fed15953a490fe49899f7365",
     "reviewed": "2026-09-07",
-    "languages": ["TypeScript", "Node.js"],
-    "platforms": ["Node.js"],
-    "keywords": ["TikCord Presence", "TikTok LIVE", "Discord Rich Presence", "TypeScript", "Sammy The Femboy Puppy"],
-    "features": ["Detect live sessions and clear Discord activity when a stream ends or disconnects.", "Display the stream title, viewer count and like count.", "Provide Watch Live and Profile buttons on the activity card.", "Reconnect after TikTok connection drops and send rate-aware presence updates every 15 seconds.", "Configure the TikTok username, Discord application ID and artwork key in one local environment file."],
-    "requirements": ["The repository lists Node.js 18 or later. Choose a currently supported Node.js release compatible with the project rather than an end-of-life runtime.", "Run Discord desktop on the same machine and enable its activity-status display.", "Use a public TikTok account with LIVE access and your own Discord application with uploaded Rich Presence artwork."],
+    "languages": [
+      "TypeScript",
+      "Node.js"
+    ],
+    "platforms": [
+      "Node.js"
+    ],
+    "keywords": [
+      "TikCord Presence",
+      "TikTok LIVE",
+      "Discord Rich Presence",
+      "TypeScript",
+      "Sammy The Femboy Puppy"
+    ],
+    "features": [
+      "Detect live sessions and clear Discord activity when a stream ends or disconnects.",
+      "Display the stream title, viewer count and like count.",
+      "Provide Watch Live and Profile buttons on the activity card.",
+      "Reconnect after TikTok connection drops and send rate-aware presence updates every 15 seconds.",
+      "Configure the TikTok username, Discord application ID and artwork key in one local environment file."
+    ],
+    "requirements": [
+      "The repository lists Node.js 18 or later. Choose a currently supported Node.js release compatible with the project rather than an end-of-life runtime.",
+      "Run Discord desktop on the same machine and enable its activity-status display.",
+      "Use a public TikTok account with LIVE access and your own Discord application with uploaded Rich Presence artwork."
+    ],
     "installIntro": "Clone the source, install dependencies, then copy .env.example to .env. Configure the username, application ID and artwork key before starting:",
     "install": "git clone https://github.com/foulfoxhacks/TikCord-Presence.git\ncd TikCord-Presence\nnpm install\n# Copy .env.example to .env and edit it before continuing.\nnpm run dev\n# For a compiled build instead:\n# npm run build\n# npm start",
     "installNote": "A Discord application ID is not a bot token. The setup guide explains artwork keys, local IPC and Discord activity-privacy settings.",
-    "limitations": ["The TikTok connector uses an unofficial API and may break when TikTok changes its service.", "Discord hides activity buttons on your own profile and on mobile. Verify buttons from another account viewing your desktop activity."],
-    "docs": [{"label":"Setup, architecture and troubleshooting","path":"README.md"}],
+    "limitations": [
+      "The TikTok connector uses an unofficial API and may break when TikTok changes its service.",
+      "Discord hides activity buttons on your own profile and on mobile. Verify buttons from another account viewing your desktop activity."
+    ],
+    "docs": [
+      {
+        "label": "Setup, architecture and troubleshooting",
+        "path": "README.md"
+      }
+    ],
     "license": "MIT",
     "licensePath": "LICENSE",
     "licenseNote": "The reviewed repository includes an MIT license. This bridge is not an official TikTok or Discord product.",
@@ -113,7 +783,10 @@
     "mediaAlt": "TikCord example TikTok LIVE activity card in Discord",
     "mediaCaption": "The activity preview supplied in TikCord's README. Displayed stream details are part of the example image, not current live status.",
     "mediaSource": "https://github.com/foulfoxhacks/TikCord-Presence/blob/649571fe187d39b1fed15953a490fe49899f7365/docs/preview.png",
-    "related": ["pearconnect", "unitycord"],
+    "related": [
+      "pearconnect",
+      "unitycord"
+    ],
     "releases": [
       {
         "version": "v1.0.1",
@@ -136,16 +809,45 @@
     "repository": "https://github.com/foulfoxhacks/UnityCord-Presence",
     "commit": "14521a889bf55de79cbc4127f42fee689e0e7b60",
     "reviewed": "2026-09-07",
-    "languages": ["C#"],
-    "platforms": ["Windows", "Unity Editor"],
-    "keywords": ["UnityCord Presence", "Unity Editor", "VRChat Creator Companion", "Discord Game SDK", "Sammy The Femboy Puppy"],
-    "features": ["Initialize the integration when the Unity Editor loads.", "Detect avatar and world projects through Packages/vpm-manifest.json.", "Reflect selected assets, compilation and asset import activity.", "Include VCC SDK type, package count, Unity version and session duration.", "Reconnect to Discord and clean up native SDK state during reload or shutdown."],
-    "requirements": ["Unity 2021.3 LTS or later, a 64-bit Windows Unity Editor and Discord desktop.", "Your own Discord application ID and uploaded artwork keys, plus the Discord Game SDK DLL described in the repository.", "Keep editor integration code under an Editor directory; it is not intended to run inside a published VRChat world or avatar."],
+    "languages": [
+      "C#"
+    ],
+    "platforms": [
+      "Windows",
+      "Unity Editor"
+    ],
+    "keywords": [
+      "UnityCord Presence",
+      "Unity Editor",
+      "VRChat Creator Companion",
+      "Discord Game SDK",
+      "Sammy The Femboy Puppy"
+    ],
+    "features": [
+      "Initialize the integration when the Unity Editor loads.",
+      "Detect avatar and world projects through Packages/vpm-manifest.json.",
+      "Reflect selected assets, compilation and asset import activity.",
+      "Include VCC SDK type, package count, Unity version and session duration.",
+      "Reconnect to Discord and clean up native SDK state during reload or shutdown."
+    ],
+    "requirements": [
+      "Unity 2021.3 LTS or later, a 64-bit Windows Unity Editor and Discord desktop.",
+      "Your own Discord application ID and uploaded artwork keys, plus the Discord Game SDK DLL described in the repository.",
+      "Keep editor integration code under an Editor directory; it is not intended to run inside a published VRChat world or avatar."
+    ],
     "installIntro": "Download the reviewed source or clone the repository. Follow its folder layout inside your existing Unity project's Assets directory:",
     "install": "git clone https://github.com/foulfoxhacks/UnityCord-Presence.git\n# In your Unity project's Assets directory:\n# Plugins/discord_game_sdk.dll\n# Scripts/Control/Editor/NexiumBridge.cs\n# Scripts/Control/Editor/VCCManifestReader.cs\n# Scripts/Internal/   (repository SDK wrappers)\n# Scripts/Presence/   (repository presence classes)",
     "installNote": "Use the full README file list rather than copying only the two editor scripts. Set ClientID in NexiumBridge.cs to your Discord application ID, upload the vcc_logo and unity_icon artwork keys, and reopen Unity with Discord desktop running.",
-    "limitations": ["The documented platform is a 64-bit Windows editor. Do not infer macOS, Linux or in-game runtime support from the C# source alone.", "The visual below explains the reviewed integration. A configured Unity/Discord session was not exercised for this page."],
-    "docs": [{"label":"Unity installation and configuration","path":"README.md"}],
+    "limitations": [
+      "The documented platform is a 64-bit Windows editor. Do not infer macOS, Linux or in-game runtime support from the C# source alone.",
+      "The visual below explains the reviewed integration. A configured Unity/Discord session was not exercised for this page."
+    ],
+    "docs": [
+      {
+        "label": "Unity installation and configuration",
+        "path": "README.md"
+      }
+    ],
     "license": "MIT — declared in README",
     "licensePath": "README.md#license",
     "licenseNote": "The README declares MIT, but no standalone LICENSE file was found at the reviewed revision. Check that declaration and clarify license terms with the maintainer before redistribution.",
@@ -156,7 +858,9 @@
     "mediaAlt": "Unity and VCC editor signals pass through UnityCord and the Game SDK to Discord desktop",
     "mediaCaption": "Source-based integration diagram created September 7, 2026. This is not a Unity or Discord runtime screenshot; no live Discord status or account configuration was changed to create it.",
     "mediaSource": "https://github.com/foulfoxhacks/UnityCord-Presence/tree/14521a889bf55de79cbc4127f42fee689e0e7b60",
-    "related": ["tikcord"],
+    "related": [
+      "tikcord"
+    ],
     "releases": [
       {
         "version": "release",
@@ -165,6 +869,84 @@
         "url": "https://github.com/foulfoxhacks/UnityCord-Presence/releases/tag/release"
       }
     ]
+  },
+  {
+    "slug": "syncifyx",
+    "name": "SyncifyX",
+    "searchTitle": "SyncifyX: move YouTube Music likes to Spotify",
+    "category": "Media and VRChat",
+    "summary": "A review-first workflow for moving YouTube Music liked songs into Spotify Liked Songs, without blindly accepting fuzzy matches.",
+    "problem": "Migration tools can quietly make a large library worse when a match score is treated as certainty. SyncifyX parses each song, searches Spotify, scores the candidates and waits for you to review a match before saving it.",
+    "status": "Source · v0.1.0",
+    "statusDetail": "A Next.js app you run locally with your own Google and Spotify OAuth apps and a Postgres database. No releases are published.",
+    "repository": "https://github.com/foulfoxhacks/SyncifyX",
+    "commit": "9a847d69445947ce2e864e35f36cb92c498d1535",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "TypeScript",
+      "Next.js"
+    ],
+    "platforms": [
+      "Node.js",
+      "Web"
+    ],
+    "keywords": [
+      "SyncifyX",
+      "YouTube Music to Spotify",
+      "move liked songs",
+      "playlist migration",
+      "Next.js"
+    ],
+    "features": [
+      "Pick YouTube sources, including the liked list and your own playlists, and Spotify destinations.",
+      "Parse titles and artists, search Spotify, and score each candidate.",
+      "Review every match, refresh a best match, sort the queue, and accept only what is right.",
+      "Save accepted songs to Liked Songs in batches of 50, or to a new or existing playlist in batches of 100, with retries on rate limits."
+    ],
+    "requirements": [
+      "Node.js and a Postgres database.",
+      "A Google Cloud project with the YouTube Data API v3 and an OAuth client.",
+      "A Spotify Developer app for library and playlist access."
+    ],
+    "installIntro": "Install dependencies, copy .env.example to .env.local and fill in the OAuth and Postgres values, then start it:",
+    "install": "git clone https://github.com/foulfoxhacks/SyncifyX.git\ncd SyncifyX\nnpm install\n# Copy .env.example to .env.local and edit it first.\nnpm run dev",
+    "installNote": "Add http://127.0.0.1:3000/api/auth/google/callback and http://127.0.0.1:3000/api/auth/spotify/callback as callbacks. DEPLOYMENT.md covers creating the OAuth credentials.",
+    "limitations": [
+      "YouTube Music has no complete public API, so SyncifyX reads the YouTube Data API's playlist data and the liked list; some Music-only features are out of reach.",
+      "Matching is a suggestion until you review it."
+    ],
+    "docs": [
+      {
+        "label": "README: setup and matching",
+        "path": "README.md"
+      },
+      {
+        "label": "Roadmap",
+        "path": "ROADMAP.md"
+      },
+      {
+        "label": "Changelog",
+        "path": "CHANGELOG.md"
+      }
+    ],
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "licenseNote": "The repository includes an MIT license. Google and Spotify API terms apply to your own OAuth apps.",
+    "releasePath": "CHANGELOG.md",
+    "releaseLabel": "Changelog",
+    "releaseNote": "CHANGELOG.md records the release history.",
+    "mediaKind": "Workflow diagram",
+    "mediaAlt": "SyncifyX workflow: source item, parse, search, confidence, review, accepted item",
+    "mediaCaption": "The matching flow from the SyncifyX README, drawn for this page. It is not a screenshot of the app.",
+    "mediaSource": "https://github.com/foulfoxhacks/SyncifyX/blob/9a847d69445947ce2e864e35f36cb92c498d1535/README.md",
+    "imageDate": "20261221",
+    "imageWidth": 1440,
+    "imageHeight": 560,
+    "related": [
+      "betteryts-music",
+      "betteryts"
+    ],
+    "releases": []
   },
   {
     "slug": "rank-math-nextjs",
@@ -178,16 +960,51 @@
     "repository": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS",
     "commit": "7a3fdacdf3ca0875307218b9ad8882e03c39e6cf",
     "reviewed": "2026-09-07",
-    "languages": ["TypeScript", "React", "Next.js"],
-    "platforms": ["Node.js"],
-    "keywords": ["Rank Math for Next.js", "Next.js App Router", "SEO metadata", "independent software port", "Sammy The Femboy Puppy"],
-    "features": ["Adapt the dashboard, setup wizard, general settings, titles/meta and sitemap settings to Next.js routes.", "Provide focus-keyword, readability, snippet, robots, schema and social-preview editing workflows.", "Expose modules for analytics, SEO analysis, redirects, 404 monitoring, schema templates and link graphs.", "Use Next-native adapters for metadata, sitemaps, robots, feeds and scheduled work.", "Separate runtime storage, permissions, authorization and provider integrations behind contracts."],
-    "requirements": ["A Node.js/npm development environment compatible with the repository's Next.js dependencies; review package.json and the lockfile before installation.", "Local .env.local configuration copied from .env.example. Provider-backed features need their own credentials and, where applicable, entitlements.", "Production use requires durable storage and a real session/authentication integration instead of relying on local-development defaults."],
+    "languages": [
+      "TypeScript",
+      "React",
+      "Next.js"
+    ],
+    "platforms": [
+      "Node.js"
+    ],
+    "keywords": [
+      "Rank Math for Next.js",
+      "Next.js App Router",
+      "SEO metadata",
+      "independent software port",
+      "Sammy The Femboy Puppy"
+    ],
+    "features": [
+      "Adapt the dashboard, setup wizard, general settings, titles/meta and sitemap settings to Next.js routes.",
+      "Provide focus-keyword, readability, snippet, robots, schema and social-preview editing workflows.",
+      "Expose modules for analytics, SEO analysis, redirects, 404 monitoring, schema templates and link graphs.",
+      "Use Next-native adapters for metadata, sitemaps, robots, feeds and scheduled work.",
+      "Separate runtime storage, permissions, authorization and provider integrations behind contracts."
+    ],
+    "requirements": [
+      "A Node.js/npm development environment compatible with the repository's Next.js dependencies; review package.json and the lockfile before installation.",
+      "Local .env.local configuration copied from .env.example. Provider-backed features need their own credentials and, where applicable, entitlements.",
+      "Production use requires durable storage and a real session/authentication integration instead of relying on local-development defaults."
+    ],
     "installIntro": "Clone the independent port and follow its source-development workflow. Copy .env.example to .env.local before starting the local server:",
     "install": "git clone https://github.com/foulfoxhacks/Rank-Math-for-NextJS.git\ncd Rank-Math-for-NextJS\nnpm install\n# Copy .env.example to .env.local and configure it.\nnpm run dev\n# Repository verification commands:\n# npm run typecheck\n# npm run build",
     "installNote": "The README uses http://localhost:3000 for development. Its default data/runtime.json store is for local development; replace it with an appropriate persistent adapter before a production deployment.",
-    "limitations": ["This is an independent derivative port, not an official Rank Math integration. It is not affiliated with, endorsed by or supported by Rank Math.", "The upstream baseline number does not certify feature parity, production readiness or paid-provider access. Review the adaptation notes and configure external integrations separately.", "The local dashboard was launched for the screenshot with account services disconnected. This does not validate provider integrations, SEO outcomes or production readiness."],
-    "docs": [{"label":"Port architecture and local setup","path":"README.md"},{"label":"Upstream attribution and trademark notice","path":"NOTICE.md"}],
+    "limitations": [
+      "This is an independent derivative port, not an official Rank Math integration. It is not affiliated with, endorsed by or supported by Rank Math.",
+      "The upstream baseline number does not certify feature parity, production readiness or paid-provider access. Review the adaptation notes and configure external integrations separately.",
+      "The local dashboard was launched for the screenshot with account services disconnected. This does not validate provider integrations, SEO outcomes or production readiness."
+    ],
+    "docs": [
+      {
+        "label": "Port architecture and local setup",
+        "path": "README.md"
+      },
+      {
+        "label": "Upstream attribution and trademark notice",
+        "path": "NOTICE.md"
+      }
+    ],
     "license": "GPL-3.0-or-later",
     "licensePath": "LICENSE",
     "licenseNote": "NOTICE.md identifies this as a derivative of Rank Math SEO 1.0.275, copyright Rank Math and contributors, distributed under GPL-3.0-or-later. Preserve upstream attribution and license terms; the marks belong to their respective owners.",
@@ -197,7 +1014,90 @@
     "mediaAlt": "Rank Math for Next.js local module dashboard with account services disconnected",
     "mediaCaption": "Actual local dashboard captured from the reviewed source on September 7, 2026, with account services disconnected. Module controls are the application's default development state, not proof of connected providers or measured SEO results.",
     "mediaSource": "https://github.com/foulfoxhacks/Rank-Math-for-NextJS/tree/7a3fdacdf3ca0875307218b9ad8882e03c39e6cf",
-    "related": ["seo-index-variscripts"],
+    "related": [
+      "seo-index-variscripts"
+    ],
+    "releases": []
+  },
+  {
+    "slug": "ametherian",
+    "name": "Ametherian",
+    "searchTitle": "Ametherian: modular Node.js and TypeScript infrastructure",
+    "category": "Developer libraries",
+    "summary": "A modular Node.js and TypeScript package ecosystem for networking, SSRF-aware HTTP, webhook verification, validation, resilience and observability.",
+    "problem": "The infrastructure behind an application, such as outbound requests, untrusted input, retries and webhooks, is easy to get subtly wrong and is often pulled in as one large framework. Ametherian splits it into focused packages with shared conventions, so a project adopts only what it needs.",
+    "status": "Preview · not on npm",
+    "statusDetail": "The workspace has 28 packages with source, TypeScript declarations and tests, published as preview builds on GitHub. They are not on npm, have not had an independent security audit and are not production-certified.",
+    "repository": "https://github.com/foulfoxhacks/Ametherian-NodeJS",
+    "commit": "11f6a2ea4f59ec84ddf295b4a03dff1a71321f56",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "TypeScript",
+      "Node.js"
+    ],
+    "platforms": [
+      "Node.js"
+    ],
+    "keywords": [
+      "Ametherian",
+      "Node.js security packages",
+      "SSRF protection",
+      "webhook verification",
+      "TypeScript infrastructure"
+    ],
+    "features": [
+      "Guard outbound requests with destination policy, SSRF checks, redirect validation and DNS-aware checks.",
+      "Make HTTP requests with bounded bodies, deadlines, retries and transport options.",
+      "Verify webhook signatures with timestamp windows, replay protection and body limits.",
+      "Validate untrusted input with composable schemas, and add retries, rate limits and circuit breakers.",
+      "Audit lockfiles for known vulnerabilities with the ametherian-audit CLI."
+    ],
+    "requirements": [
+      "Node.js 22, 24 or 26 are the intended supported lines; verify compatibility for the exact package and release."
+    ],
+    "installIntro": "Clone the workspace and run its tests:",
+    "install": "git clone https://github.com/foulfoxhacks/Ametherian-NodeJS.git\ncd Ametherian-NodeJS\nnpm ci\nnpm test",
+    "installNote": "Preview builds are attached to GitHub releases. PROJECT_STATUS.md lists the implementation status and release gates.",
+    "limitations": [
+      "Packages are not published to npm and are not drop-in replacements for established libraries.",
+      "No independent security audit has been performed."
+    ],
+    "docs": [
+      {
+        "label": "README: packages and where to start",
+        "path": "README.md"
+      },
+      {
+        "label": "Project status and release gates",
+        "path": "PROJECT_STATUS.md"
+      },
+      {
+        "label": "Security policy",
+        "path": "SECURITY.md"
+      },
+      {
+        "label": "Contributing",
+        "path": "CONTRIBUTING.md"
+      }
+    ],
+    "website": "https://ametherian.foulfoxhacks.dev/",
+    "websiteLabel": "Read the docs",
+    "license": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "licenseNote": "Apache-2.0, with a NOTICE file.",
+    "releasePath": "CHANGELOG.md",
+    "releaseLabel": "Changelog",
+    "releaseNote": "Preview builds of 0.1.0 are published as GitHub pre-releases.",
+    "mediaKind": "Website screenshot",
+    "mediaAlt": "Ametherian website: a new kind of Node library ecosystem",
+    "mediaCaption": "The Ametherian site at ametherian.foulfoxhacks.dev, captured December 21, 2026.",
+    "mediaSource": "https://ametherian.foulfoxhacks.dev/",
+    "imageDate": "20261221",
+    "imageWidth": 1440,
+    "imageHeight": 900,
+    "related": [
+      "seo-index-variscripts"
+    ],
     "releases": []
   },
   {
@@ -217,7 +1117,9 @@
       "Java",
       "Jetpack Compose"
     ],
-    "platforms": ["Android"],
+    "platforms": [
+      "Android"
+    ],
     "keywords": [
       "SDRNova T25",
       "P25 trunk tracking",
@@ -282,6 +1184,79 @@
         "date": "2026-11-03",
         "url": "https://github.com/foulfoxhacks/SDRNova-T25/releases/tag/v0.4.2",
         "notes": "v0.4.2 built a RadioReference key into the app."
+      }
+    ]
+  },
+  {
+    "slug": "mellozone-android",
+    "name": "Mello Zone for Android",
+    "searchTitle": "Mello Zone for Android: native app with a Rust engine",
+    "category": "Desktop and mobile apps",
+    "summary": "A native Android app for mellozone.site: a Rust engine downloads, parses, caches and indexes each page, and Jetpack Compose draws it with real Android widgets.",
+    "problem": "A site wrapped in a WebView feels like a web page and does not work offline. Mello Zone for Android turns each page into typed content blocks, caches them for offline reading and indexes them for search.",
+    "status": "Released · v1.0.0",
+    "statusDetail": "Version 1.0.0 was released on GitHub on November 11, 2026. The repository includes the Play Store listing and release checklist.",
+    "repository": "https://github.com/foulfoxhacks/mellozone-android",
+    "commit": "cd4dd59069549b5232f47729e5187fd56cd638de",
+    "reviewed": "2026-12-21",
+    "languages": [
+      "Rust",
+      "Kotlin"
+    ],
+    "platforms": [
+      "Android"
+    ],
+    "keywords": [
+      "Mello Zone Android app",
+      "Rust Android",
+      "Jetpack Compose",
+      "offline reader"
+    ],
+    "features": [
+      "Read mellozone.site as native Android screens with no WebView.",
+      "Keep pages cached for offline reading and search them with full-text search.",
+      "Run every engine call on a background thread through one JNI function, so the main thread never waits.",
+      "Check the engine from Developer options: diagnostics, the engine log, a self-test and cache tools."
+    ],
+    "requirements": [
+      "To build: JDK 17 or newer, the Android SDK with platform 36, NDK 28.2.13676358, Rust with the Android targets, and cargo-ndk."
+    ],
+    "installIntro": "Build the release bundle; Gradle builds the Rust engine first:",
+    "install": "rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android\ncargo install cargo-ndk\n./gradlew bundleRelease\n# Test the engine without a device:\n# cd rust && cargo test",
+    "installNote": "Signing reads keystore.properties; without it the build is unsigned.",
+    "limitations": [
+      "The repository does not grant an open-source license; the Rust engine declares UNLICENSED."
+    ],
+    "docs": [
+      {
+        "label": "README: architecture and build",
+        "path": "README.md"
+      }
+    ],
+    "license": "No license granted",
+    "licensePath": "README.md",
+    "licenseNote": "Public visibility does not grant permission to reuse or redistribute the source; the README says a license should be chosen before outside contributions are accepted.",
+    "releaseUrl": "https://github.com/foulfoxhacks/mellozone-android/releases/tag/v1.0.0",
+    "releaseLabel": "v1.0.0 release",
+    "releaseNote": "Version 1.0.0 is the first release.",
+    "mediaKind": "App screenshot",
+    "mediaAlt": "Mello Zone for Android home screen",
+    "mediaCaption": "The home screen, from the Play Store screenshots in the repository.",
+    "mediaSource": "https://github.com/foulfoxhacks/mellozone-android/blob/cd4dd59069549b5232f47729e5187fd56cd638de/store/graphics/screenshots/01-home.png",
+    "imageDate": "20261221",
+    "imageWidth": 600,
+    "imageHeight": 1333,
+    "related": [
+      "betteryts-music",
+      "sdrnova-t25"
+    ],
+    "releases": [
+      {
+        "version": "v1.0.0",
+        "channel": "stable",
+        "date": "2026-11-11",
+        "url": "https://github.com/foulfoxhacks/mellozone-android/releases/tag/v1.0.0",
+        "notes": "First release."
       }
     ]
   }

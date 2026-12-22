@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Sixteen project records and PearConnect's move — 2026-12-22
+
+- `src/data/projects.json` grew from six to sixteen records, each pinned to the commit it was reviewed at on 2026-12-21. Ten new 20261221 pictures were captured from each project's own site or store listing; SyncifyX has none, so its picture is its README flow drawn as a labelled diagram. Records can state `imageWidth`/`imageHeight`; `src/lib/projects.ts` reads them before its size rules.
+- PearConnect's standalone repository and site are gone (404, no answer). Its record, `work.html`, `press.html`, `press.md` and the seven translations now link `foulfoxhacks/betteryts`, where it lives under `apps/pearconnect`.
+- Failed check and fix: the first `test:delivery` run failed 8 tests, 6 of them on missing packages (`sharp`, `postcss`, `esbuild`, `css-tree`, the local `@foulfoxhacks/ametherian-http`) because `node_modules` was stale. `npm ci` fixed those. The other two failed because the route dates were stale (`/work/ lastmod is stale; run npm run prebuild`, and the committed manifest no longer matched the content). `npm run prebuild` regenerated `tools/route-lastmod.json` and `public/sitemap.xml`. After both fixes, `test:delivery` passed 266 of 266.
+- `tools/test-projects.mjs` now expects the sixteen slugs.
+
 ## Blueprint step 1: heading scale, spacing tokens, gutters — 2026-12-19
 
 - Baseline (production, 1536×702 / 390×844 heights; H1 desktop/phone): home 5,437/6,569 (84/55px), about 8,924/12,748 (96/55), work 13,157/17,104 (96/55), connect 5,276/8,426 (112/59), community 8,507/11,135 (92/55). Phone gutters 10px on /work/ and /community/.

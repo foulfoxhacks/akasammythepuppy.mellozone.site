@@ -5,10 +5,10 @@ import sharp from 'sharp';
 const read = file => fs.readFile(new URL('../'+file,import.meta.url),'utf8');
 const projects=JSON.parse(await read('src/data/projects.json'));
 const SITE='https://akasammythepuppy.me';
-const expected=['seo-index-variscripts','pearconnect','tikcord','unitycord','rank-math-nextjs','sdrnova-t25'];
+const expected=['betteryts','mellogram','mellocord','expandvrc','openradio-network','seo-index-variscripts','betteryts-music','betteryts-vrchat','pearconnect','tikcord','unitycord','syncifyx','rank-math-nextjs','ametherian','sdrnova-t25','mellozone-android'];
 const graph=html=>JSON.parse(html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)?.[1]||'null')['@graph'];
 
-test('six deliberately authored projects have complete pinned source evidence',()=>{
+test('deliberately authored projects have complete pinned source evidence',()=>{
   assert.deepEqual(projects.map(p=>p.slug),expected);
   for(const p of projects){
     for(const key of ['name','searchTitle','category','summary','problem','status','statusDetail','repository','install','installNote','license','licensePath','licenseNote','releaseNote','mediaKind','mediaAlt','mediaCaption','mediaSource']) assert.ok(p[key]?.trim(),`${p.slug}: ${key}`);
@@ -32,6 +32,8 @@ test('project media stays within its reviewed budget',async()=>{
   }
 });
 
+const WORK_PAGE_CARDS=new Set(['seo-index-variscripts','unitycord','tikcord','pearconnect','sdrnova-t25']);
+
 test('hub, navigation, source cards and sitemap link the project references',async()=>{
   const hub=await read('dist/projects/index.html'),work=await read('dist/work/index.html');
   const sitemap=await read('dist/sitemap.xml');
@@ -40,7 +42,9 @@ test('hub, navigation, source cards and sitemap link the project references',asy
     const guide=`https://foulfoxhacks.dev/tools/${p.slug}/`;
     assert.ok(hub.includes(`href="${guide}"`),`${p.slug}: hub links to the guide on the developer site`);
     assert.ok(!urls.includes(`${SITE}/projects/${p.slug}/`),`${p.slug}: a moved guide stays out of the sitemap`);
-    if(p.slug!=='rank-math-nextjs')assert.ok(work.includes(`href="${guide}"`));
+    // The Work page carries hand-written cards for the projects it features; the hub and
+    // foulfoxhacks.dev list every record. A card for a newer project needs Sammy's own wording.
+    if(WORK_PAGE_CARDS.has(p.slug))assert.ok(work.includes(`href="${guide}"`),`${p.slug}: the Work page card links the guide`);
   }
   for(const url of urls){
     const route=new URL(url).pathname;

@@ -1,7 +1,8 @@
 ---
 import ProjectDocument from '../../components/ProjectDocument.astro';
 import {projects,projectUrl,PROJECT_REVIEW_DATE} from '../../lib/projects';
-const categories = ['Web diagnostics','Streaming tools','Editor integrations','Radio & SDR'];
+// Every category in the records, in the order the records list them, so a new category is never left off.
+const categories = [...new Set(projects.map((project) => project.category))];
 // Counted and dated from the project records, so the line under the lead cannot go out of date.
 const reviewedLabel = new Date(`${PROJECT_REVIEW_DATE}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const entity = {'@type':'ItemList','@id':'https://akasammythepuppy.me/projects/#catalog',name:'Sammy’s software projects',itemListElement:projects.map((project,index)=>({'@type':'ListItem',position:index+1,name:project.name,url:projectUrl(project.slug)}))};

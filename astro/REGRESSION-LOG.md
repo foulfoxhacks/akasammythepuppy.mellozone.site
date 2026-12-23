@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Home title split mid-word — 2026-12-23
+
+- Failed check: `test:a11y` (`test-text-fit.mjs`) in `Validate Astro Cloudflare Worker` reported "Femboy" split across lines in `h1#home-title` 12 times (1440px in eight languages; 768 and 1024px in /ja/ and /zh-cn/). It failed on every run since at least 2026-12-21; from a08c079 to a4b5562 the domutils audit stopped the workflow before it got there.
+- Cause: two width caps in ch, sized for the old 7rem title: `max-width: 8.5ch` in `site-home-v19.css` and `.hero-content h1{max-width:min(9ch,100%)}` in `src/lib/layout-safety.ts`. Since the 2026-12-19 heading scale (64px desktop), 9ch less the second span's 6vw indent was narrower than "FEMBOY", and `overflow-wrap: break-word` broke it.
+- First attempt and fix: removing only the 8.5ch rule left the split (11 problems), because the inlined layout-safety cap still applied; found by listing the matched rules in the browser. Both caps are removed. The title takes its column's width; each span is still its own line.
+- After: text-fit reports no split title. Locally (Windows Chrome) it also reports nine 1px overflows on `/de/community/` at 320px with larger text, wide spacing and the readable font; that page has no `.hero-content`, and the CI run on the same community code reported none, so it is read as local font rendering, to confirm on the next CI run. `test:delivery` 266 (after prebuild moved the home lastmod), `build`, `test:worker` 431, `test:built` 2899, `tools/audit.py` 154 pages passed.
+
 ## domutils advisories — 2026-12-22
 
 - Failed check: `Validate Astro Cloudflare Worker` (and `Validate foulfoxhacks.dev`) failed at "Audit production dependency graph" from a08c079 on: six high-severity advisories published 2026-12-22 against domutils <=4.0.2, reached only through astro → svgo 4.1.0 → css-select 6.0.0 → domutils 3.2.2. `npm audit fix --force` would have downgraded Astro to 5.15.9, so it was not used.

@@ -448,7 +448,11 @@ main [id] {
   letter-spacing: .025em;
 }
 .hero-content h1 {
-  max-width: 8.5ch;
+  /* The title's two lines are its two spans. A width in ch (8.5ch here and 9ch in
+     src/lib/layout-safety.ts, sized for the old 7rem title) left "FEMBOY" too narrow a line once
+     the shared heading scale set the size, and the word broke in the middle; the column's width
+     lets each line hold its own words. */
+  max-width: 100%;
   margin: 0;
   color: #fff;
   /* Bound by the screen's height as well as its width, so a 720px-tall laptop sees the buttons. */

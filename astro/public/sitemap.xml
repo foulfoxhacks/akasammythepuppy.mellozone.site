@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://akasammythepuppy.me/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image><image:loc>https://akasammythepuppy.me/assets/images/sammy-hero-1920.webp</image:loc></image:image>
@@ -23,7 +23,7 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.me/about/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <image:image><image:loc>https://akasammythepuppy.me/assets/images/sammy-about-1920.webp</image:loc></image:image>
@@ -31,7 +31,7 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.me/work/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <image:image><image:loc>https://akasammythepuppy.me/assets/images/streaming/community-night-beach.webp</image:loc></image:image>
@@ -50,28 +50,28 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.me/community/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <image:image><image:loc>https://akasammythepuppy.me/assets/images/mello-zone-community-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/schedule/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.80</priority>
     <image:image><image:loc>https://akasammythepuppy.me/assets/images/sammy-live-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/live/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image><image:loc>https://akasammythepuppy.me/assets/images/sammy-live-1920.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/connect/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <image:image><image:loc>https://akasammythepuppy.me/assets/images/sammy-links-1920.webp</image:loc></image:image>
@@ -83,104 +83,104 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.me/press/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <image:image><image:loc>https://akasammythepuppy.me/assets/images/profile-sammy-16x9.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/privacy/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/terms/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/trust/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.40</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/stream-rules/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/conduct/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/mellozone/safety/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.50</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/do-not-share/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/report/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/trust/gdpr/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/trust/responsible-ai/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/trust/coppa/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/now/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.40</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/avatars/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.40</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/buttons/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.20</priority>
   </url>
   <url>
     <loc>https://akasammythepuppy.me/guestbook/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.30</priority>
   </url>
   <!-- GENERATED CONTENT ROUTES -->
   <url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-11-28</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
-  <url><loc>https://akasammythepuppy.me/changelog/</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
   <url><loc>https://akasammythepuppy.me/media-kit/</loc><lastmod>2026-12-22</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/projects/</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
   <url><loc>https://akasammythepuppy.me/accounts/</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
@@ -190,6 +190,7 @@
   <url><loc>https://akasammythepuppy.me/blog/back-to-streaming/</loc><lastmod>2026-11-07</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/new-chapter-creating-and-growing/</loc><lastmod>2026-11-07</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/life-update-after-streaming/</loc><lastmod>2026-10-24</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/home-title-fit/</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/domutils-advisories/</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/sixteen-projects/</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/live-review-fixes/</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>

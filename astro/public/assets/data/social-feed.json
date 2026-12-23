@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-22T22:20:14.729Z",
+  "generatedAt": "2026-12-23T02:22:41.192Z",
   "polledAt": "2026-12-23",
   "itemCount": 16,
   "sources": {
@@ -36,6 +36,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5chdiknvs2k",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "A marvelous failed attempt at socing another, true :( yk it's funny.",
+      "text": "A marvelous failed attempt at socing another, true :( yk it's funny. It could become real funny if we switch the move and you magically get hit with a run Lovely attempt buts it's black out for y'all next time. Sent 2 one more and your 🔥 and we can refer to it as a sad machine that won't run.",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5chdiknvs2k",
+      "published": "2026-12-23T01:51:05.172Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5bweycfmc2p",
       "platform": "bluesky",
@@ -176,20 +190,6 @@
       "imageWidth": 1000,
       "imageHeight": 525,
       "imageAlt": "Bluesky preview: Check out @RealPHYXNMusic: @RealPHYXNMusic on YouTube, SoundCloud, Apple Music, and Amazon, Ti…"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4e6sttcvk2f",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "www.npmjs.com/~akasammythe...",
-      "text": "www.npmjs.com/~akasammythe...",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4e6sttcvk2f",
-      "published": "2026-12-11T00:58:44.486Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
     },
     {
       "id": "IbX5Z8ZDJHM",

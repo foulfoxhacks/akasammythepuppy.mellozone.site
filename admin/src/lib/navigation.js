@@ -18,7 +18,10 @@ export const GROUPS = [
     {href: '/admin/content', label: 'Posts and changelog', permission: 'content:read:all', keys: 'g c'},
     {href: '/admin/records', label: 'Records', permission: 'content:read:all', keys: 'g r'},
     {href: '/admin/records/projects', label: 'Project manager', permission: 'content:read:all'},
-    {href: '/admin/content/taxonomy', label: 'Editorial taxonomy', permission: 'content:read:all'}
+    {href: '/admin/content/taxonomy', label: 'Editorial taxonomy', permission: 'content:read:all'},
+    {href: '/admin/media', label: 'Media library', permission: 'media:read:all', keys: 'g m'},
+    {href: '/admin/media/orphans', label: 'Unused media', permission: 'media:read:all'},
+    {href: '/admin/media/settings', label: 'Media storage', permission: 'media:read:all'}
   ]},
   {label: 'Engagement', items: [
     {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:read:all', count: 'guestbook', counted: 'waiting'},
@@ -80,6 +83,7 @@ export function paletteEntries(identity) {
     {kind: 'action', label: 'New release', hint: 'Records', href: '/admin/records/releases?item=new#record-form'},
     {kind: 'action', label: 'New account', hint: 'Records', href: '/admin/records/accounts?item=new#record-form'},
     {kind: 'action', label: 'Edit identity and bios', hint: 'Records', href: '/admin/records/identity'},
+    {kind: 'action', label: 'Upload an image', hint: 'Media', href: '/admin/media#upload'},
     {kind: 'action', label: 'New status monitor', hint: 'Status', href: '/admin/status/monitors/new'},
     {kind: 'action', label: 'Report an incident', hint: 'Status', href: '/admin/status/incidents#incident-form'},
     {kind: 'action', label: 'Plan maintenance', hint: 'Status', href: '/admin/status/maintenance#maintenance-form'},

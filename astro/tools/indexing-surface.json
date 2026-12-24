@@ -977,6 +977,41 @@
           "WebSite"
         ]
       },
+      "/changelog/admin-media-library/": {
+        "title": "Admin console media library | Sammy The Femboy Puppy",
+        "description": "Phase 4 of the admin console: an R2-backed media library with type checks, metadata stripping, browser-made variants, alt text, usage tracking and a quota.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/admin-media-library/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/admin-media-library/ [en-US]",
+          "https://akasammythepuppy.me/changelog/admin-media-library/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/admin-media-library/",
+        "ogTitle": "Admin console media library | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/admin-platform-connections/": {
         "title": "Platform connections move to an admin page | Sammy",
         "description": "Three of the content pipeline’s four credentials expire on their own. They are now connected once on an admin page instead of pasted into repository secrets.",
@@ -9261,6 +9296,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/admin-keys-github-app/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/admin-media-library/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

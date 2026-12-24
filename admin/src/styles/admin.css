@@ -599,3 +599,19 @@ legend { padding: 0 .35rem; font-weight: 600; }
   .pi-actions { text-align: left; }
   .pi-callback { max-width: none; white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* Media library (src/pages/admin/media*.astro). */
+.media-grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin: 0 0 1rem; padding: 0; list-style: none; }
+.media-card { display: grid; gap: .3rem; align-content: start; padding: .6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); min-width: 0; }
+.media-card a { display: grid; gap: .4rem; color: inherit; text-decoration: none; }
+.media-card a:hover .media-name, .media-card a:focus-visible .media-name { text-decoration: underline; }
+.media-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: calc(var(--radius-sm) - 2px); background: var(--surface-2); }
+.media-name { font-weight: 600; overflow-wrap: anywhere; }
+.media-meta { color: var(--muted); font-size: .8rem; }
+.media-card .tag { justify-self: start; }
+.media-preview { display: block; max-width: 100%; height: auto; max-height: 32rem; border-radius: var(--radius-sm); background: var(--surface-2); }
+.media-detail { display: grid; gap: 1rem; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); align-items: start; }
+.media-detail > .panel { margin: 0; }
+@media (max-width: 64rem) { .media-detail { grid-template-columns: 1fr; } }
+.media-address { display: block; overflow-wrap: anywhere; }
+progress[hidden] { display: none; }

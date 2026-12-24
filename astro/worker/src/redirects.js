@@ -35,6 +35,7 @@ const RESERVED = [
   [(path) => path === '/admin/' || path.startsWith('/admin/'), 'is the admin console’s address'],
   [(path) => path.startsWith('/_admin/'), 'holds the admin console’s files'],
   [(path) => path.startsWith('/api/'), 'is where the site’s forms and feeds answer'],
+  [(path) => path.startsWith('/media/'), 'is where the media library’s images are served'],
   [(path) => path.startsWith('/cdn-cgi/'), 'belongs to Cloudflare'],
   [(path) => path.startsWith('/.well-known/'), 'holds files other services check, like security.txt'],
   [(path) => path === '/robots.txt', 'is the crawler policy, which is served exactly as it is in the repository'],

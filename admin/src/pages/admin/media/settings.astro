@@ -1,0 +1,87 @@
+---
+// Media storage: whether the bucket and the tables are there, and the library's size limit, shown
+// as a meter. An upload that would pass the limit is refused (astro/worker/src/media.js).
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { quotaFigures } from '../../../lib/media.js';
+import { DEFAULT_QUOTA_BYTES, MAX_ORIGINAL_BYTES, MAX_QUOTA_BYTES, MB, MIN_QUOTA_BYTES, VARIANT_WIDTHS, formatBytes, mediaSetup, readQuota, saveQuotaSetting } from '../../../../../astro/worker/src/media.js';
+
+const identity = Astro.locals.identity;
+const setup = await mediaSetup(env);
+let message = null;
+let error = null;
+let typed = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const quota = readQuota(form.get('quota_mb'));
+  if (!setup.tables) error = 'Media storage is not set up yet, so the limit can’t be saved.';
+  else if (quota.error) { error = quota.error; typed = String(form.get('quota_mb') ?? ''); }
+  else {
+    try {
+      await saveQuotaSetting(env.SITE_DB, quota.value);
+      message = `The library’s limit is ${formatBytes(quota.value)} now.`;
+      Astro.locals.audit = { action: 'media.quota', target: 'quota_bytes', detail: { bytes: quota.value } };
+    } catch {
+      error = 'The limit couldn’t be saved just now. Try again.';
+    }
+  }
+  if (error) {
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  }
+}
+
+let figures = null;
+if (setup.tables) figures = await quotaFigures(env.SITE_DB).catch(() => null);
+const value = typed ?? String(Math.round((figures?.quota ?? DEFAULT_QUOTA_BYTES) / MB));
+---
+<Admin title="Media storage" crumbs={[{ label: 'Media' }, { label: 'Storage' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Media storage</h1>
+      <p class="sub">Where the library’s images are kept, and how much it may hold.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  <section class="panel" aria-labelledby="setup-title">
+    <h2 id="setup-title">Set-up</h2>
+    <ul class="rows">
+      <li><span>R2 bucket <code>creator-media</code>, bound as <code>MEDIA</code></span><span>{setup.bucket ? <span class="tag ok">Present</span> : <span class="tag bad">Missing</span>}</span></li>
+      <li><span>Tables from migration <code>0012_media.sql</code></span><span>{setup.tables ? <span class="tag ok">Present</span> : <span class="tag bad">Missing</span>}</span></li>
+    </ul>
+    {!setup.ready && (
+      <div class="notice" role="status">
+        <p>Media storage is not set up yet. Still needed:</p>
+        <ul>{setup.steps.map((step) => <li>{step}</li>)}</ul>
+      </div>
+    )}
+    <p class="sub">Each upload is at most {formatBytes(MAX_ORIGINAL_BYTES)}, plus WebP copies {VARIANT_WIDTHS.join(', ')} pixels wide. Images are served at <code>/media/</code> and cached for a year, since an address can only ever name the same bytes.</p>
+  </section>
+
+  {!setup.tables ? (
+    <State kind="empty" title="No limit to set yet"><p>The limit is kept with the library’s tables.</p></State>
+  ) : (
+    <section class="panel" aria-labelledby="quota-title">
+      <h2 id="quota-title">Size limit</h2>
+      {figures && (
+        <>
+          <p><strong>{formatBytes(figures.bytes)}</strong> of {formatBytes(figures.quota)} used · {figures.items.toLocaleString('en-US')} {figures.items === 1 ? 'image' : 'images'}</p>
+          <svg class:list={['meter', figures.tone]} viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label={`${figures.percent}% of the limit used`}><rect class="meter-track" width="100" height="4" rx="2" /><rect class="meter-fill" width={figures.percent} height="4" rx="2" /></svg>
+        </>
+      )}
+      <form method="post" class="stack spaced">
+        <input type="hidden" name="_csrf" value={identity.csrf} />
+        <div class:list={['field', { 'has-error': typed !== null }]}>
+          <label for="quota-mb">Limit, in megabytes</label>
+          <input id="quota-mb" type="number" name="quota_mb" inputmode="numeric" min={MIN_QUOTA_BYTES / MB} max={MAX_QUOTA_BYTES / MB} step="1" required value={value} aria-describedby="quota-help" />
+          <small id="quota-help">Between {formatBytes(MIN_QUOTA_BYTES)} and {formatBytes(MAX_QUOTA_BYTES)} (the storage R2 gives for free). Lowering it below what is stored deletes nothing; it only stops uploads.</small>
+        </div>
+        <div class="actions"><button type="submit">Save limit</button></div>
+      </form>
+    </section>
+  )}
+</Admin>

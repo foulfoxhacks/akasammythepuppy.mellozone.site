@@ -1,0 +1,154 @@
+---
+// One image: a preview, its facts, its alt text (required before it is served at /media/, and
+// audited when it changes), the addresses to use once it has some, where it is used, and deletion
+// when nothing uses it (posted to Unused media, which checks again).
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { when } from '../../../lib/format.js';
+import { fileUrl, itemWithUsage } from '../../../lib/media.js';
+import { LIMITS, TYPES, formatBytes, isMediaKey, mediaPath, mediaSetup, readAlt, updateAlt } from '../../../../../astro/worker/src/media.js';
+
+const identity = Astro.locals.identity;
+const hash = String(Astro.params.hash ?? '');
+const setup = await mediaSetup(env);
+let message = null;
+let error = null;
+let typed = null;
+
+if (setup.tables && isMediaKey(hash) && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (String(form.get('do') ?? '') !== 'alt') {
+    error = 'That action wasn’t recognised.';
+  } else {
+    const alt = readAlt(form.get('alt'));
+    if (alt.error) {
+      error = alt.error;
+      typed = String(form.get('alt') ?? '');
+    } else {
+      try {
+        const before = await env.SITE_DB.prepare('SELECT alt FROM media_items WHERE hash = ?').bind(hash).first();
+        if (!before) error = 'That image is no longer in the library.';
+        else {
+          await updateAlt(env.SITE_DB, hash, alt.value);
+          message = alt.value ? 'Saved the alt text. The image can be used now.' : 'Removed the alt text. The image isn’t served until it has some again.';
+          Astro.locals.audit = { action: 'media.alt', target: hash, detail: { had: Boolean(before.alt), has: Boolean(alt.value), length: alt.value.length } };
+        }
+      } catch {
+        error = 'The alt text couldn’t be saved just now. Try again.';
+      }
+    }
+  }
+  if (error) {
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  }
+}
+
+let loaded = { item: null };
+let failed = false;
+if (setup.tables && isMediaKey(hash)) {
+  try { loaded = await itemWithUsage(env, Astro.request, hash); } catch { failed = true; }
+}
+const { item, places, reason } = loaded;
+if (setup.tables && !failed && !item) Astro.response.status = 404;
+const deleted = Astro.url.searchParams.get('deleted');
+const title = item ? item.name : 'Image';
+const ready = Boolean(item?.alt);
+const absolute = (key) => `${env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'}${mediaPath(key)}`;
+const snippet = item ? `![${item.alt.replaceAll(']', '\\]')}](${mediaPath(item.hash)})` : '';
+const srcset = item ? [...item.variants.map((variant) => `${mediaPath(variant.hash)} ${variant.width}w`), `${mediaPath(item.hash)} ${item.width}w`].join(', ') : '';
+---
+<Admin title={title} crumbs={[{ label: 'Media' }, { label: 'Library', href: '/admin/media' }, { label: title }]} section="/admin/media">
+  {!setup.tables ? (
+    <State kind="empty" title="Media storage is not set up yet"><ul>{setup.steps.map((step) => <li>{step}</li>)}</ul></State>
+  ) : failed ? (
+    <State kind="error" title="The image couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : !item ? (
+    <State kind="empty" title="That image isn’t here"><p>{deleted ? 'It was deleted.' : 'It may have been deleted.'} <a href="/admin/media">Back to the library</a>.</p></State>
+  ) : (
+    <>
+      <div class="page-head">
+        <div>
+          <h1>{item.name}</h1>
+          <p class="sub">{TYPES[item.content_type]?.label ?? item.content_type} · {item.width} × {item.height} · {formatBytes(item.bytes)} · added {when(item.created_at)} by {item.created_by}</p>
+        </div>
+      </div>
+      {error && <p class="notice bad" role="alert">{error}</p>}
+      {message && <p class="notice" role="status">{message}</p>}
+      {!setup.bucket && <p class="notice bad" role="status">The storage bucket isn’t bound to this Worker, so the image can’t be shown or served. {setup.steps[0]}</p>}
+
+      <div class="media-detail">
+        <section class="panel" aria-labelledby="preview-title">
+          <h2 id="preview-title" class="sr-only">Preview</h2>
+          <img class="media-preview" src={fileUrl(item.hash)} alt={item.alt} width={item.width} height={item.height} />
+        </section>
+
+        <div class="stack">
+          <section class="panel" aria-labelledby="alt-title" id="alt">
+            <h2 id="alt-title">Alt text</h2>
+            {!ready && <p class="notice" role="status">This image can’t be used until it has alt text. Its address answers “not found” until then.</p>}
+            <form method="post" class="stack">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="do" value="alt" />
+              <div class:list={['field', { 'has-error': Boolean(error && typed !== null) }]}>
+                <label for="alt-text">What the image shows</label>
+                <textarea id="alt-text" name="alt" rows="3" maxlength={LIMITS.alt} aria-describedby="alt-help">{typed ?? item.alt}</textarea>
+                <small id="alt-help">For people who can’t see it. Up to {LIMITS.alt} characters. Leave it empty only to stop the image being served.</small>
+              </div>
+              <div class="actions"><button type="submit">Save alt text</button></div>
+            </form>
+          </section>
+
+          <section class="panel" aria-labelledby="use-title">
+            <h2 id="use-title">Using it</h2>
+            {ready ? (
+              <>
+                <p class="sub">Address</p>
+                <code class="media-address">{absolute(item.hash)}</code>
+                <p class="sub spaced">In a post</p>
+                <code class="media-address">{snippet}</code>
+                {item.variants.length > 0 && (
+                  <>
+                    <p class="sub spaced">Smaller copies, for <code>srcset</code></p>
+                    <code class="media-address">{srcset}</code>
+                  </>
+                )}
+              </>
+            ) : <p class="sub">The addresses appear once it has alt text.</p>}
+            <ul class="rows spaced">
+              <li><span>Original</span><span>{formatBytes(item.bytes)}</span></li>
+              {item.variants.map((variant) => <li><span>{variant.width} × {variant.height} WebP</span><span>{formatBytes(variant.bytes)}</span></li>)}
+            </ul>
+          </section>
+
+          <section class="panel" aria-labelledby="where-title">
+            <h2 id="where-title">Where it is used</h2>
+            {places === null ? (
+              <p class="sub">{reason}</p>
+            ) : places.length === 0 ? (
+              <>
+                <p class="sub">Nothing in the deployed site uses it.</p>
+                <details class="confirm">
+                  <summary>Delete this image</summary>
+                  <form method="post" action="/admin/media/orphans">
+                    <input type="hidden" name="_csrf" value={identity.csrf} />
+                    <input type="hidden" name="do" value="delete" />
+                    <input type="hidden" name="hash" value={item.hash} />
+                    <input type="hidden" name="from" value="detail" />
+                    <p class="sub">The original and its smaller copies are deleted for good.</p>
+                    <button class="danger" type="submit">Delete for good</button>
+                  </form>
+                </details>
+              </>
+            ) : (
+              <ul class="rows">
+                {places.map((place) => <li><span>{place.href ? <a href={place.href}>{place.label}</a> : <code>{place.label}</code>}</span><span>{{ blog: 'Blog post', changelog: 'Changelog entry', record: 'Record file', page: 'Page' }[place.kind] ?? place.kind}</span></li>)}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
+    </>
+  )}
+</Admin>

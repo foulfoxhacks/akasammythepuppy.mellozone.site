@@ -37,6 +37,15 @@ clock reports "Waiting for migration" and the console pages say what to do. To r
 the previous Worker versions; the tables can stay (nothing else reads them). Their contents are
 monitors, history, incidents, channels and the delivery log; dropping them discards that record.
 
+Media library (migration `0012_media.sql`, additive, and the R2 binding `MEDIA` on both Workers):
+first create the bucket with `npx wrangler r2 bucket create creator-media` (a deploy that binds a
+bucket that doesn't exist fails), apply the migration with the D1 procedure below, then deploy the
+admin console by hand, then push the creator site (it forwards `/admin/media` and
+`/admin/api/media/`, and serves `/media/<hash>`). Add `astro/worker/src/media.js` to the admin
+Workers Builds watch list. Until both exist the Media pages say "Media storage is not set up yet"
+and `/media/` answers 404. To roll back, restore the previous Worker versions; the tables and the
+bucket can stay. Their contents are the uploaded images; deleting them breaks any page using them.
+
 Apply migration `0002_connection_instances.sql` using the D1 procedure below before enabling the catalogue. To roll back the UI, restore the previous Worker versions and retain the additive table. It contains owner-defined labels; dropping it would discard those labels.
 
 <!-- /coderabbit-ai-generated:v1 -->

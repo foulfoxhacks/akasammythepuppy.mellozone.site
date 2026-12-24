@@ -266,6 +266,9 @@ async function site(request) {
   if (route === 'POST /notify/clear') return answer({ ok: true });
   if (route === 'GET /github-hook') return answer({ configured: hookMade, createdAt: hookMade ? '2026-12-04T15:00:00Z' : null, suffix: hookMade ? 'beef' : null, url: `${SITE}/api/hooks/github` });
   if (route === 'POST /github-hook/secret') { hookMade = true; return answer({ configured: true, suffix: 'beef', url: `${SITE}/api/hooks/github`, secret: 'gh-secret-0123456789abcdef0123456789abbeef' }); }
+  // The inbox's retention (astro/worker/src/forms.js, inboxBackend).
+  if (route === 'GET /inbox/retention') return answer({ due: { forms: 2, spam: 1, guestbook: 0, reports: 0 }, reportsBinding: true });
+  if (route === 'POST /inbox/purge') return answer({ ok: true, removed: { forms: 2, spam: 1, guestbook: 0, reports: 0 } });
   if (route === 'GET /structure/probe') {
     const target = url.searchParams.get('path');
     probed.push(target);
@@ -1696,4 +1699,117 @@ test('Alert rules are added, listed, turned off and deleted, each audited, and r
   assert.match(await (await post('/admin/webhooks/rules', { do: 'delete', id: String(rule.id), _csrf: ME().csrf })).text(), /Deleted “Outages to Discord”\./);
   const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'webhooks.rule.%' ORDER BY id`).all()).results.map((row) => row.action);
   assert.deepEqual(audit, ['webhooks.rule.create', 'webhooks.rule.disable', 'webhooks.rule.delete']);
+});
+
+// ---------------------------------------------------------------------------- forms and the inbox
+
+test('Forms: a form is made, checked, shown with its markup, switched and deleted, each audited', async () => {
+  const empty = await (await get('/admin/forms')).text();
+  assert.match(empty, /No forms yet/);
+  assert.doesNotMatch(empty, / style="/, 'nothing needs an inline style the policy would block');
+  const blank = await (await get('/admin/forms/new')).text();
+  assert.match(blank, /name="field_2_label"/, 'three blank rows for fields');
+  assert.doesNotMatch(blank, / style="/);
+  const fields = { _csrf: ME().csrf, rows: '3', name: 'Contact <b>', slug: 'contact', submitLabel: '', successPath: '', rateLimit: '30',
+    field_0_key: 'message', field_0_label: 'Your <i>message</i>', field_0_type: 'textarea', field_0_required: '1',
+    field_1_key: 'topic', field_1_label: 'Topic', field_1_type: 'select', field_1_options: 'Collab\nOther' };
+  const refused = await post('/admin/forms/new', { ...fields, slug: 'blocklists' });
+  assert.equal(refused.status, 400);
+  assert.match(await refused.text(), /is a console page/);
+  const made = await post('/admin/forms/new', fields);
+  assert.equal(made.status, 303);
+  assert.equal(made.headers.get('location'), '/admin/forms/contact?saved=created');
+  const page = await (await get('/admin/forms/contact?saved=created')).text();
+  assert.match(page, /Form made/);
+  assert.match(page, /&lt;form method=&quot;post&quot; action=&quot;\/api\/forms\/contact&quot;&gt;/, 'the markup is shown as text');
+  assert.match(page, /Your &amp;lt;i&amp;gt;message&amp;lt;\/i&amp;gt;/, 'a label is escaped in the markup and again on the page');
+  assert.doesNotMatch(page, />Your <i>message/, 'never as markup outside an attribute');
+  const row = await db.prepare(`SELECT enabled, fields FROM forms WHERE slug = 'contact'`).first();
+  assert.equal(row.enabled, 0, 'a form starts off');
+  assert.equal(JSON.parse(row.fields).length, 2);
+  assert.equal((await get('/admin/forms/no-such-form')).status, 404);
+  const list = await (await get('/admin/forms')).text();
+  assert.match(list, /<strong>Contact &lt;b&gt;<\/strong>/);
+  const id = String((await db.prepare(`SELECT id FROM forms WHERE slug = 'contact'`).first()).id);
+  assert.match(await (await post('/admin/forms', { do: 'enable', id, _csrf: ME().csrf })).text(), /takes submissions again/);
+  assert.equal((await db.prepare(`SELECT enabled FROM forms WHERE slug = 'contact'`).first()).enabled, 1);
+  assert.equal((await post('/admin/forms', { do: 'enable', id: '999', _csrf: ME().csrf })).status, 400);
+  const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'forms.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((item) => `${item.action} ${item.target}`), ['forms.create contact', 'forms.enable contact']);
+});
+
+test('Inbox: form submissions, guestbook messages and reports in one list, opened, marked in bulk and deleted', async () => {
+  const form = await db.prepare(`SELECT id FROM forms WHERE slug = 'contact'`).first();
+  const SUB = ['aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000002'];
+  await db.prepare(`INSERT INTO form_submissions (id, form_id, form_slug, data, received_at, state, spam_score, spam_reasons, content_hash, updated_at) VALUES
+    (?, ?, 'contact', '{"message":"Hello <script>alert(1)</script>","topic":"Collab"}', '2026-12-20T10:00:00.000Z', 'new', 0, '[]', 'h1', '2026-12-20T10:00:00.000Z'),
+    (?, ?, 'contact', '{"message":"spam spam","topic":"Other"}', '2026-12-19T10:00:00.000Z', 'spam', 10, '[{"code":"honeypot","label":"The hidden field was filled in","points":10}]', 'h2', '2026-12-19T10:00:00.000Z')`)
+    .bind(SUB[0], form.id, SUB[1], form.id).run();
+  const html = await (await get('/admin/inbox')).text();
+  assert.doesNotMatch(html, / style="/);
+  assert.match(html, /Hello &lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
+  assert.doesNotMatch(html, /spam spam/, 'spam is left out unless asked for');
+  assert.match(html, /Guestbook/);
+  assert.match(html, /Reports/);
+  assert.ok(calls.some((call) => call.path === '/guestbook') && calls.some((call) => call.path === '/reports'), 'the guestbook and reports come from the site Worker');
+  const spam = await (await get('/admin/inbox?state=spam')).text();
+  assert.match(spam, /spam spam/);
+  const opened = await (await get(`/admin/inbox?state=spam&open=forms:${SUB[1]}`)).text();
+  assert.match(opened, /The hidden field was filled in/);
+  assert.match(opened, /<dt>Your &lt;i&gt;message&lt;\/i&gt;<\/dt>/, 'fields are shown with the form’s labels');
+  const onlyForms = await (await get('/admin/inbox?source=forms')).text();
+  assert.doesNotMatch(onlyForms, /Fennec/);
+
+  const none = await post('/admin/inbox', { do: 'mark', state: 'read', _csrf: ME().csrf });
+  assert.equal(none.status, 400);
+  const marked = await post('/admin/inbox', { do: 'mark', state: 'archived', item: `forms:${SUB[0]}`, _csrf: ME().csrf });
+  assert.equal(marked.status, 200);
+  assert.match(await marked.text(), /Marked 1 message archived/);
+  assert.equal((await db.prepare('SELECT state FROM form_submissions WHERE id = ?').bind(SUB[0]).first()).state, 'archived');
+  const body = new URLSearchParams([['_csrf', ME().csrf], ['do', 'mark'], ['state', 'spam'], ['item', `guestbook:${GB[0]}`], ['item', `reports:${REPORT[1]}`], ['item', 'evil:1']]);
+  const bulk = await mf.dispatchFetch(`${SITE}/admin/inbox`, { method: 'POST', redirect: 'manual', ...as(ME(), { headers: { 'content-type': 'application/x-www-form-urlencoded', origin: SITE } }), body: body.toString() });
+  assert.match(await bulk.text(), /Marked 2 messages spam/);
+  const states = (await db.prepare('SELECT source, state FROM inbox_states ORDER BY source').all()).results;
+  assert.deepEqual(states.map((item) => `${item.source} ${item.state}`), ['guestbook spam', 'reports spam']);
+
+  const deleted = await post('/admin/inbox', { do: 'delete', item: `forms:${SUB[1]}`, _csrf: ME().csrf });
+  assert.match(await deleted.text(), /Deleted\./);
+  assert.equal(await db.prepare('SELECT id FROM form_submissions WHERE id = ?').bind(SUB[1]).first(), null);
+  assert.equal((await post('/admin/inbox', { do: 'approve', item: `forms:${SUB[0]}`, _csrf: ME().csrf })).status, 400, 'only a guestbook message can be approved');
+  const audit = (await db.prepare(`SELECT action, target, detail FROM audit_log WHERE action LIKE 'inbox.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((item) => item.action), ['inbox.mark', 'inbox.mark', 'inbox.delete']);
+  assert.doesNotMatch(JSON.stringify(audit), /Hello|spam spam/, 'no message text in the activity log');
+});
+
+test('Blocklists: entries are added, refused when malformed, and removed, each audited', async () => {
+  assert.match(await (await get('/admin/forms/blocklists')).text(), /Nothing on this list/);
+  const bad = await post('/admin/forms/blocklists', { do: 'add', kind: 'domain', value: 'not a domain', _csrf: ME().csrf });
+  assert.equal(bad.status, 400);
+  const added = await post('/admin/forms/blocklists', { do: 'add', kind: 'domain', value: 'https://www.Spam.Example/x', note: '<b>why</b>', _csrf: ME().csrf });
+  const html = await added.text();
+  assert.match(html, /Blocked spam\.example/);
+  assert.match(html, /&lt;b&gt;why&lt;\/b&gt;/);
+  const row = await db.prepare(`SELECT id FROM inbox_blocklist WHERE value = 'spam.example'`).first();
+  assert.match(await (await post('/admin/forms/blocklists', { do: 'remove', id: String(row.id), _csrf: ME().csrf })).text(), /Removed spam\.example/);
+  const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'blocklists.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((item) => `${item.action} ${item.target}`), ['blocklists.add domain spam.example', 'blocklists.remove domain spam.example']);
+});
+
+test('Spam and retention: settings are saved, and removing now needs the typed confirmation and goes through the site Worker', async () => {
+  const html = await (await get('/admin/inbox/settings')).text();
+  assert.doesNotMatch(html, / style="/);
+  assert.match(html, /Due now: 3 form submissions \(1 spam\)/);
+  assert.equal((await post('/admin/inbox/settings', { do: 'save', threshold: '0', _csrf: ME().csrf })).status, 400);
+  const saved = await post('/admin/inbox/settings', { do: 'save', threshold: '7', retention_forms: '180', retention_spam: '14', retention_guestbook: '30', retention_reports: '60', _csrf: ME().csrf });
+  assert.match(await saved.text(), /Saved\./);
+  assert.deepEqual(JSON.parse((await db.prepare(`SELECT value FROM inbox_settings WHERE key = 'retention'`).first()).value), { forms: 180, spam: 14, guestbook: 30, reports: 60 });
+  const before = calls.filter((call) => call.path === '/inbox/purge').length;
+  const unconfirmed = await post('/admin/inbox/settings', { do: 'purge', confirm: 'yes', _csrf: ME().csrf });
+  assert.equal(unconfirmed.status, 400);
+  assert.equal(calls.filter((call) => call.path === '/inbox/purge').length, before, 'nothing is asked without the confirmation');
+  const purged = await post('/admin/inbox/settings', { do: 'purge', confirm: 'Remove', _csrf: ME().csrf });
+  assert.match(await purged.text(), /Removed 3 form submissions \(1 spam\), 0 guestbook messages and 0 reports\./);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action IN ('inbox.settings', 'inbox.purge') ORDER BY id`).all()).results.map((item) => item.action);
+  assert.deepEqual(audit, ['inbox.settings', 'inbox.purge']);
 });

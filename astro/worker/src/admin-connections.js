@@ -30,6 +30,7 @@ import { statusCounts } from './status-monitor.js';
 import { base64url, encoder, fromBase64url, seal, unseal } from './sealed.js';
 import { PLACES, TOPICS, countReports, deleteReport, listAllReports, listReports, sendTestReport } from './report.js';
 import { approveEntry, countEntries, deleteEntry, listAllEntries, listEntries } from './guestbook.js';
+import { countNewSubmissions, inboxBackend } from './forms.js';
 import { boopTotal } from './boop.js';
 import { latestLive } from './live-status.js';
 import { passesTurnstile } from './turnstile.js';
@@ -990,10 +991,12 @@ async function alertsStatus(env) {
   return {keys: Boolean(keys), secretSource, subscribers, latest, events};
 }
 
-/** The numbers on the Guestbook and Reports tabs: what waits, and what is stored. */
+/** The numbers on the Guestbook, Reports and Inbox tabs: what waits, what is stored, what is new. */
 async function tabCounts(env) {
-  const [guestbook, reports] = await Promise.all([settle(() => countEntries(env)), settle(() => countReports(env))]);
-  return {guestbook: guestbook.ok ? guestbook.value.pending : 0, reports: reports.ok ? reports.value : 0};
+  const [guestbook, reports, inbox] = await Promise.all([
+    settle(() => countEntries(env)), settle(() => countReports(env)), settle(() => countNewSubmissions(env.SITE_DB))
+  ]);
+  return {guestbook: guestbook.ok ? guestbook.value.pending : 0, reports: reports.ok ? reports.value : 0, inbox: inbox.ok ? inbox.value : 0};
 }
 
 // ---------------------------------------------------------------------------- console backend
@@ -1081,6 +1084,10 @@ export async function backendRequest(request, env) {
     const done = guestbookAction[1] === 'approve' ? await approveEntry(env, id) : await deleteEntry(env, id);
     return json({ok: Boolean(done)});
   }
+  // The inbox's retention (forms.js): what is due to go, and removing it now. Reports are this
+  // Worker's to delete, so the console asks here.
+  const inbox = await inboxBackend(env, path, isPost);
+  if (inbox) return inbox;
   if (path === '/backup/counts' && !isPost) {
     const [guestbook, reports] = await Promise.all([
       env.SITE_DB ? countEntries(env).then(({pending, approved}) => pending + approved) : 0,

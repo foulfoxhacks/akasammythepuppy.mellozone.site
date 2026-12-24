@@ -21,6 +21,10 @@ export const GROUPS = [
     {href: '/admin/content/taxonomy', label: 'Editorial taxonomy', permission: 'content:read:all'}
   ]},
   {label: 'Engagement', items: [
+    {href: '/admin/inbox', label: 'Inbox', permission: 'forms:read:all', count: 'inbox', counted: 'new', keys: 'g i'},
+    {href: '/admin/forms', label: 'Forms', permission: 'forms:read:all'},
+    {href: '/admin/forms/blocklists', label: 'Blocklists', permission: 'forms:read:all'},
+    {href: '/admin/inbox/settings', label: 'Spam and retention', permission: 'forms:read:all'},
     {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:read:all', count: 'guestbook', counted: 'waiting'},
     {href: '/admin/reports', label: 'Reports', permission: 'forms:read:all', count: 'reports', counted: 'stored'},
     {href: '/admin/alerts', label: 'Live alerts', permission: 'settings:read:all'},
@@ -80,6 +84,7 @@ export function paletteEntries(identity) {
     {kind: 'action', label: 'New release', hint: 'Records', href: '/admin/records/releases?item=new#record-form'},
     {kind: 'action', label: 'New account', hint: 'Records', href: '/admin/records/accounts?item=new#record-form'},
     {kind: 'action', label: 'Edit identity and bios', hint: 'Records', href: '/admin/records/identity'},
+    {kind: 'action', label: 'New form', hint: 'Forms', href: '/admin/forms/new'},
     {kind: 'action', label: 'New status monitor', hint: 'Status', href: '/admin/status/monitors/new'},
     {kind: 'action', label: 'Report an incident', hint: 'Status', href: '/admin/status/incidents#incident-form'},
     {kind: 'action', label: 'Plan maintenance', hint: 'Status', href: '/admin/status/maintenance#maintenance-form'},

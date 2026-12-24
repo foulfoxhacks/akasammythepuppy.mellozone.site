@@ -1,0 +1,113 @@
+---
+// Forms: the definitions the site Worker accepts submissions for (astro/worker/src/forms.js). A form
+// takes submissions at POST /api/forms/<slug> only while it is on, and only once its markup is on a
+// page; no form is on a public page until Sammy puts one there.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { plural, when } from '../../../lib/format.js';
+import { MIGRATION, deleteForm, listForms, missingTable, setFormEnabled } from '../../../../../astro/worker/src/forms.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let error = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const id = Number(form.get('id')) || null;
+  try {
+    const row = id ? (await listForms(db)).find((item) => item.id === id) : null;
+    if (!row) error = 'That form no longer exists. It may have been deleted in another tab.';
+    else if (action === 'enable' || action === 'disable') {
+      await setFormEnabled(db, id, action === 'enable');
+      message = action === 'enable' ? `${row.name} takes submissions again.` : `${row.name} is off. Its address answers “not found” until you turn it on.`;
+      Astro.locals.audit = { action: `forms.${action}`, target: row.slug };
+    } else if (action === 'delete') {
+      const removed = await deleteForm(db, id);
+      message = `Deleted ${row.name} and ${plural(removed, 'submission')}.`;
+      Astro.locals.audit = { action: 'forms.delete', target: row.slug, detail: { submissions: removed } };
+    } else {
+      error = 'That action wasn’t recognised.';
+    }
+  } catch (problem) {
+    error = missingTable(problem) ? MIGRATION : 'The forms couldn’t be changed just now. Reload the page and try again.';
+  }
+  if (error) {
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  }
+}
+
+let forms = [];
+let counts = new Map();
+let failed = false;
+let missing = false;
+try {
+  forms = await listForms(db);
+  const { results } = await db.prepare("SELECT form_id, COUNT(*) AS total, SUM(state = 'new') AS fresh FROM form_submissions GROUP BY form_id").all();
+  counts = new Map((results ?? []).map((row) => [row.form_id, row]));
+} catch (problem) {
+  if (missingTable(problem)) missing = true;
+  else failed = true;
+}
+---
+<Admin title="Forms" crumbs={[{ label: 'Engagement' }, { label: 'Forms' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Forms</h1>
+      <p class="sub">Forms the site takes submissions for. Each has its own address, and submissions arrive in the inbox with a spam score. A form is on no page until you paste its markup into one.</p>
+    </div>
+    {!missing && <a class="button" href="/admin/forms/new">New form</a>}
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {missing ? (
+    <State kind="empty" title="Forms aren’t set up yet"><p>{MIGRATION} It adds the tables forms and the inbox keep their data in.</p></State>
+  ) : failed ? (
+    <State kind="error" title="The forms couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : forms.length === 0 ? (
+    <State kind="empty" title="No forms yet"><p><a href="/admin/forms/new">Make the first one</a>. It starts switched off.</p></State>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Form</th><th scope="col">Address</th><th scope="col">Fields</th><th scope="col">Submissions</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          {forms.map((form) => {
+            const count = counts.get(form.id);
+            return (
+              <tr>
+                <td data-label="Form"><a href={`/admin/forms/${form.slug}`}><strong>{form.name}</strong></a><small class="measure">Changed {when(form.updatedAt)}</small></td>
+                <td data-label="Address"><code>/api/forms/{form.slug}</code></td>
+                <td data-label="Fields">{form.fields.length}</td>
+                <td data-label="Submissions">{count ? <a href={`/admin/inbox?source=forms&form=${form.slug}`}>{plural(count.total, 'submission')}{count.fresh ? `, ${count.fresh} new` : ''}</a> : 'None yet'}</td>
+                <td data-label="Status">{form.enabled ? <span class="tag ok">On</span> : <span class="tag">Off</span>}</td>
+                <td data-label="Actions">
+                  <div class="actions">
+                    <a class="button ghost" href={`/admin/forms/${form.slug}`}>Edit<span class="sr-only"> {form.name}</span></a>
+                    <form class="inline" method="post">
+                      <input type="hidden" name="_csrf" value={identity.csrf} />
+                      <input type="hidden" name="id" value={String(form.id)} />
+                      <input type="hidden" name="do" value={form.enabled ? 'disable' : 'enable'} />
+                      <button class="ghost" type="submit">{form.enabled ? 'Turn off' : 'Turn on'}<span class="sr-only"> {form.name}</span></button>
+                    </form>
+                    <details class="confirm">
+                      <summary>Delete<span class="sr-only"> {form.name}</span></summary>
+                      <form method="post">
+                        <input type="hidden" name="_csrf" value={identity.csrf} />
+                        <input type="hidden" name="id" value={String(form.id)} />
+                        <input type="hidden" name="do" value="delete" />
+                        <button class="danger" type="submit">Delete it and its submissions</button>
+                      </form>
+                    </details>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>

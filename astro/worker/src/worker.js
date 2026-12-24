@@ -13,6 +13,7 @@ import { hasSitePass, isMaintainedPath, maintenanceActive, maintenanceNoticePlan
 import { reportRequest } from './report.js';
 import { boopRequest } from './boop.js';
 import { guestbookRequest } from './guestbook.js';
+import { formsRequest } from './forms.js';
 import { alertsRequest } from './live-alerts.js';
 import { eventsubRequest } from './twitch-eventsub.js';
 import { hasMarketingConsent } from './consent.js';
@@ -350,6 +351,11 @@ export default withSentry(sentryOptions, {
     }
     if (url.pathname === '/api/guestbook') {
       return guestbookRequest(request, env);
+    }
+    // Forms made in the console (forms.js). Only enabled forms answer; no page carries one yet.
+    const formPath = url.pathname.match(/^\/api\/forms\/([a-z0-9-]{1,40})\/?$/);
+    if (formPath) {
+      return formsRequest(request, env, formPath[1]);
     }
     // GitHub webhooks into the notification channels (github-webhook.js).
     if (url.pathname === HOOK_PATH) {

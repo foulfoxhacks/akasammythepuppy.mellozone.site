@@ -837,6 +837,41 @@
           "WebSite"
         ]
       },
+      "/changelog/admin-forms-inbox/": {
+        "title": "Forms, one inbox and spam controls in the admin console",
+        "description": "The admin console can now build forms, read form submissions, guestbook messages and reports in one inbox, score spam, keep blocklists and purge old messages.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/admin-forms-inbox/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/admin-forms-inbox/ [en-US]",
+          "https://akasammythepuppy.me/changelog/admin-forms-inbox/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/admin-forms-inbox/",
+        "ogTitle": "Forms, one inbox and spam controls in the admin console",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/admin-global-search/": {
         "title": "Global search in the admin console | Sammy",
         "description": "Search private editorial records and find providers from one page in the admin console.",
@@ -9237,6 +9272,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/admin-control-panel/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/admin-forms-inbox/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

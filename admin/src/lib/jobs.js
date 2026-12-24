@@ -28,7 +28,8 @@ export const JOBS = [
   {name: 'social-poller-history', label: 'Record social statistics history', everyMinutes: 60, site: true},
   {name: 'stratus-handoff-retention', label: 'Expire social OAuth handoffs', everyMinutes: 15, site: true},
   {name: 'admin-search', label: 'Rebuild admin search index', everyMinutes: 30, site: true},
-  {name: 'security-watch', label: 'Check dependency security advisories', everyMinutes: 360, site: true}
+  {name: 'security-watch', label: 'Check dependency security advisories', everyMinutes: 360, site: true},
+  {name: 'inbox-retention', label: 'Remove form submissions, spam and marked messages past their retention', everyMinutes: 24 * 60, site: true}
 ];
 
 // The scheduler is "quiet" when the last tick is older than this, and the System page says so.

@@ -1,0 +1,151 @@
+---
+// Spam and retention for the inbox (astro/worker/src/forms.js): the score at which a message is
+// spam, how it is scored, and how long each source is kept. The inbox-retention job on the site
+// clock removes what is past its time once a day; "Remove now" asks the site Worker to do the same
+// at once, because reports are only its to delete.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendAnswer } from '../../../lib/backend.js';
+import { plural } from '../../../lib/format.js';
+import { BLOCK_KINDS, MAX_RETENTION_DAYS, MAX_THRESHOLD, MIGRATION, MIN_SECONDS, RETENTION, SPAM_POINTS, checkInboxSettings, missingTable, readInboxSettings, saveInboxSettings } from '../../../../../astro/worker/src/forms.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let error = null;
+let errorField = null;
+let typed = null;
+
+const removedLine = (counts) => {
+  const formsGone = (counts.forms ?? 0) + (counts.spam ?? 0);
+  return `${plural(formsGone, 'form submission')} (${counts.spam ?? 0} spam), ${plural(counts.guestbook ?? 0, 'guestbook message')} and ${plural(counts.reports ?? 0, 'report')}`;
+};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    if (action === 'save') {
+      const input = Object.fromEntries(['threshold', ...RETENTION.map(({ id }) => `retention_${id}`)].map((key) => [key, String(form.get(key) ?? '')]));
+      const result = checkInboxSettings(input);
+      if (result.error) {
+        error = result.error;
+        errorField = result.field;
+        typed = input;
+      } else {
+        await saveInboxSettings(db, result.value);
+        message = 'Saved. New form submissions are scored against the new threshold, and the next daily run uses the new retention.';
+        Astro.locals.audit = { action: 'inbox.settings', target: 'spam and retention', detail: result.value };
+      }
+    } else if (action === 'purge') {
+      if (String(form.get('confirm') ?? '').trim().toLowerCase() !== 'remove') error = 'Type “remove” to confirm. Nothing was removed.';
+      else {
+        const { status, data } = await backendAnswer(env, Astro.request, '/inbox/purge', { method: 'POST', body: {} });
+        if (status !== 200 || !data?.ok) error = data?.message ?? 'The site couldn’t remove them just now. Nothing was removed; try again.';
+        else {
+          message = `Removed ${removedLine(data.removed)}.`;
+          Astro.locals.audit = { action: 'inbox.purge', target: 'expired messages', detail: data.removed };
+        }
+      }
+    } else {
+      error = 'That action wasn’t recognised.';
+    }
+  } catch (problem) {
+    error = missingTable(problem) ? MIGRATION : 'The settings couldn’t be saved just now. Try again.';
+  }
+  if (error) {
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  }
+}
+
+let settings = null;
+let failed = false;
+try { settings = await readInboxSettings(db); } catch { failed = true; }
+const preview = settings && !settings.missing ? await backendAnswer(env, Astro.request, '/inbox/retention') : null;
+const due = preview?.status === 200 ? preview.data?.due ?? null : null;
+const dueTotal = due ? (due.forms ?? 0) + (due.spam ?? 0) + (due.guestbook ?? 0) + (due.reports ?? 0) : 0;
+const values = typed ?? (settings ? { threshold: String(settings.threshold), ...Object.fromEntries(RETENTION.map(({ id }) => [`retention_${id}`, String(settings.retention[id])])) } : {});
+const invalid = (field) => (errorField === field ? 'true' : undefined);
+const rules = [
+  { what: 'Each link', points: `${SPAM_POINTS.link}, up to ${SPAM_POINTS.maxLinks * SPAM_POINTS.link}` },
+  ...BLOCK_KINDS.map((kind) => ({ what: `Each match on the ${kind.label.toLowerCase()} list`, points: String(kind.points) })),
+  { what: 'The hidden field filled in', points: String(SPAM_POINTS.honeypot) },
+  { what: `Sent less than ${MIN_SECONDS} seconds after the form was shown (when the page says when)`, points: String(SPAM_POINTS.fast) },
+  { what: 'The same content sent before (forms: within 30 days; guestbook and reports: among those listed)', points: String(SPAM_POINTS.repeated) }
+];
+---
+<Admin title="Spam and retention" crumbs={[{ label: 'Engagement' }, { label: 'Inbox', href: '/admin/inbox' }, { label: 'Spam and retention' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Spam and retention</h1>
+      <p class="sub">When a message counts as spam, and how long the inbox keeps each kind. Scores are worked out the same way every time, and the inbox shows the reasons beside each message.</p>
+    </div>
+    <a class="button ghost" href="/admin/forms/blocklists">Blocklists</a>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {failed ? (
+    <State kind="error" title="The settings couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : settings.missing ? (
+    <State kind="empty" title="Spam and retention aren’t set up yet"><p>{MIGRATION}</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="scoring-title">
+        <h2 id="scoring-title">How a message is scored</h2>
+        <ul class="rows spaced">
+          {rules.map((rule) => <li><span>{rule.what}</span><span>+{rule.points}</span></li>)}
+        </ul>
+        <p class="sub spaced">A form submission at or above the threshold goes straight to spam. A guestbook message or report at or above it shows as spam until you mark it otherwise; marking it never changes the guestbook or the report itself.</p>
+      </section>
+
+      <section class="panel spaced" aria-labelledby="settings-title">
+        <h2 id="settings-title">Threshold and retention</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="save" />
+          <div class:list={['field', { 'has-error': errorField === 'threshold' }]}>
+            <label for="threshold">Spam at a score of</label>
+            <input id="threshold" type="number" name="threshold" min="1" max={MAX_THRESHOLD} required value={values.threshold} aria-invalid={invalid('threshold')} />
+          </div>
+          {RETENTION.map((item) => (
+            <div class:list={['field', { 'has-error': errorField === `retention_${item.id}` }]}>
+              <label for={`retention-${item.id}`}>{item.label}: days kept</label>
+              <input id={`retention-${item.id}`} type="number" name={`retention_${item.id}`} min="0" max={MAX_RETENTION_DAYS} required value={values[`retention_${item.id}`]} aria-invalid={invalid(`retention_${item.id}`)} aria-describedby={`retention-${item.id}-help`} />
+              <small id={`retention-${item.id}-help`}>{item.help} 0 keeps them.</small>
+            </div>
+          ))}
+          <div class="actions"><button type="submit">Save</button></div>
+        </form>
+      </section>
+
+      <section class="panel spaced" aria-labelledby="purge-title">
+        <h2 id="purge-title">Remove what’s past its time</h2>
+        <p class="sub">The site does this once a day. To do it now, confirm below. Removed messages can’t be brought back.</p>
+        {due === null ? (
+          <p class="notice warn" role="status">{preview?.data?.message ?? 'The site couldn’t say what is due just now.'}</p>
+        ) : dueTotal === 0 ? (
+          <p class="sub">Nothing is past its retention.</p>
+        ) : (
+          <>
+            <p>Due now: {removedLine(due)}.</p>
+            {!preview.data.reportsBinding && due.reports > 0 && <p class="notice warn" role="status">The site has no reports storage bound, so reports can’t be removed.</p>}
+            <details class="confirm">
+              <summary>Remove now</summary>
+              <form method="post" class="stack">
+                <input type="hidden" name="_csrf" value={identity.csrf} />
+                <input type="hidden" name="do" value="purge" />
+                <div class="field">
+                  <label for="purge-confirm">Type “remove” to confirm</label>
+                  <input id="purge-confirm" type="text" name="confirm" required autocomplete="off" />
+                </div>
+                <button class="danger" type="submit">Remove them for good</button>
+              </form>
+            </details>
+          </>
+        )}
+      </section>
+    </>
+  )}
+</Admin>

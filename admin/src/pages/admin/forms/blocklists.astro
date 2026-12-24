@@ -1,0 +1,125 @@
+---
+// Blocklists: words, domains and email addresses that add to a message's spam score
+// (astro/worker/src/forms.js, scoreSubmission). They apply to form submissions as they arrive, and
+// to guestbook messages and reports each time the inbox is listed.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { when } from '../../../lib/format.js';
+import { BLOCK_KINDS, LIMITS, MIGRATION, addBlock, checkBlock, listBlocklist, missingTable, removeBlock } from '../../../../../astro/worker/src/forms.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let error = null;
+let errorField = null;
+let typed = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    if (action === 'add') {
+      const input = { kind: String(form.get('kind') ?? ''), value: String(form.get('value') ?? ''), note: String(form.get('note') ?? '') };
+      const result = checkBlock(input);
+      if (result.error) {
+        error = result.error;
+        errorField = result.field;
+        typed = input;
+      } else if (await addBlock(db, result.value)) {
+        message = `Blocked ${result.value.value}.`;
+        Astro.locals.audit = { action: 'blocklists.add', target: `${result.value.kind} ${result.value.value}` };
+      } else {
+        message = `${result.value.value} was already on the list.`;
+        Astro.locals.audit = false;
+      }
+    } else if (action === 'remove') {
+      const removed = await removeBlock(db, Number(form.get('id')) || 0);
+      if (!removed) error = 'That entry was already gone.';
+      else {
+        message = `Removed ${removed.value}.`;
+        Astro.locals.audit = { action: 'blocklists.remove', target: `${removed.kind} ${removed.value}` };
+      }
+    } else {
+      error = 'That action wasn’t recognised.';
+    }
+  } catch (problem) {
+    error = missingTable(problem) ? MIGRATION : 'The blocklist couldn’t be changed just now. Try again.';
+  }
+  if (error) {
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  }
+}
+
+let entries = [];
+let failed = false;
+let missing = false;
+try { entries = await listBlocklist(db); } catch (problem) { if (missingTable(problem)) missing = true; else failed = true; }
+const values = typed ?? { kind: 'word', value: '', note: '' };
+---
+<Admin title="Blocklists" crumbs={[{ label: 'Engagement' }, { label: 'Blocklists' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Blocklists</h1>
+      <p class="sub">Words, domains and email addresses that add to a message’s spam score. Form submissions are scored as they arrive; guestbook messages and reports each time the inbox is opened. The threshold is on <a href="/admin/inbox/settings">Spam and retention</a>.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {missing ? (
+    <State kind="empty" title="Blocklists aren’t set up yet"><p>{MIGRATION}</p></State>
+  ) : failed ? (
+    <State kind="error" title="The blocklists couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="block-add-title">
+        <h2 id="block-add-title">Add to a list</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="add" />
+          <div class="field">
+            <label for="block-kind">List</label>
+            <select id="block-kind" name="kind">
+              {BLOCK_KINDS.map((kind) => <option value={kind.id} selected={kind.id === values.kind}>{kind.label} (+{kind.points} each)</option>)}
+            </select>
+          </div>
+          <div class:list={['field', { 'has-error': errorField === 'value' }]}>
+            <label for="block-value">Word, domain or address</label>
+            <input id="block-value" type="text" name="value" required maxlength={LIMITS.blockValue} value={values.value} aria-invalid={errorField === 'value' ? 'true' : undefined} />
+          </div>
+          <div class:list={['field', { 'has-error': errorField === 'note' }]}>
+            <label for="block-note">Note, for you</label>
+            <input id="block-note" type="text" name="note" maxlength={LIMITS.note} value={values.note} />
+          </div>
+          <div class="actions"><button type="submit">Add</button></div>
+        </form>
+      </section>
+
+      {BLOCK_KINDS.map((kind) => {
+        const list = entries.filter((entry) => entry.kind === kind.id);
+        return (
+          <section class="panel spaced" aria-labelledby={`block-${kind.id}`}>
+            <h2 id={`block-${kind.id}`}>{kind.label} <span class="tag">{list.length}</span></h2>
+            <p class="sub">{kind.help} Each match adds {kind.points}.</p>
+            {list.length === 0 ? <p class="sub">Nothing on this list.</p> : (
+              <ul class="rows spaced">
+                {list.map((entry) => (
+                  <li>
+                    <span><code>{entry.value}</code>{entry.note && <small class="measure">{entry.note}</small>}<small class="measure">Added {when(entry.created_at)}</small></span>
+                    <form class="inline" method="post">
+                      <input type="hidden" name="_csrf" value={identity.csrf} />
+                      <input type="hidden" name="do" value="remove" />
+                      <input type="hidden" name="id" value={String(entry.id)} />
+                      <button class="ghost" type="submit">Remove<span class="sr-only"> {entry.value}</span></button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </>
+  )}
+</Admin>

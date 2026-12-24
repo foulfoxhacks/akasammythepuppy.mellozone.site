@@ -20,6 +20,8 @@
 //   two hours unless changed), announces maintenance, sends timed messages and job-failure alerts,
 //   and delivers queued notifications (status-clock.js). status-retention, daily, prunes them.
 // - seo-history, daily: stores the day's SEO page numbers from the build report (seo-history.js).
+// - inbox-retention, daily: removes form submissions, spam, and guestbook messages and reports
+//   marked spam or archived, once past the days set on the console's Spam and retention page (forms.js).
 //
 // A job that isn't set up (no GitHub App yet) says so in its result rather than failing, so the
 // System page shows what's missing without an alarm retrying it.
@@ -39,6 +41,7 @@ import { googleStatus, refreshGoogle, inspectSitemapBatch } from './google-repor
 import { recordSeoSnapshot } from './seo-history.js';
 import { runAutopost } from './autopost.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
+import { runInboxRetention } from './forms.js';
 
 const INDEX_KEY = 'jobs:publish:index';
 const SENT_KEY = 'jobs:indexnow:sent';
@@ -231,7 +234,8 @@ export const SITE_JOBS = [
     return result.message;
   }},
   {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now)},
-  {name: 'autopost', everyMinutes: 5, run: (env, now) => runAutopost(env, now)}
+  {name: 'autopost', everyMinutes: 5, run: (env, now) => runAutopost(env, now)},
+  {name: 'inbox-retention', everyMinutes: 24 * 60, run: (env, now) => runInboxRetention(env, now)}
 ];
 
 async function recordAudit(env, action, target, detail) {

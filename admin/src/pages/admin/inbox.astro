@@ -1,0 +1,268 @@
+---
+// One inbox for form submissions, guestbook messages waiting for approval and reports
+// (astro/worker/src/forms.js). Form submissions and inbox states are read from D1 here; guestbook
+// messages and reports come from the site Worker, which owns them, and approving or deleting them
+// goes through it exactly as on their own pages. Spam and archived messages are kept out of the list
+// unless asked for. A message's text never goes into the activity log: only which one, and its state.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendJson } from '../../lib/backend.js';
+import { plural, when } from '../../lib/format.js';
+import { MIGRATION, SOURCES, STATES, deleteSubmission, filterInbox, inboxItems, listForms, listSubmissions, markItems, missingTable, parseItemKeys, readBlocklist, readInboxFilters, readInboxSettings, readInboxStates, validState } from '../../../../astro/worker/src/forms.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+let message = null;
+let error = null;
+const sourceLabel = (id) => SOURCES.find((source) => source.id === id)?.label ?? id;
+const stateLabel = (id) => STATES.find((state) => state.id === id)?.label ?? id;
+const short = ({ source, id }) => `${source} ${source === 'reports' ? id.slice(14, 22) : id.slice(0, 8)}`;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    if (action === 'mark') {
+      const items = parseItemKeys(form.getAll('item'));
+      const state = String(form.get('state') ?? '');
+      if (!items.length) error = 'Tick at least one message first.';
+      else if (!validState(state)) error = 'Pick a state to mark them with.';
+      else {
+        const changed = await markItems(db, items, state);
+        const bySource = Object.fromEntries(SOURCES.map(({ id }) => [id, items.filter((item) => item.source === id).length]).filter(([, count]) => count));
+        Astro.locals.audit = { action: 'inbox.mark', target: items.length === 1 ? short(items[0]) : plural(items.length, 'message'), detail: { state, ...bySource } };
+        message = changed ? `Marked ${plural(items.length, 'message')} ${stateLabel(state).toLowerCase()}.` : 'Nothing changed. Those messages may have been removed.';
+      }
+    } else if (action === 'approve' || action === 'delete') {
+      const [item] = parseItemKeys([form.get('item')]);
+      if (!item || (action === 'approve' && item.source !== 'guestbook')) error = 'That message wasn’t recognised.';
+      else {
+        let ok = false;
+        if (item.source === 'forms') ok = await deleteSubmission(db, item.id);
+        else if (item.source === 'guestbook') ok = (await backendJson(env, Astro.request, `/guestbook/${action}`, { method: 'POST', body: { id: item.id } }).catch(() => ({ ok: false }))).ok;
+        else ok = (await backendJson(env, Astro.request, '/reports/delete', { method: 'POST', body: { handle: item.id } }).catch(() => ({ ok: false }))).ok;
+        if (!ok) error = 'That message had already been dealt with, or couldn’t be reached. Reload and try again.';
+        else {
+          Astro.locals.audit = { action: action === 'approve' ? 'guestbook.approve' : 'inbox.delete', target: short(item) };
+          message = action === 'approve' ? 'Approved. It’s on the public guestbook now.' : 'Deleted.';
+        }
+      }
+    } else {
+      error = 'That action wasn’t recognised.';
+    }
+  } catch (problem) {
+    error = missingTable(problem) ? MIGRATION : 'The inbox couldn’t be changed just now. Reload the page and try again.';
+  }
+  if (error) {
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  }
+}
+
+const filters = readInboxFilters(Astro.url.searchParams);
+const [openKey] = parseItemKeys([Astro.url.searchParams.get('open')]);
+const wants = (source) => !filters.source || filters.source === source || openKey?.source === source;
+
+let failed = false;
+let missing = false;
+let unreachable = [];
+let items = [];
+let forms = [];
+let settings = null;
+try {
+  const [loadedSettings, submissions, states, blocklist, loadedForms, guestbook, reports] = await Promise.all([
+    readInboxSettings(db),
+    wants('forms') ? listSubmissions(db, { limit: 500 }) : { rows: [], missing: false },
+    readInboxStates(db),
+    readBlocklist(db),
+    listForms(db).catch((problem) => { if (missingTable(problem)) return []; throw problem; }),
+    wants('guestbook') ? backendJson(env, Astro.request, '/guestbook').then((data) => data.entries ?? []).catch(() => null) : [],
+    wants('reports') ? backendJson(env, Astro.request, '/reports').catch(() => null) : { reports: [], topics: {} }
+  ]);
+  settings = loadedSettings;
+  forms = loadedForms;
+  missing = Boolean(settings.missing || submissions.missing);
+  if (guestbook === null) unreachable.push('guestbook messages');
+  if (reports === null) unreachable.push('reports');
+  items = inboxItems({
+    submissions: submissions.rows, guestbook: guestbook ?? [], reports: reports?.reports ?? [], topics: reports?.topics ?? {},
+    states, blocklist, threshold: settings.threshold, forms
+  });
+} catch {
+  failed = true;
+}
+const shown = filterInbox(items, filters);
+const scope = filterInbox(items, { ...filters, state: null });
+const stateCounts = Object.fromEntries(STATES.map(({ id }) => [id, filterInbox(items, { ...filters, state: id }).length]));
+const opened = openKey ? items.find((item) => item.key === `${openKey.source}:${openKey.id}`) ?? null : null;
+const query = (extra = {}) => {
+  const params = new URLSearchParams(Object.entries({ ...filters, ...extra }).filter(([, value]) => value));
+  const text = params.toString();
+  return `/admin/inbox${text ? `?${text}` : ''}`;
+};
+const filtering = Boolean(filters.source || filters.from || filters.to || filters.form);
+const formFor = (item) => forms.find((form) => form.slug === item.raw.formSlug) ?? null;
+const show = (value) => (typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value === '' || value == null ? '—' : String(value));
+const stateTone = (state) => (state === 'spam' ? 'bad' : state === 'new' ? 'warn' : '');
+---
+<Admin title="Inbox" crumbs={[{ label: 'Engagement' }, { label: 'Inbox' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Inbox</h1>
+      <p class="sub">Form submissions, guestbook messages waiting for approval and reports, newest first. Spam and archived messages are left out unless you pick them below.</p>
+    </div>
+    <div class="actions">
+      <a class="button ghost" href="/admin/forms">Forms</a>
+      <a class="button ghost" href="/admin/inbox/settings">Spam and retention</a>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {missing && <p class="notice warn" role="status">{MIGRATION} Guestbook messages and reports are listed, but states can’t be saved and no form can take submissions until then.</p>}
+  {unreachable.length > 0 && <p class="notice warn" role="status">The {unreachable.join(' and ')} couldn’t be read from the site just now, so they’re missing from this list. Reload to try again.</p>}
+
+  {opened && (
+    <section class="panel" aria-labelledby="inbox-item-title" id="item">
+      <div class="panel-head">
+        <h2 id="inbox-item-title">{opened.title}</h2>
+        <a class="button ghost" href={query()}>Back to the list</a>
+      </div>
+      <dl class="kv">
+        <dt>From</dt><dd>{sourceLabel(opened.source)}</dd>
+        <dt>Received</dt><dd>{opened.at ? when(opened.at) : 'Unknown'}</dd>
+        <dt>State</dt><dd><span class:list={['tag', stateTone(opened.state)]}>{stateLabel(opened.state)}</span>{!opened.saved && opened.source !== 'forms' && <small class="measure">{opened.state === 'spam' ? 'Marked spam by its score' : 'Not marked yet'}</small>}</dd>
+        <dt>Spam score</dt><dd>{opened.score} of {settings?.threshold ?? '—'} for spam</dd>
+      </dl>
+      {opened.reasons.length > 0 && (
+        <ul class="rows spaced" aria-label="Why it scored">
+          {opened.reasons.map((reason) => <li><span>{reason.label}</span><span>+{reason.points}</span></li>)}
+        </ul>
+      )}
+      <h3 class="section-title">What was sent</h3>
+      {opened.source === 'forms' ? (
+        <dl class="kv">
+          {(formFor(opened)?.fields ?? Object.keys(opened.raw.data).map((key) => ({ key, label: key }))).map((field) => (
+            <><dt>{field.label}</dt><dd class="entry-body">{show(opened.raw.data[field.key])}</dd></>
+          ))}
+        </dl>
+      ) : opened.source === 'guestbook' ? (
+        <dl class="kv">
+          <dt>Name</dt><dd>{opened.raw.name}</dd>
+          <dt>Message</dt><dd class="entry-body">{opened.raw.message}</dd>
+        </dl>
+      ) : opened.raw.unreadable ? (
+        <p class="sub">This report couldn’t be opened with the site’s key. It can only be deleted.</p>
+      ) : (
+        <dl class="kv">
+          <dt>Topic</dt><dd>{opened.title}</dd>
+          <dt>Where</dt><dd>{opened.raw.place}</dd>
+          <dt>Link or username</dt><dd>{show(opened.raw.link)}</dd>
+          <dt>When</dt><dd>{show(opened.raw.when)}</dd>
+          <dt>Reply to</dt><dd>{show(opened.raw.email)}</dd>
+          <dt>Details</dt><dd class="entry-body">{opened.raw.details}</dd>
+        </dl>
+      )}
+      <div class="actions spaced">
+        {STATES.filter((state) => state.id !== opened.state).map((state) => (
+          <form class="inline" method="post">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="mark" />
+            <input type="hidden" name="item" value={opened.key} />
+            <input type="hidden" name="state" value={state.id} />
+            <button class="ghost" type="submit">Mark {state.label.toLowerCase()}</button>
+          </form>
+        ))}
+        {opened.source === 'guestbook' && (
+          <form class="inline" method="post">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="approve" />
+            <input type="hidden" name="item" value={opened.key} />
+            <button type="submit">Approve for the guestbook</button>
+          </form>
+        )}
+        <details class="confirm">
+          <summary>Delete</summary>
+          <form method="post">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="delete" />
+            <input type="hidden" name="item" value={opened.key} />
+            <button class="danger" type="submit">Delete for good</button>
+          </form>
+        </details>
+      </div>
+    </section>
+  )}
+  {openKey && !opened && !failed && <p class="notice" role="status">That message isn’t in the inbox any more.</p>}
+
+  <form class="filters" method="get" aria-label="Filter the inbox">
+    <label>From
+      <select name="source">
+        <option value="">Everywhere</option>
+        {SOURCES.map((source) => <option value={source.id} selected={filters.source === source.id}>{source.label}</option>)}
+      </select>
+    </label>
+    {forms.length > 0 && (
+      <label>Form
+        <select name="form">
+          <option value="">Any form</option>
+          {forms.map((form) => <option value={form.slug} selected={filters.form === form.slug}>{form.name}</option>)}
+        </select>
+      </label>
+    )}
+    <label>State
+      <select name="state">
+        <option value="">New and read</option>
+        {STATES.map((state) => <option value={state.id} selected={filters.state === state.id}>{state.label}</option>)}
+      </select>
+    </label>
+    <label>Received from <input type="date" name="from" value={filters.from ?? ''} /></label>
+    <label>to <input type="date" name="to" value={filters.to ?? ''} /></label>
+    <button class="ghost" type="submit">Filter</button>
+    {(filtering || filters.state) && <a class="button ghost" href="/admin/inbox">Clear filters</a>}
+  </form>
+  <p class="sub">
+    {STATES.map((state, index) => (
+      <>{index > 0 && ' · '}<a href={query({ state: state.id, open: null })} aria-current={filters.state === state.id ? 'page' : undefined}>{state.label} {stateCounts[state.id]}</a></>
+    ))}
+  </p>
+
+  {failed ? (
+    <State kind="error" title="The inbox couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : shown.length === 0 ? (
+    filtering || filters.state
+      ? <State kind="filtered" title="Nothing matches these filters"><p><a href="/admin/inbox">Show the whole inbox</a></p></State>
+      : <State kind="empty" title={scope.length ? 'Nothing new' : 'The inbox is empty'}><p>Form submissions, guestbook messages and reports arrive here. Spam and archived messages are under their own states above.</p></State>
+  ) : (
+    <form method="post" aria-label="Mark messages">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="do" value="mark" />
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col"><span class="sr-only">Select</span></th><th scope="col">Received</th><th scope="col">From</th><th scope="col">Message</th><th scope="col">Score</th><th scope="col">State</th></tr></thead>
+          <tbody>
+            {shown.map((item) => (
+              <tr>
+                <td data-label="Select"><input type="checkbox" name="item" value={item.key} id={`pick-${item.key}`} aria-label={`Select ${item.title}`} /></td>
+                <td data-label="Received">{item.at ? when(item.at) : '—'}</td>
+                <td data-label="From">{sourceLabel(item.source)}</td>
+                <td data-label="Message"><a href={`${query({ open: item.key })}#item`}><strong>{item.title}</strong></a>{item.preview && <small class="measure">{item.preview}</small>}</td>
+                <td data-label="Score">{item.score}</td>
+                <td data-label="State"><span class:list={['tag', stateTone(item.state)]}>{stateLabel(item.state)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="filters spaced">
+        <label>Mark the ticked messages
+          <select name="state">
+            {STATES.map((state) => <option value={state.id}>{state.label}</option>)}
+          </select>
+        </label>
+        <button type="submit">Mark</button>
+        <span class="sub">{plural(shown.length, 'message')} shown{shown.length >= 500 ? ', the newest 500' : ''}.</span>
+      </div>
+    </form>
+  )}
+</Admin>

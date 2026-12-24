@@ -417,3 +417,53 @@ CREATE TABLE IF NOT EXISTS autopost_log (
   detail TEXT,
   PRIMARY KEY (post_id, platform)
 );
+
+-- Forms and the inbox (migration 0011): form definitions, their submissions, inbox states for guestbook
+-- messages and reports, the spam blocklist and the inbox settings (worker/src/forms.js).
+CREATE TABLE IF NOT EXISTS forms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  fields TEXT NOT NULL DEFAULT '[]',
+  enabled INTEGER NOT NULL DEFAULT 0,
+  submit_label TEXT NOT NULL DEFAULT '',
+  success_path TEXT NOT NULL DEFAULT '',
+  rate_limit INTEGER NOT NULL DEFAULT 30,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS form_submissions (
+  id TEXT PRIMARY KEY,
+  form_id INTEGER NOT NULL,
+  form_slug TEXT NOT NULL,
+  data TEXT NOT NULL,
+  received_at TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'new' CHECK (state IN ('new', 'read', 'archived', 'spam')),
+  spam_score INTEGER NOT NULL DEFAULT 0,
+  spam_reasons TEXT NOT NULL DEFAULT '[]',
+  content_hash TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS form_submissions_received ON form_submissions (received_at);
+CREATE INDEX IF NOT EXISTS form_submissions_form ON form_submissions (form_id, received_at);
+CREATE INDEX IF NOT EXISTS form_submissions_hash ON form_submissions (form_id, content_hash);
+CREATE TABLE IF NOT EXISTS inbox_states (
+  source TEXT NOT NULL CHECK (source IN ('guestbook', 'reports')),
+  item_id TEXT NOT NULL,
+  state TEXT NOT NULL CHECK (state IN ('new', 'read', 'archived', 'spam')),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (source, item_id)
+);
+CREATE TABLE IF NOT EXISTS inbox_blocklist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK (kind IN ('word', 'domain', 'email')),
+  value TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  UNIQUE (kind, value)
+);
+CREATE TABLE IF NOT EXISTS inbox_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);

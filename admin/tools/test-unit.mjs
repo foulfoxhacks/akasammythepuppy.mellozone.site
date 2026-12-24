@@ -108,7 +108,8 @@ test('every console page is one the site Worker forwards, and the other way roun
     '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts', '/admin/social', '/admin/security',
     '/admin/content', '/admin/content/new', '/admin/content/edit', '/admin/content/save', '/admin/content/import',
     '/admin/redirects', '/admin/maintenance', '/admin/flags',
-    '/admin/content/history', '/admin/content/diff'];
+    '/admin/content/history', '/admin/content/diff',
+    '/admin/inbox', '/admin/inbox/settings', '/admin/forms', '/admin/forms/new', '/admin/forms/contact', '/admin/forms/blocklists'];
   for (const path of pages) {
     assert.ok(CONSOLE_PATHS.some((pattern) => pattern.test(path)), `the site Worker forwards ${path}`);
     assert.ok(ROUTES.some((route) => route.pattern.test(path)), `the console maps ${path}`);
@@ -394,7 +395,7 @@ test('system inventory includes all current creator jobs and discovers unlisted 
   for (const name of names) assert.equal(JOBS.find(job => job.name === name)?.site, true);
   const rows = [{name:'future-job', every_minutes:20, last_status:'ok'}];
   const states = await jobStates({prepare: () => ({all: async () => ({results:rows})})});
-  assert.equal(states.filter(job => job.registered).length, 16);
+  assert.equal(states.filter(job => job.registered).length, JOBS.length);
   assert.equal(JOBS.find(job => job.name === 'google-reporting')?.site, true);
   assert.equal(JOBS.find(job => job.name === 'google-index-coverage')?.everyMinutes, 1440);
   assert.equal(states.find(job => job.name === 'future-job').registered, false);

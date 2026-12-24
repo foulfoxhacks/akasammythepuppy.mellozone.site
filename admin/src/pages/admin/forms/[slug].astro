@@ -1,0 +1,178 @@
+---
+// One form: its name, address, fields and limits, checked by the site Worker's own code
+// (astro/worker/src/forms.js), and the markup to paste into a page. Fields are rows of the form
+// below, with three blank rows for new ones; no script is needed to add or remove one.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { when } from '../../../lib/format.js';
+import { FIELD_TYPES, LIMITS, MIGRATION, checkForm, embedMarkup, fieldsFromRows, getForm, listForms, missingTable, saveForm } from '../../../../../astro/worker/src/forms.js';
+
+const identity = Astro.locals.identity;
+const db = env.SITE_DB;
+const creating = Astro.params.slug === 'new';
+const BLANK_ROWS = 3;
+let form = null;
+let missing = false;
+let error = null;
+let errorField = null;
+let typed = null;
+const saved = Astro.url.searchParams.get('saved');
+const message = saved === 'created' ? 'Form made. It’s off until you turn it on, and on no page until you paste its markup into one.' : saved === 'updated' ? 'Saved.' : null;
+
+try {
+  form = creating ? null : await getForm(db, Astro.params.slug);
+} catch (problem) {
+  if (missingTable(problem)) missing = true;
+  else throw problem;
+}
+if (!creating && !form && !missing) Astro.response.status = 404;
+
+if (Astro.request.method === 'POST' && !missing && (creating || form)) {
+  const posted = await Astro.request.formData();
+  const get = (name) => {
+    const value = posted.get(name);
+    return typeof value === 'string' ? value : '';
+  };
+  const rows = Math.min(Number.parseInt(get('rows'), 10) || 0, LIMITS.fields + BLANK_ROWS);
+  const input = {
+    name: get('name'), slug: get('slug'), submitLabel: get('submitLabel'), successPath: get('successPath'), rateLimit: get('rateLimit'),
+    enabled: get('enabled') === '1', fields: fieldsFromRows(get, rows)
+  };
+  try {
+    const result = checkForm(input, { existing: await listForms(db), id: form?.id ?? null });
+    if (result.error) {
+      error = result.error;
+      errorField = result.field;
+      typed = input;
+    } else {
+      await saveForm(db, result.value, form?.id ?? null);
+      Astro.locals.audit = {
+        action: creating ? 'forms.create' : 'forms.save',
+        target: result.value.slug,
+        detail: { fields: result.value.fields.length, enabled: result.value.enabled, ...(form && form.slug !== result.value.slug ? { renamedFrom: form.slug } : {}) }
+      };
+      return Astro.redirect(`/admin/forms/${result.value.slug}?saved=${creating ? 'created' : 'updated'}`, 303);
+    }
+  } catch (problem) {
+    error = missingTable(problem) ? MIGRATION : 'The form couldn’t be saved just now. Try again.';
+  }
+  Astro.locals.audit = false;
+  Astro.response.status = 400;
+}
+
+const values = typed ?? (form
+  ? { name: form.name, slug: form.slug, submitLabel: form.submitLabel, successPath: form.successPath, rateLimit: String(form.rateLimit), enabled: form.enabled, fields: form.fields }
+  : { name: '', slug: '', submitLabel: '', successPath: '', rateLimit: '30', enabled: false, fields: [] });
+const rows = [...values.fields, ...Array.from({ length: BLANK_ROWS }, () => ({ key: '', label: '', type: 'text', required: false, help: '', options: [] }))];
+const invalid = (field) => (errorField === field ? 'true' : undefined);
+const title = creating ? 'New form' : form ? form.name : 'Form not found';
+const markup = form && !typed ? embedMarkup(form) : null;
+---
+<Admin title={title} crumbs={[{ label: 'Engagement' }, { label: 'Forms', href: '/admin/forms' }, { label: title }]}>
+  <div class="page-head">
+    <div>
+      <h1>{title}</h1>
+      <p class="sub">{form ? <>Takes submissions at <code>/api/forms/{form.slug}</code> while it’s on. Changed {when(form.updatedAt)}.</> : 'A form starts switched off. Once saved, its markup is shown here to paste into a page.'}</p>
+    </div>
+    <a class="button ghost" href="/admin/forms">All forms</a>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {missing ? (
+    <State kind="empty" title="Forms aren’t set up yet"><p>{MIGRATION}</p></State>
+  ) : !creating && !form ? (
+    <State kind="empty" title="There’s no form at this address"><p><a href="/admin/forms">See every form</a></p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="form-settings-title">
+        <h2 id="form-settings-title">{creating ? 'Make a form' : 'Edit the form'}</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="rows" value={String(rows.length)} />
+          <div class:list={['field', { 'has-error': errorField === 'name' }]}>
+            <label for="form-name">Name, for you</label>
+            <input id="form-name" type="text" name="name" required maxlength={LIMITS.name} value={values.name} aria-invalid={invalid('name')} />
+          </div>
+          <div class:list={['field', { 'has-error': errorField === 'slug' }]}>
+            <label for="form-slug">Address name</label>
+            <input id="form-slug" type="text" name="slug" required maxlength={LIMITS.slug} value={values.slug} placeholder="contact" aria-invalid={invalid('slug')} aria-describedby="slug-help" />
+            <small id="slug-help">Lower-case letters, numbers and hyphens. The form posts to /api/forms/ and this name. Changing it breaks markup already on a page.</small>
+          </div>
+          <div class:list={['field', { 'has-error': errorField === 'submitLabel' }]}>
+            <label for="form-submit">Button label</label>
+            <input id="form-submit" type="text" name="submitLabel" maxlength={LIMITS.submitLabel} value={values.submitLabel} aria-describedby="submit-help" />
+            <small id="submit-help">The text on the send button in the markup below. “Send” when empty.</small>
+          </div>
+          <div class:list={['field', { 'has-error': errorField === 'successPath' }]}>
+            <label for="form-success">Page after sending</label>
+            <input id="form-success" type="text" name="successPath" maxlength={LIMITS.successPath} value={values.successPath} placeholder="/thanks/" aria-invalid={invalid('successPath')} aria-describedby="success-help" />
+            <small id="success-help">A path on this site the visitor is sent to after a plain form post. Empty answers with a short JSON confirmation instead, which suits a page script.</small>
+          </div>
+          <div class:list={['field', { 'has-error': errorField === 'rateLimit' }]}>
+            <label for="form-rate">Most submissions an hour</label>
+            <input id="form-rate" type="number" name="rateLimit" min="1" max={LIMITS.rateLimit} required value={values.rateLimit} aria-invalid={invalid('rateLimit')} aria-describedby="rate-help" />
+            <small id="rate-help">From everyone together. Past it the form answers “too many” until the hour moves on. Each visitor is also held to five a minute.</small>
+          </div>
+          <label class="check"><input type="checkbox" name="enabled" value="1" checked={values.enabled} /> Take submissions</label>
+
+          <fieldset class:list={['stack', { 'has-error': errorField === 'fields' }]}>
+            <legend>Fields</legend>
+            <p class="sub">Fill in a blank row to add a field; tick “Remove” to drop one. Order numbers move rows; equal numbers keep the order shown. Save to get three more blank rows.</p>
+            {rows.map((field, index) => (
+              <div class="panel stack">
+                <h3 class="section-title">{field.key || field.label ? `Field ${index + 1}` : 'New field'}</h3>
+                <div class="grid grid-2">
+                  <div class="field">
+                    <label for={`f${index}-label`}>Label</label>
+                    <input id={`f${index}-label`} type="text" name={`field_${index}_label`} maxlength={LIMITS.label} value={field.label} />
+                  </div>
+                  <div class="field">
+                    <label for={`f${index}-key`}>Field name</label>
+                    <input id={`f${index}-key`} type="text" name={`field_${index}_key`} maxlength={LIMITS.key} value={field.key} placeholder="message" aria-describedby={`f${index}-key-help`} />
+                    <small id={`f${index}-key-help`}>Lower-case letters, numbers and underscores, starting with a letter.</small>
+                  </div>
+                  <div class="field">
+                    <label for={`f${index}-type`}>Type</label>
+                    <select id={`f${index}-type`} name={`field_${index}_type`}>
+                      {FIELD_TYPES.map((type) => <option value={type.type} selected={type.type === field.type}>{type.label}</option>)}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for={`f${index}-order`}>Order</label>
+                    <input id={`f${index}-order`} type="number" name={`field_${index}_order`} min="1" max="99" value={field.key || field.label ? String(index + 1) : ''} />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for={`f${index}-help`}>Help text</label>
+                  <input id={`f${index}-help`} type="text" name={`field_${index}_help`} maxlength={LIMITS.help} value={field.help} />
+                </div>
+                <div class="field">
+                  <label for={`f${index}-options`}>Options, one per line</label>
+                  <textarea id={`f${index}-options`} name={`field_${index}_options`} rows="3" aria-describedby={`f${index}-options-help`}>{(field.options ?? []).join('\n')}</textarea>
+                  <small id={`f${index}-options-help`}>Only for a choice from a list: at least two.</small>
+                </div>
+                <div class="actions">
+                  <label class="check"><input type="checkbox" name={`field_${index}_required`} value="1" checked={field.required} /> Required</label>
+                  {(field.key || field.label) && <label class="check"><input type="checkbox" name={`field_${index}_remove`} value="1" /> Remove</label>}
+                </div>
+              </div>
+            ))}
+          </fieldset>
+          <div class="actions">
+            <button type="submit">{creating ? 'Make the form' : 'Save the form'}</button>
+            <a class="button ghost" href="/admin/forms">Cancel</a>
+          </div>
+        </form>
+      </section>
+
+      {markup && (
+        <section class="panel spaced" aria-labelledby="embed-title">
+          <h2 id="embed-title">Markup to paste into a page</h2>
+          <p class="sub">Plain HTML posting to this form’s address. The hidden “Leave this empty” field catches bots, and a page script may put <code>Date.now()</code> in <code>_started</code> when the form is shown, so a submit faster than a person could type counts toward spam. Submissions are accepted only from this site’s own pages.</p>
+          <pre class="log"><code>{markup}</code></pre>
+        </section>
+      )}
+    </>
+  )}
+</Admin>

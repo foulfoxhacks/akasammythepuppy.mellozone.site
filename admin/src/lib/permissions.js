@@ -46,6 +46,12 @@ export const ROUTES = [
   {pattern: /^\/admin\/records\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/records\/(identity|accounts|milestones|projects|releases|taxonomy)\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'records.save'},
   {pattern: /^\/admin\/reports\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'reports.update'},
+  // Forms and moderation (phase 6): one inbox, the form builder, blocklists, spam and retention.
+  {pattern: /^\/admin\/inbox\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'inbox.update'},
+  {pattern: /^\/admin\/inbox\/settings\/?$/, GET: 'forms:read:all', POST: 'forms:manage:all', action: 'inbox.settings'},
+  {pattern: /^\/admin\/forms\/?$/, GET: 'forms:read:all', POST: 'forms:manage:all', action: 'forms.update'},
+  {pattern: /^\/admin\/forms\/blocklists\/?$/, GET: 'forms:read:all', POST: 'forms:manage:all', action: 'blocklists.update'},
+  {pattern: /^\/admin\/forms\/(new|[a-z0-9]+(?:-[a-z0-9]+)*)\/?$/, GET: 'forms:read:all', POST: 'forms:manage:all', action: 'forms.save'},
   {pattern: /^\/admin\/integrations\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'integrations.update'},
   {pattern: /^\/admin\/integrations\/export\.json$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/connections\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'connections.update'},

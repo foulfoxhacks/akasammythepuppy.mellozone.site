@@ -18,7 +18,8 @@ export const GROUPS = [
     {href: '/admin/content', label: 'Posts and changelog', permission: 'content:read:all', keys: 'g c'},
     {href: '/admin/records', label: 'Records', permission: 'content:read:all', keys: 'g r'},
     {href: '/admin/records/projects', label: 'Project manager', permission: 'content:read:all'},
-    {href: '/admin/content/taxonomy', label: 'Editorial taxonomy', permission: 'content:read:all'}
+    {href: '/admin/content/taxonomy', label: 'Editorial taxonomy', permission: 'content:read:all'},
+    {href: '/admin/content/tags', label: 'Tags', permission: 'content:read:all'}
   ]},
   {label: 'Engagement', items: [
     {href: '/admin/guestbook', label: 'Guestbook', permission: 'forms:read:all', count: 'guestbook', counted: 'waiting'},
@@ -39,7 +40,9 @@ export const GROUPS = [
   {label: 'Site', items: [
     {href: '/admin/settings', label: 'Settings', permission: 'settings:read:all'},
     {href: '/admin/redirects', label: 'Redirects', permission: 'settings:read:all'},
+    {href: '/admin/menu', label: 'Menu builder', permission: 'settings:read:all'},
     {href: '/admin/seo', label: 'SEO', permission: 'seo:read:all'},
+    {href: '/admin/analytics', label: 'Analytics', permission: 'settings:read:all'},
     {href: '/admin/backup', label: 'Backup and export', permission: 'settings:read:all'}
   ]},
   {label: 'People', items: [

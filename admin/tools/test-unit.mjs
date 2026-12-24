@@ -410,3 +410,39 @@ test('system health distinguishes recorded outcomes and overdue schedules', () =
   assert.equal(jobHealth(job,now+8*60000),'overdue');
   assert.equal(jobHealth({...job,state:{...state,last_detail:'Waiting for migration'}},now),'attention');
 });
+
+test('library filters read review states and tags from D1, by the entry’s editor path', () => {
+  const entries = {
+    blog: [
+      { file: 'astro/src/content/blog/2026-12-01-half.md', title: 'Half', draft: true, publishAt: null, notes: [] },
+      { file: 'astro/src/content/blog/2026-12-02-ready.md', title: 'Ready', draft: true, publishAt: null, notes: [] },
+      { file: 'astro/src/content/blog/2026-12-03-live.md', title: 'Live', draft: false, live: true, notes: [] }
+    ],
+    changelog: []
+  };
+  const reviews = new Map([['blog/2026-12-02-ready.md', { state: 'approved' }], ['blog/2026-12-03-live.md', { state: 'in_review' }]]);
+  const tags = new Map([['blog/2026-12-01-half.md', ['worlds']]]);
+  const view = (query) => titles(filterLibrary(entries, readFilters(new URLSearchParams(query)), { reviews, tags }));
+  assert.deepEqual(view('status=approved'), ['Ready']);
+  assert.deepEqual(view('status=in_review'), [], 'a published entry has no review state, whatever is stored');
+  assert.deepEqual(view('status=draft'), ['Half']);
+  assert.deepEqual(view('tag=worlds'), ['Half']);
+  assert.deepEqual(readFilters(new URLSearchParams('tag=Not%20A%20Slug')).tag, undefined);
+  assert.equal(filterQuery(readFilters(new URLSearchParams('status=in_review&tag=worlds'))), '?status=in_review&tag=worlds');
+  assert.equal(entryStatus(entries.blog[1], reviews.get('blog/2026-12-02-ready.md')), 'approved');
+});
+
+test('the content workflow, menu builder and analytics pages are mapped with the permission each write needs', () => {
+  assert.equal(requirementFor('/admin/content/review', 'POST'), 'content:update:all');
+  assert.equal(requirementFor('/admin/content/review', 'GET'), null);
+  assert.equal(requirementFor('/admin/content/bulk', 'POST'), 'content:publish:all');
+  assert.equal(requirementFor('/admin/content/views', 'POST'), 'api:update:own');
+  assert.equal(requirementFor('/admin/content/preview', 'POST'), 'content:update:all');
+  assert.equal(requirementFor('/admin/content/tags', 'POST'), 'content:manage:all');
+  assert.equal(requirementFor('/admin/content/taxonomy', 'POST'), 'content:manage:all');
+  assert.equal(requirementFor('/admin/menu', 'POST'), 'settings:manage:all');
+  assert.equal(requirementFor('/admin/analytics', 'GET'), 'settings:read:all');
+  assert.equal(requirementFor('/admin/analytics', 'POST'), null, 'analytics only reads');
+  const hrefs = GROUPS.flatMap((group) => group.items.map((item) => item.href));
+  for (const href of ['/admin/content/tags', '/admin/menu', '/admin/analytics']) assert.ok(hrefs.includes(href), href);
+});

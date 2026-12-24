@@ -4,11 +4,28 @@ import { env } from 'cloudflare:workers';
 import Admin from '../../../layouts/Admin.astro';
 import Editor from '../../../components/Editor.astro';
 import { backendAnswer } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { REVIEW_STATES, TRANSITIONS, listTags, reviewHistory, reviewOf, tagsByFile } from '../../../../../astro/worker/src/content-workflow.js';
 
 const file = Astro.url.searchParams.get('file') ?? '';
 const { status, data } = await backendAnswer(env, Astro.request, `/content/entry?file=${encodeURIComponent(file)}`);
 const opened = status === 200 && data?.entry;
 if (!opened) Astro.response.status = status === 503 || !data ? 502 : status;
+// The draft's place in the workflow (content-workflow.js): its review state with who and when,
+// its tags, and its preview links. All from D1; missing until migration 0014 is applied.
+const db = env.SITE_DB;
+const [review, history, tagList, tagMap] = opened ? await Promise.all([
+  reviewOf(db, file).catch(() => null),
+  reviewHistory(db, file).catch(() => []),
+  listTags(db).catch(() => ({ missing: true, tags: [] })),
+  tagsByFile(db).catch(() => new Map())
+]) : [null, [], { missing: true, tags: [] }, new Map()];
+const reviewState = review?.state ?? 'draft';
+const moved = Object.hasOwn(REVIEW_STATES, Astro.url.searchParams.get('review') ?? '') ? REVIEW_STATES[Astro.url.searchParams.get('review')] : null;
+const tagged = Astro.url.searchParams.get('tagged') === '1';
+const mine = (tagMap.get(file) ?? []);
+const tagLabel = new Map(tagList.tags.map((tag) => [tag.slug, tag.label]));
+const csrf = Astro.locals.identity.csrf;
 const problem = opened ? null : {
   title: data?.title ?? 'Can’t open that file',
   text: data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'
@@ -16,7 +33,55 @@ const problem = opened ? null : {
 ---
 <Admin title={opened ? `Edit “${data.entry.title || 'Untitled'}”` : problem.title} section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: 'Edit' }]}>
   {opened ? (
+    <>
     <Editor collection={data.collection} file={data.file} sha={data.sha} entry={data.entry} live={data.live} access={{ canPublish: true }} csrf={Astro.locals.identity.csrf} site={env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'} />
+    <section class="panel spaced" id="workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">Workflow</h2>
+      {moved && <p class="notice" role="status">Moved to {moved}.</p>}
+      {tagged && <p class="notice" role="status">Tags saved.</p>}
+      {tagList.missing ? <p class="notice warn" role="status">Review states, tags and preview links need migration 0014 applied to the site database.</p> : (
+        <div class="stack">
+          {data.entry.draft ? (
+            <>
+              <p>Review state: <span class="tag">{data.entry.publishAt ? 'Scheduled' : REVIEW_STATES[reviewState]}</span>{review && <span class="measure">Set by {review.changed_by}, <time datetime={review.changed_at}>{when(review.changed_at)}</time>{review.note && <>: {review.note}</>}</span>}</p>
+              {!data.entry.publishAt && (
+                <form class="inline-form" method="post" action="/admin/content/review">
+                  <input type="hidden" name="_csrf" value={csrf} />
+                  <input type="hidden" name="file" value={file} />
+                  <label for="review-state">Move to</label>
+                  <select id="review-state" name="state">{TRANSITIONS[reviewState].map((state) => <option value={state}>{REVIEW_STATES[state]}</option>)}</select>
+                  <label for="review-note" class="sr-only">Note</label>
+                  <input id="review-note" type="text" name="note" maxlength="300" placeholder="Note (optional)" />
+                  <button class="ghost" type="submit">Change review state</button>
+                </form>
+              )}
+              <p class="sub">Drafts go from draft to in review to approved; only approved drafts can be scheduled from the library.</p>
+              <p><a href={`/admin/content/preview?file=${encodeURIComponent(file)}`}>Preview links</a>: share this draft with someone who can’t sign in here.</p>
+            </>
+          ) : <p class="sub">This entry is on the site, so it has no review state.</p>}
+          {history.length > 0 && (
+            <details>
+              <summary>Review history</summary>
+              <ul class="rows">{history.map((event) => <li><span>{REVIEW_STATES[event.from_state] ?? 'Draft'} → {REVIEW_STATES[event.to_state] ?? event.to_state}{event.note && <span class="measure">{event.note}</span>}</span><span>{event.actor}, <time datetime={event.at}>{when(event.at)}</time></span></li>)}</ul>
+            </details>
+          )}
+          {tagList.tags.length > 0 ? (
+            <form method="post" action="/admin/content/tags">
+              <input type="hidden" name="_csrf" value={csrf} />
+              <input type="hidden" name="do" value="assign" />
+              <input type="hidden" name="file" value={file} />
+              <fieldset>
+                <legend>Tags</legend>
+                <div class="actions">{tagList.tags.map((tag) => <label class="check"><input type="checkbox" name="tags" value={tag.slug} checked={mine.includes(tag.slug)} /> {tag.label}</label>)}</div>
+              </fieldset>
+              <button class="ghost" type="submit">Save tags</button>
+            </form>
+          ) : <p class="sub">No tags yet. <a href="/admin/content/tags">Add tags</a> to group posts in the library.</p>}
+          {mine.filter((slug) => !tagLabel.has(slug)).length > 0 && <p class="sub">Some tags on this entry were removed.</p>}
+        </div>
+      )}
+    </section>
+    </>
   ) : (
     <>
       <div class="page-head"><div><h1>{problem.title}</h1></div></div>

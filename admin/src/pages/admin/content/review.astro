@@ -1,0 +1,33 @@
+---
+// A draft's review state, changed from the editor: draft → in review → approved
+// (astro/worker/src/content-workflow.js). Stored in D1 with who changed it and when; the file on
+// GitHub doesn't change. Comes back to the editor, which shows the new state and its history.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import { ENTRY_PATH, missingTable, setReviewState } from '../../../../../astro/worker/src/content-workflow.js';
+
+const form = await Astro.request.formData();
+const file = String(form.get('file') ?? '');
+const state = String(form.get('state') ?? '');
+let error = null;
+if (!ENTRY_PATH.test(file)) error = 'That isn’t a post or changelog file.';
+else {
+  try {
+    const result = await setReviewState(env.SITE_DB, { file, state, actor: Astro.locals.identity.login, note: form.get('note') });
+    if (result.error) error = result.error;
+    else {
+      Astro.locals.audit = { action: 'content.review', target: file, detail: { from: result.from, to: result.to } };
+      return Astro.redirect(`/admin/content/edit?file=${encodeURIComponent(file)}&review=${encodeURIComponent(state)}#workflow`, 303);
+    }
+  } catch (problem) {
+    error = missingTable(problem) ? 'Review states need migration 0014 applied to the site database.' : 'The review state couldn’t be saved just now. Try again in a minute.';
+  }
+}
+Astro.locals.audit = false;
+Astro.response.status = 400;
+---
+<Admin title="Review state not changed" section="/admin/content" crumbs={[{ label: 'Content', href: '/admin/content' }, { label: 'Review' }]}>
+  <div class="page-head"><div><h1>Review state not changed</h1></div></div>
+  <p class="notice bad" role="alert">{error}</p>
+  <p>{ENTRY_PATH.test(file) ? <a href={`/admin/content/edit?file=${encodeURIComponent(file)}#workflow`}>Back to the editor</a> : <a href="/admin/content">Back to Content</a>}</p>
+</Admin>

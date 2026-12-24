@@ -1,0 +1,73 @@
+---
+// Cloudflare Web Analytics reports (astro/worker/src/web-analytics.js): page views and visits from
+// the site's cookieless beacon, with the top pages, referrers and countries. The site Worker reads
+// them with an API token saved on the Keys page; this page never sees the token. Until the token and
+// site tag are saved it says what is needed, and shows no figures: none are ever estimated.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendAnswer } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+import { RANGES } from '../../../../astro/worker/src/web-analytics.js';
+
+const requested = Number(Astro.url.searchParams.get('days'));
+const days = RANGES.includes(requested) ? requested : 7;
+const { status, data } = await backendAnswer(env, Astro.request, `/analytics?days=${days}`);
+const reached = status === 200 && data;
+if (!reached) Astro.response.status = 502;
+const report = reached ? data.report : null;
+const LABELS = { CF_ACCOUNT_ID: 'Account ID (Deploys group)', CF_ANALYTICS_TOKEN: 'Analytics API token (Web Analytics reports group)', CF_WEB_ANALYTICS_SITE_TAG: 'Web Analytics site tag (Web Analytics reports group)' };
+const number = (value) => Number(value).toLocaleString('en-US');
+const lists = report ? [['Top pages', 'paths', 'Page'], ['Referrers', 'referrers', 'Referrer'], ['Countries', 'countries', 'Country']] : [];
+---
+<Admin title="Analytics" crumbs={[{ label: 'Site' }, { label: 'Analytics' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Analytics</h1>
+      <p class="sub">Cloudflare Web Analytics for akasammythepuppy.me: cookieless page views from visitors who don’t send Global Privacy Control or Do Not Track. Bots are left out.</p>
+    </div>
+  </div>
+  <nav class="actions spaced" aria-label="Time range">
+    {RANGES.map((range) => <a class="filter" href={`/admin/analytics?days=${range}`} aria-current={range === days ? 'page' : undefined}>{range === 1 ? 'Last 24 hours' : `Last ${range} days`}</a>)}
+  </nav>
+  {!reached ? (
+    <State kind="error" title="The figures couldn’t be read" requestId={Astro.locals.requestId}><p>The site Worker couldn’t be reached. Reload the page to try again.</p></State>
+  ) : !data.configured ? (
+    <section class="panel" aria-labelledby="setup-title">
+      <h2 class="section-title" id="setup-title">Not set up yet</h2>
+      <p>Reading Web Analytics needs a Cloudflare API token with <strong>Account, Account Analytics, Read</strong>. The Deploys token doesn’t carry that permission, so it is a separate key. Still missing:</p>
+      <ul>{data.missing.map((name) => <li><code>{name}</code>: {LABELS[name] ?? name}</li>)}</ul>
+      <p><a href="/admin/keys">Add them on the Keys page</a>. No figures are shown until then.</p>
+    </section>
+  ) : data.error ? (
+    <p class="notice bad" role="alert">{data.error}</p>
+  ) : (
+    <>
+      <div class="tiles">
+        <div class="tile"><span class="tile-label">Page views</span><strong class="stat">{number(report.pageViews)}</strong><span class="sub">{days === 1 ? 'last 24 hours' : `last ${days} days`}</span></div>
+        <div class="tile"><span class="tile-label">Visits</span><strong class="stat">{number(report.visits)}</strong><span class="sub">arrivals from another site or none</span></div>
+      </div>
+      <p class="sub">Read from Cloudflare <time datetime={report.fetchedAt}>{when(report.fetchedAt)}</time>.</p>
+      {report.byDay.length > 0 && (
+        <section class="spaced" aria-labelledby="days-title">
+          <h2 class="section-title" id="days-title">By day</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Day</th><th scope="col">Page views</th><th scope="col">Visits</th></tr></thead>
+            <tbody>{report.byDay.map((row) => <tr><td data-label="Day">{row.date}</td><td data-label="Page views">{number(row.pageViews)}</td><td data-label="Visits">{number(row.visits)}</td></tr>)}</tbody>
+          </table></div>
+        </section>
+      )}
+      {lists.map(([title, key, column]) => (
+        <section class="spaced" aria-labelledby={`${key}-title`}>
+          <h2 class="section-title" id={`${key}-title`}>{title}</h2>
+          {report[key].length === 0 ? <p class="sub">Nothing recorded.</p> : (
+            <div class="table-wrap"><table>
+              <thead><tr><th scope="col">{column}</th><th scope="col">Page views</th></tr></thead>
+              <tbody>{report[key].map((row) => <tr><td data-label={column}>{row.name}</td><td data-label="Page views">{number(row.pageViews)}</td></tr>)}</tbody>
+            </table></div>
+          )}
+        </section>
+      ))}
+    </>
+  )}
+</Admin>

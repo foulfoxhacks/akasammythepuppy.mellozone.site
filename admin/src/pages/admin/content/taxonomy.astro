@@ -1,26 +1,72 @@
 ---
+// Editorial categories: how many entries of the last build use each, links to rename or describe
+// one (Records → Categories), and merging one into another. A merge is one commit made by the site
+// Worker with this session's GitHub key: every entry of the last build with the first category gets
+// the second, and the first leaves src/data/taxonomy.json. Tags, the console's own labels, are on
+// the Tags page.
 import { env } from 'cloudflare:workers';
 import Admin from '../../../layouts/Admin.astro';
-import { backendJson } from '../../../lib/backend.js';
+import { backendAnswer, backendJson } from '../../../lib/backend.js';
 import { filterQuery } from '../../../lib/library.js';
 import { categoriesFor } from '../../../../../astro/worker/src/entries.js';
 const contentHref = (filters) => '/admin/content' + filterQuery(filters);
+let message = null;
+let error = null;
+Astro.locals.audit = false;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const collection = String(form.get('collection') ?? '');
+  const from = String(form.get('from') ?? '');
+  const into = String(form.get('into') ?? '');
+  if (!['blog', 'changelog'].includes(collection) || !categoriesFor(collection).some((item) => item.id === from) || !categoriesFor(collection).some((item) => item.id === into)) {
+    error = 'Choose two categories from the same collection.';
+  } else if (form.get('confirm') !== '1') {
+    error = 'Tick the box to confirm the merge.';
+  } else {
+    const { status, data: merged } = await backendAnswer(env, Astro.request, '/taxonomy/merge', { method: 'POST', body: { collection, from, into } });
+    if (status === 200 && merged?.ok) {
+      message = `Merged “${merged.from}” into “${merged.into}”: ${merged.moved.length} ${merged.moved.length === 1 ? 'entry' : 'entries'} moved in one commit. The site rebuilds in about two minutes, and this page shows the new categories after that.`;
+      Astro.locals.audit = { action: 'taxonomy.category.merge', target: `${collection}:${into}`, detail: { collection, from, into, moved: merged.moved, commit: merged.commit } };
+    } else {
+      error = merged?.text ?? 'The site Worker couldn’t be reached, so nothing was changed. Try again in a minute.';
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
 const data = await backendJson(env, Astro.request, '/report').catch(() => null);
 ---
 <Admin title="Editorial taxonomy" crumbs={[{label:'Content', href:'/admin/content'}, {label:'Taxonomy'}]}>
   <h1>Editorial taxonomy</h1>
-  <p><a href="/admin/records/taxonomy">Manage category labels</a> · <a href="/admin/content?category=%3Anone">Review uncategorized entries</a></p>
+  <p><a href="/admin/records/taxonomy">Manage category labels and descriptions</a> · <a href="/admin/content/tags">Tags</a> · <a href="/admin/content?category=%3Anone">Review uncategorized entries</a></p>
+  {message && <p class="notice" role="status">{message}</p>}
+  {error && <p class="notice bad" role="alert">{error}</p>}
   {!data?.report?.content && <p role="status">Category usage is unavailable until a build report is available.</p>}
   {['blog','changelog'].map((collection) => {
     const entries = data?.report?.content?.[collection];
     const uncategorized = entries?.filter((entry) => !entry.category).length;
+    const categories = categoriesFor(collection);
     return <section class="panel spaced">
     <h2>{collection === 'blog' ? 'Blog categories' : 'Changelog categories'}</h2>
     <p><a href={contentHref({collection, category:':none'})}>Review uncategorized {collection === 'blog' ? 'blog posts' : 'changelog entries'}</a>{uncategorized !== undefined && ` · ${uncategorized} in last build`}</p>
-    <ul class="rows">{categoriesFor(collection).map((item) => <li>
-      <a href={contentHref({collection, category:item.id})}>{item.label}</a>
+    <ul class="rows">{categories.map((item) => <li>
+      <span><a href={contentHref({collection, category:item.id})}>{item.label}</a>{item.description && <span class="measure">{item.description}</span>}</span>
       <small>{entries && `${entries.filter((entry) => entry.category === item.id).length} in last build · `}<a href={`/admin/records/taxonomy?item=${encodeURIComponent(item.id)}#record-form`}>Edit<span class="sr-only"> {item.label}</span></a></small>
     </li>)}</ul>
+    {categories.length > 1 && (
+      <form class="filters" method="post" action="/admin/content/taxonomy" aria-label={`Merge two ${collection} categories`}>
+        <input type="hidden" name="_csrf" value={Astro.locals.identity.csrf} />
+        <input type="hidden" name="collection" value={collection} />
+        <label>Merge
+          <select name="from" required>{categories.map((item) => <option value={item.id}>{item.label}</option>)}</select>
+        </label>
+        <label>into
+          <select name="into" required>{categories.map((item, index) => <option value={item.id} selected={index === 1}>{item.label}</option>)}</select>
+        </label>
+        <label class="check"><input type="checkbox" name="confirm" value="1" required /> Move its entries and remove it</label>
+        <button class="ghost" type="submit">Merge categories</button>
+      </form>
+    )}
     </section>
   })}
+  <p class="sub">A merge moves the entries in the last build. An entry added since then that still names the removed category stops the next build, and the site stays as it is until that entry is fixed.</p>
 </Admin>

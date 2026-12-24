@@ -802,6 +802,41 @@
           "WebSite"
         ]
       },
+      "/changelog/admin-content-workflow/": {
+        "title": "Admin content workflow and menu builder | Sammy",
+        "description": "The admin console gains draft review states, saved views, bulk actions, signed draft previews, tags, category merges, a menu builder and an Analytics page.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/admin-content-workflow/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/admin-content-workflow/ [en-US]",
+          "https://akasammythepuppy.me/changelog/admin-content-workflow/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/admin-content-workflow/",
+        "ogTitle": "Admin content workflow and menu builder | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/admin-control-panel/": {
         "title": "An admin control panel | Sammy The Femboy Puppy",
         "description": "The admin area now opens on an overview: guestbook messages waiting, stored reports, boops, live status and platform connections.",
@@ -9231,6 +9266,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/admin-console-site-structure/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/admin-content-workflow/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

@@ -1,0 +1,124 @@
+{
+  "note": "The site header and footer navigation. src/lib/site-chrome.ts renders it; the admin console's menu builder edits it (worker/src/site-menu.js checks every save).",
+  "primary": [
+    {
+      "href": "/about/",
+      "label": "About"
+    },
+    {
+      "href": "/work/",
+      "label": "Work"
+    },
+    {
+      "href": "/projects/",
+      "label": "Projects"
+    },
+    {
+      "href": "/community/",
+      "label": "Community"
+    },
+    {
+      "href": "/schedule/",
+      "label": "Schedule"
+    },
+    {
+      "href": "/live/",
+      "label": "Live"
+    },
+    {
+      "href": "/connect/",
+      "label": "Connect"
+    }
+  ],
+  "split": 4,
+  "footer": [
+    [
+      {
+        "href": "/",
+        "label": "Home"
+      },
+      {
+        "href": "/about/",
+        "label": "About"
+      },
+      {
+        "href": "/work/",
+        "label": "Work"
+      },
+      {
+        "href": "/projects/",
+        "label": "Projects"
+      },
+      {
+        "href": "/community/",
+        "label": "Community"
+      },
+      {
+        "href": "/schedule/",
+        "label": "Schedule"
+      }
+    ],
+    [
+      {
+        "href": "/live/",
+        "label": "Live"
+      },
+      {
+        "href": "/connect/",
+        "label": "Connect"
+      },
+      {
+        "href": "/press/",
+        "label": "Press"
+      },
+      {
+        "href": "/media-kit/",
+        "label": "Media kit"
+      },
+      {
+        "href": "/blog/",
+        "label": "Blog"
+      },
+      {
+        "href": "/changelog/",
+        "label": "Changelog"
+      }
+    ],
+    [
+      {
+        "href": "/now/",
+        "label": "Now"
+      },
+      {
+        "href": "/avatars/",
+        "label": "Avatars"
+      },
+      {
+        "href": "/buttons/",
+        "label": "Buttons"
+      },
+      {
+        "href": "/guestbook/",
+        "label": "Guestbook"
+      },
+      {
+        "href": "https://mellozone.site/",
+        "label": "Mello Zone"
+      }
+    ]
+  ],
+  "legal": [
+    {
+      "href": "/privacy/",
+      "label": "Privacy"
+    },
+    {
+      "href": "/terms/",
+      "label": "Terms"
+    },
+    {
+      "href": "/trust/",
+      "label": "Trust"
+    }
+  ]
+}

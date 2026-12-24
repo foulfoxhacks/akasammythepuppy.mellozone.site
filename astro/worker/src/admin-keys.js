@@ -85,6 +85,24 @@ export const KEY_GROUPS = [
     ]
   },
   {
+    id: 'web-analytics',
+    title: 'Web Analytics reports',
+    intro: 'Lets the Analytics page read the site’s Cloudflare Web Analytics figures (page views, visits, top pages, referrers and countries). It uses the account ID from the Deploys group. In the Cloudflare dashboard, under My Profile, API Tokens, create a token with Account, Account Analytics, Read, and paste it here with the site tag shown for akasammythepuppy.me under Web Analytics.',
+    console: 'https://dash.cloudflare.com/profile/api-tokens',
+    fields: [
+      {name: 'CF_ANALYTICS_TOKEN', label: 'Analytics API token', secret: true, pattern: /^[A-Za-z0-9_-]{30,200}$/, hint: 'Shown once when the token is created. Read-only analytics is enough.'},
+      {name: 'CF_WEB_ANALYTICS_SITE_TAG', label: 'Web Analytics site tag', pattern: /^[0-9a-f]{32}$/, hint: '32 letters and digits, in the site’s Web Analytics settings (the token in its snippet).'}
+    ]
+  },
+  {
+    id: 'draft-previews',
+    title: 'Draft previews',
+    intro: 'Lets the editor make signed preview links that show an unpublished draft to someone without a console sign-in, until the link expires. Paste a long random value, such as the output of openssl rand -base64 48. Changing or clearing it stops every preview link made with it.',
+    fields: [
+      {name: 'DRAFT_PREVIEW_KEY', label: 'Signing key', secret: true, pattern: /^[A-Za-z0-9+/=_-]{32,200}$/, hint: 'At least 32 letters, digits and + / = _ - characters. Never reuse another key.'}
+    ]
+  },
+  {
     id: 'autopost',
     title: 'Autopost',
     intro: 'Lets the site’s clock send the week of text posts committed in src/data/autopost/ to Bluesky and X, at the times written in each file. For Bluesky, open Settings, Privacy and security, App passwords, create one named Autopost and paste it here with your handle. X is optional: it needs a developer app with Read and Write access and a plan that allows posting, and is skipped until all four of its keys are saved. Posts already sent are never sent again.',

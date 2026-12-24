@@ -307,6 +307,11 @@
   writing-mode: vertical-rl;
   text-orientation: mixed;
 }
+/* "NOW" sits horizontally in the 14rem rail and is about 2.35em wide, so past 5.75rem the clip
+   cut its last letter and it read "NOV" on wide screens. */
+.about-now-label {
+  font-size: clamp(4rem, 8vw, 5.75rem);
+}
 
 /* ---- chapters --------------------------------------------------------------------------------- */
 

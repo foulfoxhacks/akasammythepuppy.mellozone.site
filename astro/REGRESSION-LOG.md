@@ -1,5 +1,13 @@
 # Screaming Frog follow-up regression log
 
+## NOW label clipped and language list off-screen — 2026-12-24
+
+- Found by a layout scan outside the suites (every element against the viewport edges, clipped text, broken images, console errors; 36 routes at 320/390/768/1024/1440px, local preview). `test:browser` and `test:a11y` (476 responsive, text fit 234 routes, themes 234, header fit 136) passed before the change and caught neither.
+- `/about/` at 1280px and wider: `.about-now-label` (`aria-hidden`, `overflow: clip`) measured 240–262px in its 224px rail, so the W was cut and it read "NOV". Cause: the shared watermark size `clamp(4rem, 8vw, 7rem)` suits the vertical MELLO word, not a horizontal word in a 14rem rail. Fix: `.about-now-label` alone caps at 5.75rem (`flow-story.css`). After: 224px in 224px at 930–1920px.
+- Every page at 320px: the opened language list ran from -11px to 204px (anchored to the globe's right edge, mid-header). Fix, under 30rem: `.header-tools > .language-menu` is static, so the list anchors to the positioned `.header-inner`; `max-width: 100%` (`site-display.css`). After: 88–304px at 320, inside the viewport at 360/390/479/768px.
+- Failed check and fix: the first build refused the changelog entry ("a title over 60 characters needs a searchTitle"); the title was shortened. The first `test:delivery` run, before `prebuild`, failed 4 (stale minified CSS and sitemap dates); after the build it passed 266.
+- After: `test:delivery` 266, `build`, `test:worker` 431, `test:built` 2935, `tools/audit.py` 157 pages, `test:a11y` (478 responsive, text fit 235 routes, themes 235, header fit 136) passed; the layout scan reports only the /buttons/ webring image the sandbox cannot reach. Not checked against production: the session's network does not reach akasammythepuppy.me.
+
 ## Header-fit browser and stale display bundle — 2026-12-24
 
 - Failed check: `Validate Astro Cloudflare Worker` failed on every run from 2026-12-23 at "Run responsive, keyboard and print accessibility checks". The responsive (0 of 474), text-fit and theme checks passed. Then `tools/test-header-fit.mjs` threw `browserType.launch: Executable doesn't exist at …/chromium_headless_shell-1243/…`. Earlier runs had stopped at text-fit ("Femboy" split, fixed 2026-12-23), so this check had never run in CI since it was added on 2026-12-18. Locally it passed, because Playwright's bundled browser was installed on the machine.

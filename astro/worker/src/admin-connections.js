@@ -83,6 +83,28 @@ export const PLATFORMS = {
     },
     why: 'The live grant returns videos but no follower, post or like counts, so it is missing user.info.stats.'
   },
+  // Autopost's TikTok photo posts (autopost.js). A TikTok app of its own (its own client key, made
+  // in sandbox mode until TikTok audits it) so asking for video.publish can never break the read
+  // connection above. Until the audit, TikTok makes every post it sends private.
+  tiktokpost: {
+    label: 'TikTok posting',
+    account: 'akasammythepuppy',
+    authorize: 'https://www.tiktok.com/v2/auth/authorize/',
+    token: 'https://open.tiktokapis.com/v2/oauth/token/',
+    clientIdParam: 'client_key',
+    clientIdVar: 'TIKTOK_POST_CLIENT_KEY',
+    clientSecretVar: 'TIKTOK_POST_CLIENT_SECRET',
+    scopes: ['user.info.basic', 'video.publish'],
+    scopeSeparator: ',',
+    pkce: false,
+    proven: false,
+    identity: {
+      url: 'https://open.tiktokapis.com/v2/user/info/?fields=open_id,username',
+      pick: (body) => body?.data?.user?.username
+    },
+    why: 'Sends Autopost photo posts. Private until TikTok audits the app.',
+    confirm: 'Needs a separate TikTok app with the Content Posting API (Direct Post) and video.publish, its client key and secret saved on the Worker as TIKTOK_POST_CLIENT_KEY and TIKTOK_POST_CLIENT_SECRET, the redirect URI /admin/oauth/tiktokpost/callback, and the URL prefix https://akasammythepuppy.me/autopost/ verified for photo pulls. Not yet tried against TikTok; posts stay private until the app passes TikTok’s audit.'
+  },
   twitch: {
     label: 'Twitch',
     account: 'akasammythepuppy',

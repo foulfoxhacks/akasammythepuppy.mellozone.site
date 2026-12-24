@@ -54,7 +54,8 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "x",
+     "tiktok"
     ]
    },
    {
@@ -117,7 +118,8 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "x",
+     "tiktok"
     ]
    },
    {
@@ -168,7 +170,8 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "x",
+     "tiktok"
     ]
    },
    {
@@ -232,7 +235,8 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "x",
+     "tiktok"
     ]
    },
    {
@@ -297,7 +301,8 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "x",
+     "tiktok"
     ]
    },
    {
@@ -374,7 +379,8 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "x",
+     "tiktok"
     ]
    },
    {
@@ -413,7 +419,8 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "x",
+     "tiktok"
     ]
    },
    {

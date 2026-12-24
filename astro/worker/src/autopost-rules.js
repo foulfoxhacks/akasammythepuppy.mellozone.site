@@ -4,8 +4,11 @@
 
 import { zonedInstant } from './notify-schedules.js';
 
-export const PLATFORMS = ['bluesky', 'x'];
-export const LIMITS = {bluesky: 300, x: 280};
+export const PLATFORMS = ['bluesky', 'x', 'tiktok'];
+// TikTok's photo-post caption allows 4,000 characters; a short one reads better under the card.
+export const LIMITS = {bluesky: 300, x: 280, tiktok: 2200};
+/** Where TikTok pulls a post's photo card from (tools/autopost-cards.mjs draws it). */
+export const cardUrl = (id) => `https://akasammythepuppy.me/autopost/${id}.jpg`;
 const LOCAL_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 const TAG = /^[A-Za-z][A-Za-z0-9_]{1,39}$/;
 export const URL_PATTERN = /https:\/\/[^\s<>"]+[^\s<>".,;:!?)\]]/g;

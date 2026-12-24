@@ -20,13 +20,20 @@
 //   clickable and feed-indexed.
 // - x: OAuth 1.0a user keys for an X developer app with write access, saved the same way. Posting
 //   through the X API needs a plan that allows it; until all four keys are saved, X is skipped.
+// - tiktok: a one-photo post (TikTok has no text posts): the card tools/autopost-cards.mjs drew,
+//   pulled from akasammythepuppy.me/autopost/, with the text and hashtags as its caption. It uses
+//   the console connection "tiktokpost" (scope video.publish), a TikTok app of its own so the
+//   working read connection is never touched. Until TikTok audits that app, TikTok makes every
+//   post it sends private ("only me"); the job asks TikTok which privacy levels it may use and
+//   picks public only when TikTok offers it.
 //
 // A platform without its keys is left out and the run says so; the post's row is not written, so
 // it goes out once the keys are saved, if that is still within LATE_LIMIT_MS of its time.
 // AUTOPOST_PAUSED=true on the Worker, or the console key autopost:paused in FEEDS, stops sending.
 
 import { readKey } from './admin-keys.js';
-import { PLATFORMS, URL_PATTERN, composeText, localInstant } from './autopost-rules.js';
+import { PLATFORMS, URL_PATTERN, cardUrl, composeText, localInstant } from './autopost-rules.js';
+import { usableGrant } from './admin-connections.js';
 import { AUTOPOST_WEEKS } from './generated/autopost-queue.js';
 
 export const LATE_LIMIT_MS = 3 * 3600000;
@@ -134,9 +141,50 @@ async function sendX(env, post, {fetchImpl, now}) {
   return id ? `https://x.com/i/web/status/${id}` : '';
 }
 
+// ------------------------------------------------------------------------------------ TikTok
+
+const TIKTOK = 'https://open.tiktokapis.com/v2';
+
+async function tiktokGrant(env) {
+  const {grant} = await usableGrant(env, 'tiktokpost').catch(() => ({}));
+  return grant?.scopes?.includes('video.publish') ? grant : null;
+}
+
+/** The first line of a post, as TikTok's photo title (at most 90 characters, no hashtags). */
+export const tiktokTitle = (text) => {
+  const line = text.trim().split('\n')[0].replace(URL_PATTERN, '').trim();
+  return [...line].length > 90 ? `${[...line].slice(0, 89).join('')}…` : line;
+};
+
+async function sendTikTok(env, post, {fetchImpl}) {
+  const grant = await tiktokGrant(env);
+  const headers = {authorization: `Bearer ${grant.accessToken}`, 'content-type': 'application/json; charset=UTF-8'};
+  const info = await fetchImpl(`${TIKTOK}/post/publish/creator_info/query/`, {method: 'POST', headers});
+  const creator = (await info.json().catch(() => ({})))?.data;
+  if (!info.ok || !creator) throw new Error(`TikTok creator info answered HTTP ${info.status}`);
+  const options = creator.privacy_level_options ?? [];
+  const privacy = options.includes('PUBLIC_TO_EVERYONE') ? 'PUBLIC_TO_EVERYONE' : options.includes('SELF_ONLY') ? 'SELF_ONLY' : options[0];
+  if (!privacy) throw new Error('TikTok offered no privacy level for this account');
+  const response = await fetchImpl(`${TIKTOK}/post/publish/content/init/`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      post_info: {title: tiktokTitle(post.text), description: composeText(post), privacy_level: privacy, disable_comment: Boolean(creator.comment_disabled), auto_add_music: true},
+      source_info: {source: 'PULL_FROM_URL', photo_cover_index: 0, photo_images: [cardUrl(post.id)]},
+      post_mode: 'DIRECT_POST',
+      media_type: 'PHOTO'
+    })
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || (body?.error?.code && body.error.code !== 'ok')) throw new Error(`TikTok answered HTTP ${response.status}${body?.error?.code ? ` (${String(body.error.code).slice(0, 60)})` : ''}`);
+  // TikTok publishes asynchronously and gives no post URL here; keep its publish id and privacy.
+  return `tiktok:${String(body?.data?.publish_id ?? '').slice(0, 80)}${privacy === 'PUBLIC_TO_EVERYONE' ? '' : ' (private until the app is audited)'}`;
+}
+
 export const SENDERS = {
   bluesky: {ready: async (env) => Boolean(await blueskyCredentials(env)), send: sendBluesky},
-  x: {ready: async (env) => Boolean(await xCredentials(env)), send: sendX}
+  x: {ready: async (env) => Boolean(await xCredentials(env)), send: sendX},
+  tiktok: {ready: async (env) => Boolean(await tiktokGrant(env)), send: sendTikTok}
 };
 
 // ------------------------------------------------------------------------------------ the job
@@ -206,7 +254,7 @@ export async function runAutopost(env, now = Date.now(), {weeks = AUTOPOST_WEEKS
     sent ? `Sent ${sent}.` : '',
     failed ? `${failed} failed; retrying in ${RETRY_AFTER_MS / 60000} minutes.` : '',
     skipped ? `Skipped ${skipped} that were too late.` : '',
-    waiting.size ? `Waiting for ${[...waiting].join(' and ')} keys on the Keys page.` : ''
+    waiting.size ? `Waiting for ${[...waiting].join(' and ')} keys on the Keys page${waiting.has('tiktok') ? ' (TikTok: the TikTok posting connection)' : ''}.` : ''
   ]);
   if (failed && !sent) throw new Error(line);
   return line || 'Nothing due.';

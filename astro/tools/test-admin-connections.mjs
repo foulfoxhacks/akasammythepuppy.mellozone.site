@@ -716,7 +716,7 @@ test('the backend’s overview and counts carry what waits, the live reading and
   assert.deepEqual(body.boops, {ok: true, value: 1041});
   assert.equal(body.live.ok, true);
   assert.equal(body.live.value.twitch.live, true);
-  assert.equal(Object.values(body.connections).filter((connection) => connection.state !== 'connected').length, 5);
+  assert.equal(Object.values(body.connections).filter((connection) => connection.state !== 'connected').length, 6);
   assert.equal(body.version.id, 'abcdef1234567890');
   const counted = await (await backendGet('/counts', {env, cookie: session})).json();
   assert.deepEqual({guestbook: counted.guestbook, reports: counted.reports}, {guestbook: 2, reports: 1});

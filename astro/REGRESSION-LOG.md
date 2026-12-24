@@ -1,5 +1,10 @@
 # Screaming Frog follow-up regression log
 
+## Autopost TikTok photo cards — 2026-12-24
+
+- Failed check: the first `test:worker` failed 2 tests after the `tiktokpost` connection was added. "every platform declares what it needs" wanted a `confirm` note on an unproven connection, and the console overview test counted 5 unconnected platforms, not 6. Fix: the connection says what still needs confirming, and the count is 6. Then `test:worker` passed 444 of 444. One autopost rule test used `tiktok` as its example of an unknown platform; it now uses `instagram`.
+- After: `test:delivery` 266, `build`, `test:built` 2959, `tools/audit.py` 159 pages and the console unit tests 40 passed. `test:browser` and `test:a11y` were not run locally. Not yet tried against TikTok.
+
 ## TikTok LIVE copy and autopost — 2026-12-24
 
 - Failed check: the first `test:built` failed 8 tests. Seven languages reported "published but 82 sentence(s) have no translation", and the crawler-signal snapshot showed 32 differences. Cause of the first: running `npm run i18n:extract` re-read every built page and added 82 project, privacy and terms sentences that were already untranslated before this change. Fix: restore the committed `source.en.json` and change only the sentences of the live, schedule and connect pages this change rewrote; the 82 sentences stay for a translation pass of their own. The snapshot differences were this change's new titles and descriptions, plus changelog entries added since 2026-12-22. It was rewritten with `node tools/indexing-surface.mjs --write`.

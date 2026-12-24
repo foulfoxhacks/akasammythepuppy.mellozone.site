@@ -1,6 +1,7 @@
 # Autopost
 
-The site's own clock sends a week of text posts to Bluesky (and to X, once its keys are saved).
+The site's own clock sends a week of text posts to Bluesky, to X once its keys are saved, and to
+TikTok as photo posts once the TikTok posting connection is made.
 No GitHub Actions, no third-party scheduler: the `autopost` job in `worker/src/site-jobs.js` runs
 every 5 minutes inside the creator Worker.
 
@@ -29,10 +30,12 @@ every 5 minutes inside the creator Worker.
    - `at` is New York wall-clock time; daylight saving is handled.
    - `tags` are written without `#` and are added after a blank line. Bluesky turns them into
      clickable tag facets. Keep hashtags out of `text`.
-   - `platforms` defaults to `["bluesky"]`.
+   - `platforms` defaults to `["bluesky"]`. Add `"tiktok"` to send the post as a TikTok photo
+     card (see below).
    - `id` must be unique and must never be reused: it is how the clock knows a post was sent.
-2. Run `npm run prebuild` (or `node tools/autopost-queue.mjs`). It checks the week and writes
-   `worker/src/generated/autopost-queue.js`. Commit both files.
+2. Run `npm run prebuild` (or `node tools/autopost-queue.mjs && node tools/autopost-cards.mjs`).
+   It checks the week, writes `worker/src/generated/autopost-queue.js`, and draws a card in
+   `public/autopost/<id>.jpg` for each TikTok post. Look at the cards, then commit all of it.
 3. The deploy that ships that commit starts sending. **Committing is the approval:** read the week
    before you push it.
 
@@ -67,8 +70,29 @@ Admin console → **Keys → Autopost**:
 - **Bluesky:** your handle and an **app password** (bsky.app → Settings → Privacy and security →
   App passwords). Never your account password.
 - **X (optional):** API key and secret, plus an access token and secret from a developer app set to
-  Read and Write. Posting needs an X API plan that allows it; until all four keys are saved, X is
-  skipped.
+  Read and Write. X sells API access as prepaid credits; until all four keys are saved and the account has
+  credit, X is skipped. Third-party "X APIs" that post for you need your login cookies: not used.
+
+## TikTok photo posts
+
+TikTok has no text posts. A post that lists `tiktok` goes out as a one-photo post: its card
+(the text, large, on a purple-pink gradient, with the handle at the foot) plus the full text and
+hashtags as the caption. An existing card is never redrawn; delete it to redraw it.
+
+Setup, once, in the [TikTok developer portal](https://developers.tiktok.com/):
+
+1. Create a **separate app** for posting (keep the read app as it is). Add **Login Kit** and the
+   **Content Posting API** with **Direct Post** on, and the scopes `user.info.basic` and
+   `video.publish`. Sandbox mode is fine to start; add your account as a target user.
+2. Redirect URI: `https://akasammythepuppy.me/admin/oauth/tiktokpost/callback`.
+3. Under URL properties, verify the prefix `https://akasammythepuppy.me/autopost/`. TikTok only
+   pulls photos from verified addresses.
+4. Save the app's client key and secret on the Worker as `TIKTOK_POST_CLIENT_KEY` and
+   `TIKTOK_POST_CLIENT_SECRET`, then connect **TikTok posting** on the console's Connections page.
+
+**Until TikTok audits the app, every post it sends is private** ("only me"). The clock asks TikTok
+which privacy levels the account may use and posts publicly only once TikTok offers that. The
+sandbox is for proving the flow and recording the audit demo, not for reach.
 
 ## Stopping it
 
@@ -79,5 +103,5 @@ Admin console → **Keys → Autopost**:
 
 ## What it can't do
 
-TikTok and Instagram have no API for text posts, so they stay manual. Threads could be added
-later through Meta's Threads API, which needs an approved Meta app.
+Instagram has no API for text posts. Threads, Mastodon and a Discord webhook could be added
+later.

@@ -40,6 +40,14 @@ const definitions = [
     ]
   },
   {
+    id: 'tiktokpost', name: 'TikTok posting', category: 'social', status: 'implemented', auth: 'oauth2',
+    connection: 'tiktokpost', credentialGroup: null, color: '#010101', glyph: 'Tk', docs: 'https://developers.tiktok.com/doc/content-posting-api-reference-photo-post',
+    scopes: ['user.info.basic', 'video.publish'],
+    capabilities: [
+      {id: 'publishing', state: 'limited', direction: 'write', requirement: 'private until TikTok audits the app'}
+    ]
+  },
+  {
     id: 'twitch', name: 'Twitch', category: 'streaming', status: 'implemented', auth: 'oauth2',
     connection: 'twitch', credentialGroup: null, color: '#9146ff', glyph: 'Tw', docs: 'https://dev.twitch.tv/docs/authentication/',
     scopes: ['moderator:read:followers'],
@@ -79,12 +87,12 @@ const definitions = [
   },
   {
     id: 'bluesky', name: 'Bluesky', category: 'social', status: 'implemented', auth: 'public-api',
-    connection: null, credentialGroup: null, publicApi: true, feed: true, color: '#0085ff', glyph: 'Bs', docs: 'https://docs.bsky.app/',
+    connection: null, credentialGroup: 'autopost', publicApi: true, feed: true, color: '#0085ff', glyph: 'Bs', docs: 'https://docs.bsky.app/',
     scopes: [],
     capabilities: [
       {id: 'profile', state: 'supported'},
       {id: 'posts', state: 'supported'},
-      {id: 'publishing', state: 'planned', direction: 'write'}
+      {id: 'publishing', state: 'supported', direction: 'write'}
     ]
   },
   {

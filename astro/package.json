@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node tools/dependency-inventory.mjs && node tools/autopost-queue.mjs && node tools/convert-feed-images.mjs && node tools/generate-sitemap.mjs && npm run minify:assets",
+    "prebuild": "node tools/dependency-inventory.mjs && node tools/autopost-queue.mjs && node tools/autopost-cards.mjs && node tools/convert-feed-images.mjs && node tools/generate-sitemap.mjs && npm run minify:assets",
     "build": "astro build",
     "postbuild": "node tools/responsive-media.mjs && node tools/finalize-html.mjs && node tools/i18n.mjs apply && node tools/stamp-build.mjs && node tools/optimize-delivery.mjs && node tools/fingerprint-scripts.mjs && node tools/generate-csp.mjs && node tools/admin-report.mjs",
     "preview": "wrangler d1 migrations apply creator-site --local && wrangler dev --local --route \"localhost/*\" --route \"127.0.0.1/*\" --var SENTRY_DSN:",
@@ -35,7 +35,7 @@
     "report:duplicate-css": "node tools/css-duplicates.mjs",
     "i18n:extract": "node tools/i18n.mjs extract",
     "i18n:status": "node tools/i18n.mjs status",
-    "check:autopost": "node tools/autopost-queue.mjs --check"
+    "check:autopost": "node tools/autopost-queue.mjs --check && node tools/autopost-cards.mjs --check"
   },
   "dependencies": {
     "@astrojs/svelte": "9.1.6",

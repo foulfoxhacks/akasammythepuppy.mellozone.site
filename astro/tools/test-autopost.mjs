@@ -7,7 +7,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { checkWeek, composeText, localInstant, xLength, graphemes } from '../worker/src/autopost-rules.js';
-import { LATE_LIMIT_MS, MAX_PER_RUN, RETRY_AFTER_MS, blueskyFacets, runAutopost, xAuthorization } from '../worker/src/autopost.js';
+import { LATE_LIMIT_MS, MAX_PER_RUN, RETRY_AFTER_MS, SENDERS, blueskyFacets, runAutopost, tiktokTitle, xAuthorization } from '../worker/src/autopost.js';
+import { cardUrl } from '../worker/src/autopost-rules.js';
+import { tiktokPosts, cardFile } from './autopost-cards.mjs';
+import { PLATFORMS as CONNECTIONS } from '../worker/src/admin-connections.js';
 import { readWeeks, render } from './autopost-queue.mjs';
 import { SITE_JOBS } from '../worker/src/site-jobs.js';
 import { KEY_GROUPS } from '../worker/src/admin-keys.js';
@@ -69,7 +72,7 @@ test('a good week passes, and each broken rule is named', () => {
   assert.match(problems([post('aa1', '2026-12-28T10:00', 'hello #furry')]), /put hashtags in tags/);
   assert.match(problems([post('aa1', '2026-12-28T10:00', 'x', {tags: ['#furry']})]), /must be letters/);
   assert.match(problems([post('aa1', '2026-12-28T10:00', 'x', {tags: ['aa1', 'b2', 'c3', 'd4', 'e5']})]), /at most 4/);
-  assert.match(problems([post('aa1', '2026-12-28T10:00', 'x', {platforms: ['tiktok']})]), /platforms must be/);
+  assert.match(problems([post('aa1', '2026-12-28T10:00', 'x', {platforms: ['instagram']})]), /platforms must be/);
   assert.match(problems([post('aa1', '2026-12-28T10:00', 'a'.repeat(290))]), /over bluesky's 300/);
   assert.match(problems([post('aa1', '2026-12-28T10:00'), post('aa2', '2026-12-28T10:30')]), /45 minutes apart/);
   assert.match(problems([post('aa1', '2026-12-28T10:00', 'Same'), post('aa2', '2026-12-28T12:00', 'same')]), /same text/);
@@ -113,7 +116,7 @@ function fakeSenders(log, {fail = false, ready = true} = {}) {
       return `https://example.test/${item.id}`;
     }
   });
-  return {bluesky: sender('bluesky'), x: sender('x')};
+  return {bluesky: sender('bluesky'), x: sender('x'), tiktok: sender('tiktok')};
 }
 
 test('each due post is sent once, at most MAX_PER_RUN a run, and late ones are skipped', async () => {
@@ -180,4 +183,21 @@ test('the queue tool reads and checks every week file, and the committed bundle 
   const real = await readWeeks();
   assert.deepEqual(real.problems, []);
   assert.equal(await fs.readFile(path.join(root, 'worker/src/generated/autopost-queue.js'), 'utf8'), render(real.weeks));
+});
+
+test('TikTok posts go out as photo cards from their own connection, never the read connection', async () => {
+  assert.deepEqual(Object.keys(SENDERS), ['bluesky', 'x', 'tiktok']);
+  assert.deepEqual(CONNECTIONS.tiktokpost.scopes, ['user.info.basic', 'video.publish']);
+  assert.ok(!CONNECTIONS.tiktok.scopes.includes('video.publish'), 'the read connection must not ask for posting');
+  assert.notEqual(CONNECTIONS.tiktokpost.clientIdVar, CONNECTIONS.tiktok.clientIdVar);
+  assert.equal(cardUrl('mon-1228-goodpup'), 'https://akasammythepuppy.me/autopost/mon-1228-goodpup.jpg');
+  assert.equal(tiktokTitle('GoodPup.exe has encountered an error 🐾\n\nreason: x'), 'GoodPup.exe has encountered an error 🐾');
+  assert.equal([...tiktokTitle('a'.repeat(120))].length, 90);
+  assert.deepEqual(checkWeek(week([post('tt-one', '2026-12-28T10:00', 'hello pups', {platforms: ['bluesky', 'tiktok']})]), '2026-12-28.json'), []);
+  assert.equal(await SENDERS.tiktok.ready({}), false, 'no TikTok posting connection means TikTok waits');
+});
+
+test('every committed TikTok post has its card', async () => {
+  const {weeks} = await readWeeks();
+  for (const item of tiktokPosts(weeks)) await fs.access(cardFile(item.id));
 });

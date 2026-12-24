@@ -52,8 +52,23 @@ const fixtures = () => ({
     generatedAt: '2026-11-12T09:00:00Z', build: 'abc1234', limits: { title: 60, descriptionMin: 70, descriptionMax: 160 }, sitemap: [],
     pages: [
       { path: '/', listed: true, title: 'Sammy The Femboy Puppy', description: 'd'.repeat(120), robots: 'index, follow', issues: [] },
-      { path: '/about/', listed: true, title: 'About', description: 'Too short', robots: 'index, follow', issues: ['Description is 9 characters'] },
-      { path: '/es/', listed: false, title: 'Inicio', description: 'e'.repeat(100), robots: 'index, follow', issues: [] }
+      { path: '/about/', listed: true, title: 'About', description: 'Too short', robots: 'index, follow', issues: ['Description is 9 characters'],
+        structured: { errors: 1, warnings: 0, nodes: [{ type: 'Person', id: 'https://akasammythepuppy.me/#sammy', status: 'fail', problems: ['No name <b>here</b>'], warnings: [] }] } },
+      { path: '/es/', listed: false, title: 'Inicio', description: 'e'.repeat(100), robots: 'index, follow', issues: [] },
+      { path: '/blog/back-to-streaming/', listed: true, title: 'A post', description: 'd'.repeat(100), robots: 'index, follow', issues: [],
+        structured: { errors: 0, warnings: 1, nodes: [{ type: 'BlogPosting', id: null, status: 'warn', problems: [], warnings: ['No dateModified'] }, { type: 'BreadcrumbList', id: null, status: 'pass', problems: [], warnings: [] }] } },
+      { path: '/forgotten/', listed: false, title: 'Forgotten page', description: 'f'.repeat(100), robots: 'index, follow', issues: [] }
+    ],
+    sitemapEntries: [
+      { path: '/', lastmod: '2026-11-10', images: 2, built: true, robots: 'index, follow' },
+      { path: '/about/', lastmod: '2026-11-11', images: 0, built: true, robots: 'index, follow' },
+      { path: '/blog/back-to-streaming/', lastmod: '2026-11-10', images: 0, built: true, robots: 'index, follow' },
+      { path: '/old-page/', lastmod: null, images: 0, built: false, robots: null }
+    ],
+    shareImages: [
+      { src: '/assets/images/social/card-v9-blog.jpg', width: 1200, height: 630, bytes: 90000 },
+      { src: '/assets/images/sammy-hero-1280.webp', width: 1280, height: 720, bytes: 120000 },
+      { src: '/assets/images/square.png', width: 512, height: 512, bytes: 40000 }
     ],
     content: {
       blog: [{ file: 'astro/src/content/blog/2026-11-04-back-to-streaming.md', route: '/blog/back-to-streaming/', live: true, title: 'A post <b>bold</b>', searchTitle: '', summary: 'A summary.', description: '', date: '2026-11-04', updated: '2026-11-10', draft: false, keywords: ['streaming', 'furry', 'VRChat'], words: 400, notes: [] }],
@@ -209,6 +224,7 @@ async function site(request) {
     if (url.searchParams.get('file') === 'blog/2030-11-20-fall-schedule.md') return answer({ collection: 'blog', file: url.searchParams.get('file'), sha: 'sha-9', entry: { ...OPENED, title: 'Fall schedule', draft: true, publishAt: '2030-11-20T09:00' }, live: null });
     const file = url.searchParams.get('file');
     if (file === 'blog/2026-11-04-back-to-streaming.md') return answer({ collection: 'blog', file, sha: 'sha-1', entry: OPENED, live: '/blog/back-to-streaming/' });
+    if (file === 'blog/2026-11-07-with-image.md') return answer({ collection: 'blog', file, sha: 'sha-7', entry: { ...OPENED, slug: 'back-to-streaming', title: 'A post <b>bold</b>', searchTitle: 'A post <b>bold</b>', description: 'x'.repeat(170), image: '/assets/images/square.png', imageAlt: 'A <square>', imageWidth: '512', imageHeight: '512', body: '### Skipped\n\n![](/assets/images/a.png)\n' }, live: '/blog/back-to-streaming/' });
     if (file === 'blog/2026-11-05-github-down.md') return answer({ error: 'github', title: 'Can’t open that file', text: 'GitHub answered HTTP 500. <b>Try</b> again in a minute.' }, 502);
     return answer({ error: 'bad_file', title: 'Not found', text: 'That isn’t a post or changelog file.' }, 404);
   }
@@ -2142,4 +2158,125 @@ test('merging categories goes through the site Worker and is audited with the co
   assert.match(await merged.text(), /Merged “Fix” into “Improvement”: 1 entry moved/);
   const [row] = await auditRows('taxonomy.category.merge');
   assert.equal(JSON.parse(row.detail).commit, 'e'.repeat(40));
+});
+
+// Phase 7, SEO: the editor's search and sharing panel and the SEO report pages.
+test('the editor shows the search and sharing panel: counters, self-canonical, previews, share image and signals, CSP-safe', async () => {
+  const response = await get('/admin/content/edit?file=blog/2026-11-07-with-image.md');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<h2 id="seo-title">Search and sharing<\/h2>/);
+  assert.match(html, /data-count-for="searchTitle" data-max="60"[^>]*>18 \/ 60<\/output>/);
+  assert.match(html, /data-count-for="description" data-max="160" data-min="50"[^>]*>170 \/ 160<\/output>/);
+  assert.match(html, /class="counter over"/, 'a description over the limit is marked');
+  assert.match(html, /<input id="seo-canonical" type="url" value="https:\/\/akasammythepuppy\.me\/blog\/back-to-streaming\/" readonly/);
+  assert.match(html, /there is no noindex switch/);
+  assert.match(html, /<p class="serp-title" data-preview="title">A post &lt;b&gt;bold&lt;\/b&gt; \| Sammy The Femboy Puppy<\/p>/);
+  assert.match(html, /akasammythepuppy\.me › blog › back-to-streaming/);
+  assert.match(html, /<img class="card-image" data-preview="image" src="\/assets\/images\/square\.png"/);
+  assert.match(html, /<option value="\/assets\/images\/sammy-hero-1280\.webp"[^>]*>sammy-hero-1280\.webp · 1280 × 720<\/option>/);
+  assert.match(html, /<option value="\/assets\/images\/square\.png"[^>]*selected[^>]*>/);
+  assert.match(html, /id="imageAlt" name="imageAlt" type="text" maxlength="200" value="A <square>" /, 'the alt text stays inside its quoted attribute');
+  assert.match(html, /Shape 1\.00:1 is far from 1\.91:1/);
+  assert.match(html, /1 image has no alt text/);
+  assert.match(html, /Heading level 3 follows level 1/);
+  assert.match(html, /Same search title as another entry/, 'the build’s other entries are compared');
+  assert.match(html, /<strong>BlogPosting<\/strong>: No dateModified/);
+  assert.match(html, /<script type="module" src="\/_admin\/[^"]+\.js"><\/script>/, 'the panel’s script is a file Astro built, under the hashed policy');
+  assert.doesNotMatch(html, /\sstyle="/, 'no inline style attributes');
+  assert.doesNotMatch(html, /\son(input|change|click)=/, 'no inline handlers');
+  assert.doesNotMatch(html, />[^<>"]*<b>bold<\/b>/, 'typed text is never markup outside a quoted attribute');
+
+  const older = await (await get('/admin/content/edit?file=blog/2026-11-04-back-to-streaming.md')).text();
+  assert.match(older, /share image is kept as it is/, 'an answer without the image never offers to clear it');
+  assert.doesNotMatch(older, /name="image"/);
+  const fresh = await (await get('/admin/content/new?collection=changelog')).text();
+  assert.match(fresh, /name="image"/);
+  assert.match(fresh, /Checked once the entry is published and built/);
+});
+
+test('publishing a share image sends the size from the build’s list, never the browser’s', async () => {
+  calls.length = 0;
+  const form = { collection: 'blog', file: 'blog/2026-11-07-with-image.md', sha: 'sha-7', title: 'With image', summary: 'S.', body: 'Body.', date: '2026-11-04', keywords: 'a\nb\nc', image: '/assets/images/sammy-hero-1280.webp', imageAlt: 'Sammy', imageWidth: '1', imageHeight: '1', _csrf: ME().csrf };
+  assert.equal((await post('/admin/content/save', form)).status, 303);
+  const sent = calls.find((call) => call.path === '/content/save').body.fields;
+  assert.deepEqual([sent.image, sent.imageAlt, sent.imageWidth, sent.imageHeight], ['/assets/images/sammy-hero-1280.webp', 'Sammy', '1280', '720']);
+  calls.length = 0;
+  await post('/admin/content/save', { ...form, image: '/assets/images/unlisted.jpg', imageWidth: '640', imageHeight: '360' });
+  const kept = calls.find((call) => call.path === '/content/save').body.fields;
+  assert.deepEqual([kept.imageWidth, kept.imageHeight], ['640', '360'], 'an unlisted image keeps the size it had');
+  calls.length = 0;
+  const { image, imageAlt, imageWidth, imageHeight, ...without } = form;
+  await post('/admin/content/save', without);
+  assert.ok(!('image' in calls.find((call) => call.path === '/content/save').body.fields), 'no image field is invented');
+});
+
+test('structured data lists each page’s checks with reasons, escaped, and filters by the address', async () => {
+  const html = await (await get('/admin/seo/structured-data')).text();
+  assert.match(html, /<h1>Structured data<\/h1>/);
+  assert.match(html, /Failing \(1\)/);
+  assert.match(html, /<strong>Person<\/strong> <code>\/#sammy<\/code>: No name &lt;b&gt;here&lt;\/b&gt;/);
+  const failing = await (await get('/admin/seo/structured-data?show=fail')).text();
+  assert.doesNotMatch(failing, />\/blog\/back-to-streaming\/</);
+  const entries = await (await get('/admin/seo/structured-data?show=entries')).text();
+  assert.match(entries, />\/blog\/back-to-streaming\/</);
+  assert.doesNotMatch(entries, />\/about\/<\/a>/);
+  assert.equal((await post('/admin/seo/structured-data', { _csrf: ME().csrf })).status, 405);
+});
+
+test('the sitemap inspection flags a listed address with no page and lists indexable pages left out', async () => {
+  await db.prepare(`INSERT INTO seo_links (target, kind, state, status, note, checked_at) VALUES ('/old-page/', 'internal', 'broken', 404, 'Not found', '2026-11-12T10:00:00Z')`).run();
+  const html = await (await get('/admin/seo/sitemap')).text();
+  assert.match(html, /<h1>Sitemap inspection<\/h1>/);
+  assert.match(html, /No built page: it would answer 404/);
+  assert.match(html, /Link checker: Not found \(HTTP 404\)/);
+  assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/forgotten\/">\/forgotten\/<\/a>/);
+  assert.doesNotMatch(html, /<a href="https:\/\/akasammythepuppy\.me\/es\/">\/es\/<\/a><\/span>/, 'a translation isn’t expected in the root sitemap');
+  const flagged = await (await get('/admin/seo/sitemap?show=flagged')).text();
+  assert.doesNotMatch(flagged, /<td data-label="Address"><a href="https:\/\/akasammythepuppy\.me\/about\/">/);
+  await db.prepare('DELETE FROM seo_links').run();
+});
+
+test('content quality sorts and filters entries by their signals', async () => {
+  const html = await (await get('/admin/seo/quality')).text();
+  assert.match(html, /<h1>Content quality<\/h1>/);
+  assert.match(html, /A post &lt;b&gt;bold&lt;\/b&gt;/);
+  assert.match(html, /Search title is 61 characters/);
+  assert.match(html, /href="\/admin\/content\/edit\?file=changelog%2F2026-11-09-an-entry\.md"/);
+  const thin = await (await get('/admin/seo/quality?show=thin&sort=words')).text();
+  assert.match(thin, /Unfinished/);
+  assert.doesNotMatch(thin, />A post &lt;b&gt;bold&lt;\/b&gt;</, 'a 400-word post isn’t thin');
+  assert.match(thin, /aria-current="page">Sort: Fewest words/);
+  const odd = await (await get('/admin/seo/quality?sort=__proto__&show=constructor')).text();
+  assert.match(odd, /aria-current="page">Sort: Most to fix/);
+});
+
+test('the link checker lists broken links where they appear, and its buttons are CSRF-checked and audited', async () => {
+  await db.prepare(`INSERT INTO seo_link_state (id, build, cursor, pages, pass_started_at, polled_at) VALUES (1, 'abc1234', 2, 5, '2026-11-12T09:00:00Z', '2026-11-12T09:10:00Z')`).run();
+  await db.prepare(`INSERT INTO seo_links (target, kind, state, status, note, checked_at, checked_build) VALUES
+    ('/missing/', 'internal', 'broken', 404, 'Not found', '2026-11-12T09:10:00Z', 'abc1234'),
+    ('https://example.org/<x>', 'external', 'error', 500, 'Answered HTTP 500', '2026-11-12T09:10:00Z', 'abc1234'),
+    ('/moved/', 'internal', 'redirect', 308, 'Moves to /new/', '2026-11-12T09:10:00Z', 'abc1234'),
+    ('/', 'internal', 'ok', 200, NULL, '2026-11-12T09:10:00Z', 'abc1234')`).run();
+  await db.prepare(`INSERT INTO seo_link_sources (source, target, label) VALUES ('/about/', '/missing/', 'Old <b>link</b>'), ('/', 'https://example.org/<x>', NULL)`).run();
+  const html = await (await get('/admin/seo/links')).text();
+  assert.match(html, /<h1>Link checker<\/h1>/);
+  assert.match(html, /2 of 5/);
+  assert.match(html, /<a href="https:\/\/akasammythepuppy\.me\/missing\/">\/missing\/<\/a>/);
+  assert.match(html, /“Old &lt;b&gt;link&lt;\/b&gt;”/);
+  assert.match(html, /https:\/\/example\.org\/&lt;x&gt;/);
+  assert.doesNotMatch(html, />\/moved\/</, 'redirects are a separate filter');
+  assert.match(await (await get('/admin/seo/links?show=redirect')).text(), /Moves to \/new\//);
+
+  assert.equal((await post('/admin/seo/links', { do: 'recheck', _csrf: 'stolen' })).status, 403);
+  const recheck = await post('/admin/seo/links', { do: 'recheck', _csrf: ME().csrf });
+  assert.match(await recheck.text(), /2 links will be checked again/);
+  assert.equal((await db.prepare(`SELECT COUNT(*) AS n FROM seo_links WHERE checked_build IS NULL`).first()).n, 2);
+  assert.match(await (await post('/admin/seo/links', { do: 'restart', _csrf: ME().csrf })).text(), /next run starts a new pass/);
+  assert.equal((await db.prepare(`SELECT build FROM seo_link_state`).first()).build, '');
+  assert.equal((await post('/admin/seo/links', { do: 'nonsense', _csrf: ME().csrf })).status, 400);
+  const audit = (await db.prepare(`SELECT action, detail FROM audit_log WHERE action LIKE 'seo.links.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((row) => row.action), ['seo.links.recheck', 'seo.links.restart']);
+  assert.deepEqual(JSON.parse(audit[0].detail), { links: 2 });
+  for (const table of ['seo_link_sources', 'seo_links', 'seo_link_state']) await db.prepare(`DELETE FROM ${table}`).run();
 });

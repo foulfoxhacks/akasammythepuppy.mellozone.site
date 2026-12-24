@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-47 invariants across 8 suites.
+48 invariants across 8 suites.
 
 ## audit
 
@@ -199,6 +199,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-page-flow.mjs`, plus `build: src/lib/page-flow.ts throws when a page carries <!--page-next--> without an entry, or names a destination it does not describe`  
 **First recorded:** 2026-11-18
+
+### built-structured-data-passes-the-console-rules
+
+**Must hold:** Every built page's JSON-LD has the properties its types require under the rules the admin console's Structured data page and editor panel apply (worker/src/seo-checks.js), every post and changelog entry carries a WebSite, Person, BlogPosting or Article, BreadcrumbList and ImageObject, and the build report carries the sitemap, share-image and entry details those console pages read.
+
+**What went wrong:** Structured data was only counted by type, so a page could lose an article's datePublished or point author at a node the graph doesn't have and every check stayed green; the console's new checks would then report failures the build never caught.
+
+**Enforced by:** `tools/test-structured-data.mjs`  
+**First recorded:** 2026-12-24
 
 
 ## test:delivery

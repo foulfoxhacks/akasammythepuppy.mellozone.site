@@ -136,8 +136,8 @@ test('the commit says what was published and when it was scheduled for', () => {
 });
 
 test('the publisher needs nothing installed, since the workflow runs it before npm ci', async () => {
-  const local = new Set(['../worker/src/entries.js', '../worker/src/scheduled-publishing.js', './entries.js']);
-  for (const file of ['tools/publish-scheduled.mjs', 'worker/src/scheduled-publishing.js', 'worker/src/entries.js']) {
+  const local = new Set(['../worker/src/entries.js', '../worker/src/scheduled-publishing.js', './entries.js', './seo-checks.js']);
+  for (const file of ['tools/publish-scheduled.mjs', 'worker/src/scheduled-publishing.js', 'worker/src/entries.js', 'worker/src/seo-checks.js']) {
     const imports = [...(await read(file)).matchAll(/^import .* from ['"]([^'"]+)['"];?$/gm)].map((match) => match[1]);
     assert.ok(imports.every((name) => name.startsWith('node:') || local.has(name)), `${file} imports ${imports.join(', ')}`);
   }

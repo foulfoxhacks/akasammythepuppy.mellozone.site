@@ -315,7 +315,10 @@ export function rescheduleText(text, {publishAt, collection, now = Date.now()}) 
   if (data.draft !== true) return {error: 'It is on the site, so it isn’t a draft any more.'};
   const fields = entryFields(text);
   const values = {...fields, draft: '1', publishAt: publishAt ? publishAt.slice(0, 16) : ''};
-  const form = {get: (name) => (name === 'category' && !Object.hasOwn(fields, 'category') ? null : typeof values[name] === 'boolean' ? (values[name] ? '1' : '') : values[name] ?? '')};
+  // Scheduling changes only the schedule: the share image fields are left out of the form, so the
+  // editor's image check (entries.js) does not run and serializeEntry keeps them as written.
+  const untouched = new Set(['image', 'imageAlt', 'imageWidth', 'imageHeight']);
+  const form = {get: (name) => (untouched.has(name) || (name === 'category' && !Object.hasOwn(fields, 'category')) ? null : typeof values[name] === 'boolean' ? (values[name] ? '1' : '') : values[name] ?? '')};
   const {value, errors} = readEntryForm(form, {collection, isNew: false, now});
   if (errors) return {error: Object.values(errors)[0]};
   return {text: serializeEntry(value, text)};

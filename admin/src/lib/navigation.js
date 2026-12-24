@@ -50,6 +50,10 @@ export const GROUPS = [
     {href: '/admin/menu', label: 'Menu builder', permission: 'settings:read:all'},
     {href: '/admin/seo', label: 'SEO', permission: 'seo:read:all'},
     {href: '/admin/analytics', label: 'Analytics', permission: 'settings:read:all'},
+    {href: '/admin/seo/quality', label: 'Content quality', permission: 'seo:read:all'},
+    {href: '/admin/seo/structured-data', label: 'Structured data', permission: 'seo:read:all'},
+    {href: '/admin/seo/sitemap', label: 'Sitemap', permission: 'seo:read:all'},
+    {href: '/admin/seo/links', label: 'Link checker', permission: 'seo:read:all'},
     {href: '/admin/backup', label: 'Backup and export', permission: 'settings:read:all'}
   ]},
   {label: 'People', items: [

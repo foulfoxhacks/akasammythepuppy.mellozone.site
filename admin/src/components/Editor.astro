@@ -3,6 +3,7 @@
 // to /admin/content/save, which hands it to the site Worker: the same checks the build and release
 // audit apply (astro/worker/src/entries.js), then a commit to GitHub made as Sammy.
 import { categoriesFor, COLLECTIONS, LIMITS } from '../../../astro/worker/src/entries.js';
+import SeoPanel from './SeoPanel.astro';
 
 interface Props {
   collection: string;
@@ -13,10 +14,12 @@ interface Props {
   error?: string | null;
   access: { canPublish: boolean; signedInWith?: string | null; installUrl?: string };
   live?: string | null;
+  // The build's report (astro/tools/admin-report.mjs), for the search and sharing panel.
+  report?: Record<string, any> | null;
   csrf: string;
   site: string;
 }
-const { collection, file = '', sha = '', entry, errors = null, error = null, access, live = null, csrf, site } = Astro.props;
+const { collection, file = '', sha = '', entry, errors = null, error = null, access, live = null, report = null, csrf, site } = Astro.props;
 const kind = COLLECTIONS[collection];
 const isNew = !file;
 const categories = categoriesFor(collection);
@@ -79,6 +82,7 @@ const described = (name, hint) => [hint ? `${name}-hint` : '', errors?.[name] ? 
         <small id="body-hint">Markdown. Use ## for headings, because the title is the page’s only main heading.</small>
         {errors?.body && <small class="field-error" id="body-error">{errors.body}</small>}
       </div>
+      <SeoPanel collection={collection} file={file} entry={entry} errors={errors} report={report} site={site} />
     </div>
     <div class="editor-side">
       <section class="panel" aria-labelledby="publish-title">
@@ -104,29 +108,6 @@ const described = (name, hint) => [hint ? `${name}-hint` : '', errors?.[name] ? 
           {errors?.permission && <small class="field-error">{errors.permission}</small>}
         </section>
       )}
-      <section class="panel" aria-labelledby="search-title">
-        <h2 id="search-title">In search results</h2>
-        <div class="stack">
-          <div class:list={['field', { 'has-error': errors?.searchTitle }]}>
-            <label for="searchTitle">Search title</label>
-            <input id="searchTitle" name="searchTitle" type="text" maxlength={LIMITS.searchTitle} value={entry.searchTitle ?? ''} aria-describedby={described('searchTitle', true)} aria-invalid={errors?.searchTitle ? 'true' : undefined} />
-            <small id="searchTitle-hint">Optional. Up to {LIMITS.searchTitle} characters, used instead of the title in search results.</small>
-            {errors?.searchTitle && <small class="field-error" id="searchTitle-error">{errors.searchTitle}</small>}
-          </div>
-          <div class:list={['field', { 'has-error': errors?.description }]}>
-            <label for="description">Description</label>
-            <textarea id="description" name="description" rows="3" maxlength={LIMITS.description} aria-describedby={described('description', true)} aria-invalid={errors?.description ? 'true' : undefined}>{entry.description ?? ''}</textarea>
-            <small id="description-hint">Optional. Up to {LIMITS.description} characters, used instead of the summary.</small>
-            {errors?.description && <small class="field-error" id="description-error">{errors.description}</small>}
-          </div>
-          <div class:list={['field', { 'has-error': errors?.keywords }]}>
-            <label for="keywords">Keywords</label>
-            <textarea id="keywords" name="keywords" rows="5" aria-describedby={described('keywords', true)} aria-invalid={errors?.keywords ? 'true' : undefined}>{entry.keywords ?? ''}</textarea>
-            <small id="keywords-hint">3 to 12, one per line.</small>
-            {errors?.keywords && <small class="field-error" id="keywords-error">{errors.keywords}</small>}
-          </div>
-        </div>
-      </section>
       <section class="panel" aria-labelledby="details-title">
         <h2 id="details-title">Details</h2>
         <div class="stack">

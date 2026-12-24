@@ -1,0 +1,55 @@
+---
+// Structured data on every built page, checked type by type against the properties search
+// engines require (astro/worker/src/seo-checks.js), from the build's report. Nothing is fetched.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendJson } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { STRUCTURED_VIEWS, structuredView } from '../../../lib/seo-panel.js';
+import { CHECKED_TYPES } from '../../../../../astro/worker/src/seo-checks.js';
+
+const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
+let report = null;
+let failed = false;
+try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; Astro.response.status = 502; }
+const view = structuredView(Astro.url.searchParams.get('show'));
+const pages = report?.pages ?? [];
+const checked = pages.filter((page) => page.structured);
+const rows = checked.filter(STRUCTURED_VIEWS[view][1]);
+const failing = checked.filter(STRUCTURED_VIEWS.fail[1]).length;
+const warned = checked.filter(STRUCTURED_VIEWS.warn[1]).length;
+const tone = (status) => (status === 'pass' ? 'ok' : status === 'warn' ? 'warn' : 'bad');
+const label = (status) => (status === 'pass' ? 'Pass' : status === 'warn' ? 'Warn' : 'Fail');
+---
+<Admin title="Structured data" section="/admin/seo/structured-data" crumbs={[{ label: 'Site' }, { label: 'SEO', href: '/admin/seo' }, { label: 'Structured data' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Structured data</h1>
+      <p class="sub">The JSON-LD each built page carries, checked for the properties its type needs: {CHECKED_TYPES.join(', ')}. A failure is a missing required property or a reference to a node the page doesn’t have; a warning is a recommended one.</p>
+      {report && <p class="sub">From build <code>{report.build}</code> on {when(report.generatedAt)}.</p>}
+    </div>
+  </div>
+  {failed ? <State kind="error" title="The build report couldn’t be read" requestId={Astro.locals.requestId}><p>The site Worker didn’t answer. Reload the page to try again.</p></State>
+    : !report ? <State kind="empty" title="No build report"><p>This build has no report. It appears after the next deploy.</p></State>
+    : !checked.length ? <State kind="empty" title="No structured-data checks in this build"><p>The checks are added to the build report from this release on. They appear after the next deploy.</p></State>
+    : <>
+      <div class="tiles">
+        <div class="tile"><p class="tile-label">Pages checked</p><p class="stat">{checked.length}</p></div>
+        <div class="tile"><p class="tile-label">Failing</p><p class:list={['stat', { 'tone-bad': failing }]}>{failing}</p></div>
+        <div class="tile"><p class="tile-label">With warnings</p><p class:list={['stat', { 'tone-warn': warned }]}>{warned}</p></div>
+        <div class="tile"><p class="tile-label">Passing</p><p class="stat tone-ok">{checked.length - failing}</p></div>
+      </div>
+      <nav class="filters" aria-label="Pages to show">
+        {Object.entries(STRUCTURED_VIEWS).map(([key, [name, test]]) => <a class="filter" href={key === 'all' ? '/admin/seo/structured-data' : `/admin/seo/structured-data?show=${key}`} aria-current={key === view ? 'page' : undefined}>{name} ({checked.filter(test).length})</a>)}
+      </nav>
+      {rows.length ? <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Page</th><th scope="col">Result</th><th scope="col">Types and reasons</th></tr></thead>
+        <tbody>{rows.map((page) => <tr>
+          <td data-label="Page"><a href={SITE + page.path}>{page.path}</a></td>
+          <td data-label="Result">{page.structured.errors ? <span class="tag bad">{page.structured.errors} failing</span> : <span class="tag ok">Pass</span>}{page.structured.warnings > 0 && <> <span class="tag warn">{page.structured.warnings} warnings</span></>}</td>
+          <td data-label="Types and reasons"><ul class="seo-checks">{page.structured.nodes.map((node) => <li><span class:list={['tag', tone(node.status)]}>{label(node.status)}</span> <strong>{node.type}</strong>{node.id && <> <code>{node.id.replace(SITE, '')}</code></>}{[...node.problems, ...node.warnings].length > 0 && <>: {[...node.problems, ...node.warnings].join('; ')}</>}</li>)}</ul></td>
+        </tr>)}</tbody>
+      </table></div> : <State kind="filtered" title="Nothing here"><p><a href="/admin/seo/structured-data">Show all pages</a></p></State>}
+    </>}
+</Admin>

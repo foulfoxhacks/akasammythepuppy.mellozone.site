@@ -22,6 +22,8 @@
 // - seo-history, daily: stores the day's SEO page numbers from the build report (seo-history.js).
 // - inbox-retention, daily: removes form submissions, spam, and guestbook messages and reports
 //   marked spam or archived, once past the days set on the console's Spam and retention page (forms.js).
+// - seo-links, every 10 minutes: reads two built pages and checks a few of their links, within a
+//   small budget, for the console's Link checker (seo-links.js).
 //
 // A job that isn't set up (no GitHub App yet) says so in its result rather than failing, so the
 // System page shows what's missing without an alarm retrying it.
@@ -39,6 +41,7 @@ import { purgeHandoffs } from '../../../social-poller/src/tiktok-handoff.ts';
 import { runSecurityWatch } from './security-watch.js';
 import { googleStatus, refreshGoogle, inspectSitemapBatch } from './google-reporting.js';
 import { recordSeoSnapshot } from './seo-history.js';
+import { LINK_JOB, runLinkCheck } from './seo-links.js';
 import { runAutopost } from './autopost.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 import { runInboxRetention } from './forms.js';
@@ -234,6 +237,7 @@ export const SITE_JOBS = [
     return result.message;
   }},
   {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now)},
+  {name: 'seo-links', everyMinutes: LINK_JOB.everyMinutes, run: (env, now) => runLinkCheck(env, now)},
   {name: 'autopost', everyMinutes: 5, run: (env, now) => runAutopost(env, now)},
   {name: 'inbox-retention', everyMinutes: 24 * 60, run: (env, now) => runInboxRetention(env, now)}
 ];

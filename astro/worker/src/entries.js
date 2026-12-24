@@ -13,12 +13,16 @@
 // tools/publish-scheduled.mjs in GitHub Actions as an hourly fallback. Only a draft may carry publishAt (src/content.config.ts and tools/audit_schedule.py).
 
 import taxonomy from '../../src/data/taxonomy.json' with { type: 'json' };
+import { validShareImagePath } from './seo-checks.js';
 export const categoriesFor = (collection) => taxonomy.filter((item) => item.collection === collection);
 export const categoryFor = (collection, id) => categoriesFor(collection).find((item) => item.id === id);
 
 export const COLLECTIONS = {blog: 'Blog post', changelog: 'Changelog entry'};
-export const LIMITS = {title: 200, searchTitle: 60, summary: 500, description: 160, keyword: 60, slug: 80, body: 200_000};
+export const LIMITS = {title: 200, searchTitle: 60, summary: 500, description: 160, keyword: 60, slug: 80, body: 200_000, imageAlt: 200, imageSide: 10_000};
 const EDITED = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'publishAt', 'keywords'];
+// The share image and its alt text and size (src/content.config.ts: all four or none). Only edited
+// when the form sends `image`, so a caller that doesn't know about them keeps them as written.
+const IMAGE_FIELDS = ['image', 'imageAlt', 'imageWidth', 'imageHeight'];
 
 // ---------------------------------------------------------------------------- scheduled publishing
 
@@ -145,6 +149,10 @@ export function entryFields(text) {
     draft: data.draft === true,
     publishAt: data.draft === true ? publishAtToLocal(data.publishAt) : '',
     keywords: Array.isArray(data.keywords) ? data.keywords.join('\n') : '',
+    image: typeof data.image === 'string' ? data.image : '',
+    imageAlt: typeof data.imageAlt === 'string' ? data.imageAlt : '',
+    imageWidth: data.imageWidth ? String(data.imageWidth) : '',
+    imageHeight: data.imageHeight ? String(data.imageHeight) : '',
     body
   };
 }
@@ -191,6 +199,18 @@ export function readEntryForm(form, {collection, isNew, now = Date.now()}) {
     else value.category = category;
   }
   if (!category && form.get('category') != null) value.category = '';
+  if (form.get('image') != null) {
+    const image = get('image').trim();
+    if (!image) Object.assign(value, {image: '', imageAlt: '', imageWidth: '', imageHeight: ''});
+    else {
+      const side = (name) => (/^\d{1,5}$/.test(get(name).trim()) ? Number(get(name).trim()) : 0);
+      Object.assign(value, {image, imageAlt: oneLine(get('imageAlt')), imageWidth: side('imageWidth'), imageHeight: side('imageHeight')});
+      if (!validShareImagePath(image)) errors.image = 'Choose a JPEG, PNG or WebP image under /assets/images/.';
+      else if (!(value.imageWidth > 0 && value.imageWidth <= LIMITS.imageSide && value.imageHeight > 0 && value.imageHeight <= LIMITS.imageSide)) errors.image = 'The image’s size is unknown. Choose it from the list again.';
+      if (!value.imageAlt) errors.imageAlt = 'Describe the share image for people who can’t see it.';
+      else if (value.imageAlt.length > LIMITS.imageAlt) errors.imageAlt = `Keep the alt text to ${LIMITS.imageAlt} characters.`;
+    }
+  }
   const publishAt = get('publishAt').trim();
   if (publishAt) {
     const stamp = publishAtFromLocal(publishAt);
@@ -242,7 +262,14 @@ export function serializeEntry(value, previous = '') {
   if (value.draft && value.publishAt) lines.push(`publishAt: ${quote(value.publishAt)}`);
   if (value.category) lines.push(`category: ${quote(value.category)}`);
   lines.push('keywords:', ...value.keywords.map((keyword) => `  - ${quote(keyword)}`));
-  for (const [key, original] of raw) if (!EDITED.includes(key) && !(key === 'category' && Object.hasOwn(value, 'category'))) lines.push(...original);
+  const imageEdited = Object.hasOwn(value, 'image');
+  if (imageEdited && value.image) {
+    lines.push(`image: ${quote(value.image)}`, `imageAlt: ${quote(value.imageAlt)}`, `imageWidth: ${Number(value.imageWidth)}`, `imageHeight: ${Number(value.imageHeight)}`);
+  }
+  for (const [key, original] of raw) {
+    if (EDITED.includes(key) || (key === 'category' && Object.hasOwn(value, 'category')) || (imageEdited && IMAGE_FIELDS.includes(key))) continue;
+    lines.push(...original);
+  }
   return `---\n${lines.join('\n')}\n---\n\n${value.body}`;
 }
 

@@ -7,14 +7,24 @@ import Admin from '../../../layouts/Admin.astro';
 import Editor from '../../../components/Editor.astro';
 import { backendAnswer, backendJson } from '../../../lib/backend.js';
 import { COLLECTIONS } from '../../../../../astro/worker/src/entries.js';
+import { resolveShareImage, shareImageCandidates } from '../../../lib/seo-panel.js';
 
 const FIELDS = ['title', 'searchTitle', 'summary', 'description', 'date', 'updated', 'slug', 'draft', 'publishAt', 'keywords', 'category', 'body', 'source', 'permission'];
+// The share image, sent only when the editor's panel offered it (SeoPanel.astro).
+const IMAGE_FIELDS = ['image', 'imageAlt', 'imageWidth', 'imageHeight'];
 const form = await Astro.request.formData();
 const text = (name) => String(form.get(name) ?? '');
 const collection = text('collection');
 const file = text('file');
 const sha = text('sha');
 const fields = Object.fromEntries(FIELDS.filter((name) => name !== 'category' || form.has(name)).map((name) => [name, text(name)]));
+// The build's report: the chosen image's size comes from its list, never from the browser; an
+// image that isn't listed keeps the size the entry already had.
+const report = await backendJson(env, Astro.request, '/report').then((answer) => answer.report ?? null).catch(() => null);
+if (form.has('image')) {
+  for (const name of IMAGE_FIELDS) fields[name] = text(name);
+  Object.assign(fields, resolveShareImage(fields.image.trim(), shareImageCandidates(report), {imageWidth: fields.imageWidth, imageHeight: fields.imageHeight}));
+}
 if (!Object.hasOwn(COLLECTIONS, collection)) {
   Astro.locals.audit = false;
   return Astro.redirect('/admin/content', 303);
@@ -37,5 +47,5 @@ const error = data?.errors ? null : data?.text ?? 'The site Worker couldn’t be
 const access = await backendJson(env, Astro.request, '/content/access').catch(() => ({ canPublish: status !== 403 }));
 ---
 <Admin title="Not published" section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: file ? 'Edit' : 'New' }]}>
-  <Editor collection={collection} file={file} sha={sha} entry={entry} errors={data?.errors ?? null} error={error} access={access} csrf={Astro.locals.identity.csrf} site={env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'} />
+  <Editor collection={collection} file={file} sha={sha} entry={entry} report={report} errors={data?.errors ?? null} error={error} access={access} csrf={Astro.locals.identity.csrf} site={env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'} />
 </Admin>

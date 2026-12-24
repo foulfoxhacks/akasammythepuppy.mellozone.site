@@ -489,6 +489,16 @@
         "tools/test-header-fit.mjs"
       ],
       "suite": "test:a11y"
+    },
+    {
+      "id": "built-structured-data-passes-the-console-rules",
+      "invariant": "Every built page's JSON-LD has the properties its types require under the rules the admin console's Structured data page and editor panel apply (worker/src/seo-checks.js), every post and changelog entry carries a WebSite, Person, BlogPosting or Article, BreadcrumbList and ImageObject, and the build report carries the sitemap, share-image and entry details those console pages read.",
+      "regression": "Structured data was only counted by type, so a page could lose an article's datePublished or point author at a node the graph doesn't have and every check stayed green; the console's new checks would then report failures the build never caught.",
+      "firstSeen": "2026-12-24",
+      "enforcedBy": [
+        "tools/test-structured-data.mjs"
+      ],
+      "suite": "test:built"
     }
   ]
 }

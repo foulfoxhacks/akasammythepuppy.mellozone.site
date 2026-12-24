@@ -4,7 +4,8 @@
 
 - After 8f78e56 restored `site-home-v19.css` to e627f89, the desktop split scenes overlapped again (visual `1 / 8`, card `6 / 13`; at 1920 × 873 visual 72–1108px, card 812–1848px). Fix, kept to the overlap: visual `1 / 6` (media-first) or `8 / 13` (copy-first), card unchanged at seven columns, `column-gap: clamp(1.25rem, 2vw, 2rem)`, and the heading's negative `margin-left` removed. Sticky photo, tilt and all December 18 sizes kept. After: visual 72–793px, card 825–1847px; home 8,789px at 1920 (unchanged).
 - The restore also reverted two fixes that were not part of the reduction; they are re-applied: `.feed-heading` desktop rows (kicker above the H2, plus a spare `1fr` row so the H2's height does not pull the two paragraphs apart; the first try without it left a 60px gap between them) and `.schedule-subscribe` `gap: 0 …`.
-- After: `test:delivery` 266, `build`, `test:built` 2983, `tools/audit.py` 161 pages passed.
+- Failed check and fix: `tools/audit.py` refused the new changelog entry ("needs 3-12 specific keywords"; it had two). A third was added.
+- After: `test:delivery` 266, `build`, `test:worker`, `test:built`, `tools/audit.py` 162 pages passed.
 
 ## Layout restored to December 18; home feed and live copy — 2026-12-24
 

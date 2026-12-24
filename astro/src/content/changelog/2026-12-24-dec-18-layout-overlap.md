@@ -8,6 +8,7 @@ category: fix
 keywords:
   - layout
   - home page
+  - responsive design
 ---
 
 The restored December 18 layout gave each home section's photo columns 1 to 7 of a 12-column grid and its card columns 6 to 12, so at 1920px the card covered about 300px of the photo, and each heading was pulled out to the card's left edge. This is the overlap in Sammy's screenshot.

@@ -2342,6 +2342,41 @@
           "WebSite"
         ]
       },
+      "/changelog/home-sections-side-by-side/": {
+        "title": "Home photos and cards sit side by side again | Sammy",
+        "description": "Home photos and cards no longer overlap on desktop; the feed and schedule headings sit under their labels again.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/home-sections-side-by-side/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/home-sections-side-by-side/ [en-US]",
+          "https://akasammythepuppy.me/changelog/home-sections-side-by-side/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/home-sections-side-by-side/",
+        "ogTitle": "Home photos and cards sit side by side again | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/home-title-fit/": {
         "title": "The home page title no longer splits Femboy | Sammy",
         "description": "The home page title kept a width sized for its old lettering, so Femboy broke mid-word on desktop. Each line now holds its own words.",
@@ -9425,6 +9460,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/home-page-flow/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/home-sections-side-by-side/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

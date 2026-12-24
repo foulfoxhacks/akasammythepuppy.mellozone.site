@@ -1147,10 +1147,13 @@
   color: #b2a8b5;
   line-height: 1.72;
 }
+/* The wide gap is between the columns only: as a row gap too, it dropped the heading about 110px
+   below its own label on desktop. */
 .schedule-subscribe {
   display: grid;
   grid-template-columns: minmax(17rem, .7fr) minmax(0, 1.3fr);
-  gap: clamp(3rem, 8vw, 7rem);
+  grid-template-rows: auto 1fr;
+  gap: 0 clamp(3rem, 8vw, 7rem);
   align-items: start;
 }
 .schedule-subscribe > .section-kicker,
@@ -1159,7 +1162,7 @@
 }
 .schedule-big-links {
   grid-column: 2;
-  grid-row: 1 / span 3;
+  grid-row: 1 / span 2;
   border-top: 1px solid var(--line);
 }
 .schedule-big-links a {
@@ -1235,6 +1238,12 @@
   .connect-listen a {
     grid-column: auto;
     grid-row: auto;
+  }
+  .schedule-subscribe {
+    grid-template-rows: none;
+  }
+  .schedule-big-links {
+    margin-top: 1.5rem;
   }
 }
 @media (max-width: 54rem) {

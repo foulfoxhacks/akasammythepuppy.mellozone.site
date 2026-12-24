@@ -523,6 +523,19 @@
   font-size: clamp(.95rem, 1.7vw, 1.15rem);
   line-height: 1.45;
 }
+/* Four 22rem items need about 1,500px. On a laptop the fourth was cut off mid-sentence behind a
+   thin scrollbar (1366px: 1,494px of content in 1,312px), so on wide screens they share the row;
+   phones and tablets keep the swipe. */
+@media (min-width: 64rem) {
+  .community-moment-run span {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .community-moment-run span:last-child {
+    margin-right: 0;
+    border-right: 0;
+  }
+}
 .community-standards {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(20rem, .8fr);
@@ -1271,6 +1284,10 @@
 @media (max-width: 40rem) {
   .schedule-calendar-shell {
     margin-inline: -.6rem;
+  }
+  /* The shell bleeds .6rem past the gutter, which put "Public agenda" at x = 0 on phones. */
+  .schedule-calendar-label {
+    padding-inline: .6rem;
   }
 }
 @media (max-width: 40rem) {

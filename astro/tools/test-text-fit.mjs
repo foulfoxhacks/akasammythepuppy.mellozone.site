@@ -32,7 +32,7 @@ const sitemap = await (await fetch(new URL('/sitemap.xml', base))).text();
 const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
 if (!routes.length) throw new Error(`No routes in ${new URL('/sitemap.xml', base).href}`);
 routes.push(...await servedTranslations(base), '/missing-page-for-text-fit/');
-const WIDTHS = [320, 390, 768, 1024, 1440];
+const WIDTHS = [320, 390, 768, 1024, 1366, 1440];
 const TINY_ALLOWED = ['pre.dev-terminal'];
 // The Display settings can enlarge text and widen spacing, so text has to fit with those on too.
 // The second pass sets the most demanding combination, saved the way the panel saves it.

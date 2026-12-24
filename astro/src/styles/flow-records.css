@@ -5,6 +5,19 @@
    row of its own. Each row is a label column, the entry itself, and its status and source; on a
    narrow screen the three stack. Loaded after site-flow.css, whose sections and heads they use. */
 
+/* The shell clears the fixed header, and the breadcrumb sits on the content edge. Without these
+   the breadcrumb was drawn under the header at x = 0 on /accounts/, /social/ and /timeline/. */
+.records-shell {
+  padding-top: calc(var(--header-height, 80px) + 1.5rem);
+}
+.records-shell > .breadcrumbs {
+  width: min(100% - 2 * var(--flow-gutter), var(--flow-max));
+  margin: 0 auto;
+}
+.records-shell > .breadcrumbs + .records-head {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
 /* Sections around lists keep the page-flow ceiling for padding (docs/page-flow.md). */
 .records-page .flow-section {
   padding-block: clamp(2.5rem, 4vw, 4rem);

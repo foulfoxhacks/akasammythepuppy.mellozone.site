@@ -748,7 +748,7 @@ main {
     padding: .65rem;
     border: 1px solid var(--line);
     border-radius: .85rem;
-    background: #070512fa;
+    background: #070512;
     box-shadow: 0 1.5rem 4rem #0000004d;
     opacity: 0;
     transform: translateY(-.6rem) scale(.985);
@@ -899,7 +899,7 @@ main {
   margin: 0;
   padding: .7rem;
   border: 1px solid rgba(255, 255, 255, .22);
-  background: #120c14fa;
+  background: #120c14;
   box-shadow: 0 1.2rem 3rem #00000057;
   opacity: 0;
   transform: translateY(-.5rem);
@@ -3145,7 +3145,7 @@ html:not(.js) .footer-cookie-choices {
 @media (max-width: 58rem) {
   .inner-page .site-nav {
     border-color: #b8733357;
-    background: #070302fc;
+    background: #070302;
   }
 }
 .feed-platform {

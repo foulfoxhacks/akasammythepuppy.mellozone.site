@@ -15,7 +15,8 @@ import { readKey } from './admin-keys.js';
 
 export const GRAPHQL = 'https://api.cloudflare.com/client/v4/graphql';
 export const ANALYTICS_KEYS = ['CF_ACCOUNT_ID', 'CF_ANALYTICS_TOKEN', 'CF_WEB_ANALYTICS_SITE_TAG'];
-export const RANGES = [1, 7, 30];
+import { RANGES } from './web-analytics-ranges.js';
+export { RANGES };
 const TIMEOUT_MS = 15_000;
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 

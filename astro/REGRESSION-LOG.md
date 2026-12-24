@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## Console build failed on deploy: a site-only package — 2026-12-24
+
+- Failed on main (8715e02): Workers Builds for `akasammythepuppy-admin` and `Validate admin console + Worker`. The creator Worker deployed. Causes: `admin/src/pages/admin/analytics.astro` imported `RANGES` from `astro/worker/src/web-analytics.js`, which imports `@foulfoxhacks/ametherian-http` (installed only in `astro/`), so the console's bundle could not resolve it; and `admin/tools/test-forms-inbox.mjs` imported `site-jobs.js`, which loads every job's modules (`social-metrics.js` needs the same package). Locally both passed because `astro/node_modules` was installed beside `admin/`.
+- Fix: `RANGES` moved to `astro/worker/src/web-analytics-ranges.js` (no imports), re-exported by `web-analytics.js`; the forms test reads the retention job's schedule from the source of `site-jobs.js`. Reproduced CI by moving `astro/node_modules` aside: before, `test:unit` 57/58 and the build failed; after, `test:unit` 62, `build`, `test:built` 102. Site `test:worker` passed after the change.
+- Lesson: run the console's checks without `astro/node_modules` before pushing a change that imports site Worker modules into the console.
+
 ## Deploying the admin console phases and the design audit — 2026-12-24
 
 - Created the R2 bucket `creator-media` (ENAM) with Sammy's approval. Applied migrations 0011–0014 to the remote `creator-site` database through the D1 query API (every statement `CREATE ... IF NOT EXISTS`) and recorded them in `d1_migrations` (ids 11–14); all 18 new tables were confirmed in `sqlite_master`.

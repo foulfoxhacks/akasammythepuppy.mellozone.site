@@ -11,7 +11,6 @@ import { GROUPS, paletteEntries } from '../src/lib/navigation.js';
 import { ICONS } from '../src/lib/icons.js';
 import { JOBS } from '../src/lib/jobs.js';
 import { CONSOLE_PATHS } from '../../astro/worker/src/admin-console.js';
-import { SITE_JOBS } from '../../astro/worker/src/site-jobs.js';
 import {
   BLOCK_KINDS, RESERVED_SLUGS, addBlock, checkBlock, checkForm, deleteForm, embedMarkup, getForm, listBlocklist, listForms, listSubmissions,
   markItems, parseItemKeys, readInboxStates, removeBlock, saveForm, setFormEnabled, storeSubmission
@@ -78,10 +77,15 @@ test('the sidebar lists the inbox with a badge, forms, blocklists and the settin
   assert.ok(paletteEntries({ role: 'owner' }).some((entry) => entry.href === '/admin/forms/new'));
 });
 
-test('the retention job is the site Worker’s, listed on the System page and not run by the console', () => {
+test('the retention job is the site Worker’s, listed on the System page and not run by the console', async () => {
   const listed = JOBS.find((job) => job.name === 'inbox-retention');
   assert.equal(listed?.site, true);
-  assert.equal(listed.everyMinutes, SITE_JOBS.find((job) => job.name === 'inbox-retention').everyMinutes);
+  // Read from the source: importing site-jobs.js loads every job's modules, some of which need
+  // packages installed only in astro/, which the console's CI does not install.
+  const source = await fs.readFile(new URL('../../astro/worker/src/site-jobs.js', import.meta.url), 'utf8');
+  const every = source.match(/name: 'inbox-retention', everyMinutes: ([\d\s*]+),/);
+  assert.ok(every, 'the site clock runs inbox-retention');
+  assert.equal(listed.everyMinutes, every[1].split('*').reduce((product, factor) => product * Number(factor.trim()), 1));
 });
 
 test('forms are saved, renamed with their submissions, switched and deleted with the site Worker’s code', async () => {

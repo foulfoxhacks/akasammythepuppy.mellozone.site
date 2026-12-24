@@ -8,7 +8,7 @@ import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
 import { backendAnswer } from '../../lib/backend.js';
 import { when } from '../../lib/format.js';
-import { RANGES } from '../../../../astro/worker/src/web-analytics.js';
+import { RANGES } from '../../../../astro/worker/src/web-analytics-ranges.js';
 
 const requested = Number(Astro.url.searchParams.get('days'));
 const days = RANGES.includes(requested) ? requested : 7;

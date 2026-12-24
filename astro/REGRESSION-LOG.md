@@ -1,5 +1,14 @@
 # Screaming Frog follow-up regression log
 
+## Home split sections overlapping on wide screens — 2026-12-24
+
+- Reported by Sammy with screenshots of the live home page at 1920px (dark theme): the About card covered the photo, the photo ran below the card, and the heading stuck out past the card. Reproduced on production at 1920 × 873: visual 72–960px, card 664–1848px (296px overlap), photo 1277px against a card ending at 1368px, both rotated (±1deg), heading `margin-left` up to -2.5rem. Cause: the 2026-12-19 desktop grid (visual `1 / 7`, card `5 / 13`), designed as an overlap at laptop width.
+- Fix (`site-home-v19.css`, ≥64.01rem): visual `1 / 6` and card `6 / 13` (mirrored for copy-first), `column-gap`, `align-items: stretch`, no rotation, no negative heading margin; padding-inline `max(gutter, (100% - var(--content)) / 2)` on split and links scenes so they line up with the feed.
+- Failed attempt and fix: the first stretch let the portrait's natural height set the row (sections 1,282px tall at 1920; page 8,043px). The picture and image are now `position: absolute; inset: 0` in the visual, so the card's text sets the height. After: photo and card share top and bottom on all four sections at 1366, 1920 and 2560px; home 6,410px at 1920 (6,229px live before), 4,935px at 1366.
+- Also fixed: `.feed-heading` put the kicker top-right and the H2 bottom-left (explicit rows on desktop; the injected Show more goes to column 2 row 4, checked at 1366 × 768). `.schedule-subscribe` used `gap: clamp(3rem, 8vw, 7rem)` for rows too, about 110px between the kicker and the H2; it is now `gap: 0 …`, with `margin-top: 1.5rem` on the links when stacked.
+- Not bugs, found while rendering: blank bands and missing H2s in full-page captures are the reveal and `heading-wipe` animations and `content-visibility: auto`; renders used `reducedMotion: 'reduce'` and forced `content-visibility: visible`. The other main pages showed no layout faults at 1920 dark.
+- After: `test:delivery` 266, `build`, `test:worker` 431, `test:built` 2947, `tools/audit.py` 158 pages, `test:a11y` (478 responsive, text fit 235, themes 235, header fit 136) and `test:browser` (157 routes, 0 failures) passed.
+
 ## NOW label clipped and language list off-screen — 2026-12-24
 
 - Found by a layout scan outside the suites (every element against the viewport edges, clipped text, broken images, console errors; 36 routes at 320/390/768/1024/1440px, local preview). `test:browser` and `test:a11y` (476 responsive, text fit 234 routes, themes 234, header fit 136) passed before the change and caught neither.

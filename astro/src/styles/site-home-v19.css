@@ -1176,51 +1176,59 @@ main [id] {
 .js .scene-copy.reveal.is-visible > *:nth-child(n+6) {
   transition-delay: .32s;
 }
-/* The photo and the card start on the same line. The card is usually the taller of the two, so
-   the photo stays in view beside it while the card is read and finishes level with its end.
-   Centring them against each other started the photo about 100px below the card, and a 12vh
-   margin on the card added a second empty band above the section's own padding. */
+/* The photo and the card sit side by side, the same height, with a gutter between them. Until
+   2026-12-24 the card took columns 5-12 over a photo in columns 1-6, so on wide screens it covered
+   a third of the photo, the photo ran below the card, and both were tilted against each other.
+   They share the feed's width (--content), so every section's edges line up on wide screens. */
 @media (min-width: 64.01rem) {
   .split-scene,
   .split-scene.copy-first {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: auto;
-    align-items: start;
-    padding: clamp(1.25rem, 2vw, 2rem) clamp(1.5rem, 4vw, 4.5rem);
+    column-gap: clamp(1.25rem, 2vw, 2rem);
+    align-items: stretch;
+    padding: clamp(1.5rem, 2.5vw, 2.5rem) max(clamp(1.5rem, 4vw, 4.5rem), calc((100% - var(--content)) / 2));
+  }
+  /* The links scene lines up with the feed and the split sections. */
+  .links-scene {
+    padding-inline: max(clamp(1.5rem, 4vw, 4.5rem), calc((100% - var(--content)) / 2));
   }
   .split-scene .scene-visual {
     grid-row: 1;
-    position: sticky;
-    top: calc(var(--header-height) + 2rem);
-    min-height: 0;
-    /* One screen: the photo never runs past the bottom of the window under the header. */
-    height: min(calc(100svh - var(--header-height) - 4rem), 40rem);
-    align-self: start;
-    box-shadow: 0 3rem 7rem #0000007a;
+    min-height: 24rem;
+    height: auto;
+    box-shadow: 0 2rem 5rem #0000006b;
+  }
+  /* Out of the flow, so the card's text sets the row's height and the portrait fills it, instead
+     of the portrait's own height (about 1,280px at this width) stretching the card. */
+  .split-scene .scene-visual :is(picture, img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
   .split-scene .scene-copy {
     grid-row: 1;
-    z-index: 4;
+    z-index: 1;
     min-height: 0;
-    align-self: start;
-    padding: clamp(1.5rem, 2.4vw, 2.5rem);
+    justify-content: center;
+    padding: clamp(1.75rem, 2.6vw, 3rem);
     border: 1px solid rgba(255, 200, 87, .16);
-    box-shadow: 0 2rem 6rem #00000094;
+    box-shadow: 0 2rem 5rem #0000006b;
   }
-  /* The copy takes eight of twelve columns (it took seven), so its lines are longer and fewer and
-     each section fits in one screen on a 900px-tall desktop. */
+  /* Five columns of photo and seven of copy, so each section still fits about one screen. */
   .split-scene.media-first .scene-visual {
-    grid-column: 1 / 7;
+    grid-column: 1 / 6;
   }
   .split-scene.media-first .scene-copy {
-    grid-column: 5 / 13;
+    grid-column: 6 / 13;
   }
   .split-scene.copy-first .scene-copy {
-    grid-column: 1 / 9;
+    grid-column: 1 / 8;
     order: initial;
   }
   .split-scene.copy-first .scene-visual {
-    grid-column: 7 / 13;
+    grid-column: 8 / 13;
     order: initial;
   }
   .home-skills-preview {
@@ -1229,16 +1237,38 @@ main [id] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 1.25rem;
   }
-  .split-scene:nth-of-type(2n) .scene-visual {
-    transform: rotate(-1.1deg);
-  }
-  .split-scene:nth-of-type(odd) .scene-visual {
-    transform: rotate(.9deg);
-  }
   /* The wider copy column lets a heading take two lines instead of three. */
   .split-scene .scene-copy h2 {
     max-width: min(12em, 100%);
-    margin-left: clamp(-2.5rem, -2vw, -1rem);
+  }
+  /* The feed's label sat at the top of the right column while its heading sank to the bottom of
+     the left one. The label now heads the left column, and the intro starts level with the
+     heading. */
+  .feed-heading {
+    align-items: start;
+  }
+  .feed-heading .feed-kicker {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .feed-heading h2 {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+  .feed-heading > p:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .feed-heading > p:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  /* On a short laptop screen site-v18.js adds Show more after the intro; it goes under the intro,
+     not into the free cell at the top of the right column. */
+  .feed-heading > .read-more-toggle {
+    grid-column: 2;
+    grid-row: 4;
+    justify-self: start;
   }
 }
 /* A laptop screen under 800px tall: the feed's posts get a wider crop, so the row fits with the

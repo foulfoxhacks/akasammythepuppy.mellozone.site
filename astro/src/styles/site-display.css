@@ -283,6 +283,14 @@ html:not([data-display-ready]) .display-toggle {
   .header-inner:has(.language-menu) > .nav-toggle {
     margin-left: .4rem;
   }
+  /* The globe sits mid-header here, so a list anchored to its right edge ran 11px off the left
+     of a 320px screen. It anchors to the header row (.header-inner is positioned) instead. */
+  .header-tools > .language-menu {
+    position: static;
+  }
+  .header-tools > .language-menu ul {
+    max-width: 100%;
+  }
   :root .site-header .brand {
     flex: 1 1 auto;
     min-width: 0;

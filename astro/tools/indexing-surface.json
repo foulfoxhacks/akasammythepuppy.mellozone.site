@@ -3041,6 +3041,41 @@
           "WebSite"
         ]
       },
+      "/changelog/now-label-and-language-menu/": {
+        "title": "About says NOW again; language list fits small phones",
+        "description": "The About page's NOW label lost its last letter on wide screens, and the language list ran off a 320px phone. Both fit now.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/now-label-and-language-menu/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/now-label-and-language-menu/ [en-US]",
+          "https://akasammythepuppy.me/changelog/now-label-and-language-menu/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/now-label-and-language-menu/",
+        "ogTitle": "About says NOW again; language list fits small phones",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/one-header-footer-and-breadcrumb/": {
         "title": "One header, footer and breadcrumb style on every page",
         "description": "The home and error pages share every page’s header and footer, Privacy and Terms sit beside the copyright line, and every breadcrumb looks the same.",
@@ -9469,6 +9504,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/now-avatars-and-communities/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/now-label-and-language-menu/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

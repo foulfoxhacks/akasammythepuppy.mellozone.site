@@ -4091,6 +4091,41 @@
           "WebSite"
         ]
       },
+      "/changelog/site-audit-fixes/": {
+        "title": "Device check and design audit: seven layout faults fixed",
+        "description": "Every page at 15 screen sizes in both themes. The home cards no longer cover their photos, DEVELOPMENT no longer splits, and the phone menu is opaque.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/site-audit-fixes/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/site-audit-fixes/ [en-US]",
+          "https://akasammythepuppy.me/changelog/site-audit-fixes/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/site-audit-fixes/",
+        "ogTitle": "Device check and design audit: seven layout faults fixed",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/site-checks-on-ametherian/": {
         "title": "The site&#39;s own checks move onto Ametherian | Sammy",
         "description": "The delivery, revalidation, feed, translation and Lighthouse checks move from Node's built-in fetch to ametherian-http, with identical results.",
@@ -9929,6 +9964,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/seven-languages-and-footer/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/site-audit-fixes/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

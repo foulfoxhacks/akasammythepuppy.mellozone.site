@@ -28,7 +28,7 @@
     "test:browser": "node tools/test-browser.mjs && node tools/test-privacy-signal.mjs && node tools/test-live-badge.mjs && node tools/test-report-form.mjs && node tools/test-guestbook-form.mjs && node tools/test-webring.mjs && node tools/test-live-alerts-page.mjs && node tools/test-site-floaters.mjs && node tools/test-live-watch.mjs",
     "test:lighthouse": "node tools/test-lighthouse.mjs",
     "test:interactions": "node tools/test-interactions.mjs",
-    "test:a11y": "node tools/test-responsive-a11y.mjs && node tools/test-text-fit.mjs && node tools/test-themes.mjs && node tools/test-header-fit.mjs",
+    "test:a11y": "node tools/test-responsive-a11y.mjs && node tools/test-text-fit.mjs && node tools/test-themes.mjs && node tools/test-header-fit.mjs && node tools/test-layout-guards.mjs",
     "report:seo": "node tools/report-seo.mjs",
     "report:dead-css": "node tools/report-dead-css.mjs",
     "check:media-kit": "node tools/check-media-kit-coverage.mjs",

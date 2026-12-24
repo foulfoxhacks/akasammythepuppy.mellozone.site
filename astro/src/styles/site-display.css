@@ -577,6 +577,17 @@ html:not([data-display-ready]) .display-toggle {
   line-height: 1.35;
   cursor: pointer;
 }
+/* Three sizes in a row left about 25px for the word at 320px and 45px at 360px, so "Default" ran
+   past its box. On narrow phones the radio sits above the word instead of beside it. */
+@media (max-width: 25rem) {
+  .display-choices-three .display-option {
+    flex-direction: column;
+    justify-content: center;
+    gap: .3rem;
+    padding-inline: .4rem;
+    text-align: center;
+  }
+}
 .display-option:has(input:checked) {
   border-color: var(--display-accent);
   background: var(--display-selected);

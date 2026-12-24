@@ -1199,8 +1199,15 @@ main [id] {
     border: 1px solid rgba(255, 200, 87, .16);
     box-shadow: 0 2rem 6rem #00000094;
   }
+  /* Side by side, not overlapping: with the photo on columns 1-7 and the card on 6-12, the card
+     covered 210px of the photo at 1366px and 296px at 1920px, as Sammy reported on 2026-12-24.
+     The card keeps its seven columns, so the headings keep their size; the photo gives up two. */
+  .split-scene,
+  .split-scene.copy-first {
+    column-gap: 1.5rem;
+  }
   .split-scene.media-first .scene-visual {
-    grid-column: 1 / 8;
+    grid-column: 1 / 6;
   }
   .split-scene.media-first .scene-copy {
     grid-column: 6 / 13;
@@ -1210,7 +1217,7 @@ main [id] {
     order: initial;
   }
   .split-scene.copy-first .scene-visual {
-    grid-column: 6 / 13;
+    grid-column: 8 / 13;
     order: initial;
   }
   .split-scene:nth-of-type(2n) .scene-visual {
@@ -1221,6 +1228,15 @@ main [id] {
   }
   .split-scene .scene-copy h2 {
     margin-left: clamp(-2.5rem, -2vw, -1rem);
+  }
+  /* "DEVELOPMENT" is 7.02em wide in this face. Between 1024px and about 1500px the card's text
+     column is narrower than 7.02 x 5.6rem, so the word split as "DEVELOPMEN / T" (seen at 1366px).
+     The heading keeps its size wherever it fits and shrinks only as far as the word needs. */
+  .split-scene .scene-copy {
+    container-type: inline-size;
+  }
+  .split-scene .scene-copy h2 {
+    font-size: clamp(3.7rem, 13.8cqi, 5.6rem);
   }
 }
 @media (max-width: 64rem) {

@@ -57,6 +57,9 @@
     {"binding": "HISTORY", "database_name": "social-poller-history", "database_id": "2658a646-ec56-4832-b8ba-aa9f269b7e1f"},
     {"binding": "OAUTH_HANDOFFS", "database_name": "stratus-social-oauth-handoffs", "database_id": "96fd46c3-3fe7-468b-821b-5bae56d7722f"}
   ],
+  // The media library (worker/src/media.js): images uploaded from the admin console, served at
+  // /media/<sha-256>. The console's Worker binds the same bucket to write it.
+  "r2_buckets": [{"binding": "MEDIA", "bucket_name": "creator-media"}],
   // SiteClock (worker/src/site-clock.js): one Durable Object whose alarm runs scheduled work every
   // minute, in place of a cron trigger (all five on the account are used) and GitHub Actions.
   "durable_objects": {"bindings": [{"name": "SITE_CLOCK", "class_name": "SiteClock"}]},

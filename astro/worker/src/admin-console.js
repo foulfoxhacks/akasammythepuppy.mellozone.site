@@ -22,7 +22,9 @@ export const CONSOLE_PATHS = [
   /^\/admin\/(redirects|maintenance|flags)\/?$/,
   /^\/admin\/(status|webhooks)(\/.*)?$/,
   /^\/admin\/(inbox|forms)(\/.*)?$/,
-  /^\/admin\/api\/console\//
+  /^\/admin\/api\/console\//,
+  /^\/admin\/media(\/.*)?$/,
+  /^\/admin\/api\/media\//
 ];
 export const CRON_TICK_PATH = '/admin/api/cron/tick';
 export const isConsolePath = (path) => CONSOLE_PATHS.some((pattern) => pattern.test(path));

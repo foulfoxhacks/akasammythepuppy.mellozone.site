@@ -1,0 +1,155 @@
+---
+// The media library (phase 4): images in the R2 bucket creator-media, described in D1, with search
+// by name or alt text, filters by type, use and alt text, a grid or a list, the quota meter and the
+// upload form. Uploading needs the page's script (src/scripts/media-upload.js), which strips each
+// image's metadata and makes its smaller copies in the browser. The checks and storage are the site
+// Worker's own (astro/worker/src/media.js); where images are used comes from the deployed build.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { when } from '../../lib/format.js';
+import { ALT_FILTERS, USAGE_FILTERS, VIEWS, fileUrl, filterByUsage, filtering, loadUsage, mediaQuery, quotaFigures, readMediaFilters, thumbFor } from '../../lib/media.js';
+import { LIMITS, MAX_ORIGINAL_BYTES, TYPES, VARIANT_WIDTHS, formatBytes, listMedia, mediaSetup } from '../../../../astro/worker/src/media.js';
+
+const identity = Astro.locals.identity;
+const filters = readMediaFilters(Astro.url);
+const setup = await mediaSetup(env);
+let items = [];
+let failed = false;
+let usage = { usage: null, generatedAt: null, reason: null };
+let quota = null;
+if (setup.tables) {
+  try {
+    const all = await listMedia(env.SITE_DB, { q: filters.q, type: filters.type, alt: filters.alt });
+    usage = await loadUsage(env, Astro.request, all);
+    items = filterByUsage(all, usage.usage, filters.usage);
+    quota = await quotaFigures(env.SITE_DB);
+  } catch {
+    failed = true;
+  }
+}
+const placesOf = (item) => usage.usage?.get(item.hash) ?? null;
+const useLabel = (item) => {
+  const places = placesOf(item);
+  if (!places) return 'Use unknown';
+  return places.length ? `Used in ${places.length} ${places.length === 1 ? 'place' : 'places'}` : 'Not used';
+};
+---
+<Admin title="Media library" crumbs={[{ label: 'Media' }, { label: 'Library' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Media library</h1>
+      <p class="sub">Images for posts and pages. Each one is stored by a fingerprint of its bytes, so its address never changes, and is served from <code>/media/</code> once it has alt text.</p>
+    </div>
+  </div>
+
+  {!setup.ready ? (
+    <State kind="empty" title="Media storage is not set up yet">
+      <p>The library needs two things before it can hold images:</p>
+      <ul>{setup.steps.map((step) => <li>{step}</li>)}</ul>
+      <p>Nothing is lost meanwhile: posts and pages keep using their images from the repository.</p>
+    </State>
+  ) : failed ? (
+    <State kind="error" title="The library couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : (
+    <>
+      {quota && (
+        <section class="panel" aria-labelledby="quota-title">
+          <div class="panel-head">
+            <h2 id="quota-title">Storage</h2>
+            <a href="/admin/media/settings">Change the limit</a>
+          </div>
+          <p><strong>{formatBytes(quota.bytes)}</strong> of {formatBytes(quota.quota)} used · {quota.items.toLocaleString('en-US')} {quota.items === 1 ? 'image' : 'images'}</p>
+          <svg class:list={['meter', quota.tone]} viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label={`${quota.percent}% of the limit used`}><rect class="meter-track" width="100" height="4" rx="2" /><rect class="meter-fill" width={quota.percent} height="4" rx="2" /></svg>
+          {quota.tone !== 'ok' && <p class="notice" role="status">The library is {quota.percent}% full. Uploads that would pass the limit are refused; <a href="/admin/media/orphans">unused images</a> can be deleted.</p>}
+        </section>
+      )}
+
+      <section class="panel" aria-labelledby="upload-title" id="upload">
+        <h2 id="upload-title">Upload</h2>
+        <form class="stack" data-media-upload data-max={String(MAX_ORIGINAL_BYTES)} data-widths={VARIANT_WIDTHS.join(',')}>
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <div class="field">
+            <label for="media-files">Images</label>
+            <input id="media-files" type="file" name="files" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple required aria-describedby="media-files-help" />
+            <small id="media-files-help">JPEG, PNG, WebP, AVIF or GIF, up to {formatBytes(MAX_ORIGINAL_BYTES)} each. SVG isn’t taken. Camera and location data are removed in this browser before anything is sent, and smaller copies {VARIANT_WIDTHS.join(', ')} pixels wide are made for images wider than that.</small>
+          </div>
+          <div class="field">
+            <label for="media-alt">Alt text</label>
+            <input id="media-alt" type="text" name="alt" maxlength={LIMITS.alt} aria-describedby="media-alt-help" />
+            <small id="media-alt-help">What the image shows, for people who can’t see it. Used when one image is chosen; otherwise add it on each image’s page. An image can’t be used until it has alt text.</small>
+          </div>
+          <div class="actions"><button type="submit">Upload</button></div>
+          <progress hidden value="0" max="1">Uploading</progress>
+          <p class="sub" role="status" aria-live="polite" data-upload-status>Uploading needs JavaScript, which prepares each image here first.</p>
+          <ul class="rows" data-upload-results></ul>
+        </form>
+      </section>
+
+      <section aria-labelledby="library-title">
+        <h2 id="library-title" class="section-title">Images</h2>
+        <form class="filters" method="get" action="/admin/media" role="search">
+          <label>Search<input type="search" name="q" value={filters.q} placeholder="Name or alt text" maxlength="100" /></label>
+          <label>Type
+            <select name="type">
+              <option value="">Any type</option>
+              {Object.values(TYPES).map((type) => <option value={type.id} selected={filters.type === type.id}>{type.label}</option>)}
+            </select>
+          </label>
+          <label>Use
+            <select name="usage">{USAGE_FILTERS.map(([value, label]) => <option value={value} selected={filters.usage === value}>{label}</option>)}</select>
+          </label>
+          <label>Alt text
+            <select name="alt">{ALT_FILTERS.map(([value, label]) => <option value={value} selected={filters.alt === value}>{label}</option>)}</select>
+          </label>
+          <label>View
+            <select name="view">{VIEWS.map(([value, label]) => <option value={value} selected={filters.view === value}>{label}</option>)}</select>
+          </label>
+          <button type="submit" class="ghost">Show</button>
+          {filtering(filters) && <a class="button ghost" href={mediaQuery({ view: filters.view })}>Clear</a>}
+        </form>
+        {usage.reason && <p class="notice" role="status">{usage.reason}</p>}
+        {usage.generatedAt && <p class="sub">Where images are used is from the build of {when(usage.generatedAt)}. A post saved since then counts after its build.</p>}
+        {items.length === 0 ? (
+          filtering(filters)
+            ? <State kind="filtered" title="No images match"><p><a href={mediaQuery({ view: filters.view })}>Show every image</a>.</p></State>
+            : <State kind="empty" title="No images yet"><p>Upload one above.</p></State>
+        ) : filters.view === 'list' ? (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Image</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Alt text</th><th scope="col">Use</th><th scope="col">Added</th></tr></thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr>
+                    <td data-label="Image"><a href={`/admin/media/${item.hash}`}>{item.name}</a><small class="measure">{item.width} × {item.height}</small></td>
+                    <td data-label="Type">{TYPES[item.content_type]?.label ?? item.content_type}</td>
+                    <td data-label="Size">{formatBytes(item.bytes)}{item.variants.length > 0 && <small class="measure">+ {item.variants.length} smaller</small>}</td>
+                    <td data-label="Alt text">{item.alt ? item.alt : <span class="tag warn">Needs alt text</span>}</td>
+                    <td data-label="Use">{useLabel(item)}</td>
+                    <td data-label="Added">{when(item.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <ul class="media-grid">
+            {items.map((item) => (
+              <li class="media-card">
+                <a href={`/admin/media/${item.hash}`}>
+                  <img src={fileUrl(thumbFor(item).hash)} alt={item.alt} width={thumbFor(item).width} height={thumbFor(item).height} loading="lazy" decoding="async" />
+                  <span class="media-name">{item.name}</span>
+                </a>
+                <span class="media-meta">{TYPES[item.content_type]?.label ?? item.content_type} · {formatBytes(item.bytes)} · {useLabel(item)}</span>
+                {!item.alt && <span class="tag warn">Needs alt text</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  )}
+  <script>
+    import '../../scripts/media-upload.js';
+  </script>
+</Admin>

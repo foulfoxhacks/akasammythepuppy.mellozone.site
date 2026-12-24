@@ -16,6 +16,7 @@ import { indexingSurface } from './indexing-surface.mjs';
 import { buildNumber } from './stamp-build.mjs';
 import { frontmatter } from '../worker/src/entries.js';
 import { scorePage, scoreSummary } from './page-scores.mjs';
+import { mediaReferences } from '../worker/src/media.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -96,6 +97,33 @@ async function scheduler() {
   }
 }
 
+// Where the media library's images are used (worker/src/media.js): every /media/<hash> address in
+// the blog and changelog files (drafts included), the record files and the built pages. The console's
+// Media pages show it, and call an item unused only when nothing here names it or its variants.
+export async function mediaUsage(dir = dist, content = {}) {
+  const found = [];
+  const add = (text, place) => { for (const key of mediaReferences(text)) found.push({key, ...place}); };
+  const routes = new Set();
+  for (const collection of ['blog', 'changelog']) {
+    for (const entry of content[collection] ?? []) {
+      routes.add(entry.route);
+      const text = await fs.readFile(path.join(root, entry.file.replace(/^astro\//, '')), 'utf8').catch(() => '');
+      add(text, {kind: collection, label: entry.title || entry.file, href: `/admin/content/edit?file=${encodeURIComponent(entry.file.replace(/^astro\/src\/content\//, ''))}`});
+    }
+  }
+  const data = path.join(root, 'src', 'data');
+  for (const file of (await fs.readdir(data)).filter((name) => name.endsWith('.json')).sort()) {
+    add(await fs.readFile(path.join(data, file), 'utf8'), {kind: 'record', label: file, href: null});
+  }
+  const files = (await fs.readdir(dir, {recursive: true})).filter((file) => file.endsWith('.html')).sort();
+  for (const file of files) {
+    const route = `/${file.split(path.sep).join('/')}`.replace(/index\.html$/, '');
+    if (route.startsWith('/admin/') || routes.has(route)) continue;
+    add(await fs.readFile(path.join(dir, file), 'utf8'), {kind: 'page', label: route, href: route});
+  }
+  return found;
+}
+
 export async function adminReport(dir = dist) {
   const {surface, volatile} = await indexingSurface(dir);
   const listed = new Set(surface.sitemap.entries.map((entry) => new URL(entry.loc).pathname));
@@ -124,6 +152,7 @@ export async function adminReport(dir = dist) {
     const file = path.join(dir, page.path.slice(1), 'index.html');
     try { page.scores = scorePage(await fs.readFile(file, 'utf8'), page.path); } catch { page.scores = null; }
   }
+  const content = {blog: await entries('blog', listed), changelog: await entries('changelog', listed)};
   return {
     generatedAt: new Date().toISOString(),
     build: buildNumber(),
@@ -131,7 +160,8 @@ export async function adminReport(dir = dist) {
     sitemap: [...listed].sort(),
     pages,
     scores: scoreSummary(pages),
-    content: {blog: await entries('blog', listed), changelog: await entries('changelog', listed)},
+    content,
+    media: await mediaUsage(dir, content),
     scheduler: await scheduler()
   };
 }

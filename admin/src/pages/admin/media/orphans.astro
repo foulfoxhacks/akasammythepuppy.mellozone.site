@@ -1,0 +1,129 @@
+---
+// Unused media: the images nothing in the deployed site names (blog and changelog files, drafts
+// included, the record files and every built page), with deletion behind a second click. Each
+// deletion checks the build's report again, so an image that came into use since the page loaded
+// is kept; when the report can't be read, nothing can be called unused and nothing is deleted.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { when } from '../../../lib/format.js';
+import { itemWithUsage, orphans } from '../../../lib/media.js';
+import { TYPES, deleteMedia, formatBytes, isMediaKey, mediaSetup } from '../../../../../astro/worker/src/media.js';
+
+const identity = Astro.locals.identity;
+const setup = await mediaSetup(env);
+let message = null;
+let error = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    if (!setup.ready) {
+      error = 'Media storage is not set up yet, so nothing can be deleted.';
+    } else if (action === 'delete') {
+      const hash = String(form.get('hash') ?? '');
+      const found = isMediaKey(hash) ? await itemWithUsage(env, Astro.request, hash) : { item: null };
+      if (!found.item) error = 'That image is no longer in the library.';
+      else if (found.places === null) error = `${found.reason} Nothing was deleted.`;
+      else if (found.places.length) error = `${found.item.name} is used in ${found.places.length} ${found.places.length === 1 ? 'place' : 'places'} now, so it was kept.`;
+      else {
+        const removed = await deleteMedia(env, hash);
+        Astro.locals.audit = { action: 'media.delete', target: hash, detail: { name: removed.name, bytes: removed.bytes, variants: removed.variants.length } };
+        if (String(form.get('from') ?? '') === 'detail') return Astro.redirect(`/admin/media/${hash}?deleted=1`, 303);
+        message = `Deleted ${removed.name}.`;
+      }
+    } else if (action === 'delete-all') {
+      const unused = await orphans(env, Astro.request);
+      if (!unused.usage) error = `${unused.reason} Nothing was deleted.`;
+      else if (!unused.items.length) error = 'There are no unused images to delete.';
+      else {
+        let bytes = 0;
+        for (const item of unused.items) {
+          const removed = await deleteMedia(env, item.hash);
+          if (removed) bytes += removed.bytes + removed.variants.reduce((sum, variant) => sum + variant.bytes, 0);
+        }
+        message = `Deleted ${unused.items.length} unused ${unused.items.length === 1 ? 'image' : 'images'}, ${formatBytes(bytes)} in all.`;
+        Astro.locals.audit = { action: 'media.delete-unused', target: 'media', detail: { count: unused.items.length, bytes } };
+      }
+    } else {
+      error = 'That action wasn’t recognised.';
+    }
+  } catch {
+    error = 'The images couldn’t be deleted just now. Reload the page and try again.';
+  }
+  if (error) {
+    Astro.locals.audit = false;
+    Astro.response.status = 400;
+  }
+}
+
+let list = { items: [], usage: null, reason: null, generatedAt: null };
+let failed = false;
+if (setup.tables) {
+  try { list = await orphans(env, Astro.request); } catch { failed = true; }
+}
+const total = list.items.reduce((sum, item) => sum + item.bytes + item.variants.reduce((acc, variant) => acc + variant.bytes, 0), 0);
+---
+<Admin title="Unused media" crumbs={[{ label: 'Media' }, { label: 'Unused media' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Unused media</h1>
+      <p class="sub">Images that no post, changelog entry, record file or built page uses. Deleting one removes the original and its smaller copies for good.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {!setup.tables ? (
+    <State kind="empty" title="Media storage is not set up yet"><ul>{setup.steps.map((step) => <li>{step}</li>)}</ul></State>
+  ) : failed ? (
+    <State kind="error" title="The library couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+  ) : !list.usage ? (
+    <State kind="empty" title="Where images are used isn’t known just now"><p>{list.reason}</p></State>
+  ) : list.items.length === 0 ? (
+    <State kind="empty" title="Every image is in use"><p>Nothing to tidy. Usage is from the build of {when(list.generatedAt)}.</p></State>
+  ) : (
+    <section aria-labelledby="unused-title">
+      <div class="toolbar">
+        <h2 id="unused-title" class="section-title">{list.items.length} unused {list.items.length === 1 ? 'image' : 'images'} · {formatBytes(total)}</h2>
+        <details class="confirm">
+          <summary>Delete all unused</summary>
+          <form method="post">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="do" value="delete-all" />
+            <p class="sub">Each is checked again before it goes.</p>
+            <button class="danger" type="submit">Delete {list.items.length} for good</button>
+          </form>
+        </details>
+      </div>
+      <p class="sub">Usage is from the build of {when(list.generatedAt)}. A post saved since then counts after its build.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Image</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Added</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            {list.items.map((item) => (
+              <tr>
+                <td data-label="Image"><a href={`/admin/media/${item.hash}`}>{item.name}</a>{!item.alt && <small class="measure">No alt text</small>}</td>
+                <td data-label="Type">{TYPES[item.content_type]?.label ?? item.content_type}</td>
+                <td data-label="Size">{formatBytes(item.bytes + item.variants.reduce((sum, variant) => sum + variant.bytes, 0))}</td>
+                <td data-label="Added">{when(item.created_at)}</td>
+                <td data-label="Actions">
+                  <details class="confirm">
+                    <summary>Delete<span class="sr-only"> {item.name}</span></summary>
+                    <form method="post">
+                      <input type="hidden" name="_csrf" value={identity.csrf} />
+                      <input type="hidden" name="do" value="delete" />
+                      <input type="hidden" name="hash" value={item.hash} />
+                      <button class="danger" type="submit">Delete for good</button>
+                    </form>
+                  </details>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+</Admin>

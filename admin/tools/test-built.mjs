@@ -12,6 +12,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { encodeIdentity } from '../src/lib/identity.js';
 import { enqueueEvent, jobFailure } from '../../astro/worker/src/automation-events.js';
+import { jpeg, png, svg, webp } from '../../astro/tools/lib/media-fixtures.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
@@ -281,6 +282,7 @@ async function site(request) {
 let mf;
 let db;
 let grants;
+let media;
 const now = () => Math.floor(Date.now() / 1000);
 const ME = () => ({ login: 'foulfoxhacks', via: 'github', sid: 'sid-current-0123456789ab', csrf: 'csrf-token-0123456789ab', authAt: now() - 60, exp: now() + 3600 });
 // The browser's own session cookie travels with every forwarded request, as it does in production.
@@ -302,6 +304,8 @@ before(async () => {
     compatibilityFlags: config.compatibility_flags,
     d1Databases: ['SITE_DB'],
     kvNamespaces: ['ADMIN_GRANTS'],
+    // The media library's bucket (astro/worker/src/media.js), shared with the creator site's Worker.
+    r2Buckets: ['MEDIA'],
     // The console's static files, as the ASSETS binding would serve them in production.
     serviceBindings: { ASSETS: assets, SITE: site },
     outboundService: probe,
@@ -310,6 +314,7 @@ before(async () => {
   mf = new Miniflare({ ...options, logRequests: false });
   db = await mf.getD1Database('SITE_DB');
   grants = await mf.getKVNamespace('ADMIN_GRANTS');
+  media = await mf.getR2Bucket('MEDIA');
   for (const statement of schema.replace(/--[^\n]*/g, '').split(';').map((part) => part.trim()).filter(Boolean)) await db.prepare(statement).run();
   const add = (sid, minutesAgo, extra = '') => db.prepare(`INSERT INTO admin_sessions (sid, login, via, created_at, last_seen_at, expires_at, user_agent)
     VALUES (?, 'foulfoxhacks', 'github', ?, ?, ?, ?)`).bind(sid, new Date(Date.now() - minutesAgo * 60000).toISOString(), new Date().toISOString(), new Date(Date.now() + 3600000).toISOString(), `Mozilla/5.0 (Windows NT 10.0) Chrome/130.0 ${extra}`).run();
@@ -1812,4 +1817,168 @@ test('Spam and retention: settings are saved, and removing now needs the typed c
   assert.match(await purged.text(), /Removed 3 form submissions \(1 spam\), 0 guestbook messages and 0 reports\./);
   const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action IN ('inbox.settings', 'inbox.purge') ORDER BY id`).all()).results.map((item) => item.action);
   assert.deepEqual(audit, ['inbox.settings', 'inbox.purge']);
+});
+
+// ---- Media library (phase 4) -------------------------------------------------------------------
+
+/** A multipart upload, as the page's script sends it: the CSRF token in a header. */
+async function upload(files, fields = {}, headers = {}) {
+  const form = new FormData();
+  if (files.original) form.append('original', new Blob([files.original]), 'original');
+  for (const variant of files.variants ?? []) form.append('variant', new Blob([variant]), 'variant.webp');
+  for (const [key, value] of Object.entries(fields)) form.append(key, value);
+  const encoded = new Response(form);
+  return mf.dispatchFetch(`${SITE}/admin/api/media/upload`, {
+    method: 'POST',
+    redirect: 'manual',
+    ...as(ME(), { headers: { 'content-type': encoded.headers.get('content-type'), origin: SITE, 'x-csrf-token': ME().csrf, ...headers } }),
+    body: Buffer.from(await encoded.arrayBuffer())
+  });
+}
+const sha = async (bytes) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+test('Media library starts empty with its meter and upload form, under Content, with no inline styles', async () => {
+  const response = await get('/admin/media');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<h1>Media library<\/h1>/);
+  assert.match(html, /No images yet/);
+  assert.match(html, /<strong>0 bytes<\/strong> of 2\.0 GB used/);
+  assert.match(html, /data-media-upload data-max="15728640" data-widths="640,1280,1920"/);
+  assert.match(html, /<a href="\/admin\/media" aria-current="page"><svg class="nav-icon"[^>]*>[^]*?<\/svg>Media library<\/a>/);
+  assert.match(html, /<script type="module" src="\/_admin\/[^"]+\.js"><\/script>|<script type="module">/, 'the upload script comes from Astro');
+  assert.doesNotMatch(html, / style="/, 'nothing needs an inline style the policy would block');
+  assert.doesNotMatch(html, / on[a-z]+="/, 'no inline handlers');
+});
+
+test('an upload is checked by its bytes, stored by its hash in R2 and D1 with its variants, and audited', async () => {
+  const original = png(2000, 1000);
+  const variant = webp(640, 320);
+  const response = await upload({ original, variants: [variant] }, { name: 'Banner <b>.png', alt: '' });
+  assert.equal(response.status, 200);
+  const answer = await response.json();
+  const hash = await sha(original);
+  assert.deepEqual(answer, { ok: true, created: true, hash, href: `/admin/media/${hash}`, message: 'Uploaded. Add its alt text before using it.' });
+  assert.ok(await media.get(hash), 'the original is in R2 under its hash');
+  const stored = await media.get(await sha(variant));
+  assert.equal(stored.httpMetadata.contentType, 'image/webp');
+  const row = await db.prepare('SELECT name, content_type, width, height, alt, created_by FROM media_items WHERE hash = ?').bind(hash).first();
+  assert.deepEqual({ ...row }, { name: 'Banner <b>.png', content_type: 'image/png', width: 2000, height: 1000, alt: '', created_by: 'foulfoxhacks' });
+  const [entry, ...rest] = await auditOf('media.upload');
+  assert.equal(rest.length, 0);
+  assert.equal(entry.target, hash);
+  assert.deepEqual(JSON.parse(entry.detail), { name: 'Banner <b>.png', type: 'image/png', bytes: original.length + variant.length, variants: [640], alt: false });
+  const again = await (await upload({ original })).json();
+  assert.equal(again.created, false, 'the same bytes are stored once');
+  assert.equal((await auditOf('media.upload')).length, 1);
+});
+
+test('uploads are refused for SVG, leftover camera data, a wrong variant, a missing token or a full library, and audit nothing', async () => {
+  const cases = [
+    [{ original: svg() }, 400, /SVG files can carry script/],
+    [{ original: jpeg(1200, 800, { gps: true }) }, 400, /location \(GPS\) data/],
+    [{ original: jpeg(1200, 800), variants: [png(640, 427)] }, 400, /isn’t a WebP image/],
+    [{ original: jpeg(1200, 800), variants: [webp(1920, 1280)] }, 400, /isn’t smaller than the original/],
+    [{}, 400, /Choose an image/]
+  ];
+  for (const [files, status, reason] of cases) {
+    const response = await upload(files);
+    assert.equal(response.status, status, String(reason));
+    assert.match((await response.json()).error, reason);
+  }
+  const noToken = await upload({ original: jpeg(100, 100) }, {}, { 'x-csrf-token': 'stolen' });
+  assert.equal(noToken.status, 403);
+  // Fill the library to its limit with a row standing for a large image.
+  await db.prepare(`INSERT INTO media_items (hash, name, content_type, bytes, width, height, alt, created_at, created_by, updated_at)
+    VALUES (?, 'huge.jpg', 'image/jpeg', ?, 10, 10, 'Huge', '2026-01-01T00:00:00Z', 'test', '2026-01-01T00:00:00Z')`).bind('f'.repeat(64), 2 * 1024 * 1024 * 1024).run();
+  const full = await upload({ original: jpeg(100, 100, { seed: 7 }) });
+  assert.equal(full.status, 413);
+  assert.match((await full.json()).error, /past its limit of 2\.0 GB/);
+  await db.prepare('DELETE FROM media_items WHERE hash = ?').bind('f'.repeat(64)).run();
+  assert.equal((await auditOf('media.upload')).length, 1, 'only the earlier successful upload');
+});
+
+test('the library lists, searches and filters images, escaped, and the console serves their files privately', async () => {
+  const hash = await sha(png(2000, 1000));
+  const html = await (await get('/admin/media')).text();
+  assert.match(html, /Banner &lt;b&gt;\.png/);
+  assert.match(html, /Needs alt text/);
+  assert.match(html, new RegExp(`<img src="/admin/api/media/file/${await sha(webp(640, 320))}"`), 'the thumbnail is the smallest copy');
+  const list = await (await get('/admin/media?view=list&type=png')).text();
+  assert.match(list, /<table>/);
+  assert.match(list, new RegExp(`href="/admin/media/${hash}"`));
+  assert.match(await (await get('/admin/media?q=nothing-like-it')).text(), /No images match/);
+  assert.match(await (await get('/admin/media?type=gif')).text(), /No images match/);
+  const file = await get(`/admin/api/media/file/${hash}`);
+  assert.equal(file.status, 200);
+  assert.equal(file.headers.get('content-type'), 'image/png');
+  assert.equal(file.headers.get('cache-control'), 'private, no-store');
+  assert.deepEqual(new Uint8Array(await file.arrayBuffer()), png(2000, 1000));
+  assert.equal((await get(`/admin/api/media/file/${'0'.repeat(64)}`)).status, 404);
+});
+
+test('an image’s page saves alt text with an audit entry, then shows its addresses and where it is used', async () => {
+  const hash = await sha(png(2000, 1000));
+  const variantHash = await sha(webp(640, 320));
+  data.report.media = [{ key: variantHash, kind: 'blog', label: 'A post <i>', href: '/admin/content/edit?file=blog%2F2026-11-04-back-to-streaming.md' }];
+  const before = await (await get(`/admin/media/${hash}`)).text();
+  assert.match(before, /can’t be used until it has alt text/);
+  assert.doesNotMatch(before, /\/media\/[0-9a-f]{64}<\/code>/, 'no address before alt text');
+  const tooLong = await post(`/admin/media/${hash}`, { do: 'alt', alt: 'x'.repeat(301), _csrf: ME().csrf });
+  assert.equal(tooLong.status, 400);
+  assert.equal((await auditOf('media.alt')).length, 0);
+  const saved = await post(`/admin/media/${hash}`, { do: 'alt', alt: 'A banner <script>', _csrf: ME().csrf });
+  assert.equal(saved.status, 200);
+  const page = await saved.text();
+  assert.match(page, /Saved the alt text/);
+  assert.match(page, /A banner &lt;script&gt;/);
+  assert.match(page, new RegExp(`https://akasammythepuppy.me/media/${hash}`));
+  assert.match(page, new RegExp(`/media/${variantHash} 640w`));
+  assert.match(page, /A post &lt;i&gt;/);
+  const [entry] = await auditOf('media.alt');
+  assert.equal(entry.target, hash);
+  assert.deepEqual(JSON.parse(entry.detail), { had: false, has: true, length: 'A banner <script>'.length });
+  assert.equal((await get(`/admin/media/${'0'.repeat(64)}`)).status, 404);
+});
+
+test('unused media lists only what nothing uses, refuses to delete a used image, and deletes behind a confirmation with an audit entry', async () => {
+  const used = await sha(png(2000, 1000));
+  const spareBytes = jpeg(800, 600, { seed: 3 });
+  await upload({ original: spareBytes }, { name: 'spare.jpg', alt: 'Spare' });
+  const spare = await sha(spareBytes);
+  const html = await (await get('/admin/media/orphans')).text();
+  assert.match(html, /spare\.jpg/);
+  assert.doesNotMatch(html, /Banner &lt;b&gt;/);
+  assert.match(html, /<details class="confirm">/);
+  const refused = await post('/admin/media/orphans', { do: 'delete', hash: used, _csrf: ME().csrf });
+  assert.equal(refused.status, 400);
+  assert.match(await refused.text(), /is used in 1 place now, so it was kept/);
+  assert.ok(await media.get(used));
+  const deleted = await post('/admin/media/orphans', { do: 'delete', hash: spare, from: 'detail', _csrf: ME().csrf });
+  assert.equal(deleted.status, 303);
+  assert.equal(deleted.headers.get('location'), `/admin/media/${spare}?deleted=1`);
+  assert.equal(await media.get(spare), null);
+  assert.equal(await db.prepare('SELECT 1 FROM media_items WHERE hash = ?').bind(spare).first(), null);
+  const audit = await auditOf('media.delete');
+  assert.deepEqual(audit.map((row) => row.target), [spare]);
+  assert.equal(JSON.parse(audit[0].detail).name, 'spare.jpg');
+  // Without a readable report nothing is called unused, and nothing is deleted.
+  siteDown = true;
+  const blind = await post('/admin/media/orphans', { do: 'delete-all', _csrf: ME().csrf });
+  siteDown = false;
+  assert.equal(blind.status, 400);
+  assert.match(await blind.text(), /Nothing was deleted/);
+  assert.equal((await auditOf('media.delete')).length, 1);
+});
+
+test('Media storage shows the set-up, saves the limit with an audit entry, and refuses one out of bounds', async () => {
+  const html = await (await get('/admin/media/settings')).text();
+  assert.match(html, /<span class="tag ok">Present<\/span>[^]*<span class="tag ok">Present<\/span>/);
+  const low = await post('/admin/media/settings', { quota_mb: '10', _csrf: ME().csrf });
+  assert.equal(low.status, 400);
+  assert.match(await low.text(), /lower than 50 MB/);
+  const saved = await post('/admin/media/settings', { quota_mb: '500', _csrf: ME().csrf });
+  assert.match(await saved.text(), /The library’s limit is 500 MB now\./);
+  assert.deepEqual((await auditOf('media.quota')).map((row) => JSON.parse(row.detail)), [{ bytes: 500 * 1024 * 1024 }]);
+  assert.match(await (await get('/admin/media')).text(), /of 500 MB used/);
 });

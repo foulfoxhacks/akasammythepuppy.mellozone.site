@@ -20,6 +20,7 @@ import { hasMarketingConsent } from './consent.js';
 import { SiteClock, startClock } from './site-clock.js';
 import { statusHostRedirect, statusRequest } from './status-pages.js';
 import { HOOK_PATH, githubHookRequest } from './github-webhook.js';
+import { MEDIA_PREFIX, mediaResponse } from './media.js';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
@@ -325,6 +326,10 @@ export default withSentry(sentryOptions, {
         headers: { location: moved.href, 'cache-control': 'public, max-age=86400' }
       });
     }
+
+    // The media library's images (media.js): content-addressed objects in R2, served for a year.
+    // Before maintenance and redirects, like the files the asset layer serves.
+    if (url.pathname.startsWith(MEDIA_PREFIX)) return mediaResponse(request, env);
 
     // Before anything that reads assets or logs crawler traffic: /admin/* is never a page of the
     // site, is never cached and is never indexed, and its own module owns every response.

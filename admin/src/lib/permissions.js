@@ -44,6 +44,14 @@ export const ROUTES = [
   {pattern: /^\/admin\/content\/save\/?$/, POST: 'content:publish:all', action: 'content.save'},
   {pattern: /^\/admin\/content\/import\/?$/, GET: 'content:read:all', POST: 'content:create:all', action: 'content.import'},
   {pattern: /^\/admin\/records\/?$/, GET: 'content:read:all'},
+  // The media library (phase 4). Uploads are JSON from the page's script; the files the library
+  // shows come from /admin/api/media/file/, which skips the sidebar's lookups.
+  {pattern: /^\/admin\/media\/?$/, GET: 'media:read:all'},
+  {pattern: /^\/admin\/media\/orphans\/?$/, GET: 'media:read:all', POST: 'media:delete:all', action: 'media.delete'},
+  {pattern: /^\/admin\/media\/settings\/?$/, GET: 'media:read:all', POST: 'media:manage:all', action: 'media.quota'},
+  {pattern: /^\/admin\/media\/[0-9a-f]{64}\/?$/, GET: 'media:read:all', POST: 'media:update:all', action: 'media.alt'},
+  {pattern: /^\/admin\/api\/media\/upload\/?$/, POST: 'media:create:all', action: 'media.upload'},
+  {pattern: /^\/admin\/api\/media\/file\/[0-9a-f]{64}$/, GET: 'media:read:all'},
   {pattern: /^\/admin\/records\/(identity|accounts|milestones|projects|releases|taxonomy)\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'records.save'},
   {pattern: /^\/admin\/reports\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'reports.update'},
   // Forms and moderation (phase 6): one inbox, the form builder, blocklists, spam and retention.

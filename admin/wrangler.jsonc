@@ -22,6 +22,11 @@
   "d1_databases": [
     {"binding": "SITE_DB", "database_name": "creator-site", "database_id": "c54295bf-7ea0-46f0-a07f-e99e6b77076b"}
   ],
+  // The media library's images (../astro/worker/src/media.js). The console uploads and deletes them
+  // here; the creator site's Worker binds the same bucket and serves them at /media/<sha-256>.
+  "r2_buckets": [
+    {"binding": "MEDIA", "bucket_name": "creator-media"}
+  ],
   "vars": {
     "SITE_ORIGIN": "https://akasammythepuppy.me",
     "ADMIN_ENVIRONMENT": "production"

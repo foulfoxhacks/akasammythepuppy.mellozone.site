@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "wrangler dev --local --port 8796",
-    "test:unit": "node --test tools/test-unit.mjs tools/test-seo-views.mjs tools/test-status-registry.mjs tools/test-forms-inbox.mjs",
+    "test:unit": "node --test tools/test-unit.mjs tools/test-seo-views.mjs tools/test-status-registry.mjs tools/test-forms-inbox.mjs tools/test-media.mjs",
     "test:built": "node --test tools/test-built.mjs tools/test-built-secrets.mjs"
   },
   "dependencies": {

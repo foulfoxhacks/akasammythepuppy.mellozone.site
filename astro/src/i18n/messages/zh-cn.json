@@ -1390,5 +1390,10 @@
   "Live hub for Sammy The Femboy Puppy: TikTok LIVE every Wednesday and Friday at 9 PM Eastern, current live status, VRChat and gaming stream context, schedule and official watch links.": "Sammy The Femboy Puppy 的直播中心：每周三和周五晚上 9 点（美国东部时间）在 TikTok LIVE 直播，当前直播状态、VRChat 和游戏直播内容、日程和官方观看链接。",
   "Official Twitch channel for occasional VRChat, gaming, and community streams.": "用于偶尔进行 VRChat、游戏和社区直播的官方 Twitch 频道。",
   "Main live home, with TikTok LIVE every Wednesday and Friday at 9 PM Eastern, and the primary short-form account for furry, VRChat, gaming, and creator content.": "主要直播平台，每周三和周五晚上 9 点（美国东部时间）在 TikTok LIVE 直播，也是发布 furry、VRChat、游戏和创作者短视频的主要账号。",
-  "VRChat, gaming, conversations, community nights, reactions, creator experiments, and whatever the puppy brain decides to do next. TikTok LIVE is the main place to catch it, every Wednesday and Friday at 9 PM Eastern.": "VRChat、游戏、聊天、社区之夜、反应视频、创作实验，还有小狗脑袋接下来想到的任何事。最适合观看的地方是 TikTok LIVE，每周三和周五晚上 9 点（美国东部时间）。"
+  "VRChat, gaming, conversations, community nights, reactions, creator experiments, and whatever the puppy brain decides to do next. TikTok LIVE is the main place to catch it, every Wednesday and Friday at 9 PM Eastern.": "VRChat、游戏、聊天、社区之夜、反应视频、创作实验，还有小狗脑袋接下来想到的任何事。最适合观看的地方是 TikTok LIVE，每周三和周五晚上 9 点（美国东部时间）。",
+  "TikTok • Bluesky • YouTube": "TikTok • Bluesky • YouTube",
+  "Watch on TikTok LIVE": "在 TikTok LIVE 观看",
+  "One current piece from each place I actually use: TikTok, Bluesky, and YouTube. It updates on its own from a local cache, so there is nothing to load from the platforms themselves.": "来自我真正在用的每个平台的一条最新内容：TikTok、Bluesky 和 YouTube。它会从本地缓存自动更新，所以无需从各平台本身加载任何内容。",
+  "The newest public posts and videos are refreshed by the site’s own scheduled job and cached locally. The page itself does not have to call three social platforms every time somebody visits.": "最新的公开帖子和视频由网站自己的定时任务刷新并缓存在本地。页面本身不必在每次有人访问时都去请求三个社交平台。",
+  "When no stream is active, the page remains a durable reference for TikTok LIVE, the official Twitch and Kick destinations, the public schedule, creator profiles, and Mello Zone community activity rather than becoming an empty status screen.": "没有直播时，这个页面不会变成空白的状态屏，而是始终指向 TikTok LIVE、官方 Twitch 和 Kick 频道、公开日程、创作者资料以及 Mello Zone 社区活动。"
 }

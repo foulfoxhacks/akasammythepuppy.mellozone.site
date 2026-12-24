@@ -465,14 +465,14 @@
   "Read more about me": [
     "/"
   ],
-  "TikTok • Instagram • Bluesky": [
+  "TikTok • Bluesky • YouTube": [
     "/",
     "/work/"
   ],
   "Latest Creator Content": [
     "/"
   ],
-  "One current piece from each place I actually use: TikTok, Instagram, and Bluesky. It updates on its own from a local cache, so there is nothing to load from the platforms themselves.": [
+  "One current piece from each place I actually use: TikTok, Bluesky, and YouTube. It updates on its own from a local cache, so there is nothing to load from the platforms themselves.": [
     "/"
   ],
   "Work has the longer trail: stream projects, VRChat avatar builds, software, community experiments, and music.": [
@@ -1785,7 +1785,7 @@
   "Document &amp; iterate": [
     "/work/"
   ],
-  "The newest public posts and videos are refreshed by GitHub Actions and cached locally. The page itself does not have to call three social platforms every time somebody visits.": [
+  "The newest public posts and videos are refreshed by the site’s own scheduled job and cached locally. The page itself does not have to call three social platforms every time somebody visits.": [
     "/work/"
   ],
   "TikTok": [
@@ -3371,7 +3371,7 @@
   "One address that always says whether Sammy is live. When a Twitch broadcast starts, the page updates itself, publishes livestream structured data and a video sitemap entry, and tells supported search systems the state changed.": [
     "/live/"
   ],
-  "When no stream is active, the page remains a durable reference for the official Twitch and Kick destinations, the public schedule, creator profiles, and Mello Zone community activity rather than becoming an empty status screen.": [
+  "When no stream is active, the page remains a durable reference for TikTok LIVE, the official Twitch and Kick destinations, the public schedule, creator profiles, and Mello Zone community activity rather than becoming an empty status screen.": [
     "/live/"
   ],
   "What I stream": [
@@ -4590,5 +4590,9 @@
   ],
   "Every official account, with its status and when it was last checked.": [
     "/connect/"
+  ],
+  "Watch on TikTok LIVE": [
+    "/work/",
+    "/schedule/"
   ]
 }

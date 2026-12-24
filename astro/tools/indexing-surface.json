@@ -4791,6 +4791,41 @@
           "WebSite"
         ]
       },
+      "/changelog/tiktok-live-wording/": {
+        "title": "Work, Live and Schedule point to TikTok LIVE first | Sammy",
+        "description": "Work's watch button, Schedule's links and Live's description now lead with TikTok LIVE, and the feed headings name the platforms they actually show.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/tiktok-live-wording/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/tiktok-live-wording/ [en-US]",
+          "https://akasammythepuppy.me/changelog/tiktok-live-wording/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/tiktok-live-wording/",
+        "ogTitle": "Work, Live and Schedule point to TikTok LIVE first | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/translated-pages/": {
         "title": "Translated pages: Spanish, Portuguese, German, French",
         "description": "The site can publish its main pages in other languages at their own addresses. Spanish, Portuguese, German and French drafts were written and put in review.",
@@ -10154,6 +10189,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/tiktok-live-badge/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/tiktok-live-wording/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

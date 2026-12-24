@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## TikTok LIVE wording on Work, Live and Schedule — 2026-12-24
+
+- Approved by Sammy from the design audit's copy list. Changed: Work's Streaming buttons (Watch on TikTok LIVE first, then Twitch, YouTube, schedule), Schedule's subscribe links (TikTok LIVE first), Live's "durable reference" sentence (names TikTok LIVE), the feed kickers on Home and Work and the home feed paragraph (TikTok, Bluesky, YouTube: what the feed shows while Instagram is unconnected), and Work's "refreshed by GitHub Actions" (the site's own scheduled job since 2026-12-02). Five new segments translated into seven locales; `source.en.json` edited by hand for only these segments.
+- If Instagram is connected later, the home row puts it before YouTube (`SOCIAL_HOME_PLATFORMS`) and the kicker will need changing back.
+- After: `test:delivery` 269, `build`, `test:worker` 497, `test:built` 3082, `tools/audit.py` 169 pages; checked `dist/de/work/`, `dist/ja/schedule/` and `dist/work/` for the new labels.
+
 ## Console build failed on deploy: a site-only package — 2026-12-24
 
 - Failed on main (8715e02): Workers Builds for `akasammythepuppy-admin` and `Validate admin console + Worker`. The creator Worker deployed. Causes: `admin/src/pages/admin/analytics.astro` imported `RANGES` from `astro/worker/src/web-analytics.js`, which imports `@foulfoxhacks/ametherian-http` (installed only in `astro/`), so the console's bundle could not resolve it; and `admin/tools/test-forms-inbox.mjs` imported `site-jobs.js`, which loads every job's modules (`social-metrics.js` needs the same package). Locally both passed because `astro/node_modules` was installed beside `admin/`.

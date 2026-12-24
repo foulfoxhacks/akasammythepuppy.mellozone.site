@@ -1,0 +1,213 @@
+// Autopost: Sammy's text posts, sent on the site's own clock (site-jobs.js, every 5 minutes).
+//
+// A week of posts is one JSON file in src/data/autopost/, named for the Monday it starts
+// (2026-12-28.json). Committing the file is the approval: tools/autopost-queue.mjs bundles every
+// week into worker/src/generated/autopost-queue.js (prebuild, and checked by
+// `npm run check:autopost`), so the Worker that deploys from that commit is the one that sends it.
+// Nothing is read from the network or rewritten at send time: the text that was reviewed in Git is
+// the text that goes out.
+//
+// Each post names a time in Sammy's zone (America/New_York) and the platforms it goes to. Every
+// (post, platform) pair is sent at most once: the job claims a row in the D1 table autopost_log
+// before it sends, so two overlapping alarms can't both post it. A post that is more than
+// LATE_LIMIT_MS overdue (the clock was down, or a week was committed late) is skipped and logged
+// as skipped rather than dumped all at once. At most MAX_PER_RUN posts go out per run, so a
+// backlog drains slowly instead of flooding a timeline.
+//
+// Platforms:
+// - bluesky: an app password (Settings, Privacy and security, App passwords), saved on the
+//   console's Keys page under "Autopost". Hashtags and links become rich-text facets, so they are
+//   clickable and feed-indexed.
+// - x: OAuth 1.0a user keys for an X developer app with write access, saved the same way. Posting
+//   through the X API needs a plan that allows it; until all four keys are saved, X is skipped.
+//
+// A platform without its keys is left out and the run says so; the post's row is not written, so
+// it goes out once the keys are saved, if that is still within LATE_LIMIT_MS of its time.
+// AUTOPOST_PAUSED=true on the Worker, or the console key autopost:paused in FEEDS, stops sending.
+
+import { readKey } from './admin-keys.js';
+import { PLATFORMS, URL_PATTERN, composeText, localInstant } from './autopost-rules.js';
+import { AUTOPOST_WEEKS } from './generated/autopost-queue.js';
+
+export const LATE_LIMIT_MS = 3 * 3600000;
+export const MAX_PER_RUN = 2;
+export const MAX_ATTEMPTS = 3;
+export const RETRY_AFTER_MS = 20 * 60000;
+export const PAUSE_KEY = 'autopost:paused';
+const BSKY = 'https://bsky.social/xrpc';
+const encoder = new TextEncoder();
+
+/** Every post of every week, with its instant and platforms, in time order. */
+export function queuedPosts(weeks = AUTOPOST_WEEKS) {
+  return weeks.flatMap((week) => week.posts.map((post) => ({
+    ...post,
+    week: week.week,
+    instant: localInstant(post.at),
+    platforms: post.platforms ?? week.platforms ?? ['bluesky'],
+    lang: post.lang ?? week.lang ?? 'en'
+  }))).sort((a, b) => a.instant - b.instant);
+}
+
+// ------------------------------------------------------------------------------------ Bluesky
+
+const byteIndex = (text, index) => encoder.encode(text.slice(0, index)).length;
+
+/** Rich-text facets for the links and hashtags in a Bluesky post, as byte ranges. */
+export function blueskyFacets(text) {
+  const facets = [];
+  for (const match of text.matchAll(URL_PATTERN)) {
+    facets.push({index: {byteStart: byteIndex(text, match.index), byteEnd: byteIndex(text, match.index + match[0].length)}, features: [{$type: 'app.bsky.richtext.facet#link', uri: match[0]}]});
+  }
+  for (const match of text.matchAll(/(^|\s)#([A-Za-z][A-Za-z0-9_]{1,63})/g)) {
+    const start = match.index + match[1].length;
+    facets.push({index: {byteStart: byteIndex(text, start), byteEnd: byteIndex(text, start + 1 + match[2].length)}, features: [{$type: 'app.bsky.richtext.facet#tag', tag: match[2]}]});
+  }
+  return facets.sort((a, b) => a.index.byteStart - b.index.byteStart);
+}
+
+async function blueskyCredentials(env) {
+  const identifier = await readKey(env, 'BLUESKY_IDENTIFIER');
+  const password = await readKey(env, 'BLUESKY_APP_PASSWORD');
+  return identifier && password ? {identifier, password} : null;
+}
+
+async function sendBluesky(env, post, {fetchImpl, now, session}) {
+  if (!session.bluesky) {
+    const credentials = await blueskyCredentials(env);
+    const response = await fetchImpl(`${BSKY}/com.atproto.server.createSession`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(credentials)});
+    if (!response.ok) throw new Error(`Bluesky sign-in answered HTTP ${response.status}`);
+    const body = await response.json();
+    session.bluesky = {did: body.did, token: body.accessJwt};
+  }
+  const text = composeText(post);
+  const record = {$type: 'app.bsky.feed.post', text, createdAt: new Date(now).toISOString(), langs: [post.lang ?? 'en']};
+  const facets = blueskyFacets(text);
+  if (facets.length) record.facets = facets;
+  const response = await fetchImpl(`${BSKY}/com.atproto.repo.createRecord`, {
+    method: 'POST',
+    headers: {'content-type': 'application/json', authorization: `Bearer ${session.bluesky.token}`},
+    body: JSON.stringify({repo: session.bluesky.did, collection: 'app.bsky.feed.post', record})
+  });
+  if (!response.ok) throw new Error(`Bluesky answered HTTP ${response.status}`);
+  const {uri} = await response.json();
+  const rkey = String(uri ?? '').split('/').pop();
+  return rkey ? `https://bsky.app/profile/${session.bluesky.did}/post/${rkey}` : String(uri ?? '');
+}
+
+// ------------------------------------------------------------------------------------ X
+
+const X_KEYS = ['X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET'];
+const percent = (value) => encodeURIComponent(value).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+
+async function xCredentials(env) {
+  const values = await Promise.all(X_KEYS.map((name) => readKey(env, name)));
+  return values.every(Boolean) ? Object.fromEntries(X_KEYS.map((name, index) => [name, values[index]])) : null;
+}
+
+/** The OAuth 1.0a Authorization header for a JSON POST (the body is not part of the signature). */
+export async function xAuthorization(method, url, keys, {nonce, timestamp}) {
+  const oauth = {
+    oauth_consumer_key: keys.X_API_KEY,
+    oauth_nonce: nonce,
+    oauth_signature_method: 'HMAC-SHA1',
+    oauth_timestamp: String(timestamp),
+    oauth_token: keys.X_ACCESS_TOKEN,
+    oauth_version: '1.0'
+  };
+  const parameters = Object.entries(oauth).map(([key, value]) => [percent(key), percent(value)]).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const base = [method.toUpperCase(), percent(url), percent(parameters.map(([key, value]) => `${key}=${value}`).join('&'))].join('&');
+  const signingKey = `${percent(keys.X_API_SECRET)}&${percent(keys.X_ACCESS_SECRET)}`;
+  const key = await crypto.subtle.importKey('raw', encoder.encode(signingKey), {name: 'HMAC', hash: 'SHA-1'}, false, ['sign']);
+  const signature = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(base)))));
+  const header = {...oauth, oauth_signature: signature};
+  return `OAuth ${Object.entries(header).map(([k, v]) => `${percent(k)}="${percent(v)}"`).join(', ')}`;
+}
+
+async function sendX(env, post, {fetchImpl, now}) {
+  const keys = await xCredentials(env);
+  const url = 'https://api.x.com/2/tweets';
+  const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const authorization = await xAuthorization('POST', url, keys, {nonce, timestamp: Math.floor(now / 1000)});
+  const response = await fetchImpl(url, {method: 'POST', headers: {'content-type': 'application/json', authorization}, body: JSON.stringify({text: composeText(post)})});
+  if (!response.ok) throw new Error(`X answered HTTP ${response.status}`);
+  const id = (await response.json())?.data?.id;
+  return id ? `https://x.com/i/web/status/${id}` : '';
+}
+
+export const SENDERS = {
+  bluesky: {ready: async (env) => Boolean(await blueskyCredentials(env)), send: sendBluesky},
+  x: {ready: async (env) => Boolean(await xCredentials(env)), send: sendX}
+};
+
+// ------------------------------------------------------------------------------------ the job
+
+async function paused(env) {
+  if (String(env.AUTOPOST_PAUSED ?? '').toLowerCase() === 'true') return true;
+  try { return (await env.FEEDS?.get(PAUSE_KEY)) === 'true'; } catch { return false; }
+}
+
+const sentence = (parts) => parts.filter(Boolean).join(' ').slice(0, 200);
+
+/**
+ * Sends what is due. Returns one line for the System page. Never throws for one post: a failed
+ * send is logged against that post and retried after RETRY_AFTER_MS, up to MAX_ATTEMPTS.
+ */
+export async function runAutopost(env, now = Date.now(), {weeks = AUTOPOST_WEEKS, fetchImpl = fetch, senders = SENDERS} = {}) {
+  const db = env.SITE_DB;
+  if (await paused(env)) return 'Paused.';
+  const posts = queuedPosts(weeks).filter((post) => post.instant <= now);
+  if (!posts.length) return 'Nothing due.';
+  let rows;
+  try {
+    rows = (await db.prepare('SELECT post_id, platform, status, attempts, updated_at FROM autopost_log').all()).results ?? [];
+  } catch (error) {
+    if (/no such table/i.test(String(error?.message))) return 'Waiting for migration 0010 (autopost_log).';
+    throw error;
+  }
+  const logged = new Map(rows.map((row) => [`${row.post_id}|${row.platform}`, row]));
+  const ready = {};
+  for (const platform of PLATFORMS) ready[platform] = await senders[platform].ready(env);
+  const session = {};
+  let sent = 0;
+  let failed = 0;
+  let skipped = 0;
+  const waiting = new Set();
+  const iso = new Date(now).toISOString();
+  for (const post of posts) {
+    for (const platform of post.platforms) {
+      const row = logged.get(`${post.id}|${platform}`);
+      if (row && (row.status === 'sent' || row.status === 'skipped' || row.status === 'sending')) continue;
+      if (row && row.status === 'failed' && (row.attempts >= MAX_ATTEMPTS || now - Date.parse(row.updated_at) < RETRY_AFTER_MS)) continue;
+      if (now - post.instant > LATE_LIMIT_MS) {
+        await db.prepare(`INSERT INTO autopost_log (post_id, platform, status, attempts, updated_at, detail) VALUES (?, ?, 'skipped', 0, ?, ?)
+          ON CONFLICT(post_id, platform) DO UPDATE SET status = 'skipped', updated_at = excluded.updated_at, detail = excluded.detail`)
+          .bind(post.id, platform, iso, `More than ${LATE_LIMIT_MS / 3600000} hours late; not sent.`).run();
+        skipped += 1;
+        continue;
+      }
+      if (!ready[platform]) { waiting.add(platform); continue; }
+      if (sent + failed >= MAX_PER_RUN) continue;
+      // Claim the pair before sending, so an overlapping run can't send it too.
+      const claim = await db.prepare(`INSERT INTO autopost_log (post_id, platform, status, attempts, updated_at, detail) VALUES (?, ?, 'sending', 1, ?, NULL)
+        ON CONFLICT(post_id, platform) DO UPDATE SET status = 'sending', attempts = autopost_log.attempts + 1, updated_at = excluded.updated_at
+        WHERE autopost_log.status = 'failed'`).bind(post.id, platform, iso).run();
+      if ((claim.meta?.changes ?? 0) === 0) continue;
+      try {
+        const url = await senders[platform].send(env, post, {fetchImpl, now, session});
+        await db.prepare(`UPDATE autopost_log SET status = 'sent', updated_at = ?, url = ?, detail = NULL WHERE post_id = ? AND platform = ?`).bind(new Date(now).toISOString(), url || null, post.id, platform).run();
+        sent += 1;
+      } catch (error) {
+        await db.prepare(`UPDATE autopost_log SET status = 'failed', updated_at = ?, detail = ? WHERE post_id = ? AND platform = ?`).bind(iso, String(error?.message ?? error).slice(0, 200), post.id, platform).run();
+        failed += 1;
+      }
+    }
+  }
+  const line = sentence([
+    sent ? `Sent ${sent}.` : '',
+    failed ? `${failed} failed; retrying in ${RETRY_AFTER_MS / 60000} minutes.` : '',
+    skipped ? `Skipped ${skipped} that were too late.` : '',
+    waiting.size ? `Waiting for ${[...waiting].join(' and ')} keys on the Keys page.` : ''
+  ]);
+  if (failed && !sent) throw new Error(line);
+  return line || 'Nothing due.';
+}

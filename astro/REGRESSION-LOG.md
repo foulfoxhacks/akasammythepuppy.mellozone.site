@@ -9,6 +9,13 @@
 - Not bugs, found while rendering: blank bands and missing H2s in full-page captures are the reveal and `heading-wipe` animations and `content-visibility: auto`; renders used `reducedMotion: 'reduce'` and forced `content-visibility: visible`. The other main pages showed no layout faults at 1920 dark.
 - After: `test:delivery` 266, `build`, `test:worker` 431, `test:built` 2947, `tools/audit.py` 158 pages, `test:a11y` (478 responsive, text fit 235, themes 235, header fit 136) and `test:browser` (157 routes, 0 failures) passed.
 
+## TikTok LIVE copy and autopost — 2026-12-24
+
+- Failed check: the first `test:built` failed 8 tests. Seven languages reported "published but 82 sentence(s) have no translation", and the crawler-signal snapshot showed 32 differences. Cause of the first: running `npm run i18n:extract` re-read every built page and added 82 project, privacy and terms sentences that were already untranslated before this change. Fix: restore the committed `source.en.json` and change only the sentences of the live, schedule and connect pages this change rewrote; the 82 sentences stay for a translation pass of their own. The snapshot differences were this change's new titles and descriptions, plus changelog entries added since 2026-12-22. It was rewritten with `node tools/indexing-surface.mjs --write`.
+- A build re-ran the social-feed image conversion and rewrote `public/assets/data/social-feed.json` and the `social-cache` images. Those files were restored and are not part of this change.
+- Autopost: `tools/test-autopost.mjs` (11 tests) is in `test:worker`. `node tools/autopost-queue.mjs --check` (`npm run check:autopost`) fails a week that breaks a rule or a bundle that no longer matches the files. Migration 0010 (`autopost_log`) needs `wrangler d1 migrations apply creator-site --remote` before the deploy; until then the job reports "Waiting for migration 0010" and sends nothing.
+- Not run locally: `test:browser` and `test:a11y` (need `npm run preview`).
+
 ## NOW label clipped and language list off-screen — 2026-12-24
 
 - Found by a layout scan outside the suites (every element against the viewport edges, clipped text, broken images, console errors; 36 routes at 320/390/768/1024/1440px, local preview). `test:browser` and `test:a11y` (476 responsive, text fit 234 routes, themes 234, header fit 136) passed before the change and caught neither.

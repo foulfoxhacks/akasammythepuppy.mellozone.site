@@ -83,6 +83,20 @@ export const KEY_GROUPS = [
       {name: 'CF_ZONE_ID', label: 'Zone ID for akasammythepuppy.me', pattern: /^[0-9a-f]{32}$/, hint: 'On the akasammythepuppy.me overview page, under API.'},
       {name: 'CF_API_TOKEN', label: 'API token', secret: true, pattern: /^[A-Za-z0-9_-]{30,200}$/, hint: 'Shown once when the token is created.'}
     ]
+  },
+  {
+    id: 'autopost',
+    title: 'Autopost',
+    intro: 'Lets the site’s clock send the week of text posts committed in src/data/autopost/ to Bluesky and X, at the times written in each file. For Bluesky, open Settings, Privacy and security, App passwords, create one named Autopost and paste it here with your handle. X is optional: it needs a developer app with Read and Write access and a plan that allows posting, and is skipped until all four of its keys are saved. Posts already sent are never sent again.',
+    console: 'https://bsky.app/settings/app-passwords',
+    fields: [
+      {name: 'BLUESKY_IDENTIFIER', label: 'Bluesky handle', pattern: /^[a-z0-9][a-z0-9.-]{2,252}$/, hint: 'The handle you sign in with, such as akasammythepuppy.me.'},
+      {name: 'BLUESKY_APP_PASSWORD', label: 'Bluesky app password', secret: true, pattern: /^[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/, hint: 'Four groups of four letters and digits, shown once when the app password is created. Never your account password.'},
+      {name: 'X_API_KEY', label: 'X API key (consumer key)', secret: true, pattern: /^[A-Za-z0-9]{20,40}$/, hint: 'On the app’s Keys and tokens page in the X developer portal.'},
+      {name: 'X_API_SECRET', label: 'X API key secret', secret: true, pattern: /^[A-Za-z0-9]{40,60}$/, hint: 'Shown with the API key.'},
+      {name: 'X_ACCESS_TOKEN', label: 'X access token', secret: true, pattern: /^[0-9]+-[A-Za-z0-9]{20,60}$/, hint: 'Generate it after setting the app to Read and Write, so the token can post.'},
+      {name: 'X_ACCESS_SECRET', label: 'X access token secret', secret: true, pattern: /^[A-Za-z0-9]{35,60}$/, hint: 'Shown with the access token.'}
+    ]
   }
 ];
 const FIELDS = new Map(KEY_GROUPS.flatMap((group) => group.fields.map((field) => [field.name, {...field, group: group.id}])));

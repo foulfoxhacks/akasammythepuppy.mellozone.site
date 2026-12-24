@@ -3169,9 +3169,6 @@
   "EDT / EST": [
     "/schedule/"
   ],
-  "Planned streams and community events live here. Last-minute changes still happen, because life does.": [
-    "/schedule/"
-  ],
   "Public agenda": [
     "/schedule/"
   ],
@@ -3211,9 +3208,6 @@
   "Check Discord ↗": [
     "/schedule/"
   ],
-  "Twitch / Kick": [
-    "/schedule/"
-  ],
   "If one of the channels is live, the schedule has officially become reality.": [
     "/schedule/"
   ],
@@ -3242,9 +3236,6 @@
     "/schedule/"
   ],
   "Streams": [
-    "/schedule/"
-  ],
-  "Planned Twitch and Kick sessions along with occasional spontaneous broadcasts announced closer to start time.": [
     "/schedule/"
   ],
   "Calendar in your pocket": [
@@ -3283,9 +3274,6 @@
   "Subscribe to the public calendar": [
     "/schedule/"
   ],
-  "Sammy's Stream Schedule | Twitch, VRChat &amp; Mello Zone": [
-    "/schedule/"
-  ],
   "See Sammy The Femboy Puppy's public stream, VRChat, gaming, and Mello Zone event schedule, with links for live and last-minute updates.": [
     "/schedule/"
   ],
@@ -3302,9 +3290,6 @@
     "/live/"
   ],
   "Offline right now": [
-    "/live/"
-  ],
-  "No active Twitch stream is recorded at the moment. Planned streams stay on the public schedule, and spontaneous VRChat or Mello Zone community nights are usually announced close to start time.": [
     "/live/"
   ],
   "Open Twitch": [
@@ -3407,22 +3392,10 @@
   "Where to watch and verify the account.": [
     "/live/"
   ],
-  "Twitch is the primary live destination linked from this page, with Kick available as an additional official profile. YouTube and TikTok remain part of Sammy's creator footprint for published and short-form content, while VRChat is where many social and community-stream experiences originate.": [
-    "/live/"
-  ],
   "This page never mirrors a platform feed and never invents a broadcast that is not happening. When nothing is live it says so, and points at the official platforms instead.": [
     "/live/"
   ],
   "Sammy's VRChat furry avatar sitting at sunset": [
-    "/live/"
-  ],
-  "Is AKASammyThePuppy Live? | Twitch & VRChat Streams": [
-    "/live/"
-  ],
-  "Live hub for Sammy The Femboy Puppy: current Twitch status, VRChat and gaming stream context, creator schedule, community nights and official watch links.": [
-    "/live/"
-  ],
-  "Is AKASammyThePuppy Live? | Twitch &amp; VRChat Streams": [
     "/live/"
   ],
   "Official live hub for Sammy The Femboy Puppy with current stream status, Twitch, VRChat, gaming, schedule, and community-night links.": [
@@ -3512,7 +3485,7 @@
   "@akasammythepuppy": [
     "/connect/"
   ],
-  "Primary live-stream home for VRChat, gaming, and community nights.": [
+  "Official Twitch channel for occasional VRChat, gaming, and community streams.": [
     "/connect/"
   ],
   "Kick": [
@@ -3534,7 +3507,7 @@
   "TikTok · Primary": [
     "/connect/"
   ],
-  "Primary short-form account for furry, VRChat, gaming, and creator content.": [
+  "Main live home, with TikTok LIVE every Wednesday and Friday at 9 PM Eastern, and the primary short-form account for furry, VRChat, gaming, and creator content.": [
     "/connect/"
   ],
   "TikTok · Secondary": [
@@ -4569,5 +4542,53 @@
   ],
   "The terms for using akasammythepuppy.me, including content ownership, third-party platform terms, acceptable use and disclaimers.": [
     "/terms/"
+  ],
+  "Regular streams: TikTok LIVE every Wednesday and Friday at 9 PM Eastern. Other planned streams and community events live here. Last-minute changes still happen, because life does.": [
+    "/schedule/"
+  ],
+  "TikTok / Twitch / Kick": [
+    "/schedule/"
+  ],
+  "TikTok ↗": [
+    "/schedule/"
+  ],
+  "TikTok LIVE every Wednesday and Friday at 9 PM Eastern, plus occasional Twitch and Kick sessions and spontaneous broadcasts announced closer to start time.": [
+    "/schedule/"
+  ],
+  "Whether I’m live right now, and where to watch.": [
+    "/schedule/"
+  ],
+  "Sammy's Stream Schedule | TikTok LIVE, VRChat &amp; Mello Zone": [
+    "/schedule/"
+  ],
+  "Nothing is live right now. Sammy goes LIVE on TikTok every Wednesday and Friday at 9 PM Eastern; other planned streams stay on the public schedule, and spontaneous VRChat or Mello Zone community nights are usually announced close to start time.": [
+    "/live/"
+  ],
+  "Open TikTok LIVE": [
+    "/live/"
+  ],
+  "TikTok LIVE is Sammy's main live home, with regular streams every Wednesday and Friday at 9 PM Eastern. Twitch and Kick remain official profiles for occasional broadcasts. YouTube carries published and short-form videos, while VRChat is where many social and community-stream experiences originate.": [
+    "/live/"
+  ],
+  "Stream rules": [
+    "/live/"
+  ],
+  "The rules for my stream chat, and a guide for new viewers.": [
+    "/live/"
+  ],
+  "Is AKASammyThePuppy Live? | TikTok LIVE, Twitch & VRChat": [
+    "/live/"
+  ],
+  "Live hub for Sammy The Femboy Puppy: TikTok LIVE every Wednesday and Friday at 9 PM Eastern, current live status, VRChat and gaming stream context, schedule and official watch links.": [
+    "/live/"
+  ],
+  "Is AKASammyThePuppy Live? | TikTok LIVE, Twitch &amp; VRChat": [
+    "/live/"
+  ],
+  "Accounts": [
+    "/connect/"
+  ],
+  "Every official account, with its status and when it was last checked.": [
+    "/connect/"
   ]
 }

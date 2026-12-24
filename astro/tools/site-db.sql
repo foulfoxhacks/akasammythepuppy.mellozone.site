@@ -405,3 +405,15 @@ CREATE TABLE IF NOT EXISTS integration_checks (
   PRIMARY KEY (provider, run_at, position)
 );
 CREATE INDEX IF NOT EXISTS integration_checks_run_at ON integration_checks (run_at);
+
+-- Autopost (migration 0010): one row per (post, platform) sent, skipped or failed by worker/src/autopost.js.
+CREATE TABLE IF NOT EXISTS autopost_log (
+  post_id TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('sending', 'sent', 'failed', 'skipped')),
+  attempts INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  url TEXT,
+  detail TEXT,
+  PRIMARY KEY (post_id, platform)
+);

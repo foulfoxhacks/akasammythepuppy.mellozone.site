@@ -1608,7 +1608,9 @@ test('Platform integrations lists every provider with its state, recommendations
   assert.match(html, /<form method="post" action="\/admin\/connect\/tiktok" class="inline">/);
 
   const searched = await (await get('/admin/integrations?q=tik')).text();
-  assert.equal((searched.match(/<tr class="pi-row/g) ?? []).length, 1);
+  // TikTok (reading) and TikTok posting (Autopost's photo posts) are separate connections.
+  assert.equal((searched.match(/<tr class="pi-row/g) ?? []).length, 2);
+  assert.match(searched, /<span class="pi-name">TikTok posting<\/span>/);
   const planned = await (await get('/admin/integrations?state=planned')).text();
   assert.doesNotMatch(planned, /<span class="pi-name">TikTok<\/span>/);
   assert.match(planned, /<span class="pi-name">Spotify<\/span>/);

@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## Admin console domutils audit and TikTok search row — 2026-12-24
+
+- Failed check: `Validate admin console + Worker` failed on main (11c110d) at "Audit production dependency graph": 6 high-severity advisories against domutils <=4.0.2. The 2026-12-22 fix added `overrides.domutils = 4.1.2` to `astro/` and `dev/` only. Fix: the same override in `admin/package.json`. Only domutils, dom-serializer, domhandler, domelementtype and entities changed in `admin/package-lock.json`; `astro/worker/src/generated/dependency-inventory.js` was regenerated. `npm audit --omit=dev --audit-level=high` in `admin/` reports 0.
+- Failed check, found while checking that fix: the console's `test:built` failed 1 of 77. Searching the integrations page for "tik" now shows two rows (TikTok and the new TikTok posting) where the test expected one. This would have failed in CI once the audit passed; the audit step stopped the job before it ran. The test now expects two rows and names TikTok posting.
+- After: console `test:unit` 40, `build`, `test:built` 77, `wrangler deploy --dry-run`; site `test:delivery` 266, `test:worker` 444.
+
 ## Autopost TikTok photo cards — 2026-12-24
 
 - Failed check: the first `test:worker` failed 2 tests after the `tiktokpost` connection was added. "every platform declares what it needs" wanted a `confirm` note on an unproven connection, and the console overview test counted 5 unconnected platforms, not 6. Fix: the connection says what still needs confirming, and the count is 6. Then `test:worker` passed 444 of 444. One autopost rule test used `tiktok` as its example of an unknown platform; it now uses `instagram`.

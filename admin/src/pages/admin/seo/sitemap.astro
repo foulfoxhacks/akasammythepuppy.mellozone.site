@@ -1,0 +1,60 @@
+---
+// The root sitemap as deployed: every listed address with its lastmod, flagged when it has no
+// built page, says noindex, or the link checker found it doesn't answer; and the indexable pages
+// the sitemap leaves out. From the build's report and the link checker's D1 rows.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendJson } from '../../../lib/backend.js';
+import { day, when } from '../../../lib/format.js';
+import { sitemapInspection } from '../../../lib/seo-panel.js';
+import { linkStates } from '../../../../../astro/worker/src/seo-links.js';
+
+const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
+let report = null;
+let failed = false;
+try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; Astro.response.status = 502; }
+const paths = report?.sitemapEntries?.map((entry) => entry.path) ?? report?.sitemap ?? [];
+const links = env.SITE_DB ? await linkStates(env.SITE_DB, paths) : new Map();
+const { rows, missing, flagged } = report ? sitemapInspection(report, links) : { rows: [], missing: [], flagged: 0 };
+const onlyFlagged = Astro.url.searchParams.get('show') === 'flagged';
+const shown = onlyFlagged ? rows.filter((row) => row.flags.length) : rows;
+---
+<Admin title="Sitemap" section="/admin/seo/sitemap" crumbs={[{ label: 'Site' }, { label: 'SEO', href: '/admin/seo' }, { label: 'Sitemap' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Sitemap inspection</h1>
+      <p class="sub">Every address in the deployed <a href={`${SITE}/sitemap.xml`}>sitemap.xml</a> with its lastmod. An address is flagged when the build has no page for it, the page says noindex, or the <a href="/admin/seo/links">link checker</a> found it doesn’t answer 200. Translations have sitemaps of their own and aren’t expected here.</p>
+      {report && <p class="sub">From build <code>{report.build}</code> on {when(report.generatedAt)}.</p>}
+    </div>
+  </div>
+  {failed ? <State kind="error" title="The build report couldn’t be read" requestId={Astro.locals.requestId}><p>The site Worker didn’t answer. Reload the page to try again.</p></State>
+    : !report ? <State kind="empty" title="No build report"><p>This build has no report. It appears after the next deploy.</p></State>
+    : <>
+      <div class="tiles">
+        <div class="tile"><p class="tile-label">Listed</p><p class="stat">{rows.length}</p></div>
+        <div class="tile"><p class="tile-label">Flagged</p><p class:list={['stat', { 'tone-bad': flagged }]}>{flagged}</p></div>
+        <div class="tile"><p class="tile-label">Indexable but not listed</p><p class:list={['stat', { 'tone-warn': missing.length }]}>{missing.length}</p></div>
+        <div class="tile"><p class="tile-label">Checked by the link checker</p><p class="stat">{rows.filter((row) => row.checked && row.checked.state !== 'pending').length}</p></div>
+      </div>
+      {!report.sitemapEntries && <p class="notice" role="status">This build’s report lists the sitemap without lastmod and robots; they appear after the next deploy.</p>}
+      <section class="panel" aria-labelledby="missing-title">
+        <h2 id="missing-title">Indexable pages the sitemap leaves out</h2>
+        {missing.length ? <ul class="rows">{missing.map((page) => <li><span><a href={SITE + page.path}>{page.path}</a></span><span>{page.title ?? ''}</span></li>)}</ul>
+          : <p class="sub">None: every built page that asks to be indexed and names itself canonical is listed.</p>}
+      </section>
+      <nav class="filters" aria-label="Addresses to show">
+        <a class="filter" href="/admin/seo/sitemap" aria-current={onlyFlagged ? undefined : 'page'}>All ({rows.length})</a>
+        <a class="filter" href="/admin/seo/sitemap?show=flagged" aria-current={onlyFlagged ? 'page' : undefined}>With a flag ({rows.filter((row) => row.flags.length).length})</a>
+      </nav>
+      {shown.length ? <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Address</th><th scope="col">lastmod</th><th scope="col">Images</th><th scope="col">Checks</th></tr></thead>
+        <tbody>{shown.map((row) => <tr>
+          <td data-label="Address"><a href={SITE + row.path}>{row.path}</a></td>
+          <td data-label="lastmod">{row.lastmod ? <time datetime={row.lastmod}>{day(row.lastmod.slice(0, 10))}</time> : '—'}</td>
+          <td data-label="Images">{Number.isFinite(row.images) ? row.images : '—'}</td>
+          <td data-label="Checks">{row.flags.length ? row.flags.map((flag) => <span class:list={['tag', flag.tone]}>{flag.text}</span>) : <span class="tag ok">Looks good</span>}</td>
+        </tr>)}</tbody>
+      </table></div> : <State kind="filtered" title="Nothing flagged"><p><a href="/admin/seo/sitemap">Show every address</a></p></State>}
+    </>}
+</Admin>

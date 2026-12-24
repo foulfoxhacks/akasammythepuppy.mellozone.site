@@ -36,6 +36,8 @@ export const ROUTES = [
   {pattern: /^\/admin\/guestbook\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'guestbook.moderate'},
   {pattern: /^\/admin\/settings\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'settings.update'},
   {pattern: /^\/admin\/seo\/?$/, GET: 'seo:read:all', POST: 'seo:manage:all', action: 'seo.indexnow'},
+  {pattern: /^\/admin\/seo\/(structured-data|sitemap|quality)\/?$/, GET: 'seo:read:all'},
+  {pattern: /^\/admin\/seo\/links\/?$/, GET: 'seo:read:all', POST: 'seo:manage:all', action: 'seo.links'},
   {pattern: /^\/admin\/backup\/?$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/backup\/(settings\.json|guestbook\.csv|reports\.csv|all\.json)$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/content\/?$/, GET: 'content:read:all'},

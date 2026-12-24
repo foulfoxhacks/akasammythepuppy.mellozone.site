@@ -20,6 +20,8 @@
 //   two hours unless changed), announces maintenance, sends timed messages and job-failure alerts,
 //   and delivers queued notifications (status-clock.js). status-retention, daily, prunes them.
 // - seo-history, daily: stores the day's SEO page numbers from the build report (seo-history.js).
+// - seo-links, every 10 minutes: reads two built pages and checks a few of their links, within a
+//   small budget, for the console's Link checker (seo-links.js).
 //
 // A job that isn't set up (no GitHub App yet) says so in its result rather than failing, so the
 // System page shows what's missing without an alarm retrying it.
@@ -37,6 +39,7 @@ import { purgeHandoffs } from '../../../social-poller/src/tiktok-handoff.ts';
 import { runSecurityWatch } from './security-watch.js';
 import { googleStatus, refreshGoogle, inspectSitemapBatch } from './google-reporting.js';
 import { recordSeoSnapshot } from './seo-history.js';
+import { LINK_JOB, runLinkCheck } from './seo-links.js';
 import { runAutopost } from './autopost.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 
@@ -231,6 +234,7 @@ export const SITE_JOBS = [
     return result.message;
   }},
   {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now)},
+  {name: 'seo-links', everyMinutes: LINK_JOB.everyMinutes, run: (env, now) => runLinkCheck(env, now)},
   {name: 'autopost', everyMinutes: 5, run: (env, now) => runAutopost(env, now)}
 ];
 

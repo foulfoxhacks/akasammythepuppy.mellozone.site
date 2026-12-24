@@ -1,0 +1,70 @@
+---
+// Every post and changelog entry's quality signals (astro/worker/src/seo-checks.js): missing or
+// long descriptions, too little content, duplicate titles and descriptions, images without alt
+// text and heading order. Sorted by the address's ?sort=, from the build's report.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendJson } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { QUALITY_SORTS, SIGNAL_LABELS, qualityRows, qualitySort } from '../../../lib/seo-panel.js';
+
+const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
+let report = null;
+let failed = false;
+try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; Astro.response.status = 502; }
+const sort = qualitySort(Astro.url.searchParams.get('sort'));
+const requested = Astro.url.searchParams.get('show') ?? '';
+const show = Object.hasOwn(SIGNAL_LABELS, requested) ? requested : '';
+const collection = ['blog', 'changelog'].includes(Astro.url.searchParams.get('collection') ?? '') ? Astro.url.searchParams.get('collection') : '';
+const all = report ? qualityRows(report, { sort }) : [];
+const rows = report ? qualityRows(report, { sort, show, collection }) : [];
+const counts = Object.fromEntries(Object.keys(SIGNAL_LABELS).map((id) => [id, all.filter((row) => row.signals.some((signal) => signal.id === id)).length]));
+const query = (changes) => {
+  const params = new URLSearchParams({ ...(sort !== 'score' ? { sort } : {}), ...(show ? { show } : {}), ...(collection ? { collection } : {}), ...changes });
+  for (const [key, value] of [...params]) if (!value) params.delete(key);
+  const text = params.toString();
+  return `/admin/seo/quality${text ? `?${text}` : ''}`;
+};
+const tone = (value) => ({ bad: 'bad', warn: 'warn' })[value] ?? '';
+const legacy = all.some((row) => row.legacy);
+---
+<Admin title="Content quality" section="/admin/seo/quality" crumbs={[{ label: 'Site' }, { label: 'SEO', href: '/admin/seo' }, { label: 'Content quality' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Content quality</h1>
+      <p class="sub">Signals for every post and changelog entry: what search results will cut off or repeat, and what readers and screen readers miss. Open an entry to fix it in the editor, which shows the same signals as you type.</p>
+      {report && <p class="sub">From build <code>{report.build}</code> on {when(report.generatedAt)}.</p>}
+    </div>
+  </div>
+  {failed ? <State kind="error" title="The build report couldn’t be read" requestId={Astro.locals.requestId}><p>The site Worker didn’t answer. Reload the page to try again.</p></State>
+    : !report ? <State kind="empty" title="No build report"><p>This build has no report. It appears after the next deploy.</p></State>
+    : <>
+      {legacy && <p class="notice" role="status">This build’s report has no heading and alt-text details yet; those signals appear after the next deploy.</p>}
+      <nav class="filters" aria-label="Signal to show">
+        <a class="filter" href={query({ show: '' })} aria-current={show ? undefined : 'page'}>Every entry ({all.length})</a>
+        {Object.entries(SIGNAL_LABELS).filter(([id]) => counts[id]).map(([id, name]) => <a class="filter" href={query({ show: id })} aria-current={show === id ? 'page' : undefined}>{name} ({counts[id]})</a>)}
+      </nav>
+      <nav class="filters" aria-label="Sort and collection">
+        {Object.entries(QUALITY_SORTS).map(([key, [name]]) => <a class="filter" href={query({ sort: key === 'score' ? '' : key })} aria-current={sort === key ? 'page' : undefined}>Sort: {name}</a>)}
+        <a class="filter" href={query({ collection: '' })} aria-current={collection ? undefined : 'page'}>Both</a>
+        <a class="filter" href={query({ collection: 'blog' })} aria-current={collection === 'blog' ? 'page' : undefined}>Blog</a>
+        <a class="filter" href={query({ collection: 'changelog' })} aria-current={collection === 'changelog' ? 'page' : undefined}>Changelog</a>
+      </nav>
+      {rows.length ? <div class="table-wrap"><table>
+        <thead><tr>
+          <th scope="col" aria-sort={sort === 'title' ? 'ascending' : undefined}><a href={query({ sort: 'title' })}>Entry</a></th>
+          <th scope="col" aria-sort={sort === 'date' ? 'descending' : undefined}><a href={query({ sort: 'date' })}>Date</a></th>
+          <th scope="col" aria-sort={sort === 'words' ? 'ascending' : undefined}><a href={query({ sort: 'words' })}>Words</a></th>
+          <th scope="col" aria-sort={sort === 'score' ? 'descending' : undefined}><a href={query({ sort: '' })}>Signals</a></th>
+        </tr></thead>
+        <tbody>{rows.map((row) => <tr>
+          <td data-label="Entry"><a href={`/admin/content/edit?file=${encodeURIComponent(row.file)}`}>{row.title || 'Untitled'}</a>
+            <span class="measure">{row.collection === 'blog' ? 'Blog' : 'Changelog'}{row.draft ? ' · draft' : row.live ? <> · <a href={SITE + row.route}>{row.route}</a></> : ' · not in the sitemap'}</span></td>
+          <td data-label="Date">{row.date ?? '—'}</td>
+          <td data-label="Words">{row.words}</td>
+          <td data-label="Signals">{row.signals.filter((signal) => signal.tone !== 'info').length ? row.signals.filter((signal) => signal.tone !== 'info').map((signal) => <span class:list={['tag', tone(signal.tone)]}>{signal.text}</span>) : <span class="tag ok">Nothing to fix</span>}</td>
+        </tr>)}</tbody>
+      </table></div> : <State kind={all.length ? 'filtered' : 'empty'} title={all.length ? 'Nothing matches' : 'No entries in this build'}>{all.length && <p><a href="/admin/seo/quality">Show every entry</a></p>}</State>}
+    </>}
+</Admin>

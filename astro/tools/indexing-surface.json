@@ -1012,6 +1012,41 @@
           "WebSite"
         ]
       },
+      "/changelog/admin-seo-panel/": {
+        "title": "Admin console SEO panel and link checker | Sammy",
+        "description": "The post editor previews search results and share cards, and the console checks structured data, the sitemap, content quality and links.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/admin-seo-panel/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/admin-seo-panel/ [en-US]",
+          "https://akasammythepuppy.me/changelog/admin-seo-panel/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/admin-seo-panel/",
+        "ogTitle": "Admin console SEO panel and link checker | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/admin-seo-report-filters/": {
         "title": "Admin SEO filters and sitemap coverage | Sammy",
         "description": "The creator console now distinguishes language routes from root sitemap membership when reviewing a build’s search readiness.",
@@ -9267,6 +9302,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/admin-platform-connections/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/admin-seo-panel/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

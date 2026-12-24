@@ -16,6 +16,7 @@ import { indexingSurface } from './indexing-surface.mjs';
 import { buildNumber } from './stamp-build.mjs';
 import { frontmatter } from '../worker/src/entries.js';
 import { scorePage, scoreSummary } from './page-scores.mjs';
+import { checkStructuredData, headingOutline, imageAlts, jsonLdBlocks, markdownSignals, validShareImagePath } from '../worker/src/seo-checks.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -62,6 +63,8 @@ async function entries(collection, listed) {
     const searchTitle = data.searchTitle || data.title || '';
     const description = data.description || data.summary || '';
     const notes = [];
+    // The quality signals the console's SEO panel and report show (worker/src/seo-checks.js).
+    const signals = markdownSignals(body);
     if (searchTitle.length > TITLE_MAX) notes.push(`Search title is ${searchTitle.length} characters`);
     if (description.length > DESCRIPTION_MAX) notes.push(`Search description is ${description.length} characters`);
     return {
@@ -80,6 +83,12 @@ async function entries(collection, listed) {
       category: data.category ?? null,
       keywords: Array.isArray(data.keywords) ? data.keywords : [],
       words: body.split(/\s+/).filter((word) => /\w/.test(word)).length,
+      headingProblems: signals.headingProblems,
+      missingAlt: signals.missingAlt,
+      image: typeof data.image === 'string' ? data.image : null,
+      imageAlt: typeof data.imageAlt === 'string' ? data.imageAlt : null,
+      imageWidth: Number(data.imageWidth) || null,
+      imageHeight: Number(data.imageHeight) || null,
       notes
     };
   }));
@@ -94,6 +103,38 @@ async function scheduler() {
   } catch {
     return {polledAt: null};
   }
+}
+
+// The images an entry can use as its share image: every JPEG, PNG and WebP under
+// public/assets/images (the content schema's rule), with its size and weight, so the editor can
+// check a choice without fetching anything. A media library can add its own items beside these
+// (admin/src/lib/seo-panel.js, shareImageCandidates).
+async function shareImages() {
+  const base = path.join(root, 'public');
+  let sharp = null;
+  try { ({default: sharp} = await import('sharp')); } catch {}
+  const found = [];
+  async function walk(dir) {
+    let names = [];
+    try { names = await fs.readdir(dir, {withFileTypes: true}); } catch { return; }
+    for (const entry of names) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else {
+        const src = `/${path.relative(base, full).replaceAll(path.sep, '/')}`;
+        if (!validShareImagePath(src)) continue;
+        const {size} = await fs.stat(full);
+        let width = null;
+        let height = null;
+        if (sharp) {
+          try { ({width = null, height = null} = await sharp(full).metadata()); } catch {}
+        }
+        found.push({src, width, height, bytes: size});
+      }
+    }
+  }
+  await walk(path.join(base, 'assets', 'images'));
+  return found.sort((a, b) => a.src.localeCompare(b.src));
 }
 
 export async function adminReport(dir = dist) {
@@ -122,16 +163,34 @@ export async function adminReport(dir = dist) {
     .sort((a, b) => Number(b.listed) - Number(a.listed) || a.path.localeCompare(b.path));
   for (const page of pages) {
     const file = path.join(dir, page.path.slice(1), 'index.html');
-    try { page.scores = scorePage(await fs.readFile(file, 'utf8'), page.path); } catch { page.scores = null; }
+    let html = null;
+    try { html = await fs.readFile(file, 'utf8'); } catch {}
+    try { page.scores = html === null ? null : scorePage(html, page.path); } catch { page.scores = null; }
+    if (html !== null) {
+      // Structured data checked type by type, heading order and images without alt text.
+      const {nodes, errors, warnings} = checkStructuredData(jsonLdBlocks(html));
+      page.structured = {errors, warnings, nodes};
+      page.headings = headingOutline(html).problems;
+      const {count, missingAlt, missing} = imageAlts(html);
+      page.images = {count, missingAlt, missing};
+    }
   }
+  // Every <url> in the root sitemap with its lastmod and image count, for the sitemap inspection.
+  const built = new Set(Object.keys(surface.routes));
+  const sitemapEntries = surface.sitemap.entries.map((entry) => {
+    const route = new URL(entry.loc).pathname;
+    return {path: route, lastmod: volatile.sitemapLastmod[entry.loc] ?? null, images: entry.images, built: built.has(route), robots: surface.routes[route]?.robots ?? null};
+  });
   return {
     generatedAt: new Date().toISOString(),
     build: buildNumber(),
     limits: {title: TITLE_MAX, descriptionMin: DESCRIPTION_MIN, descriptionMax: DESCRIPTION_MAX},
     sitemap: [...listed].sort(),
+    sitemapEntries,
     pages,
     scores: scoreSummary(pages),
     content: {blog: await entries('blog', listed), changelog: await entries('changelog', listed)},
+    shareImages: await shareImages(),
     scheduler: await scheduler()
   };
 }

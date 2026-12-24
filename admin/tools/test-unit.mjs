@@ -390,11 +390,11 @@ test('the Security page rates a finding by NVD first, then the advisory, and cou
 });
 
 test('system inventory includes all current creator jobs and discovers unlisted records without executing them', async () => {
-  const names = ['social-feed','social-metrics','social-poller-fast','social-poller-history','stratus-handoff-retention','admin-search','security-watch'];
+  const names = ['social-feed','social-metrics','social-poller-fast','social-poller-history','stratus-handoff-retention','admin-search','security-watch','seo-links'];
   for (const name of names) assert.equal(JOBS.find(job => job.name === name)?.site, true);
   const rows = [{name:'future-job', every_minutes:20, last_status:'ok'}];
   const states = await jobStates({prepare: () => ({all: async () => ({results:rows})})});
-  assert.equal(states.filter(job => job.registered).length, 16);
+  assert.equal(states.filter(job => job.registered).length, JOBS.length, 'every listed job is registered');
   assert.equal(JOBS.find(job => job.name === 'google-reporting')?.site, true);
   assert.equal(JOBS.find(job => job.name === 'google-index-coverage')?.everyMinutes, 1440);
   assert.equal(states.find(job => job.name === 'future-job').registered, false);

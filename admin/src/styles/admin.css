@@ -599,3 +599,40 @@ legend { padding: 0 .35rem; font-weight: 600; }
   .pi-actions { text-align: left; }
   .pi-callback { max-width: none; white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* Phase 7, SEO: the editor's search and sharing panel (src/components/SeoPanel.astro) and the
+   SEO report pages. The previews imitate how a result and cards look; they are not screenshots. */
+.seo-panel h3 { margin: 1.25rem 0 .5rem; font-size: .95rem; }
+.seo-grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.seo-grid .stack { max-width: none; }
+.counter { font-variant-numeric: tabular-nums; font-weight: 600; }
+.counter.over { color: var(--bad); }
+.counter.under { color: var(--warn); }
+.seo-robots { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: 0; }
+.seo-previews { display: grid; gap: 1rem; }
+.seo-preview { margin: 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.seo-preview figcaption { margin: 0 0 .5rem; color: var(--muted); font-size: .74rem; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.seo-preview p { margin: 0; overflow-wrap: anywhere; }
+.serp { background: #fff; color: #202124; font-family: Arial, sans-serif; }
+.serp figcaption { color: #5f6368; }
+.serp-site { display: grid; font-size: .82rem; line-height: 1.3; }
+.serp-name { color: #202124; }
+.serp-url { color: #4d5156; }
+.seo-preview .serp-title { margin: .25rem 0 .2rem; color: #1a0dab; font-size: 1.2rem; line-height: 1.3; }
+.serp-description { color: #4d5156; font-size: .88rem; line-height: 1.55; }
+.social-card { padding: 0; overflow: hidden; background: var(--surface); }
+.social-card figcaption { padding: .6rem 1rem 0; }
+.card-image { display: block; width: 100%; height: auto; aspect-ratio: 1.91 / 1; object-fit: cover; background: var(--surface-2); }
+.x-card .card-image { aspect-ratio: 2 / 1; }
+.card-text { padding: .6rem 1rem .8rem; border-top: 1px solid var(--line); }
+.card-host { color: var(--muted); font-size: .74rem; letter-spacing: .02em; }
+.card-title { font-weight: 650; line-height: 1.3; }
+.card-description { color: var(--muted); font-size: .86rem; line-height: 1.4; }
+.x-frame { position: relative; overflow: hidden; border-radius: 1rem; border: 1px solid var(--line); }
+.x-title { position: absolute; left: .6rem; bottom: .6rem; max-width: calc(100% - 1.2rem); padding: .1rem .4rem; border-radius: .3rem; background: rgba(0, 0, 0, .7); color: #fff; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x-card .card-host { margin-top: .35rem; }
+.seo-checks { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.seo-checks li { overflow-wrap: anywhere; }
+.seo-sources { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+th a { color: inherit; }
+@media (max-width: 64rem) { .seo-grid { grid-template-columns: minmax(0, 1fr); } }

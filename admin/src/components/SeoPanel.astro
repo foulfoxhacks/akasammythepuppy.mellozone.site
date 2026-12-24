@@ -1,0 +1,239 @@
+---
+// The editor's search and sharing panel (Phase 7): the search title, description and keywords
+// with length counters against the content schema's limits, the self-canonical and robots rule
+// (shown, not editable: AGENTS.md rule 7), a Google result and Open Graph and X card previews drawn
+// here from the fields (nothing is fetched), the share image with size and shape checks, the
+// entry's quality signals, and the structured-data checks of its deployed page from the build
+// report. A script keeps the counters, previews and signals current while typing; without it the
+// panel shows the values as loaded.
+import { LIMITS } from '../../../astro/worker/src/entries.js';
+import { AUTHOR, DESCRIPTION_MIN, entryPageTitle } from '../../../astro/worker/src/seo-checks.js';
+import {
+  CARD_DESCRIPTION_CLIP, CARD_TITLE_CLIP, DESCRIPTION_CLIP, ENTRY_ROBOTS, SEARCH_TITLE_CLIP,
+  clip, defaultShareImage, displayUrl, entryQuality, entryRoute, reportPage, shareImageCandidates, shareImageChecks
+} from '../lib/seo-panel.js';
+
+interface Props {
+  collection: string;
+  file?: string;
+  entry: Record<string, any>;
+  errors?: Record<string, string> | null;
+  report?: Record<string, any> | null;
+  site: string;
+}
+const { collection, file = '', entry, errors = null, report = null, site } = Astro.props;
+const { path, canonical } = entryRoute(collection, entry, file);
+const candidates = shareImageCandidates(report);
+// The share image is edited only when the site Worker sends it with the entry (or for a new entry),
+// so an older Worker's answer can't make the editor drop an image it didn't report.
+const imageEditable = !file || Object.hasOwn(entry, 'image');
+const chosen = entry.image ? String(entry.image) : '';
+if (chosen && !candidates.some((item) => item.src === chosen)) {
+  candidates.unshift({ src: chosen, width: Number(entry.imageWidth) || null, height: Number(entry.imageHeight) || null, bytes: null, label: `${chosen.replace(/^\/assets\/images\//, '')} (current)` });
+}
+const fallbackImage = defaultShareImage(collection);
+const fallback = candidates.find((item) => item.src === fallbackImage) ?? { src: fallbackImage, width: 1200, height: 630, bytes: null };
+const current = candidates.find((item) => item.src === chosen) ?? fallback;
+const imageChecks = shareImageChecks(current);
+const title = entryPageTitle(entry.title ?? '', entry.searchTitle ?? '');
+const description = String(entry.description || entry.summary || '');
+const keywords = String(entry.keywords ?? '').split(/[\n,]/).map((item) => item.trim()).filter(Boolean);
+const signals = entryQuality(report, collection, file, entry);
+const page = file ? reportPage(report, path) : null;
+const structured = page?.structured ?? null;
+const described = (name, extra = '') => [`${name}-hint`, extra, errors?.[name] ? `${name}-error` : ''].filter(Boolean).join(' ');
+const tone = (value) => ({ ok: 'ok', pass: 'ok', warn: 'warn', fail: 'bad', bad: 'bad', info: '' })[value] ?? '';
+const count = (value, max, min = 0) => ({ text: `${value.length} / ${max}`, state: value.length > max ? 'over' : min && value.length && value.length < min ? 'under' : '' });
+const searchTitleCount = count(String(entry.searchTitle ?? ''), LIMITS.searchTitle);
+const descriptionCount = count(String(entry.description ?? ''), LIMITS.description, DESCRIPTION_MIN);
+---
+<section class="panel seo-panel" aria-labelledby="seo-title" data-seo-panel data-site={site} data-path={path} data-collection={collection} data-file={file} data-default-image={fallback.src} data-default-width={fallback.width ?? ''} data-default-height={fallback.height ?? ''}>
+  <h2 id="seo-title">Search and sharing</h2>
+  <p class="sub">What search engines and apps show for this {collection === 'changelog' ? 'entry' : 'post'}. The previews are drawn here from the fields; nothing is sent anywhere until you publish.</p>
+  <div class="seo-grid">
+    <div class="stack">
+      <div class:list={['field', { 'has-error': errors?.searchTitle }]}>
+        <label for="searchTitle">Search title</label>
+        <input id="searchTitle" name="searchTitle" type="text" maxlength={LIMITS.searchTitle} value={entry.searchTitle ?? ''} aria-describedby={described('searchTitle', 'searchTitle-count')} aria-invalid={errors?.searchTitle ? 'true' : undefined} />
+        <small id="searchTitle-hint">Optional. Used instead of the title in search results and cards.{collection === 'changelog' && ` A changelog title over ${LIMITS.searchTitle} characters needs one.`}</small>
+        <small><output id="searchTitle-count" class:list={['counter', searchTitleCount.state]} data-count-for="searchTitle" data-max={LIMITS.searchTitle} aria-live="polite">{searchTitleCount.text}</output> characters</small>
+        {errors?.searchTitle && <small class="field-error" id="searchTitle-error">{errors.searchTitle}</small>}
+      </div>
+      <div class:list={['field', { 'has-error': errors?.description }]}>
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" maxlength={LIMITS.description} aria-describedby={described('description', 'description-count')} aria-invalid={errors?.description ? 'true' : undefined}>{entry.description ?? ''}</textarea>
+        <small id="description-hint">Optional. {DESCRIPTION_MIN} to {LIMITS.description} characters reads best. Used instead of the summary in search results and cards.</small>
+        <small><output id="description-count" class:list={['counter', descriptionCount.state]} data-count-for="description" data-max={LIMITS.description} data-min={DESCRIPTION_MIN} aria-live="polite">{descriptionCount.text}</output> characters</small>
+        {errors?.description && <small class="field-error" id="description-error">{errors.description}</small>}
+      </div>
+      <div class:list={['field', { 'has-error': errors?.keywords }]}>
+        <label for="keywords">Keywords</label>
+        <textarea id="keywords" name="keywords" rows="5" aria-describedby={described('keywords', 'keywords-count')} aria-invalid={errors?.keywords ? 'true' : undefined}>{entry.keywords ?? ''}</textarea>
+        <small id="keywords-hint">3 to 12, one per line.</small>
+        <small><output id="keywords-count" class:list={['counter', { over: keywords.length > 12, under: keywords.length < 3 }]} data-keyword-count aria-live="polite">{keywords.length} of 3 to 12</output> keywords</small>
+        {errors?.keywords && <small class="field-error" id="keywords-error">{errors.keywords}</small>}
+      </div>
+      <div class="field">
+        <label for="seo-canonical">Canonical address</label>
+        <input id="seo-canonical" type="url" value={canonical} readonly aria-describedby="seo-canonical-hint" />
+        <small id="seo-canonical-hint">Every page names itself as its canonical address (a site rule), so this follows the address and can’t be changed.</small>
+      </div>
+      <div class="field">
+        <span>Search engines</span>
+        <p class="seo-robots"><span class="tag ok">index, follow</span> <code>{ENTRY_ROBOTS}</code></p>
+        <small>Published entries always stay open to search engines (a site rule), so there is no noindex switch. Keep it a draft to keep it off the site.</small>
+      </div>
+    </div>
+
+    <div class="seo-previews">
+      <figure class="seo-preview serp">
+        <figcaption>Google result</figcaption>
+        <p class="serp-site"><span class="serp-name">{AUTHOR}</span><span class="serp-url" data-preview="url">{displayUrl(canonical)}</span></p>
+        <p class="serp-title" data-preview="title">{clip(title, SEARCH_TITLE_CLIP)}</p>
+        <p class="serp-description" data-preview="description">{clip(description, DESCRIPTION_CLIP)}</p>
+      </figure>
+      <figure class="seo-preview social-card">
+        <figcaption>Open Graph card (Facebook, Discord, LinkedIn)</figcaption>
+        <img class="card-image" data-preview="image" src={current.src} alt="" width="1200" height="630" />
+        <div class="card-text">
+          <p class="card-host">{new URL(site).hostname.toUpperCase()}</p>
+          <p class="card-title" data-preview="card-title">{clip(title, CARD_TITLE_CLIP)}</p>
+          <p class="card-description" data-preview="card-description">{clip(description, CARD_DESCRIPTION_CLIP)}</p>
+        </div>
+      </figure>
+      <figure class="seo-preview x-card">
+        <figcaption>X large card</figcaption>
+        <div class="x-frame">
+          <img class="card-image" data-preview="image" src={current.src} alt="" width="1200" height="600" />
+          <p class="x-title" data-preview="card-title">{clip(title, CARD_TITLE_CLIP)}</p>
+        </div>
+        <p class="card-host">From {new URL(site).hostname}</p>
+      </figure>
+    </div>
+  </div>
+
+  <h3 id="share-image-title">Share image</h3>
+  {imageEditable ? (
+    <div class="seo-grid">
+      <div class="stack">
+        <div class:list={['field', { 'has-error': errors?.image }]}>
+          <label for="image">Image</label>
+          <select id="image" name="image" aria-describedby={described('image')} aria-invalid={errors?.image ? 'true' : undefined}>
+            <option value="" data-src={fallback.src} data-width={fallback.width ?? ''} data-height={fallback.height ?? ''} data-bytes={fallback.bytes ?? ''} selected={!chosen}>Section card (the default)</option>
+            {candidates.map((item) => <option value={item.src} data-src={item.src} data-width={item.width ?? ''} data-height={item.height ?? ''} data-bytes={item.bytes ?? ''} selected={item.src === chosen}>{item.label}{item.width && item.height ? ` · ${item.width} × ${item.height}` : ''}</option>)}
+          </select>
+          <small id="image-hint">From the site’s own images. A chosen image is also shown at the top of the {collection === 'changelog' ? 'entry' : 'post'}, with its alt text as the caption.</small>
+          {errors?.image && <small class="field-error" id="image-error">{errors.image}</small>}
+        </div>
+        <div class:list={['field', { 'has-error': errors?.imageAlt }]}>
+          <label for="imageAlt">Alt text</label>
+          <input id="imageAlt" name="imageAlt" type="text" maxlength={LIMITS.imageAlt} value={entry.imageAlt ?? ''} aria-describedby={described('imageAlt')} aria-invalid={errors?.imageAlt ? 'true' : undefined} />
+          <small id="imageAlt-hint">Needed with a chosen image: what it shows, for people who can’t see it.</small>
+          {errors?.imageAlt && <small class="field-error" id="imageAlt-error">{errors.imageAlt}</small>}
+        </div>
+        <input type="hidden" name="imageWidth" value={entry.imageWidth ?? ''} />
+        <input type="hidden" name="imageHeight" value={entry.imageHeight ?? ''} />
+      </div>
+      <ul class="seo-checks" data-image-checks aria-live="polite" aria-label="Share image checks">
+        {imageChecks.map((check) => <li><span class:list={['tag', tone(check.tone)]}>{check.tone === 'ok' ? 'OK' : check.tone === 'warn' ? 'Check' : 'Fix'}</span> {check.text}</li>)}
+      </ul>
+    </div>
+  ) : (
+    <p class="sub">This entry’s share image is kept as it is. The site Worker didn’t send it with the entry, so it can be changed once that Worker is updated.</p>
+  )}
+
+  <h3 id="quality-title">Quality signals</h3>
+  <ul class="seo-checks" data-quality aria-live="polite" aria-labelledby="quality-title">
+    {signals.length ? signals.map((signal) => <li data-signal={signal.id}><span class:list={['tag', tone(signal.tone)]}>{signal.tone === 'bad' ? 'Fix' : signal.tone === 'warn' ? 'Check' : 'Note'}</span> {signal.text}</li>)
+      : <li><span class="tag ok">OK</span> Nothing to fix.</li>}
+  </ul>
+  <p class="sub">Duplicates are compared with every post and changelog entry in the deployed build. <a href="/admin/seo/quality">All entries’ signals</a></p>
+
+  <h3 id="structured-title">Structured data</h3>
+  {!file ? <p class="sub">Checked once the {collection === 'changelog' ? 'entry' : 'post'} is published and built.</p>
+    : !structured ? <p class="sub">{page ? 'This build’s report has no structured-data checks yet; they appear after the next build.' : 'Not in the deployed build yet (a draft, or published since the last build).'}</p>
+    : (
+      <>
+        <p class="sub">From the deployed build of <a href={site + path}>{path}</a>, so it reflects the last published version. {structured.errors ? `${structured.errors} failing` : 'All required properties present'}{structured.warnings ? `, ${structured.warnings} with warnings` : ''}. <a href="/admin/seo/structured-data?show=entries">Every page</a></p>
+        <ul class="seo-checks">
+          {structured.nodes.map((node) => <li><span class:list={['tag', tone(node.status)]}>{node.status === 'pass' ? 'Pass' : node.status === 'warn' ? 'Warn' : 'Fail'}</span> <strong>{node.type}</strong>{[...node.problems, ...node.warnings].length > 0 && <>: {[...node.problems, ...node.warnings].join('; ')}</>}</li>)}
+        </ul>
+      </>
+    )}
+</section>
+
+<script>
+  import { entryPageTitle, markdownSignals, qualitySignals, shareImageChecks } from '../../../astro/worker/src/seo-checks.js';
+  import { CARD_DESCRIPTION_CLIP, CARD_TITLE_CLIP, DESCRIPTION_CLIP, SEARCH_TITLE_CLIP, clip } from '../lib/seo-panel.js';
+
+  const panel = document.querySelector('[data-seo-panel]');
+  const form = panel?.closest('form');
+  if (panel && form) {
+    const field = (name) => form.elements.namedItem(name);
+    const value = (name) => { const element = field(name); return element && 'value' in element ? String(element.value) : ''; };
+    // The signals that come from the server only (duplicates need every entry), kept as loaded.
+    const serverOnly = new Set(['duplicate-title', 'duplicate-description']);
+    const kept = [...panel.querySelectorAll('[data-quality] [data-signal]')].filter((item) => serverOnly.has(item.dataset.signal)).map((item) => item.cloneNode(true));
+    const label = { bad: 'Fix', warn: 'Check', info: 'Note', ok: 'OK' };
+    const tone = { bad: 'bad', warn: 'warn', ok: 'ok', info: '' };
+    const item = (kind, text, id) => {
+      const li = document.createElement('li');
+      if (id) li.dataset.signal = id;
+      const tag = document.createElement('span');
+      tag.className = `tag ${tone[kind] ?? ''}`.trim();
+      tag.textContent = label[kind] ?? kind;
+      li.append(tag, ` ${text}`);
+      return li;
+    };
+    const setAll = (selector, text) => panel.querySelectorAll(selector).forEach((element) => { element.textContent = text; });
+
+    function update() {
+      for (const output of panel.querySelectorAll('[data-count-for]')) {
+        const length = value(output.dataset.countFor).length;
+        const max = Number(output.dataset.max);
+        const min = Number(output.dataset.min || 0);
+        output.textContent = `${length} / ${max}`;
+        output.classList.toggle('over', length > max);
+        output.classList.toggle('under', Boolean(min && length && length < min));
+      }
+      const keywords = value('keywords').split(/[\n,]/).map((word) => word.trim()).filter(Boolean);
+      const keywordCount = panel.querySelector('[data-keyword-count]');
+      if (keywordCount) {
+        keywordCount.textContent = `${keywords.length} of 3 to 12`;
+        keywordCount.classList.toggle('over', keywords.length > 12);
+        keywordCount.classList.toggle('under', keywords.length < 3);
+      }
+      const title = entryPageTitle(value('title'), value('searchTitle'));
+      const description = value('description') || value('summary');
+      setAll('[data-preview="title"]', clip(title, SEARCH_TITLE_CLIP));
+      setAll('[data-preview="description"]', clip(description, DESCRIPTION_CLIP));
+      setAll('[data-preview="card-title"]', clip(title, CARD_TITLE_CLIP));
+      setAll('[data-preview="card-description"]', clip(description, CARD_DESCRIPTION_CLIP));
+
+      const select = field('image');
+      const option = select instanceof HTMLSelectElement ? select.selectedOptions[0] : null;
+      if (option) {
+        const src = option.dataset.src || panel.dataset.defaultImage;
+        panel.querySelectorAll('[data-preview="image"]').forEach((image) => image.setAttribute('src', src));
+        const checks = panel.querySelector('[data-image-checks]');
+        checks?.replaceChildren(...shareImageChecks({ width: option.dataset.width, height: option.dataset.height, bytes: option.dataset.bytes }).map((check) => item(check.tone, check.text)));
+      }
+
+      const body = markdownSignals(value('body'));
+      const [own] = qualitySignals([{
+        file: panel.dataset.file || '(new)', collection: panel.dataset.collection,
+        title: value('title'), searchTitle: value('searchTitle'), summary: value('summary'), description: value('description'),
+        words: body.words, headingProblems: body.headingProblems, missingAlt: body.missingAlt,
+        image: select instanceof HTMLSelectElement ? select.value : '', imageAlt: value('imageAlt')
+      }]);
+      const list = panel.querySelector('[data-quality]');
+      const fresh = own.signals.filter((signal) => !serverOnly.has(signal.id)).map((signal) => item(signal.tone, signal.text, signal.id));
+      const all = [...fresh, ...kept.map((node) => node.cloneNode(true))];
+      list?.replaceChildren(...(all.length ? all : [item('ok', 'Nothing to fix.')]));
+    }
+
+    let pending = 0;
+    form.addEventListener('input', () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(update); });
+    form.addEventListener('change', update);
+  }
+</script>

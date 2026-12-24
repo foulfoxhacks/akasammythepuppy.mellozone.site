@@ -3,11 +3,13 @@
 import { env } from 'cloudflare:workers';
 import Admin from '../../../layouts/Admin.astro';
 import Editor from '../../../components/Editor.astro';
-import { backendAnswer } from '../../../lib/backend.js';
+import { backendAnswer, backendJson } from '../../../lib/backend.js';
 
 const file = Astro.url.searchParams.get('file') ?? '';
 const { status, data } = await backendAnswer(env, Astro.request, `/content/entry?file=${encodeURIComponent(file)}`);
 const opened = status === 200 && data?.entry;
+// The build's report, for the search and sharing panel: images, duplicates, structured data.
+const report = opened ? await backendJson(env, Astro.request, '/report').then((answer) => answer.report ?? null).catch(() => null) : null;
 if (!opened) Astro.response.status = status === 503 || !data ? 502 : status;
 const problem = opened ? null : {
   title: data?.title ?? 'Can’t open that file',
@@ -16,7 +18,7 @@ const problem = opened ? null : {
 ---
 <Admin title={opened ? `Edit “${data.entry.title || 'Untitled'}”` : problem.title} section="/admin/content" crumbs={[{ label: 'Content' }, { label: 'Posts and changelog', href: '/admin/content' }, { label: 'Edit' }]}>
   {opened ? (
-    <Editor collection={data.collection} file={data.file} sha={data.sha} entry={data.entry} live={data.live} access={{ canPublish: true }} csrf={Astro.locals.identity.csrf} site={env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'} />
+    <Editor collection={data.collection} file={data.file} sha={data.sha} entry={data.entry} live={data.live} report={report} access={{ canPublish: true }} csrf={Astro.locals.identity.csrf} site={env.SITE_ORIGIN ?? 'https://akasammythepuppy.me'} />
   ) : (
     <>
       <div class="page-head"><div><h1>{problem.title}</h1></div></div>

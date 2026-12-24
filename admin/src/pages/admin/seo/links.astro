@@ -1,0 +1,97 @@
+---
+// The link checker's findings (astro/worker/src/seo-links.js, the seo-links site job): broken
+// internal links and failing outside addresses, each with the pages it appears on. The job reads a
+// few built pages and checks a few links every ten minutes; this page only reads D1, and its two
+// buttons only ask the next runs to start over or look again.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { when } from '../../../lib/format.js';
+import { BOT_WALLED_HOSTS, LINK_JOB, LINK_MIGRATION, linkReport, recheckProblems, restartLinkPass } from '../../../../../astro/worker/src/seo-links.js';
+
+const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
+const identity = Astro.locals.identity;
+let message = null;
+let error = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    if (action === 'restart') {
+      const changed = await restartLinkPass(env.SITE_DB);
+      message = changed ? 'The next run starts a new pass over every page.' : 'No pass has started yet; the first run starts one.';
+      Astro.locals.audit = { action: 'seo.links.restart', target: 'link checker pass' };
+    } else if (action === 'recheck') {
+      const count = await recheckProblems(env.SITE_DB);
+      message = count ? `${count} ${count === 1 ? 'link' : 'links'} will be checked again over the next runs.` : 'Nothing to check again.';
+      Astro.locals.audit = { action: 'seo.links.recheck', target: 'failing links', detail: { links: count } };
+    } else {
+      Astro.locals.audit = false;
+      error = 'That isn’t something this page does.';
+      Astro.response.status = 400;
+    }
+  } catch {
+    Astro.locals.audit = false;
+    error = `The link checker’s tables aren’t there yet. Apply migration ${LINK_MIGRATION}.`;
+    Astro.response.status = 503;
+  }
+}
+
+let data = { ready: false, state: null, counts: [], problems: [] };
+let failed = false;
+try { data = await linkReport(env.SITE_DB); } catch { failed = true; Astro.response.status = 503; }
+const show = ['broken', 'error', 'redirect', 'blocked'].includes(Astro.url.searchParams.get('show') ?? '') ? Astro.url.searchParams.get('show') : 'problems';
+const total = (state, kind = null) => data.counts.filter((row) => row.state === state && (!kind || row.kind === kind)).reduce((sum, row) => sum + row.total, 0);
+const all = data.counts.reduce((sum, row) => sum + row.total, 0);
+const rows = show === 'problems' ? data.problems.filter((row) => row.state === 'broken' || row.state === 'error') : data.problems.filter((row) => row.state === show);
+const state = data.state;
+const progress = state?.pages ? Math.min(state.cursor, state.pages) : 0;
+const LABEL = { broken: 'Broken', error: 'Error', redirect: 'Redirect', blocked: 'Blocked' };
+const TONE = { broken: 'bad', error: 'bad', redirect: 'warn', blocked: '' };
+const sourceHref = (source) => (source === '/sitemap.xml' ? `${SITE}/sitemap.xml` : SITE + source);
+---
+<Admin title="Link checker" section="/admin/seo/links" crumbs={[{ label: 'Site' }, { label: 'SEO', href: '/admin/seo' }, { label: 'Link checker' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Link checker</h1>
+      <p class="sub">Every {LINK_JOB.everyMinutes} minutes the site’s clock reads {LINK_JOB.pagesPerRun} built pages, records their links, and checks up to {LINK_JOB.internalPerRun} links to site files and {LINK_JOB.externalPerRun} outside addresses (one per site, each at most once a week). Links to the site’s own pages are checked against the build for free. Sites that refuse automated checks ({BOT_WALLED_HOSTS.slice(0, 6).join(', ')} and others) are skipped, and a site that answers 401, 403 or 429 is listed as blocked, not broken.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {failed ? <State kind="error" title="The link checker’s results couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
+    : !data.ready ? <State kind="empty" title="Not set up yet"><p>Apply migration <code>{LINK_MIGRATION}</code> to the site database. The site’s clock starts checking on its next run after that.</p></State>
+    : <>
+      <section class="panel" aria-labelledby="pass-title">
+        <h2 id="pass-title">Current pass</h2>
+        {state ? <ul class="rows">
+          <li><span>Last ran</span><span>{state.polled_at ? <time datetime={state.polled_at}>{when(state.polled_at)}</time> : 'Not yet'}</span></li>
+          <li><span>Build</span><span>{state.build ? <code>{state.build}</code> : 'Starting a new pass on the next run'}</span></li>
+          <li><span>Pages read</span><span>{progress} of {state.pages}{state.pass_completed_at ? <> · finished <time datetime={state.pass_completed_at}>{when(state.pass_completed_at)}</time></> : state.pass_started_at ? <> · started <time datetime={state.pass_started_at}>{when(state.pass_started_at)}</time></> : ''}</span></li>
+          <li><span>Links known</span><span>{all} ({total('pending')} not checked yet, {total('skipped')} skipped)</span></li>
+        </ul> : <p class="sub">No run yet. The site’s clock starts a pass within {LINK_JOB.everyMinutes} minutes; the System page shows the <code>seo-links</code> job.</p>}
+        <div class="actions">
+          <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="do" value="recheck" /><button class="ghost" type="submit">Check failing links again</button></form>
+          <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="do" value="restart" /><button class="ghost" type="submit">Start a new pass</button></form>
+        </div>
+      </section>
+      <div class="tiles">
+        <div class="tile"><p class="tile-label">Broken</p><p class:list={['stat', { 'tone-bad': total('broken') }]}>{total('broken')}</p><p class="sub">{total('broken', 'internal')} on this site</p></div>
+        <div class="tile"><p class="tile-label">Errors</p><p class:list={['stat', { 'tone-bad': total('error') }]}>{total('error')}</p><p class="sub">No answer, or a server error</p></div>
+        <div class="tile"><p class="tile-label">Redirects</p><p class:list={['stat', { 'tone-warn': total('redirect') }]}>{total('redirect')}</p><p class="sub">Work, but could link straight to the end</p></div>
+        <div class="tile"><p class="tile-label">Working</p><p class="stat tone-ok">{total('ok')}</p><p class="sub">{total('blocked')} blocked a check</p></div>
+      </div>
+      <nav class="filters" aria-label="Links to show">
+        <a class="filter" href="/admin/seo/links" aria-current={show === 'problems' ? 'page' : undefined}>Broken and errors ({total('broken') + total('error')})</a>
+        {['redirect', 'blocked'].map((key) => <a class="filter" href={`/admin/seo/links?show=${key}`} aria-current={show === key ? 'page' : undefined}>{LABEL[key]}s ({total(key)})</a>)}
+      </nav>
+      {rows.length ? <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Link</th><th scope="col">Answer</th><th scope="col">Where it appears</th></tr></thead>
+        <tbody>{rows.map((row) => <tr>
+          <td data-label="Link"><span class="report-link">{row.kind === 'internal' ? <a href={SITE + row.target}>{row.target}</a> : <a href={row.target} rel="noreferrer">{row.target}</a>}</span><span class="measure">{row.kind === 'internal' ? 'On this site' : 'Outside'}{row.checked_at && <> · checked <time datetime={row.checked_at}>{when(row.checked_at)}</time></>}</span></td>
+          <td data-label="Answer"><span class:list={['tag', TONE[row.state]]}>{LABEL[row.state]}{row.status ? ` ${row.status}` : ''}</span> {row.note}</td>
+          <td data-label="Where it appears"><ul class="seo-sources">{row.sources.map((item) => <li><a href={sourceHref(item.source)}>{item.source}</a>{item.label && <span class="measure">“{item.label}”</span>}</li>)}</ul>{row.appearances > row.sources.length && <span class="measure">and {row.appearances - row.sources.length} more</span>}</td>
+        </tr>)}</tbody>
+      </table></div> : <State kind="filtered" title={show === 'problems' ? 'No broken links found' : 'None'}><p>{state?.pass_completed_at ? 'The last full pass found none.' : 'The pass isn’t finished yet; this fills in as pages are read.'}</p></State>}
+    </>}
+</Admin>

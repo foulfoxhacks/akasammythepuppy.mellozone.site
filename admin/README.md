@@ -190,6 +190,43 @@ webhook, then lets the site recover until the incident is resolved, printing eac
 request goes to an in-process stub; any other address is refused, so it never reaches production
 or sends a real notification. It deletes the temporary folder when it finishes.
 
+## SEO
+
+Phase 7. The checks live in one shared module, `astro/worker/src/seo-checks.js`, used by the build
+report (`astro/tools/admin-report.mjs`), the link checker and the console (also in the editor's
+browser script), so all three apply the same rules.
+
+- **The editor's Search and sharing panel** (`src/components/SeoPanel.astro`): search title,
+  description and keywords with counters against the content schema's limits; the canonical and
+  robots directives shown read-only (every page is its own canonical and stays indexable, AGENTS.md
+  rule 7, so there is no noindex switch: a draft stays off the site); a Google result and Open
+  Graph and X card previews drawn locally; the share image chosen from the build's list of site
+  images (`report.shareImages`), with size, shape and weight checks. The console sends the size
+  from that list, never the browser's, and the site Worker writes `image`, `imageAlt`,
+  `imageWidth` and `imageHeight` together (`entries.js`). A media library can add its images with
+  `shareImageCandidates(report, media)` in `src/lib/seo-panel.js`. The panel also shows the
+  entry's quality signals and the structured-data checks of its deployed page.
+- **Content quality** (`/admin/seo/quality`): every entry's signals (missing or long
+  descriptions, too few words, duplicate titles and descriptions, images without alt text, heading
+  order), sorted and filtered in the address.
+- **Structured data** (`/admin/seo/structured-data`): each built page's JSON-LD, type by type
+  (WebSite, Person, the WebPage kinds, BlogPosting and Article, BreadcrumbList, ImageObject), with
+  the reason for every failure. `astro/tools/test-structured-data.mjs` (in `test:built`) holds the
+  site to no failures.
+- **Sitemap** (`/admin/seo/sitemap`): each address in the root sitemap with its lastmod, flagged
+  when it has no built page, says noindex or the link checker found it doesn't answer; and the
+  indexable pages the sitemap leaves out.
+- **Link checker** (`/admin/seo/links`): the `seo-links` site job (`astro/worker/src/seo-links.js`)
+  runs every 10 minutes, reads two built pages, records their links and checks up to 10 links to
+  site files and 2 outside addresses (one per host, a week between checks; hosts that refuse
+  automated checks are skipped, and a 401, 403 or 429 is "blocked", not broken). Links to built
+  pages are checked against the report for free. Each run records `polled_at` in
+  `seo_link_state`. Writes are set-based, about fifteen D1 queries a run.
+
+Apply migration `0013_seo_entries_links.sql` before release. Until then the job reports "Waiting
+for migration" and the Link checker page says it isn't set up; the other pages need no migration.
+The pages are under `/admin/seo/`, which the creator Worker already forwards.
+
 ## Scheduled work without new cron triggers
 
 <!-- /coderabbit-ai-generated:v1 -->
@@ -234,7 +271,7 @@ with two configs: `npx wrangler dev -c wrangler.jsonc -c ../admin/dist/server/wr
 | 4 | Media | R2 bucket, direct uploads, type sniffing, metadata stripping, variants made in the browser (no Queues), required alt text, usage tracking, orphan report, quota |
 | 5 | Site structure | **5a (done):** Redirects (D1 `redirects`, applied by the site Worker only where it would answer 404, with loops, chains and reserved paths refused on save), Maintenance mode (a 503 with Retry-After for every page, an optional end time, the real site for a signed-in admin through a pass cookie) and Feature flags (`FLAGS` in `site-settings.js`, read with `flagOn`). **5b:** taxonomy and the menu builder (the navigation is still built from `astro/src/lib/site-chrome.ts`). Environment inspection is on the System page |
 | 6 | Forms and moderation | Form builder, one inbox for forms, guestbook and reports, spam scoring and blocklists, retention and purge |
-| 7 | SEO | Per-entry SEO panel with previews, social images, JSON-LD checks, sitemap inspection, link checker on the tick, quality signals |
+| 7 | SEO | **Done (2026-12-24):** see SEO, below: the editor's search and sharing panel (counters, self-canonical, Google and card previews, share image), Content quality, Structured data, Sitemap and Link checker pages |
 | 8 | Build, deploy, cache | **Done (2026-12-01):** the Deploys page (`/admin/deploys`, `astro/worker/src/admin-deploys.js`): each of the four Workers' live version, recent builds with their logs and versions; a build of main started with a reason; a rollback to a listed version (fresh sign-in); a cache purge of akasammythepuppy.me addresses or everything (fresh sign-in). Uses a user-owned Cloudflare API token from the Keys page's Deploys group |
 | 9 | Search, analytics, notifications | **9a (done, 2026-12-01):** the notification centre (`/admin/notifications`, `astro/worker/src/admin-notifications.js`), worked out from what the site records: failed jobs, a stopped clock, a publisher waiting for keys, security advisories (known-exploited first), a stale security watch, failed Worker builds, guestbook messages and reports waiting; the sidebar badge counts what needs action from D1 and KV only. The audit log view is the Activity page. Still to come: D1 FTS5 admin search, Cloudflare Web Analytics reports |
 

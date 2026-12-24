@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.argv[2] || 'http://127.0.0.1:8787';
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
 let checks = 0;
 const ok = (value, message) => { assert.ok(value, message); checks += 1; };
 

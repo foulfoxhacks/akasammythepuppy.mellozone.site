@@ -1,5 +1,14 @@
 # Screaming Frog follow-up regression log
 
+## Header-fit browser and stale display bundle — 2026-12-24
+
+- Failed check: `Validate Astro Cloudflare Worker` failed on every run from 2026-12-23 at "Run responsive, keyboard and print accessibility checks". The responsive (0 of 474), text-fit and theme checks passed. Then `tools/test-header-fit.mjs` threw `browserType.launch: Executable doesn't exist at …/chromium_headless_shell-1243/…`. Earlier runs had stopped at text-fit ("Femboy" split, fixed 2026-12-23), so this check had never run in CI since it was added on 2026-12-18. Locally it passed, because Playwright's bundled browser was installed on the machine.
+- Cause: it was the only browser check calling `chromium.launch()` without `channel: 'chrome'`, and the workflow installs no Playwright browsers. Fix: `chromium.launch({ channel: 'chrome', headless: true })`, as in the other checks. `grep "chromium.launch(" tools/*.mjs` now finds no launch without a channel.
+- Failed check: on a fresh checkout `test:delivery` failed 1 of 266: "public/assets/css/site-display.min.css is stale". The committed bundle had two derived `.feed-card-no-image` theme rules in an older order. CI and Workers Builds run `prebuild` first, which regenerates the file, so production was unaffected: the served file is byte-identical to the regenerated one. The regenerated file is committed.
+- After: `test:delivery` 266, `build`, `test:worker` 431, `test:built`, `tools/audit.py` passed. `test:browser` and `test:a11y` were not run locally. The next workflow run confirms the header-fit launch.
+- Live, before this change: 155 sitemap routes 200, 457 internal addresses with no 4xx, no console errors on the nine canonical pages at desktop, and no sideways scroll on `/` at 375px.
+- Not fixed here, needs Sammy: the community blog poller has been off since 2026-11-26 (Actions billing), so `mellozone-blog.json` dates from 2026-11-16 and misses the 2026-11-07 Mello Zone post. Instagram is not configured (0 items), and YouTube answers 403 (cached items kept). Kick follower totals have never been collected.
+
 ## Home title split mid-word — 2026-12-23
 
 - Failed check: `test:a11y` (`test-text-fit.mjs`) in `Validate Astro Cloudflare Worker` reported "Femboy" split across lines in `h1#home-title` 12 times (1440px in eight languages; 768 and 1024px in /ja/ and /zh-cn/). It failed on every run since at least 2026-12-21; from a08c079 to a4b5562 the domutils audit stopped the workflow before it got there.

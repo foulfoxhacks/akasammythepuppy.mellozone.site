@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Deploying the admin console phases and the design audit — 2026-12-24
+
+- Created the R2 bucket `creator-media` (ENAM) with Sammy's approval. Applied migrations 0011–0014 to the remote `creator-site` database through the D1 query API (every statement `CREATE ... IF NOT EXISTS`) and recorded them in `d1_migrations` (ids 11–14); all 18 new tables were confirmed in `sqlite_master`.
+- Wrangler is not signed in from this container, so the console was not deployed by hand first (rule 29). Both Workers deploy from the same push through Workers Builds; until the console's build finishes, the newly forwarded console paths can answer the console's 404. No public route is affected.
+- Merged main (baf4b8a from another session fixed the same split-scene overlap). Failed check: `test:delivery` failed "no authored stylesheet carries a declaration that cannot apply": both fixes set `column-gap` on `.split-scene`. Fix: removed main's copy (line 1182), which the audit's rule overrode. Then "a rebuild that changes no content changes no date" failed until `npm run prebuild` regenerated `route-lastmod.json`.
+- After: `test:delivery` 269, `build`, `test:worker` 497, `test:built` 3070, `tools/audit.py` 168 pages; console `test:unit` 62, `build`, `test:built` 102. `test:browser` and `test:a11y` were stopped before finishing locally on the merged tree; CI runs them.
+
 ## Merging the four admin console branches — 2026-12-24
 
 - Merged forms and inbox (0011), media library (0012), SEO (0013) and content workflow (0014). Conflicts were list additions (`CONSOLE_PATHS`, `permissions.js`, `navigation.js`, `SITE_JOBS`, the `test:*` scripts, `site-db.sql`, the README phase table, `admin.css`, `admin-report.mjs`, the editor page); both sides were kept. Two joins lost a closing `});` in `admin/tools/test-built.mjs` and one a missing comma in `navigation.js`; fixed before the first run.
@@ -56,6 +63,19 @@
 - Capture mistake, not a site fault: the first scan did not scroll, so lazy images and the home photos looked missing in full-page captures. Re-run with a scroll-through. Sticky photos and fixed corner buttons still draw at the first-screen position in full-page captures; checked in viewport captures.
 - No suite failed in this change. After: `test:delivery` 266, `build`, `test:worker` 444, `test:built` 2995, `tools/audit.py` 162 pages, `test:a11y` (responsive 0 failures of 488, text fit 240 routes at six widths, themes 240 routes, header fit 136), `test-layout-guards` 43, `test:browser` (161 routes, 0 failures, and its eight page checks) on the build before this entry was added.
 - Not changed, needs Sammy: `/work/` "Watch on Twitch" first and "refreshed by GitHub Actions"; `/live/` description and its "durable reference for the official Twitch and Kick destinations"; `/schedule/` offers Twitch and Kick links but no TikTok LIVE link; phone touch targets under 44px; corner buttons over content on phones.
+## Autopost Bluesky sign-in check — 2026-12-24
+
+- Live state, read from Cloudflare: migration `0010_autopost_log.sql` applied 2026-12-24 12:26 UTC; `jobs` row `autopost` every 5 minutes, last status ok, "Nothing due."; `autopost_log` empty. Worker secrets hold `BLUESKY_IDENTIFIER` and `BLUESKY_APP_PASSWORD` (names only read); no X keys, no `tiktokpost` grant; FEEDS has no `autopost:paused`. The week `2026-12-28.json` holds 33 posts (Bluesky 33, X 31, TikTok 7), first 2026-12-28 09:30 New York.
+- Gap: nothing proves the app password works before Monday. Added `blueskySignInCheck` (`worker/src/autopost.js`): while nothing is due, `createSession` once per 24h, result `{at, ok, detail}` in FEEDS `autopost:bluesky-signin`, and the job line names the result and the next post. Without FEEDS (tests) the line stays "Nothing due.".
+- Failed check and fix: the new test's third run (24h later) fell after its post's time, so the run tried to send and threw "1 failed". The test post moved to 2026-12-30.
+- After: `test-autopost` 14, `test:worker` 445.
+
+## Split-scene overlap on the restored December 18 layout — 2026-12-24
+
+- After 8f78e56 restored `site-home-v19.css` to e627f89, the desktop split scenes overlapped again (visual `1 / 8`, card `6 / 13`; at 1920 × 873 visual 72–1108px, card 812–1848px). Fix, kept to the overlap: visual `1 / 6` (media-first) or `8 / 13` (copy-first), card unchanged at seven columns, `column-gap: clamp(1.25rem, 2vw, 2rem)`, and the heading's negative `margin-left` removed. Sticky photo, tilt and all December 18 sizes kept. After: visual 72–793px, card 825–1847px; home 8,789px at 1920 (unchanged).
+- The restore also reverted two fixes that were not part of the reduction; they are re-applied: `.feed-heading` desktop rows (kicker above the H2, plus a spare `1fr` row so the H2's height does not pull the two paragraphs apart; the first try without it left a 60px gap between them) and `.schedule-subscribe` `gap: 0 …`.
+- Failed check and fix: `tools/audit.py` refused the new changelog entry ("needs 3-12 specific keywords"; it had two). A third was added.
+- After: `test:delivery` 266, `build`, `test:worker`, `test:built`, `tools/audit.py` 162 pages passed.
 
 ## Layout restored to December 18; home feed and live copy — 2026-12-24
 

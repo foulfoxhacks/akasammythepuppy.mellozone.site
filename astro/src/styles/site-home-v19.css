@@ -1226,8 +1226,29 @@ main [id] {
   .split-scene:nth-of-type(odd) .scene-visual {
     transform: rotate(.9deg);
   }
-  .split-scene .scene-copy h2 {
-    margin-left: clamp(-2.5rem, -2vw, -1rem);
+  /* The feed's label sat at the top of the right column while its heading sank to the bottom of
+     the left one. The label now heads the left column and the intro starts level with the
+     heading. */
+  .feed-heading {
+    grid-template-rows: auto auto auto 1fr;
+    align-items: start;
+  }
+  .feed-heading .feed-kicker {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* The last row takes the heading's extra height, so the two paragraphs stay together. */
+  .feed-heading h2 {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+  .feed-heading > p:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .feed-heading > p:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 3;
   }
   /* "DEVELOPMENT" is 7.02em wide in this face. Between 1024px and about 1500px the card's text
      column is narrower than 7.02 x 5.6rem, so the word split as "DEVELOPMEN / T" (seen at 1366px).

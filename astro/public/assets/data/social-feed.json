@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T15:44:52.894Z",
+  "generatedAt": "2026-12-24T16:45:28.490Z",
   "polledAt": "2026-12-24",
   "itemCount": 16,
   "sources": {
@@ -36,6 +36,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ghimj27k2c",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "#hypno #vrchat #shader #winterpaw @juliawinterpaw.bsky.social thank you so much for the new re…",
+      "text": "#hypno #vrchat #shader #winterpaw @juliawinterpaw.bsky.social thank you so much for the new release. it gives dante vibes but is cool as hell, for yall im showcasing what i did with my remodel.",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ghimj27k2c",
+      "published": "2026-12-24T16:04:36.030Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-429fa1e6887d06b001.webp",
+      "imageWidth": 1000,
+      "imageHeight": 500,
+      "imageAlt": "Bluesky preview: #hypno #vrchat #shader #winterpaw @juliawinterpaw.bsky.social thank you so much for the new re…"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5gczgzwi22j",
       "platform": "bluesky",
@@ -162,20 +176,6 @@
       "imageWidth": null,
       "imageHeight": null,
       "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4ixd5uowc2d",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "Avoiding accountability instead deflecting, I saw wrong so I called it out.",
-      "text": "Avoiding accountability instead deflecting, I saw wrong so I called it out. #friendemies #furrycosplay #accountabilitycheck #furryfandom",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4ixd5uowc2d",
-      "published": "2026-12-12T22:28:00.643Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-8b7c41ebb18acded21.jpg",
-      "imageWidth": 1080,
-      "imageHeight": 1920,
-      "imageAlt": "Bluesky preview: Avoiding accountability instead deflecting, I saw wrong so I called it out."
     },
     {
       "id": "7718544550242929934",

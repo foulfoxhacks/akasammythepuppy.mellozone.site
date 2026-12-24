@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { checkWeek, composeText, localInstant, xLength, graphemes } from '../worker/src/autopost-rules.js';
-import { LATE_LIMIT_MS, MAX_PER_RUN, RETRY_AFTER_MS, SENDERS, blueskyFacets, runAutopost, tiktokTitle, xAuthorization } from '../worker/src/autopost.js';
+import { LATE_LIMIT_MS, MAX_PER_RUN, RETRY_AFTER_MS, SENDERS, SIGNIN_CHECK_KEY, SIGNIN_CHECK_MS, blueskyFacets, runAutopost, tiktokTitle, xAuthorization } from '../worker/src/autopost.js';
 import { cardUrl } from '../worker/src/autopost-rules.js';
 import { tiktokPosts, cardFile } from './autopost-cards.mjs';
 import { PLATFORMS as CONNECTIONS } from '../worker/src/admin-connections.js';
@@ -200,4 +200,24 @@ test('TikTok posts go out as photo cards from their own connection, never the re
 test('every committed TikTok post has its card', async () => {
   const {weeks} = await readWeeks();
   for (const item of tiktokPosts(weeks)) await fs.access(cardFile(item.id));
+});
+
+test('while nothing is due, Bluesky sign-in is checked once a day and nothing is posted', async () => {
+  const store = new Map();
+  const env = {SITE_DB: d1(), BLUESKY_IDENTIFIER: 'example.bsky.social', BLUESKY_APP_PASSWORD: 'abcd-efgh-ijkl-mnop', FEEDS: {get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); }}};
+  const calls = [];
+  let ok = true;
+  const fetchImpl = async (url) => { calls.push(url); return {ok, status: ok ? 200 : 401, json: async () => ({})}; };
+  const weeks = [week([post('later', '2026-12-30T09:30')])];
+  const now = localInstant('2026-12-27T12:00');
+  const first = await runAutopost(env, now, {weeks, fetchImpl});
+  assert.match(first, /^Nothing due\. Bluesky sign-in ok \(2026-12-27\)\. Next post 2026-12-30 09:30 New York time\.$/);
+  assert.deepEqual(calls, ['https://bsky.social/xrpc/com.atproto.server.createSession']);
+  await runAutopost(env, now + 3600000, {weeks, fetchImpl});
+  assert.equal(calls.length, 1, 'checked at most once a day');
+  ok = false;
+  const failed = await runAutopost(env, now + SIGNIN_CHECK_MS, {weeks, fetchImpl});
+  assert.match(failed, /Bluesky sign-in failed \(HTTP 401/);
+  assert.ok(!calls.some((url) => url.includes('createRecord')), 'the check never posts');
+  assert.ok(!store.get(SIGNIN_CHECK_KEY).includes('abcd'), 'the password is never stored');
 });

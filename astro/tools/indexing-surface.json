@@ -1432,6 +1432,41 @@
           "WebSite"
         ]
       },
+      "/changelog/autopost-signin-check/": {
+        "title": "Autopost checks its Bluesky sign-in before the first post",
+        "description": "Autopost signs in to Bluesky once a day while nothing is due, so a bad app password shows before Monday's first post.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/autopost-signin-check/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/autopost-signin-check/ [en-US]",
+          "https://akasammythepuppy.me/changelog/autopost-signin-check/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/autopost-signin-check/",
+        "ogTitle": "Autopost checks its Bluesky sign-in before the first post",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/autopost-tiktok-cards/": {
         "title": "Autopost can send TikTok photo cards | Sammy",
         "description": "A text post marked for TikTok is drawn as a photo card at build time and sent through a separate TikTok posting connection, private until TikTok audits the app.",
@@ -1699,6 +1734,41 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/creator-site-foundation/",
         "ogTitle": "Creator site foundation | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/dec-18-layout-overlap/": {
+        "title": "December 18 layout: photos and cards no longer overlap",
+        "description": "Home photos and cards no longer overlap on the restored December 18 layout; two headings sit under their labels again.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/dec-18-layout-overlap/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/dec-18-layout-overlap/ [en-US]",
+          "https://akasammythepuppy.me/changelog/dec-18-layout-overlap/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/dec-18-layout-overlap/",
+        "ogTitle": "December 18 layout: photos and cards no longer overlap",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -9519,6 +9589,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/autopost-signin-check/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/autopost-tiktok-cards/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -9562,6 +9638,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/creator-site-foundation/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/dec-18-layout-overlap/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

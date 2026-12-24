@@ -56,3 +56,6 @@
 /* After a page hero (the blog and changelog indexes) the list needs no room for the fixed header:
    the hero already clears it, and the extra 138px left an empty band. */
 .page-hero+.content-index{padding-block:clamp(1.75rem,3.5vw,2.75rem) clamp(2.5rem,5vw,4rem)}
+/* At 320px the 2.6rem floor left 288px for a title's longest word, and "PearConnect's" broke
+   mid-word (test-text-fit.mjs). Narrow phones get a smaller floor. */
+@media(max-width:24rem){.content-article header h1{font-size:2.15rem}}

@@ -11,7 +11,7 @@ This file covers the creator site at `https://akasammythepuppy.me/`. Prefer the 
 - [Projects and content](https://akasammythepuppy.me/work.md): Streaming, VRChat avatar portfolio, software development, community projects, and music experiments.
 - [Community](https://akasammythepuppy.me/community.md): Mello Zone platform model, Discord and VRChat presence, community standards, events, and editorial feed.
 - [Schedule](https://akasammythepuppy.me/schedule.md): Public stream and community-event planning information in America/New_York.
-- [Live status](https://akasammythepuppy.me/live.md): Current Twitch live state, canonical watch page, and stream-discovery route.
+- [Live status](https://akasammythepuppy.me/live.md): Current TikTok and Twitch live state, the regular TikTok LIVE schedule (Wednesday and Friday, 9 PM Eastern), canonical watch page, and stream-discovery route.
 - [Connect](https://akasammythepuppy.me/connect.md): Canonical directory of Sammy's official public profiles and contact routes.
 - [Press and media reference](https://akasammythepuppy.me/press.md): Copy-ready bios, official names, projects, profiles, media assets, credit guidance, and interview contact. The canonical HTML page is /press/.
 - [Active media kit](https://akasammythepuppy.me/media-kit/): Dated platform metrics, available audience counts, recent content, and collaboration links. Counts are not unique people; unavailable analytics are not zero. [Metrics JSON](https://akasammythepuppy.me/assets/data/media-kit.json) includes per-metric observation dates and current/stale flags.
@@ -48,10 +48,10 @@ The canonical HTML pages below are statically rendered. Software references iden
 
 ## Optional
 
-- [Twitch](https://www.twitch.tv/akasammythepuppy): Primary livestream profile.
+- [Twitch](https://www.twitch.tv/akasammythepuppy): Official Twitch channel for occasional streams.
 - [Kick](https://kick.com/akasammythepuppy): Additional livestream profile.
 - [YouTube](https://www.youtube.com/@akasammythepuppy): Videos, music, and longer creator experiments.
-- [TikTok primary](https://www.tiktok.com/@akasammythepuppy): Primary short-form creator profile.
+- [TikTok primary](https://www.tiktok.com/@akasammythepuppy): Main live home (TikTok LIVE every Wednesday and Friday at 9 PM Eastern) and primary short-form creator profile.
 - [TikTok secondary](https://www.tiktok.com/@alphapupsammy): Secondary short-form creator profile.
 - [Instagram](https://www.instagram.com/akasammythepuppy): Visual creator profile.
 - [Bluesky](https://bsky.app/profile/akasammythepuppy.me): Public social profile.

@@ -73,8 +73,6 @@ export const CLIENT_STRINGS = [
   '{platform} feed pending',
   'Open my {platform} profile while this source is being connected.',
   'Feed refreshed {time}',
-  // The home page's Show more button on tablets and phones
-  'Show more', 'Show less',
   'A social source may be temporarily unavailable; official profile links remain active.',
   // The Mello Zone article cards
   'Read article',

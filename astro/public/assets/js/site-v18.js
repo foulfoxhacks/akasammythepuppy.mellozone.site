@@ -643,11 +643,28 @@
     const card = renderFeedCard(item); card.classList.add('is-fallback'); return card;
   };
 
-  const renderContainerFeed = (container, items) => {
+  // The home row, as the build draws it (renderSocialHome in src/lib/feed-render.js): the shown
+  // platforms, home ones first, and each platform's newest post that is not a cross-post of a card
+  // already in the row.
+  const homePlatforms = (sources) => {
+    const all = ['tiktok', 'instagram', 'bluesky', 'youtube', 'facebook'];
+    const shown = sources && typeof sources === 'object'
+      ? all.filter((platform) => sources[platform] && (sources[platform].shown ?? sources[platform].configured))
+      : ['tiktok', 'instagram', 'bluesky'];
+    return [...new Set(['tiktok', 'instagram', 'bluesky', ...all])].filter((platform) => shown.includes(platform)).slice(0, 3);
+  };
+  const storyKey = (item) => String(item?.title || item?.text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 60);
+
+  const renderContainerFeed = (container, items, sources) => {
     const limit = Math.max(1, Math.min(12, Number(container.dataset.feedLimit || 6)));
     if (container.dataset.feedMode === 'one-per-source') {
-      const platforms = ['tiktok', 'instagram', 'bluesky'];
-      const selected = platforms.map((platform) => items.find((item) => item.platform === platform));
+      const platforms = homePlatforms(sources);
+      const selected = [];
+      for (const platform of platforms) {
+        const own = items.filter((item) => item.platform === platform);
+        const taken = new Set(selected.filter(Boolean).map(storyKey));
+        selected.push(own.find((item) => !taken.has(storyKey(item))) || own[0] || null);
+      }
       container.replaceChildren(...selected.map((item, i) => item ? renderFeedCard(item) : renderSourceFallback(platforms[i])));
       return;
     }
@@ -663,7 +680,7 @@
       .then((response) => { if (!response.ok) throw new Error('Social feed cache unavailable'); return response.json(); })
       .then((data) => {
         const items = Array.isArray(data.items) ? data.items : [];
-        feedContainers.forEach((container) => renderContainerFeed(container, items));
+        feedContainers.forEach((container) => renderContainerFeed(container, items, data.sources));
         if (data.generatedAt) {
           const generated = new Date(data.generatedAt);
           if (!Number.isNaN(generated.getTime())) {
@@ -802,38 +819,6 @@
       communityBlogObserver.observe(communityBlogContainers[0]);
     }
   }
-
-  // "Show more" on the home page's long sections, on tablets, phones and screens under 800px tall
-  // (site-home-v19.css).
-  // A section keeps its heading, first paragraph, status line and buttons in view; the other
-  // paragraphs, the quote and the skills list wait behind the button. Everything stays in the HTML,
-  // and a wider window, or no JavaScript, shows it all.
-  const readMoreViewport = window.matchMedia('(max-width: 64rem), (max-height: 50rem)');
-  document.querySelectorAll('[data-read-more]').forEach((box, index) => {
-    const paragraphs = [...box.children].filter((el) => el.tagName === 'P' && !el.matches('.feed-kicker, [data-discord-stats], .feed-updated'));
-    const parts = [...paragraphs.slice(1), ...box.querySelectorAll(':scope > .plain-link-list')];
-    if (!parts.length) return;
-    const id = box.id || `read-more-${index + 1}`;
-    box.id = id;
-    parts.forEach((part) => part.setAttribute('data-more-part', ''));
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'read-more-toggle';
-    button.setAttribute('aria-controls', id);
-    const set = (collapsed) => {
-      box.toggleAttribute('data-collapsed', collapsed);
-      button.setAttribute('aria-expanded', String(!collapsed));
-      button.textContent = collapsed ? say('Show more') : say('Show less');
-    };
-    button.addEventListener('click', () => {
-      const collapsed = !box.hasAttribute('data-collapsed');
-      set(collapsed);
-      if (collapsed) box.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
-    });
-    paragraphs[0].after(button);
-    set(readMoreViewport.matches);
-    readMoreViewport.addEventListener('change', (event) => set(event.matches));
-  });
 
   // Generic horizontal carousels. Controls can be inside the carousel or in the
   // immediately preceding heading row.

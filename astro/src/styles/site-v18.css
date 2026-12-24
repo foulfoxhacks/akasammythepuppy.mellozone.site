@@ -589,7 +589,7 @@ main {
 }
 .page-hero {
   position: relative;
-  min-height: 40svh;
+  min-height: 52svh;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -627,7 +627,7 @@ main {
   margin-inline: auto;
 }
 .page-hero-inner {
-  padding-block: clamp(3.5rem, 6vw, 5rem) 2.75rem;
+  padding-block: clamp(5rem, 9vw, 7rem) 3.5rem;
 }
 .breadcrumbs {
   display: flex;
@@ -808,8 +808,7 @@ main {
   .page-hero-inner,
   .page-content,
   .site-footer-inner {
-    /* 16px each side on phones, the blueprint's smallest gutter; 10px crowded the text. */
-    width: min(100% - 2rem, var(--content));
+    width: min(100% - 1.25rem, var(--content));
   }
   .brand-copy strong,
   .brand-word {
@@ -1916,10 +1915,10 @@ button.scene-button:disabled {
 }
 .section-heading {
   max-width: 56rem;
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.8rem;
 }
 .section-heading h2 {
-  max-width: 18ch;
+  max-width: 12ch;
 }
 .section-heading > p {
   max-width: 52rem;
@@ -2719,8 +2718,7 @@ html:not(.js) .footer-cookie-choices {
 }
 .inner-page h1 {
   color: transparent;
-  /* December 2026: capped at 6rem (was 8.8rem), so a page title no longer fills a laptop screen. */
-  font-size: clamp(3.2rem, 6.5vw, 6rem);
+  font-size: clamp(4rem, 9vw, 8.8rem);
   line-height: .84;
   letter-spacing: -.065em;
   text-transform: uppercase;
@@ -2818,7 +2816,7 @@ html:not(.js) .footer-cookie-choices {
 }
 @media (max-width: 58rem) {
   .inner-page h1 {
-    font-size: clamp(2.9rem, 13vw, 5rem);
+    font-size: clamp(3.35rem, 15vw, 6rem);
   }
   .inner-page .page-hero:before,
   .inner-page .about-hero-v11:before,

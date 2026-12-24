@@ -32,7 +32,7 @@
 .press-projects dt{font-weight:700}.press-projects dd{margin:0;color:var(--muted)}
 .press-profile-links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
 .press-note{font-size:.9375rem;color:var(--muted)}
-.press-media{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem;margin-top:1.5rem}
+.press-media{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.5rem}
 .press-media figure{min-width:0}
 .press-media-preview{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:#150c06;border:1px solid var(--reference-line);border-radius:0;overflow:hidden}
 .press-media img{width:100%;height:100%;object-fit:contain}
@@ -42,7 +42,7 @@
 .press-credit{margin:1rem 0;padding:1rem 1.25rem;border-left:3px solid var(--sammy-gold);background:#150c06;overflow-wrap:anywhere}
 .press-contact-link{padding:.85rem 1.2rem;border:1px solid var(--sammy-gold);background:linear-gradient(105deg,#8b451d45,#b8733340,#ff681e24);text-decoration:none!important;display:inline-flex;align-items:center;gap:.5rem;min-height:48px;margin-top:1rem;font-weight:700}
 .press-updated{font-size:.9rem;color:var(--muted);padding-top:1.5rem}
-@media(max-width:640px){.press-intro{grid-template-columns:1fr}.press-intro img{grid-row:1;width:96px;height:96px;justify-self:start;border-radius:50%;box-shadow:none}.press-facts,.press-media{grid-template-columns:1fr;gap:0}.press-media{grid-template-columns:1fr 1fr;gap:1rem}.press-projects>div{grid-template-columns:1fr;gap:.3rem}.press-sheet{width:calc(100% - 2rem);padding-top:calc(var(--header-height) + 1.5rem)}}
+@media(max-width:640px){.press-intro{grid-template-columns:1fr}.press-intro img{grid-row:1;width:96px;height:96px;justify-self:start;border-radius:50%;box-shadow:none}.press-facts,.press-media{grid-template-columns:1fr;gap:0}.press-media{gap:1.5rem}.press-projects>div{grid-template-columns:1fr;gap:.3rem}.press-sheet{width:calc(100% - 2rem);padding-top:calc(var(--header-height) + 1.5rem)}}
 /* Trust and safety pages. */
 .press-section ul,.press-section ol{padding-left:1.25rem;max-width:72ch}
 .press-section li+li{margin-top:.4rem}

@@ -105,10 +105,26 @@ export function socialHomePlatforms(feed) {
     .slice(0, SOCIAL_HOME_PLATFORMS.length);
 }
 
-export function renderSocialHome(feed) {
+// One video is often posted to TikTok, YouTube and Bluesky with the same caption. The home row
+// takes each platform's newest post that is not the same story as a card already in the row, so
+// the three cards are three different things; a platform with nothing else keeps its newest.
+const storyKey = (item) => cleanText(item?.title || item?.text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 60);
+
+export function socialHomeItems(feed) {
   const items = socialItems(feed);
-  return socialHomePlatforms(feed)
-    .map((platform) => items.find((item) => item.platform === platform) || { platform, url: platformUrls[platform] })
+  const chosen = [];
+  for (const platform of socialHomePlatforms(feed)) {
+    const own = items.filter((item) => item.platform === platform);
+    const taken = new Set(chosen.filter(Boolean).map(storyKey));
+    chosen.push(own.find((item) => !taken.has(storyKey(item))) || own[0] || null);
+  }
+  return chosen;
+}
+
+export function renderSocialHome(feed) {
+  const platforms = socialHomePlatforms(feed);
+  return socialHomeItems(feed)
+    .map((item, index) => item || { platform: platforms[index], url: platformUrls[platforms[index]] })
     .map((item) => (item.title || item.text ? renderSocialCard(item) : renderSourceFallback(item.platform || '')))
     .join('');
 }

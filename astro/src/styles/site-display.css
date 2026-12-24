@@ -89,15 +89,6 @@
   filter: drop-shadow(0 0 1.25rem var(--platform-color));
 }
 
-/* The résumé band on /work/ runs the full width of the screen by drawing its own background as a
-   wide box-shadow. The mapping treats any box-shadow as a shadow, so on the light page the band
-   turned light while its extension stayed dark, leaving dark strips in the side margins. The
-   extension takes the band's own light colour; the doubled class outranks the derived rule,
-   which comes later in the bundle. */
-:root[data-theme=light] .work-resume.work-resume {
-  box-shadow: 0 0 0 100vmax #efeae7;
-}
-
 /* Languages. tools/i18n.mjs adds the footer list on translated pages and their English originals,
    once a language is published, and the note on translated legal pages. */
 .footer-languages {

@@ -20,18 +20,6 @@
    home page). It owns only the flow classes and never restyles the header, the footer or another
    page's components. Pages that need something page-specific put it in their batch's
    src/styles/flow-*.css, not here. */
-/* The heading scale applies to every page's main content. Pages set their display headings in a
-   dozen rules of their own, as large as 7rem; scoping this to the one main element every page
-   has (#main-content) outranks them without !important, and leaves the header, footer and
-   panels alone. */
-#main-content h1 {
-  font-size: var(--type-h1);
-  line-height: 1.04;
-}
-#main-content h2 {
-  font-size: var(--type-h2);
-  line-height: 1.12;
-}
 /* Only what pages use today is here: the rhythm, section heads, even grids, cards and the
    "where next" ending. The page header, copy-beside-photo, buttons, questions and long-text parts
    are added back by the batch whose pages first use them (docs/page-flow.md), because
@@ -40,20 +28,9 @@
   --flow-max: 76rem;
   --flow-measure: 42rem;
   --flow-gutter: clamp(1.15rem, 4vw, 3rem);
-  /* Steps of the modernization blueprint's spacing scale (4, 8, 12, 16, 24, 32, 48, 64, 96px) that
-     stylesheets use; tools/test-css-tokens.mjs refuses unused ones, so add a step when it is needed.
-     The flow rhythm below is built from them: sections 32-64px, stacks 24-48px, gaps 16-24px. */
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --flow-section: clamp(var(--space-6), 4.5vw, var(--space-8));
-  --flow-stack: clamp(var(--space-5), 3vw, var(--space-7));
-  --flow-gap: clamp(var(--space-4), 1.6vw, var(--space-5));
-  /* One heading scale for every page: H1 32-64px and H2 26-36px, from 390px to 1536px. */
-  --type-h1: clamp(2rem, 1.25rem + 3.2vw, 4rem);
-  --type-h2: clamp(1.625rem, 1.2rem + 1.1vw, 2.25rem);
+  --flow-section: clamp(4.5rem, 9vw, 7.5rem);
+  --flow-stack: clamp(1.75rem, 3.5vw, 2.75rem);
+  --flow-gap: clamp(.9rem, 1.8vw, 1.4rem);
   --flow-radius: .9rem;
   --flow-ink: #fff7e7;
   --flow-text: #e4d9cb;

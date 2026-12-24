@@ -138,7 +138,7 @@
   max-width: 58rem;
 }
 .community-blog-heading h2 {
-  max-width: 20ch;
+  max-width: 15ch;
 }
 .community-blog-heading .button {
   flex: 0 0 auto;
@@ -209,7 +209,7 @@
   max-width: none;
 }
 .community-page-hero-v10 {
-  min-height: clamp(34rem, 64svh, 46rem);
+  min-height: clamp(42rem, 78svh, 58rem);
   align-items: flex-end;
   background: #07050d;
 }
@@ -263,7 +263,7 @@
 }
 .community-hero-copy h1 {
   max-width: min(7.1em, 100%);
-  font-size: clamp(3.2rem, 6vw, 5.8rem);
+  font-size: clamp(4rem, 8vw, 7.6rem);
   line-height: .9;
   letter-spacing: -.065em;
 }
@@ -297,7 +297,7 @@
   border-bottom: 1px solid var(--line);
 }
 .community-opening-copy h2 {
-  max-width: 20ch;
+  max-width: 14ch;
 }
 .community-opening-quote {
   margin: 0;
@@ -331,7 +331,7 @@
   grid-template-columns: minmax(0, 1.28fr) minmax(20rem, .72fr);
   gap: clamp(2rem, 5vw, 5rem);
   align-items: start;
-  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
 }
 .community-pathways {
   list-style: none;
@@ -344,7 +344,7 @@
   grid-template-columns: 3rem minmax(0, 1fr) auto;
   gap: 1rem 1.3rem;
   align-items: start;
-  padding: clamp(1rem, 2vw, 1.4rem) 0;
+  padding: clamp(1.35rem, 3vw, 2.1rem) 0;
   border-bottom: 1px solid rgba(255, 255, 255, .16);
 }
 .pathway-number {
@@ -462,15 +462,15 @@
 }
 .community-photo-essay-copy {
   width: min(46rem, 100%);
-  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  margin-bottom: clamp(2rem, 5vw, 4rem);
 }
 .community-photo-essay-copy h2 {
-  max-width: 20ch;
+  max-width: 14ch;
 }
 .community-photo-mosaic {
   display: grid;
   grid-template-columns: minmax(15rem, .72fr) minmax(0, 1.28fr);
-  grid-template-rows: repeat(2, clamp(10rem, 16vw, 14rem));
+  grid-template-rows: repeat(2, clamp(12rem, 22vw, 19rem));
   gap: clamp(.6rem, 1.5vw, 1rem);
 }
 .community-photo-mosaic figure {
@@ -523,17 +523,6 @@
   font-size: clamp(.95rem, 1.7vw, 1.15rem);
   line-height: 1.45;
 }
-/* On a wide screen the four moments share the width, rather than running past the edge as if cut off. */
-@media (min-width: 64.01rem) {
-  .community-moment-run span {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .community-moment-run span:last-child {
-    margin-right: 0;
-    border-right: 0;
-  }
-}
 .community-standards {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(20rem, .8fr);
@@ -541,7 +530,7 @@
   padding-block: clamp(1rem, 3vw, 2rem);
 }
 .community-standards-copy h2 {
-  max-width: 18ch;
+  max-width: 12ch;
 }
 .community-standards-copy strong {
   color: #fff;
@@ -629,7 +618,7 @@
     #0b0910;
 }
 .community-blog-editorial .community-blog-card.is-featured .community-blog-media {
-  aspect-ratio: 21 / 9;
+  aspect-ratio: 16 / 9;
 }
 .community-blog-editorial .community-blog-copy {
   padding: .65rem 0 .65rem 1rem;
@@ -638,9 +627,9 @@
   padding: 1.15rem 0 0;
 }
 .community-blog-editorial .community-blog-card.is-featured h3 {
-  max-width: 22ch;
-  font-size: clamp(1.6rem, 2.8vw, 2.4rem);
-  line-height: 1;
+  max-width: 18ch;
+  font-size: clamp(1.8rem, 3.8vw, 3.4rem);
+  line-height: .98;
 }
 .community-future {
   display: grid;
@@ -650,7 +639,7 @@
   border-top: 1px solid var(--line);
 }
 .community-future-copy h2 {
-  max-width: 18ch;
+  max-width: 12ch;
 }
 .community-future-lines {
   list-style: none;
@@ -748,7 +737,7 @@
 }
 @media (max-width: 64rem) {
   .community-page-hero-v10 {
-    min-height: 38rem;
+    min-height: 46rem;
   }
 }
 @media (max-width: 64rem) {
@@ -789,7 +778,7 @@
 @media (max-width: 64rem) {
   .community-photo-mosaic {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: minmax(18rem, 40vw) minmax(11rem, 26vw);
+    grid-template-rows: minmax(24rem, 55vw) minmax(15rem, 34vw);
   }
 }
 @media (max-width: 64rem) {
@@ -818,17 +807,17 @@
 }
 @media (max-width: 48rem) {
   .community-page-content {
-    width: min(100% - 2rem, 82rem);
+    width: min(100% - 1.2rem, 82rem);
   }
 }
 @media (max-width: 48rem) {
   .community-page-hero-v10 {
-    min-height: 34rem;
+    min-height: 44rem;
   }
 }
 @media (max-width: 48rem) {
   .community-hero-copy h1 {
-    font-size: clamp(2.9rem, 13vw, 4.8rem);
+    font-size: clamp(3.35rem, 16vw, 5.5rem);
   }
 }
 @media (max-width: 48rem) {
@@ -875,7 +864,7 @@
   .community-photo-mosaic figure,
   .community-photo-mosaic .community-photo-tall {
     flex: 0 0 86vw;
-    height: min(22rem, 52svh);
+    height: 31rem;
     scroll-snap-align: start;
   }
 }
@@ -888,10 +877,6 @@
   .community-blog-heading {
     align-items: flex-start;
     flex-direction: column;
-  }
-  /* In a column the 32rem basis became a 32rem height, leaving a gap above the buttons. */
-  .community-blog-heading > div:first-child {
-    flex-basis: auto;
   }
 }
 @media (max-width: 48rem) {
@@ -972,18 +957,18 @@
   margin-inline: auto;
 }
 .schedule-hero-inner {
-  min-height: clamp(28rem, 56svh, 40rem);
+  min-height: clamp(34rem, 70svh, 48rem);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: calc(var(--header-height) + 3.5rem) 0 clamp(2.5rem, 5vw, 4rem);
+  padding: calc(var(--header-height) + 5rem) 0 clamp(3rem, 7vw, 5.5rem);
 }
 .schedule-hero-v12 h1,
 .connect-hero-v12 h1 {
   margin: .4rem 0 0;
   color: #fff;
-  font-size: var(--type-h1);
-  line-height: .9;
+  font-size: clamp(4.2rem, 10vw, 9rem);
+  line-height: .84;
   letter-spacing: -.075em;
 }
 .schedule-hero-deck {
@@ -1147,13 +1132,10 @@
   color: #b2a8b5;
   line-height: 1.72;
 }
-/* The wide gap is between the columns only: as a row gap too, it dropped the heading about 110px
-   below its own label on desktop. */
 .schedule-subscribe {
   display: grid;
   grid-template-columns: minmax(17rem, .7fr) minmax(0, 1.3fr);
-  grid-template-rows: auto 1fr;
-  gap: 0 clamp(3rem, 8vw, 7rem);
+  gap: clamp(3rem, 8vw, 7rem);
   align-items: start;
 }
 .schedule-subscribe > .section-kicker,
@@ -1162,7 +1144,7 @@
 }
 .schedule-big-links {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1 / span 3;
   border-top: 1px solid var(--line);
 }
 .schedule-big-links a {
@@ -1239,12 +1221,6 @@
     grid-column: auto;
     grid-row: auto;
   }
-  .schedule-subscribe {
-    grid-template-rows: none;
-  }
-  .schedule-big-links {
-    margin-top: 1.5rem;
-  }
 }
 @media (max-width: 54rem) {
   .schedule-certainty-run article {
@@ -1263,7 +1239,13 @@
   .schedule-v12-content,
   .connect-hero-grid,
   .connect-v12-content {
-    width: min(100% - 2rem, 82rem);
+    width: min(100% - 1.2rem, 82rem);
+  }
+}
+@media (max-width: 40rem) {
+  .schedule-hero-v12 h1,
+  .connect-hero-v12 h1 {
+    font-size: clamp(3.8rem, 18vw, 6rem);
   }
 }
 @media (max-width: 40rem) {
@@ -1323,12 +1305,12 @@
   }
 }
 .live-status-hero {
-  min-height: 60vh;
+  min-height: 72vh;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(280px, .75fr);
   align-items: center;
   gap: clamp(2rem, 6vw, 6rem);
-  padding: calc(var(--header-height) + clamp(1.5rem, 3vw, 2.5rem)) clamp(1.2rem, 5vw, 5.5rem) clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(7rem, 12vw, 11rem) clamp(1.2rem, 5vw, 5.5rem) clamp(4rem, 8vw, 7rem);
   max-width: 1500px;
   margin: 0 auto;
 }
@@ -1344,7 +1326,7 @@
   container-type: inline-size;
 }
 .inner-page .live-status-copy h1 {
-  font-size: min(clamp(3.2rem, 6.5vw, 6rem), 23cqi);
+  font-size: min(clamp(4rem, 9vw, 8.8rem), 23cqi);
 }
 @media (max-width: 58rem) {
   .inner-page .live-status-copy h1 {
@@ -1364,7 +1346,7 @@
 }
 .live-status-visual img {
   width: 100%;
-  max-height: min(650px, calc(100svh - var(--header-height) - 6rem));
+  max-height: 650px;
   object-fit: cover;
   border-radius: 2rem;
 }
@@ -1395,20 +1377,11 @@
 }
 .live-watch-player {
   aspect-ratio: 16 / 9;
-  width: 100%;
-  max-width: calc((100svh - var(--header-height) - 7rem) * 16 / 9);
-  margin-inline: auto;
   display: grid;
   place-items: center;
   background:
     radial-gradient(circle at 50% 45%, rgba(255, 104, 30, .22), transparent 60%),
     #0d0805;
-}
-/* The load button stays a centred button inside the player; the phone rule that stretches
-   scene buttons to the full width made it touch both edges. */
-.live-watch-player .scene-button {
-  width: auto;
-  max-width: calc(100% - 2rem);
 }
 .live-watch-player iframe,
 .live-watch-chat iframe {
@@ -1443,7 +1416,7 @@
 }
 @media (max-width: 760px) {
   .live-status-visual img {
-    max-height: 34svh;
+    max-height: 48vh;
   }
 }
 .inner-page .live-status-visual {
@@ -1474,61 +1447,4 @@
 }
 .community-page-content > .page-section + .page-section {
   padding-top: clamp(2.5rem, 4vw, 4rem);
-}
-/* On a phone the three community posts are one swipeable row, like the home page's feed,
-   instead of three stacked cards. */
-@media (max-width: 42rem) {
-  .community-blog-editorial .community-blog-grid {
-    grid-auto-flow: column;
-    grid-auto-columns: 84%;
-    grid-template-columns: none;
-    gap: .75rem;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    padding-bottom: .75rem;
-  }
-  .community-blog-editorial .community-blog-card,
-  .community-blog-editorial .community-blog-card.is-featured {
-    grid-template-columns: 1fr;
-    align-content: start;
-    margin: 0;
-    scroll-snap-align: start;
-  }
-  .community-blog-editorial .community-blog-card .community-blog-media {
-    aspect-ratio: 21 / 9;
-    min-height: 0;
-  }
-  .community-blog-editorial .community-blog-copy {
-    padding: .85rem 0 0;
-  }
-}
-/* On a tablet the three posts sit side by side, each picture above its text, instead of three
-   full-width pictures stacked. */
-@media (min-width: 42.01rem) and (max-width: 64rem) {
-  .community-blog-editorial .community-blog-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 1.25rem;
-  }
-  .community-blog-editorial .community-blog-card,
-  .community-blog-editorial .community-blog-card.is-featured {
-    grid-row: auto;
-    grid-template-columns: 1fr;
-    align-content: start;
-    margin: 0;
-    padding-right: 0;
-  }
-  .community-blog-editorial .community-blog-card .community-blog-media,
-  .community-blog-editorial .community-blog-card.is-featured .community-blog-media {
-    aspect-ratio: 4 / 3;
-    min-height: 0;
-  }
-  .community-blog-editorial .community-blog-copy,
-  .community-blog-editorial .community-blog-card.is-featured .community-blog-copy {
-    padding: .85rem 0 0;
-  }
-  .community-blog-editorial .community-blog-card.is-featured h3 {
-    font-size: 1.25rem;
-  }
 }

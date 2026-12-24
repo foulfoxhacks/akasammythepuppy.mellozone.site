@@ -3566,6 +3566,41 @@
           "WebSite"
         ]
       },
+      "/changelog/restore-home-layout/": {
+        "title": "Home and inner pages restored to the December 18 layout",
+        "description": "The December 18–24 section shrinking is undone. The home feed no longer repeats a cross-posted video, and Watch me live points to TikTok LIVE.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/restore-home-layout/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/restore-home-layout/ [en-US]",
+          "https://akasammythepuppy.me/changelog/restore-home-layout/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/restore-home-layout/",
+        "ogTitle": "Home and inner pages restored to the December 18 layout",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/robots-training-crawlers/": {
         "title": "robots.txt now keeps training crawlers out | Sammy",
         "description": "The robots.txt group for AI training and bulk-dataset crawlers now disallows the site, matching the file's stated policy.",
@@ -9049,14 +9084,14 @@
     "discovery": {
       "robots.txt": "9095839073059dd3",
       "video-sitemap.xml": "737e562de1bb751e",
-      "llms.txt": "0ad80c91f8a38fc2",
+      "llms.txt": "a4bc2d233d682a8c",
       ".well-known/security.txt": "376e5474f88c71a3",
       "index.md": "c9f8ddf2a001ec3c",
       "about.md": "0c1895f5d1a19750",
       "work.md": "cff5bf299af5521a",
       "community.md": "8dcf79528d3a6f3f",
-      "schedule.md": "62e94b4462bfa06b",
-      "live.md": "99c05ae991fbc601",
+      "schedule.md": "013bdf663fa760ea",
+      "live.md": "cbd3bb8c15f7f7f2",
       "connect.md": "a4bcf754374f0dec",
       "press.md": "e48911352094a63c"
     },
@@ -9664,6 +9699,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/report-form-groundwork/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/restore-home-layout/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

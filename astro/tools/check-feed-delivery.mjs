@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {FEEDS, PROJECT_ROOT, PUBLIC_ROOT, assetPath, digest} from './feed-contract.mjs';
 import {siteFetch} from './lib/http.mjs';
-import {socialHomePlatforms} from '../src/lib/feed-render.js';
+import {socialHomeItems} from '../src/lib/feed-render.js';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#39;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 export function visibleItems(name, data) {
@@ -13,7 +13,7 @@ export function visibleItems(name, data) {
   return name === 'community' ? data.items.slice(0, 3)
     // The page renders the newest post of each platform in the home row (renderSocialHome), since
     // the page-flow rework of 2026-12-01; since 2026-12-05 that row holds only shown platforms.
-    : socialHomePlatforms(data).map(platform => data.items.find(item => item.platform === platform)).filter(Boolean);
+    : socialHomeItems(data).filter(Boolean);
 }
 export function verifyRendered(name, data, html) {
   if (name === 'live') {

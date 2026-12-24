@@ -194,12 +194,12 @@ main [id] {
   --zone-two: var(--violet);
 }
 .hero-scene {
-  /* The opening is as tall as its content, like every later section (src/styles/site-flow.css).
-     It once filled 88% and then 74% of the screen; the modernization blueprint drops the forced
-     height so the name, introduction and first actions sit together near the top. */
+  /* The opening still fills most of the first screen; every later section sits at its own height
+     with the same rhythm (src/styles/site-flow.css), so the page reads as one continuous story. */
+  min-height: 88svh;
   display: grid;
   align-items: center;
-  padding: calc(var(--header-height) + var(--space-6)) clamp(1.25rem, 7vw, 7rem) var(--space-8);
+  padding: calc(var(--header-height) + 4.5rem) clamp(1.25rem, 7vw, 7rem) clamp(4rem, 8vh, 7rem);
   background: #050302;
 }
 .creator-scene.hero-scene:before {
@@ -448,15 +448,10 @@ main [id] {
   letter-spacing: .025em;
 }
 .hero-content h1 {
-  /* The title's two lines are its two spans. A width in ch (8.5ch here and 9ch in
-     src/lib/layout-safety.ts, sized for the old 7rem title) left "FEMBOY" too narrow a line once
-     the shared heading scale set the size, and the word broke in the middle; the column's width
-     lets each line hold its own words. */
-  max-width: 100%;
+  max-width: 8.5ch;
   margin: 0;
   color: #fff;
-  /* Bound by the screen's height as well as its width, so a 720px-tall laptop sees the buttons. */
-  font-size: clamp(3rem, min(7vw, 12svh), 7rem);
+  font-size: clamp(4rem, 8.9vw, 8.9rem);
   font-weight: 950;
   line-height: .82;
   letter-spacing: -.075em;
@@ -635,8 +630,8 @@ main [id] {
 .scene-copy h2,
 .links-content h2,
 .feed-heading h2 {
-  max-width: min(8em, 100%);
-  margin: 0 0 .85rem;
+  max-width: min(7.1em, 100%);
+  margin: 0 0 1.5rem;
   color: transparent;
   background:
     linear-gradient(
@@ -649,7 +644,7 @@ main [id] {
   background-clip: text;
   /* Capped at 5.6rem: past about 1240px the copy column stops widening while 7.25vw kept
      growing, and "DEVELOPMENT" split at 1440px. */
-  font-size: clamp(2.5rem, 4.2vw, 3.6rem);
+  font-size: clamp(3.7rem, 7.25vw, 5.6rem);
   font-weight: 950;
   line-height: .86;
   letter-spacing: -.065em;
@@ -657,30 +652,30 @@ main [id] {
 }
 .scene-copy > p,
 .links-content > p {
-  max-width: 46rem;
-  margin: 0 0 .8rem;
+  max-width: 42rem;
+  margin: 0 0 1rem;
   color: #ddd8e7;
-  font-size: clamp(.95rem, 1vw, 1.02rem);
-  line-height: 1.65;
+  font-size: clamp(.96rem, 1.12vw, 1.07rem);
+  line-height: 1.78;
 }
 .scene-copy strong {
   color: #fff;
 }
 .scene-quote {
-  margin-top: .3rem !important;
-  padding: .6rem 0 .6rem 1rem;
+  margin-top: .4rem !important;
+  padding: 1rem 0 1rem 1rem;
   border-left: 2px solid var(--zone);
   color: #fff !important;
   font-weight: 760;
 }
 .scene-button {
   width: min(100%, 22rem);
-  min-height: 3rem;
+  min-height: 3.55rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 1rem;
+  margin-top: 1.3rem;
   padding: .78rem 1.1rem;
   border: 1px solid rgba(255, 200, 87, .58);
   background:
@@ -807,7 +802,7 @@ main [id] {
 .plain-link-list a {
   display: grid;
   gap: .15rem;
-  padding: .7rem 0;
+  padding: .88rem 0;
   border-bottom: 1px solid var(--line);
   color: #fff;
   text-decoration: none;
@@ -846,7 +841,7 @@ main [id] {
 .feed-shell {
   width: min(100% - 2 * clamp(1.5rem, 4vw, 4.5rem), var(--content));
   margin-inline: auto;
-  padding-block: clamp(1.75rem, 3vw, 2.75rem);
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
 }
 .feed-heading {
   display: grid;
@@ -856,7 +851,6 @@ main [id] {
 }
 .feed-heading h2 {
   grid-row: 1 / span 4;
-  max-width: min(11em, 100%);
   margin-bottom: 0;
 }
 .feed-heading > p {
@@ -878,7 +872,7 @@ main [id] {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
-  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
   background: #b873334d;
 }
 .social-feed-fallback {
@@ -932,7 +926,7 @@ main [id] {
 }
 .feed-card-media {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: #100805;
 }
@@ -999,8 +993,7 @@ main [id] {
   backdrop-filter: blur(8px);
 }
 .feed-card-body {
-  /* Enough for a two-line title, three lines of text and the date row; 13rem left an empty band. */
-  min-height: 9.5rem;
+  min-height: 13rem;
   display: flex;
   flex-direction: column;
   padding: 1rem 1.05rem 1.15rem;
@@ -1044,7 +1037,7 @@ main [id] {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem 2rem;
-  margin-top: 1.1rem;
+  margin-top: 1.6rem;
 }
 .feed-footer .scene-button {
   margin-top: 0;
@@ -1059,7 +1052,7 @@ main [id] {
   min-height: 0;
   display: grid;
   align-items: center;
-  padding: clamp(3rem, 5vw, 4.5rem) clamp(1.25rem, 7vw, 7rem);
+  padding: clamp(4rem, 7vw, 6rem) clamp(1.25rem, 7vw, 7rem);
 }
 .links-backdrop img {
   object-position: center 37%;
@@ -1176,49 +1169,38 @@ main [id] {
 .js .scene-copy.reveal.is-visible > *:nth-child(n+6) {
   transition-delay: .32s;
 }
-/* The photo and the card sit side by side, the same height, with a gutter between them. Until
-   2026-12-24 the card took columns 5-12 over a photo in columns 1-6, so on wide screens it covered
-   a third of the photo, the photo ran below the card, and both were tilted against each other.
-   They share the feed's width (--content), so every section's edges line up on wide screens. */
+/* The photo and the card start on the same line. The card is usually the taller of the two, so
+   the photo stays in view beside it while the card is read and finishes level with its end.
+   Centring them against each other started the photo about 100px below the card, and a 12vh
+   margin on the card added a second empty band above the section's own padding. */
 @media (min-width: 64.01rem) {
   .split-scene,
   .split-scene.copy-first {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: auto;
-    column-gap: clamp(1.25rem, 2vw, 2rem);
-    align-items: stretch;
-    padding: clamp(1.5rem, 2.5vw, 2.5rem) max(clamp(1.5rem, 4vw, 4.5rem), calc((100% - var(--content)) / 2));
-  }
-  /* The links scene lines up with the feed and the split sections. */
-  .links-scene {
-    padding-inline: max(clamp(1.5rem, 4vw, 4.5rem), calc((100% - var(--content)) / 2));
+    align-items: start;
+    padding: clamp(2.5rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4.5rem);
   }
   .split-scene .scene-visual {
     grid-row: 1;
-    min-height: 24rem;
-    height: auto;
-    box-shadow: 0 2rem 5rem #0000006b;
-  }
-  /* Out of the flow, so the card's text sets the row's height and the portrait fills it, instead
-     of the portrait's own height (about 1,280px at this width) stretching the card. */
-  .split-scene .scene-visual :is(picture, img) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    min-height: 0;
+    height: min(70svh, 46rem);
+    align-self: start;
+    box-shadow: 0 3rem 7rem #0000007a;
   }
   .split-scene .scene-copy {
     grid-row: 1;
-    z-index: 1;
+    z-index: 4;
     min-height: 0;
-    justify-content: center;
-    padding: clamp(1.75rem, 2.6vw, 3rem);
+    align-self: start;
+    padding: clamp(2.5rem, 4vw, 4.25rem);
     border: 1px solid rgba(255, 200, 87, .16);
-    box-shadow: 0 2rem 5rem #0000006b;
+    box-shadow: 0 2rem 6rem #00000094;
   }
-  /* Five columns of photo and seven of copy, so each section still fits about one screen. */
   .split-scene.media-first .scene-visual {
-    grid-column: 1 / 6;
+    grid-column: 1 / 8;
   }
   .split-scene.media-first .scene-copy {
     grid-column: 6 / 13;
@@ -1228,54 +1210,17 @@ main [id] {
     order: initial;
   }
   .split-scene.copy-first .scene-visual {
-    grid-column: 8 / 13;
+    grid-column: 6 / 13;
     order: initial;
   }
-  .home-skills-preview {
-    max-width: none;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 1.25rem;
+  .split-scene:nth-of-type(2n) .scene-visual {
+    transform: rotate(-1.1deg);
   }
-  /* The wider copy column lets a heading take two lines instead of three. */
+  .split-scene:nth-of-type(odd) .scene-visual {
+    transform: rotate(.9deg);
+  }
   .split-scene .scene-copy h2 {
-    max-width: min(12em, 100%);
-  }
-  /* The feed's label sat at the top of the right column while its heading sank to the bottom of
-     the left one. The label now heads the left column, and the intro starts level with the
-     heading. */
-  .feed-heading {
-    align-items: start;
-  }
-  .feed-heading .feed-kicker {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .feed-heading h2 {
-    grid-column: 1;
-    grid-row: 2 / span 3;
-  }
-  .feed-heading > p:nth-of-type(2) {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .feed-heading > p:nth-of-type(3) {
-    grid-column: 2;
-    grid-row: 3;
-  }
-  /* On a short laptop screen site-v18.js adds Show more after the intro; it goes under the intro,
-     not into the free cell at the top of the right column. */
-  .feed-heading > .read-more-toggle {
-    grid-column: 2;
-    grid-row: 4;
-    justify-self: start;
-  }
-}
-/* A laptop screen under 800px tall: the feed's posts get a wider crop, so the row fits with the
-   heading above it. */
-@media (min-width: 64.01rem) and (max-height: 50rem) {
-  .feed-card-media {
-    aspect-ratio: 21 / 9;
+    margin-left: clamp(-2.5rem, -2vw, -1rem);
   }
 }
 @media (max-width: 64rem) {
@@ -1306,14 +1251,12 @@ main [id] {
   /* Stacked, a portrait photo at full width ran to 1820px tall on a 1024px screen. */
   .scene-visual {
     min-height: 0;
-    height: min(38svh, 24rem);
+    height: min(72svh, 44rem);
     clip-path: polygon(0 0, 94% 0, 100% 7%, 100% 100%, 0 100%);
   }
-  /* Sized by its copy: a 70svh floor and 6.5rem of padding left a screen of empty card around
-     short sections on a tablet. */
   .scene-copy {
-    min-height: 0;
-    padding: clamp(2rem, 5vw, 3rem) clamp(1.25rem, 6vw, 3rem);
+    min-height: 70svh;
+    padding: 6.5rem clamp(1.25rem, 6vw, 3rem);
   }
   .feed-shell {
     width: min(100% - 2 * clamp(1.25rem, 6vw, 3rem), var(--content));
@@ -1325,27 +1268,14 @@ main [id] {
   .feed-heading h2 {
     grid-row: auto;
   }
-  /* A swipeable row instead of a stack, so the three posts take one card's height. */
   .social-feed-grid {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(16rem, 44%);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-  }
-  .social-feed-grid > * {
-    scroll-snap-align: start;
-  }
-  .social-feed-fallback {
-    grid-column: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 42rem) {
   .hero-scene {
     align-items: end;
-    padding: calc(var(--header-height) + 2.25rem) 1.15rem 3.25rem;
+    padding: calc(var(--header-height) + 3rem) 1.15rem 4.8rem;
   }
   .hero-backdrop img {
     object-position: center 36%;
@@ -1369,7 +1299,7 @@ main [id] {
     opacity: .7;
   }
   .hero-content h1 {
-    font-size: clamp(2.9rem, 14vw, 4.6rem);
+    font-size: clamp(3.3rem, 16vw, 5.3rem);
   }
   .hero-content h1 span:nth-child(2) {
     margin-left: 0;
@@ -1380,22 +1310,23 @@ main [id] {
   .creator-tagline {
     font-size: .78rem;
   }
-  /* A 2:1 band on a phone (it was 4:5, then square), so a section's heading, first paragraph and
-     button share one screen with its photo; each section's --focus-y keeps the faces in frame. */
   .scene-visual {
     min-height: 0;
     height: auto;
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 4 / 5;
+  }
+  .scene-visual-landscape {
+    aspect-ratio: 1 / 1;
   }
   .scene-copy {
     min-height: auto;
-    padding: 1.75rem 1.2rem 2rem;
+    padding: 4.7rem 1.2rem 5rem;
   }
   /* 15vw put "DEVELOPMENT" past the column on phones; 12.5vw keeps it whole down to 320px. */
   .scene-copy h2,
   .links-content h2,
   .feed-heading h2 {
-    font-size: clamp(2.1rem, 9.5vw, 3.4rem);
+    font-size: clamp(2.3rem, 12.5vw, 5.2rem);
   }
   .scene-copy > p,
   .links-content > p {
@@ -1407,16 +1338,16 @@ main [id] {
   }
   .feed-shell {
     width: min(100% - 2.4rem, var(--content));
-    padding-block: 2rem;
+    padding-block: 5.5rem;
   }
   .social-feed-grid {
-    grid-auto-columns: 84%;
+    grid-template-columns: 1fr;
   }
   .feed-card-media {
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 16 / 10;
   }
   .links-scene {
-    padding: 2.25rem 1.2rem 2.5rem;
+    padding: 3.5rem 1.2rem 4rem;
   }
   .links-shade {
     background:
@@ -1429,35 +1360,6 @@ main [id] {
   .feed-footer {
     align-items: flex-start;
     flex-direction: column;
-  }
-}
-/* "Show more" on tablets, phones and screens under 800px tall (site-v18.js): a long section shows its heading, first paragraph
-   and buttons, and the rest waits behind the button. The text is in the HTML either way, and
-   without JavaScript nothing is hidden. */
-.read-more-toggle {
-  display: none;
-}
-@media (max-width: 64rem), (max-height: 50rem) {
-  [data-read-more][data-collapsed] [data-more-part] {
-    display: none;
-  }
-  .read-more-toggle {
-    min-height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    margin: .1rem 0 .4rem;
-    padding: .4rem 0;
-    border: 0;
-    background: none;
-    color: #ffc857;
-    font: inherit;
-    font-size: .86rem;
-    font-weight: 850;
-    letter-spacing: .02em;
-    text-decoration: underline;
-    text-underline-offset: .25em;
-    cursor: pointer;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -17,6 +17,7 @@
 
 import { ANDROID_TICKER_DEADLINE, renderDisplaySettings, renderDisplayToggle } from './display-preferences';
 import { SOCIAL_LINKS } from './social-links';
+import siteMenu from '../data/site-menu.json';
 
 export const SITE = 'https://akasammythepuppy.me';
 export const AUTHOR = 'Sammy The Femboy Puppy';
@@ -30,53 +31,34 @@ export const KOFI_EMBED = 'https://ko-fi.com/akasammythepuppy/?hidefeed=true&wid
 export const WIDGETBOT_EMBED = 'https://e.widgetbot.io/channels/1483048984745345099/1483050374616317963';
 export const LOGO = { src: '/assets/images/site-logo-96.webp', width: 96, height: 96, alt: 'Sammy The Femboy Puppy fox logo' };
 
+// The navigation itself is data: src/data/site-menu.json, which the admin console's menu builder
+// edits and commits (worker/src/site-menu.js checks every save, so the canonical routes can never
+// be dropped). This module stays the one place that renders it.
+type MenuLink = { href: string; label: string };
+const links = (list: ReadonlyArray<MenuLink>) => list.map(({ href, label }) => [href, label] as const);
+
 /** The primary navigation, in order. Also the spine of the footer navigation. The header shows the
  * first NAV_SPLIT entries left of Sammy's name and the rest, with Join Discord, to the right. */
-export const PRIMARY_NAV: ReadonlyArray<readonly [string, string]> = [
-  ['/about/', 'About'],
-  ['/work/', 'Work'],
-  ['/projects/', 'Projects'],
-  ['/community/', 'Community'],
-  ['/schedule/', 'Schedule'],
-  ['/live/', 'Live'],
-  ['/connect/', 'Connect']
-];
+export const PRIMARY_NAV: ReadonlyArray<readonly [string, string]> = links(siteMenu.primary);
 
-export const NAV_SPLIT = 4;
-
-/** Footer-only destinations, appended after the primary navigation. */
-export const FOOTER_EXTRA_NAV: ReadonlyArray<readonly [string, string]> = [
-  ['/press/', 'Press'],
-  ['/media-kit/', 'Media kit'],
-  ['/blog/', 'Blog'],
-  ['/changelog/', 'Changelog'],
-  ['/now/', 'Now'],
-  ['/avatars/', 'Avatars'],
-  ['/buttons/', 'Buttons'],
-  ['/guestbook/', 'Guestbook']
-];
+export const NAV_SPLIT = siteMenu.split;
 
 /**
- * The same destinations as FOOTER_NAV, in three columns so the footer reads as grouped paths
- * rather than one long line, in the order of the header and then the footer-only pages. Seventeen
- * links split six, six and five, so no column runs two links longer than another. The groups
- * carry no headings — the order and the wrapping say enough, and a heading would be a new visible
- * string on every page in every language.
+ * The footer navigation in columns, so the footer reads as grouped paths rather than one long
+ * line: Home, the header's pages, then the footer-only pages. The groups carry no headings: the
+ * order and the wrapping say enough, and a heading would be a new visible string on every page in
+ * every language.
  */
-export const FOOTER_NAV_GROUPS: ReadonlyArray<ReadonlyArray<readonly [string, string]>> = [
-  [['/', 'Home'], ...PRIMARY_NAV.slice(0, 5)],
-  [...PRIMARY_NAV.slice(5), ...FOOTER_EXTRA_NAV.slice(0, 4)],
-  [...FOOTER_EXTRA_NAV.slice(4), [COMMUNITY_SITE, 'Mello Zone'] as const]
-];
+export const FOOTER_NAV_GROUPS: ReadonlyArray<ReadonlyArray<readonly [string, string]>> = siteMenu.footer.map(links);
 
 export const FOOTER_NAV: ReadonlyArray<readonly [string, string]> = FOOTER_NAV_GROUPS.flat();
 
+/** Footer-only destinations on this site: the footer links that aren't Home or in the header. */
+export const FOOTER_EXTRA_NAV: ReadonlyArray<readonly [string, string]> = FOOTER_NAV
+  .filter(([href]) => href.startsWith('/') && href !== '/' && !PRIMARY_NAV.some(([primary]) => primary === href));
+
 /** Policy pages, linked beside the copyright line rather than in the footer navigation. */
-export const LEGAL_NAV: ReadonlyArray<readonly [string, string]> = [
-  ['/privacy/', 'Privacy'],
-  ['/terms/', 'Terms'],
-  ['/trust/', 'Trust']
-];
+export const LEGAL_NAV: ReadonlyArray<readonly [string, string]> = links(siteMenu.legal);
 
 /**
  * The machine-readable files, linked as ordinary anchors from every footer so a crawler that
@@ -125,9 +107,14 @@ function renderAndroidTicker() {
     + `<button aria-label="Hide the Keep Android Open message" class="android-ticker-button" data-android-ticker-close type="button">${TICKER_CLOSE_ICON}</button></div>`;
 }
 
+// Menu labels and addresses come from site-menu.json, so they are escaped as they are written.
+// The labels the site has today contain nothing to escape, so the markup is unchanged.
+const escapeText = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const escapeAttribute = (value: string) => escapeText(value).replaceAll('"', '&quot;');
+
 function navItem([href, label]: readonly [string, string], activePath?: string, currentKind: 'page' | 'location' = 'page') {
   const current = activePath && href === activePath ? ` aria-current="${currentKind}"` : '';
-  return `<li><a${current} href="${href}">${label}</a></li>`;
+  return `<li><a${current} href="${escapeAttribute(href)}">${escapeText(label)}</a></li>`;
 }
 
 // Hidden until site-v18.js finds a fresh live snapshot, so a page that cannot check says nothing.
@@ -222,7 +209,7 @@ export function renderSiteFooter({ activePath, sectionPath }: FooterOptions = {}
     let current = '';
     if (activePath && href === activePath) current = ' aria-current="page"';
     else if (sectionPath && href === sectionPath) current = ' aria-current="location"';
-    return `<a${current} href="${href}">${label}</a>`;
+    return `<a${current} href="${escapeAttribute(href)}">${escapeText(label)}</a>`;
   };
   return [
     // Rows, each full width: the name with the profile icons, the page links, the languages with

@@ -9,6 +9,7 @@ import State from '../../components/State.astro';
 import { backendJson } from '../../lib/backend.js';
 import { day, plural, when } from '../../lib/format.js';
 import { COLLECTION_LABELS, STATUSES, entryStatus, filterLibrary, filterQuery, readFilters } from '../../lib/library.js';
+import { BULK_ACTIONS, BULK_MAX, REVIEW_STATES, entryPath, listTags, listViews, reviewStates, tagsByFile } from '../../../../astro/worker/src/content-workflow.js';
 
 import { categoriesFor } from '../../../../astro/worker/src/entries.js';
 const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
@@ -18,11 +19,28 @@ const REPOSITORY = 'https://github.com/foulfoxhacks/akasammythepuppy.mellozone.s
 const DONE = /^(Published “.{1,200}”\. The site rebuilds in about two minutes\.|Saved “.{1,200}” as a draft\. It isn’t on the site\.|Scheduled “.{1,200}” for [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M New York time\. It stays a draft until then\.)$/;
 const returned = Astro.url.searchParams.get('message') ?? '';
 const message = DONE.test(returned) ? returned : null;
-const TAGS = { published: 'ok', draft: 'warn', scheduled: 'soon', unbuilt: 'bad' };
+const TAGS = { published: 'ok', draft: 'warn', in_review: 'soon', approved: 'ok', scheduled: 'soon', unbuilt: 'bad' };
+// The workflow pages come back here with a fixed code; only these sentences are shown.
+const DONE_CODES = { 'view-saved': 'View saved.', 'view-deleted': 'View deleted.' };
+const doneCode = DONE_CODES[Astro.url.searchParams.get('done') ?? ''] ?? null;
 
 let report = null;
 let failed = false;
 try { ({ report } = await backendJson(env, Astro.request, '/report')); } catch { failed = true; }
+// Review states, tags and saved views live in D1 (migration 0014). Without them the library still
+// works, as before, and says what's missing.
+const db = env.SITE_DB;
+const login = Astro.locals.identity.login;
+const [reviews, tagList, tagMap, views] = await Promise.all([
+  reviewStates(db).catch(() => ({ missing: true, byFile: new Map() })),
+  listTags(db).catch(() => ({ missing: true, tags: [] })),
+  tagsByFile(db).catch(() => new Map()),
+  db ? listViews(db, login).catch(() => ({ missing: true, views: [] })) : { missing: true, views: [] }
+]);
+const workflowMissing = reviews.missing || tagList.missing || views.missing;
+const context = { reviews: reviews.byFile, tags: tagMap };
+const tagLabel = new Map(tagList.tags.map((tag) => [tag.slug, tag.label]));
+const reviewOfEntry = (entry) => reviews.byFile.get(entryPath(entry.file)) ?? null;
 const blog = report?.content?.blog ?? [];
 const changelog = report?.content?.changelog ?? [];
 const filters = readFilters(Astro.url.searchParams);
@@ -32,7 +50,7 @@ const collectionHref = (options = {}) => '/admin/content' + filterQuery({ ...sco
 const title = COLLECTION_LABELS[collection] ?? 'Content';
 const collectionOptions = Object.entries(COLLECTION_LABELS).filter(([key]) => !collection || key === collection);
 const all = collection === 'blog' ? blog : collection === 'changelog' ? changelog : [...blog, ...changelog];
-const drafts = all.filter((entry) => entryStatus(entry) === 'draft').length;
+const drafts = all.filter((entry) => entry.draft && !entry.publishAt).length;
 const scheduled = all.filter((entry) => entryStatus(entry) === 'scheduled').length;
 const notes = all.filter((entry) => entry.notes?.length).length;
 const uncategorized = all.filter((entry) => !entry.category).length;
@@ -42,10 +60,11 @@ const tiles = [
   ['Uncategorized', uncategorized, 'without a category', {category: ':none'}],
   ['Need a look', notes, 'with search metadata notes', {look: true}]
 ];
-const active = Boolean(filters.q || filters.status || filters.category || filters.look);
+const active = Boolean(filters.q || filters.status || filters.category || filters.tag || filters.look);
 const staleCategory = filters.category && filters.category !== ':none' &&
   !collectionOptions.some(([key]) => categoriesFor(key).some((item) => item.id === filters.category));
-const shown = filterLibrary(report?.content, filters);
+const shown = filterLibrary(report?.content, filters, context);
+const currentQuery = filterQuery(filters);
 const matching = shown.blog.length + shown.changelog.length;
 const tables = [['blog', 'Blog posts', blog], ['changelog', 'Changelog', changelog]]
   .map(([id, title, list]) => ({ id, title, total: list.length, list: shown[id] }))
@@ -72,6 +91,26 @@ const now = Date.now();
       <a class="filter" href={collectionHref({collection:id})} aria-current={collection === id ? 'page' : undefined}>{label}</a>)}
   </nav>
   {message && <p class="notice" role="status">{message}</p>}
+  {doneCode && <p class="notice" role="status">{doneCode}</p>}
+  {workflowMissing && <p class="notice warn" role="status">Review states, tags and saved views need migration 0014 applied to the site database. Until then every draft shows as a plain draft.</p>}
+  {views.views.length > 0 && (
+    <section class="panel" aria-labelledby="views-title">
+      <h2 class="section-title" id="views-title">Saved views</h2>
+      <ul class="rows">
+        {views.views.map((view) => (
+          <li>
+            <span><a href={'/admin/content' + view.query} aria-current={view.query === currentQuery ? 'page' : undefined}>{view.name}</a></span>
+            <form class="actions" method="post" action="/admin/content/views">
+              <input type="hidden" name="_csrf" value={Astro.locals.identity.csrf} />
+              <input type="hidden" name="do" value="delete" />
+              <input type="hidden" name="id" value={view.id} />
+              <button class="ghost" type="submit">Delete<span class="sr-only"> the view {view.name}</span></button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
   {failed ? (
     <State kind="error" title="The content report couldn’t be read" requestId={Astro.locals.requestId}><p>Reload the page to try again.</p></State>
   ) : !report ? (
@@ -102,9 +141,52 @@ const now = Date.now();
             {Object.entries(STATUSES).map(([value, label]) => <option value={value} selected={filters.status === value}>{label}</option>)}
           </select>
         </label>
+        {tagList.tags.length > 0 && <label>Tag
+          <select name="tag">
+            <option value="">Any tag</option>
+            {tagList.tags.map((tag) => <option value={tag.slug} selected={filters.tag === tag.slug}>{tag.label}</option>)}
+          </select>
+        </label>}
         <label class="check"><input type="checkbox" name="look" value="1" checked={filters.look} /> Needs a look</label>
         <button class="ghost" type="submit">Filter</button>
         {active && <a class="button ghost" href={collectionHref()}>Clear filters</a>}
+      </form>
+      {active && !views.missing && (
+        <form class="inline-form spaced" method="post" action="/admin/content/views" aria-label="Save this view">
+          <input type="hidden" name="_csrf" value={Astro.locals.identity.csrf} />
+          <input type="hidden" name="do" value="save" />
+          <input type="hidden" name="query" value={currentQuery} />
+          <label for="view-name" class="sr-only">Name for this view</label>
+          <input id="view-name" type="text" name="name" maxlength="60" placeholder="Name this view" required />
+          <button class="ghost" type="submit">Save view</button>
+        </form>
+      )}
+      <form id="bulk" class="filters panel" method="post" action="/admin/content/bulk" aria-labelledby="bulk-title">
+        <input type="hidden" name="_csrf" value={Astro.locals.identity.csrf} />
+        <input type="hidden" name="back" value={currentQuery} />
+        <h2 class="section-title" id="bulk-title">With the selected entries</h2>
+        <label>Action
+          <select name="action" required>
+            {Object.entries(BULK_ACTIONS).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Review state
+          <select name="state">
+            <option value="">(for Change review state)</option>
+            {Object.entries(REVIEW_STATES).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </label>
+        {tagList.tags.length > 0 && <label>Tag
+          <select name="tag">
+            <option value="">(for Add or Remove a tag)</option>
+            {tagList.tags.map((tag) => <option value={tag.slug}>{tag.label}</option>)}
+          </select>
+        </label>}
+        <label>Publish at (New York)
+          <input type="datetime-local" name="publishAt" step="60" />
+        </label>
+        <button class="ghost" type="submit">Review the change</button>
+        <p class="sub">Tick up to {BULK_MAX} entries in the tables below. Nothing changes until you confirm on the next page.</p>
       </form>
       {(scheduled > 0 || filters.status === 'scheduled') && (
         <p class="notice">The site publishes scheduled posts itself every five minutes, once the GitHub App is set up on the Keys page (an hourly GitHub Actions job is the fallback). {polledAt ? `It last recorded a run on ${day(polledAt)}.` : 'It hasn’t recorded a run yet.'}</p>
@@ -116,22 +198,27 @@ const now = Date.now();
           <h2 class="section-title" id={`${id}-title`}>{title} ({active ? `${list.length} of ${total}` : total})</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">In search</th><th scope="col">Edit</th></tr></thead>
+              <thead><tr><th scope="col"><span class="sr-only">Select</span></th><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">In search</th><th scope="col">Edit</th></tr></thead>
               <tbody>
                 {list.length ? list.map((entry) => {
                   const searchTitle = entry.searchTitle || entry.title;
                   const description = entry.description || entry.summary || '';
-                  const status = entryStatus(entry);
+                  const review = reviewOfEntry(entry);
+                  const status = entryStatus(entry, review);
+                  const path = entryPath(entry.file);
+                  const entryTags = (tagMap.get(path) ?? []).filter((slug) => tagLabel.has(slug));
                   const category = categoriesFor(id).find((item) => item.id === entry.category);
                   const due = status === 'scheduled' && Date.parse(entry.publishAt) <= now;
                   const file = encodeURIComponent(editPath(entry));
                   return (
                     <tr>
-                      <td data-label="Title">{entry.live ? <a href={SITE + entry.route}>{entry.title}</a> : entry.title}<span class="measure">{entry.route}</span></td>
+                      <td data-label="Select">{path && <input type="checkbox" name="files" value={path} form="bulk" aria-label={`Select “${entry.title}”`} />}</td>
+                      <td data-label="Title">{entry.live ? <a href={SITE + entry.route}>{entry.title}</a> : entry.title}<span class="measure">{entry.route}</span>{entryTags.length > 0 && <span class="measure">{entryTags.map((slug, index) => <>{index > 0 && ' · '}<a href={collectionHref({collection:id, tag:slug})}>#{tagLabel.get(slug)}</a></>)}</span>}</td>
                       <td data-label="Category">{category ? <a href={collectionHref({collection:id, category:category.id})}>{category.label}</a> : entry.category ? 'Category unavailable' : <a href={collectionHref({collection:id, category:':none'})}>Uncategorized</a>}</td>
                       <td data-label="Date"><span class="measure">{entry.date ?? ''}{entry.updated && entry.updated !== entry.date && `, updated ${entry.updated}`}</span></td>
                       <td data-label="Status">
                         <span class:list={['tag', due ? 'warn' : TAGS[status]]}>{STATUSES[status]}</span>
+                        {review && Object.hasOwn(REVIEW_STATES, status) && status !== 'draft' && <span class="measure">by {review.changed_by}, <time datetime={review.changed_at}>{when(review.changed_at)}</time></span>}
                         {status === 'scheduled' && <span class="measure">{due ? 'Was due' : 'Goes live'} <time datetime={entry.publishAt}>{when(entry.publishAt)}</time></span>}
                       </td>
                       <td data-label="In search">
@@ -141,7 +228,7 @@ const now = Date.now();
                       <td data-label="Edit"><a href={`/admin/content/edit?file=${file}`}>Edit</a> · <a href={`/admin/content/history?file=${file}`}>History</a> <span class="measure"><a href={`${REPOSITORY}/edit/main/${entry.file}`}>on GitHub</a></span></td>
                     </tr>
                   );
-                }) : <tr><td colspan="6">Nothing yet.</td></tr>}
+                }) : <tr><td colspan="7">Nothing yet.</td></tr>}
               </tbody>
             </table>
           </div>

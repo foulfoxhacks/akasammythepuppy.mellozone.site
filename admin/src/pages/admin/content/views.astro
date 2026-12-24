@@ -1,0 +1,44 @@
+---
+// Saved views: named library filter sets, each person's own (content_views, migration 0014). The
+// query is rebuilt from the library's own filters, so nothing else can be saved under a name.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import { filterQuery, readFilters } from '../../../lib/library.js';
+import { deleteView, missingTable, saveView } from '../../../../../astro/worker/src/content-workflow.js';
+
+const form = await Astro.request.formData();
+const action = String(form.get('do') ?? '');
+const login = Astro.locals.identity.login;
+let error = null;
+let back = '';
+try {
+  if (action === 'save') {
+    const raw = String(form.get('query') ?? '');
+    back = filterQuery(readFilters(new URLSearchParams(raw.startsWith('?') ? raw.slice(1) : '')));
+    const result = await saveView(env.SITE_DB, login, { name: form.get('name'), query: back });
+    if (result.error) error = result.error;
+    else {
+      Astro.locals.audit = { action: 'content.view.save', target: result.name, detail: { query: result.query } };
+      return Astro.redirect(`/admin/content${back}${back ? '&' : '?'}done=view-saved`, 303);
+    }
+  } else if (action === 'delete') {
+    const result = await deleteView(env.SITE_DB, login, form.get('id'));
+    if (result.error) error = result.error;
+    else {
+      Astro.locals.audit = { action: 'content.view.delete', target: result.name };
+      return Astro.redirect('/admin/content?done=view-deleted', 303);
+    }
+  } else {
+    error = 'That action wasn’t recognised.';
+  }
+} catch (problem) {
+  error = missingTable(problem) ? 'Saved views need migration 0014 applied to the site database.' : 'The view couldn’t be saved just now. Try again in a minute.';
+}
+Astro.locals.audit = false;
+Astro.response.status = 400;
+---
+<Admin title="View not saved" section="/admin/content" crumbs={[{ label: 'Content', href: '/admin/content' }, { label: 'Saved views' }]}>
+  <div class="page-head"><div><h1>View not saved</h1></div></div>
+  <p class="notice bad" role="alert">{error}</p>
+  <p><a href={`/admin/content${back}`}>Back to Content</a></p>
+</Admin>

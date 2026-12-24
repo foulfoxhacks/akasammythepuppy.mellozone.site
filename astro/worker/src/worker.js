@@ -19,6 +19,7 @@ import { eventsubRequest } from './twitch-eventsub.js';
 import { hasMarketingConsent } from './consent.js';
 import { SiteClock, startClock } from './site-clock.js';
 import { statusHostRedirect, statusRequest } from './status-pages.js';
+import { PREVIEW_PATH, draftPreviewRequest } from './draft-preview.js';
 import { HOOK_PATH, githubHookRequest } from './github-webhook.js';
 import { MEDIA_PREFIX, mediaResponse } from './media.js';
 
@@ -340,6 +341,10 @@ export default withSentry(sentryOptions, {
     }
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
       return adminRequest(request, env);
+    }
+    // Signed draft previews (draft-preview.js): never a page of the site, never cached, never indexed.
+    if (url.pathname.startsWith(PREVIEW_PATH)) {
+      return draftPreviewRequest(request, env);
     }
 
     if (url.pathname === '/api/report') {

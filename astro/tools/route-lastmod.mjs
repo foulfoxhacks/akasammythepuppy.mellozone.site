@@ -24,6 +24,7 @@ const MANIFEST = path.join(root, 'tools', 'route-lastmod.json');
 // Inputs every authored route depends on.
 const SHARED_INPUTS = [
   'src/lib/site-chrome.ts',
+  'src/data/site-menu.json',
   'src/lib/page-topics.ts',
   'src/lib/layout-safety.ts',
   'src/lib/display-preferences.ts',

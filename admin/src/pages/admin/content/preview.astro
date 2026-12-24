@@ -1,0 +1,126 @@
+---
+// Signed draft previews for one draft (astro/worker/src/draft-preview.js): the links made for it,
+// a new one, and withdrawing one. A link is signed by the site Worker with DRAFT_PREVIEW_KEY, which
+// this console never sees, so a new link is asked for over the backend and shown once, here. The
+// rows in D1 hold no signature, so withdrawing is done here directly.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import { backendAnswer } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { ENTRY_PATH, missingTable } from '../../../../../astro/worker/src/content-workflow.js';
+import { HOURS } from '../../../../../astro/worker/src/draft-preview.js';
+
+const db = env.SITE_DB;
+const csrf = Astro.locals.identity.csrf;
+let file = Astro.url.searchParams.get('file') ?? '';
+let made = null;
+let message = null;
+let error = null;
+Astro.locals.audit = false;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  file = String(form.get('file') ?? '');
+  const action = String(form.get('do') ?? '');
+  if (!ENTRY_PATH.test(file)) error = 'That isn’t a post or changelog file.';
+  else if (action === 'create') {
+    const hours = HOURS.includes(Number(form.get('hours'))) ? Number(form.get('hours')) : 24;
+    const { status, data } = await backendAnswer(env, Astro.request, '/content/preview', { method: 'POST', body: { file, hours } });
+    if (status === 200 && data?.ok && /^https:\/\/[a-z0-9.-]+\/preview\/draft\/[0-9a-f]{32}\.\d{10}\.[A-Za-z0-9_-]{43}$/.test(data.url)) {
+      made = data;
+      // The link itself is never written to the audit log: anyone holding it can read the draft.
+      Astro.locals.audit = { action: 'content.preview.create', target: file, detail: { preview: data.id, expiresAt: data.expiresAt, hours } };
+    } else {
+      error = data?.text ?? 'The site Worker couldn’t be reached, so no link was made. Try again in a minute.';
+    }
+  } else if (action === 'revoke') {
+    const id = String(form.get('id') ?? '');
+    try {
+      const done = await db.prepare('UPDATE draft_previews SET revoked_at = ? WHERE id = ? AND file = ? AND revoked_at IS NULL').bind(new Date().toISOString(), id, file).run();
+      if (Number(done?.meta?.changes ?? 0) === 1) {
+        message = 'That link no longer works.';
+        Astro.locals.audit = { action: 'content.preview.revoke', target: file, detail: { preview: id } };
+      } else {
+        error = 'That link was already withdrawn, or has expired.';
+      }
+    } catch (problem) {
+      error = missingTable(problem) ? 'Draft previews need migration 0014 applied to the site database.' : 'The link couldn’t be withdrawn just now. Try again in a minute.';
+    }
+  } else {
+    error = 'That action wasn’t recognised.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const valid = ENTRY_PATH.test(file);
+let links = [];
+let missing = false;
+if (valid) {
+  try {
+    links = (await db.prepare('SELECT id, title, created_by, created_at, expires_at, revoked_at FROM draft_previews WHERE file = ? ORDER BY created_at DESC LIMIT 20').bind(file).all()).results ?? [];
+  } catch (problem) {
+    if (missingTable(problem)) missing = true;
+    else error ??= 'The preview links couldn’t be read just now.';
+  }
+} else if (Astro.request.method === 'GET') {
+  Astro.response.status = 404;
+}
+const now = Date.now();
+const encoded = encodeURIComponent(file);
+const hourLabel = (hours) => (hours < 24 ? `${hours} hour` : hours === 24 ? '1 day' : `${hours / 24} days`);
+---
+<Admin title="Preview links" section="/admin/content" crumbs={[{ label: 'Content', href: '/admin/content' }, { label: 'Preview links' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Preview links</h1>
+      <p class="sub">{valid ? <>A preview link shows <code>{file}</code> as it is now to anyone who has the link, until it expires. It isn’t indexed, cached or linked from the site.</> : 'Open this page from a draft in the editor.'}</p>
+    </div>
+    {valid && <div class="actions"><a class="button ghost" href={`/admin/content/edit?file=${encoded}`}>Back to the editor</a></div>}
+  </div>
+  {message && <p class="notice" role="status">{message}</p>}
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {missing && <p class="notice warn" role="status">Draft previews need migration 0014 applied to the site database.</p>}
+  {made && (
+    <section class="panel" aria-labelledby="made-title">
+      <h2 class="section-title" id="made-title">New link for “{made.title}”</h2>
+      <p class="report-link"><a href={made.url}>{made.url}</a></p>
+      <p class="sub">It works until <time datetime={made.expiresAt}>{when(made.expiresAt)}</time>, and shows the draft as it was just now. Copy it now: it isn’t shown again. Edits after this need a new link.</p>
+    </section>
+  )}
+  {valid && !missing && (
+    <>
+      <form class="inline-form panel" method="post" action="/admin/content/preview">
+        <input type="hidden" name="_csrf" value={csrf} />
+        <input type="hidden" name="do" value="create" />
+        <input type="hidden" name="file" value={file} />
+        <label for="hours">Expires after</label>
+        <select id="hours" name="hours">{HOURS.map((hours) => <option value={hours} selected={hours === 24}>{hourLabel(hours)}</option>)}</select>
+        <button type="submit">Make a preview link</button>
+      </form>
+      <section class="spaced" aria-labelledby="links-title">
+        <h2 class="section-title" id="links-title">Links made for this draft</h2>
+        {links.length === 0 ? <p class="sub">None yet.</p> : (
+          <ul class="rows">
+            {links.map((link) => {
+              const live = !link.revoked_at && Date.parse(link.expires_at) > now;
+              return (
+                <li>
+                  <span>Made by {link.created_by} <time datetime={link.created_at}>{when(link.created_at)}</time><span class="measure">{link.revoked_at ? `Withdrawn ${when(link.revoked_at)}` : live ? `Works until ${when(link.expires_at)}` : `Expired ${when(link.expires_at)}`}</span></span>
+                  {live ? (
+                    <form class="actions" method="post" action="/admin/content/preview">
+                      <input type="hidden" name="_csrf" value={csrf} />
+                      <input type="hidden" name="do" value="revoke" />
+                      <input type="hidden" name="file" value={file} />
+                      <input type="hidden" name="id" value={link.id} />
+                      <button class="danger" type="submit">Withdraw</button>
+                    </form>
+                  ) : <span class="tag">{link.revoked_at ? 'Withdrawn' : 'Expired'}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </>
+  )}
+</Admin>

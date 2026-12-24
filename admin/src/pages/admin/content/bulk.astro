@@ -1,0 +1,148 @@
+---
+// Bulk actions on the library's selected entries (astro/worker/src/content-workflow.js): change
+// review state, schedule, unschedule, add or remove a tag, delete drafts. The first post shows what
+// would change and what would be left alone, and changes nothing; the second, with confirm=1,
+// applies it and writes one audit record for the whole batch. Review states and tags change in D1;
+// scheduling and deleting are one commit to GitHub, made by the site Worker with this session's key.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import { backendAnswer, backendJson } from '../../../lib/backend.js';
+import { filterQuery, readFilters } from '../../../lib/library.js';
+import { describePublishAt, publishAtFromLocal } from '../../../../../astro/worker/src/entries.js';
+import { BULK_ACTIONS, COMMITTING, ENTRY_PATH, REVIEW_STATES, entryPath, forgetFile, listTags, missingTable, planBulk, reviewStates, setReviewState, setTag } from '../../../../../astro/worker/src/content-workflow.js';
+
+const form = await Astro.request.formData();
+const text = (name) => String(form.get(name) ?? '');
+const action = text('action');
+const files = form.getAll('files').map(String).filter((file) => ENTRY_PATH.test(file));
+const state = Object.hasOwn(REVIEW_STATES, text('state')) ? text('state') : '';
+const tag = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(text('tag')) ? text('tag') : '';
+const localTime = text('publishAt').trim();
+const confirmed = text('confirm') === '1';
+const rawBack = text('back');
+const back = filterQuery(readFilters(new URLSearchParams(rawBack.startsWith('?') ? rawBack.slice(1) : '')));
+const csrf = Astro.locals.identity.csrf;
+const db = env.SITE_DB;
+const login = Astro.locals.identity.login;
+
+let error = null;
+let plan = { apply: [], skipped: [] };
+let result = null;
+let tagName = '';
+const publishAt = action === 'schedule' ? publishAtFromLocal(localTime) : null;
+Astro.locals.audit = false;
+
+if (!Object.hasOwn(BULK_ACTIONS, action)) error = 'Choose an action.';
+else if (!files.length) error = 'Tick at least one entry in the library first.';
+else if (action === 'review' && !state) error = 'Choose the review state to move them to.';
+else if ((action === 'tag-add' || action === 'tag-remove') && !tag) error = 'Choose a tag.';
+else if (action === 'schedule' && (!publishAt || Date.parse(publishAt) <= Date.now())) error = 'Pick a date and time in the future to schedule them for.';
+
+if (!error) {
+  try {
+    const [{ report }, reviews, tags] = await Promise.all([backendJson(env, Astro.request, '/report'), reviewStates(db), listTags(db)]);
+    if ((action === 'review' || action.startsWith('tag-')) && (reviews.missing || tags.missing)) throw new Error('no such table: content_review');
+    if (action.startsWith('tag-')) {
+      tagName = tags.tags.find((item) => item.slug === tag)?.label ?? '';
+      if (!tagName) error = 'That tag no longer exists.';
+    }
+    const entries = new Map([...(report?.content?.blog ?? []), ...(report?.content?.changelog ?? [])].map((entry) => [entryPath(entry.file), entry]));
+    plan = planBulk(action, files, { entries, reviews: reviews.byFile, state, tag });
+    if (!error && !plan.apply.length) error = 'None of the selected entries can take this action.';
+  } catch (problem) {
+    error = missingTable(problem) ? 'Review states and tags need migration 0014 applied to the site database.' : 'The library couldn’t be read just now, so nothing was changed. Try again in a minute.';
+  }
+}
+
+if (!error && confirmed) {
+  const targets = plan.apply.map((item) => item.file);
+  const detail = { action, files: targets, skipped: plan.skipped.length };
+  try {
+    if (action === 'review') {
+      const moved = [];
+      const refused = [];
+      for (const item of plan.apply) {
+        const outcome = await setReviewState(db, { file: item.file, state, actor: login });
+        if (outcome.error) refused.push({ file: item.file, title: item.title, reason: outcome.error });
+        else moved.push(item);
+      }
+      result = { changed: moved, skipped: [...plan.skipped, ...refused] };
+      Object.assign(detail, { state, files: moved.map((item) => item.file) });
+    } else if (action === 'tag-add' || action === 'tag-remove') {
+      const outcome = await setTag(db, targets, tag, { add: action === 'tag-add', actor: login });
+      if (outcome.error) error = outcome.error;
+      else {
+        result = { changed: plan.apply, skipped: plan.skipped, count: outcome.changed };
+        Object.assign(detail, { tag, changed: outcome.changed });
+      }
+    } else if (COMMITTING.has(action)) {
+      const { status, data } = await backendAnswer(env, Astro.request, '/content/bulk', { method: 'POST', body: { action, files: targets, publishAt: localTime } });
+      if (status !== 200 || !data?.ok) error = data?.text ?? 'The site Worker couldn’t be reached, so nothing was changed. Try again in a minute.';
+      else {
+        if (action === 'delete-drafts') for (const item of data.changed) await forgetFile(db, item.file).catch(() => {});
+        result = { changed: data.changed, skipped: [...plan.skipped, ...data.skipped], commit: data.commit };
+        Object.assign(detail, { files: data.changed.map((item) => item.file), commit: data.commit, ...(publishAt ? { publishAt } : {}) });
+      }
+    }
+  } catch (problem) {
+    error = missingTable(problem) ? 'Review states and tags need migration 0014 applied to the site database.' : 'The change couldn’t be finished. Reload the library to see what changed.';
+  }
+  if (result && result.changed.length) {
+    Astro.locals.audit = { action: `content.bulk.${action}`, target: `${result.changed.length} ${result.changed.length === 1 ? 'entry' : 'entries'}`, detail };
+  }
+}
+if (error) Astro.response.status = 400;
+
+const what = {
+  review: `Move to ${REVIEW_STATES[state] ?? ''}`.trim(),
+  schedule: publishAt ? `Schedule for ${describePublishAt(publishAt)} New York time` : 'Schedule',
+  unschedule: 'Unschedule: they stay drafts, off the site',
+  'tag-add': `Add the tag “${tagName}”`,
+  'tag-remove': `Remove the tag “${tagName}”`,
+  'delete-drafts': 'Delete these drafts from GitHub for good'
+}[action] ?? '';
+const heading = result ? 'Done' : error ? 'Nothing was changed' : 'Confirm the change';
+---
+<Admin title={heading} section="/admin/content" crumbs={[{ label: 'Content', href: '/admin/content' }, { label: 'Bulk change' }]}>
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">{BULK_ACTIONS[action] ?? 'Bulk change'}</p>
+      <h1>{heading}</h1>
+      {!error && !result && <p class="sub">{what}. Check the list, then confirm. Nothing has changed yet.</p>}
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {result && (
+    <p class="notice" role="status">
+      {result.changed.length} {result.changed.length === 1 ? 'entry was' : 'entries were'} changed: {what.toLowerCase()}.
+      {result.commit && <> Committed as <code>{result.commit.slice(0, 7)}</code>; the site rebuilds in about two minutes.</>}
+    </p>
+  )}
+  {(result?.changed ?? (error ? [] : plan.apply)).length > 0 && (
+    <section class="panel" aria-labelledby="changing-title">
+      <h2 class="section-title" id="changing-title">{result ? 'Changed' : 'Will change'}</h2>
+      <ul class="rows">{(result?.changed ?? plan.apply).map((item) => <li><span>{item.title ?? item.file}</span><span><code>{item.file}</code></span></li>)}</ul>
+    </section>
+  )}
+  {(result?.skipped ?? plan.skipped).length > 0 && (
+    <section class="panel" aria-labelledby="skipped-title">
+      <h2 class="section-title" id="skipped-title">{result ? 'Left alone' : 'Will be left alone'}</h2>
+      <ul class="rows">{(result?.skipped ?? plan.skipped).map((item) => <li><span>{item.title ?? item.file ?? ''}</span><span>{item.reason}</span></li>)}</ul>
+    </section>
+  )}
+  {!error && !result && (
+    <form method="post" action="/admin/content/bulk" class="actions">
+      <input type="hidden" name="_csrf" value={csrf} />
+      <input type="hidden" name="confirm" value="1" />
+      <input type="hidden" name="action" value={action} />
+      <input type="hidden" name="state" value={state} />
+      <input type="hidden" name="tag" value={tag} />
+      <input type="hidden" name="publishAt" value={localTime} />
+      <input type="hidden" name="back" value={back} />
+      {plan.apply.map((item) => <input type="hidden" name="files" value={item.file} />)}
+      <button class:list={[action === 'delete-drafts' && 'danger']} type="submit">{action === 'delete-drafts' ? `Delete ${plan.apply.length} ${plan.apply.length === 1 ? 'draft' : 'drafts'}` : `Confirm for ${plan.apply.length} ${plan.apply.length === 1 ? 'entry' : 'entries'}`}</button>
+      <a class="button ghost" href={`/admin/content${back}`}>Cancel</a>
+    </form>
+  )}
+  {(error || result) && <p><a href={`/admin/content${back}`}>Back to Content</a></p>}
+</Admin>

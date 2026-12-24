@@ -6,6 +6,7 @@
 
 import { createFetch } from '@foulfoxhacks/ametherian-http/edge';
 import { RECORD_FILES } from './records.js';
+import { MENU_FILE } from './site-menu.js';
 
 export const REPOSITORY_ID = 1269481614;
 export const BRANCH = 'main';
@@ -124,12 +125,14 @@ export async function entryHistory(token, file) {
 // The core records (records.js) are JSON files at fixed paths. Only those paths can be read or
 // written here, by the same calls and with the same refusals as posts.
 
-const isRecordPath = (repoPath) => Object.values(RECORD_FILES).includes(repoPath);
+// The menu builder's file (site-menu.js) is read and written the same way.
+const isRecordPath = (repoPath) => Object.values(RECORD_FILES).includes(repoPath) || repoPath === MENU_FILE;
 
 /** A record file's text and blob sha, or an error. A record file always exists. */
-export async function readRecordFile(token, repoPath) {
+export async function readRecordFile(token, repoPath, {ref = BRANCH} = {}) {
   if (!isRecordPath(repoPath)) return {error: 'bad_file', text: 'That isn’t a record file.'};
-  const response = await call(`${API}/${repoPath}?ref=${BRANCH}`, {headers: headers(token)});
+  if (ref !== BRANCH && !COMMIT_SHA.test(ref)) return {error: 'bad_version', text: 'That isn’t a version of this file.'};
+  const response = await call(`${API}/${repoPath}?ref=${ref}`, {headers: headers(token)});
   if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached. Try again in a minute.'};
   if (!response.ok) return problem(response.status);
   const data = await response.json();
@@ -172,4 +175,55 @@ export async function commitDetails(token, sha) {
   const data = await response.json().catch(() => null);
   if (!data || data.sha !== sha) return problem(502);
   return commitSummary(sha, data);
+}
+
+// ---------------------------------------------------------------------------- one commit, many files
+//
+// Bulk actions and category merges change several files at once. They are made as one commit with
+// GitHub's Git data API: the commit main points at, a tree on top of it holding the new texts (or
+// no file, to delete one), a commit of that tree, and main moved to it without force. If main moved
+// in between, GitHub refuses the move and nothing changes, so a change made since is never lost.
+
+const isCommitPath = (repoPath) => isRecordPath(repoPath) || (repoPath.startsWith('astro/src/content/') && ENTRY_FILE.test(repoPath.slice('astro/src/content/'.length)));
+
+/** The commit main points at now, for reading files at it before a commitFiles. */
+export async function headCommit(token) {
+  const response = await call(`${REPOSITORY_API}/git/ref/heads/${BRANCH}`, {headers: headers(token)});
+  if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached. Try again in a minute.'};
+  if (!response.ok) return problem(response.status);
+  const data = await response.json().catch(() => null);
+  const sha = data?.object?.sha;
+  return COMMIT_SHA.test(sha ?? '') ? {sha} : problem(502);
+}
+
+/**
+ * Commits several changes on top of `parent` (from headCommit): each {path, text} writes a file
+ * and each {path, remove: true} deletes one. Only post, changelog, record and menu files. At most 30.
+ */
+export async function commitFiles(token, parent, changes, {message}) {
+  if (!COMMIT_SHA.test(parent ?? '')) return {error: 'bad_version', text: 'That isn’t a version of the repository.'};
+  if (!changes.length || changes.length > 30) return {error: 'bad_file', text: 'Between 1 and 30 files can change in one commit.'};
+  if (changes.some((change) => !isCommitPath(change.path))) return {error: 'bad_file', text: 'Only posts, changelog entries, records and the menu can be changed here.'};
+  const json = (body) => ({method: 'POST', headers: {...headers(token), 'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const parentResponse = await call(`${REPOSITORY_API}/git/commits/${parent}`, {headers: headers(token)});
+  if (!parentResponse) return {error: 'unreachable', text: 'GitHub couldn’t be reached, so nothing was changed. Try again in a minute.'};
+  if (!parentResponse.ok) return problem(parentResponse.status);
+  const baseTree = (await parentResponse.json().catch(() => null))?.tree?.sha;
+  if (!baseTree) return problem(502);
+  const tree = changes.map((change) => change.remove
+    ? {path: change.path, mode: '100644', type: 'blob', sha: null}
+    : {path: change.path, mode: '100644', type: 'blob', content: change.text});
+  const treeResponse = await call(`${REPOSITORY_API}/git/trees`, json({base_tree: baseTree, tree}));
+  if (!treeResponse?.ok) return treeResponse ? problem(treeResponse.status) : {error: 'unreachable', text: 'GitHub couldn’t be reached, so nothing was changed.'};
+  const treeSha = (await treeResponse.json().catch(() => null))?.sha;
+  const commitResponse = await call(`${REPOSITORY_API}/git/commits`, json({message, tree: treeSha, parents: [parent]}));
+  if (!commitResponse?.ok) return commitResponse ? problem(commitResponse.status) : {error: 'unreachable', text: 'GitHub couldn’t be reached, so nothing was changed.'};
+  const commit = (await commitResponse.json().catch(() => null))?.sha;
+  if (!COMMIT_SHA.test(commit ?? '')) return problem(502);
+  const refResponse = await call(`${REPOSITORY_API}/git/refs/heads/${BRANCH}`, {
+    method: 'PATCH', headers: {...headers(token), 'content-type': 'application/json'}, body: JSON.stringify({sha: commit, force: false})
+  });
+  if (!refResponse) return {error: 'unreachable', text: 'GitHub couldn’t be reached, so nothing was changed. Try again in a minute.'};
+  if (!refResponse.ok) return problem(refResponse.status === 422 ? 409 : refResponse.status);
+  return {commit};
 }

@@ -90,10 +90,11 @@ const ids = (list) => list.map((item) => item.id);
 export const KINDS = {
   taxonomy: {
     label: 'Categories', singular: 'category', keepItems: true,
-    intro: 'Manage editorial categories. The ID and collection stay fixed so existing entries keep their category.',
+    intro: 'Manage editorial categories: rename a label or describe what belongs in it. The ID and collection stay fixed so existing entries keep their category. Merge two categories on the Taxonomy page.',
     fields: [
       {name: 'collection', label: 'Collection', type: 'choice', required: true, new: true, options: [{id: 'blog', label: 'Blog'}, {id: 'changelog', label: 'Changelog'}]},
-      {name: 'label', label: 'Label', type: 'text', required: true, max: 80}
+      {name: 'label', label: 'Label', type: 'text', required: true, max: 80},
+      {name: 'description', label: 'Description', type: 'textarea', max: 300, help: 'Optional. What belongs in this category, for whoever files the next post. Not shown on the site.'}
     ]
   },
   identity: {
@@ -308,6 +309,8 @@ export function applyRecordChange(kind, data, {action, id = '', value = null}) {
     const key = old?.id ?? slugify(value.label);
     if (!key || key === 'new' || (!old && data.some((item) => item.id === key))) return {errors: {label: 'Choose a label with a unique slug.'}};
     const item = {...old, id: key, collection, label: value.label};
+    if (value.description) item.description = value.description;
+    else delete item.description;
     return {data: old ? data.map((entry) => entry.id === key ? item : entry) : [...data, item], id: key, title: item.label};
   }
 

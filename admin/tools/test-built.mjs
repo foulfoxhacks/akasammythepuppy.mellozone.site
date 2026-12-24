@@ -276,6 +276,15 @@ async function site(request) {
     const known = BUILT.get(target);
     return answer({ path: target, status: known?.status ?? 404, location: known?.location ?? null });
   }
+  // The content workflow and the menu builder (astro/worker/src/admin-connections.js).
+  if (route === 'POST /content/preview') {
+    if (body.file !== 'changelog/2026-11-12-unfinished.md') return answer({ error: 'published', text: 'This post is on the site already, so it needs no preview link.' }, 400);
+    return answer({ ok: true, id: 'f'.repeat(32), url: `${SITE}/preview/draft/${'f'.repeat(32)}.2000000000.${'s'.repeat(43)}`, expiresAt: '2033-05-18T03:33:20.000Z', title: 'Unfinished <b>' });
+  }
+  if (route === 'POST /content/bulk') return answer({ ok: true, commit: 'd'.repeat(40), changed: body.files.map((file) => ({ file, title: 'Unfinished' })), skipped: [] });
+  if (route === 'POST /taxonomy/merge') return answer({ ok: true, commit: 'e'.repeat(40), moved: ['changelog/2026-11-09-an-entry.md'], from: 'Fix', into: 'Improvement' });
+  if (route === 'POST /menu/publish') return answer({ ok: true, commit: '9'.repeat(40) });
+  if (route === 'GET /analytics') return answer({ configured: false, missing: ['CF_ANALYTICS_TOKEN', 'CF_WEB_ANALYTICS_SITE_TAG'], report: null, error: null });
   return answer({ error: 'not_found' }, 404);
 }
 
@@ -1981,4 +1990,156 @@ test('Media storage shows the set-up, saves the limit with an audit entry, and r
   assert.match(await saved.text(), /The library’s limit is 500 MB now\./);
   assert.deepEqual((await auditOf('media.quota')).map((row) => JSON.parse(row.detail)), [{ bytes: 500 * 1024 * 1024 }]);
   assert.match(await (await get('/admin/media')).text(), /of 500 MB used/);
+});
+
+// ---------------------------------------------------------------------------- content workflow
+
+const DRAFT_FILE = 'changelog/2026-11-12-unfinished.md';
+const auditRows = async (action) => (await db.prepare('SELECT action, target, detail FROM audit_log WHERE action LIKE ? ORDER BY id').bind(action).all()).results;
+
+test('review states move a draft from the editor, are audited, and show and filter in the library', async () => {
+  const skip = await post('/admin/content/review', { _csrf: ME().csrf, file: DRAFT_FILE, state: 'approved' });
+  assert.equal(skip.status, 400, 'a draft cannot skip review');
+  assert.match(await skip.text(), /straight to approved/);
+  const moved = await post('/admin/content/review', { _csrf: ME().csrf, file: DRAFT_FILE, state: 'in_review', note: 'Ready <b>' });
+  assert.equal(moved.status, 303);
+  assert.match(moved.headers.get('location'), /review=in_review#workflow$/);
+  const [row] = await auditRows('content.review');
+  assert.equal(row.target, DRAFT_FILE);
+  assert.deepEqual(JSON.parse(row.detail), { from: 'draft', to: 'in_review' });
+  const library = await (await get('/admin/content?status=in_review')).text();
+  assert.match(library, /Unfinished/);
+  assert.match(library, /In review/);
+  assert.match(library, /by foulfoxhacks/);
+  assert.doesNotMatch(library, /A post &lt;b&gt;bold/, 'the published post is filtered out');
+  const forged = await post('/admin/content/review', { file: DRAFT_FILE, state: 'draft' });
+  assert.equal(forged.status, 403, 'no CSRF token, no change');
+});
+
+test('saved views are kept per person and listed in the library', async () => {
+  const saved = await post('/admin/content/views', { _csrf: ME().csrf, do: 'save', name: 'Waiting', query: '?status=in_review&evil=<x>' });
+  assert.equal(saved.status, 303);
+  assert.equal(saved.headers.get('location'), '/admin/content?status=in_review&done=view-saved');
+  const library = await (await get('/admin/content')).text();
+  assert.match(library, /Saved views/);
+  assert.match(library, /href="\/admin\/content\?status=in_review">Waiting</);
+  const [row] = await auditRows('content.view.save');
+  assert.deepEqual(JSON.parse(row.detail), { query: '?status=in_review' });
+  const empty = await post('/admin/content/views', { _csrf: ME().csrf, do: 'save', name: 'Everything', query: '' });
+  assert.equal(empty.status, 400);
+});
+
+test('tags are added, assigned in the editor, renamed, merged and deleted, each audited', async () => {
+  for (const label of ['Worlds', 'Avatars']) assert.equal((await post('/admin/content/tags', { _csrf: ME().csrf, do: 'create', label, slug: '', description: `About ${label} <i>` })).status, 200);
+  const page = await (await get('/admin/content/tags')).text();
+  assert.match(page, /About Worlds &lt;i&gt;/);
+  assert.equal((page.match(/<h1/g) ?? []).length, 1);
+  const duplicate = await post('/admin/content/tags', { _csrf: ME().csrf, do: 'create', label: 'worlds' });
+  assert.equal(duplicate.status, 400);
+  const assigned = await post('/admin/content/tags', { _csrf: ME().csrf, do: 'assign', file: DRAFT_FILE, tags: 'worlds' });
+  assert.equal(assigned.status, 303);
+  assert.match((await (await get('/admin/content?tag=worlds')).text()), /Unfinished/);
+  assert.equal((await post('/admin/content/tags', { _csrf: ME().csrf, do: 'update', original: 'worlds', label: 'VR Worlds', slug: 'vr-worlds', description: '' })).status, 200);
+  assert.match((await (await get('/admin/content?tag=vr-worlds')).text()), /Unfinished/, 'a renamed slug keeps its entries');
+  const merged = await post('/admin/content/tags', { _csrf: ME().csrf, do: 'merge', from: 'vr-worlds', into: 'avatars' });
+  assert.match(await merged.text(), /1 entry moved/);
+  const deleted = await post('/admin/content/tags', { _csrf: ME().csrf, do: 'delete', original: 'avatars' });
+  assert.match(await deleted.text(), /took it off 1 entry/);
+  assert.deepEqual((await auditRows('taxonomy.tags.%')).map((row) => row.action), ['taxonomy.tags.create', 'taxonomy.tags.create', 'taxonomy.tags.assign', 'taxonomy.tags.update', 'taxonomy.tags.merge', 'taxonomy.tags.delete']);
+});
+
+test('a bulk action shows what will change first, then applies with one audit record', async () => {
+  await post('/admin/content/tags', { _csrf: ME().csrf, do: 'create', label: 'Batch' });
+  const files = ['blog/2026-11-04-back-to-streaming.md', DRAFT_FILE];
+  const fields = new URLSearchParams({ _csrf: ME().csrf, action: 'tag-add', tag: 'batch', back: '?collection=changelog' });
+  for (const file of files) fields.append('files', file);
+  const before = (await auditRows('content.bulk.%')).length;
+  const confirm = await mf.dispatchFetch(`${SITE}/admin/content/bulk`, { method: 'POST', redirect: 'manual', ...as(ME(), { headers: { 'content-type': 'application/x-www-form-urlencoded', origin: SITE } }), body: fields.toString() });
+  const html = await confirm.text();
+  assert.equal(confirm.status, 200);
+  assert.match(html, /Confirm the change/);
+  assert.match(html, /Confirm for 2 entries/);
+  assert.equal((await auditRows('content.bulk.%')).length, before, 'nothing is audited before confirming');
+  fields.set('confirm', '1');
+  const done = await mf.dispatchFetch(`${SITE}/admin/content/bulk`, { method: 'POST', redirect: 'manual', ...as(ME(), { headers: { 'content-type': 'application/x-www-form-urlencoded', origin: SITE } }), body: fields.toString() });
+  assert.match(await done.text(), /2 entries were changed/);
+  const rows = await auditRows('content.bulk.%');
+  assert.equal(rows.length, before + 1, 'one record for the batch');
+  assert.equal(rows.at(-1).action, 'content.bulk.tag-add');
+  assert.deepEqual(JSON.parse(rows.at(-1).detail).files, files);
+
+  const schedule = new URLSearchParams({ _csrf: ME().csrf, action: 'schedule', publishAt: '2031-01-02T09:30', files: DRAFT_FILE });
+  const refused = await mf.dispatchFetch(`${SITE}/admin/content/bulk`, { method: 'POST', redirect: 'manual', ...as(ME(), { headers: { 'content-type': 'application/x-www-form-urlencoded', origin: SITE } }), body: schedule.toString() });
+  assert.equal(refused.status, 400, 'an entry in review is not approved, so it cannot be scheduled');
+  assert.match(await refused.text(), /Only approved drafts can be scheduled/);
+  await post('/admin/content/review', { _csrf: ME().csrf, file: DRAFT_FILE, state: 'approved' });
+  schedule.set('confirm', '1');
+  calls.length = 0;
+  const scheduled = await mf.dispatchFetch(`${SITE}/admin/content/bulk`, { method: 'POST', redirect: 'manual', ...as(ME(), { headers: { 'content-type': 'application/x-www-form-urlencoded', origin: SITE } }), body: schedule.toString() });
+  assert.match(await scheduled.text(), /Committed as <code>ddddddd<\/code>/);
+  assert.deepEqual(calls.find((call) => call.path === '/content/bulk').body, { action: 'schedule', files: [DRAFT_FILE], publishAt: '2031-01-02T09:30' });
+  assert.deepEqual(JSON.parse((await auditRows('content.bulk.schedule')).at(-1).detail).commit, 'd'.repeat(40));
+});
+
+test('a preview link is asked of the site Worker, shown once, never audited, and can be withdrawn', async () => {
+  const made = await post('/admin/content/preview', { _csrf: ME().csrf, do: 'create', file: DRAFT_FILE, hours: '24' });
+  const html = await made.text();
+  assert.equal(made.status, 200);
+  assert.match(html, /\/preview\/draft\/f{32}\.2000000000\.s{43}/);
+  assert.match(html, /Unfinished &lt;b&gt;/);
+  const [row] = await auditRows('content.preview.create');
+  assert.doesNotMatch(row.detail, /preview\/draft|s{43}/, 'the link is never in the audit log');
+  const published = await post('/admin/content/preview', { _csrf: ME().csrf, do: 'create', file: 'blog/2026-11-04-back-to-streaming.md' });
+  assert.equal(published.status, 400);
+  await db.prepare(`INSERT INTO draft_previews (id, file, collection, title, summary, body, created_by, created_at, expires_at) VALUES (?, ?, 'changelog', 'T', '', 'B', 'foulfoxhacks', ?, ?)`)
+    .bind('a'.repeat(32), DRAFT_FILE, new Date().toISOString(), new Date(Date.now() + 3600000).toISOString()).run();
+  const listed = await (await get(`/admin/content/preview?file=${encodeURIComponent(DRAFT_FILE)}`)).text();
+  assert.match(listed, /Withdraw/);
+  const withdrawn = await post('/admin/content/preview', { _csrf: ME().csrf, do: 'revoke', file: DRAFT_FILE, id: 'a'.repeat(32) });
+  assert.match(await withdrawn.text(), /no longer works/);
+  assert.equal((await auditRows('content.preview.revoke')).length, 1);
+});
+
+test('the menu builder refuses a menu without the canonical pages, saves a working copy and publishes it', async () => {
+  const page = await (await get('/admin/menu')).text();
+  assert.equal((page.match(/<h1/g) ?? []).length, 1);
+  assert.match(page, /value="\/about\/"/);
+  const fields = (overrides = {}) => {
+    const form = { _csrf: ME().csrf, do: 'save', split: '2', 'primary.count': '2', 'primary.0.href': '/about/', 'primary.0.label': 'About', 'primary.0.order': '1', 'primary.1.href': '/work/', 'primary.1.label': 'Work', 'primary.1.order': '2',
+      'footer.count': '7', 'legal.count': '2', 'legal.0.href': '/privacy/', 'legal.0.label': 'Privacy', 'legal.1.href': '/terms/', 'legal.1.label': 'Terms' };
+    ['/', '/community/', '/schedule/', '/live/', '/connect/', '/blog/', '/changelog/'].forEach((href, index) => Object.assign(form, { [`footer.${index}.href`]: href, [`footer.${index}.label`]: `Page ${index}`, [`footer.${index}.order`]: String(index + 1), [`footer.${index}.column`]: '1' }));
+    return { ...form, ...overrides };
+  };
+  const dropped = await post('/admin/menu', fields({ 'footer.6.remove': '1' }));
+  assert.equal(dropped.status, 400);
+  assert.match(await dropped.text(), /\/changelog\/ is a canonical page and must stay/);
+  const unknown = await post('/admin/menu', fields({ 'primary.1.href': '/secret-page/' }));
+  assert.match(await unknown.text(), /isn’t a page this site serves/);
+  const saved = await post('/admin/menu', fields());
+  assert.match(await saved.text(), /Saved as a working copy/);
+  calls.length = 0;
+  const published = await post('/admin/menu', { _csrf: ME().csrf, do: 'publish' });
+  assert.match(await published.text(), /Committed as 9999999/);
+  const sent = calls.find((call) => call.path === '/menu/publish').body.menu;
+  assert.deepEqual(sent.primary.map((item) => item.href), ['/about/', '/work/']);
+  assert.deepEqual((await auditRows('menu.%')).map((row) => row.action), ['menu.save', 'menu.publish']);
+});
+
+test('Analytics says which keys are missing and shows no figures', async () => {
+  const response = await get('/admin/analytics?days=30');
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(html, /Not set up yet/);
+  assert.match(html, /CF_ANALYTICS_TOKEN/);
+  assert.doesNotMatch(html, /Page views<\/span>/);
+  assert.equal(calls.filter((call) => call.path === '/analytics').at(-1).search, '?days=30');
+});
+
+test('merging categories goes through the site Worker and is audited with the commit', async () => {
+  const unconfirmed = await post('/admin/content/taxonomy', { _csrf: ME().csrf, collection: 'changelog', from: 'fix', into: 'improvement' });
+  assert.equal(unconfirmed.status, 400);
+  const merged = await post('/admin/content/taxonomy', { _csrf: ME().csrf, collection: 'changelog', from: 'fix', into: 'improvement', confirm: '1' });
+  assert.match(await merged.text(), /Merged “Fix” into “Improvement”: 1 entry moved/);
+  const [row] = await auditRows('taxonomy.category.merge');
+  assert.equal(JSON.parse(row.detail).commit, 'e'.repeat(40));
 });

@@ -1,0 +1,168 @@
+---
+// The menu builder (astro/worker/src/site-menu.js): the site header, footer and policy links, their
+// order, labels and addresses. Saving keeps a working copy in D1; publishing commits it to
+// astro/src/data/site-menu.json through the site Worker, with this session's GitHub key, and the
+// site rebuilds. src/lib/site-chrome.ts stays the only place the navigation is rendered (AGENTS.md
+// rule 11). Every save and publish is checked: the canonical pages stay reachable, every link on
+// this site is a page it serves, and anything else is https.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import { backendAnswer } from '../../lib/backend.js';
+import { when } from '../../lib/format.js';
+import { CANONICAL_ROUTES, MENU_LIMITS, REQUIRED_LEGAL, SECTIONS, checkMenu, committedMenu, discardMenuDraft, markMenuPublished, menuFromForm, readMenuDraft, sameMenu, saveMenuDraft } from '../../../../astro/worker/src/site-menu.js';
+
+const db = env.SITE_DB;
+const csrf = Astro.locals.identity.csrf;
+const published = committedMenu();
+let message = null;
+let errors = [];
+let typed = null;
+Astro.locals.audit = false;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    if (action === 'save') {
+      const checked = checkMenu(menuFromForm(form));
+      if (checked.errors) {
+        errors = checked.errors;
+        typed = menuFromForm(form);
+      } else {
+        await saveMenuDraft(db, checked.menu, Astro.locals.identity.login);
+        message = sameMenu(checked.menu, published) ? 'Saved. It matches the published menu.' : 'Saved as a working copy. Publish it to change the site.';
+        Astro.locals.audit = { action: 'menu.save', target: 'site-menu', detail: { header: checked.menu.primary.length, footer: checked.menu.footer.flat().length, legal: checked.menu.legal.length } };
+      }
+    } else if (action === 'publish') {
+      const { draft } = await readMenuDraft(db);
+      const checked = checkMenu(draft?.menu);
+      if (!draft) errors = ['There is no working copy to publish. Save one first.'];
+      else if (checked.errors) errors = checked.errors;
+      else {
+        const { status, data } = await backendAnswer(env, Astro.request, '/menu/publish', { method: 'POST', body: { menu: checked.menu } });
+        if (status === 200 && data?.ok) {
+          await markMenuPublished(db, data.commit);
+          message = data.unchanged ? 'The site already has this menu, so nothing was committed.' : `Published. Committed as ${String(data.commit ?? '').slice(0, 7)}; the site rebuilds in about two minutes.`;
+          Astro.locals.audit = { action: 'menu.publish', target: 'astro/src/data/site-menu.json', detail: { commit: data.commit ?? null, unchanged: Boolean(data.unchanged) } };
+        } else {
+          errors = data?.errors ?? [data?.text ?? 'The site Worker couldn’t be reached, so nothing was published. Try again in a minute.'];
+        }
+      }
+    } else if (action === 'discard') {
+      await discardMenuDraft(db);
+      message = 'The working copy was discarded. The form shows the published menu.';
+      Astro.locals.audit = { action: 'menu.discard', target: 'site-menu' };
+    } else {
+      errors = ['That action wasn’t recognised.'];
+    }
+  } catch (problem) {
+    errors = [/no such table/i.test(String(problem?.message)) ? 'The menu builder needs migration 0014 applied to the site database.' : 'The menu couldn’t be saved just now. Reload the page and try again.'];
+  }
+  if (errors.length) Astro.response.status = 400;
+}
+
+let state = { missing: false, draft: null };
+try { state = await readMenuDraft(db); } catch { errors = [...errors, 'The working copy couldn’t be read just now.']; }
+const draft = state.draft;
+const menu = typed ?? draft?.menu ?? published;
+const differs = draft && !sameMenu(draft.menu, published);
+// A few empty rows in each section for adding links.
+const EXTRA = 3;
+const primaryRows = [...menu.primary, ...Array.from({ length: EXTRA }, () => ({ href: '', label: '' }))];
+const footerRows = [...menu.footer.flatMap((group, column) => group.map((link) => ({ ...link, column: column + 1 }))), ...Array.from({ length: EXTRA }, () => ({ href: '', label: '', column: menu.footer.length || 1 }))];
+const legalRows = [...menu.legal, ...Array.from({ length: EXTRA }, () => ({ href: '', label: '' }))];
+const columnChoices = Array.from({ length: MENU_LIMITS.footerGroups }, (_, index) => index + 1);
+---
+<Admin title="Menu builder" crumbs={[{ label: 'Site' }, { label: 'Menu builder' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Menu builder</h1>
+      <p class="sub">The links in the site’s header and footer. Save a working copy, then publish it: publishing commits <code>astro/src/data/site-menu.json</code> as you and the site rebuilds in about two minutes. New labels appear in English on translated pages until they are translated.</p>
+    </div>
+  </div>
+  {message && <p class="notice" role="status">{message}</p>}
+  {errors.length > 0 && (
+    <div class="notice bad" role="alert">
+      <p><strong>Nothing was {typed ? 'saved' : 'changed'}.</strong> {errors.length === 1 ? 'One thing needs fixing' : `${errors.length} things need fixing`}:</p>
+      <ul>{errors.map((item) => <li>{item}</li>)}</ul>
+    </div>
+  )}
+  {state.missing ? <p class="notice warn" role="status">The menu builder needs migration 0014 applied to the site database. The menu below is the one the site has now.</p> : draft ? (
+    <p class="notice" role="status">Working copy saved by {draft.updated_by} <time datetime={draft.updated_at}>{when(draft.updated_at)}</time>{draft.published_at ? <>, last published <time datetime={draft.published_at}>{when(draft.published_at)}</time></> : ', not published yet'}. {differs ? 'It differs from the menu in this build.' : 'It matches the menu in this build.'}</p>
+  ) : <p class="sub">No working copy: the form shows the menu the site has now.</p>}
+  <p class="sub">These pages must stay in the header or the footer: {CANONICAL_ROUTES.join(', ')}. {REQUIRED_LEGAL.join(' and ')} stay beside the copyright line. Links on this site must be pages it serves, written like /about/; other links must be https.</p>
+  <form method="post" action="/admin/menu">
+    <input type="hidden" name="_csrf" value={csrf} />
+    <section class="panel" aria-labelledby="primary-title">
+      <h2 class="section-title" id="primary-title">{SECTIONS.primary}</h2>
+      <input type="hidden" name="primary.count" value={primaryRows.length} />
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Header links, in order</caption>
+          <thead><tr><th scope="col">Order</th><th scope="col">Label</th><th scope="col">Address</th><th scope="col">Remove</th></tr></thead>
+          <tbody>
+            {primaryRows.map((link, index) => (
+              <tr>
+                <td data-label="Order"><input type="number" name={`primary.${index}.order`} value={index + 1} min="1" max="99" aria-label={`Order of header link ${index + 1}`} /></td>
+                <td data-label="Label"><input type="text" name={`primary.${index}.label`} value={link.label} maxlength={MENU_LIMITS.label} aria-label={`Label of header link ${index + 1}`} /></td>
+                <td data-label="Address"><input type="text" name={`primary.${index}.href`} value={link.href} maxlength="300" aria-label={`Address of header link ${index + 1}`} /></td>
+                <td data-label="Remove">{link.href && <label class="check"><input type="checkbox" name={`primary.${index}.remove`} value="1" /> <span class="sr-only">Remove header link {index + 1}</span></label>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="field spaced">
+        <label for="split">Links left of Sammy’s name</label>
+        <input id="split" name="split" type="number" min="0" max={MENU_LIMITS.primary} value={menu.split} aria-describedby="split-hint" />
+        <small id="split-hint">The rest sit on the right, before Join Discord.</small>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="footer-title">
+      <h2 class="section-title" id="footer-title">{SECTIONS.footer}</h2>
+      <input type="hidden" name="footer.count" value={footerRows.length} />
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Footer links, by column and order</caption>
+          <thead><tr><th scope="col">Column</th><th scope="col">Order</th><th scope="col">Label</th><th scope="col">Address</th><th scope="col">Remove</th></tr></thead>
+          <tbody>
+            {footerRows.map((link, index) => (
+              <tr>
+                <td data-label="Column"><select name={`footer.${index}.column`} aria-label={`Column of footer link ${index + 1}`}>{columnChoices.map((column) => <option value={column} selected={column === link.column}>{column}</option>)}</select></td>
+                <td data-label="Order"><input type="number" name={`footer.${index}.order`} value={index + 1} min="1" max="99" aria-label={`Order of footer link ${index + 1}`} /></td>
+                <td data-label="Label"><input type="text" name={`footer.${index}.label`} value={link.label} maxlength={MENU_LIMITS.label} aria-label={`Label of footer link ${index + 1}`} /></td>
+                <td data-label="Address"><input type="text" name={`footer.${index}.href`} value={link.href} maxlength="300" aria-label={`Address of footer link ${index + 1}`} /></td>
+                <td data-label="Remove">{link.href && <label class="check"><input type="checkbox" name={`footer.${index}.remove`} value="1" /> <span class="sr-only">Remove footer link {index + 1}</span></label>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="legal-title">
+      <h2 class="section-title" id="legal-title">{SECTIONS.legal}</h2>
+      <input type="hidden" name="legal.count" value={legalRows.length} />
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Policy links, in order</caption>
+          <thead><tr><th scope="col">Order</th><th scope="col">Label</th><th scope="col">Address</th><th scope="col">Remove</th></tr></thead>
+          <tbody>
+            {legalRows.map((link, index) => (
+              <tr>
+                <td data-label="Order"><input type="number" name={`legal.${index}.order`} value={index + 1} min="1" max="99" aria-label={`Order of policy link ${index + 1}`} /></td>
+                <td data-label="Label"><input type="text" name={`legal.${index}.label`} value={link.label} maxlength={MENU_LIMITS.label} aria-label={`Label of policy link ${index + 1}`} /></td>
+                <td data-label="Address"><input type="text" name={`legal.${index}.href`} value={link.href} maxlength="300" aria-label={`Address of policy link ${index + 1}`} /></td>
+                <td data-label="Remove">{link.href && <label class="check"><input type="checkbox" name={`legal.${index}.remove`} value="1" /> <span class="sr-only">Remove policy link {index + 1}</span></label>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div class="actions">
+      <button type="submit" name="do" value="save" disabled={state.missing}>Save working copy</button>
+      {draft && <button class="ghost" type="submit" name="do" value="publish" formnovalidate>Publish the saved copy</button>}
+      {draft && <button class="danger" type="submit" name="do" value="discard" formnovalidate>Discard working copy</button>}
+    </div>
+  </form>
+</Admin>

@@ -31,7 +31,7 @@ export const can = (identity, needed) => Boolean(identity) && allows(ROLES[ident
 export const ROUTES = [
   {pattern: /^\/admin\/connections\/instances\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/?$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/connections\/instances\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'connections.instance.create'},
-  {pattern: /^\/admin\/content\/taxonomy\/?$/, GET: 'content:read:all'},
+  {pattern: /^\/admin\/content\/taxonomy\/?$/, GET: 'content:read:all', POST: 'content:manage:all', action: 'taxonomy.category.merge'},
   {pattern: /^\/admin\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/guestbook\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'guestbook.moderate'},
   {pattern: /^\/admin\/settings\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'settings.update'},
@@ -42,6 +42,13 @@ export const ROUTES = [
   {pattern: /^\/admin\/content\/(new|edit)\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/content\/(history|diff)\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/content\/save\/?$/, POST: 'content:publish:all', action: 'content.save'},
+  // The content workflow (content-workflow.js): review states, saved views, bulk actions, signed
+  // draft previews and tags.
+  {pattern: /^\/admin\/content\/review\/?$/, POST: 'content:update:all', action: 'content.review'},
+  {pattern: /^\/admin\/content\/views\/?$/, POST: 'api:update:own', action: 'content.view'},
+  {pattern: /^\/admin\/content\/bulk\/?$/, POST: 'content:publish:all', action: 'content.bulk'},
+  {pattern: /^\/admin\/content\/preview\/?$/, GET: 'content:read:all', POST: 'content:update:all', action: 'content.preview'},
+  {pattern: /^\/admin\/content\/tags\/?$/, GET: 'content:read:all', POST: 'content:manage:all', action: 'taxonomy.tags'},
   {pattern: /^\/admin\/content\/import\/?$/, GET: 'content:read:all', POST: 'content:create:all', action: 'content.import'},
   {pattern: /^\/admin\/records\/?$/, GET: 'content:read:all'},
   // The media library (phase 4). Uploads are JSON from the page's script; the files the library
@@ -77,6 +84,8 @@ export const ROUTES = [
   {pattern: /^\/admin\/system\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'system.update'},
   {pattern: /^\/admin\/redirects\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'redirects.update'},
   {pattern: /^\/admin\/maintenance\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'maintenance.update'},
+  {pattern: /^\/admin\/menu\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'menu.update'},
+  {pattern: /^\/admin\/analytics\/?$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/flags\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'flags.update'},
   // Status monitoring, incidents, maintenance, notification channels, timed messages and GitHub.
   {pattern: /^\/admin\/status\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'status.run'},

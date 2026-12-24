@@ -45,7 +45,12 @@ import { appSecretSource, saveAppSecret, subscribe, subscriptionStatus, unsubscr
 import { downloadHeaders, fullBackup, guestbookCsv, reportsCsv, settingsBackup } from './admin-backup.js';
 import { fetchFeed, htmlToMarkdown, importedEntry } from './feed-import.js';
 import { COLLECTIONS, describePublishAt, entryFields, frontmatter, newEntryFile, readEntryForm, serializeEntry } from './entries.js';
-import { COMMIT_SHA, ENTRY_FILE, INSTALL_URL, commitDetails, entryHistory, readEntry, readRecordFile, recordHistory, writeEntry, writeRecordFile } from './github-content.js';
+import { COMMIT_SHA, ENTRY_FILE, INSTALL_URL, commitDetails, commitFiles, contentPath, entryHistory, headCommit, readEntry, readRecordFile, recordHistory, writeEntry, writeRecordFile } from './github-content.js';
+import { BULK_MAX, COMMITTING, recategorizeText, rescheduleText } from './content-workflow.js';
+import { createPreview } from './draft-preview.js';
+import { MENU_FILE, checkMenu, serializeMenu } from './site-menu.js';
+import { webAnalyticsReport } from './web-analytics.js';
+import { categoriesFor } from './entries.js';
 import { KINDS, RECORD_FILES, applyRecordChange, isKind, readRecordForm, recordProblems, serializeRecords } from './records.js';
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
 import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
@@ -844,6 +849,133 @@ async function saveEntry(env, session, body) {
   return [{ok: true, file: target, draft: value.draft, scheduled: value.publishAt || null, title: value.title, isNew, message: done}, 200];
 }
 
+// ---------------------------------------------------------------------------- content workflow
+
+/** A signed preview link for one draft (draft-preview.js). The link is returned, never stored. */
+async function previewForConsole(env, session, body) {
+  const file = String(body.file ?? '');
+  const match = file.match(ENTRY_FILE);
+  if (!match) return [{error: 'bad_file', text: 'That isn’t a post or changelog file.'}, 400];
+  const {token, refusal} = await readingToken(env, session, 'make a preview');
+  if (refusal) return [{error: refusal[0].error, text: refusal[0].text}, refusal[1]];
+  const loaded = await readEntry(token, file);
+  if (loaded.missing) return [{error: 'missing', text: 'That file isn’t on GitHub.'}, 404];
+  if (loaded.error) return [{error: loaded.error, text: loaded.text}, 502];
+  const entry = entryFields(loaded.text);
+  if (!entry.draft) return [{error: 'published', text: 'This post is on the site already, so it needs no preview link.'}, 400];
+  const made = await createPreview(env, {file, collection: match[1], entry, actor: session.login, hours: body.hours});
+  if (made.error === 'no_key') return [{error: 'no_key', text: 'Draft previews aren’t set up. Save a signing key in the Draft previews group on the Keys page first.'}, 409];
+  if (made.error === 'no_table' || made.error === 'no_database') return [{error: made.error, text: 'Draft previews need migration 0014 applied to the site database.'}, 503];
+  return [{ok: true, id: made.id, url: `${SITE_ORIGIN}${made.path}`, expiresAt: made.expiresAt, title: entry.title}, 200];
+}
+
+/**
+ * Schedules, unschedules or deletes several drafts in one commit. The console has already shown
+ * what will change and checked the review states; every file is checked again here as it is on
+ * GitHub now, and a file that no longer fits is skipped and named, never changed.
+ */
+async function bulkForConsole(env, session, body) {
+  const action = String(body.action ?? '');
+  if (!COMMITTING.has(action)) return [{error: 'bad_action', text: 'That action wasn’t recognised.'}, 400];
+  const files = [...new Set((Array.isArray(body.files) ? body.files : []).map(String))].filter((file) => ENTRY_FILE.test(file)).slice(0, BULK_MAX);
+  if (!files.length) return [{error: 'no_files', text: 'Choose at least one entry.'}, 400];
+  const token = await sessionGithubToken(env, session);
+  if (!token) return [{error: 'no_token', text: 'This session can’t publish yet. Sign out and sign in again with GitHub.'}, 403];
+  const head = await headCommit(token);
+  if (head.error) return [{error: head.error, text: head.text}, 502];
+  const changes = [];
+  const changed = [];
+  const skipped = [];
+  for (const file of files) {
+    const loaded = await readEntry(token, file, {ref: head.sha});
+    if (loaded.missing) { skipped.push({file, reason: 'It isn’t on GitHub any more.'}); continue; }
+    if (loaded.error) return [{error: loaded.error, text: loaded.text}, 502];
+    const {data} = frontmatter(loaded.text);
+    const title = String(data.title ?? file);
+    if (action === 'delete-drafts') {
+      if (data.draft !== true) skipped.push({file, title, reason: 'It is on the site, so it wasn’t deleted.'});
+      else if (data.publishAt) skipped.push({file, title, reason: 'It is scheduled, so it wasn’t deleted.'});
+      else { changes.push({path: contentPath(file), remove: true}); changed.push({file, title}); }
+      continue;
+    }
+    if (action === 'unschedule' && !data.publishAt) { skipped.push({file, title, reason: 'It isn’t scheduled.'}); continue; }
+    if (action === 'schedule' && data.publishAt) { skipped.push({file, title, reason: 'It is already scheduled.'}); continue; }
+    const result = rescheduleText(loaded.text, {publishAt: action === 'schedule' ? String(body.publishAt ?? '') : null, collection: file.split('/')[0]});
+    if (result.error) { skipped.push({file, title, reason: result.error}); continue; }
+    changes.push({path: contentPath(file), text: result.text});
+    changed.push({file, title});
+  }
+  if (!changes.length) return [{ok: true, commit: null, changed, skipped}, 200];
+  const verb = {schedule: `Schedule ${changes.length} ${changes.length === 1 ? 'entry' : 'entries'}${body.publishAt ? ` for ${String(body.publishAt).slice(0, 16).replace('T', ' ')} New York time` : ''}`, unschedule: `Unschedule ${changes.length} ${changes.length === 1 ? 'entry' : 'entries'}`, 'delete-drafts': `Delete ${changes.length} ${changes.length === 1 ? 'draft' : 'drafts'}`}[action];
+  const message = `${verb} from the admin panel\n\n${changed.map((item) => `- ${item.file}`).join('\n')}`;
+  const written = await commitFiles(token, head.sha, changes, {message});
+  if (written.error) return [{error: written.error, text: written.text}, written.error === 'conflict' ? 409 : 502];
+  return [{ok: true, commit: written.commit, changed, skipped}, 200];
+}
+
+/**
+ * Merges one category into another: every entry of the last build with the first gets the second,
+ * and the first leaves taxonomy.json, all in one commit. Entries added since the last build aren't
+ * in its report; if one still names the old category, the build refuses it and the site stays as
+ * it was until it is fixed.
+ */
+async function mergeCategory(env, session, body) {
+  const collection = String(body.collection ?? '');
+  const from = String(body.from ?? '');
+  const into = String(body.into ?? '');
+  if (!Object.hasOwn(COLLECTIONS, collection)) return [{error: 'bad_collection', text: 'That isn’t a blog or changelog category.'}, 400];
+  if (from === into) return [{error: 'same', text: 'Choose two different categories.'}, 400];
+  const token = await sessionGithubToken(env, session);
+  if (!token) return [{error: 'no_token', text: 'This session can’t publish yet. Sign out and sign in again with GitHub.'}, 403];
+  const head = await headCommit(token);
+  if (head.error) return [{error: head.error, text: head.text}, 502];
+  const taxonomyFile = await readRecordFile(token, RECORD_FILES.taxonomy, {ref: head.sha});
+  if (taxonomyFile.error) return [{error: taxonomyFile.error, text: taxonomyFile.text}, 502];
+  const parsed = parseRecords(taxonomyFile.text);
+  if (parsed.error) return [{error: 'bad_json', text: `${RECORD_FILES.taxonomy} on GitHub isn’t valid JSON.`}, 502];
+  const source = parsed.data.find((item) => item.id === from && item.collection === collection);
+  const target = parsed.data.find((item) => item.id === into && item.collection === collection);
+  if (!source || !target) return [{error: 'gone', text: 'One of those categories is no longer in this collection.'}, 409];
+  const report = await readReport(env).catch(() => null);
+  const candidates = (report?.content?.[collection] ?? []).filter((entry) => entry.category === from)
+    .map((entry) => String(entry.file ?? '').replace(/^astro\/src\/content\//, '')).filter((file) => ENTRY_FILE.test(file));
+  if (candidates.length > 29) return [{error: 'too_many', text: `${candidates.length} entries use ${source.label}. Up to 29 can move in one merge; recategorise some in the editor first.`}, 400];
+  const changes = [];
+  const moved = [];
+  for (const file of candidates) {
+    const loaded = await readEntry(token, file, {ref: head.sha});
+    if (loaded.missing) continue;
+    if (loaded.error) return [{error: loaded.error, text: loaded.text}, 502];
+    const result = recategorizeText(loaded.text, from, into);
+    if (result.skip) continue;
+    changes.push({path: contentPath(file), text: result.text});
+    moved.push(file);
+  }
+  const remaining = parsed.data.filter((item) => item !== source);
+  const problems = recordProblems('taxonomy', remaining, {});
+  if (problems.length) return [{error: 'invalid', text: `Nothing was changed, because the categories would not pass the site’s checks: ${problems[0]}`}, 400];
+  changes.push({path: RECORD_FILES.taxonomy, text: serializeRecords('taxonomy', remaining, taxonomyFile.text)});
+  const message = `Merge category “${source.label}” into “${target.label}” from the admin panel\n\n${moved.length} ${moved.length === 1 ? 'entry' : 'entries'} moved.`;
+  const written = await commitFiles(token, head.sha, changes, {message});
+  if (written.error) return [{error: written.error, text: written.text}, written.error === 'conflict' ? 409 : 502];
+  return [{ok: true, commit: written.commit, moved, from: source.label, into: target.label, available: categoriesFor(collection).length}, 200];
+}
+
+/** Commits a menu (site-menu.js) after checking it again here. */
+async function publishMenu(env, session, body) {
+  const checked = checkMenu(body.menu);
+  if (checked.errors) return [{error: 'invalid', errors: checked.errors, text: checked.errors[0]}, 400];
+  const token = await sessionGithubToken(env, session);
+  if (!token) return [{error: 'no_token', text: 'This session can’t publish yet. Sign out and sign in again with GitHub.'}, 403];
+  const current = await readRecordFile(token, MENU_FILE);
+  if (current.error) return [{error: current.error, text: current.text}, 502];
+  const text = serializeMenu(checked.menu);
+  if (text === current.text) return [{ok: true, commit: null, unchanged: true}, 200];
+  const written = await writeRecordFile(token, MENU_FILE, text, {sha: current.sha, message: 'Update the site navigation from the admin panel'});
+  if (written.error) return [{error: written.error, text: written.text}, written.error === 'conflict' ? 409 : 502];
+  return [{ok: true, commit: written.commit}, 200];
+}
+
 // ---------------------------------------------------------------------------- core records
 
 // Identity, accounts, milestones, projects and releases (records.js): JSON files read and committed with the
@@ -1244,6 +1376,17 @@ export async function backendRequest(request, env) {
   if (path === '/import/feeds' && !isPost) return json({feeds: await savedFeeds(env)});
   if (path === '/import/read' && isPost) return json(...await readFeedForConsole(env, body));
   if (path === '/import/item' && isPost) return json(...await feedItemForConsole(env, body));
+  // The content workflow (content-workflow.js, draft-preview.js) and the menu builder (site-menu.js):
+  // the parts that read or commit files with the session's GitHub key, or sign with a secret.
+  if (path === '/content/preview' && isPost) return json(...await previewForConsole(env, session, body));
+  if (path === '/content/bulk' && isPost) return json(...await bulkForConsole(env, session, body));
+  if (path === '/taxonomy/merge' && isPost) return json(...await mergeCategory(env, session, body));
+  if (path === '/menu/publish' && isPost) return json(...await publishMenu(env, session, body));
+  // Cloudflare Web Analytics (web-analytics.js): figures, or which keys are missing. Never a key.
+  if (path === '/analytics' && !isPost) {
+    const {configured, missing, report, error} = await webAnalyticsReport(env, {days: Number(url.searchParams.get('days')) || 7});
+    return json({configured, missing: missing ?? [], report: report ?? null, error: error ?? null});
+  }
   // What the built site answers at a path, for the console's redirect checks (redirects.js).
   if (path === '/structure/probe' && !isPost) {
     const probe = await probePath(env, url.searchParams.get('path'));

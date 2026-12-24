@@ -1,0 +1,173 @@
+---
+// Editorial tags (astro/worker/src/content-workflow.js, migration 0014): labels with a slug and a
+// description for grouping posts in the library. Add, rename (label, slug or description), merge
+// one into another and delete, each audited; the editor assigns them, and the library's bulk
+// actions add or remove one on many entries. Tags are the console's own: the public site doesn't
+// show them, and categories, which it does, stay on the Taxonomy page.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import { filterQuery } from '../../../lib/library.js';
+import { TAG_LIMITS, checkTag, createTag, deleteTag, listTags, mergeTags, missingTable, setFileTags, updateTag } from '../../../../../astro/worker/src/content-workflow.js';
+
+const db = env.SITE_DB;
+const csrf = Astro.locals.identity.csrf;
+let message = null;
+let error = null;
+let errorField = null;
+let typed = null;
+let editing = Astro.url.searchParams.get('edit') ?? '';
+Astro.locals.audit = false;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  try {
+    const { tags: existing, missing } = await listTags(db);
+    if (missing) throw new Error('no such table: taxonomy_tags');
+    const find = (slug) => existing.find((tag) => tag.slug === slug);
+    if (action === 'assign') {
+      const file = String(form.get('file') ?? '');
+      const result = await setFileTags(db, file, form.getAll('tags').map(String), { actor: Astro.locals.identity.login });
+      if (result.error) error = result.error;
+      else {
+        Astro.locals.audit = { action: 'taxonomy.tags.assign', target: file, detail: { added: result.added, removed: result.removed } };
+        return Astro.redirect(`/admin/content/edit?file=${encodeURIComponent(file)}&tagged=1#workflow`, 303);
+      }
+    } else if (action === 'create' || action === 'update') {
+      const slug = String(form.get('original') ?? '');
+      const old = action === 'update' ? find(slug) : null;
+      if (action === 'update' && !old) error = 'That tag no longer exists. It may have been deleted in another tab.';
+      else {
+        const fields = { label: form.get('label'), slug: form.get('slug'), description: form.get('description') };
+        const checked = checkTag(fields, { existing, slug: old?.slug ?? null });
+        if (checked.error) {
+          error = checked.error;
+          errorField = checked.field;
+          typed = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, String(value ?? '')]));
+          editing = old?.slug ?? '';
+        } else if (old) {
+          await updateTag(db, old.slug, checked.value);
+          message = `Saved the tag “${checked.value.label}”.`;
+          editing = '';
+          Astro.locals.audit = { action: 'taxonomy.tags.update', target: checked.value.slug, detail: { from: { slug: old.slug, label: old.label }, to: { slug: checked.value.slug, label: checked.value.label }, describedChanged: old.description !== checked.value.description } };
+        } else {
+          await createTag(db, checked.value);
+          message = `Added the tag “${checked.value.label}”.`;
+          Astro.locals.audit = { action: 'taxonomy.tags.create', target: checked.value.slug, detail: { label: checked.value.label } };
+        }
+      }
+    } else if (action === 'merge') {
+      const from = String(form.get('from') ?? '');
+      const into = String(form.get('into') ?? '');
+      const result = await mergeTags(db, from, into);
+      if (result.error) error = result.error;
+      else {
+        message = `Merged “${find(from).label}” into “${find(into).label}”: ${result.moved} ${result.moved === 1 ? 'entry' : 'entries'} moved.`;
+        Astro.locals.audit = { action: 'taxonomy.tags.merge', target: into, detail: { from, into, moved: result.moved } };
+      }
+    } else if (action === 'delete') {
+      const slug = String(form.get('original') ?? '');
+      const result = await deleteTag(db, slug);
+      if (result.error) error = result.error;
+      else {
+        message = `Deleted the tag “${result.label}”${result.removedFrom ? `, and took it off ${result.removedFrom} ${result.removedFrom === 1 ? 'entry' : 'entries'}` : ''}.`;
+        Astro.locals.audit = { action: 'taxonomy.tags.delete', target: slug, detail: { label: result.label, removedFrom: result.removedFrom } };
+      }
+    } else {
+      error = 'That action wasn’t recognised.';
+    }
+  } catch (problem) {
+    error = missingTable(problem) ? 'Tags need migration 0014 applied to the site database.' : 'The tags couldn’t be saved just now. Reload the page and try again.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+let tags = [];
+let missing = false;
+try { ({ tags, missing } = await listTags(db)); } catch { error ??= 'The tags couldn’t be read just now.'; }
+const editTag = tags.find((tag) => tag.slug === editing) ?? null;
+const formValues = typed ?? (editTag ? { label: editTag.label, slug: editTag.slug, description: editTag.description } : { label: '', slug: '', description: '' });
+---
+<Admin title="Tags" section="/admin/content" crumbs={[{ label: 'Content', href: '/admin/content' }, { label: 'Tags' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Tags</h1>
+      <p class="sub">Group posts and changelog entries for yourself: tags filter the library and take bulk actions. They aren’t shown on the site. <a href="/admin/content/taxonomy">Categories</a>, which are, live in the site’s records.</p>
+    </div>
+  </div>
+  {message && <p class="notice" role="status">{message}</p>}
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {missing ? <p class="notice warn" role="status">Tags need migration 0014 applied to the site database.</p> : (
+    <>
+      <section class="panel" aria-labelledby="tag-form-title" id="tag-form">
+        <h2 class="section-title" id="tag-form-title">{editTag ? `Edit “${editTag.label}”` : 'Add a tag'}</h2>
+        <form class="stack" method="post" action="/admin/content/tags">
+          <input type="hidden" name="_csrf" value={csrf} />
+          <input type="hidden" name="do" value={editTag ? 'update' : 'create'} />
+          {editTag && <input type="hidden" name="original" value={editTag.slug} />}
+          <div class:list={['field', { 'has-error': errorField === 'label' }]}>
+            <label for="tag-label">Label</label>
+            <input id="tag-label" name="label" type="text" maxlength={TAG_LIMITS.label} required value={formValues.label} aria-invalid={errorField === 'label' ? 'true' : undefined} />
+          </div>
+          <div class:list={['field', { 'has-error': errorField === 'slug' }]}>
+            <label for="tag-slug">Slug</label>
+            <input id="tag-slug" name="slug" type="text" maxlength={TAG_LIMITS.slug} value={formValues.slug} aria-describedby="tag-slug-hint" aria-invalid={errorField === 'slug' ? 'true' : undefined} />
+            <small id="tag-slug-hint">Optional. Made from the label if empty. Changing it keeps every entry’s tag.</small>
+          </div>
+          <div class:list={['field', { 'has-error': errorField === 'description' }]}>
+            <label for="tag-description">Description</label>
+            <textarea id="tag-description" name="description" rows="2" maxlength={TAG_LIMITS.description}>{formValues.description}</textarea>
+          </div>
+          <div class="actions"><button type="submit">{editTag ? 'Save tag' : 'Add tag'}</button>{editTag && <a class="button ghost" href="/admin/content/tags">Cancel</a>}</div>
+        </form>
+      </section>
+      <section class="spaced" aria-labelledby="tags-title">
+        <h2 class="section-title" id="tags-title">All tags ({tags.length})</h2>
+        {tags.length === 0 ? <p class="sub">No tags yet.</p> : (
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Tag</th><th scope="col">Description</th><th scope="col">Entries</th><th scope="col">Change</th></tr></thead>
+              <tbody>
+                {tags.map((tag) => (
+                  <tr>
+                    <td data-label="Tag">{tag.label}<span class="measure"><code>{tag.slug}</code></span></td>
+                    <td data-label="Description">{tag.description || '—'}</td>
+                    <td data-label="Entries"><a href={'/admin/content' + filterQuery({ tag: tag.slug })}>{tag.uses}</a></td>
+                    <td data-label="Change">
+                      <div class="actions">
+                        <a href={`/admin/content/tags?edit=${encodeURIComponent(tag.slug)}#tag-form`}>Edit<span class="sr-only"> {tag.label}</span></a>
+                        <form method="post" action="/admin/content/tags">
+                          <input type="hidden" name="_csrf" value={csrf} />
+                          <input type="hidden" name="do" value="delete" />
+                          <input type="hidden" name="original" value={tag.slug} />
+                          <button class="danger" type="submit">Delete<span class="sr-only"> {tag.label}</span></button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+      {tags.length > 1 && (
+        <section class="panel spaced" aria-labelledby="merge-title">
+          <h2 class="section-title" id="merge-title">Merge two tags</h2>
+          <form class="filters" method="post" action="/admin/content/tags">
+            <input type="hidden" name="_csrf" value={csrf} />
+            <input type="hidden" name="do" value="merge" />
+            <label>Move every entry from
+              <select name="from" required>{tags.map((tag) => <option value={tag.slug}>{tag.label}</option>)}</select>
+            </label>
+            <label>into
+              <select name="into" required>{tags.map((tag, index) => <option value={tag.slug} selected={index === 1}>{tag.label}</option>)}</select>
+            </label>
+            <button class="ghost" type="submit">Merge</button>
+            <p class="sub">The first tag is deleted afterwards.</p>
+          </form>
+        </section>
+      )}
+    </>
+  )}
+</Admin>

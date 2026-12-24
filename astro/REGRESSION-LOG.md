@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## Split-scene overlap on the restored December 18 layout — 2026-12-24
+
+- After 8f78e56 restored `site-home-v19.css` to e627f89, the desktop split scenes overlapped again (visual `1 / 8`, card `6 / 13`; at 1920 × 873 visual 72–1108px, card 812–1848px). Fix, kept to the overlap: visual `1 / 6` (media-first) or `8 / 13` (copy-first), card unchanged at seven columns, `column-gap: clamp(1.25rem, 2vw, 2rem)`, and the heading's negative `margin-left` removed. Sticky photo, tilt and all December 18 sizes kept. After: visual 72–793px, card 825–1847px; home 8,789px at 1920 (unchanged).
+- The restore also reverted two fixes that were not part of the reduction; they are re-applied: `.feed-heading` desktop rows (kicker above the H2, plus a spare `1fr` row so the H2's height does not pull the two paragraphs apart; the first try without it left a 60px gap between them) and `.schedule-subscribe` `gap: 0 …`.
+- After: `test:delivery` 266, `build`, `test:built` 2983, `tools/audit.py` 161 pages passed.
+
 ## Layout restored to December 18; home feed and live copy — 2026-12-24
 
 - Reported by Sammy: "the page reduction broke the actual site", asking for the unbroken version back. The reduction was eight commits from 549b614 (2026-12-18 18:49 UTC) to 9e9b0ea (2026-12-24): smaller hero and headings, square phone photos, one-screen sections, copy folded behind Show more, one heading scale, and fixes for what those broke. `git log` showed no other commit touching the same stylesheets, `home.html`, `site-v18.js` or `layout-safety.ts` in that range, so all of those files went back to e627f89 (2026-12-18 07:18 UTC). Re-applied on top: the 320–390px header rules (549b614, `site-display.css`), the footer room for the corner buttons (549b614, `site-v18.css`), and the NOW label and phone language list (d95931b). Kept untouched: `page-topics.ts` primaryImageOfPage, the changelog month grouping (`content-v1.css`, `changelog/index.astro`).

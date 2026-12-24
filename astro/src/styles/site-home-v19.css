@@ -1179,6 +1179,7 @@ main [id] {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: auto;
     align-items: start;
+    column-gap: clamp(1.25rem, 2vw, 2rem);
     padding: clamp(2.5rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4.5rem);
   }
   .split-scene .scene-visual {
@@ -1199,8 +1200,11 @@ main [id] {
     border: 1px solid rgba(255, 200, 87, .16);
     box-shadow: 0 2rem 6rem #00000094;
   }
+  /* Side by side, not overlapping: until 2026-12-24 the photo took columns 1-7 and the card 6-12,
+     so the card covered about 300px of the photo at 1920px. The card keeps its seven columns and
+     the photo the other five; the photo still stays in view (sticky) beside the taller card. */
   .split-scene.media-first .scene-visual {
-    grid-column: 1 / 8;
+    grid-column: 1 / 6;
   }
   .split-scene.media-first .scene-copy {
     grid-column: 6 / 13;
@@ -1210,7 +1214,7 @@ main [id] {
     order: initial;
   }
   .split-scene.copy-first .scene-visual {
-    grid-column: 6 / 13;
+    grid-column: 8 / 13;
     order: initial;
   }
   .split-scene:nth-of-type(2n) .scene-visual {
@@ -1219,8 +1223,29 @@ main [id] {
   .split-scene:nth-of-type(odd) .scene-visual {
     transform: rotate(.9deg);
   }
-  .split-scene .scene-copy h2 {
-    margin-left: clamp(-2.5rem, -2vw, -1rem);
+  /* The feed's label sat at the top of the right column while its heading sank to the bottom of
+     the left one. The label now heads the left column and the intro starts level with the
+     heading. */
+  .feed-heading {
+    grid-template-rows: auto auto auto 1fr;
+    align-items: start;
+  }
+  .feed-heading .feed-kicker {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* The last row takes the heading's extra height, so the two paragraphs stay together. */
+  .feed-heading h2 {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+  .feed-heading > p:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .feed-heading > p:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 3;
   }
 }
 @media (max-width: 64rem) {

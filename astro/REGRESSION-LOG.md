@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## TikTok LIVE copy and autopost — 2026-12-24
+
+- Failed check: the first `test:built` failed 8 tests. Seven languages reported "published but 82 sentence(s) have no translation", and the crawler-signal snapshot showed 32 differences. Cause of the first: running `npm run i18n:extract` re-read every built page and added 82 project, privacy and terms sentences that were already untranslated before this change. Fix: restore the committed `source.en.json` and change only the sentences of the live, schedule and connect pages this change rewrote; the 82 sentences stay for a translation pass of their own. The snapshot differences were this change's new titles and descriptions, plus changelog entries added since 2026-12-22. It was rewritten with `node tools/indexing-surface.mjs --write`.
+- A build re-ran the social-feed image conversion and rewrote `public/assets/data/social-feed.json` and the `social-cache` images. Those files were restored and are not part of this change.
+- Autopost: `tools/test-autopost.mjs` (11 tests) is in `test:worker`. `node tools/autopost-queue.mjs --check` (`npm run check:autopost`) fails a week that breaks a rule or a bundle that no longer matches the files. Migration 0010 (`autopost_log`) needs `wrangler d1 migrations apply creator-site --remote` before the deploy; until then the job reports "Waiting for migration 0010" and sends nothing.
+- Not run locally: `test:browser` and `test:a11y` (need `npm run preview`).
+
 ## Header-fit browser and stale display bundle — 2026-12-24
 
 - Failed check: `Validate Astro Cloudflare Worker` failed on every run from 2026-12-23 at "Run responsive, keyboard and print accessibility checks". The responsive (0 of 474), text-fit and theme checks passed. Then `tools/test-header-fit.mjs` threw `browserType.launch: Executable doesn't exist at …/chromium_headless_shell-1243/…`. Earlier runs had stopped at text-fit ("Femboy" split, fixed 2026-12-23), so this check had never run in CI since it was added on 2026-12-18. Locally it passed, because Playwright's bundled browser was installed on the machine.

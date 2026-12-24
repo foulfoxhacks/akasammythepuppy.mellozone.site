@@ -37,6 +37,7 @@ import { purgeHandoffs } from '../../../social-poller/src/tiktok-handoff.ts';
 import { runSecurityWatch } from './security-watch.js';
 import { googleStatus, refreshGoogle, inspectSitemapBatch } from './google-reporting.js';
 import { recordSeoSnapshot } from './seo-history.js';
+import { runAutopost } from './autopost.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 
 const INDEX_KEY = 'jobs:publish:index';
@@ -229,7 +230,8 @@ export const SITE_JOBS = [
     if (result.error) throw new Error(result.error);
     return result.message;
   }},
-  {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now)}
+  {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now)},
+  {name: 'autopost', everyMinutes: 5, run: (env, now) => runAutopost(env, now)}
 ];
 
 async function recordAudit(env, action, target, detail) {

@@ -1,0 +1,183 @@
+// Autopost (worker/src/autopost.js, autopost-rules.js, tools/autopost-queue.mjs): the weekly file
+// rules, the text each platform receives, the send-once log, and the job's limits.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { checkWeek, composeText, localInstant, xLength, graphemes } from '../worker/src/autopost-rules.js';
+import { LATE_LIMIT_MS, MAX_PER_RUN, RETRY_AFTER_MS, blueskyFacets, runAutopost, xAuthorization } from '../worker/src/autopost.js';
+import { readWeeks, render } from './autopost-queue.mjs';
+import { SITE_JOBS } from '../worker/src/site-jobs.js';
+import { KEY_GROUPS } from '../worker/src/admin-keys.js';
+
+const root = path.resolve(import.meta.dirname, '..');
+
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE autopost_log (post_id TEXT NOT NULL, platform TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('sending','sent','failed','skipped')), attempts INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL, url TEXT, detail TEXT, PRIMARY KEY (post_id, platform));`);
+  return {
+    raw: db,
+    prepare(sql) {
+      let values = [];
+      const statement = {
+        bind(...args) { values = args; return statement; },
+        async all() { return {results: db.prepare(sql).all(...values)}; },
+        async run() { const result = db.prepare(sql).run(...values); return {meta: {changes: Number(result.changes)}}; }
+      };
+      return statement;
+    }
+  };
+}
+
+const week = (posts, extra = {}) => ({version: 1, week: '2026-12-28', posts, ...extra});
+const post = (id, at, text = `Post ${id} uwu`, more = {}) => ({id, at, text, tags: ['furry', 'VRChat'], platforms: ['bluesky'], ...more});
+
+test('the migration and the schema snapshot both create autopost_log', async () => {
+  const migration = await fs.readFile(path.join(root, 'migrations/0010_autopost_log.sql'), 'utf8');
+  const snapshot = await fs.readFile(path.join(root, 'tools/site-db.sql'), 'utf8');
+  for (const text of [migration, snapshot]) assert.match(text, /CREATE TABLE IF NOT EXISTS autopost_log/);
+  const db = new DatabaseSync(':memory:');
+  db.exec(snapshot);
+  db.prepare("INSERT INTO autopost_log (post_id, platform, status, attempts, updated_at) VALUES ('a', 'bluesky', 'sent', 1, 'x')").run();
+  assert.throws(() => db.prepare("INSERT INTO autopost_log (post_id, platform, status, attempts, updated_at) VALUES ('a', 'bluesky', 'sent', 1, 'x')").run());
+});
+
+test('the site clock runs autopost every 5 minutes, and its keys are on the Keys page', () => {
+  assert.equal(SITE_JOBS.find((job) => job.name === 'autopost')?.everyMinutes, 5);
+  const group = KEY_GROUPS.find((item) => item.id === 'autopost');
+  assert.deepEqual(group.fields.map((field) => field.name), ['BLUESKY_IDENTIFIER', 'BLUESKY_APP_PASSWORD', 'X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET']);
+  assert.match('abcd-1234-efgh-5678', group.fields[1].pattern);
+  assert.doesNotMatch('my real password', group.fields[1].pattern);
+});
+
+test('times are New York wall-clock times, across daylight saving', () => {
+  assert.equal(new Date(localInstant('2026-12-28T13:00')).toISOString(), '2026-12-28T18:00:00.000Z');
+  assert.equal(new Date(localInstant('2027-07-05T13:00')).toISOString(), '2027-07-05T17:00:00.000Z');
+  assert.ok(Number.isNaN(localInstant('2026-12-28 13:00')));
+});
+
+test('a good week passes, and each broken rule is named', () => {
+  assert.deepEqual(checkWeek(week([post('mon-a', '2026-12-28T10:00'), post('mon-b', '2026-12-28T12:00')]), '2026-12-28.json'), []);
+  const problems = (posts, extra, name = '2026-12-28.json') => checkWeek(week(posts, extra), name).join('\n');
+  assert.match(problems([post('aa1', '2026-12-28T10:00')], {}, 'wrong.json'), /named 2026-12-28\.json/);
+  assert.match(problems([post('aa1', '2026-12-29T10:00')], {week: '2026-12-29'}, '2026-12-29.json'), /not a Monday/);
+  assert.match(problems([post('aa1', '2026-12-28T10:00'), post('aa1', '2026-12-28T12:00', 'other')]), /id is used twice/);
+  assert.match(problems([post('aa1', '2027-01-05T10:00')]), /outside the week/);
+  assert.match(problems([post('aa1', '2026-12-28T05:00')]), /before 8 AM/);
+  assert.match(problems([post('aa1', '2026-12-28T10:00', 'hello #furry')]), /put hashtags in tags/);
+  assert.match(problems([post('aa1', '2026-12-28T10:00', 'x', {tags: ['#furry']})]), /must be letters/);
+  assert.match(problems([post('aa1', '2026-12-28T10:00', 'x', {tags: ['aa1', 'b2', 'c3', 'd4', 'e5']})]), /at most 4/);
+  assert.match(problems([post('aa1', '2026-12-28T10:00', 'x', {platforms: ['tiktok']})]), /platforms must be/);
+  assert.match(problems([post('aa1', '2026-12-28T10:00', 'a'.repeat(290))]), /over bluesky's 300/);
+  assert.match(problems([post('aa1', '2026-12-28T10:00'), post('aa2', '2026-12-28T10:30')]), /45 minutes apart/);
+  assert.match(problems([post('aa1', '2026-12-28T10:00', 'Same'), post('aa2', '2026-12-28T12:00', 'same')]), /same text/);
+  const nine = Array.from({length: 9}, (_, index) => post(`p${index}`, `2026-12-28T${String(8 + index).padStart(2, '0')}:00`));
+  assert.match(problems(nine), /9 posts/);
+});
+
+test('hashtags go after a blank line, and lengths are counted the way each platform counts', () => {
+  assert.equal(composeText({text: ' hi ', tags: ['furry', 'VRChat']}), 'hi\n\n#furry #VRChat');
+  assert.equal(composeText({text: 'hi'}), 'hi');
+  assert.equal(graphemes('🐶🏳️‍⚧️a'), 3);
+  assert.equal(xLength('ab https://akasammythepuppy.me/live/ c'), 2 + 1 + 23 + 2);
+  assert.equal(xLength('🐶'), 2);
+});
+
+test('Bluesky facets cover each hashtag and link by UTF-8 byte offset', () => {
+  const text = 'arf 🐶 https://akasammythepuppy.me/live/\n\n#furry #VRChat';
+  const facets = blueskyFacets(text);
+  const bytes = new TextEncoder().encode(text);
+  const slice = (facet) => new TextDecoder().decode(bytes.slice(facet.index.byteStart, facet.index.byteEnd));
+  assert.deepEqual(facets.map(slice), ['https://akasammythepuppy.me/live/', '#furry', '#VRChat']);
+  assert.equal(facets[1].features[0].tag, 'furry');
+});
+
+test('the X Authorization header has every OAuth 1.0a field, in order, and is deterministic', async () => {
+  // The keys are the sample keys from X's OAuth 1.0a documentation; a JSON body is not part of the
+  // signature, so the documented example (a form body) can't be reproduced exactly.
+  const keys = {X_API_KEY: 'xvz1evFS4wEEPTGEFPHBog', X_API_SECRET: 'kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw', X_ACCESS_TOKEN: '370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb', X_ACCESS_SECRET: 'LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE'};
+  const one = await xAuthorization('POST', 'https://api.x.com/2/tweets', keys, {nonce: 'abc', timestamp: 1318622958});
+  const two = await xAuthorization('POST', 'https://api.x.com/2/tweets', keys, {nonce: 'abc', timestamp: 1318622958});
+  assert.equal(one, two);
+  assert.match(one, /^OAuth oauth_consumer_key="xvz1evFS4wEEPTGEFPHBog", oauth_nonce="abc", oauth_signature_method="HMAC-SHA1", oauth_timestamp="1318622958", oauth_token="370773112-[^"]+", oauth_version="1.0", oauth_signature="[A-Za-z0-9%]+"$/);
+});
+
+function fakeSenders(log, {fail = false, ready = true} = {}) {
+  const sender = (platform) => ({
+    ready: async () => ready,
+    send: async (env, item) => {
+      log.push(`${platform}:${item.id}`);
+      if (fail) throw new Error(`${platform} answered HTTP 500`);
+      return `https://example.test/${item.id}`;
+    }
+  });
+  return {bluesky: sender('bluesky'), x: sender('x')};
+}
+
+test('each due post is sent once, at most MAX_PER_RUN a run, and late ones are skipped', async () => {
+  const db = d1();
+  const env = {SITE_DB: db};
+  const weeks = [week([
+    post('old', '2026-12-28T08:00'),
+    post('due-a', '2026-12-28T12:00'),
+    post('due-b', '2026-12-28T13:00'),
+    post('due-c', '2026-12-28T14:00'),
+    post('later', '2026-12-28T20:00')
+  ])];
+  const now = localInstant('2026-12-28T14:05');
+  assert.ok(now - localInstant('2026-12-28T08:00') > LATE_LIMIT_MS);
+  const sent = [];
+  const first = await runAutopost(env, now, {weeks, senders: fakeSenders(sent)});
+  assert.equal(sent.length, MAX_PER_RUN);
+  assert.match(first, /Sent 2\. Skipped 1/);
+  await runAutopost(env, now + 300000, {weeks, senders: fakeSenders(sent)});
+  assert.deepEqual(sent, ['bluesky:due-a', 'bluesky:due-b', 'bluesky:due-c']);
+  assert.equal(await runAutopost(env, now + 600000, {weeks, senders: fakeSenders(sent)}), 'Nothing due.');
+  const rows = db.raw.prepare('SELECT post_id, status, url FROM autopost_log ORDER BY post_id').all();
+  assert.deepEqual(rows.map((row) => `${row.post_id}:${row.status}`), ['due-a:sent', 'due-b:sent', 'due-c:sent', 'old:skipped']);
+  assert.equal(rows[0].url, 'https://example.test/due-a');
+});
+
+test('a failed send is retried after a pause, up to three attempts, and the run reports it', async () => {
+  const db = d1();
+  const env = {SITE_DB: db};
+  const weeks = [week([post('one', '2026-12-28T12:00')])];
+  const start = localInstant('2026-12-28T12:00');
+  const sent = [];
+  await assert.rejects(runAutopost(env, start, {weeks, senders: fakeSenders(sent, {fail: true})}), /1 failed/);
+  assert.equal(await runAutopost(env, start + 60000, {weeks, senders: fakeSenders(sent, {fail: true})}), 'Nothing due.');
+  await assert.rejects(runAutopost(env, start + RETRY_AFTER_MS + 1, {weeks, senders: fakeSenders(sent, {fail: true})}));
+  await assert.rejects(runAutopost(env, start + 2 * RETRY_AFTER_MS + 2, {weeks, senders: fakeSenders(sent, {fail: true})}));
+  await runAutopost(env, start + 3 * RETRY_AFTER_MS + 3, {weeks, senders: fakeSenders(sent, {fail: true})});
+  assert.equal(sent.length, 3);
+  assert.equal(db.raw.prepare('SELECT attempts, status, detail FROM autopost_log').get().detail, 'bluesky answered HTTP 500');
+});
+
+test('missing keys, a pause and a missing table hold sending without losing posts', async () => {
+  const weeks = [week([post('one', '2026-12-28T12:00')])];
+  const now = localInstant('2026-12-28T12:01');
+  const sent = [];
+  const db = d1();
+  assert.match(await runAutopost({SITE_DB: db}, now, {weeks, senders: fakeSenders(sent, {ready: false})}), /Waiting for bluesky keys/);
+  assert.equal(await runAutopost({SITE_DB: db, AUTOPOST_PAUSED: 'true'}, now, {weeks, senders: fakeSenders(sent)}), 'Paused.');
+  assert.equal(await runAutopost({SITE_DB: db, FEEDS: {get: async () => 'true'}}, now, {weeks, senders: fakeSenders(sent)}), 'Paused.');
+  assert.deepEqual(sent, []);
+  await runAutopost({SITE_DB: db}, now, {weeks, senders: fakeSenders(sent)});
+  assert.deepEqual(sent, ['bluesky:one']);
+  const bare = {prepare: () => ({bind() { return this; }, all: async () => { throw new Error('D1_ERROR: no such table: autopost_log'); }})};
+  assert.match(await runAutopost({SITE_DB: bare}, now, {weeks, senders: fakeSenders(sent)}), /^Waiting for migration 0010/);
+});
+
+test('the queue tool reads and checks every week file, and the committed bundle matches them', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'autopost-'));
+  await fs.writeFile(path.join(dir, '2026-12-28.json'), JSON.stringify(week([post('mon-a', '2026-12-28T10:00')])));
+  await fs.writeFile(path.join(dir, '2027-01-04.json'), JSON.stringify(week([post('bad', '2026-12-28T10:00')])));
+  const {weeks, problems} = await readWeeks(dir);
+  assert.equal(weeks.length, 2);
+  assert.match(problems.join('\n'), /^2027-01-04\.json: the file must be named 2026-12-28\.json/m);
+  const real = await readWeeks();
+  assert.deepEqual(real.problems, []);
+  assert.equal(await fs.readFile(path.join(root, 'worker/src/generated/autopost-queue.js'), 'utf8'), render(real.weeks));
+});

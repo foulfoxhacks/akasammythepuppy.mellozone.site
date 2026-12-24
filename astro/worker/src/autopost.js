@@ -196,6 +196,43 @@ async function paused(env) {
 
 const sentence = (parts) => parts.filter(Boolean).join(' ').slice(0, 200);
 
+export const SIGNIN_CHECK_KEY = 'autopost:bluesky-signin';
+export const SIGNIN_CHECK_MS = 24 * 3600000;
+
+/**
+ * While nothing is due, signs in to Bluesky once a day and posts nothing, so a wrong or revoked app
+ * password shows on the System page before the first post fails. The result (never the password)
+ * is kept in FEEDS. Returns a short phrase, or '' when there is nothing to report.
+ */
+export async function blueskySignInCheck(env, now, fetchImpl = fetch) {
+  if (!env.FEEDS) return '';
+  const credentials = await blueskyCredentials(env);
+  if (!credentials) return '';
+  let last = null;
+  try { last = JSON.parse(await env.FEEDS.get(SIGNIN_CHECK_KEY) ?? 'null'); } catch {}
+  if (!last || now - Date.parse(last.at) >= SIGNIN_CHECK_MS) {
+    let ok = false;
+    let detail = '';
+    try {
+      const response = await fetchImpl(`${BSKY}/com.atproto.server.createSession`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(credentials)});
+      ok = response.ok;
+      if (!ok) detail = `HTTP ${response.status}`;
+    } catch (error) {
+      detail = String(error?.message ?? error).slice(0, 80);
+    }
+    last = {at: new Date(now).toISOString(), ok, detail};
+    try { await env.FEEDS.put(SIGNIN_CHECK_KEY, JSON.stringify(last)); } catch {}
+  }
+  const day = last.at.slice(0, 10);
+  return last.ok ? `Bluesky sign-in ok (${day}).` : `Bluesky sign-in failed (${last.detail}, ${day}): check the app password on the Keys page.`;
+}
+
+/** The next queued post's New York time, for the System page. */
+function nextPostNote(weeks, now) {
+  const next = queuedPosts(weeks).find((post) => post.instant > now);
+  return next ? `Next post ${next.at.replace('T', ' ')} New York time.` : 'No posts queued.';
+}
+
 /**
  * Sends what is due. Returns one line for the System page. Never throws for one post: a failed
  * send is logged against that post and retried after RETRY_AFTER_MS, up to MAX_ATTEMPTS.
@@ -204,7 +241,7 @@ export async function runAutopost(env, now = Date.now(), {weeks = AUTOPOST_WEEKS
   const db = env.SITE_DB;
   if (await paused(env)) return 'Paused.';
   const posts = queuedPosts(weeks).filter((post) => post.instant <= now);
-  if (!posts.length) return 'Nothing due.';
+  if (!posts.length) return sentence(['Nothing due.', await blueskySignInCheck(env, now, fetchImpl), env.FEEDS ? nextPostNote(weeks, now) : '']);
   let rows;
   try {
     rows = (await db.prepare('SELECT post_id, platform, status, attempts, updated_at FROM autopost_log').all()).results ?? [];
@@ -257,5 +294,5 @@ export async function runAutopost(env, now = Date.now(), {weeks = AUTOPOST_WEEKS
     waiting.size ? `Waiting for ${[...waiting].join(' and ')} keys on the Keys page${waiting.has('tiktok') ? ' (TikTok: the TikTok posting connection)' : ''}.` : ''
   ]);
   if (failed && !sent) throw new Error(line);
-  return line || 'Nothing due.';
+  return line || sentence(['Nothing due.', await blueskySignInCheck(env, now, fetchImpl), env.FEEDS ? nextPostNote(weeks, now) : '']);
 }

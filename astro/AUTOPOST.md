@@ -62,6 +62,10 @@ every 5 minutes inside the creator Worker.
 - Leaves a post that is stuck as `sending` (the Worker died mid-send) unsent rather than risk a
   double post. Check Bluesky and delete the row to resend it.
 - Skips a platform until its keys are saved and says so on the System page ("Waiting for x keys").
+- While nothing is due, signs in to Bluesky once a day without posting, and the System page shows
+  "Bluesky sign-in ok" or "failed" with the date and the next post's time. A wrong or revoked app
+  password shows up there before the first post fails. Only the result is kept (FEEDS key
+  `autopost:bluesky-signin`), never the password.
 
 ## Keys
 
@@ -103,5 +107,12 @@ sandbox is for proving the flow and recording the audit demo, not for reach.
 
 ## What it can't do
 
-Instagram has no API for text posts. Threads, Mastodon and a Discord webhook could be added
-later.
+- **Facebook, personal profile:** Meta has had no API for posting to a personal profile since
+  2018. Only a Facebook Page can be posted to automatically. Without a Page, Facebook stays manual.
+- **Instagram, personal account:** Meta's API posts only to professional accounts. A **Creator**
+  account counts: it is free, switched on in the app (Settings, Account type and tools), keeps the
+  same profile, handle and followers, and is not a Business account. With it, the "Instagram API
+  with Instagram Login" posts without a Facebook Page. Instagram takes photos, not text, so it
+  would reuse the TikTok cards. Not built yet: it waits for Sammy's decision to switch.
+- No tool that posts with an account's login or cookies is used for any platform.
+- Threads, Mastodon and a Discord webhook could be added later.

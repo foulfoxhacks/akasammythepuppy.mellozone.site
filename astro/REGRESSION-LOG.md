@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Autopost Bluesky sign-in check — 2026-12-24
+
+- Live state, read from Cloudflare: migration `0010_autopost_log.sql` applied 2026-12-24 12:26 UTC; `jobs` row `autopost` every 5 minutes, last status ok, "Nothing due."; `autopost_log` empty. Worker secrets hold `BLUESKY_IDENTIFIER` and `BLUESKY_APP_PASSWORD` (names only read); no X keys, no `tiktokpost` grant; FEEDS has no `autopost:paused`. The week `2026-12-28.json` holds 33 posts (Bluesky 33, X 31, TikTok 7), first 2026-12-28 09:30 New York.
+- Gap: nothing proves the app password works before Monday. Added `blueskySignInCheck` (`worker/src/autopost.js`): while nothing is due, `createSession` once per 24h, result `{at, ok, detail}` in FEEDS `autopost:bluesky-signin`, and the job line names the result and the next post. Without FEEDS (tests) the line stays "Nothing due.".
+- Failed check and fix: the new test's third run (24h later) fell after its post's time, so the run tried to send and threw "1 failed". The test post moved to 2026-12-30.
+- After: `test-autopost` 14, `test:worker` 445.
+
 ## Split-scene overlap on the restored December 18 layout — 2026-12-24
 
 - After 8f78e56 restored `site-home-v19.css` to e627f89, the desktop split scenes overlapped again (visual `1 / 8`, card `6 / 13`; at 1920 × 873 visual 72–1108px, card 812–1848px). Fix, kept to the overlap: visual `1 / 6` (media-first) or `8 / 13` (copy-first), card unchanged at seven columns, `column-gap: clamp(1.25rem, 2vw, 2rem)`, and the heading's negative `margin-left` removed. Sticky photo, tilt and all December 18 sizes kept. After: visual 72–793px, card 825–1847px; home 8,789px at 1920 (unchanged).

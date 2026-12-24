@@ -7,7 +7,8 @@
 - Failed attempt and fix: the first stretch let the portrait's natural height set the row (sections 1,282px tall at 1920; page 8,043px). The picture and image are now `position: absolute; inset: 0` in the visual, so the card's text sets the height. After: photo and card share top and bottom on all four sections at 1366, 1920 and 2560px; home 6,410px at 1920 (6,229px live before), 4,935px at 1366.
 - Also fixed: `.feed-heading` put the kicker top-right and the H2 bottom-left (explicit rows on desktop; the injected Show more goes to column 2 row 4, checked at 1366 × 768). `.schedule-subscribe` used `gap: clamp(3rem, 8vw, 7rem)` for rows too, about 110px between the kicker and the H2; it is now `gap: 0 …`, with `margin-top: 1.5rem` on the links when stacked.
 - Not bugs, found while rendering: blank bands and missing H2s in full-page captures are the reveal and `heading-wipe` animations and `content-visibility: auto`; renders used `reducedMotion: 'reduce'` and forced `content-visibility: visible`. The other main pages showed no layout faults at 1920 dark.
-- After: `test:delivery` 266, `build`, `test:worker` 431, `test:built` 2947, `tools/audit.py` 158 pages, `test:a11y` (478 responsive, text fit 235, themes 235, header fit 136) and `test:browser` (157 routes, 0 failures) passed.
+- After: `test:delivery` 266, `build`, `test:worker` 431, `test:built` 2947, `tools/audit.py` 158 pages, `test:a11y` (478 responsive, text fit 235, themes 235, header fit 136) and `test:browser` (157 routes, 0 failures) passed. After merging 7dd97ec (TikTok LIVE and autopost): `test:delivery` 266, `test:worker` 442, `test:built` 2959, `tools/audit.py` 159 pages passed.
+- Live, deployed 2026-12-24 12:54 UTC (8d5e4f9): at 1920 × 873 dark, photo 224–818px and card 850–1696px, both 645–1392px; heading inside the card; no first-party console errors; `/`, `/schedule/` and the new entry 200; `robots.txt` byte-identical.
 
 ## TikTok LIVE copy and autopost — 2026-12-24
 

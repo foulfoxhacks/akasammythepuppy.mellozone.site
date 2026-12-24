@@ -30,3 +30,4 @@ The December 19 layout work put each home section's photo in columns 1 to 6 of a
 
 - The home page was rendered at 1366 × 768, 1920 × 873 and 2560 × 1300 in the dark theme, and at 1920px in the light theme. Every photo and card now starts and ends on the same lines, with no overlap. At 1920px the home page is 6,410px tall (6,229px before), because the cards are a little narrower.
 - `npm run test:delivery` 266 passed, `npm run build`, `npm run test:worker` 431 passed, `npm run test:built` 2,947 passed, `tools/audit.py` (158 pages), `npm run test:a11y` (478 responsive checks, text fit and themes on 235 routes, 136 header checks) and `npm run test:browser` (157 routes, 0 failures) passed.
+- On the live site after deployment, at 1920 × 873 in the dark theme, the About photo and card sit side by side and end on the same line, with the heading inside the card, and the pages load with no console errors.

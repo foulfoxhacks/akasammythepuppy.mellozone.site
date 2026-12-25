@@ -49,12 +49,15 @@ export function securityHeaders(headers, requestId, formActions = []) {
 
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-/** A plain page for the refusals middleware returns before any layout renders (spec §6.6). */
+/**
+ * A plain page for the refusals middleware returns before any layout renders (spec §6.6). It carries
+ * no style or script of its own (AGENTS.md rule 28): only what Astro builds can be hashed into the
+ * policy, so the browser's own defaults draw it.
+ */
 export function refusal(status, title, message, requestId) {
-  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)} · Sammy admin</title></head>`
-    + `<body style="font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;background:#120f0c;color:#f7f3ea">`
-    + `<h1>${escape(title)}</h1><p>${escape(message)}</p><p><a style="color:#efba65" href="/admin/">Back to the dashboard</a></p>`
-    + `<p style="color:#b9b2a6;font-size:.85rem">Request <code>${escape(requestId)}</code></p></body></html>`;
+  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${escape(title)} · Sammy admin</title></head>`
+    + `<body><main><h1>${escape(title)}</h1><p>${escape(message)}</p><p><a href="/admin/">Back to the dashboard</a></p>`
+    + `<p><small>Request <code>${escape(requestId)}</code></small></p></main></body></html>`;
   return new Response(body, {status, headers: {'content-type': 'text/html; charset=utf-8'}});
 }
 

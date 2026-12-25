@@ -51,7 +51,7 @@ if (incident && Astro.request.method === 'POST') {
     else {
       await deleteIncident(db, incident.id);
       Astro.locals.audit = { action: 'status.incident.delete', target: String(incident.id), detail: { title: incident.title } };
-      return Astro.redirect('/admin/status/incidents', 303);
+      return Astro.redirect(`/admin/status/incidents?deleted=${incident.id}`, 303);
     }
   } else { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
   incident = await getIncident(db, incident.id);

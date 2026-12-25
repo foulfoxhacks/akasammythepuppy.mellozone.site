@@ -41,3 +41,16 @@ export async function backendJson(env, request, path, options) {
   if (!response.ok || !data) throw new BackendError(data?.error ?? `The site Worker answered ${response.status}.`, response.status);
   return data;
 }
+
+// The site Worker's refusals carry a sentence written for Sammy (400, 409, 422 and the like); a
+// signed-out or forbidden answer carries a code, and a thrown fetch or a 5xx carries nothing fit to
+// show. Only the first kind is shown, so no internal error or upstream text reaches the page.
+const SHOWN = new Set([400, 404, 409, 410, 413, 422, 429]);
+const CODE = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
+
+/** What to tell Sammy about a failed backend call: the site Worker's own sentence, or `fallback`. */
+export function failureText(failure, fallback) {
+  if (!(failure instanceof BackendError) || !SHOWN.has(failure.status)) return fallback;
+  const text = String(failure.message ?? '').trim();
+  return text && !CODE.test(text) && !/^The site Worker answered \d+\.$/.test(text) ? text.slice(0, 500) : fallback;
+}

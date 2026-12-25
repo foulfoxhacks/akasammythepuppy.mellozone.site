@@ -16,6 +16,9 @@ let message = null;
 let error = null;
 let previews = null;
 let typed = null;
+// Back from a channel's page after deleting it (webhooks/channels/[id].astro).
+const deleted = Astro.request.method === 'GET' ? Astro.url.searchParams.get('deleted') ?? '' : '';
+if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(deleted) && deleted.length <= 64) message = `Deleted the channel ${deleted}. Its address is no longer stored.`;
 const SEVERITIES = [{ id: 'info', label: 'Information' }, { id: 'ok', label: 'Good news' }, { id: 'warn', label: 'Warning' }, { id: 'bad', label: 'Problem' }];
 const flush = (ids) => backendJson(env, Astro.request, '/notify/flush', { method: 'POST', body: ids ? { ids } : {} });
 

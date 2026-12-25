@@ -85,7 +85,7 @@ if (Astro.request.method === 'POST' && (creating || monitor)) {
       } else {
         await deleteMonitor(db, monitor.id);
         Astro.locals.audit = { action: 'status.monitor.delete', target: monitor.id };
-        return Astro.redirect('/admin/status', 303);
+        return Astro.redirect(`/admin/status?deleted=${encodeURIComponent(monitor.id)}`, 303);
       }
     } else {
       error = 'That change wasn’t recognised.';

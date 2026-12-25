@@ -7,7 +7,7 @@
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
-import { backendJson } from '../../lib/backend.js';
+import { backendJson, failureText } from '../../lib/backend.js';
 import { freshlySignedIn } from '../../lib/identity.js';
 import { when } from '../../lib/format.js';
 
@@ -47,7 +47,7 @@ if (Astro.request.method === 'POST') {
     }
   } catch (failure) {
     if (failure.status === 403 && failure.message === 'stale_sign_in') return Astro.redirect(REAUTH, 303);
-    error = failure.status && failure.status < 500 && failure.message ? failure.message : 'Cloudflare couldn’t be asked just now. Try again in a minute.';
+    error = failureText(failure, 'Cloudflare couldn’t be asked just now. Try again in a minute.');
     Astro.response.status = failure.status && failure.status < 500 ? failure.status : 502;
   }
 }
@@ -59,7 +59,7 @@ if (logId) {
   if (!UUID.test(logId)) logError = 'That isn’t a build id.';
   else {
     try { log = await backendJson(env, Astro.request, `/deploys/log?build=${encodeURIComponent(logId)}`); }
-    catch (failure) { logError = failure.status && failure.status < 500 && failure.message ? failure.message : 'The log couldn’t be read just now.'; }
+    catch (failure) { logError = failureText(failure, 'The log couldn’t be read just now.'); }
   }
 }
 

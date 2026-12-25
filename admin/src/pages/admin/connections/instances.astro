@@ -8,6 +8,7 @@ import { listIntegrations, getIntegration } from '../../../../../astro/worker/sr
 let error = '';
 let instances = [];
 let available = false;
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 try {
   if (Astro.request.method === 'POST') {
     Astro.locals.audit = false;
@@ -24,7 +25,7 @@ try {
         ON CONFLICT DO NOTHING`).bind(id, provider.id, label, new Date().toISOString(), new Date(Date.now()-60000).toISOString()).run();
       if (result.meta.changes) {
         Astro.locals.audit = {action:'connections.instance.create', target:id, detail:{provider:provider.id}};
-        return Astro.redirect('/admin/connections/instances',303);
+        return Astro.redirect(`/admin/connections/instances?added=${id}`,303);
       }
       error = 'That label already exists for the provider, or too many instances were added this minute.';
       Astro.response.status = 409;
@@ -33,6 +34,7 @@ try {
   instances = (await env.SITE_DB.prepare('SELECT id,provider,label FROM connection_instances ORDER BY provider,label').all()).results;
   available = true;
 } catch {
+  instances = [];
   error = 'Connection instance storage is unavailable.';
   Astro.response.status = 503;
 }
@@ -58,6 +60,10 @@ if (canManageKeys) {
       .map(({id, title, ready}) => ({id, title, ready: ready === true}));
   } catch { /* Credential status is independently unavailable. */ }
 }
+// Back from adding a label here, or from deleting one on its own page.
+const added = Astro.request.method === 'GET' && UUID.test(Astro.url.searchParams.get('added') ?? '') ? instances.find((item) => item.id === Astro.url.searchParams.get('added')) : null;
+const removed = Astro.request.method === 'GET' && Astro.url.searchParams.get('removed') === '1';
+const notice = added ? `Added the label “${added.label}” for ${getIntegration(added.provider)?.name ?? added.provider}. It reserves a place; no credentials are attached.` : removed ? 'Deleted the label. Platform connections are unchanged.' : null;
 const providers = listIntegrations();
 const categories = [...new Set(providers.map((provider) => provider.category))].sort();
 const statuses = [...new Set(providers.map((provider) => provider.status))].sort();
@@ -79,6 +85,7 @@ const visible = listIntegrations({category, status}).filter((provider) => {
 <Admin title="Integration catalogue" section="/admin/connections/instances" crumbs={[{label:'Connections',href:'/admin/connections'},{label:'Catalogue'}]}>
   <h1>Integration catalogue</h1>
   {error && <p class="notice bad" role="alert">{error}</p>}
+  {notice && <p class="notice" role="status">{notice}</p>}
   <section class="panel"><h2>Connection instances</h2>
     <p>Labels reserve a place for a connection. Manage authorized accounts on the <a href="/admin/connections">platform connections page</a>.</p>
     {available && (instances.length ? <ul>{instances.map((item) => <li>{getIntegration(item.provider)?.name} · <a href={`/admin/connections/instances/${item.id}`}>{item.label}</a> · Not connected</li>)}</ul> : <p>No instances yet.</p>)}

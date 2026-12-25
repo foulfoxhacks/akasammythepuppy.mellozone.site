@@ -9,7 +9,7 @@
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
-import { backendAnswer, backendJson } from '../../lib/backend.js';
+import { backendAnswer, backendJson, failureText } from '../../lib/backend.js';
 import { when } from '../../lib/format.js';
 import { can } from '../../lib/permissions.js';
 import { AUTH_LABELS, CAPABILITY_LABELS, CATEGORY_LABELS, STATES, inkOn, integrationRows, recommendations } from '../../lib/integrations.js';
@@ -37,7 +37,7 @@ if (Astro.request.method === 'POST') {
       if (result.stored && result.stored !== 'Stored.') message += ` ${result.stored}`;
       Astro.locals.audit = { action: 'integrations.test', target: platform, detail: { passed: !failed } };
     } else {
-      error = result?.error ?? 'The site couldn’t be reached. Try again in a minute.';
+      error = (answer.status === 400 || answer.status === 429) && typeof result?.error === 'string' && !/^[a-z0-9_]+$/.test(result.error) ? result.error : 'The site Worker couldn’t run the test just now. Try again in a minute.';
       Astro.response.status = answer.status === 429 ? 429 : answer.status === 400 ? 400 : 502;
     }
   } else if ((action === 'site-on' || action === 'site-off') && feedPlatform) {
@@ -49,8 +49,8 @@ if (Astro.request.method === 'POST') {
         : `${feedPlatform.provider.name} is switched off: it leaves the Social page and the home feed at the next refresh.`;
       Astro.locals.audit = { action: `integrations.site.${shown ? 'on' : 'off'}`, target: platform };
     } catch (failure) {
-      error = failure.message || 'The site couldn’t be reached. Try again in a minute.';
-      Astro.response.status = 502;
+      error = failureText(failure, 'The site Worker couldn’t be reached, so nothing changed. Try again in a minute.');
+      Astro.response.status = failure.status === 400 ? 400 : 502;
     }
   } else {
     error = 'That change wasn’t recognised.';

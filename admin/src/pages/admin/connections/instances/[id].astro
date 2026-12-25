@@ -1,19 +1,71 @@
 ---
+// One connection instance: a label reserving a place for a connection (migration 0002). It holds no
+// credentials; the platform's grant, if any, is the Connections page's. The label can be renamed or
+// deleted here, and each change is audited.
 import { env } from 'cloudflare:workers';
 import Admin from '../../../../layouts/Admin.astro';
 import { backendJson } from '../../../../lib/backend.js';
 import { when } from '../../../../lib/format.js';
+import { can } from '../../../../lib/permissions.js';
 import { getIntegration } from '../../../../../../astro/worker/src/integration-registry.js';
 
+const identity = Astro.locals.identity;
+const canManage = can(identity, 'settings:manage:all');
+const id = Astro.params.id;
 let instance;
 let error;
+let message;
+let typed = null;
+const read = () => env.SITE_DB.prepare('SELECT provider,label,created_at FROM connection_instances WHERE id=?').bind(id).first();
 try {
-  instance = await env.SITE_DB.prepare('SELECT provider,label,created_at FROM connection_instances WHERE id=?').bind(Astro.params.id).first();
-  if (!instance) {
+  instance = await read();
+  if (Astro.request.method === 'POST') {
+    Astro.locals.audit = false;
+    const form = await Astro.request.formData();
+    const action = String(form.get('do') ?? '');
+    if (!instance) {
+      error = 'That label no longer exists. It may have been deleted in another tab.';
+      Astro.response.status = 404;
+    } else if (action === 'rename') {
+      const label = String(form.get('label') ?? '').trim();
+      if (!label || label.length > 80 || /[\u0000-\u001f]/.test(label)) {
+        error = 'Enter a label of 1 to 80 characters.';
+        typed = label;
+        Astro.response.status = 400;
+      } else if (label === instance.label) {
+        message = 'The label is unchanged.';
+      } else {
+        const clash = await env.SITE_DB.prepare('SELECT 1 FROM connection_instances WHERE provider=? AND label=? COLLATE NOCASE AND id<>?').bind(instance.provider, label, id).first();
+        if (clash) {
+          error = 'That label already exists for this provider.';
+          typed = label;
+          Astro.response.status = 409;
+        } else {
+          await env.SITE_DB.prepare('UPDATE connection_instances SET label=? WHERE id=?').bind(label, id).run();
+          Astro.locals.audit = { action: 'connections.instance.rename', target: id, detail: { provider: instance.provider } };
+          message = `Renamed to “${label}”.`;
+          instance = await read();
+        }
+      }
+    } else if (action === 'delete') {
+      if (form.get('confirm') !== '1') {
+        error = 'Tick the box to confirm deleting this label.';
+        Astro.response.status = 400;
+      } else {
+        await env.SITE_DB.prepare('DELETE FROM connection_instances WHERE id=?').bind(id).run();
+        Astro.locals.audit = { action: 'connections.instance.delete', target: id, detail: { provider: instance.provider } };
+        return Astro.redirect('/admin/connections/instances?removed=1', 303);
+      }
+    } else {
+      error = 'That change wasn’t recognised.';
+      Astro.response.status = 400;
+    }
+  } else if (!instance) {
     Astro.response.status = 404;
     error = 'No connection instance has this ID.';
   }
 } catch {
+  Astro.locals.audit = false;
   Astro.response.status = 503;
   error = 'Connection instance storage is unavailable.';
 }
@@ -29,9 +81,24 @@ if (provider) {
 <Admin title="Connection detail" section="/admin/connections/instances" crumbs={[{label:'Catalogue',href:'/admin/connections/instances'},{label:'Connection detail'}]}>
   <h1>{instance?.label ?? 'Connection detail'}</h1>
   {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
   {instance && <section class="panel"><h2>Reserved instance</h2>
     <p>{provider?.name ?? instance.provider} · Not connected</p>
     <p>Created {when(instance.created_at)}. This label has no credentials attached.</p>
+    {canManage && <>
+      <form class="stack" method="post">
+        <input type="hidden" name="_csrf" value={identity.csrf} />
+        <input type="hidden" name="do" value="rename" />
+        <label>Label <input name="label" maxlength="80" required value={typed ?? instance.label} /></label>
+        <button type="submit">Rename</button>
+      </form>
+      <form class="stack spaced" method="post">
+        <input type="hidden" name="_csrf" value={identity.csrf} />
+        <input type="hidden" name="do" value="delete" />
+        <label><input type="checkbox" name="confirm" value="1" required /> Delete this label. The platform’s connection, if any, is not affected.</label>
+        <button class="danger" type="submit">Delete label</button>
+      </form>
+    </>}
   </section>}
   {provider && <section class="panel spaced"><h2>Existing platform connection</h2>
     <p>Provider grant status: <strong>{grant?.state ?? 'Unknown'}</strong>.</p>

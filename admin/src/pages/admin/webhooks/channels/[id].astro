@@ -93,10 +93,15 @@ if (Astro.request.method === 'POST' && (creating || channel)) {
     } else if (action === 'delete') {
       if (String(form.get('confirm') ?? '').trim() !== channel.id) { error = `Type ${channel.id} to delete this channel.`; Astro.response.status = 400; }
       else {
-        await backendJson(env, Astro.request, '/notify/clear', { method: 'POST', body: { id: channel.id } }).catch(() => null);
-        await deleteChannel(db, channel.id);
-        Astro.locals.audit = { action: 'webhooks.channel.delete', target: channel.id };
-        return Astro.redirect('/admin/webhooks', 303);
+        // The sealed address goes first: a channel deleted while its address stayed sealed would
+        // leave a webhook address behind that nothing lists any more.
+        const cleared = await backendJson(env, Astro.request, '/notify/clear', { method: 'POST', body: { id: channel.id } }).then(() => true, () => false);
+        if (!cleared) { error = 'Nothing was deleted: the site Worker couldn’t remove the channel’s address. Try again in a minute.'; Astro.response.status = 502; }
+        else {
+          await deleteChannel(db, channel.id);
+          Astro.locals.audit = { action: 'webhooks.channel.delete', target: channel.id };
+          return Astro.redirect(`/admin/webhooks?deleted=${encodeURIComponent(channel.id)}`, 303);
+        }
       }
     } else { error = 'That change wasn’t recognised.'; Astro.response.status = 400; }
   } catch (failure) {

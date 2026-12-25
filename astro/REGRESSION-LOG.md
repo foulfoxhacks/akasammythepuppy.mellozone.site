@@ -6,6 +6,7 @@
 - Then the sandbox app's domain file, `astro/public/tiktokz2CKvwya04HcN9UqDbVBd5Cz1kZz97G4.txt`.
 - Failed: TikTok's sandbox reported "could not be verified" for `https://akasammythepuppy.me/autopost/`. It checks the URL prefix, so it looked under `/autopost/`, not the root. Fix: the same file copied to `astro/public/autopost/`.
 - At Sammy's request, the root copy of the sandbox file was then removed; only the `/autopost/` copy stays.
+- Then the sandbox's own domain file at the root, `astro/public/tiktokFux5H998hkZIay0PvvBCyV3vD0vF9waZ.txt`.
 
 - Added `astro/public/autopost/tiktokXFaEzADJwJ2MoAKPNB91qQ0lNkg71DuM.txt`, TikTok's file as Sammy supplied it, so the Content Posting API can verify `https://akasammythepuppy.me/autopost/`. Built copy checked in `dist/autopost/`.
 - Failed first: `tools/audit.py` refused the changelog entry with two keywords (needs 3–12); added a third. After: `test:delivery` 269, `build`, `test:worker` 497, `test:built` 3094, audit 170 pages.

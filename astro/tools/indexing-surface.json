@@ -4827,8 +4827,8 @@
         ]
       },
       "/changelog/tiktok-posting-verification/": {
-        "title": "TikTok posting app: autopost address verified | Sammy",
-        "description": "Added TikTok's verification file under /autopost/, so the new TikTok posting app can pull Autopost photo cards from the site.",
+        "title": "TikTok posting app: domain and autopost address verified",
+        "description": "Added TikTok's verification files for the domain and under /autopost/, so the new TikTok posting app can pull Autopost photo cards from the site.",
         "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
@@ -4847,7 +4847,7 @@
         ],
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/tiktok-posting-verification/",
-        "ogTitle": "TikTok posting app: autopost address verified | Sammy",
+        "ogTitle": "TikTok posting app: domain and autopost address verified",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,

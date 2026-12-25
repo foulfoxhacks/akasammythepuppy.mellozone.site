@@ -2,6 +2,8 @@
 
 ## TikTok posting app: URL-prefix verification file — 2026-12-25
 
+- Then added TikTok's separate domain verification file at the root, `astro/public/tiktokhGxsjirWQIu6Z54Qgo5rRlG9hLOvtMQL.txt`.
+
 - Added `astro/public/autopost/tiktokXFaEzADJwJ2MoAKPNB91qQ0lNkg71DuM.txt`, TikTok's file as Sammy supplied it, so the Content Posting API can verify `https://akasammythepuppy.me/autopost/`. Built copy checked in `dist/autopost/`.
 - Failed first: `tools/audit.py` refused the changelog entry with two keywords (needs 3–12); added a third. After: `test:delivery` 269, `build`, `test:worker` 497, `test:built` 3094, audit 170 pages.
 

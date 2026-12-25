@@ -1,6 +1,6 @@
 ---
-title: "TikTok posting app: autopost address verified"
-summary: "Added TikTok's verification file under /autopost/, so the new TikTok posting app can pull Autopost photo cards from the site."
+title: "TikTok posting app: domain and autopost address verified"
+summary: "Added TikTok's verification files for the domain and under /autopost/, so the new TikTok posting app can pull Autopost photo cards from the site."
 date: 2026-12-25
 slug: tiktok-posting-verification
 keywords:
@@ -12,4 +12,5 @@ keywords:
 Sammy created a second TikTok developer app for Autopost's photo posts. TikTok's Content Posting API pulls photos only from addresses the app has verified, and it checks the address `https://akasammythepuppy.me/autopost/` by fetching a text file there.
 
 - Added that file, exactly as TikTok supplied it, at `/autopost/tiktokXFaEzADJwJ2MoAKPNB91qQ0lNkg71DuM.txt`, beside the photo cards Autopost already serves.
+- TikTok also asked to verify the whole domain, `akasammythepuppy.me`, separately. Its file is at the site root, `/tiktokhGxsjirWQIu6Z54Qgo5rRlG9hLOvtMQL.txt`, also exactly as supplied.
 - Nothing else changed. The posting app still needs its keys saved on the Keys page and TikTok's audit before posts can be public.

@@ -81,7 +81,7 @@ D1 would need a build-time export step and its own history. No migration was nee
 | 6.1 Dashboard | `admin/src/pages/admin/index.astro`: greeting, what is waiting, connections, live, version; Notifications page (`admin-notifications.js`) | keep | Quick actions for milestone and release are in the command palette (`admin/src/lib/navigation.js`) |
 | 6.2 Page Studio | None. Pages are authored HTML in `astro/src/page-source/` and their copy is Sammy's (rule 3) | defer | A block editor would rewrite working pages; revisit when Sammy wants to edit page copy himself |
 | 6.3 Content Manager | Content library with filters, editor, scheduling (`publishAt`), drafts, history and compare (`admin/src/pages/admin/content*`), feed import | keep | Timeline entries now have their own manager (Records) |
-| 6.4 Media Library | Files in the repository; build-time resizing | defer | Needs R2 and a metadata record; the blueprint lists it under Build first, so it is the next large piece after records |
+| 6.4 Media Library | `/admin/media` (upload, SHA-256 keys, WebP variants, alt text, usage, orphans, settings) on the `creator-media` R2 bucket, migration 0012 applied | keep | Built 2026-12-24; production bucket and tables confirmed 2026-12-25. No upload has been made in production yet |
 | 6.5 Social Manager | Social feed page (`admin/src/pages/admin/social.astro`), Connections (scopes, grant state, forget), Keys | keep | Canonical account records now exist (Records → Accounts). Multi-platform publishing: defer (section 13) |
 | 6.6 Project Manager | Records → Projects edits summaries, status and owner lifecycle decisions through the same GitHub commit workflow as Records → Releases. | improve (part done) | Adding or retiring a project still needs a reviewed guide, image and route changes. Repository and source evidence remain curated in Git. |
 | 6.7 Timeline Manager | Records → Milestones | build (done) | |
@@ -132,7 +132,7 @@ infrastructure, one giant portal) is touched: no account is marked verified unti
 | 8 | MFA, RBAC, audit, secret handling | RBAC, audit and sealed secrets: yes. MFA: delegated to the sign-in provider. |
 | 9 | Sitemap, robots, canonical, structured data, feeds validate | Yes, by `test:built`, `tools/audit.py` and the indexing-surface snapshot. |
 | 10 | Responsive, keyboard, screen-reader, reduced-motion | `test:a11y`, `test:browser`. |
-| 11 | Backups restorable, rollback documented | Backup and export page; Deploys rollback. A local D1 export and restore preserved a synthetic setting, audit event and schema index. Production recovery and KV restore remain unverified. |
+| 11 | Backups restorable, rollback documented | Backup and export page; Deploys rollback. A local D1 export and restore preserved a synthetic setting, audit event and schema index. On 2026-12-25 production was rehearsed read-only: Time Travel restore points exist, `astro/tools/d1-backup.mjs` exports every table but the rebuildable FTS index (a plain export refuses virtual tables), and the copy restored with matching row counts (DEPLOY.md, "Recovering the database"). A full Time Travel restore of production has not been run. KV logins are recovered by signing in again. |
 | 12 | Content and media exportable | Content is Markdown and JSON in git; settings and form data export from Backup. |
 
 ## Remaining release decisions
@@ -141,7 +141,7 @@ infrastructure, one giant portal) is touched: no account is marked verified unti
 | --- | --- |
 | A project edit changes a shared file outside the developer site's build root. | Verify the Cloudflare Workers Builds watch paths include `astro/src/data/projects.json` for both public sites. Check both builds at the same revision before declaring an edit published. |
 | An editor could need to review or roll back a project change independently from a site deployment. | Decide how draft and approval state should work for shared records. Keep reviewed slugs and source evidence stable. Use Git history for the current editor. |
-| Provider sign-in, backup export and a deployment rollback cover different parts of recovery. | Decide whether to require a separate console factor. Extend the local D1 drill into a recovery rehearsal that also covers protected KV and repository state. |
+| Provider sign-in, backup export and a deployment rollback cover different parts of recovery. | Decide whether to require a separate console factor. The production database rehearsal is done (2026-12-25); KV is recovered by signing in again, and the repository is its own history. |
 | Release notes and availability are currently published from different sources. | Use GitHub for artifact availability and integrity metadata before combining the creator timeline and developer feeds. Give editorial notes an explicit approval state. |
 
 ## What Sammy needs to look at

@@ -62,8 +62,9 @@ const definitions = [
     connection: 'instagram', credentialGroup: null, feed: true, color: '#e4405f', glyph: 'Ig', docs: 'https://developers.facebook.com/docs/instagram-platform',
     scopes: ['instagram_basic', 'pages_show_list', 'pages_read_engagement'],
     capabilities: [
-      {id: 'profile', state: 'supported'},
-      {id: 'posts', state: 'limited'},
+      // Unverified until the Sammy Site Social login (2026-12-25) has connected a live account.
+      {id: 'profile', state: 'unverified', requirement: 'Connect Instagram once the account is a Creator account linked to the Facebook Page'},
+      {id: 'posts', state: 'unverified', requirement: 'Read with the linked Page’s token; not yet tried against the live account'},
       {id: 'insights', state: 'requires_scope', requirement: 'Meta app review and eligible account permissions'}
     ]
   },
@@ -82,7 +83,8 @@ const definitions = [
     scopes: [],
     capabilities: [
       {id: 'posts', state: 'supported'},
-      {id: 'statistics', state: 'requires_scope', requirement: 'A YouTube Data API key on the Keys page'}
+      // Supported once the key is saved: the console resolves needsKey against the Keys page.
+      {id: 'statistics', state: 'requires_scope', requirement: 'A YouTube Data API key on the Keys page', needsKey: 'YOUTUBE_API_KEY'}
     ]
   },
   {
@@ -181,7 +183,7 @@ const AUTH = new Set(['oauth2', 'oauth2-pkce', 'meta-oauth', 'oidc', 'github-app
 const CAPABILITY_STATES = new Set(['supported', 'limited', 'requires_scope', 'unverified', 'planned', 'disabled']);
 const DIRECTIONS = new Set(['read', 'write', 'trigger', 'deliver', 'inspect']);
 const PROVIDER_FIELDS = new Set(['version', 'id', 'name', 'category', 'status', 'auth', 'credentialGroup', 'connection', 'publicApi', 'feed', 'color', 'glyph', 'docs', 'hosts', 'scopes', 'capabilities']);
-const CAPABILITY_FIELDS = new Set(['id', 'state', 'requirement', 'direction']);
+const CAPABILITY_FIELDS = new Set(['id', 'state', 'requirement', 'direction', 'needsKey']);
 
 function assertSafeString(value, label, max = 120) {
   if (typeof value !== 'string' || !value.trim() || value.length > max || /[\u0000-\u001f\u007f]/.test(value)) {
@@ -236,6 +238,7 @@ export function validateIntegrationDefinition(provider) {
     if (provider.status === 'planned' && !['planned','disabled'].includes(capability.state)) throw new TypeError('A planned integration cannot claim an available capability.');
     seen.add(capability.id);
     if (capability.requirement !== undefined) assertSafeString(capability.requirement, 'capability requirement');
+    if (capability.needsKey !== undefined && !(capability.state === 'requires_scope' && /^[A-Z][A-Z0-9_]{2,63}$/.test(capability.needsKey))) throw new TypeError('needsKey names a key, on a capability that waits for one.');
   }
   // The allowlist above means endpoint, request, code and callback fields are rejected by default.
   return true;

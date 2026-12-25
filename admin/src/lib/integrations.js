@@ -110,7 +110,12 @@ export function integrationRows({ connections = null, keys = null, social = null
     const testable = provider.status === 'implemented';
     const run = testable ? checks?.[provider.id] : null;
     const lastTest = run && Array.isArray(run.checks) ? { at: run.at, ok: run.ok === true, checks: run.checks } : null;
-    return { provider, state, grant, group, credentials, callbacks, site, source, problem, testable, lastTest, accounts: accounts.get(provider.id) ?? [] };
+    // A capability that waits on a key is supported once that key is saved; the rest are as registered.
+    const saved = (name) => credentials.fields.some((field) => field.name === name && field.state !== 'missing');
+    const capabilities = provider.capabilities.map((capability) => (capability.needsKey && keys && saved(capability.needsKey)
+      ? { ...capability, state: 'supported', requirement: undefined }
+      : capability));
+    return { provider, state, grant, group, credentials, callbacks, site, source, problem, testable, lastTest, capabilities, accounts: accounts.get(provider.id) ?? [] };
   });
 }
 
@@ -149,10 +154,10 @@ export function exportTemplate(rows, now = new Date()) {
     version: 1,
     exportedAt: now.toISOString(),
     note: 'Sanitized: no client IDs, secrets, tokens or grants. Credentials are entered on the Keys and Connections pages.',
-    integrations: rows.map(({ provider, state, callbacks, site, credentials }) => ({
+    integrations: rows.map(({ provider, state, callbacks, site, credentials, capabilities = provider.capabilities }) => ({
       id: provider.id, name: provider.name, category: provider.category, status: provider.status, auth: provider.auth,
       state, scopes: [...provider.scopes],
-      capabilities: provider.capabilities.map(({ id, state: capability, direction, requirement }) => ({ id, state: capability, direction, ...(requirement ? { requirement } : {}) })),
+      capabilities: capabilities.map(({ id, state: capability, direction, requirement }) => ({ id, state: capability, direction, ...(requirement ? { requirement } : {}) })),
       callbacks: callbacks.map(({ label, url }) => ({ label, url })),
       credentialFields: credentials.fields.map(({ name, label, secret, state: field }) => ({ name, label, secret, configured: field !== 'missing' })),
       ...(site ? { site: { shown: site.shown, switchedOff: site.off } } : {})

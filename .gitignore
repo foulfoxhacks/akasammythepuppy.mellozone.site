@@ -58,3 +58,6 @@ admin/dist/
 admin/.astro/
 admin/.wrangler/
 admin/.dev.vars
+
+# Database backups from astro/tools/d1-backup.mjs: they hold sessions, the audit log and form submissions.
+creator-site-*.sql

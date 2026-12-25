@@ -106,7 +106,7 @@ const counts = {
   listed: rows.filter((row) => row.accounts.length > 0).length
 };
 const usedFor = (row) => {
-  const live = row.provider.capabilities.filter((capability) => ['supported', 'limited'].includes(capability.state)).map((capability) => capability.id.replace(/_/g, ' '));
+  const live = row.capabilities.filter((capability) => ['supported', 'limited'].includes(capability.state)).map((capability) => capability.id.replace(/_/g, ' '));
   // Three at most, so one provider with many capabilities doesn't widen every row; Edit lists them all.
   return live.length ? `${live.slice(0, 3).join(', ')}${live.length > 3 ? ` +${live.length - 3}` : ''}` : '—';
 };
@@ -280,9 +280,9 @@ Astro.locals.formActions = (connections ?? []).map((item) => item.authorizeOrigi
                       </section>
                       <section aria-labelledby={`pi-capabilities-${provider.id}`}>
                         <h3 id={`pi-capabilities-${provider.id}`}>Permissions and capabilities</h3>
-                        {provider.capabilities.length ? (
+                        {row.capabilities.length ? (
                           <ul class="rows">
-                            {provider.capabilities.map((capability) => (
+                            {row.capabilities.map((capability) => (
                               <li><span>{capability.id.replace(/_/g, ' ')}{capability.direction && capability.direction !== 'read' && <span class="sub"> · {capability.direction}</span>}{capability.requirement && <span class="pi-requirement">{capability.requirement}</span>}</span><span class:list={['tag', CAPABILITY_LABELS[capability.state]?.[1]]}>{CAPABILITY_LABELS[capability.state]?.[0] ?? capability.state}</span></li>
                             ))}
                           </ul>

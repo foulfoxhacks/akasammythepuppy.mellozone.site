@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "wrangler dev --local --port 8796",
-    "test:unit": "node --test tools/test-unit.mjs tools/test-seo-views.mjs tools/test-status-registry.mjs tools/test-forms-inbox.mjs tools/test-media.mjs tools/test-seo-panel.mjs",
+    "test:unit": "node --import ./tools/json-hook.mjs --test tools/test-integrations.mjs tools/test-actions.mjs tools/test-unit.mjs tools/test-seo-views.mjs tools/test-status-registry.mjs tools/test-forms-inbox.mjs tools/test-media.mjs tools/test-seo-panel.mjs",
     "test:built": "node --test tools/test-built.mjs tools/test-built-secrets.mjs",
     "test:layout": "node tools/check-layout.mjs"
   },

@@ -70,13 +70,25 @@ function googleDiagnostic(error, fallback) {
   if (message === 'Google private key could not be loaded') {
     return message + ' — save a valid PKCS8 PEM key from the service account JSON.';
   }
+  if (message === 'Google did not issue an access token') return message + ' — check the service account email matches the key.';
+  if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return 'Google authorization timed out; it is tried again on the next run.';
+  if (error instanceof TypeError) return 'Google could not be reached (' + String(error.message).slice(0, 80).replace(/[^\w .:-]/g, '') + ').';
   return fallback;
 }
 
 const authHeaders = (token) => ({authorization: 'Bearer ' + token, accept: 'application/json'});
 
+/** The PEM key, also when the whole service account JSON or its escaped "\n" form was pasted. */
+export function normaliseKey(value) {
+  let key = String(value ?? '').trim();
+  if (key.startsWith('{')) {
+    try { key = String(JSON.parse(key).private_key ?? ''); } catch { /* not JSON; used as given */ }
+  }
+  return key.replace(/^"|"$/g, '').replace(/\\n/g, '\n');
+}
+
 export async function googleAccessToken(c, fetcher = fetch, now = Date.now()) {
-  const der = c.key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, '');
+  const der = normaliseKey(c.key).replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, '');
   let key;
   try {
     key = await crypto.subtle.importKey(
@@ -447,7 +459,7 @@ export async function inspectSitemapBatch(env, {fetcher = fetch, now = Date.now(
     return {message: 'All current sitemap URLs have a recent inspection (within seven days).', total: urls.length, inspected: previous.size, remaining: 0, items: coverage.items.slice(-100).reverse()};
   }
   let token;
-  try { token = await googleAccessToken(c, fetcher, now); } catch {
+  try { token = await googleAccessToken(c, fetcher, now); } catch (error) {
     return {error: googleDiagnostic(error, 'Google authorization failed; check the service account key')};
   }
   const inspected = [];

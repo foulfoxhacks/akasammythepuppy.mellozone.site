@@ -68,6 +68,33 @@ them.
   from `retro-static/` run `npx wrangler d1 migrations apply retro-den --remote` (`AGENTS.md`
   rule 24).
 
+**Recovering the database.** Rehearsed on 2026-12-25 against production, read-only.
+
+- Point-in-time restore is D1 Time Travel (30 days on Workers Paid, 7 on Free), which needs nothing set up. Find a
+  bookmark with `npx wrangler d1 time-travel info creator-site --timestamp=<ISO time>` and restore
+  with `npx wrangler d1 time-travel restore creator-site --bookmark=<bookmark>`. A restore replaces
+  the whole live database, so take a copy first (below). Restore points from the time of the
+  rehearsal, a day earlier and six and a half days earlier were all available.
+- A copy to keep: from `astro/`, `node tools/d1-backup.mjs`. Plain `wrangler d1 export` refuses this
+  database ("cannot export databases with virtual tables") because `admin_search` is an FTS5 index.
+  The script exports every other table. The index and `admin_search_state` are rebuilt by the
+  `admin-search` job within 30 minutes. The file holds sessions, the audit log and form
+  submissions: `.gitignore` keeps `creator-site-*.sql` out of Git, and it should be deleted when
+  done.
+- In the rehearsal, the copy (47 tables, about 66,500 rows, 18.7 MB) restored into an empty SQLite
+  database and passed `PRAGMA integrity_check`. 44 tables matched the live row counts exactly; the
+  three logs that grow every minute (`status_checks`, `github_deliveries`,
+  `automation_event_outbox`) differed only by the rows written after the copy was taken.
+- To load a copy into a new D1 database: `npx wrangler d1 create <name>`, then
+  `npx wrangler d1 execute <name> --remote --file=<copy.sql>`, then
+  `npx wrangler d1 execute <name> --remote --file=migrations/0003_admin_search.sql` to recreate
+  the search index.
+- KV has no point-in-time restore. `ADMIN_GRANTS` holds the sealed platform logins and the Keys
+  page's saved keys, encrypted with `ADMIN_GRANT_KEY`; a copy is useless without that key, so
+  recovery is to sign in again on Connections and re-enter the Keys page. `FEEDS`, `SNAPSHOTS` and
+  `REPORTS` are caches or short-lived and refill on the next clock run. R2 (`creator-media`) keeps
+  each image under its SHA-256, and the media library's rows are in the database copy.
+
 **Admin console first, when the two Workers' contract changes.** The creator Worker and the console
 bind to each other (`ADMIN` one way, `SITE` the other), and Workers Builds deploys both in no fixed
 order. When those bindings or the forwarded paths (`CONSOLE_PATHS` in

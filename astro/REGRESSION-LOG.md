@@ -1,5 +1,15 @@
 # Screaming Frog follow-up regression log
 
+## Audit follow-up: connectors, recovery, console actions — 2026-12-25
+
+- Failed live (`jobs` table): `google-index-coverage` "error is not defined": `inspectSitemapBatch` had `catch {` and then read `error`. `google-reporting` "Google authorization failed; check the service account key": a cause outside the two known messages, hidden. Fix: bind the error; `googleDiagnostic` names a missing token, a timeout and a network failure; `normaliseKey` accepts the whole service account JSON or escaped `\n`. Test added in `test-site-jobs.mjs`.
+- Failed live: social-metrics `kick credential_rejected` (Kick token endpoint `invalid_client`). Configuration, not code: reset `KICK_CLIENT_SECRET`.
+- Registry: YouTube statistics `requires_scope` with the key saved. New capability field `needsKey` (validated), resolved by `integrationRows`; test `admin/tools/test-integrations.mjs` (run with `tools/json-hook.mjs` so Node can import the accounts JSON). Instagram profile and posts set to `unverified` until the new login connects.
+- Failed build: the changelog title was over 60 characters without a searchTitle; shortened.
+- Failed: `wrangler d1 export` / API export of `creator-site`: "cannot export databases with virtual tables (like FTS5)". Fix: `astro/tools/d1-backup.mjs` exports the 47 data tables, leaving out the `admin_search` index, its shadow tables and `admin_search_state`. Rehearsal: 18.7 MB copy restored into SQLite, `integrity_check` ok, 44 of 47 tables equal to live counts, the other three append-only logs short only by rows written after the copy. Copy deleted. DEPLOY.md "Recovering the database".
+- New `admin/tools/test-actions.mjs`: every post form reaches a POST route, and every literal intent is handled by the target page. First version wrongly matched `/admin/media/orphans` to `[hash].astro`; exact file names now win.
+- After: `test:worker` 499, admin `test:unit` 67.
+
 ## Admin console layout sweep — 2026-12-25
 
 - Failed (measured with Playwright against `wrangler dev`, every console page at 320–2560 px): the empty/error/setup block `.state` (components/State.astro) inherited the status pill's `.state { display: inline-flex; white-space: nowrap }`, so its heading, paragraphs and code sat in one unwrapped row: pages up to 2112 px wide at 1024, 1280 and 1920 px. Integrations and Menu tables: `.sr-only` labels (position absolute) escaped `.table-wrap`'s overflow, +120 px at 1024. At ≤390 px: `.rows li` items, `/admin/webhooks/channels/new` (fieldset min-content, grid track), `/admin/connections/instances` (select min-content in a grid track).

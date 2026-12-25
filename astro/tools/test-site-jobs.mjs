@@ -625,3 +625,21 @@ test('Google discovery and sitemap errors identify authorization failure without
   env.GOOGLE_REPORTING_PRIVATE_KEY = 'invalid-key';
   assert.match((await refreshGoogleProperties(env, {fetcher:fake})).error, /private key could not be loaded/);
 });
+
+test('a Google key pasted as the whole JSON file or with escaped line breaks still signs in, and a failed sign-in is named', async () => {
+  const pem = PKCS8.toString();
+  for (const pasted of [JSON.stringify({type: 'service_account', private_key: pem}), pem.replace(/\n/g, '\\n')]) {
+    let asserted = '';
+    const fetcher = async (url, init) => { asserted = new URLSearchParams(init.body).get('assertion'); return Response.json({access_token: 'ok'}); };
+    assert.equal(await googleAccessToken({email: 'r@example.iam.gserviceaccount.com', key: pasted}, fetcher), 'ok');
+    assert.equal(asserted.split('.').length, 3, 'a signed JWT was sent');
+  }
+  // The sitemap batch used to throw "error is not defined" when sign-in failed.
+  const env = {ADMIN_GRANTS: kv(), ADMIN_GRANT_KEY: 'a'.repeat(64), GOOGLE_REPORTING_EMAIL: 'r@example.iam.gserviceaccount.com',
+    GOOGLE_REPORTING_PRIVATE_KEY: pem, GOOGLE_SEARCH_PROPERTY: 'sc-domain:akasammythepuppy.me',
+    ASSETS: {fetch: async () => new Response('<urlset><url><loc>https://akasammythepuppy.me/about/</loc></url></urlset>')}};
+  const refused = await inspectSitemapBatch(env, {fetcher: async () => new Response('{}', {status: 400})});
+  assert.match(refused.error, /^Google authorization HTTP 400 — verify the service account email/);
+  const noToken = await inspectSitemapBatch(env, {fetcher: async () => Response.json({})});
+  assert.match(noToken.error, /did not issue an access token/);
+});

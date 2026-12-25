@@ -1,5 +1,10 @@
 # Screaming Frog follow-up regression log
 
+## TikTok posting app: URL-prefix verification file — 2026-12-25
+
+- Added `astro/public/autopost/tiktokXFaEzADJwJ2MoAKPNB91qQ0lNkg71DuM.txt`, TikTok's file as Sammy supplied it, so the Content Posting API can verify `https://akasammythepuppy.me/autopost/`. Built copy checked in `dist/autopost/`.
+- Failed first: `tools/audit.py` refused the changelog entry with two keywords (needs 3–12); added a third. After: `test:delivery` 269, `build`, `test:worker` 497, `test:built` 3094, audit 170 pages.
+
 ## TikTok LIVE wording on Work, Live and Schedule — 2026-12-24
 
 - Approved by Sammy from the design audit's copy list. Changed: Work's Streaming buttons (Watch on TikTok LIVE first, then Twitch, YouTube, schedule), Schedule's subscribe links (TikTok LIVE first), Live's "durable reference" sentence (names TikTok LIVE), the feed kickers on Home and Work and the home feed paragraph (TikTok, Bluesky, YouTube: what the feed shows while Instagram is unconnected), and Work's "refreshed by GitHub Actions" (the site's own scheduled job since 2026-12-02). Five new segments translated into seven locales; `source.en.json` edited by hand for only these segments.

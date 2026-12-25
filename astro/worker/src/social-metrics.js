@@ -70,7 +70,8 @@ export async function platformTokens(env) {
     tiktok: grants.tiktok?.accessToken ?? null,
     instagram: grants.instagram?.accessToken ?? null,
     instagramUserId: grants.instagram?.accountId ?? null,
-    instagramAuthMode: 'facebook',
+    // Instagram's own login reads graph.instagram.com; a grant from the old business login reads graph.facebook.com.
+    instagramAuthMode: grants.instagram?.tokenType === 'INSTAGRAM_LOGIN' ? 'instagram' : 'facebook',
     twitch: grants.twitch?.accessToken ?? null,
     kick: grants.kick?.accessToken ?? null
   };

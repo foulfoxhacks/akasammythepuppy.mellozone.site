@@ -60,7 +60,7 @@ const definitions = [
   {
     id: 'instagram', name: 'Instagram', category: 'social', status: 'implemented', auth: 'meta-oauth',
     connection: 'instagram', credentialGroup: null, feed: true, color: '#e4405f', glyph: 'Ig', docs: 'https://developers.facebook.com/docs/instagram-platform',
-    scopes: ['instagram_basic'],
+    scopes: ['instagram_business_basic'],
     capabilities: [
       {id: 'profile', state: 'supported'},
       {id: 'posts', state: 'limited'},

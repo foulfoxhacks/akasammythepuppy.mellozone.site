@@ -3216,6 +3216,41 @@
           "WebSite"
         ]
       },
+      "/changelog/meta-logins-without-business/": {
+        "title": "Instagram and Facebook connect without a business portfolio",
+        "description": "Instagram now connects with its own login and the Facebook Page with classic Facebook Login, so neither needs a business portfolio.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/meta-logins-without-business/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/meta-logins-without-business/ [en-US]",
+          "https://akasammythepuppy.me/changelog/meta-logins-without-business/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/meta-logins-without-business/",
+        "ogTitle": "Instagram and Facebook connect without a business portfolio",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/metricool-website-pixel/": {
         "title": "Metricool website tracking | Sammy The Femboy Puppy",
         "description": "Metricool website visit tracking is gated by Analytics consent, with updated privacy disclosures and translated cookie descriptions.",
@@ -9954,6 +9989,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/mellozone-folf-aerie-partnership-reference/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/meta-logins-without-business/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

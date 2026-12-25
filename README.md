@@ -160,16 +160,22 @@ Configuration, by name only (values live in Cloudflare and GitHub, never in Git)
 - Creator Worker secrets: `ADMIN_SESSION_KEY`, `ADMIN_GRANT_KEY`, `ADMIN_POLLER_TOKEN`,
   `ADMIN_GITHUB_CLIENT_ID`, `ADMIN_GITHUB_CLIENT_SECRET`, and each platform's client credentials
   (`TIKTOK_CLIENT_KEY`/`TIKTOK_CLIENT_SECRET`, `TWITCH_CLIENT_ID`/`TWITCH_CLIENT_SECRET`,
-  `INSTAGRAM_CLIENT_ID`/`INSTAGRAM_CLIENT_SECRET`, `KICK_CLIENT_ID`/`KICK_CLIENT_SECRET`).
+  `INSTAGRAM_LOGIN_CLIENT_ID`/`INSTAGRAM_LOGIN_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET`,
+  `KICK_CLIENT_ID`/`KICK_CLIENT_SECRET`).
 - Sign-in is a GitHub OAuth app with callback `https://akasammythepuppy.me/admin/callback`. It
   requests no scopes.
 - Each platform's developer console registers
   `https://akasammythepuppy.me/admin/oauth/<platform>/callback`.
-- Instagram: `INSTAGRAM_CLIENT_ID` and `INSTAGRAM_CLIENT_SECRET` are the Meta App ID and secret;
-  `INSTAGRAM_LOGIN_CONFIG_ID` is a plain Worker variable holding the Facebook Login for Business
-  configuration ID; `INSTAGRAM_USER_ID` is optional; `INSTAGRAM_API_VERSION` defaults to `v26.0`.
-  Permissions come from that configuration, not a `scope` parameter; the connection verifies
-  `instagram_basic`.
+- Instagram uses Instagram's own login (instagram.com, "API setup with Instagram login" in the
+  Meta app), not Facebook Login for Business: it needs a Creator or Business account but no
+  Facebook Page or business portfolio. `INSTAGRAM_LOGIN_CLIENT_ID` and `INSTAGRAM_LOGIN_CLIENT_SECRET`
+  are the Instagram App ID and secret. The connection asks for `instagram_business_basic`, keeps
+  the 60-day token (`tokenType` `INSTAGRAM_LOGIN`), extends it from itself a week before it runs
+  out, and the feed and counts read `graph.instagram.com`. `INSTAGRAM_API_VERSION` defaults to `v26.0`.
+- Facebook Page uses classic Facebook Login on its own Consumer-type Meta app (`FACEBOOK_CLIENT_ID`
+  and `FACEBOOK_CLIENT_SECRET`), with the `scope` parameter and no login configuration, so Meta
+  never asks for a business portfolio. The user token is made long-lived and only the Page's own
+  token, which does not expire, is kept.
 - GitHub: repository variable `ADMIN_GRANT_ENDPOINT` (`https://akasammythepuppy.me`) and
   repository secret `ADMIN_POLLER_TOKEN`, equal to the Worker secret of that name.
 

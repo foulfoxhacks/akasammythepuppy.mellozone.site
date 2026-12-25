@@ -37,10 +37,10 @@ function stubEnv(overrides = {}) {
     TWITCH_CLIENT_SECRET: 'tw-secret',
     KICK_CLIENT_ID: 'kick-id',
     KICK_CLIENT_SECRET: 'kick-secret',
-    INSTAGRAM_CLIENT_ID: 'meta-app-id',
-    INSTAGRAM_CLIENT_SECRET: 'meta-app-secret',
-    INSTAGRAM_LOGIN_CONFIG_ID: '1839787597223215',
-    FACEBOOK_LOGIN_CONFIG_ID: '2200000000000001',
+    INSTAGRAM_LOGIN_CLIENT_ID: 'ig-app-id',
+    INSTAGRAM_LOGIN_CLIENT_SECRET: 'ig-app-secret',
+    FACEBOOK_CLIENT_ID: 'fb-app-id',
+    FACEBOOK_CLIENT_SECRET: 'fb-app-secret',
     INSTAGRAM_API_VERSION: 'v26.0',
     ASSETS: {fetch: async () => new Response('<!doctype html>', {headers: {'content-type': 'text/html'}})},
     ...overrides,
@@ -79,7 +79,7 @@ function withConsoleTables(db) {
 
 // Every upstream call the module makes, answered from a table. Anything unexpected throws, so a
 // test cannot accidentally pass by reaching the real internet.
-function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200, githubToken, instagramIdentity = 'akasammythepuppy', instagramScopes = ['instagram_basic'], facebookPages = []} = {}) {
+function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenStatus = 200, githubToken, instagramIdentity = 'akasammythepuppy', instagramScopes = ['instagram_business_basic'], facebookScopes = ['pages_show_list', 'pages_read_engagement'], facebookPages = []} = {}) {
   const calls = [];
   const previous = globalThis.fetch;
   globalThis.fetch = async (input, init = {}) => {
@@ -88,20 +88,27 @@ function stubFetch({githubLogin = 'foulfoxhacks', token = {}, identity, tokenSta
     const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json'}});
     if (url.startsWith('https://github.com/login/oauth/access_token')) return githubToken ? githubToken() : reply({access_token: 'gh-token'});
     if (url.startsWith('https://api.github.com/user')) return reply({login: githubLogin});
+    if (url.startsWith('https://api.instagram.com/oauth/access_token')) {
+      return reply({data: [{access_token: 'ig-short', user_id: '17800000000000000', permissions: instagramScopes.join(',')}]});
+    }
+    if (url.startsWith('https://graph.instagram.com/access_token')) {
+      return reply({access_token: 'ig-long-access', token_type: 'bearer', expires_in: 60 * 86400});
+    }
+    if (url.startsWith('https://graph.instagram.com/v26.0/me')) {
+      return reply({user_id: '17800000000000000', username: instagramIdentity});
+    }
     if (url.startsWith('https://graph.facebook.com/v26.0/oauth/access_token')) {
-      return reply({access_token: 'ig-system-access', token_type: 'bearer'});
+      return reply(new URL(url).searchParams.get('grant_type') === 'fb_exchange_token'
+        ? {access_token: 'fb-long-user', token_type: 'bearer', expires_in: 60 * 86400}
+        : {access_token: 'fb-short-user', token_type: 'bearer', expires_in: 3600});
     }
     if (url.startsWith('https://graph.facebook.com/v26.0/debug_token')) {
-      return reply({data: {
-        app_id: 'meta-app-id', is_valid: true, type: 'SYSTEM_USER', expires_at: 0,
-        scopes: instagramScopes,
-        granular_scopes: [{scope: 'instagram_basic', target_ids: ['17800000000000000']}]
-      }});
+      const input = new URL(url).searchParams.get('input_token');
+      return reply({data: input === 'fb-long-user'
+        ? {app_id: 'fb-app-id', is_valid: true, type: 'USER', expires_at: Math.floor(Date.now() / 1000) + 60 * 86400, scopes: facebookScopes}
+        : {app_id: 'fb-app-id', is_valid: true, type: 'PAGE', expires_at: 0, scopes: facebookScopes}});
     }
     if (url.startsWith('https://graph.facebook.com/v26.0/me/accounts')) return reply({data: facebookPages});
-    if (url.startsWith('https://graph.facebook.com/v26.0/17800000000000000')) {
-      return reply({id: '17800000000000000', username: instagramIdentity});
-    }
     if (url.startsWith('https://open.tiktokapis.com/v2/oauth/token')) {
       return reply(tokenStatus === 200 ? {
         access_token: 'tt-access', refresh_token: 'tt-refresh',
@@ -293,19 +300,18 @@ async function beginConnect(env, session, platform = 'tiktok') {
 }
 
 
-test('Instagram uses Meta Unified Login and stores a verified system-user grant', async () => {
+test('Instagram uses its own login and stores a verified 60-day grant', async () => {
   const env = stubEnv();
   const {session} = await signIn(env);
 
   const authorize = await metaHandOff(await post('/admin/connect/instagram', {env, cookie: session}));
-  assert.equal(authorize.origin + authorize.pathname, 'https://www.facebook.com/dialog/oauth');
-  assert.equal(authorize.searchParams.get('client_id'), 'meta-app-id');
-  assert.equal(authorize.searchParams.get('config_id'), '1839787597223215');
+  assert.equal(authorize.origin + authorize.pathname, 'https://www.instagram.com/oauth/authorize');
+  assert.equal(authorize.searchParams.get('client_id'), 'ig-app-id');
+  assert.equal(authorize.searchParams.has('config_id'), false, 'no business login configuration');
+  assert.equal(authorize.searchParams.get('scope'), 'instagram_business_basic');
   assert.equal(authorize.searchParams.get('response_type'), 'code');
-  assert.equal(authorize.searchParams.get('override_default_response_type'), 'true');
   assert.equal(authorize.searchParams.get('redirect_uri'), `${SITE}/admin/oauth/instagram/callback`);
   assert.ok(authorize.searchParams.get('state'));
-  assert.equal(authorize.searchParams.has('scope'), false, 'the configuration, not a scope query, controls permissions');
 
   const upstream = stubFetch();
   try {
@@ -313,46 +319,77 @@ test('Instagram uses Meta Unified Login and stores a verified system-user grant'
       env, cookie: `admin_oauth_state=${authorize.searchParams.get('state')}; ${session}`
     });
     assert.equal(callback.headers.get('location'), '/admin/connections?connected=instagram');
-    assert.ok(upstream.calls.some(call => call.url.startsWith('https://graph.facebook.com/v26.0/oauth/access_token')));
-    assert.ok(upstream.calls.some(call => call.url.startsWith('https://graph.facebook.com/v26.0/debug_token')));
-    assert.ok(upstream.calls.some(call => call.url.includes('/17800000000000000?fields=id%2Cusername')));
+    const exchange = upstream.calls.find(call => call.url.startsWith('https://api.instagram.com/oauth/access_token'));
+    assert.equal(exchange.method, 'POST');
+    assert.match(exchange.body, /grant_type=authorization_code/);
+    assert.ok(upstream.calls.some(call => call.url.includes('grant_type=ig_exchange_token')));
+    assert.ok(upstream.calls.every(call => !call.url.includes('ig-app-secret') || call.url.startsWith('https://graph.instagram.com/access_token')), 'the secret goes only to the exchanges');
   } finally { upstream.restore(); }
 
   const stored = await env.ADMIN_GRANTS.get('grant:instagram');
-  assert.doesNotMatch(stored, /ig-system-access|meta-app-secret|akasammythepuppy/);
-  const grant = await get('/admin/api/grant/instagram', {env, headers: {authorization: `Bearer ${POLLER_TOKEN}`}});
-  assert.equal(grant.status, 200);
-  const body = await grant.json();
-  assert.equal(body.accessToken, 'ig-system-access');
+  assert.doesNotMatch(stored, /ig-long-access|ig-app-secret|akasammythepuppy/);
+  const body = await (await get('/admin/api/grant/instagram', {env, headers: {authorization: `Bearer ${POLLER_TOKEN}`}})).json();
+  assert.equal(body.accessToken, 'ig-long-access', 'the 60-day token, not the one-hour one');
   assert.equal(body.identity, 'akasammythepuppy');
   assert.equal(body.accountId, '17800000000000000');
-  assert.equal(body.tokenType, 'SYSTEM_USER');
-  assert.deepEqual(body.scopes, ['instagram_basic']);
+  assert.equal(body.tokenType, 'INSTAGRAM_LOGIN');
+  assert.deepEqual(body.scopes, ['instagram_business_basic']);
+  assert.ok(Date.parse(body.expiresAt) > Date.now() + 50 * 86400 * 1000);
   assert.ok(!('refreshToken' in body));
 });
 
-test('the Facebook Page connects through the Instagram Meta app and keeps only the Page’s own token', async () => {
+test('an Instagram token is extended from itself a week before it runs out, keeping its account', async () => {
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const state = await beginConnect(env, session, 'instagram');
+  const upstream = stubFetch();
+  try {
+    await get(`/admin/oauth/instagram/callback?code=c&state=${state}`, {env, cookie: `admin_oauth_state=${state}; ${session}`});
+  } finally { upstream.restore(); }
+  const previous = globalThis.fetch;
+  const seen = [];
+  // Five days later than the token's 60 days minus a week: inside the refresh window.
+  const realNow = Date.now;
+  Date.now = () => realNow() + 54 * 86400 * 1000;
+  globalThis.fetch = async (input) => {
+    seen.push(String(input));
+    if (String(input).startsWith('https://graph.instagram.com/refresh_access_token')) {
+      return new Response(JSON.stringify({access_token: 'ig-extended', token_type: 'bearer', expires_in: 60 * 86400}), {headers: {'content-type': 'application/json'}});
+    }
+    throw new Error(`unexpected upstream call: ${input}`);
+  };
+  try {
+    const body = await (await get('/admin/api/grant/instagram', {env, headers: {authorization: `Bearer ${POLLER_TOKEN}`}})).json();
+    assert.equal(body.accessToken, 'ig-extended');
+    assert.equal(body.accountId, '17800000000000000');
+    assert.equal(body.tokenType, 'INSTAGRAM_LOGIN');
+    assert.match(seen[0], /grant_type=ig_refresh_token/);
+  } finally { globalThis.fetch = previous; Date.now = realNow; }
+});
+
+test('the Facebook Page uses classic Facebook Login with no business configuration and keeps only the Page’s own token', async () => {
   const env = stubEnv();
   const {session} = await signIn(env);
   const authorize = await metaHandOff(await post('/admin/connect/facebook', {env, cookie: session}));
   assert.equal(authorize.origin + authorize.pathname, 'https://www.facebook.com/dialog/oauth');
-  assert.equal(authorize.searchParams.get('client_id'), 'meta-app-id', 'the same Meta app as Instagram');
-  assert.equal(authorize.searchParams.get('config_id'), '2200000000000001', 'its own login configuration');
+  assert.equal(authorize.searchParams.get('client_id'), 'fb-app-id', 'its own non-business Meta app');
+  assert.equal(authorize.searchParams.has('config_id'), false, 'no Facebook Login for Business configuration');
+  assert.equal(authorize.searchParams.get('scope'), 'pages_show_list,pages_read_engagement');
   assert.equal(authorize.searchParams.get('redirect_uri'), `${SITE}/admin/oauth/facebook/callback`);
-  assert.equal(authorize.searchParams.has('scope'), false);
 
   const pages = [
     {id: '111', name: 'Someone Else', username: 'someoneelse', access_token: 'other-page-token'},
     {id: '222', name: 'AKASammyThePuppy', link: 'https://www.facebook.com/akasammythepuppy', access_token: 'sammy-page-token'}
   ];
-  const upstream = stubFetch({instagramScopes: ['pages_show_list', 'pages_read_engagement'], facebookPages: pages});
+  const upstream = stubFetch({facebookPages: pages});
   try {
     const state = authorize.searchParams.get('state');
     const callback = await get(`/admin/oauth/facebook/callback?code=c&state=${state}`, {env, cookie: `admin_oauth_state=${state}; ${session}`});
     assert.equal(callback.headers.get('location'), '/admin/connections?connected=facebook');
+    assert.ok(upstream.calls.some(call => call.url.includes('grant_type=fb_exchange_token')), 'the user token is made long-lived first');
   } finally { upstream.restore(); }
   const stored = await env.ADMIN_GRANTS.get('grant:facebook');
-  assert.doesNotMatch(stored, /sammy-page-token|ig-system-access|other-page-token/, 'sealed');
+  assert.doesNotMatch(stored, /sammy-page-token|fb-long-user|other-page-token/, 'sealed');
   const body = await (await get('/admin/api/grant/facebook', {env, headers: {authorization: `Bearer ${POLLER_TOKEN}`}})).json();
   assert.equal(body.accessToken, 'sammy-page-token', 'the Page token, not the login token');
   assert.equal(body.accountId, '222');
@@ -361,9 +398,9 @@ test('the Facebook Page connects through the Instagram Meta app and keeps only t
   assert.equal(body.expiresAt, null);
 
   for (const [label, options, expected] of [
-    ['no Sammy Page granted', {instagramScopes: ['pages_show_list', 'pages_read_engagement'], facebookPages: [pages[0]]}, /did not grant access to the akasammythepuppy Page/],
-    ['a lookalike Page link', {instagramScopes: ['pages_show_list', 'pages_read_engagement'], facebookPages: [{...pages[1], link: 'https://www.facebook.com/akasammythepuppy.fake'}]}, /did not grant access/],
-    ['missing pages_read_engagement', {instagramScopes: ['pages_show_list'], facebookPages: pages}, /missing pages_read_engagement/]
+    ['no Sammy Page granted', {facebookPages: [pages[0]]}, /did not grant access to the akasammythepuppy Page/],
+    ['a lookalike Page link', {facebookPages: [{...pages[1], link: 'https://www.facebook.com/akasammythepuppy.fake'}]}, /did not grant access/],
+    ['missing pages_read_engagement', {facebookScopes: ['pages_show_list'], facebookPages: pages}, /missing pages_read_engagement/]
   ]) {
     const fresh = stubEnv();
     const signed = await signIn(fresh);
@@ -377,10 +414,10 @@ test('the Facebook Page connects through the Instagram Meta app and keeps only t
   }
 });
 
-test('Instagram rejects a different account and a token missing instagram_basic', async () => {
+test('Instagram rejects a different account and a token missing instagram_business_basic', async () => {
   for (const [label, options, expected] of [
-    ['wrong Instagram identity', {instagramIdentity: 'not-sammy'}, /expected account @akasammythepuppy/],
-    ['missing Instagram permission', {instagramScopes: []}, /missing instagram_basic/]
+    ['wrong Instagram identity', {instagramIdentity: 'not-sammy'}, /rather than @akasammythepuppy/],
+    ['missing Instagram permission', {instagramScopes: ['instagram_business_content_publish']}, /missing instagram_business_basic/]
   ]) {
     const env = stubEnv();
     const {session} = await signIn(env);
@@ -1466,8 +1503,8 @@ test('a failed connection is remembered with its step and reason, and shown on C
   const state = await beginConnect(env, session, 'instagram');
   const previous = globalThis.fetch;
   globalThis.fetch = async (input) => {
-    if (String(input).startsWith('https://graph.facebook.com/v26.0/oauth/access_token')) {
-      return new Response(JSON.stringify({error: {message: 'Error validating client secret.', type: 'OAuthException', code: 1}}), {status: 400, headers: {'content-type': 'application/json'}});
+    if (String(input).startsWith('https://api.instagram.com/oauth/access_token')) {
+      return new Response(JSON.stringify({error_type: 'OAuthException', code: 400, error_message: 'Error validating client secret.'}), {status: 400, headers: {'content-type': 'application/json'}});
     }
     throw new Error(`unexpected upstream call: ${input}`);
   };

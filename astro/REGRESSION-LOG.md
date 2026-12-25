@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Instagram and Facebook Page off Facebook Login for Business — 2026-12-25
+
+- Problem: Connect for Instagram and Facebook Page always opened Meta's "Log into business tools" screen, even after `FACEBOOK_LOGIN_CONFIG_ID` was switched from the system-user configuration to the user-token one. Every Facebook Login for Business configuration goes through it, and Sammy's accounts cannot use a business portfolio.
+- Change (`astro/worker/src/admin-connections.js`): Instagram uses Instagram Login (`instagram.com/oauth/authorize`, `api.instagram.com/oauth/access_token`, `ig_exchange_token`, `/me` checked against @akasammythepuppy), stored with `tokenType` `INSTAGRAM_LOGIN` and extended with `ig_refresh_token` a week before expiry (`refreshMarginSeconds`; refresh no longer needs a refresh token when the provider extends the access token itself). Facebook Page uses classic Facebook Login with `scope` and no `config_id`, its own app (`FACEBOOK_CLIENT_ID`/`SECRET`), the user token made long-lived before the Page token is taken, and the Page token's own expiry read with `debug_token`. `config_id` is now sent only when a platform declares `configIdVar`. The feed (`social-feed.js`) and counts (`social-metrics.js`, `tools/poll-social-feed.mjs`) read `graph.instagram.com` for `INSTAGRAM_LOGIN` grants; an old business grant still reads `graph.facebook.com`. Rejected Meta's JavaScript SDK as the route: the console allows no third-party scripts (AGENTS rule 28), and the redirect flow needs none.
+- Failed first: `npm run build` refused the changelog entry (summary over 160 characters with no description); shortened.
+- After: `test:worker` 498 (new: Instagram's own login, the token extension keeping its account, classic Facebook Login without `config_id`), admin `test:unit` 62, `test:delivery` 269, `build`, `test:built` 3106, audit 171 pages. Not yet tried against Meta: needs the new app's IDs and secrets on the Worker.
+
 ## TikTok posting app: URL-prefix verification file — 2026-12-25
 
 - Then added TikTok's separate domain verification file at the root, `astro/public/tiktokhGxsjirWQIu6Z54Qgo5rRlG9hLOvtMQL.txt`.

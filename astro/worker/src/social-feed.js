@@ -229,7 +229,8 @@ export const FETCHERS = {
     if (error === 'not_connected') return {configured: false, items: []};
     if (!grant) throw new Error(`connection ${error}`);
     if (!/^\d+$/.test(String(grant.accountId ?? ''))) throw new Error('the connection has no Instagram account ID; reconnect it');
-    const url = new URL(`https://graph.facebook.com/${INSTAGRAM_API_VERSION}/${grant.accountId}/media`);
+    const host = grant.tokenType === 'INSTAGRAM_LOGIN' ? 'graph.instagram.com' : 'graph.facebook.com';
+    const url = new URL(`https://${host}/${INSTAGRAM_API_VERSION}/${grant.accountId}/media`);
     url.searchParams.set('fields', 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,username');
     url.searchParams.set('limit', String(SOURCE_LIMIT));
     url.searchParams.set('access_token', grant.accessToken);

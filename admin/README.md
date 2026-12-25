@@ -259,6 +259,12 @@ npm run test:built     # the built Worker in Miniflare, requested as the site Wo
 npx wrangler deploy --dry-run
 ```
 
+To check layout after a style change, run the console with `npm run preview` and, in a second
+terminal, `npm run test:layout`. It opens every console page at eleven sizes, 320 to 2560 pixels
+wide, signed in with a test identity, and fails when a page is wider than its window. A table may
+scroll inside its own `.table-wrap`. Pages that need the creator Worker show their error state
+locally, and that state is measured too.
+
 Run both Workers together locally from `../astro`, over https because Wrangler ignores `--route`
 with two configs: `npx wrangler dev -c wrangler.jsonc -c ../admin/dist/server/wrangler.json --local --local-protocol https`.
 

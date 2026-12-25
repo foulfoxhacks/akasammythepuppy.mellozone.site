@@ -173,7 +173,7 @@ button.ghost:hover, .button.ghost:hover { background: var(--surface-2); filter: 
 button.danger { background: transparent; color: var(--bad); border-color: color-mix(in srgb, var(--bad) 65%, transparent); }
 button.danger:hover { background: color-mix(in srgb, var(--bad) 10%, transparent); filter: none; }
 input, select, textarea {
-  min-height: 2.4rem; padding: .4rem .65rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  max-width: 100%; min-height: 2.4rem; padding: .4rem .65rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
   background: var(--sunken); color: var(--ink); font: inherit; font-size: .95rem;
 }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -192,7 +192,9 @@ form.inline { display: inline; margin: 0; }
 .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 64rem) { .grid-2 { grid-template-columns: 1fr; } }
 .stat { font-size: 1.7rem; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+/* position: relative makes the wrapper the containing block of .sr-only labels inside the table, so
+   they scroll with it instead of widening the page. */
+.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .panel .table-wrap { box-shadow: none; }
 table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -206,13 +208,15 @@ tr:last-child td { border-bottom: 0; }
 .notice { margin: 0 0 1rem; padding: .75rem 1rem; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); background: var(--surface); }
 .notice.bad { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--surface)); }
 .secret { display: block; padding: .6rem .75rem; border: 1px dashed var(--accent); border-radius: 8px; background: var(--surface-2); user-select: all; }
-.state { padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
+.state { padding: 2.5rem 1rem; text-align: center; color: var(--muted); overflow-wrap: anywhere; }
 .state h2 { color: var(--ink); }
 .pager { display: flex; justify-content: space-between; margin-top: 1rem; }
 
 /* Forms */
-.stack { display: grid; gap: .85rem; max-width: 40rem; }
-.field { display: grid; gap: .3rem; }
+/* One column that may shrink below its content, so a long option or address never widens a form. */
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; max-width: 40rem; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+.check > * { min-width: 0; overflow-wrap: anywhere; }
 .field > span { font-weight: 600; }
 .field small { color: var(--muted); font-size: .82rem; }
 .field input, .field select, .field textarea { width: 100%; }
@@ -253,6 +257,8 @@ a.tile:hover { border-color: var(--accent); transform: translateY(-1px); }
 .rows .actions { flex: none; flex-wrap: nowrap; }
 .rows li:has(> .actions) { flex-wrap: wrap; }
 .rows li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+/* Any item in a row may shrink and break a long word or address, so a row never widens the page. */
+.rows li > * { min-width: 0; overflow-wrap: anywhere; }
 .links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; list-style: none; }
 
 /* Guestbook */
@@ -402,8 +408,10 @@ td[data-label="Edit"] { white-space: nowrap; }
 .notification-head { margin-top: 0; }
 
 /* Status monitors, incidents and webhooks (pages under /admin/status and /admin/webhooks). */
-.state { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; white-space: nowrap; }
-.state::before { content: ""; width: .65rem; height: .65rem; border-radius: 50%; background: var(--muted); flex: none; }
+/* A monitor's state pill. Scoped to its five states: the bare .state class is also the padded
+   empty-state block (components/State.astro), which must wrap. */
+.state:is(.up, .down, .degraded, .unknown, .paused) { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; white-space: nowrap; }
+.state:is(.up, .down, .degraded, .unknown, .paused)::before { content: ""; width: .65rem; height: .65rem; border-radius: 50%; background: var(--muted); flex: none; }
 .state.up::before { background: var(--ok); }
 .state.degraded::before { background: var(--warn); }
 .state.down::before { background: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 30%, transparent); }
@@ -422,7 +430,7 @@ td[data-label="Edit"] { white-space: nowrap; }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
 .checkbox-grid { display: grid; gap: .1rem .75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); margin: .25rem 0 0; }
 .checkbox-grid .check { min-height: 2rem; }
-fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem 1rem; margin: 0; }
+fieldset { min-inline-size: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem 1rem; margin: 0; }
 legend { padding: 0 .35rem; font-weight: 600; }
 .two-col { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .timeline-admin { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }

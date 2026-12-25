@@ -1,5 +1,13 @@
 # Screaming Frog follow-up regression log
 
+## Admin console layout sweep — 2026-12-25
+
+- Failed (measured with Playwright against `wrangler dev`, every console page at 320–2560 px): the empty/error/setup block `.state` (components/State.astro) inherited the status pill's `.state { display: inline-flex; white-space: nowrap }`, so its heading, paragraphs and code sat in one unwrapped row: pages up to 2112 px wide at 1024, 1280 and 1920 px. Integrations and Menu tables: `.sr-only` labels (position absolute) escaped `.table-wrap`'s overflow, +120 px at 1024. At ≤390 px: `.rows li` items, `/admin/webhooks/channels/new` (fieldset min-content, grid track), `/admin/connections/instances` (select min-content in a grid track).
+- Fix (admin/src/styles/admin.css): pill rule scoped to `.state:is(.up,.down,.degraded,.unknown,.paused)`; `.state` wraps (`overflow-wrap: anywhere`); `.table-wrap { position: relative }`; `.rows li > *` and `.check > *` may shrink; `fieldset { min-inline-size: 0 }`; `.stack` and `.field` use `minmax(0, 1fr)`; inputs `max-width: 100%`.
+- New: `npm run test:layout` (admin/tools/check-layout.mjs), 54 pages × 11 sizes against `npm run preview`; passes. Public site measured on 10 routes × 11 sizes: no page wider than its window (the only hit was the closed language menu's hidden list, which fits when open).
+- Configuration found missing and set on the creator Worker: `DRAFT_PREVIEW_KEY` (random, generated where it was saved) and `CF_WEB_ANALYTICS_SITE_TAG`. Still missing: `CF_ANALYTICS_TOKEN`.
+- After: admin `test:unit` 62, `test:built` 102, dry run, `test:layout` pass.
+
 ## TikTok posting: identity check 401 — 2026-12-25
 
 - Failed live: Connect TikTok posting ended "TikTok posting identity check: 401". The check asked `user/info` for `username`, which needs `user.info.profile`; the posting app has `user.info.basic` and `video.publish` only.

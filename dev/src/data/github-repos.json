@@ -1,39 +1,94 @@
 {
-  "polledAt": "2026-12-22",
+  "polledAt": "2026-12-25",
   "source": "https://github.com/foulfoxhacks",
   "repos": [
+    {
+      "name": "OpenRadio-Network",
+      "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
+      "description": "A free, open-source, community-powered global radio network for system discovery, live listening, reference data, interactive mapping, receiver sharing, and developer APIs.",
+      "language": "Rust",
+      "homepage": "https://openradio.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-25T19:59:50Z"
+    },
     {
       "name": "akasammythepuppy.mellozone.site",
       "url": "https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site",
       "description": "A multi-page GitHub Pages portfolio for a furry, VRChat, streaming, and community creator. It uses only static HTML, CSS, and a small amount of vanilla JavaScript.",
       "language": "JavaScript",
-      "homepage": "http://akasammythepuppy.me",
+      "homepage": "https://akasammythepuppy.me/",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-22T03:38:58Z"
+      "pushedAt": "2026-12-25T19:48:21Z"
     },
     {
-      "name": "ExpandVRC-EstimationForVRC",
-      "url": "https://github.com/foulfoxhacks/ExpandVRC-EstimationForVRC",
-      "description": "",
-      "language": "",
+      "name": "KineForge-Studio",
+      "url": "https://github.com/foulfoxhacks/KineForge-Studio",
+      "description": "Open-source modular full-body tracking for VRChat. Combine webcam tracking, headset and controller input, physical trackers, or hybrid setups using the hardware you already own.",
+      "language": "C#",
+      "homepage": "",
+      "fork": false,
+      "archived": false,
+      "stars": 2,
+      "pushedAt": "2026-12-25T19:37:46Z"
+    },
+    {
+      "name": "Temperature-Converter-But-Its-GAY",
+      "url": "https://github.com/foulfoxhacks/Temperature-Converter-But-Its-GAY",
+      "description": "Accessible multi-scale temperature converter with a pride-inspired retheme.",
+      "language": "CSS",
+      "homepage": "https://akasammythepuppy.me/work/",
+      "fork": true,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-25T19:10:01Z"
+    },
+    {
+      "name": "SiteSense",
+      "url": "https://github.com/foulfoxhacks/SiteSense",
+      "description": "Self-hosted website intelligence and optimization platform featuring an advanced crawler, technical auditing, duplicate-content analysis, autonomous AutoPilot workflows, and policy-governed execution infrastructure.",
+      "language": "TypeScript",
+      "homepage": "https://sitesense.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-24T01:12:26Z"
+    },
+    {
+      "name": "Fireswarm-Revival",
+      "url": "https://github.com/foulfoxhacks/Fireswarm-Revival",
+      "description": "A next-generation SpiderFoot revival and expansion for advanced OSINT, OPSEC, network reconnaissance, vulnerability intelligence, and attack surface analysis. Featuring swarm-powered automation, modular scanning, AI-assisted investigations, CLI, GUI, and MCP integration.",
+      "language": "Python",
       "homepage": "",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-22T03:34:22Z"
+      "pushedAt": "2026-12-23T10:28:10Z"
     },
     {
-      "name": "MelloCord",
-      "url": "https://github.com/foulfoxhacks/MelloCord",
-      "description": "The most practical cross-platform client mod for Discord (Android, Desktop, Phoenix, & Web), made by a Fox.",
-      "language": "JavaScript",
-      "homepage": "https://mellocord.foulfoxhacks.dev",
+      "name": "GitDrop-Repository-Manager",
+      "url": "https://github.com/foulfoxhacks/GitDrop-Repository-Manager",
+      "description": "Easy solution for repository management as a File Manager styled system to make your workflow a little less involved, its a tool for new software developers learning the process.",
+      "language": "Rust",
+      "homepage": "",
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-22T02:26:10Z"
+      "pushedAt": "2026-12-23T03:18:54Z"
+    },
+    {
+      "name": "MelloGram",
+      "url": "https://github.com/foulfoxhacks/MelloGram",
+      "description": "A customisable Telegram client for Windows, Linux and Android (iOS and macOS from the same code), written in Rust. MelloGram brings the client-mod experience popularised by Vencord — plugin manager, themes, QuickCSS, backup & restore — to Telegram, as a first-class client instead of a patch.",
+      "language": "JavaScript",
+      "homepage": "https://mellogram.foulfoxhacks.dev/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-22T19:11:38Z"
     },
     {
       "name": "betteryts",
@@ -44,29 +99,7 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-22T00:10:05Z"
-    },
-    {
-      "name": "OpenRadio-Network",
-      "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
-      "description": "A free, open-source, community-powered global radio network for system discovery, live listening, reference data, interactive mapping, receiver sharing, and developer APIs.",
-      "language": "Rust",
-      "homepage": "https://openradio.foulfoxhacks.dev",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-21T19:07:22Z"
-    },
-    {
-      "name": "MelloGram",
-      "url": "https://github.com/foulfoxhacks/MelloGram",
-      "description": "A customisable Telegram client for Windows, Linux and Android (iOS and macOS from the same code), written in Rust. MelloGram brings the client-mod experience popularised by Vencord — plugin manager, themes, QuickCSS, backup & restore — to Telegram, as a first-class client instead of a patch.",
-      "language": "JavaScript",
-      "homepage": "http://mellogram.foulfoxhacks.dev/",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-21T18:37:36Z"
+      "pushedAt": "2026-12-22T09:15:47Z"
     },
     {
       "name": "betteryts-music",
@@ -128,7 +161,7 @@
       "url": "https://github.com/foulfoxhacks/social-poller",
       "description": "Cloudflare Worker for source-labeled social statistics, authorized aggregate imports, exact profile lookup and embeddable widgets. No social-page scraping.",
       "language": "TypeScript",
-      "homepage": "https://socialpoller.mellozone.site",
+      "homepage": "",
       "fork": false,
       "archived": false,
       "stars": 0,
@@ -161,7 +194,7 @@
       "url": "https://github.com/foulfoxhacks/SDRNova-T25",
       "description": "An Android Built Trunking Scanner App for Android - Because SDRTrunk didn't exist in APK form!",
       "language": "Kotlin",
-      "homepage": "https://sdrnova.foulfoxhacks.dev",
+      "homepage": "https://foulfoxhacks.dev/tools/sdrnova-t25/",
       "fork": false,
       "archived": false,
       "stars": 1,
@@ -210,17 +243,6 @@
       "archived": false,
       "stars": 0,
       "pushedAt": "2026-12-03T17:50:20Z"
-    },
-    {
-      "name": "Temperature-Converter-But-Its-GAY",
-      "url": "https://github.com/foulfoxhacks/Temperature-Converter-But-Its-GAY",
-      "description": "Accessible multi-scale temperature converter with a pride-inspired retheme.",
-      "language": "CSS",
-      "homepage": "https://akasammythepuppy.me/work/",
-      "fork": true,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-03T17:49:13Z"
     },
     {
       "name": "UnityCord-Presence",

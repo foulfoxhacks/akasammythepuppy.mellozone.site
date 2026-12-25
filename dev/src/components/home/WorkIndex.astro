@@ -21,7 +21,7 @@ const { studies } = Astro.props;
 
 const focus = projects.filter((tool) => 'focus' in tool && tool.focus);
 /** Projects Sammy keeps off the home page (2026-12-22); their own pages and /tools/ still list them. */
-const HOME_HIDDEN = new Set(['mellocord', 'seo-index-variscripts']);
+const HOME_HIDDEN = new Set(['seo-index-variscripts']);
 const collection = projects.filter((tool) => !focus.includes(tool) && !HOME_HIDDEN.has(tool.slug));
 const categories = [...new Set(collection.map((tool) => tool.category))];
 

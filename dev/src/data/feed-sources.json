@@ -191,7 +191,6 @@
       "kind": "articles",
       "projects": [
         "mellogram",
-        "mellocord",
         "tikcord",
         "unitycord",
         "pearconnect"
@@ -206,7 +205,6 @@
       "kind": "releases",
       "projects": [
         "mellogram",
-        "mellocord",
         "tikcord",
         "unitycord",
         "pearconnect"

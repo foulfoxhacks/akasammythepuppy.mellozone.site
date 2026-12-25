@@ -5,7 +5,7 @@ import sharp from 'sharp';
 const read = file => fs.readFile(new URL('../'+file,import.meta.url),'utf8');
 const projects=JSON.parse(await read('src/data/projects.json'));
 const SITE='https://akasammythepuppy.me';
-const expected=['betteryts','mellogram','mellocord','expandvrc','openradio-network','seo-index-variscripts','betteryts-music','betteryts-vrchat','pearconnect','tikcord','unitycord','syncifyx','rank-math-nextjs','ametherian','sdrnova-t25','mellozone-android'];
+const expected=['betteryts','mellogram','expandvrc','openradio-network','seo-index-variscripts','betteryts-music','betteryts-vrchat','pearconnect','tikcord','unitycord','syncifyx','rank-math-nextjs','ametherian','sdrnova-t25','mellozone-android'];
 const graph=html=>JSON.parse(html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)?.[1]||'null')['@graph'];
 
 test('deliberately authored projects have complete pinned source evidence',()=>{

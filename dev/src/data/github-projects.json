@@ -1,5 +1,5 @@
 {
-  "polledAt": "2026-12-22",
+  "polledAt": "2026-12-25",
   "source": "https://api.github.com",
   "projects": [
     {
@@ -8,7 +8,7 @@
       "available": true,
       "url": "https://github.com/foulfoxhacks/betteryts",
       "archived": false,
-      "pushedAt": "2026-12-22T00:10:05Z",
+      "pushedAt": "2026-12-22T09:15:47Z",
       "defaultBranch": "main",
       "hasIssues": true,
       "issuesUrl": "https://github.com/foulfoxhacks/betteryts/issues",
@@ -110,7 +110,7 @@
       "available": true,
       "url": "https://github.com/foulfoxhacks/MelloGram",
       "archived": false,
-      "pushedAt": "2026-12-21T18:37:36Z",
+      "pushedAt": "2026-12-22T19:11:38Z",
       "defaultBranch": "main",
       "hasIssues": true,
       "issuesUrl": "https://github.com/foulfoxhacks/MelloGram/issues",
@@ -2321,32 +2321,6 @@
       "helpWanted": []
     },
     {
-      "slug": "mellocord",
-      "repository": "https://github.com/foulfoxhacks/MelloCord",
-      "available": true,
-      "url": "https://github.com/foulfoxhacks/MelloCord",
-      "archived": false,
-      "pushedAt": "2026-12-22T02:26:10Z",
-      "defaultBranch": "main",
-      "hasIssues": true,
-      "issuesUrl": "https://github.com/foulfoxhacks/MelloCord/issues",
-      "topics": [
-        "android",
-        "client-modules",
-        "desktop",
-        "discord",
-        "discord-mod",
-        "monorepo",
-        "rust"
-      ],
-      "contributing": null,
-      "codeOfConduct": null,
-      "securityPolicy": null,
-      "releases": [],
-      "goodFirstIssues": [],
-      "helpWanted": []
-    },
-    {
       "slug": "expandvrc",
       "repository": "https://github.com/foulfoxhacks/ExpandVRC-Feedback",
       "available": true,
@@ -2370,7 +2344,7 @@
       "available": true,
       "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
       "archived": false,
-      "pushedAt": "2026-12-21T19:07:22Z",
+      "pushedAt": "2026-12-25T19:59:50Z",
       "defaultBranch": "main",
       "hasIssues": true,
       "issuesUrl": "https://github.com/foulfoxhacks/OpenRadio-Network/issues",
@@ -4433,7 +4407,7 @@
       "available": true,
       "url": "https://github.com/foulfoxhacks/betteryts",
       "archived": false,
-      "pushedAt": "2026-12-22T00:10:05Z",
+      "pushedAt": "2026-12-22T09:15:47Z",
       "defaultBranch": "main",
       "hasIssues": true,
       "issuesUrl": "https://github.com/foulfoxhacks/betteryts/issues",

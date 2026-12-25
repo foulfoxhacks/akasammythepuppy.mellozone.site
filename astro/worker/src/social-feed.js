@@ -229,8 +229,7 @@ export const FETCHERS = {
     if (error === 'not_connected') return {configured: false, items: []};
     if (!grant) throw new Error(`connection ${error}`);
     if (!/^\d+$/.test(String(grant.accountId ?? ''))) throw new Error('the connection has no Instagram account ID; reconnect it');
-    const host = grant.tokenType === 'INSTAGRAM_LOGIN' ? 'graph.instagram.com' : 'graph.facebook.com';
-    const url = new URL(`https://${host}/${INSTAGRAM_API_VERSION}/${grant.accountId}/media`);
+    const url = new URL(`https://graph.facebook.com/${INSTAGRAM_API_VERSION}/${grant.accountId}/media`);
     url.searchParams.set('fields', 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,username');
     url.searchParams.set('limit', String(SOURCE_LIMIT));
     url.searchParams.set('access_token', grant.accessToken);
@@ -240,12 +239,14 @@ export const FETCHERS = {
       throw new Error(String(failure.message).replaceAll(grant.accessToken, '[token]'));
     }
   },
+  // The Page's posts are read with the Page token the Instagram connection keeps (its pageId).
+  // The Facebook connection is a personal sign-in with no Page permission, so it is not used here.
   async facebook(env) {
-    const {grant, error} = await usableGrant(env, 'facebook');
-    if (error === 'not_connected') return {configured: false, items: []};
+    const {grant, error} = await usableGrant(env, 'instagram');
+    if (error === 'not_connected' || (grant && !grant.pageId)) return {configured: false, items: []};
     if (!grant) throw new Error(`connection ${error}`);
-    if (!/^\d+$/.test(String(grant.accountId ?? ''))) throw new Error('the connection has no Facebook Page ID; reconnect it');
-    const url = new URL(`https://graph.facebook.com/${INSTAGRAM_API_VERSION}/${grant.accountId}/posts`);
+    if (!/^\d+$/.test(String(grant.pageId ?? ''))) throw new Error('the Instagram connection has no Facebook Page ID; reconnect it');
+    const url = new URL(`https://graph.facebook.com/${INSTAGRAM_API_VERSION}/${grant.pageId}/posts`);
     url.searchParams.set('fields', 'id,message,story,created_time,permalink_url,full_picture');
     url.searchParams.set('limit', String(SOURCE_LIMIT));
     url.searchParams.set('access_token', grant.accessToken);

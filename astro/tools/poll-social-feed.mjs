@@ -116,7 +116,7 @@ export async function loadMediaKitTokens() {
     tiktok: fromAdmin.tiktok?.accessToken || state.tiktok?.accessToken || process.env.TIKTOK_ACCESS_TOKEN || null,
     instagram: fromAdmin.instagram?.accessToken || state.instagram?.accessToken || process.env.INSTAGRAM_ACCESS_TOKEN || null,
     instagramUserId: fromAdmin.instagram?.accountId || process.env.INSTAGRAM_USER_ID || null,
-    instagramAuthMode: fromAdmin.instagram ? (fromAdmin.instagram.tokenType === 'INSTAGRAM_LOGIN' ? 'instagram' : 'facebook') : INSTAGRAM_AUTH_MODE,
+    instagramAuthMode: fromAdmin.instagram ? 'facebook' : INSTAGRAM_AUTH_MODE,
     twitch: fromAdmin.twitch?.accessToken || process.env.TWITCH_ACCESS_TOKEN || null,
     kick: fromAdmin.kick?.accessToken || process.env.KICK_ACCESS_TOKEN || null
   };

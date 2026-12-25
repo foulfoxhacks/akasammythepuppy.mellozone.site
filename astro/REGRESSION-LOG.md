@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Meta logins reworked to Sammy's two new apps — 2026-12-25
+
+- Replaces the same day's Instagram Login change: Meta's "API setup with Instagram login" also needs a business portfolio. Sammy made two apps without one: "Sammy Site Social" (Business type, Facebook Login for Business configuration with a user token) for Instagram, and "Sammy Site Login" (Consumer, classic Facebook Login) for Facebook.
+- Worker secrets set through the Cloudflare API: `INSTAGRAM_LOGIN_CLIENT_ID`, `INSTAGRAM_LOGIN_CLIENT_SECRET`, `INSTAGRAM_CONFIG_ID` (named so, because the old plain variable `INSTAGRAM_LOGIN_CONFIG_ID` still holds the old app's value under `keep_vars`), `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`. Removed: `FACEBOOK_LOGIN_CONFIG_ID`, `INSTAGRAM_CLIENT_SECRET`. The plain variables `INSTAGRAM_CLIENT_ID` and `INSTAGRAM_LOGIN_CONFIG_ID` are left for Sammy to delete in the dashboard; nothing reads them.
+- Code: Instagram sends `config_id` and no scope, makes the user token long-lived, finds the Page whose `instagram_business_account` is @akasammythepuppy, and keeps that Page's token (`tokenType` `PAGE`, `pageId`). Facebook asks for `public_profile` only, has no fixed account (`account: null`; the console's check passes with whoever signed in). The feed's Facebook posts read `/{pageId}/posts` with the Instagram grant. All graph.instagram.com and api.instagram.com calls were removed again.
+- After: `test:worker` 497.
+
 ## Instagram and Facebook Page off Facebook Login for Business — 2026-12-25
 
 - Problem: Connect for Instagram and Facebook Page always opened Meta's "Log into business tools" screen, even after `FACEBOOK_LOGIN_CONFIG_ID` was switched from the system-user configuration to the user-token one. Every Facebook Login for Business configuration goes through it, and Sammy's accounts cannot use a business portfolio.

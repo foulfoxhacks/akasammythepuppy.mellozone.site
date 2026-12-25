@@ -60,7 +60,7 @@ const definitions = [
   {
     id: 'instagram', name: 'Instagram', category: 'social', status: 'implemented', auth: 'meta-oauth',
     connection: 'instagram', credentialGroup: null, feed: true, color: '#e4405f', glyph: 'Ig', docs: 'https://developers.facebook.com/docs/instagram-platform',
-    scopes: ['instagram_business_basic'],
+    scopes: ['instagram_basic', 'pages_show_list', 'pages_read_engagement'],
     capabilities: [
       {id: 'profile', state: 'supported'},
       {id: 'posts', state: 'limited'},
@@ -140,10 +140,10 @@ const definitions = [
   {
     id: 'facebook', name: 'Facebook Pages', category: 'social', status: 'implemented', auth: 'meta-oauth',
     connection: 'facebook', credentialGroup: null, feed: true, color: '#1877f2', glyph: 'f', docs: 'https://developers.facebook.com/docs/pages-api',
-    scopes: ['pages_show_list', 'pages_read_engagement'],
+    scopes: ['public_profile'],
     capabilities: [
       {id: 'profile', state: 'unverified'},
-      {id: 'posts', state: 'unverified', requirement: 'pages_read_engagement; not yet tried against the live Page'},
+      {id: 'posts', state: 'unverified', requirement: 'Read with the Page token the Instagram connection keeps; not yet tried against the live Page'},
       {id: 'page_insights', state: 'planned'},
       {id: 'page_publishing', direction: 'write', state: 'planned', requirement: 'pages_manage_posts after Meta app review'}
     ]

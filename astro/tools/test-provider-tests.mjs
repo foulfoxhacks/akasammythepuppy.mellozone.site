@@ -92,21 +92,23 @@ test('a connection test reports a missing grant, a missing scope and the wrong a
   assert.match(blank.checks[0].detail, /not set on the Worker/);
 });
 
-test('the Facebook Page test checks the Meta app credentials, the Page grant and the Page’s own username', async () => {
-  const env = {FACEBOOK_CLIENT_ID: 'meta', FACEBOOK_CLIENT_SECRET: CANARY};
-  const grantFor = async (env, platform) => { assert.equal(platform, 'facebook'); return {grant: {accessToken: CANARY, scopes: ['pages_show_list', 'pages_read_engagement'], accountId: '222'}}; };
-  const {fetcher, seen} = stub(['graph.facebook.com'], () => jsonReply({id: '222', name: 'Sammy The Femboy Puppy', username: 'akasammythepuppy'}));
-  const result = await testProvider(env, 'facebook', {now: NOW, fetcher, grantFor});
-  assert.equal(result.ok, true);
-  assert.deepEqual(result.checks.map((check) => `${check.id}:${check.status}`), ['credentials:pass', 'grant:pass', 'scopes:pass', 'identity:pass']);
-  assert.match(seen[0].url, /\/me\?fields=id%2Cname%2Cusername|\/me\?fields=id,name,username/);
-  assert.doesNotMatch(JSON.stringify(result), new RegExp(CANARY));
+test('the Instagram test checks the linked account by its ID; the Facebook test passes with whoever signed in', async () => {
+  const env = {INSTAGRAM_LOGIN_CLIENT_ID: 'meta', INSTAGRAM_LOGIN_CLIENT_SECRET: CANARY, FACEBOOK_CLIENT_ID: 'fb', FACEBOOK_CLIENT_SECRET: CANARY};
+  const instagram = stub(['graph.facebook.com'], () => jsonReply({id: '17800000000000000', username: 'akasammythepuppy'}));
+  const ig = await testProvider(env, 'instagram', {now: NOW, fetcher: instagram.fetcher, grantFor: async () => ({grant: {accessToken: CANARY, scopes: ['instagram_basic', 'pages_show_list', 'pages_read_engagement'], accountId: '17800000000000000', pageId: '222'}})});
+  assert.equal(ig.ok, true);
+  assert.match(instagram.seen[0].url, /\/17800000000000000\?fields=id,username/);
+  const facebook = stub(['graph.facebook.com'], () => jsonReply({id: '5550001', name: 'Sammy J'}));
+  const fb = await testProvider(env, 'facebook', {now: NOW, fetcher: facebook.fetcher, grantFor: async () => ({grant: {accessToken: CANARY, scopes: ['public_profile'], accountId: '5550001'}})});
+  assert.equal(fb.ok, true);
+  assert.deepEqual(fb.checks.map((check) => `${check.id}:${check.status}`), ['credentials:pass', 'grant:pass', 'scopes:pass', 'identity:pass']);
+  assert.doesNotMatch(JSON.stringify([ig, fb]), new RegExp(CANARY));
 });
 
 test('a failing request becomes a status code, and a thrown error is scrubbed and capped', async () => {
   const env = {INSTAGRAM_LOGIN_CLIENT_ID: 'i', INSTAGRAM_LOGIN_CLIENT_SECRET: 's'};
-  const grantFor = async () => ({grant: {accessToken: CANARY, scopes: ['instagram_business_basic']}});
-  const refused = await testProvider(env, 'instagram', {now: NOW, grantFor, fetcher: stub(['graph.instagram.com'], () => jsonReply({error: {message: CANARY}}, 401)).fetcher});
+  const grantFor = async () => ({grant: {accessToken: CANARY, scopes: ['instagram_basic', 'pages_show_list', 'pages_read_engagement'], accountId: '17800000000000000'}});
+  const refused = await testProvider(env, 'instagram', {now: NOW, grantFor, fetcher: stub(['graph.facebook.com'], () => jsonReply({error: {message: CANARY}}, 401)).fetcher});
   assert.match(refused.checks.at(-1).detail, /answered 401/);
   const thrown = await testProvider(env, 'instagram', {now: NOW, grantFor, fetcher: async () => { throw new Error(`boom access_token=${CANARY} ${'x'.repeat(400)}`); }});
   const detail = thrown.checks.at(-1).detail;

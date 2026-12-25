@@ -3218,7 +3218,7 @@
       },
       "/changelog/meta-logins-without-business/": {
         "title": "Instagram and Facebook connect without a business portfolio",
-        "description": "Instagram now connects with its own login and the Facebook Page with classic Facebook Login, so neither needs a business portfolio.",
+        "description": "Instagram and Facebook now connect through two Meta apps that need no business portfolio, and the Facebook Page's posts come through the Instagram connection.",
         "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",

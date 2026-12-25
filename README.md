@@ -160,22 +160,24 @@ Configuration, by name only (values live in Cloudflare and GitHub, never in Git)
 - Creator Worker secrets: `ADMIN_SESSION_KEY`, `ADMIN_GRANT_KEY`, `ADMIN_POLLER_TOKEN`,
   `ADMIN_GITHUB_CLIENT_ID`, `ADMIN_GITHUB_CLIENT_SECRET`, and each platform's client credentials
   (`TIKTOK_CLIENT_KEY`/`TIKTOK_CLIENT_SECRET`, `TWITCH_CLIENT_ID`/`TWITCH_CLIENT_SECRET`,
-  `INSTAGRAM_LOGIN_CLIENT_ID`/`INSTAGRAM_LOGIN_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET`,
+  `INSTAGRAM_LOGIN_CLIENT_ID`/`INSTAGRAM_LOGIN_CLIENT_SECRET`/`INSTAGRAM_CONFIG_ID`, `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET`,
   `KICK_CLIENT_ID`/`KICK_CLIENT_SECRET`).
 - Sign-in is a GitHub OAuth app with callback `https://akasammythepuppy.me/admin/callback`. It
   requests no scopes.
 - Each platform's developer console registers
   `https://akasammythepuppy.me/admin/oauth/<platform>/callback`.
-- Instagram uses Instagram's own login (instagram.com, "API setup with Instagram login" in the
-  Meta app), not Facebook Login for Business: it needs a Creator or Business account but no
-  Facebook Page or business portfolio. `INSTAGRAM_LOGIN_CLIENT_ID` and `INSTAGRAM_LOGIN_CLIENT_SECRET`
-  are the Instagram App ID and secret. The connection asks for `instagram_business_basic`, keeps
-  the 60-day token (`tokenType` `INSTAGRAM_LOGIN`), extends it from itself a week before it runs
-  out, and the feed and counts read `graph.instagram.com`. `INSTAGRAM_API_VERSION` defaults to `v26.0`.
-- Facebook Page uses classic Facebook Login on its own Consumer-type Meta app (`FACEBOOK_CLIENT_ID`
-  and `FACEBOOK_CLIENT_SECRET`), with the `scope` parameter and no login configuration, so Meta
-  never asks for a business portfolio. The user token is made long-lived and only the Page's own
-  token, which does not expire, is kept.
+- Instagram connects through Facebook Login for Business on its own Meta app ("Sammy Site Social",
+  Business type, no business portfolio): `INSTAGRAM_LOGIN_CLIENT_ID` and `INSTAGRAM_LOGIN_CLIENT_SECRET`
+  are that app's ID and secret, and `INSTAGRAM_CONFIG_ID` its login configuration (a user access
+  token with `instagram_basic`, `pages_show_list` and `pages_read_engagement`; no `scope` is sent).
+  The user token is made long-lived, the Page linked to @akasammythepuppy is found with
+  `/me/accounts?fields=instagram_business_account{id,username}`, and only that Page's token, which
+  does not expire, is kept, with the Instagram account ID and the Page ID. It reads the Instagram
+  media and counts and the Page's posts on `graph.facebook.com`. The Instagram account must be a
+  Creator or Business account linked to a Page Sammy manages. `INSTAGRAM_API_VERSION` defaults to `v26.0`.
+- Facebook is classic Facebook Login on its own Consumer-type app ("Sammy Site Login",
+  `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET`) with `public_profile` only, because a Consumer app
+  cannot ask for Page permissions. It records which Facebook account signed in; the feed does not use it.
 - GitHub: repository variable `ADMIN_GRANT_ENDPOINT` (`https://akasammythepuppy.me`) and
   repository secret `ADMIN_POLLER_TOKEN`, equal to the Worker secret of that name.
 

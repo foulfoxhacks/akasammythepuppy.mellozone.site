@@ -130,53 +130,55 @@ export const PLATFORMS = {
     },
     why: 'A user token expires in about four hours, so the follower total cannot be held in a hand-pasted secret.'
   },
-  // Instagram's own login (instagram.com), not Facebook Login for Business: it needs a Creator or
-  // Business account but no Facebook Page and no business portfolio. The token lasts 60 days and
-  // is extended from itself (refresh), well before it runs out.
+  // Instagram through Facebook Login for Business on its own Meta app ("Sammy Site Social", no
+  // business portfolio), with a login configuration that grants a user token with instagram_basic
+  // and the Page permissions. The Instagram account is found through the Page it is linked to,
+  // and what is kept is that Page's own token, which does not expire and reads both the Instagram
+  // account and the Page's posts.
   instagram: {
     label: 'Instagram',
     account: 'akasammythepuppy',
-    authorize: 'https://www.instagram.com/oauth/authorize',
-    token: 'https://api.instagram.com/oauth/access_token',
+    authorize: 'https://www.facebook.com/v26.0/dialog/oauth',
+    token: 'https://graph.facebook.com/v26.0/oauth/access_token',
     clientIdParam: 'client_id',
     clientIdVar: 'INSTAGRAM_LOGIN_CLIENT_ID',
     clientSecretVar: 'INSTAGRAM_LOGIN_CLIENT_SECRET',
+    configIdVar: 'INSTAGRAM_CONFIG_ID',
     meta: true,
-    scopes: ['instagram_business_basic'],
+    scopes: ['instagram_basic', 'pages_show_list', 'pages_read_engagement'],
     scopeSeparator: ',',
     pkce: false,
     proven: false,
-    refresh: {url: 'https://graph.instagram.com/refresh_access_token', grantType: 'ig_refresh_token'},
-    refreshMarginSeconds: 7 * 24 * 3600,
     identity: {
-      url: 'https://graph.instagram.com/v26.0/me?fields=user_id,username',
+      // The Page token's /me is the Page, so the check asks for the Instagram account itself.
+      url: (grant) => `https://graph.facebook.com/v26.0/${encodeURIComponent(grant.accountId ?? 'me')}?fields=id,username`,
       pick: (body) => body?.username
     },
-    why: 'Reads the account’s own posts and counts with Instagram’s own login, which needs no Facebook Page or business portfolio. The 60-day token is extended automatically.',
-    confirm: 'Needs the Meta app’s “API setup with Instagram login”: its Instagram App ID saved on the Worker as INSTAGRAM_LOGIN_CLIENT_ID and its Instagram App Secret as INSTAGRAM_LOGIN_CLIENT_SECRET, the redirect URL /admin/oauth/instagram/callback, and akasammythepuppy added as an Instagram Tester while the app is in development. The Instagram account must be a Creator or Business account. Not yet tried against Instagram.'
+    why: 'Reads the Instagram account’s posts and counts, and the linked Facebook Page’s posts, with the Page’s own token, which does not expire.',
+    confirm: 'Needs the "Sammy Site Social" Meta app: its App ID saved on the Worker as INSTAGRAM_LOGIN_CLIENT_ID, its App Secret as INSTAGRAM_LOGIN_CLIENT_SECRET, its Facebook Login for Business configuration (user access token with instagram_basic, pages_show_list and pages_read_engagement) as INSTAGRAM_CONFIG_ID, and the redirect URI /admin/oauth/instagram/callback. The Instagram account must be a Creator or Business account linked to a Facebook Page you manage. Not yet tried against Meta.'
   },
-  // The Facebook Page uses the classic Facebook Login of its own Meta app (a Consumer app, no
-  // business portfolio and no login configuration); the grant keeps the Page's own token.
+  // Classic Facebook Login on its own Consumer-type Meta app ("Sammy Site Login"), with public_profile
+  // only: a Consumer app cannot ask for Page permissions. It confirms which Facebook account signed
+  // in; the Page's posts are read with the Page token the Instagram connection keeps.
   facebook: {
-    label: 'Facebook Page',
-    account: 'akasammythepuppy',
-    authorize: 'https://www.facebook.com/dialog/oauth',
+    label: 'Facebook',
+    account: null,
+    authorize: 'https://www.facebook.com/v26.0/dialog/oauth',
     token: 'https://graph.facebook.com/v26.0/oauth/access_token',
     clientIdParam: 'client_id',
     clientIdVar: 'FACEBOOK_CLIENT_ID',
     clientSecretVar: 'FACEBOOK_CLIENT_SECRET',
     meta: true,
-    scopes: ['pages_show_list', 'pages_read_engagement'],
+    scopes: ['public_profile'],
     scopeSeparator: ',',
     pkce: false,
     proven: false,
     identity: {
-      url: 'https://graph.facebook.com/v26.0/me?fields=id,name,username',
-      // The Page's username is the one in its address (facebook.com/akasammythepuppy).
-      pick: (body) => body?.username || body?.name
+      url: 'https://graph.facebook.com/v26.0/me?fields=id,name',
+      pick: (body) => body?.name
     },
-    why: 'Reads the Page’s own posts for the social feed with the Page’s own token, which does not expire.',
-    confirm: 'Needs a Meta app with the classic Facebook Login product (not Facebook Login for Business): its App ID saved on the Worker as FACEBOOK_CLIENT_ID and App Secret as FACEBOOK_CLIENT_SECRET, the redirect URI /admin/oauth/facebook/callback, and the permissions pages_show_list and pages_read_engagement. Not yet tried against the live Page.'
+    why: 'Confirms the Facebook account with classic Facebook Login (public_profile). The Page’s posts come through the Instagram connection.',
+    confirm: 'Needs the "Sammy Site Login" Meta app (Consumer type, classic Facebook Login): its App ID saved on the Worker as FACEBOOK_CLIENT_ID, its App Secret as FACEBOOK_CLIENT_SECRET, and the redirect URI /admin/oauth/facebook/callback. Not yet tried against Meta.'
   },
   kick: {
     label: 'Kick',
@@ -421,106 +423,76 @@ async function metaJson(url, label, init = {}) {
   return payload;
 }
 
-// Classic Facebook Login: the one-use code becomes a short-lived user token, which is exchanged for
-// a long-lived one, so the Page token taken from it does not expire.
-async function exchangeFacebookCode(env, code, redirectUri) {
+// Facebook's code exchange, for both Meta apps: the one-use code becomes a short-lived user token,
+// which is exchanged for a long-lived one, so a Page token taken from it does not expire.
+async function exchangeFacebookCode(env, code, redirectUri, definition = PLATFORMS.facebook) {
+  const clientId = env[definition.clientIdVar];
+  const clientSecret = env[definition.clientSecretVar];
   const graph = `https://graph.facebook.com/${graphVersion(env)}/oauth/access_token`;
   const first = new URL(graph);
-  first.searchParams.set('client_id', env.FACEBOOK_CLIENT_ID);
-  first.searchParams.set('client_secret', env.FACEBOOK_CLIENT_SECRET);
+  first.searchParams.set('client_id', clientId);
+  first.searchParams.set('client_secret', clientSecret);
   first.searchParams.set('redirect_uri', redirectUri);
   first.searchParams.set('code', code);
-  const short = await metaJson(first, 'Facebook code exchange');
-  if (!short.access_token) throw new Error('Facebook code exchange returned no token');
+  const short = await metaJson(first, `${definition.label} code exchange`);
+  if (!short.access_token) throw new Error(`${definition.label} code exchange returned no token`);
   const second = new URL(graph);
   second.searchParams.set('grant_type', 'fb_exchange_token');
-  second.searchParams.set('client_id', env.FACEBOOK_CLIENT_ID);
-  second.searchParams.set('client_secret', env.FACEBOOK_CLIENT_SECRET);
+  second.searchParams.set('client_id', clientId);
+  second.searchParams.set('client_secret', clientSecret);
   second.searchParams.set('fb_exchange_token', short.access_token);
-  const long = await metaJson(second, 'Facebook long-lived token exchange');
-  if (!long.access_token) throw new Error('Facebook long-lived token exchange returned no token');
+  const long = await metaJson(second, `${definition.label} long-lived token exchange`);
+  if (!long.access_token) throw new Error(`${definition.label} long-lived token exchange returned no token`);
   return long;
 }
 
-// Instagram Login: the code becomes a one-hour token (Meta answers with or without a data array),
-// exchanged for the 60-day token; the account is then checked by name before anything is kept.
-async function connectInstagramLogin(env, code, redirectUri) {
-  const body = new URLSearchParams({
-    client_id: env.INSTAGRAM_LOGIN_CLIENT_ID,
-    client_secret: env.INSTAGRAM_LOGIN_CLIENT_SECRET,
-    grant_type: 'authorization_code',
-    redirect_uri: redirectUri,
-    code
-  });
-  const answer = await metaJson('https://api.instagram.com/oauth/access_token', 'Instagram code exchange', {
-    method: 'POST',
-    headers: {'content-type': 'application/x-www-form-urlencoded', accept: 'application/json'},
-    body
-  });
-  const short = Array.isArray(answer.data) ? answer.data[0] ?? {} : answer;
-  if (!short.access_token) throw new Error('Instagram code exchange returned no token');
-  const permissions = Array.isArray(short.permissions) ? short.permissions : String(short.permissions ?? '').split(',').map((value) => value.trim()).filter(Boolean);
-
-  const exchangeUrl = new URL('https://graph.instagram.com/access_token');
-  exchangeUrl.searchParams.set('grant_type', 'ig_exchange_token');
-  exchangeUrl.searchParams.set('client_secret', env.INSTAGRAM_LOGIN_CLIENT_SECRET);
-  exchangeUrl.searchParams.set('access_token', short.access_token);
-  const long = await metaJson(exchangeUrl, 'Instagram long-lived token exchange');
-  if (!long.access_token) throw new Error('Instagram long-lived token exchange returned no token');
-
-  const meUrl = new URL(`https://graph.instagram.com/${graphVersion(env)}/me`);
-  meUrl.searchParams.set('fields', 'user_id,username');
-  const me = await instagramGraphJson(meUrl, long.access_token);
-  if (String(me.username ?? '').toLowerCase() !== PLATFORMS.instagram.account) {
-    throw new Error(`Instagram consent completed as "${String(me.username ?? 'unknown').slice(0, 40)}" rather than @${PLATFORMS.instagram.account}. Nothing was stored.`);
-  }
-  const accountId = String(me.user_id ?? me.id ?? short.user_id ?? '');
-  if (!/^\d+$/.test(accountId)) throw new Error('Instagram returned no account ID. Nothing was stored.');
-  return {token: long, scopes: permissions.length ? permissions : PLATFORMS.instagram.scopes, identity: String(me.username), accountId};
+async function debugToken(env, definition, token, label) {
+  const appToken = `${env[definition.clientIdVar]}|${env[definition.clientSecretVar]}`;
+  const url = new URL(`https://graph.facebook.com/${graphVersion(env)}/debug_token`);
+  url.searchParams.set('input_token', token);
+  url.searchParams.set('access_token', appToken);
+  const data = (await instagramGraphJson(url, appToken, label)).data;
+  if (!data?.is_valid) throw new Error(`${label}: the access token is invalid`);
+  if (String(data.app_id) !== String(env[definition.clientIdVar])) throw new Error(`${label}: the token belongs to a different Meta app`);
+  return data;
 }
 
-const FACEBOOK_PAGE = /^https:\/\/(?:www\.)?facebook\.com\/akasammythepuppy\/?$/i;
+const expiry = (seconds) => Number.isFinite(Number(seconds)) && Number(seconds) > 0 ? new Date(Number(seconds) * 1000).toISOString() : null;
 
-// A Facebook Page grant: the login token must come from this Meta app with both Page permissions,
-// and the Page it reaches must be the akasammythepuppy Page (by username, link, or
-// FACEBOOK_PAGE_ID on the Worker). What is kept is that Page's own token, not the login token.
-export async function inspectFacebookPageGrant(env, accessToken) {
-  const appToken = `${env.FACEBOOK_CLIENT_ID}|${env.FACEBOOK_CLIENT_SECRET}`;
-  const debugUrl = new URL(`https://graph.facebook.com/${graphVersion(env)}/debug_token`);
-  debugUrl.searchParams.set('input_token', accessToken);
-  debugUrl.searchParams.set('access_token', appToken);
-  const data = (await instagramGraphJson(debugUrl, appToken, 'Facebook Graph API')).data;
-  if (!data?.is_valid) throw new Error('Facebook token inspection says the access token is invalid');
-  if (String(data.app_id) !== String(env.FACEBOOK_CLIENT_ID)) throw new Error('Facebook token belongs to a different Meta app');
+// The Instagram account is reached through the Facebook Page it is linked to. The Page whose linked
+// Instagram account is @akasammythepuppy is the one kept, with its own token.
+export async function inspectInstagramPageGrant(env, accessToken) {
+  const definition = PLATFORMS.instagram;
+  const data = await debugToken(env, definition, accessToken, 'Instagram (Facebook Graph API)');
   const scopes = Array.isArray(data.scopes) ? data.scopes : [];
-  const missing = PLATFORMS.facebook.scopes.filter((scope) => !scopes.includes(scope));
-  if (missing.length) throw new Error(`Facebook token is missing ${missing.join(', ')}; granted: ${scopes.join(', ') || 'none'}`);
+  requireScopes(definition, scopes);
 
   const pagesUrl = new URL(`https://graph.facebook.com/${graphVersion(env)}/me/accounts`);
-  pagesUrl.searchParams.set('fields', 'id,name,username,link,access_token');
+  pagesUrl.searchParams.set('fields', 'id,name,access_token,instagram_business_account{id,username}');
   pagesUrl.searchParams.set('limit', '50');
-  const pages = (await instagramGraphJson(pagesUrl, accessToken, 'Facebook Graph API')).data;
-  const page = (Array.isArray(pages) ? pages : []).find((item) => /^\d+$/.test(String(item?.id ?? '')) && typeof item.access_token === 'string' && item.access_token && (
-    String(item.username ?? '').toLowerCase() === PLATFORMS.facebook.account ||
-    FACEBOOK_PAGE.test(String(item.link ?? '')) ||
-    (typeof env.FACEBOOK_PAGE_ID === 'string' && env.FACEBOOK_PAGE_ID === String(item.id))));
-  if (!page) throw new Error('Facebook consent did not grant access to the akasammythepuppy Page. Nothing was stored.');
-
-  // The Page token's own lifetime: from a long-lived user token it has none (expires_at 0).
-  const pageDebugUrl = new URL(`https://graph.facebook.com/${graphVersion(env)}/debug_token`);
-  pageDebugUrl.searchParams.set('input_token', page.access_token);
-  pageDebugUrl.searchParams.set('access_token', appToken);
-  const pageData = (await instagramGraphJson(pageDebugUrl, appToken, 'Facebook Graph API').catch(() => ({}))).data ?? {};
-  const expiresAt = Number(pageData.expires_at ?? data.expires_at);
+  const pages = (await instagramGraphJson(pagesUrl, accessToken, 'Instagram (Facebook Graph API)')).data;
+  const list = Array.isArray(pages) ? pages : [];
+  const page = list.find((item) => /^\d+$/.test(String(item?.id ?? '')) && typeof item.access_token === 'string' && item.access_token &&
+    String(item.instagram_business_account?.username ?? '').toLowerCase() === definition.account &&
+    /^\d+$/.test(String(item.instagram_business_account?.id ?? '')));
+  if (!page) {
+    throw new Error(list.some((item) => item?.instagram_business_account)
+      ? 'The Pages you granted are linked to a different Instagram account, not @akasammythepuppy. Nothing was stored.'
+      : 'No Instagram professional account is linked to the Pages you granted. Make @akasammythepuppy a Creator or Business account, link it to your Facebook Page, and grant that Page. Nothing was stored.');
+  }
+  const pageData = await debugToken(env, definition, page.access_token, 'Instagram (Facebook Graph API)').catch(() => ({}));
   return {
     scopes,
-    identity: String(page.name || page.username || page.id).slice(0, 80),
-    accountId: String(page.id),
+    identity: String(page.instagram_business_account.username),
+    accountId: String(page.instagram_business_account.id),
+    pageId: String(page.id),
+    pageName: String(page.name ?? '').slice(0, 80),
     pageToken: page.access_token,
-    tokenType: 'PAGE',
-    expiresAt: Number.isFinite(expiresAt) && expiresAt > 0 ? new Date(expiresAt * 1000).toISOString() : null
+    // A Page token taken from a long-lived user token does not expire (expires_at 0).
+    expiresAt: expiry(pageData.expires_at ?? data.expires_at)
   };
 }
+
 
 async function exchange(env, definition, parameters) {
   const body = new URLSearchParams({
@@ -1702,25 +1674,34 @@ async function finishConnect(request, env, platform) {
       : new URL(`/admin/oauth/${platform}/callback`, request.url).toString();
 
     if (platform === 'facebook') {
-      const token = await exchangeFacebookCode(env, code, redirectUri);
-      const inspected = await inspectFacebookPageGrant(env, token.access_token);
-      const grant = grantFromToken(definition, {access_token: inspected.pageToken, scope: inspected.scopes}, null);
-      grant.identity = inspected.identity;
-      grant.accountId = inspected.accountId;
-      grant.tokenType = inspected.tokenType;
-      grant.expiresAt = inspected.expiresAt;
+      const token = await exchangeFacebookCode(env, code, redirectUri, definition);
+      const data = await debugToken(env, definition, token.access_token, 'Facebook Graph API');
+      const scopes = Array.isArray(data.scopes) ? data.scopes : [];
+      requireScopes(definition, scopes);
+      const meUrl = new URL(`https://graph.facebook.com/${graphVersion(env)}/me`);
+      meUrl.searchParams.set('fields', 'id,name');
+      const me = await instagramGraphJson(meUrl, token.access_token, 'Facebook Graph API');
+      if (!/^\d+$/.test(String(me.id ?? ''))) throw new Error('Facebook returned no account ID. Nothing was stored.');
+      const grant = grantFromToken(definition, {...token, scope: scopes}, null);
+      grant.identity = String(me.name || me.id).slice(0, 80);
+      grant.accountId = String(me.id);
+      grant.tokenType = 'USER';
+      grant.expiresAt = expiry(data.expires_at) ?? grant.expiresAt;
       await writeGrant(env, platform, grant);
       await env.ADMIN_GRANTS.delete(failureKey(platform));
       return redirect(`/admin/connections?connected=${platform}`);
     }
 
     if (platform === 'instagram') {
-      const connected = await connectInstagramLogin(env, code, redirectUri);
-      requireScopes(definition, connected.scopes);
-      const grant = grantFromToken(definition, {...connected.token, scope: connected.scopes}, null);
-      grant.identity = connected.identity;
-      grant.accountId = connected.accountId;
-      grant.tokenType = 'INSTAGRAM_LOGIN';
+      const token = await exchangeFacebookCode(env, code, redirectUri, definition);
+      const inspected = await inspectInstagramPageGrant(env, token.access_token);
+      const grant = grantFromToken(definition, {access_token: inspected.pageToken, scope: inspected.scopes}, null);
+      grant.identity = inspected.identity;
+      grant.accountId = inspected.accountId;
+      grant.pageId = inspected.pageId;
+      grant.pageName = inspected.pageName;
+      grant.tokenType = 'PAGE';
+      grant.expiresAt = inspected.expiresAt;
       await writeGrant(env, platform, grant);
       await env.ADMIN_GRANTS.delete(failureKey(platform));
       return redirect(`/admin/connections?connected=${platform}`);

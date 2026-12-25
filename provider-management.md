@@ -200,17 +200,16 @@ Accounts record to its integration. The Accounts page links an official account 
 section when the site shows that platform. The console lists each integration's accounts, filters
 by them, and names the platforms with an official account but no integration.
 
-**Facebook Page, built 2026-12-10, moved off business login 2026-12-25 (unproven).** Connection
-`facebook` in admin-connections.js uses classic Facebook Login on its own Consumer-type Meta app
-(`FACEBOOK_CLIENT_ID`/`SECRET`), asking for its scopes directly, with no Facebook Login for Business
-configuration, because Sammy's accounts cannot use a business portfolio. The user token is made
-long-lived before the Page token is taken. `inspectFacebookPageGrant` checks the app, both
-Page scopes and that the Page is akasammythepuppy (username, link or `FACEBOOK_PAGE_ID`), and stores
-only the Page token. The social feed reads `/{page-id}/posts`; the platform stays hidden until
-linked. To use it: add the Facebook Login product (not for Business) to that app, add
-`https://akasammythepuppy.me/admin/oauth/facebook/callback` as a valid OAuth redirect URI, set the
-app's ID and secret on the Worker, then Connect. Instagram moved the same day to Instagram's own
-login (`INSTAGRAM_LOGIN_CLIENT_ID`/`SECRET`, scope `instagram_business_basic`).
+**Facebook Page, built 2026-12-10, reworked 2026-12-25 (unproven).** Two Meta apps, neither in a
+business portfolio. Connection `instagram` uses Facebook Login for Business on "Sammy Site Social"
+(`INSTAGRAM_LOGIN_CLIENT_ID`/`SECRET`, configuration `INSTAGRAM_CONFIG_ID`: a user token with
+`instagram_basic`, `pages_show_list`, `pages_read_engagement`). `inspectInstagramPageGrant` checks
+the app and scopes, finds the Page whose `instagram_business_account` is @akasammythepuppy, and
+stores that Page's token with the Instagram account ID and the Page ID (`pageId`). The social feed
+reads Instagram media with it and the Page's `/{page-id}/posts` with the same token. Connection
+`facebook` is classic Facebook Login on the Consumer app "Sammy Site Login" (`FACEBOOK_CLIENT_ID`/
+`SECRET`) with `public_profile` only; it records who signed in and the feed does not use it. Meta's
+"Instagram API with Instagram login" was dropped: it now needs a business portfolio.
 
 **Phase 4: M2 adapters.** Facebook Pages, X, Threads, Mastodon and the others, one at a time,
 each moving from planned to implemented with a connection or credential group and tests.

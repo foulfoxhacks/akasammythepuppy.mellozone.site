@@ -75,13 +75,17 @@ function connectionAdapter(provider) {
     }],
     ['identity', async (env, {done, fetcher}) => {
       if (done.grant !== 'pass') return skip('Needs a usable grant.');
-      const reply = await getJson(fetcher, definition.identity.url, {
+      // A connection may name its account check from the grant (Instagram's account ID).
+      const identityUrl = typeof definition.identity.url === 'function' ? definition.identity.url(grant) : definition.identity.url;
+      const reply = await getJson(fetcher, identityUrl, {
         authorization: `Bearer ${grant.accessToken}`,
         ...(definition.identity.clientIdHeader ? {[definition.identity.clientIdHeader]: env[definition.clientIdVar]} : {})
       });
       if (!reply.ok) return fail(`${definition.label} answered ${reply.status} to the account check.`);
       const name = definition.identity.pick(reply.body);
       if (!name) return fail(`${definition.label} returned no account name.`);
+      // A connection with no fixed account (Facebook's sign-in) passes with whoever signed in.
+      if (!definition.account) return pass(`Signed in as ${name}.`);
       return String(name).toLowerCase() === definition.account.toLowerCase()
         ? pass(`Signed in as ${name}.`)
         : fail(`The grant belongs to ${name}, not ${definition.account}: reconnect with the right account.`);

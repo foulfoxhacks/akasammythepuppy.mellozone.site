@@ -33,6 +33,8 @@ function stubEnv(overrides = {}) {
     TIKTOK_LIVE: false,
     TIKTOK_CLIENT_KEY: 'tt-key',
     TIKTOK_CLIENT_SECRET: 'tt-secret',
+    TIKTOK_POST_CLIENT_KEY: 'ttp-key',
+    TIKTOK_POST_CLIENT_SECRET: 'ttp-secret',
     TWITCH_CLIENT_ID: 'tw-id',
     TWITCH_CLIENT_SECRET: 'tw-secret',
     KICK_CLIENT_ID: 'kick-id',
@@ -380,6 +382,52 @@ test('Facebook uses classic Facebook Login on its own app, with public_profile a
   assert.equal(body.accountId, '5550001');
   assert.equal(body.tokenType, 'USER');
   assert.deepEqual(body.scopes, ['public_profile']);
+});
+
+test('TikTok posting is matched to the TikTok connection’s account by union_id, since it may not read the username', async () => {
+  // Each app's token answers user/info with what that app may see: the posting app no username.
+  const tiktokFetch = ({postingUnion = 'union-sammy'} = {}) => {
+    const calls = [];
+    const previous = globalThis.fetch;
+    globalThis.fetch = async (input, init = {}) => {
+      const url = String(input);
+      calls.push(url);
+      const reply = (body) => new Response(JSON.stringify(body), {headers: {'content-type': 'application/json'}});
+      if (url.startsWith('https://open.tiktokapis.com/v2/oauth/token')) {
+        const posting = String(init.body).includes('client_key=ttp-key');
+        return reply(posting
+          ? {access_token: 'ttp-access', refresh_token: 'ttp-refresh', scope: 'user.info.basic,video.publish', expires_in: 86400, refresh_expires_in: 365 * 86400}
+          : {access_token: 'tt-access', refresh_token: 'tt-refresh', scope: PLATFORMS.tiktok.scopes.join(','), expires_in: 86400, refresh_expires_in: 365 * 86400});
+      }
+      if (url.startsWith('https://open.tiktokapis.com/v2/user/info')) {
+        const token = new Headers(init.headers).get('authorization');
+        if (token === 'Bearer ttp-access') {
+          assert.doesNotMatch(url, /username/, 'the posting app must not ask for the username');
+          return reply({data: {user: {open_id: 'open-post', union_id: postingUnion, display_name: 'Sammy'}}});
+        }
+        return reply({data: {user: {open_id: 'open-stats', union_id: 'union-sammy', username: 'akasammythepuppy'}}});
+      }
+      throw new Error(`unexpected upstream call: ${url}`);
+    };
+    return {calls, restore: () => { globalThis.fetch = previous; }};
+  };
+  const connect = async (env, session, platform, stub) => {
+    const state = await beginConnect(env, session, platform);
+    try {
+      return decodeURIComponent((await get(`/admin/oauth/${platform}/callback?code=c&state=${state}`, {env, cookie: `admin_oauth_state=${state}; ${session}`})).headers.get('location'));
+    } finally { stub.restore(); }
+  };
+
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  assert.match(await connect(env, session, 'tiktokpost', tiktokFetch()), /Connect TikTok first/, 'without the TikTok connection there is nothing to match');
+  assert.equal(await connect(env, session, 'tiktok', tiktokFetch()), '/admin/connections?connected=tiktok');
+  assert.match(await connect(env, session, 'tiktokpost', tiktokFetch({postingUnion: 'union-someone-else'})), /different TikTok account/);
+  assert.equal(await env.ADMIN_GRANTS.get('grant:tiktokpost'), null, 'a different account stores nothing');
+  assert.equal(await connect(env, session, 'tiktokpost', tiktokFetch()), '/admin/connections?connected=tiktokpost');
+  const body = await (await get('/admin/api/grant/tiktokpost', {env, headers: {authorization: `Bearer ${POLLER_TOKEN}`}})).json();
+  assert.equal(body.identity, 'akasammythepuppy');
+  assert.equal(body.accessToken, 'ttp-access');
 });
 
 test('a grant is stored only when its scopes and its account both check out', async () => {

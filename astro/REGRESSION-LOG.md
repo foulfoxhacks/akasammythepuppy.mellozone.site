@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## TikTok posting: identity check 401 — 2026-12-25
+
+- Failed live: Connect TikTok posting ended "TikTok posting identity check: 401". The check asked `user/info` for `username`, which needs `user.info.profile`; the posting app has `user.info.basic` and `video.publish` only.
+- Fix: `tiktokpost.identity` asks for `open_id,union_id,display_name` and is matched (`sameAs: 'tiktok'`) to the TikTok connection's `union_id` and username (`verifySameAccount` in admin-connections.js, and the console's provider check). No TikTok connection, or another account, stores nothing. New test covers all three; `test:worker` passes.
+- Also seen live: Instagram's sign-in through "Sammy Site Social" now succeeds with all three permissions, then stops at "No Instagram professional account is linked to the Pages you granted". That is account setup in Meta (Creator account, linked to the Page, Page ticked at consent), not code.
+
 ## Meta logins reworked to Sammy's two new apps — 2026-12-25
 
 - Replaces the same day's Instagram Login change: Meta's "API setup with Instagram login" also needs a business portfolio. Sammy made two apps without one: "Sammy Site Social" (Business type, Facebook Login for Business configuration with a user token) for Instagram, and "Sammy Site Login" (Consumer, classic Facebook Login) for Facebook.

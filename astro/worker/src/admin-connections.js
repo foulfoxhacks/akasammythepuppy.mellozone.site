@@ -104,12 +104,18 @@ export const PLATFORMS = {
     scopeSeparator: ',',
     pkce: false,
     proven: false,
+    // The posting app has user.info.basic only, which does not cover the username. TikTok gives one
+    // account the same union_id in every app of a developer, so the account is checked against the
+    // TikTok connection's own: the same union_id means the same @akasammythepuppy.
     identity: {
-      url: 'https://open.tiktokapis.com/v2/user/info/?fields=open_id,username',
-      pick: (body) => body?.data?.user?.username
+      url: 'https://open.tiktokapis.com/v2/user/info/?fields=open_id,union_id,display_name',
+      pick: (body) => body?.data?.user?.union_id,
+      sameAs: 'tiktok',
+      sameAsUrl: 'https://open.tiktokapis.com/v2/user/info/?fields=union_id,username',
+      sameAsPick: (body) => ({union: body?.data?.user?.union_id, name: body?.data?.user?.username})
     },
     why: 'Sends Autopost photo posts. Private until TikTok audits the app.',
-    confirm: 'Needs a separate TikTok app with the Content Posting API (Direct Post) and video.publish, its client key and secret saved on the Worker as TIKTOK_POST_CLIENT_KEY and TIKTOK_POST_CLIENT_SECRET, the redirect URI /admin/oauth/tiktokpost/callback, and the URL prefix https://akasammythepuppy.me/autopost/ verified for photo pulls. Not yet tried against TikTok; posts stay private until the app passes TikTok’s audit.'
+    confirm: 'Needs a separate TikTok app with the Content Posting API (Direct Post) and video.publish, its client key and secret saved on the Worker as TIKTOK_POST_CLIENT_KEY and TIKTOK_POST_CLIENT_SECRET, the redirect URI /admin/oauth/tiktokpost/callback, the TikTok connection already connected (the account is matched to it by union_id), and the URL prefix https://akasammythepuppy.me/autopost/ verified for photo pulls. Not yet tried against TikTok; posts stay private until the app passes TikTok’s audit.'
   },
   twitch: {
     label: 'Twitch',
@@ -517,7 +523,32 @@ async function exchange(env, definition, parameters) {
   return payload;
 }
 
+async function identityJson(url, accessToken, label) {
+  const response = await fetch(url, {headers: {authorization: `Bearer ${accessToken}`, accept: 'application/json'}, signal: AbortSignal.timeout(15000)});
+  if (!response.ok) throw new Error(`${label} identity check: ${response.status}`);
+  return response.json();
+}
+
+// An app that may not read the username is matched to another connection's verified account by
+// an ID both apps see (TikTok's union_id), and takes that account's name.
+async function verifySameAccount(definition, env, accessToken) {
+  const mine = definition.identity.pick(await identityJson(definition.identity.url, accessToken, definition.label));
+  if (!mine) throw new Error(`${definition.label} identity check returned no account ID`);
+  const other = PLATFORMS[definition.identity.sameAs];
+  const {grant} = await usableGrant(env, definition.identity.sameAs);
+  if (!grant) throw new Error(`Connect ${other.label} first: ${definition.label} is matched to its account. Nothing was stored.`);
+  const reference = definition.identity.sameAsPick(await identityJson(definition.identity.sameAsUrl, grant.accessToken, other.label));
+  if (!reference.union || String(reference.union) !== String(mine)) {
+    throw new Error(`${definition.label} consent completed as a different TikTok account from the ${other.label} connection (${reference.name || 'unknown'}); nothing was stored`);
+  }
+  if (String(reference.name ?? '').toLowerCase() !== definition.account.toLowerCase()) {
+    throw new Error(`The ${other.label} connection is ${reference.name || 'unknown'}, not ${definition.account}; nothing was stored`);
+  }
+  return String(reference.name);
+}
+
 async function verifyIdentity(definition, env, accessToken) {
+  if (definition.identity.sameAs) return verifySameAccount(definition, env, accessToken);
   const response = await fetch(definition.identity.url, {
     headers: {
       authorization: `Bearer ${accessToken}`,

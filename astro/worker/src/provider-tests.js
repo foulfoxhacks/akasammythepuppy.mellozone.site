@@ -73,7 +73,7 @@ function connectionAdapter(provider) {
       const missing = definition.scopes.filter((scope) => !granted.includes(scope));
       return missing.length ? fail(`Missing permission: ${missing.join(', ')}. Reconnect and approve it.`) : pass(`All ${definition.scopes.length} requested permissions are granted.`);
     }],
-    ['identity', async (env, {done, fetcher}) => {
+    ['identity', async (env, {done, fetcher, grantFor}) => {
       if (done.grant !== 'pass') return skip('Needs a usable grant.');
       // A connection may name its account check from the grant (Instagram's account ID).
       const identityUrl = typeof definition.identity.url === 'function' ? definition.identity.url(grant) : definition.identity.url;
@@ -82,6 +82,17 @@ function connectionAdapter(provider) {
         ...(definition.identity.clientIdHeader ? {[definition.identity.clientIdHeader]: env[definition.clientIdVar]} : {})
       });
       if (!reply.ok) return fail(`${definition.label} answered ${reply.status} to the account check.`);
+      if (definition.identity.sameAs) {
+        // Matched to another connection's account by an ID both apps see (TikTok's union_id).
+        const mine = definition.identity.pick(reply.body);
+        const other = await grantFor(env, definition.identity.sameAs);
+        if (!other.grant) return fail(`Needs the ${CONNECTIONS[definition.identity.sameAs].label} connection, which this one is matched to.`);
+        const theirs = await getJson(fetcher, definition.identity.sameAsUrl, {authorization: `Bearer ${other.grant.accessToken}`});
+        const reference = theirs.ok ? definition.identity.sameAsPick(theirs.body) : {};
+        return mine && reference.union && String(mine) === String(reference.union) && String(reference.name ?? '').toLowerCase() === definition.account.toLowerCase()
+          ? pass(`Signed in as ${reference.name}, the same account as ${CONNECTIONS[definition.identity.sameAs].label}.`)
+          : fail(`The grant is not the same TikTok account as the ${CONNECTIONS[definition.identity.sameAs].label} connection: reconnect with ${definition.account}.`);
+      }
       const name = definition.identity.pick(reply.body);
       if (!name) return fail(`${definition.label} returned no account name.`);
       // A connection with no fixed account (Facebook's sign-in) passes with whoever signed in.

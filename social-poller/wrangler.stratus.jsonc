@@ -1,7 +1,4 @@
 {
-  // NOT DEPLOYED since 2026-12-26: the creator Worker answers stratussocial.mellozone.site
-  // (astro/worker/src/stratus-host.js). Kept for `npm run build:stratus` only. Deploying this
-  // would fight the creator Worker for the custom domain.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "stratus-social",
   "main": "src/stratus.ts",

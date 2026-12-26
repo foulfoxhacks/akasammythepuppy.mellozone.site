@@ -5,7 +5,7 @@
 - `stratus-social` monitor down since 2026-12-19 (HTTP 530, public incident 69). Cloudflare API: no `stratus-social` script and no custom domain for `stratussocial.mellozone.site` in the account. The media kit's history section (`src/pages/media-kit.astro`) embeds `/widget` from that host, so it was empty too.
 - Fix: the creator Worker takes the custom domain (`wrangler.jsonc` routes) and answers that host first thing in `fetch` with `worker/src/stratus-host.js`, which runs `social-poller/src/stratus.ts` unchanged with `COLLECTOR` as an in-process call to `socialPollerFetch` (same `/health` and `/v1/*` allowlist as the public collector route), `BRAND_ASSETS` from `public/stratus-logo.png`, and `STRATUS_READ_LIMIT` (namespace 908003, 60/min) bound on the creator Worker. History stays in the `HISTORY` D1 already bound there. DNS for the host checked empty before the push.
 - Known difference: `run_worker_first` excludes `*.txt`, `*.xml` and images on every host, so Stratus's host now serves the creator `robots.txt` and `sitemap.xml`, and its IndexNow key file is gone.
-- New `tools/test-stratus-host.mjs` (3 pass), in `test:worker`. `social-poller/wrangler.stratus.jsonc` marked not-for-deploy; AGENTS.md updated.
+- New `tools/test-stratus-host.mjs` (3 pass), in `test:worker`. `social-poller/README.md` notes the Stratus config is not for deploy (a comment in the config broke `tests/stratus.test.ts`, which reads it with `JSON.parse`; moved, 81 pass); AGENTS.md updated.
 
 ## Google reporting refused by the Worker runtime — 2026-12-26
 

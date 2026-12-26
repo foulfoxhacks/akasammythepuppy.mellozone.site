@@ -1,5 +1,7 @@
 # Stratus Social / Social Poller modules
 
+> **Stratus Social is not deployed from here since 2026-12-26.** The creator Worker answers `stratussocial.mellozone.site` with `src/stratus.ts` (`astro/worker/src/stratus-host.js`). `wrangler.stratus.jsonc` is kept for `npm run build:stratus` only; deploying it would fight the creator Worker for the custom domain.
+
 Stratus Social remains its own public-facing Worker. The Social Poller collector is now
 a module imported by the creator site's `akasammythepuppy-creator-astro` Worker at
 `/api/social-poller/collector/`. Stratus reaches it through a service binding to

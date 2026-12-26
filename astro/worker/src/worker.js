@@ -3,6 +3,7 @@ import { sentryOptions } from './sentry.js';
 import { contentSecurityPolicyFor, scriptNonce } from './content-security-policy.js';
 import { mediaKit, platformContent } from './social-metrics.js';
 import { socialPollerFetch } from '../../../social-poller/src/index.ts';
+import { STRATUS_HOST, stratusRequest } from './stratus-host.js';
 import { BACKEND_HOST, adminRequest, backendRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
 import { mergePlans, serveFeedPage } from './feed-pages.js';
@@ -308,6 +309,8 @@ export default withSentry(sentryOptions, {
     startClock(env, ctx);
     // The admin console's calls for data behind this Worker's secrets (admin-connections.js).
     if (url.hostname === BACKEND_HOST) return backendRequest(request, env);
+    // Stratus Social's own address, answered by its unchanged code (stratus-host.js).
+    if (url.hostname === STRATUS_HOST) return stratusRequest(request, env, ctx);
     // status.akasammythepuppy.me only ever redirects to the status pages here (status-pages.js).
     const statusHost = statusHostRedirect(url);
     if (statusHost) return statusHost;

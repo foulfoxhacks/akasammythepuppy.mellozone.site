@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T07:12:11.582Z",
+  "generatedAt": "2026-12-26T08:12:44.640Z",
   "polledAt": "2026-12-26",
   "itemCount": 16,
   "sources": {
@@ -23,11 +23,10 @@
       "count": 12
     },
     "youtube": {
-      "ok": false,
+      "ok": true,
       "configured": true,
       "shown": true,
-      "count": 4,
-      "error": "HTTP 503; cached items preserved"
+      "count": 15
     },
     "facebook": {
       "ok": true,
@@ -251,19 +250,19 @@
       "imageAlt": "TikTok preview: Avoiding accountability instead deflecting, I saw wrong so I called it out."
     },
     {
-      "id": "IbX5Z8ZDJHM",
+      "id": "d2c_SAjOZdk",
       "platform": "youtube",
       "kind": "video",
       "format": "short",
-      "title": "My toxic trait is....#forviral #furrycreator #unfiltered #fandomforward #viral",
-      "text": "My toxic trait is....#forviral #furrycreator #unfiltered #fandomforward #viral",
-      "url": "https://www.youtube.com/shorts/IbX5Z8ZDJHM",
-      "published": "2026-12-10T16:29:25+00:00",
+      "title": "wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme",
+      "text": "wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme",
+      "url": "https://www.youtube.com/shorts/d2c_SAjOZdk",
+      "published": "2026-12-09T20:34:44+00:00",
       "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-30875f06b574195afe.jpg",
+      "image": "/assets/social-cache/youtube-4ebda23acfdfcc2951.jpg",
       "imageWidth": 480,
       "imageHeight": 360,
-      "imageAlt": "YouTube preview: My toxic trait is....#forviral #furrycreator #unfiltered #fandomforward #viral"
+      "imageAlt": "YouTube preview: wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme"
     }
   ]
 }

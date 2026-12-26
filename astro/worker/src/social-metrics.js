@@ -34,6 +34,7 @@ import { appConfigured, graphql, installationToken, repositoryFullName } from '.
 import { countersEnabled, twitchCounters, xCounters } from './public-counters.js';
 import { readSettings } from './site-settings.js';
 import { xSourceSettings } from './x-source.js';
+import { readPushedPosts } from './reddit-push.js';
 import { recordSocialDay } from './social-history.js';
 
 export const MEDIA_KIT_KEY = 'social:media-kit';
@@ -74,7 +75,9 @@ export async function platformTokens(env) {
     instagramUserId: grants.instagram?.accountId ?? null,
     instagramAuthMode: 'facebook',
     twitch: grants.twitch?.accessToken ?? null,
-    kick: grants.kick?.accessToken ?? null
+    kick: grants.kick?.accessToken ?? null,
+    // Posts the Devvit app pushed (reddit-push.js), already checked when they arrived.
+    reddit: await readPushedPosts(env)
   };
 }
 

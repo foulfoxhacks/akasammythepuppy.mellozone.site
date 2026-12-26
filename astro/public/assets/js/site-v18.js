@@ -574,19 +574,21 @@
     if (Number.isNaN(date.getTime())) return '';
     return new Intl.DateTimeFormat(translatedPage ? pageLanguage : 'en-US', { month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).format(date);
   };
-  const platformLabel = (platform) => ({ tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube' }[platform] || platform || 'Post');
-  const platformGlyph = (platform) => ({ tiktok: 'TT', instagram: 'IG', bluesky: 'BS', youtube: 'YT' }[platform] || 'POST');
+  const platformLabel = (platform) => ({ tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube', reddit: 'Reddit' }[platform] || platform || 'Post');
+  const platformGlyph = (platform) => ({ tiktok: 'TT', instagram: 'IG', bluesky: 'BS', youtube: 'YT', reddit: 'RD' }[platform] || 'POST');
   const platformUrl = (platform) => ({
     tiktok: 'https://www.tiktok.com/@akasammythepuppy',
     instagram: 'https://www.instagram.com/akasammythepuppy',
     bluesky: 'https://bsky.app/profile/akasammythepuppy.me',
-    youtube: 'https://www.youtube.com/@akasammythepuppy/shorts'
+    youtube: 'https://www.youtube.com/@akasammythepuppy/shorts',
+    reddit: 'https://www.reddit.com/user/luvzfurrz01998'
   }[platform] || '/connect/');
   const platformIconUrl = (platform) => ({
     tiktok: '/assets/icons/tiktok.svg',
     instagram: '/assets/icons/instagram.svg',
     bluesky: '/assets/icons/bluesky.svg',
-    youtube: '/assets/icons/youtube.svg'
+    youtube: '/assets/icons/youtube.svg',
+    reddit: '/assets/icons/reddit.svg'
   }[platform] || '');
   const feedTitleOptions = {
     tiktok: ['TikTok: Sammy in Motion', 'TikTok: Clips from Sammy’s Timeline', 'TikTok: Fox-Fast Moments'],

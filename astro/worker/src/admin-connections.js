@@ -669,6 +669,11 @@ export async function inspectInstagramPageGrant(env, accessToken) {
   const page = list.find((item) => /^\d+$/.test(String(item?.id ?? '')) && typeof item.access_token === 'string' && item.access_token &&
     String(item.instagram_business_account?.username ?? '').toLowerCase() === definition.account &&
     /^\d+$/.test(String(item.instagram_business_account?.id ?? '')));
+  // No Page at all: Meta's login ran as a Page profile (a Page owns no Pages), or the "Choose the Pages"
+  // step left every Page unticked. Say so, since relinking Instagram won't help.
+  if (!list.length) {
+    throw new Error('Meta granted no Facebook Pages. Switch Facebook back to your personal profile if it is acting as a Page, then connect again and tick Sammy The Femboy Puppy on the Pages step. Nothing was stored.');
+  }
   if (!page) {
     throw new Error(list.some((item) => item?.instagram_business_account)
       ? 'The Pages you granted are linked to a different Instagram account, not @akasammythepuppy. Nothing was stored.'

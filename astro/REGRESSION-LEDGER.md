@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-60 invariants across 8 suites.
+61 invariants across 8 suites.
 
 ## audit
 
@@ -567,5 +567,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** A hard-coded fxtwitter address left X empty whenever fxtwitter broke; a free-form source address could point the Worker at an internal or plain-http host, or a mirror answering for another account could be published as Sammy’s counts.
 
 **Enforced by:** `tools/test-x-source.mjs`  
+**First recorded:** 2026-12-26
+
+### reddit-push-only-signed-fresh-and-sammys
+
+**Must hold:** POST /api/reddit/push stores posts only when the HMAC-SHA256 signature over timestamp and body matches REDDIT_PUSH_SECRET, the timestamp is within five minutes and newer than the last accepted push, the username is u/luvzfurrz01998 and the body is within 64 KiB; NSFW or malformed posts are dropped, and nothing is linked in the social feed until the first push.
+
+**What went wrong:** An unsigned or replayed request could publish anyone’s posts in Sammy’s feed, and an NSFW post would reach the public site.
+
+**Enforced by:** `tools/test-reddit-push.mjs`  
 **First recorded:** 2026-12-26
 

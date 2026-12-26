@@ -397,7 +397,8 @@ test('only linked platforms that are switched on reach the site: an unlinked one
     instagram: async () => ({configured: false, items: []}),
     bluesky: fixed([item('bluesky', 'b1', '2026-11-24T00:00:00Z')]),
     youtube: async () => { youtubeAsked = true; return {configured: true, items: [item('youtube', 'yt2', '2026-11-25T00:00:00Z')]}; },
-    facebook: async () => ({configured: false, items: []})
+    facebook: async () => ({configured: false, items: []}),
+    reddit: async () => ({configured: false, items: []})
   };
   const store = env();
   assert.deepEqual(await setPlatformShown(store, 'youtube', false), {ok: true, platform: 'youtube', shown: false});
@@ -406,7 +407,7 @@ test('only linked platforms that are switched on reach the site: an unlinked one
   await withFetch(world.handler, () => refreshSocialFeed(store, NOW, {fetchers}));
   assert.equal(youtubeAsked, false, 'a switched-off platform is not fetched');
   const feed = decode(world.commits[0].fileChanges.additions.find((change) => change.path === FEED_PATH));
-  assert.deepEqual(Object.fromEntries(Object.entries(feed.sources).map(([id, source]) => [id, source.shown])), {tiktok: true, instagram: false, bluesky: true, youtube: false, facebook: false});
+  assert.deepEqual(Object.fromEntries(Object.entries(feed.sources).map(([id, source]) => [id, source.shown])), {tiktok: true, instagram: false, bluesky: true, youtube: false, facebook: false, reddit: false});
   assert.equal(feed.sources.youtube.configured, true, 'switched off, still linked');
   assert.deepEqual([...new Set(feed.items.map((entry) => entry.platform))].sort(), ['bluesky', 'tiktok']);
   assert.deepEqual((await socialStatus({...store, ASSETS: {fetch: async () => new Response('', {status: 404})}})).platformsHidden, ['youtube']);
@@ -423,7 +424,7 @@ test('the pages show only shown platforms, keep the home row three wide, and rea
   assert.deepEqual([...home.matchAll(/data-platform="([a-z]+)"/g)].map((match) => match[1]).filter((value, index, all) => all.indexOf(value) === index), ['tiktok', 'bluesky', 'youtube']);
   assert.equal(renderSocialGroup(feed, 'instagram'), '', 'no card, not even a pending one');
   assert.deepEqual(shownPlatforms({...feed, sources: {...feed.sources, bluesky: {configured: true, shown: false}}}), ['tiktok', 'youtube']);
-  assert.deepEqual(shownPlatforms({items: []}), ['tiktok', 'instagram', 'bluesky', 'youtube', 'facebook'], 'a snapshot without sources shows everything');
+  assert.deepEqual(shownPlatforms({items: []}), ['tiktok', 'instagram', 'bluesky', 'youtube', 'facebook', 'reddit'], 'a snapshot without sources shows everything');
 });
 
 test('Facebook Page posts become feed items, are fetched with the Page token, and stay off the site until linked', async () => {

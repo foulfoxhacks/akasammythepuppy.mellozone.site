@@ -18,7 +18,7 @@ const cleanText = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 
 // ── Social ──────────────────────────────────────────────────────────────────────────────────
 
-export const SOCIAL_PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube', 'facebook'];
+export const SOCIAL_PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube', 'facebook', 'reddit'];
 export const SOCIAL_HOME_PLATFORMS = ['tiktok', 'instagram', 'bluesky'];
 export const SOCIAL_GROUP_LIMIT = 4;
 
@@ -35,20 +35,22 @@ export function shownPlatforms(feed) {
   });
 }
 
-export const platformLabels = { tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube', facebook: 'Facebook' };
+export const platformLabels = { tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube', facebook: 'Facebook', reddit: 'Reddit' };
 export const platformUrls = {
   tiktok: 'https://www.tiktok.com/@akasammythepuppy',
   instagram: 'https://www.instagram.com/akasammythepuppy',
   bluesky: 'https://bsky.app/profile/akasammythepuppy.me',
   youtube: 'https://www.youtube.com/@akasammythepuppy/videos',
-  facebook: 'https://www.facebook.com/akasammythepuppy'
+  facebook: 'https://www.facebook.com/akasammythepuppy',
+  reddit: 'https://www.reddit.com/user/luvzfurrz01998'
 };
 const platformIcons = {
   tiktok: '/assets/icons/tiktok.svg',
   instagram: '/assets/icons/instagram.svg',
   bluesky: '/assets/icons/bluesky.svg',
   youtube: '/assets/icons/youtube.svg',
-  facebook: '/assets/icons/facebook.svg'
+  facebook: '/assets/icons/facebook.svg',
+  reddit: '/assets/icons/reddit.svg'
 };
 
 const platformLabel = (platform = '') => platformLabels[platform] || platform || 'Post';

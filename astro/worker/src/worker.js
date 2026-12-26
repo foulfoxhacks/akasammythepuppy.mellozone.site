@@ -13,6 +13,7 @@ import { managedRedirect } from './redirects.js';
 import { hasSitePass, isMaintainedPath, maintenanceActive, maintenanceNoticePlan, maintenanceResponse } from './maintenance.js';
 import { reportRequest } from './report.js';
 import { boopRequest } from './boop.js';
+import { PUSH_PATH, redditPush } from './reddit-push.js';
 import { guestbookRequest } from './guestbook.js';
 import { formsRequest } from './forms.js';
 import { alertsRequest } from './live-alerts.js';
@@ -355,6 +356,10 @@ export default withSentry(sentryOptions, {
     }
     if (url.pathname === '/api/boop') {
       return boopRequest(request, env);
+    }
+    // Sammy's Reddit posts, pushed by the Devvit app (reddit-push.js).
+    if (url.pathname === PUSH_PATH) {
+      return redditPush(request, env);
     }
     if (url.pathname === '/api/alerts' || url.pathname.startsWith('/api/alerts/')) {
       return alertsRequest(request, env);

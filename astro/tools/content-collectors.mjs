@@ -62,7 +62,7 @@ export function contentCollectors(env,tokens,fetcher=fetch){
    const options={headers:{...bearer(env.REDDIT_ACCESS_TOKEN),'User-Agent':'web:stratus-social:v0.2 (by /u/luvzFurrz01998)'}};
    const p=await get('https://oauth.reddit.com/user/luvzfurrz01998/submitted?sort=new&limit=20&raw_json=1',options);if(!Array.isArray(p.data?.children))throw Error('Invalid sample');
    return p.data.children.filter(v=>v.kind==='t3'&&!v.data?.removed_by_category&&!v.data?.is_self_deleted).map(({data:v})=>{requireIdentity(v.author,'luvzfurrz01998');return post(v.name,'https://www.reddit.com'+v.permalink,v.title,new Date(v.created_utc*1000).toISOString(),{score:typeof v.score==='number'&&Number.isSafeInteger(v.score)?v.score:null,comments:n(v.num_comments)});});
-  }:null,
+  }:tokens.reddit?async()=>(tokens.reddit.posts||[]).map(v=>post(v.id,'https://www.reddit.com'+v.permalink,v.title,v.createdAt,{score:typeof v.score==='number'&&Number.isSafeInteger(v.score)?v.score:null,comments:n(v.comments)})):null,
   kick:tokens.kick||env.KICK_ACCESS_TOKEN||env.KICK_CLIENT_ID&&env.KICK_CLIENT_SECRET?async()=>{
    const channel=await kickChannel(env,fetcher,tokens.kick);
    if(channel.stream?.is_live===false)return [];if(channel.stream?.is_live!==true)throw Error('Unknown live status');

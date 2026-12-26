@@ -345,6 +345,7 @@ test('Instagram refuses Pages without @akasammythepuppy and a token missing a pe
   for (const [label, options, expected] of [
     ['only another account linked', {instagramPages: [SAMMY_PAGES[0]]}, /linked to a different Instagram account/],
     ['no Instagram account linked', {instagramPages: [{id: '333', name: 'Plain Page', access_token: 'plain'}]}, /No Instagram professional account is linked/],
+    ['no Page granted at all', {instagramPages: []}, /Meta granted no Facebook Pages\. Switch Facebook back to your personal profile/],
     ['missing pages_read_engagement', {instagramScopes: ['instagram_basic', 'pages_show_list']}, /missing pages_read_engagement/]
   ]) {
     const env = stubEnv();

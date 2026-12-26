@@ -26,6 +26,7 @@
 import { ITEM_KEY } from './social-feed-key.js';
 export { ITEM_KEY } from './social-feed-key.js';
 import { usableGrant } from './admin-connections.js';
+import { readPushedPosts, redditItems } from './reddit-push.js';
 import { appConfigured, graphql, repositoryFullName } from './github-app.js';
 import { mergeVideos, THUMB_PUBLIC } from './video-archive.js';
 
@@ -39,7 +40,7 @@ export const MAX_THUMB_DOWNLOADS = 3;
 const CACHE_PUBLIC = '/assets/social-cache/';
 export const HIDDEN_KEY = 'social:hidden';
 export const PLATFORMS_HIDDEN_KEY = 'social:platforms-hidden';
-export const PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube', 'facebook'];
+export const PLATFORMS = ['tiktok', 'instagram', 'bluesky', 'youtube', 'facebook', 'reddit'];
 const FEED_LIMIT = 16;
 const SOURCE_LIMIT = 12;
 const PER_PLATFORM = 4;
@@ -51,7 +52,7 @@ const TIKTOK_USERNAME = 'akasammythepuppy';
 export const YOUTUBE_CHANNEL_ID = 'UCug0-yBZw7F7CXfIymeBrYQ';
 const INSTAGRAM_API_VERSION = 'v26.0';
 const USER_AGENT = 'AKASammyThePuppy-SocialFeed/2.0 (+https://akasammythepuppy.me/)';
-const LABELS = {tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube', facebook: 'Facebook'};
+const LABELS = {tiktok: 'TikTok', instagram: 'Instagram', bluesky: 'Bluesky', youtube: 'YouTube', facebook: 'Facebook', reddit: 'Reddit'};
 
 // ---------------------------------------------------------------------------- text
 
@@ -268,6 +269,11 @@ export const FETCHERS = {
     url.searchParams.set('filter', 'posts_no_replies');
     url.searchParams.set('limit', String(SOURCE_LIMIT));
     return {configured: true, items: blueskyItems(await getJson(url))};
+  },
+  // Pushed by the Devvit app rather than fetched (reddit-push.js): until its first push, not linked.
+  async reddit(env) {
+    const stored = await readPushedPosts(env);
+    return stored ? {configured: true, items: redditItems(stored)} : {configured: false, items: []};
   },
   async youtube() {
     const response = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`, {headers: {'user-agent': USER_AGENT}, signal: AbortSignal.timeout(TIMEOUT_MS)});

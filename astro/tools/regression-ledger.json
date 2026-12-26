@@ -622,6 +622,16 @@
         "tools/test-x-source.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "reddit-push-only-signed-fresh-and-sammys",
+      "invariant": "POST /api/reddit/push stores posts only when the HMAC-SHA256 signature over timestamp and body matches REDDIT_PUSH_SECRET, the timestamp is within five minutes and newer than the last accepted push, the username is u/luvzfurrz01998 and the body is within 64 KiB; NSFW or malformed posts are dropped, and nothing is linked in the social feed until the first push.",
+      "regression": "An unsigned or replayed request could publish anyone’s posts in Sammy’s feed, and an NSFW post would reach the public site.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-reddit-push.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

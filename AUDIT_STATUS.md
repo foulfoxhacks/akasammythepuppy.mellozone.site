@@ -33,13 +33,14 @@ ever been run from the console (`integration_checks` was empty): the Test button
 | TikTok | keys, login | content and counts collected hourly | working; the login lacks `user.info.stats` counts |
 | TikTok posting | keys, login (grant stored) | a sandbox send answered HTTP 401; the code was dropped | code fixed 2026-12-26: the log now names TikTok's error code and next step. Needs Sammy: run Autopost or the Test button, then act on the code |
 | Twitch | keys (client ID as a dashboard var), login | followers collected; content 0 because there are no archived videos (2026-12-26 08:00 run) | working |
-| Instagram | Sammy Site Social app (…78, Live); redirect URI checked in the Meta dashboard 2026-12-26 | last sign-in stopped (2026-12-25): no professional account linked to the granted Page | needs Sammy: the account is already a Creator account; Page "Sammy The Femboy Puppy" created 2026-12-26 (Sammy had no active Page). Finish linking Instagram in the Page settings, then Connect |
+| Instagram | Sammy Site Social app (…78, Live); redirect URI checked in the Meta dashboard 2026-12-26 | Connect stopped 2026-12-26 09:50 UTC: Meta granted no Pages, because Facebook was still acting as the new Page | needs Sammy: Page "Sammy The Femboy Puppy" created and linked to @akasammythepuppy 2026-12-26; Facebook is back on the personal profile and the console now names this case. Connect again and tick that Page on Meta's Pages step |
 | Facebook | Sammy Site Login app (…00, development mode); redirect URI checked 2026-12-26 | grant stored | working (sign-in identity only) |
 | Kick | `KICK_CLIENT_ID` (dashboard var) and `KICK_CLIENT_SECRET` both set; grant stored | 2026-12-26 08:00 run still `credential_rejected` (`invalid_client`) | needs Sammy: the saved secret doesn't match client ID `01M2…`; regenerate it in Kick, save, reconnect |
 | YouTube | API key | 20 items collected hourly | working; statistics now show Supported once the key is saved |
 | Bluesky | app password | 8 feed items; autopost sign-in ok | working |
 | GitHub | app keys | 20 items; webhook deliveries recorded | working |
-| X | public counters (fxtwitter) | `invalid_response`; on 2026-12-26 fxtwitter answered 404/500 for every account, @jack included | blocked upstream; no paid X read is set up |
+| X | source picker in console Settings (own FxEmbed at embed-api.foulfoxhacks.dev, fxtwitter, vxtwitter, custom) | fxtwitter 404/500 for every account on 2026-12-26; own FxEmbed returns the profile (82 followers, 438 posts) but no post list without an X login | counts: choose embed.foulfoxhacks.dev in Settings; post samples blocked (X gives logged-out readers no timeline) |
+| Reddit | Devvit app `sammy-autopost` (outside this repo) pushes to `/api/reddit/push`; social feed and content samples read it | playtest v0.0.1.1 installed on r/sammy_autopost_dev 2026-12-26; no push yet | needs Sammy: set `REDDIT_PUSH_SECRET` on the creator Worker and the same value as the app's `pushSecret`; Reddit may need to approve the akasammythepuppy.me fetch domain |
 | Google reporting | service account keys | sign-in failing; the reason was hidden by a code bug | code fixed 2026-12-25; the next run names the reason |
 | GitHub sign-in | keys | the console session is signed in through GitHub | working |
 | Discord, Google sign-in | keys saved on the Keys page (KV) | no sign-in yet | needs Sammy to try each from the sign-in page |
@@ -138,9 +139,10 @@ Sammy decides otherwise. What each would need:
 
 ## Next actions
 
-1. Sammy: finish linking Instagram to the new Page "Sammy The Femboy Puppy" (Instagram sign-in popup), then Connect Instagram.
-2. Sammy: reset the Kick client secret, save it as `KICK_CLIENT_SECRET`, reconnect Kick.
-3. Sammy: create a Cloudflare API token with Account Analytics: Read; save it as `CF_ANALYTICS_TOKEN`.
-4. After the next Google reporting run, act on the reason it names.
-5. Run each provider's Test button once from the Integrations page, so `integration_checks` has evidence.
-6. Upload one image to the media library to prove the R2 path end to end.
+1. Sammy: Connect Instagram again with Facebook on the personal profile, ticking "Sammy The Femboy Puppy" on Meta's Pages step.
+2. Sammy: set `REDDIT_PUSH_SECRET` on the creator Worker and the same value as the Devvit app's `pushSecret` (`npx devvit settings set pushSecret` in `sammy-autopost`), then `npx devvit upload` there and install it.
+3. Sammy: reset the Kick client secret, save it as `KICK_CLIENT_SECRET`, reconnect Kick.
+4. Sammy: create a Cloudflare API token with Account Analytics: Read; save it as `CF_ANALYTICS_TOKEN`.
+5. After the next Google reporting run, act on the reason it names.
+6. Run each provider's Test button once from the Integrations page, so `integration_checks` has evidence.
+7. Upload one image to the media library to prove the R2 path end to end.

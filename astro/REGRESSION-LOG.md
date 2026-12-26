@@ -1,5 +1,13 @@
 # Screaming Frog follow-up regression log
 
+## Autopost: Discord, Telegram and Reddit on every post — 2026-12-26
+
+- Sammy reported that the 09:00 post reached Bluesky only. The cause: no post in `2026-12-21.json` or `2026-12-28.json` listed `discord`, `telegram` or `reddit`, though `DISCORD_AUTOPOST_WEBHOOK`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHANNEL` are saved (console keys) and `REDDIT_PUSH_SECRET` is set. Every post in those weeks and the draft `2027-01-04.json` now lists all three, with variants: Discord and Reddit no tags, Telegram up to two. The already-sent 09:00 post goes to the new platforms in the next run, within its 3-hour late limit.
+- `autopost:options` (FEEDS): `maxPerRun` 2 → 6, because the limit counts post-and-platform pairs and a post now goes to up to 6 platforms. `defaultPlatforms` now holds all six. Read back after writing.
+- Reddit: `reddit:outbox` still holds the console test post and `reddit:last-poll` is empty, so the Devvit app hasn't polled yet. Posts queue until `npx devvit upload` and an install.
+- Then Sammy set the schedule to Bluesky, Telegram, Discord and Reddit only: `x` and `tiktok` (and their variants) are off every post in all three weeks, and `defaultPlatforms` holds the four (read back). TikTok cards drop to the test card. The cards drawn earlier today stay in `public/autopost/`, unused.
+- Checks: `check:autopost` 3 weeks and 80 posts, `test-autopost.mjs` 18/18.
+
 ## Autopost: five times a day from 2026-12-26, per-platform versions — 2026-12-26
 
 - Found: no week covered 2026-12-26 and 2026-12-27 (weeks start on Monday, and the first file was `2026-12-28.json`), and 2027-01-02 and 2027-01-03 had 4 posts each. Sammy set the times 09:00, 12:00, 15:00, 18:00 and 21:00.

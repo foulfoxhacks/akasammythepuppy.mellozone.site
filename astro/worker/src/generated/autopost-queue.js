@@ -15,7 +15,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -28,7 +30,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -42,8 +46,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x",
-     "tiktok"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -57,7 +62,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -71,7 +78,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -84,7 +93,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -98,8 +109,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x",
-     "tiktok"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -113,7 +125,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -127,7 +141,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -141,7 +157,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    }
   ]
@@ -160,7 +178,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -174,7 +194,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -188,7 +210,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -202,8 +226,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x",
-     "tiktok"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -215,7 +240,10 @@ export const AUTOPOST_WEEKS = [
      "FurrySky"
     ],
     "platforms": [
-     "bluesky"
+     "bluesky",
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -228,7 +256,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -242,7 +272,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -256,7 +288,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -270,8 +304,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x",
-     "tiktok"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -285,7 +320,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -299,7 +336,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -312,7 +351,10 @@ export const AUTOPOST_WEEKS = [
      "furryfandom"
     ],
     "platforms": [
-     "bluesky"
+     "bluesky",
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -326,8 +368,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x",
-     "tiktok"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -341,7 +384,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -355,7 +400,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -368,7 +415,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -382,7 +431,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -396,8 +447,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x",
-     "tiktok"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -411,7 +463,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -425,7 +479,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -439,7 +495,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -453,7 +511,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -467,8 +527,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x",
-     "tiktok"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -482,7 +543,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -496,7 +559,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -509,7 +574,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -523,7 +590,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -537,7 +606,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -551,8 +622,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x",
-     "tiktok"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -566,7 +638,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -579,7 +653,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -593,7 +669,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -607,8 +685,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x",
-     "tiktok"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -622,7 +701,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    },
    {
@@ -636,7 +717,9 @@ export const AUTOPOST_WEEKS = [
     ],
     "platforms": [
      "bluesky",
-     "x"
+     "telegram",
+     "discord",
+     "reddit"
     ]
    }
   ]

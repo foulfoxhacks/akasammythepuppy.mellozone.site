@@ -1609,7 +1609,7 @@
       },
       "/changelog/autopost-five-times-per-platform/": {
         "title": "Autopost: five times a day, a version for each platform",
-        "description": "Autopost now posts at 9 AM, noon, 3 PM, 6 PM and 9 PM every day from today, and each post can carry its own version for X, TikTok and others.",
+        "description": "Autopost now posts at 9 AM, noon, 3 PM, 6 PM and 9 PM every day to Bluesky, Telegram, Discord and Reddit, with a version of each post per platform.",
         "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",

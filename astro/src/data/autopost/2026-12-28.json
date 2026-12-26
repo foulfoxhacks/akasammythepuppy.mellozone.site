@@ -14,10 +14,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry"
           ]
@@ -35,10 +43,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "pup"
@@ -57,10 +73,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "VRChat"
@@ -79,20 +103,20 @@
       ],
       "platforms": [
         "bluesky",
-        "x",
-        "tiktok"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
-          "tags": [
-            "furry",
-            "pup"
-          ]
+        "discord": {
+          "tags": []
         },
-        "tiktok": {
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
-            "furrytiktok",
             "pup"
           ]
         }
@@ -107,8 +131,24 @@
         "FurrySky"
       ],
       "platforms": [
-        "bluesky"
-      ]
+        "bluesky",
+        "telegram",
+        "discord",
+        "reddit"
+      ],
+      "variants": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
+          "tags": [
+            "furry"
+          ]
+        }
+      }
     },
     {
       "id": "tue-1229-morning",
@@ -120,10 +160,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry"
           ]
@@ -141,10 +189,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "furryfandom"
@@ -163,10 +219,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "VRChat"
@@ -185,22 +249,21 @@
       ],
       "platforms": [
         "bluesky",
-        "x",
-        "tiktok"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "VRChat"
-          ]
-        },
-        "tiktok": {
-          "tags": [
-            "furry",
-            "furrytiktok",
-            "VRChat",
-            "pup"
           ]
         }
       }
@@ -216,10 +279,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "TikTokLive"
@@ -238,10 +309,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "TikTokLive"
@@ -259,8 +338,25 @@
         "furryfandom"
       ],
       "platforms": [
-        "bluesky"
-      ]
+        "bluesky",
+        "telegram",
+        "discord",
+        "reddit"
+      ],
+      "variants": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
+          "tags": [
+            "furry",
+            "furryfandom"
+          ]
+        }
+      }
     },
     {
       "id": "wed-1230-afternoon",
@@ -273,20 +369,20 @@
       ],
       "platforms": [
         "bluesky",
-        "x",
-        "tiktok"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
-          "tags": [
-            "furry",
-            "pup"
-          ]
+        "discord": {
+          "tags": []
         },
-        "tiktok": {
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
-            "furrytiktok",
             "pup"
           ]
         }
@@ -303,10 +399,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "TikTokLive"
@@ -325,10 +429,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "TikTokLive"
@@ -346,10 +458,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry"
           ]
@@ -367,10 +487,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "VRChat"
@@ -389,21 +517,21 @@
       ],
       "platforms": [
         "bluesky",
-        "x",
-        "tiktok"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "NewYear"
-          ]
-        },
-        "tiktok": {
-          "tags": [
-            "furry",
-            "furrytiktok",
-            "pup"
           ]
         }
       }
@@ -419,10 +547,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "NewYearsEve"
@@ -441,10 +577,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "HappyNewYear"
@@ -463,10 +607,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "HappyNewYear"
@@ -485,10 +637,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "TikTokLive"
@@ -507,22 +667,21 @@
       ],
       "platforms": [
         "bluesky",
-        "x",
-        "tiktok"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "VRChat"
-          ]
-        },
-        "tiktok": {
-          "tags": [
-            "furry",
-            "furrytiktok",
-            "VRChat",
-            "pup"
           ]
         }
       }
@@ -538,10 +697,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "TikTokLive"
@@ -560,10 +727,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "TikTokLive"
@@ -581,10 +756,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry"
           ]
@@ -602,10 +785,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "pup"
@@ -624,10 +815,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "VRChat"
@@ -646,22 +845,21 @@
       ],
       "platforms": [
         "bluesky",
-        "x",
-        "tiktok"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "VRChat"
-          ]
-        },
-        "tiktok": {
-          "tags": [
-            "furry",
-            "furrytiktok",
-            "VRChat",
-            "pup"
           ]
         }
       }
@@ -676,11 +874,19 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "at": "2027-01-02T21:00",
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "VRChat"
@@ -698,10 +904,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry"
           ]
@@ -719,10 +933,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "furryfandom"
@@ -741,21 +963,21 @@
       ],
       "platforms": [
         "bluesky",
-        "x",
-        "tiktok"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "furryfandom"
-          ]
-        },
-        "tiktok": {
-          "tags": [
-            "furry",
-            "furrytiktok",
-            "pup"
           ]
         }
       }
@@ -771,10 +993,18 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "TikTokLive"
@@ -792,11 +1022,19 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "telegram",
+        "discord",
+        "reddit"
       ],
       "at": "2027-01-03T21:00",
       "variants": {
-        "x": {
+        "discord": {
+          "tags": []
+        },
+        "reddit": {
+          "tags": []
+        },
+        "telegram": {
           "tags": [
             "furry",
             "pup"

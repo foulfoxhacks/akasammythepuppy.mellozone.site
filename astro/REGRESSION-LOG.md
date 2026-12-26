@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Restricted section: after-dark Bluesky feed and 18+ profile links — 2026-12-26
+
+- New Feeder source type `bluesky` (`feeder.js` `blueskyItems`): `app.bsky.feed.getAuthorFeed` on public.api.bsky.app, with no login and `posts_no_replies`. Reposts are left out unless `reposts` is set. Any of the labels `porn`, `sexual`, `nudity` or `graphic-media` on the post, record or author makes the item NSFW whatever the source says, and `nsfw: always` marks every post NSFW. Preset "After dark Bluesky (@pupsammyafterdark)". The console source form gains Bluesky handle and reposts fields. Checked live: the account's posts come back logged out, each labelled `porn`.
+- `restricted.js`: config `links` (up to 12, https only), shown on the section page only, never on the sign-in page. They default to the after-dark Bluesky, Pornhub and Murrtube profiles Sammy gave. The console page edits them and sends them back on every save. Found while writing it: the save didn't include links, so each save would have reset them to the defaults. The console test now holds it.
+- Twikit, twscrape and Scweet were declined: they sign in to X with account cookies through X's internal API.
+- Checks: `test-restricted.mjs` 7/7, `test-feeder.mjs` 11/11. Site build ok, audit passed (278 pages), `test:built` 4394/4394, `test:worker` 563/564 and `test:delivery` 342/343, each with its Windows-only failure. Console: `test:unit` 68/68, build ok, `test:built` 115/115, `wrangler deploy --dry-run` ok.
+
 ## Autopost: Discord, Telegram and Reddit on every post — 2026-12-26
 
 - Sammy reported that the 09:00 post reached Bluesky only. The cause: no post in `2026-12-21.json` or `2026-12-28.json` listed `discord`, `telegram` or `reddit`, though `DISCORD_AUTOPOST_WEBHOOK`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHANNEL` are saved (console keys) and `REDDIT_PUSH_SECRET` is set. Every post in those weeks and the draft `2027-01-04.json` now lists all three, with variants: Discord and Reddit no tags, Telegram up to two. The already-sent 09:00 post goes to the new platforms in the next run, within its 3-hour late limit.

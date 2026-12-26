@@ -152,3 +152,31 @@ test('the daily summary is posted once per day', async () => {
   assert.match(await sendDailySummary(e, NOW + 3600000, fakes), /already sent/);
   assert.equal(SITE_JOBS.find((job) => job.name === 'restricted-summary')?.everyMinutes, 60);
 });
+
+test('the 18+ profile links show only inside the section, and are checked', async () => {
+  const e = env();
+  const value = await signPass(e, {uid: '111111111111111111', exp: NOW + 1e6});
+  const inside = await (await restrictedRequest(get(BASE, `${PASS_COOKIE}=${value}`), e, {}, {now: NOW})).text();
+  assert.match(inside, /href="https:\/\/www\.pornhub\.com\/model\/pup-sammy"/);
+  assert.match(inside, /href="https:\/\/murrtube\.net\/pupsammyafterdark"/);
+  assert.match(inside, /pupsammyafterdark\.bsky\.social/);
+  const gate = await (await restrictedRequest(get(BASE), e, {}, {now: NOW})).text();
+  assert.ok(!gate.includes('pornhub') && !gate.includes('murrtube'), 'never on the sign-in page');
+  assert.match(checkConfig({...DEFAULT_CONFIG, links: [{label: 'x', url: 'javascript:alert(1)'}]}).errors.join(' '), /needs a name and an https address/);
+  assert.deepEqual(checkConfig({...DEFAULT_CONFIG, links: []}).config.links, []);
+});
+
+test('the after-dark Bluesky feeds the restricted section: own posts only, adult labels kept NSFW', async () => {
+  const { blueskyItems, checkFeederConfig: check } = await import('../worker/src/feeder.js');
+  const {config} = check({sources: [{id: 'ad', type: 'bluesky', handle: '@pupsammyafterdark.bsky.social', nsfw: 'never'}]});
+  const source = config.sources[0];
+  assert.equal(source.handle, 'pupsammyafterdark.bsky.social');
+  const entry = (rkey, extra = {}) => ({post: {uri: `at://did:plc:abc/app.bsky.feed.post/${rkey}`, author: {handle: 'pupsammyafterdark.bsky.social'}, record: {text: `post ${rkey}`, createdAt: '2026-12-20T11:00:00Z'}, labels: [{val: 'porn'}], embed: {$type: 'app.bsky.embed.images#view', images: [{fullsize: 'https://cdn.bsky.app/img/a.jpg', alt: 'pup'}]}}, ...extra});
+  const items = blueskyItems({feed: [entry('1'), entry('2', {reason: {$type: 'app.bsky.feed.defs#reasonRepost'}}), {post: {...entry('3').post, labels: []}}]}, source);
+  assert.deepEqual(items.map((item) => item.key), ['bsky:at://did:plc:abc/app.bsky.feed.post/1', 'bsky:at://did:plc:abc/app.bsky.feed.post/3']);
+  assert.equal(items[0].nsfw, true, 'labelled adult is NSFW even when the source says SFW');
+  assert.equal(items[1].nsfw, false);
+  assert.equal(items[0].url, 'https://bsky.app/profile/pupsammyafterdark.bsky.social/post/1');
+  assert.equal(items[0].image, 'https://cdn.bsky.app/img/a.jpg');
+  assert.match(check({sources: [{type: 'bluesky', handle: 'not a handle'}]}).errors.join(' '), /Bluesky account is its handle/);
+});

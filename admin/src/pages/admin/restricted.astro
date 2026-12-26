@@ -23,7 +23,11 @@ if (Astro.request.method === 'POST') {
     const ids = form.getAll('roleId').map(String);
     const labels = form.getAll('roleLabel').map(String);
     const roles = ids.map((id, index) => ({ id: id.trim(), label: labels[index] ?? '' })).filter((role) => role.id && !form.getAll('remove').includes(role.id));
-    body = { action, config: { open: form.get('open') === '1', log: form.get('log') === '1', clientId: field(form, 'clientId'), guildId: field(form, 'guildId'), sessionHours: Number(field(form, 'sessionHours')), roles } };
+    const linkLabels = form.getAll('linkLabel').map(String);
+    const linkUrls = form.getAll('linkUrl').map(String);
+    const dropped = form.getAll('removeLink').map(String);
+    const links = linkUrls.map((url, index) => ({ label: (linkLabels[index] ?? '').trim(), url: url.trim() })).filter((link, index) => (link.label || link.url) && !dropped.includes(String(index)));
+    body = { action, config: { open: form.get('open') === '1', log: form.get('log') === '1', clientId: field(form, 'clientId'), guildId: field(form, 'guildId'), sessionHours: Number(field(form, 'sessionHours')), roles, links } };
   } else if (action === 'test-log' || action === 'clear-feed') {
     body = { action };
   }
@@ -106,6 +110,26 @@ const totals = (data?.stats ?? []).reduce((sum, day) => ({ attempts: sum.attempt
                 <tr>
                   <td data-label="Name"><input type="text" name="roleLabel" maxlength="60" placeholder="New role name" aria-label="New role name" /></td>
                   <td data-label="Role ID"><input type="text" name="roleId" inputmode="numeric" pattern="\d{17,20}" placeholder="Add a role ID" aria-label="New role ID" /></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table></div>
+          </fieldset>
+          <fieldset>
+            <legend>Your 18+ profiles (shown only inside the section)</legend>
+            <div class="table-wrap"><table>
+              <thead><tr><th scope="col">Name</th><th scope="col">Address</th><th scope="col">Remove</th></tr></thead>
+              <tbody>
+                {(config.links ?? []).map((link, index) => (
+                  <tr>
+                    <td data-label="Name"><input type="text" name="linkLabel" value={link.label} maxlength="40" aria-label={`Name for ${link.url}`} /></td>
+                    <td data-label="Address"><input type="url" name="linkUrl" value={link.url} aria-label="Address" /></td>
+                    <td data-label="Remove"><label class="check"><input type="checkbox" name="removeLink" value={String(index)} /> Remove</label></td>
+                  </tr>
+                ))}
+                <tr>
+                  <td data-label="Name"><input type="text" name="linkLabel" maxlength="40" placeholder="New link name" aria-label="New link name" /></td>
+                  <td data-label="Address"><input type="url" name="linkUrl" placeholder="https://" aria-label="New link address" /></td>
                   <td></td>
                 </tr>
               </tbody>

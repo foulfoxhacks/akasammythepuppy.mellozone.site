@@ -4616,6 +4616,41 @@
           "WebSite"
         ]
       },
+      "/changelog/restricted-feed-bluesky/": {
+        "title": "Restricted section: an after-dark feed and profile links",
+        "description": "The 18+ restricted section now fills itself from Sammy's after-dark Bluesky, and lists Sammy's 18+ profiles, only for verified members.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/restricted-feed-bluesky/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/restricted-feed-bluesky/ [en-US]",
+          "https://akasammythepuppy.me/changelog/restricted-feed-bluesky/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/restricted-feed-bluesky/",
+        "ogTitle": "Restricted section: an after-dark feed and profile links",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/restricted-section/": {
         "title": "An 18+ restricted section for age-verified Discord members",
         "description": "The restricted section lets in members of Sammy's Discord server who hold an age-verified role, checked on the site's own server, and logs each verification.",
@@ -13938,6 +13973,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/restore-home-layout/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/restricted-feed-bluesky/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

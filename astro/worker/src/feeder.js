@@ -42,7 +42,7 @@ const MASK = '••••';
 /** Tags that mark a character as a minor. Never taken, from any source, whatever the filters say. */
 export const BLOCKED_TAGS = Object.freeze(['young', 'cub', 'loli', 'shota', 'lolicon', 'shotacon', 'child', 'children', 'toddler', 'baby', 'infant', 'underage', 'minor', 'teen', 'teenager', 'preteen', 'adolescent', 'kid']);
 
-export const SOURCE_TYPES = {own: 'Sammy’s own posts (the social feed)', x: 'Sammy’s X posts (the X source chosen in Settings)', e621: 'e621', rss: 'RSS or Atom feed'};
+export const SOURCE_TYPES = {own: 'Sammy’s own posts (the social feed)', x: 'Sammy’s X posts (the X source chosen in Settings)', bluesky: 'A Bluesky account (public posts)', e621: 'e621', rss: 'RSS or Atom feed'};
 export const DESTINATION_TYPES = {discord: 'Discord webhook', telegram: 'Telegram chat', reddit: 'Subreddit (Reddit app)', webhook: 'Webhook (JSON)', restricted: 'Restricted section (my site, 18+)', bluesky: 'Bluesky (main account)', x: 'X (main account)'};
 const SFW_ONLY = new Set(['bluesky', 'x']);
 const SECRET_TARGETS = new Set(['discord', 'webhook']);
@@ -58,7 +58,8 @@ export const PRESETS = Object.freeze([
   {label: 'e621 popular (safe)', type: 'e621', tags: 'order:score', ratings: ['s'], minScore: 100},
   {label: 'e621 popular (explicit)', type: 'e621', tags: 'order:score', ratings: ['e'], minScore: 200},
   {label: 'My posts', type: 'own'},
-  {label: 'My X posts (@akasammythepup)', type: 'x'}
+  {label: 'My X posts (@akasammythepup)', type: 'x'},
+  {label: 'After dark Bluesky (@pupsammyafterdark)', type: 'bluesky', handle: 'pupsammyafterdark.bsky.social', nsfw: 'always'}
 ]);
 
 export const DEFAULT_TEMPLATES = {
@@ -117,6 +118,13 @@ function cleanSource(raw, errors, index) {
     source.url = publicHttps(raw.url);
     if (!source.url) errors.push(`${where}: the feed needs a public https address.`);
     source.nsfw = RSS_NSFW.includes(raw.nsfw) ? raw.nsfw : 'never';
+  }
+  if (type === 'bluesky') {
+    source.handle = String(raw.handle ?? '').trim().replace(/^@/, '').replace(/^https:\/\/bsky\.app\/profile\//, '').replace(/\/.*$/, '').toLowerCase();
+    if (!BLUESKY_ACTOR.test(source.handle)) errors.push(`${where}: the Bluesky account is its handle, like name.bsky.social.`);
+    // Posts Bluesky labels adult are always NSFW; "always" marks every post NSFW (an after-dark account).
+    source.nsfw = raw.nsfw === 'always' ? 'always' : 'labels';
+    source.reposts = raw.reposts === true || raw.reposts === 'true' || raw.reposts === '1';
   }
   if (type === 'e621') {
     source.tags = list(raw.tags, 20).filter((tag) => /^[^\s]{1,60}$/.test(tag)).join(' ');
@@ -272,6 +280,29 @@ export function ownItems(feed, source) {
   }).filter(Boolean);
 }
 
+const BLUESKY_ACTOR = /^(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}|did:plc:[a-z2-7]{24})$/;
+export const BLUESKY_ADULT = ['porn', 'sexual', 'nudity', 'graphic-media'];
+
+/** A Bluesky account's posts from app.bsky.feed.getAuthorFeed (public, no login). */
+export function blueskyItems(body, source) {
+  const feed = Array.isArray(body?.feed) ? body.feed : [];
+  return feed.map((entry) => {
+    const post = entry?.post;
+    if (!post?.uri || (entry.reason && !source.reposts)) return null;
+    const rkey = String(post.uri).split('/').pop();
+    const handle = String(post.author?.handle ?? source.handle);
+    const labels = [...(post.labels ?? []), ...(post.record?.labels?.values ?? []), ...(post.author?.labels ?? [])].map((label) => String(label?.val ?? ''));
+    const adult = labels.some((label) => BLUESKY_ADULT.includes(label));
+    const embed = post.embed?.media ?? post.embed ?? {};
+    const photo = embed.images?.[0];
+    const image = publicHttps(photo?.fullsize ?? photo?.thumb ?? embed.thumbnail ?? embed.external?.thumb ?? '');
+    const words = text(post.record?.text, 500);
+    const tags = [...new Set([...words.matchAll(/#(\w{1,60})/g)].map((match) => match[1].toLowerCase()))];
+    const stamp = Date.parse(post.record?.createdAt ?? post.indexedAt);
+    return {key: `bsky:${post.uri}`, sourceId: source.id, own: !entry.reason, title: text(words.split('\n')[0], 300) || `New post from @${handle}`, text: words, url: `https://bsky.app/profile/${handle}/post/${rkey}`, image, imageAlt: text(photo?.alt ?? '', 400), tags: ['bluesky', ...tags], rating: adult || source.nsfw === 'always' ? 'e' : 's', nsfw: adult || source.nsfw === 'always', published: Number.isFinite(stamp) ? new Date(stamp).toISOString() : null, credit: `@${handle}`, score: Number(post.likeCount) || 0};
+  }).filter(Boolean);
+}
+
 /**
  * Sammy's own X posts from an FxEmbed answer (/2/profile/<handle>/statuses). Always SFW: a post X
  * marks possibly sensitive, a repost or a post by anyone else is left out, never relabelled.
@@ -312,6 +343,14 @@ export async function fetchSource(env, source, {fetchJson, fetchFeed, readOwn} =
       return e621Items(fetchJson ? await fetchJson(url, headers) : JSON.parse(await getText(url, {headers: {accept: 'application/json', ...headers}})), source);
     } catch (failure) {
       throw new Error(`e621: ${String(failure?.message ?? failure).replaceAll(key || '\u0000', '[key]').slice(0, 120)}`);
+    }
+  }
+  if (source.type === 'bluesky') {
+    const url = `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(source.handle)}&filter=posts_no_replies&limit=50`;
+    try {
+      return blueskyItems(fetchJson ? await fetchJson(url, {}) : JSON.parse(await getText(url, {headers: {accept: 'application/json'}})), source);
+    } catch (failure) {
+      throw new Error(`Bluesky (@${source.handle}): ${String(failure?.message ?? failure).slice(0, 120)}`);
     }
   }
   if (source.type === 'x') {

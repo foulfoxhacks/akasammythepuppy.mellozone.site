@@ -47,8 +47,11 @@ export const DEFAULT_CONFIG = Object.freeze({
   guildId: '1483048984745345099',
   roles: [{id: '1483057034969485437', label: 'Age verified'}, {id: '1483089623570845787', label: 'Age verified (second role)'}],
   sessionHours: 12,
-  log: true
+  log: true,
+  // Sammy's 18+ profiles, shown only inside the section.
+  links: [{label: 'After dark Bluesky', url: 'https://bsky.app/profile/pupsammyafterdark.bsky.social'}, {label: 'Pornhub', url: 'https://www.pornhub.com/model/pup-sammy'}, {label: 'Murrtube', url: 'https://murrtube.net/pupsammyafterdark'}]
 });
+export const MAX_LINKS = 12;
 
 export const REASONS = {
   passed: 'Let in',
@@ -120,8 +123,10 @@ export function checkConfig(raw) {
   for (const role of roles) if (!SNOWFLAKE.test(role.id)) errors.push(`${role.label || 'A role'}: the role ID is a long number (Server Settings, Roles, right-click, Copy Role ID).`);
   const unique = [...new Map(roles.filter((role) => SNOWFLAKE.test(role.id)).map((role) => [role.id, {...role, label: role.label || 'Allowed role'}])).values()];
   if (!unique.length) errors.push('Allow at least one role.');
+  const links = (Array.isArray(input.links) ? input.links : []).slice(0, MAX_LINKS).map((link) => ({label: String(link?.label ?? '').replace(/\s+/g, ' ').trim().slice(0, 40), url: String(link?.url ?? '').trim()})).filter((link) => link.label || link.url);
+  for (const link of links) if (!/^https:\/\/[^\s"'<>]+$/.test(link.url) || !link.label) errors.push(`${link.label || link.url}: a link needs a name and an https address.`);
   const hours = Number(input.sessionHours);
-  const config = {open: input.open !== false && input.open !== 'false', clientId, guildId, roles: unique, sessionHours: Number.isInteger(hours) && hours >= 1 && hours <= 168 ? hours : 12, log: input.log !== false && input.log !== 'false'};
+  const config = {open: input.open !== false && input.open !== 'false', clientId, guildId, roles: unique, sessionHours: Number.isInteger(hours) && hours >= 1 && hours <= 168 ? hours : 12, log: input.log !== false && input.log !== 'false', links: input.links === undefined ? structuredClone(DEFAULT_CONFIG.links) : links};
   return {config, errors};
 }
 
@@ -234,9 +239,10 @@ export function renderItem(item) {
   ].join('');
 }
 
-export function sectionPage(feed, pass) {
+export function sectionPage(feed, pass, links = []) {
+  const profiles = links.length ? `<nav class="records-lede" aria-label="Sammy’s 18+ profiles">${links.map((link) => `<a href="${escape(link.url)}" rel="noopener nofollow">${escape(link.label)}</a>`).join(' · ')}</nav>` : '';
   const list = feed.length ? feed.map(renderItem).join('') : '<li class="records-row"><p class="records-main">Nothing here yet.</p></li>';
-  return `${PAGE_HEAD('Restricted section')}<header class="records-head"><p class="flow-eyebrow">18+ only</p><h1>Restricted section</h1><p class="records-lede">Signed in with Discord until ${escape(new Date(pass.exp).toISOString().slice(11, 16))} UTC, or until you close your browser. <a href="/restricted/logout" rel="nofollow">Sign out</a></p></header><section class="flow-section"><ol class="records-list">${list}</ol></section>${PAGE_FOOT}`;
+  return `${PAGE_HEAD('Restricted section')}<header class="records-head"><p class="flow-eyebrow">18+ only</p><h1>Restricted section</h1><p class="records-lede">Signed in with Discord until ${escape(new Date(pass.exp).toISOString().slice(11, 16))} UTC, or until you close your browser. <a href="/restricted/logout" rel="nofollow">Sign out</a></p>${profiles}</header><section class="flow-section"><ol class="records-list">${list}</ol></section>${PAGE_FOOT}`;
 }
 
 // ---------------------------------------------------------------------------- the feed
@@ -281,7 +287,7 @@ export async function restrictedRequest(request, env, ctx = {}, {now = Date.now(
 
   if (url.pathname === BASE) {
     const pass = config.open ? await readPass(env, readCookie(request, PASS_COOKIE), now) : null;
-    if (pass) return html(sectionPage(await readFeed(env), pass));
+    if (pass) return html(sectionPage(await readFeed(env), pass, config.links));
     return html(gatePage({reason: url.searchParams.get('result') ?? '', ref: (url.searchParams.get('ref') ?? '').replace(/[^a-f0-9]/g, '').slice(0, 12), configured, open: config.open}), 200);
   }
   if (url.pathname === '/restricted/logout') return redirect(BASE, [cookie(PASS_COOKIE, '', 0)]);

@@ -27,7 +27,7 @@ if (Astro.request.method === 'POST') {
   let body = null;
   if (action === 'run') body = { action, run: { paused: form.get('paused') === '1', maxPerRun: field(form, 'maxPerRun'), maxAgeHours: field(form, 'maxAgeHours'), dedupeDays: field(form, 'dedupeDays') } };
   else if (action === 'pause' || action === 'resume') body = { action: 'run', run: { paused: action === 'pause' } };
-  else if (action === 'source') body = { action, intent, item: { id, label: field(form, 'label'), type: field(form, 'type'), enabled: form.get('enabled') === '1', url: field(form, 'url'), nsfw: field(form, 'nsfw'), tags: field(form, 'tags'), ratings: form.getAll('ratings').map(String), minScore: field(form, 'minScore'), filters: filtersFrom(form) } };
+  else if (action === 'source') body = { action, intent, item: { id, label: field(form, 'label'), type: field(form, 'type'), enabled: form.get('enabled') === '1', url: field(form, 'url'), handle: field(form, 'handle'), reposts: form.get('reposts') === '1', nsfw: field(form, 'nsfw'), tags: field(form, 'tags'), ratings: form.getAll('ratings').map(String), minScore: field(form, 'minScore'), filters: filtersFrom(form) } };
   else if (action === 'destination') body = { action, intent, item: { id, label: field(form, 'label'), type: field(form, 'type'), target: field(form, 'target'), audience: field(form, 'audience'), enabled: form.get('enabled') === '1', embeds: form.get('embeds') === '1', template: field(form, 'template'), filters: filtersFrom(form), schedule: { times: field(form, 'times'), everyMinutes: field(form, 'everyMinutes'), maxPerDay: field(form, 'maxPerDay'), perSlot: field(form, 'perSlot'), days: form.getAll('days').map(String), quietStart: field(form, 'quietStart'), quietEnd: field(form, 'quietEnd'), ownShare: field(form, 'ownShare') } } };
   else if (action === 'route') body = { action, intent, item: { id, label: field(form, 'label'), enabled: form.get('enabled') === '1', sources: form.getAll('sources').map(String), destinations: form.getAll('destinations').map(String) } };
   else if (action === 'preset') body = { action: 'source', intent: 'save', item: JSON.parse(field(form, 'preset') || '{}') };
@@ -255,7 +255,11 @@ const targetHelp = { discord: 'The channel’s webhook address (Channel settings
               </div>
               <div class="grid grid-3">
                 <label class="field"><span>Feed address (RSS or Atom)</span><input type="url" name="url" value={item?.url ?? ''} placeholder="https://" /></label>
-                <label class="field"><span>Feed content is</span><select name="nsfw"><option value="never" selected={item?.nsfw !== 'always'}>SFW</option><option value="always" selected={item?.nsfw === 'always'}>NSFW</option></select></label>
+                <label class="field"><span>Feed content is</span><select name="nsfw"><option value="never" selected={item?.nsfw !== 'always'}>SFW (Bluesky: NSFW only when labelled adult)</option><option value="always" selected={item?.nsfw === 'always'}>NSFW</option></select></label>
+              </div>
+              <div class="grid grid-3">
+                <label class="field"><span>Bluesky handle</span><input type="text" name="handle" value={item?.handle ?? ''} placeholder="name.bsky.social" /></label>
+                <label class="check"><input type="checkbox" name="reposts" value="1" checked={Boolean(item?.reposts)} /> Bluesky: include reposts</label>
               </div>
               <div class="grid grid-3">
                 <label class="field"><span>e621 search tags</span><input type="text" name="tags" value={item?.tags ?? ''} placeholder="order:score canine" /></label>

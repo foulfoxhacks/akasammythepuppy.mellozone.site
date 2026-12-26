@@ -168,7 +168,7 @@ async function site(request) {
     weeks: [{ week: '2027-01-04', status: 'draft', sha: 'week-sha', problems: [], posts: [{ id: 'mon-0104-night', at: '2027-01-04T21:00', text: 'goodnight pack', tags: ['furry'], platforms: ['bluesky', 'discord'], log: {}, past: false }] }]
   });
   if (route === 'GET /restricted') return answer({
-    config: { open: true, clientId: '1586350974426153092', guildId: '1483048984745345099', roles: [{ id: '1483057034969485437', label: 'Age verified' }], sessionHours: 12, log: true },
+    config: { open: true, clientId: '1586350974426153092', guildId: '1483048984745345099', roles: [{ id: '1483057034969485437', label: 'Age verified' }], sessionHours: 12, log: true, links: [{ label: 'Murrtube', url: 'https://murrtube.net/pupsammyafterdark' }] },
     redirectUri: 'https://akasammythepuppy.me/restricted/callback', scopes: 'identify guilds.members.read',
     reasons: { passed: 'Let in', 'no-role': 'Missing an allowed role' },
     ready: { clientSecret: true, logWebhook: true, passKey: true, passKeySource: 'derived from ADMIN_SESSION_KEY' },
@@ -735,11 +735,12 @@ test('The restricted section page shows setup by name, edits the server and role
   assert.match(page, /value="1483057034969485437"/);
   assert.match(page, /3 attempts, 2 let in\. 4 items/);
   calls.length = 0;
-  const saved = await post('/admin/restricted', [['do', 'save'], ['clientId', '1586350974426153092'], ['guildId', '1483048984745345099'], ['sessionHours', '6'], ['roleId', '1483057034969485437'], ['roleLabel', 'Age verified'], ['roleId', '1483089623570845787'], ['roleLabel', 'Second'], ['open', '1'], ['log', '1'], ['_csrf', ME().csrf]]);
+  const saved = await post('/admin/restricted', [['do', 'save'], ['clientId', '1586350974426153092'], ['guildId', '1483048984745345099'], ['sessionHours', '6'], ['roleId', '1483057034969485437'], ['roleLabel', 'Age verified'], ['roleId', '1483089623570845787'], ['roleLabel', 'Second'], ['linkLabel', 'Murrtube'], ['linkUrl', 'https://murrtube.net/pupsammyafterdark'], ['linkLabel', ''], ['linkUrl', ''], ['open', '1'], ['log', '1'], ['_csrf', ME().csrf]]);
   assert.equal(saved.status, 303);
   const body = calls.find((call) => call.path === '/restricted/change').body;
   assert.deepEqual(body.config.roles, [{ id: '1483057034969485437', label: 'Age verified' }, { id: '1483089623570845787', label: 'Second' }]);
   assert.equal(body.config.sessionHours, 6);
+  assert.deepEqual(body.config.links, [{ label: 'Murrtube', url: 'https://murrtube.net/pupsammyafterdark' }], 'links are sent back, so a save never resets them');
   const removed = await post('/admin/restricted', { do: 'save', clientId: '1586350974426153092', guildId: '1483048984745345099', roleId: '1483057034969485437', roleLabel: 'Age verified', remove: '1483057034969485437', _csrf: ME().csrf });
   assert.equal(removed.status, 400);
   assert.match(await removed.text(), /Allow at least one role\./);

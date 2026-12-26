@@ -35,6 +35,7 @@ export const GROUPS = [
     {href: '/admin/alerts', label: 'Live alerts', permission: 'settings:read:all'},
     {href: '/admin/social', label: 'Social feed', permission: 'settings:read:all'},
     {href: '/admin/autopost', label: 'Autopost', permission: 'content:read:all'},
+    {href: '/admin/autopost/feeder', label: 'Feeder', permission: 'content:read:all'},
     {href: '/admin/audience', label: 'Audience', permission: 'settings:read:all'}
   ]},
   {label: 'Status and alerts', items: [

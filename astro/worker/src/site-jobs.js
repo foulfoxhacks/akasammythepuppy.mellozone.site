@@ -43,6 +43,7 @@ import { googleStatus, refreshGoogle, inspectSitemapBatch } from './google-repor
 import { recordSeoSnapshot } from './seo-history.js';
 import { LINK_JOB, runLinkCheck } from './seo-links.js';
 import { runAutopost } from './autopost.js';
+import { runFeeder } from './feeder.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 import { recordJobHeartbeat } from './status-monitor.js';
 import { runInboxRetention } from './forms.js';
@@ -240,6 +241,12 @@ export const SITE_JOBS = [
   {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now), heartbeat: 'creator-seo-sync'},
   {name: 'seo-links', everyMinutes: LINK_JOB.everyMinutes, run: (env, now) => runLinkCheck(env, now)},
   {name: 'autopost', everyMinutes: 5, run: (env, now) => runAutopost(env, now), heartbeat: 'creator-autopost'},
+  // The Feeder (feeder.js): starts paused; its schedule decides what each destination is due.
+  {name: 'feeder', everyMinutes: 5, run: async (env, now) => {
+    const result = await runFeeder(env, now);
+    if (!result.ok) throw new Error([result.detail, ...(result.problems ?? [])].join(' ').slice(0, 200));
+    return result.detail;
+  }},
   {name: 'inbox-retention', everyMinutes: 24 * 60, run: (env, now) => runInboxRetention(env, now)}
 ];
 

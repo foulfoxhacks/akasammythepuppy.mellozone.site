@@ -127,11 +127,12 @@ export function redditTitle(text) {
 }
 
 /** Autopost's Reddit sender: queues the post for the app. Returns '' (the address comes later). */
-export async function queueRedditPost(env, post, body) {
+export async function queueRedditPost(env, post, body, {subreddit, url, nsfw} = {}) {
   const outbox = await readOutbox(env);
   if (!outbox.some((item) => item.id === post.id)) {
     if (outbox.length >= MAX_OUTBOX) throw new Error('The Reddit queue is full: the Reddit app hasn’t collected posts lately.');
-    outbox.push({id: post.id, title: redditTitle(post.text), text: body});
+    // From the Feeder: which subreddit, a link to post, and the NSFW flag. Autopost sends none of them.
+    outbox.push({id: post.id, title: redditTitle(post.text), text: body, ...(subreddit ? {subreddit} : {}), ...(url ? {url} : {}), ...(nsfw ? {nsfw: true} : {})});
     await env.FEEDS.put(REDDIT_OUTBOX_KEY, JSON.stringify(outbox));
   }
   return '';

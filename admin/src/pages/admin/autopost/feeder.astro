@@ -1,0 +1,322 @@
+---
+// The Feeder: sources, destinations, routes, schedules, composed posts, dry runs and the run log,
+// all kept and run by the site Worker (astro/worker/src/feeder.js) through its backend. Secret
+// destination addresses (Discord and generic webhooks) only ever come back masked.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendAnswer } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { WEEKDAY_LABELS } from '../../../lib/autopost.js';
+
+const identity = Astro.locals.identity;
+let message = Astro.url.searchParams.get('message');
+let error = null;
+let errors = null;
+let result = null;
+let typedJson = null;
+
+const field = (form, name) => String(form.get(name) ?? '');
+const filtersFrom = (form) => ({ requireAll: field(form, 'requireAll'), requireAny: field(form, 'requireAny'), exclude: field(form, 'exclude'), wordsIn: field(form, 'wordsIn'), wordsOut: field(form, 'wordsOut') });
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = field(form, 'do');
+  const intent = field(form, 'intent');
+  const id = field(form, 'id');
+  let body = null;
+  if (action === 'run') body = { action, run: { paused: form.get('paused') === '1', maxPerRun: field(form, 'maxPerRun'), maxAgeHours: field(form, 'maxAgeHours'), dedupeDays: field(form, 'dedupeDays') } };
+  else if (action === 'pause' || action === 'resume') body = { action: 'run', run: { paused: action === 'pause' } };
+  else if (action === 'source') body = { action, intent, item: { id, label: field(form, 'label'), type: field(form, 'type'), enabled: form.get('enabled') === '1', url: field(form, 'url'), nsfw: field(form, 'nsfw'), tags: field(form, 'tags'), ratings: form.getAll('ratings').map(String), minScore: field(form, 'minScore'), filters: filtersFrom(form) } };
+  else if (action === 'destination') body = { action, intent, item: { id, label: field(form, 'label'), type: field(form, 'type'), target: field(form, 'target'), audience: field(form, 'audience'), enabled: form.get('enabled') === '1', template: field(form, 'template'), filters: filtersFrom(form), schedule: { times: field(form, 'times'), everyMinutes: field(form, 'everyMinutes'), maxPerDay: field(form, 'maxPerDay'), perSlot: field(form, 'perSlot'), days: form.getAll('days').map(String), quietStart: field(form, 'quietStart'), quietEnd: field(form, 'quietEnd'), ownShare: field(form, 'ownShare') } } };
+  else if (action === 'route') body = { action, intent, item: { id, label: field(form, 'label'), enabled: form.get('enabled') === '1', sources: form.getAll('sources').map(String), destinations: form.getAll('destinations').map(String) } };
+  else if (action === 'preset') body = { action: 'source', intent: 'save', item: JSON.parse(field(form, 'preset') || '{}') };
+  else if (['preview', 'dry', 'now', 'message'].includes(action)) body = { action, id, ignoreSchedule: form.get('asScheduled') !== '1' };
+  else if (action === 'post') body = { action, intent, id, post: { title: field(form, 'title'), text: field(form, 'text'), url: field(form, 'url'), image: field(form, 'image'), tags: field(form, 'tags'), destinations: form.getAll('destinations').map(String), at: field(form, 'at'), nsfw: form.get('nsfw') === '1' } };
+  else if (action === 'json') {
+    typedJson = field(form, 'json');
+    try { body = { action: 'save', config: JSON.parse(typedJson) }; } catch { error = 'That isn’t valid JSON. Check it and save again.'; Astro.response.status = 400; }
+  }
+  if (body) {
+    const { status, data } = await backendAnswer(env, Astro.request, '/feeder/change', { method: 'POST', body });
+    const reads = ['preview', 'dry'].includes(action);
+    if (status === 200 && (data?.ok || reads || action === 'message' || action === 'now')) {
+      result = { action, ...data };
+      // Saves, real runs, sends and deletes are audited; previews and dry runs change nothing.
+      Astro.locals.audit = reads ? false : { action: `feeder.${action}${intent ? `.${intent}` : ''}`, target: `feeder/${id || action}`, detail: { ok: Boolean(data?.ok) } };
+      if (!reads && !['message', 'now'].includes(action) && !(action === 'post' && intent === 'send')) {
+        return Astro.redirect(`/admin/autopost/feeder?message=${encodeURIComponent(data?.text ?? 'Saved.')}#${action}s`, 303);
+      }
+    } else {
+      Astro.locals.audit = false;
+      errors = data?.errors ?? null;
+      error = data?.text ?? 'The site Worker couldn’t be reached, so nothing was saved.';
+      Astro.response.status = status >= 400 && status < 500 ? status : 502;
+    }
+  } else if (!error) {
+    error = 'That change wasn’t recognised.';
+    Astro.response.status = 400;
+    Astro.locals.audit = false;
+  }
+  message = null;
+}
+
+const { status, data } = await backendAnswer(env, Astro.request, '/feeder');
+const opened = status === 200 && data?.config;
+const config = data?.config ?? { run: {}, sources: [], destinations: [], routes: [] };
+const sourceTypes = data?.types?.sources ?? {};
+const destinationTypes = data?.types?.destinations ?? {};
+const labelOf = (group, id) => config[group].find((item) => item.id === id)?.label ?? id;
+const joined = (value) => (Array.isArray(value) ? value.join(', ') : '');
+const configJson = typedJson ?? JSON.stringify(config, null, 2);
+const scheduleLine = (s) => [s.times?.length ? `at ${s.times.join(', ')}` : s.everyMinutes ? `every ${s.everyMinutes} min` : 'composed posts only', `up to ${s.maxPerDay}/day`, s.days?.length ? s.days.join(' ') : '', s.quietStart ? `quiet ${s.quietStart}–${s.quietEnd}` : '', `${s.ownShare}% yours`].filter(Boolean).join(' · ');
+const targetHelp = { discord: 'The channel’s webhook address (Channel settings → Integrations → Webhooks). Kept secret: it shows masked once saved.', telegram: 'The chat’s @username, or its numeric ID (channels start -100). Your bot must be an admin there.', reddit: 'The subreddit name, without r/. Your Reddit app must be installed there.', webhook: 'Any https address that takes a JSON POST. Kept secret: it shows masked once saved.', bluesky: 'Uses your main Bluesky account from the Keys page. SFW only.', x: 'Uses your main X account from the Keys page. SFW only.' };
+---
+<Admin title="Feeder" crumbs={[{ label: 'Engagement' }, { label: 'Autopost', href: '/admin/autopost' }, { label: 'Feeder' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Feeder</h1>
+      <p class="sub">Posts a mix of your own content and content from other sources to any destinations you set up, on each destination’s schedule. Sources are filtered, routes say which source goes where, and a dry run shows what would post before anything does.</p>
+    </div>
+  </div>
+  {error && <div class="notice bad" role="alert"><p>{error}</p>{errors && errors.length > 1 && <ul>{errors.slice(1, 6).map((item) => <li>{item}</li>)}</ul>}</div>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {result && (
+    <section class="panel" aria-labelledby="feeder-result-title">
+      <h2 id="feeder-result-title">{result.action === 'preview' ? 'Source preview' : result.action === 'dry' ? 'Dry run: nothing was sent' : result.action === 'message' ? 'Test message' : 'Run'}</h2>
+      {result.text && <p class:list={['notice', result.ok === false && 'bad']} role="status">{result.text} {result.url && <a href={result.url} rel="noopener" target="_blank">Open it</a>}</p>}
+      {result.detail && <p>{result.detail}</p>}
+      {result.action === 'preview' && result.fetched !== undefined && (
+        <p>Fetched {result.fetched}; {result.kept} passed the filters.{Object.keys(result.refused ?? {}).length > 0 && <> Refused: {Object.entries(result.refused).map(([why, n]) => `${n} ${why}`).join(', ')}.</>}</p>
+      )}
+      {(result.items ?? result.plan ?? []).length > 0 && (
+        <div class="table-wrap"><table>
+          <thead><tr>{result.plan && <th scope="col">Destination</th>}<th scope="col">Post</th><th scope="col">From</th><th scope="col">Rating</th></tr></thead>
+          <tbody>{(result.items ?? result.plan).map((row) => (
+            <tr>{result.plan && <td data-label="Destination">{row.destination}</td>}<th scope="row"><a href={row.url} rel="noopener noreferrer" target="_blank">{row.title}</a></th><td data-label="From">{row.source ?? row.credit ?? ''}{row.own && ' (yours)'}</td><td data-label="Rating">{row.nsfw ? <span class="tag bad">NSFW</span> : <span class="tag ok">SFW</span>}</td></tr>
+          ))}</tbody>
+        </table></div>
+      )}
+      {(result.skipped ?? []).length > 0 && <p class="sub">Not due: {result.skipped.map((row) => `${row.destination} (${row.why})`).join('; ')}.</p>}
+      {(result.problems ?? []).length > 0 && <ul class="notice bad">{result.problems.map((problem) => <li>{problem}</li>)}</ul>}
+    </section>
+  )}
+
+  {!opened ? (
+    <State kind="error" title="The Feeder couldn’t be opened"><p>{data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'}</p></State>
+  ) : (
+    <>
+      <section class="panel" id="runs" aria-labelledby="feeder-run-title">
+        <h2 id="feeder-run-title">Run settings</h2>
+        <p>{config.run.paused ? <span class="tag bad">Paused</span> : <span class="tag ok">Running every five minutes</span>} {config.destinations.length} destinations · {config.sources.length} sources · {config.routes.length} routes</p>
+        <div class="actions">
+          <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><button type="submit" name="do" value={config.run.paused ? 'resume' : 'pause'} class:list={[config.run.paused ? '' : 'ghost']}>{config.run.paused ? 'Resume the Feeder' : 'Pause the Feeder'}</button></form>
+          <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><button type="submit" name="do" value="dry" class="ghost">Dry run: what would post now</button></form>
+          <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="asScheduled" value="1" /><button type="submit" name="do" value="dry" class="ghost">Dry run on the schedule</button></form>
+          <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><button type="submit" name="do" value="now" class="ghost" disabled={config.run.paused}>Run now</button></form>
+        </div>
+        <form method="post" class="stack spaced">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="paused" value={config.run.paused ? '1' : '0'} />
+          <div class="grid grid-3">
+            <label class="field"><span>Posts per run, at most (every five minutes)</span><input type="number" name="maxPerRun" min="1" max="20" value={config.run.maxPerRun} /></label>
+            <label class="field"><span>Skip items older than (hours)</span><input type="number" name="maxAgeHours" min="1" max="2160" value={config.run.maxAgeHours} /></label>
+            <label class="field"><span>Never repost an item within (days)</span><input type="number" name="dedupeDays" min="1" max="365" value={config.run.dedupeDays} /></label>
+          </div>
+          <div class="actions"><button type="submit" name="do" value="run">Save run settings</button></div>
+        </form>
+        <p class="sub">Always on, whatever the settings: items tagged as minors ({data.blocked.slice(0, 6).join(', ')} and similar) are never taken; NSFW only goes to destinations marked 18+, never to Bluesky or X; e621 art is posted as a link to its e621 page with the artist credited.</p>
+      </section>
+
+      <section class="panel" id="posts" aria-labelledby="feeder-compose-title">
+        <h2 id="feeder-compose-title">Write a post</h2>
+        {config.destinations.length === 0 ? <State kind="empty" title="No destinations yet"><p>Add a destination below first.</p></State> : (
+          <form method="post" class="stack">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <label class="field"><span>Post</span><textarea name="text" rows="4" required maxlength="4000"></textarea></label>
+            <div class="grid grid-3">
+              <label class="field"><span>Title (Reddit and webhooks; first line if empty)</span><input type="text" name="title" maxlength="300" /></label>
+              <label class="field"><span>Link (optional)</span><input type="url" name="url" placeholder="https://" /></label>
+              <label class="field"><span>Image address (optional)</span><input type="url" name="image" placeholder="https://" /></label>
+            </div>
+            <fieldset><legend>Send to</legend><div class="checkbox-grid">{config.destinations.map((item) => <label class="check"><input type="checkbox" name="destinations" value={item.id} /> {item.label} <span class:list={['tag', item.audience === 'adult' ? 'bad' : 'ok']}>{item.audience === 'adult' ? '18+' : 'SFW'}</span></label>)}</div></fieldset>
+            <div class="grid grid-3">
+              <label class="field"><span>When (New York time; empty for now)</span><input type="datetime-local" name="at" step="300" /></label>
+              <label class="field"><span>Tags (optional)</span><input type="text" name="tags" placeholder="furry vrchat" /></label>
+              <label class="check"><input type="checkbox" name="nsfw" value="1" /> NSFW (only 18+ destinations)</label>
+            </div>
+            <div class="actions"><input type="hidden" name="intent" value="send" /><button type="submit" name="do" value="post">Send or schedule</button></div>
+          </form>
+        )}
+        {data.posts.length > 0 && (
+          <div class="table-wrap spaced"><table>
+            <thead><tr><th scope="col">Post</th><th scope="col">When</th><th scope="col">To</th><th scope="col">State</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>{data.posts.slice(0, 30).map((post) => (
+              <tr>
+                <th scope="row">{post.title || post.text.slice(0, 80)}</th>
+                <td data-label="When">{post.at ? post.at.replace('T', ' ') : 'Now'}</td>
+                <td data-label="To">{post.destinations.map((id) => labelOf('destinations', id)).join(', ')}</td>
+                <td data-label="State">{post.status === 'sent' ? <span class="tag ok">Sent</span> : post.status === 'failed' ? <span class="tag bad" title={Object.values(post.results ?? {}).map((r) => r.detail).filter(Boolean).join('; ')}>Failed</span> : <span class="tag warn">Waiting</span>}</td>
+                <td data-label="Actions"><form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="id" value={post.id} /><input type="hidden" name="intent" value="delete" /><button type="submit" name="do" value="post" class="ghost">Delete<span class="sr-only"> this post</span></button></form></td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        )}
+      </section>
+
+      <section class="panel" id="destinations" aria-labelledby="feeder-destinations-title">
+        <h2 id="feeder-destinations-title">Destinations</h2>
+        <p class="sub">Add as many as you like, of any type: each has its own audience, filters, schedule and message format. Telegram chats share the bot from the Keys page{!data.ready.telegram && ' (not saved yet)'}; subreddits go through your Reddit app{!data.ready.reddit && ' (REDDIT_PUSH_SECRET not set yet)'}.</p>
+        {[...config.destinations, null].map((item) => {
+          const s = item?.schedule ?? { times: [], everyMinutes: 60, maxPerDay: 5, perSlot: 1, days: [], quietStart: '', quietEnd: '', ownShare: 30 };
+          return (
+            <details class="spaced" open={!item && config.destinations.length === 0}>
+              <summary>{item ? <><strong>{item.label}</strong> · {destinationTypes[item.type]} · <span class:list={['tag', item.audience === 'adult' ? 'bad' : 'ok']}>{item.audience === 'adult' ? '18+' : 'SFW'}</span>{!item.enabled && <span class="tag warn">Off</span>} <small class="measure">{scheduleLine(s)}</small></> : <strong>Add a destination</strong>}</summary>
+              <form method="post" class="stack">
+                <input type="hidden" name="_csrf" value={identity.csrf} />
+                <input type="hidden" name="id" value={item?.id ?? ''} />
+                <div class="grid grid-3">
+                  <label class="field"><span>Name</span><input type="text" name="label" maxlength="60" value={item?.label ?? ''} required /></label>
+                  <label class="field"><span>Type</span><select name="type">{Object.entries(destinationTypes).map(([type, label]) => <option value={type} selected={item?.type === type}>{label}</option>)}</select></label>
+                  <label class="field"><span>Audience</span><select name="audience"><option value="sfw" selected={item?.audience !== 'adult'}>SFW</option><option value="adult" selected={item?.audience === 'adult'}>18+ (NSFW allowed)</option></select></label>
+                </div>
+                <label class="field"><span>Address, chat or subreddit</span><input type="text" name="target" value={item?.target ?? ''} spellcheck="false" autocomplete="off" /><small class="sub">{item ? targetHelp[item.type] : Object.entries(targetHelp).map(([type, help]) => `${destinationTypes[type]}: ${help}`).join(' ')}</small></label>
+                <label class="check"><input type="checkbox" name="enabled" value="1" checked={item ? item.enabled : true} /> On</label>
+                <fieldset>
+                  <legend>Schedule (New York time)</legend>
+                  <div class="grid grid-3">
+                    <label class="field"><span>Times (HH:MM, comma separated)</span><input type="text" name="times" value={joined(s.times)} placeholder="09:00, 13:00, 21:00" /></label>
+                    <label class="field"><span>Or every (minutes, used without times)</span><input type="number" name="everyMinutes" min="0" max="10080" value={s.everyMinutes} /></label>
+                    <label class="field"><span>Posts a day, at most</span><input type="number" name="maxPerDay" min="0" max="200" value={s.maxPerDay} /></label>
+                    <label class="field"><span>Posts per time or interval</span><input type="number" name="perSlot" min="1" max="10" value={s.perSlot} /></label>
+                    <label class="field"><span>Quiet from</span><input type="time" name="quietStart" value={s.quietStart} /></label>
+                    <label class="field"><span>Quiet until</span><input type="time" name="quietEnd" value={s.quietEnd} /></label>
+                    <label class="field"><span>Share of your own posts (%)</span><input type="number" name="ownShare" min="0" max="100" value={s.ownShare} /></label>
+                  </div>
+                  <div class="checkbox-grid">{Object.entries(WEEKDAY_LABELS).map(([day, label]) => <label class="check"><input type="checkbox" name="days" value={day} checked={s.days?.includes(day)} /> {label}</label>)}</div>
+                  <p class="sub">No days ticked means every day. No times and 0 minutes means it only gets posts you write.</p>
+                </fieldset>
+                <fieldset>
+                  <legend>This destination’s filters</legend>
+                  <div class="grid grid-3">
+                    <label class="field"><span>Only with one of these tags</span><input type="text" name="requireAny" value={joined(item?.filters?.requireAny)} /></label>
+                    <label class="field"><span>Never with these tags</span><input type="text" name="exclude" value={joined(item?.filters?.exclude)} /></label>
+                    <label class="field"><span>Never with these words</span><input type="text" name="wordsOut" value={joined(item?.filters?.wordsOut)} /></label>
+                  </div>
+                  <input type="hidden" name="requireAll" value={joined(item?.filters?.requireAll)} />
+                  <input type="hidden" name="wordsIn" value={joined(item?.filters?.wordsIn)} />
+                </fieldset>
+                <label class="field"><span>Message format</span><textarea name="template" rows="3" spellcheck="false">{item?.template ?? ''}</textarea><small class="sub">Empty uses the type’s default. Placeholders: {'{title} {text} {url} {credit} {tags} {source} {nsfw} {nsfwmark} {image}'}.</small></label>
+                <div class="actions">
+                  <input type="hidden" name="intent" value="save" /><button type="submit" name="do" value="destination">{item ? 'Save' : 'Add the destination'}</button>
+                </div>
+              </form>
+              {item && (
+                <div class="actions">
+                  <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="id" value={item.id} /><button type="submit" name="do" value="message" class="ghost">Send a test message</button></form>
+                  <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="id" value={item.id} /><button type="submit" name="do" value="dry" class="ghost">Dry run for this one</button></form>
+                  <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="id" value={item.id} /><input type="hidden" name="intent" value="delete" /><button type="submit" name="do" value="destination" class="danger">Delete</button></form>
+                </div>
+              )}
+            </details>
+          );
+        })}
+      </section>
+
+      <section class="panel" id="sources" aria-labelledby="feeder-sources-title">
+        <h2 id="feeder-sources-title">Sources</h2>
+        <p class="sub">Where posts come from. Preview shows what a source would give now, after its filters. e621 works without a login{data.ready.e621Login ? ' (an e621 API key is saved)' : '; save E621_USERNAME and E621_API_KEY on the Keys page for higher limits'}.</p>
+        <div class="actions">{data.presets.map((preset) => (
+          <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="preset" value={JSON.stringify(preset)} /><button type="submit" name="do" value="preset" class="ghost">Add {preset.label}</button></form>
+        ))}</div>
+        {[...config.sources, null].map((item) => (
+          <details class="spaced">
+            <summary>{item ? <><strong>{item.label}</strong> · {sourceTypes[item.type]}{item.type === 'e621' && ` · ${item.tags || 'all'} · ${item.ratings.join('/')}`}{!item.enabled && <span class="tag warn">Off</span>}</> : <strong>Add a source</strong>}</summary>
+            <form method="post" class="stack">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="id" value={item?.id ?? ''} />
+              <div class="grid grid-3">
+                <label class="field"><span>Name</span><input type="text" name="label" maxlength="60" value={item?.label ?? ''} required /></label>
+                <label class="field"><span>Type</span><select name="type">{Object.entries(sourceTypes).map(([type, label]) => <option value={type} selected={item?.type === type}>{label}</option>)}</select></label>
+                <label class="check"><input type="checkbox" name="enabled" value="1" checked={item ? item.enabled : true} /> On</label>
+              </div>
+              <div class="grid grid-3">
+                <label class="field"><span>Feed address (RSS or Atom)</span><input type="url" name="url" value={item?.url ?? ''} placeholder="https://" /></label>
+                <label class="field"><span>Feed content is</span><select name="nsfw"><option value="never" selected={item?.nsfw !== 'always'}>SFW</option><option value="always" selected={item?.nsfw === 'always'}>NSFW</option></select></label>
+              </div>
+              <div class="grid grid-3">
+                <label class="field"><span>e621 search tags</span><input type="text" name="tags" value={item?.tags ?? ''} placeholder="order:score canine" /></label>
+                <fieldset><legend>e621 ratings</legend>{[['s', 'Safe'], ['q', 'Questionable'], ['e', 'Explicit']].map(([rating, label]) => <label class="check"><input type="checkbox" name="ratings" value={rating} checked={item?.ratings?.includes(rating) ?? rating === 's'} /> {label}</label>)}</fieldset>
+                <label class="field"><span>e621 minimum score</span><input type="number" name="minScore" value={item?.minScore ?? 0} /></label>
+              </div>
+              <fieldset>
+                <legend>Filters</legend>
+                <div class="grid grid-3">
+                  <label class="field"><span>Must have all these tags</span><input type="text" name="requireAll" value={joined(item?.filters?.requireAll)} /></label>
+                  <label class="field"><span>Must have one of these tags</span><input type="text" name="requireAny" value={joined(item?.filters?.requireAny)} /></label>
+                  <label class="field"><span>Never these tags</span><input type="text" name="exclude" value={joined(item?.filters?.exclude)} /></label>
+                  <label class="field"><span>Must mention one of these words</span><input type="text" name="wordsIn" value={joined(item?.filters?.wordsIn)} /></label>
+                  <label class="field"><span>Never these words</span><input type="text" name="wordsOut" value={joined(item?.filters?.wordsOut)} /></label>
+                </div>
+              </fieldset>
+              <div class="actions"><input type="hidden" name="intent" value="save" /><button type="submit" name="do" value="source">{item ? 'Save' : 'Add the source'}</button></div>
+            </form>
+            {item && (
+              <div class="actions">
+                <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="id" value={item.id} /><button type="submit" name="do" value="preview" class="ghost">Preview</button></form>
+                <form method="post"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="id" value={item.id} /><input type="hidden" name="intent" value="delete" /><button type="submit" name="do" value="source" class="danger">Delete</button></form>
+              </div>
+            )}
+          </details>
+        ))}
+      </section>
+
+      <section class="panel" id="routes" aria-labelledby="feeder-routes-title">
+        <h2 id="feeder-routes-title">Routes</h2>
+        <p class="sub">A route sends sources to destinations. A destination only takes what its audience and filters allow, so one route can feed SFW and 18+ destinations safely.</p>
+        {config.sources.length === 0 || config.destinations.length === 0 ? <State kind="empty" title="Add a source and a destination first"><p>Then connect them here.</p></State> : [...config.routes, null].map((item) => (
+          <details class="spaced" open={!item && config.routes.length === 0}>
+            <summary>{item ? <><strong>{item.label}</strong> · {item.sources.map((id) => labelOf('sources', id)).join(', ')} → {item.destinations.map((id) => labelOf('destinations', id)).join(', ')}{!item.enabled && <span class="tag warn">Off</span>}</> : <strong>Add a route</strong>}</summary>
+            <form method="post" class="stack">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="id" value={item?.id ?? ''} />
+              <div class="grid grid-2">
+                <label class="field"><span>Name</span><input type="text" name="label" maxlength="60" value={item?.label ?? ''} required /></label>
+                <label class="check"><input type="checkbox" name="enabled" value="1" checked={item ? item.enabled : true} /> On</label>
+              </div>
+              <div class="grid grid-2">
+                <fieldset><legend>From</legend>{config.sources.map((source) => <label class="check"><input type="checkbox" name="sources" value={source.id} checked={item?.sources.includes(source.id)} /> {source.label}</label>)}</fieldset>
+                <fieldset><legend>To</legend>{config.destinations.map((destination) => <label class="check"><input type="checkbox" name="destinations" value={destination.id} checked={item?.destinations.includes(destination.id)} /> {destination.label} ({destination.audience === 'adult' ? '18+' : 'SFW'})</label>)}</fieldset>
+              </div>
+              <div class="actions"><input type="hidden" name="intent" value="save" /><button type="submit" name="do" value="route">{item ? 'Save' : 'Add the route'}</button></div>
+            </form>
+            {item && <form method="post" class="actions"><input type="hidden" name="_csrf" value={identity.csrf} /><input type="hidden" name="id" value={item.id} /><input type="hidden" name="intent" value="delete" /><button type="submit" name="do" value="route" class="danger">Delete</button></form>}
+          </details>
+        ))}
+      </section>
+
+      <section class="panel" id="log" aria-labelledby="feeder-log-title">
+        <h2 id="feeder-log-title">Recent posts and problems</h2>
+        {data.log.length === 0 ? <State kind="empty" title="Nothing has run yet"><p>Runs and their results appear here.</p></State> : (
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">When</th><th scope="col">Destination</th><th scope="col">Post</th><th scope="col">Result</th></tr></thead>
+            <tbody>{data.log.map((row) => (
+              <tr><td data-label="When">{when(row.at)}</td><td data-label="Destination">{row.destination}</td><th scope="row">{row.url ? <a href={row.url} rel="noopener noreferrer" target="_blank">{row.title || 'Open'}</a> : row.title}</th><td data-label="Result">{row.ok ? <span class="tag ok">Sent</span> : <span class="tag bad">Failed</span>} {row.detail}</td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
+      </section>
+
+      <section class="panel" id="saves" aria-labelledby="feeder-json-title">
+        <h2 id="feeder-json-title">Edit everything as JSON</h2>
+        <p class="sub">The whole setup: run settings, sources, destinations (with schedules and filters) and routes. Secret addresses show masked; leave them as they are to keep them. Saving checks everything first and saves nothing if any part fails.</p>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <label class="field"><span>Feeder setup</span><textarea name="json" rows="22" spellcheck="false" class="code-block">{configJson}</textarea></label>
+          <div class="actions"><button type="submit" name="do" value="json">Check and save</button></div>
+        </form>
+      </section>
+    </>
+  )}
+</Admin>

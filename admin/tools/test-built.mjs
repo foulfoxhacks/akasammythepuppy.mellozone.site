@@ -167,6 +167,20 @@ async function site(request) {
     ready: { bluesky: true, x: false, tiktok: true, discord: true, telegram: true },
     weeks: [{ week: '2027-01-04', status: 'draft', sha: 'week-sha', problems: [], posts: [{ id: 'mon-0104-night', at: '2027-01-04T21:00', text: 'goodnight pack', tags: ['furry'], platforms: ['bluesky', 'discord'], log: {}, past: false }] }]
   });
+  if (route === 'GET /feeder') return answer({
+    config: { version: 1, run: { paused: true, maxPerRun: 3, maxAgeHours: 72, dedupeDays: 30 },
+      sources: [{ id: 'vrc', label: 'VRChat blog', type: 'rss', url: 'https://hello.vrchat.com/blog/rss.xml', nsfw: 'never', enabled: true, filters: {} }],
+      destinations: [{ id: 'fu', label: 'Furry Underground', type: 'discord', target: '••••_abc', audience: 'adult', enabled: true, template: '{title}', filters: {}, schedule: { times: ['21:00'], everyMinutes: 0, maxPerDay: 5, perSlot: 1, days: [], quietStart: '', quietEnd: '', ownShare: 30 } }],
+      routes: [{ id: 'r1', label: 'News', enabled: true, sources: ['vrc'], destinations: ['fu'] }] },
+    posts: [], log: [], presets: [{ label: 'Discord blog', type: 'rss', url: 'https://discord.com/blog/rss.xml' }],
+    types: { sources: { own: 'Sammy’s own posts', e621: 'e621', rss: 'RSS or Atom feed' }, destinations: { discord: 'Discord webhook', telegram: 'Telegram chat', reddit: 'Subreddit (Reddit app)', webhook: 'Webhook (JSON)', bluesky: 'Bluesky (main account)', x: 'X (main account)' } },
+    templates: {}, blocked: ['young', 'cub', 'loli', 'shota', 'lolicon', 'shotacon'], ready: { telegram: false, reddit: true, bluesky: false, x: false, e621Login: false }
+  });
+  if (route === 'POST /feeder/change') {
+    if (body.action === 'save' && !body.config?.destinations) return answer({ error: 'invalid', text: 'Destination 1: choose a type.', errors: ['Destination 1: choose a type.'] }, 400);
+    if (body.action === 'dry') return answer({ ok: true, detail: 'Would post 1.', plan: [{ destination: 'Furry Underground', title: 'VRChat 2027.1', url: 'https://hello.vrchat.com/blog/one', source: 'VRChat blog', nsfw: false }], skipped: [], problems: [] });
+    return answer({ ok: true, text: body.action === 'post' ? 'Queued: it goes out on the next run, within five minutes.' : 'Saved.' });
+  }
   if (route === 'POST /autopost/test') return answer(body.platform === 'telegram' ? { ok: false, text: 'The bot is in the channel but can’t post there: make it an administrator with “Post messages”.' } : body.kind === 'post' ? { ok: true, text: 'The test post went out.', url: 'https://discord.com/channels/7/6/5' } : { ok: true, text: 'Webhook “Sammy autopost” is live.' });
   if (route === 'POST /autopost/change' && body.action === 'import') return body.json.includes('"posts"') ? answer({ ok: true, message: 'Replaced the week.', title: 'Replace' }) : answer({ error: 'invalid', text: 'That isn’t valid JSON. Check it in a JSON validator and try again.' }, 400);
   if (route === 'GET /counts') return answer({ guestbook: pending, reports: 3, notifications: notices.filter((item) => item.tone !== 'info').length });
@@ -700,6 +714,36 @@ test('Autopost checks or test-posts each platform, and edits a week as JSON', as
   const bad = await post('/admin/autopost/2027-01-04', { do: 'json', sha: 'week-sha', json: 'not json', _csrf: ME().csrf });
   assert.equal(bad.status, 400);
   assert.match(await bad.text(), /<textarea name="json"[^>]*>not json<\/textarea>/, 'what was typed is kept');
+});
+
+test('The Feeder page shows its setup with secrets masked, saves items, dry-runs, composes and edits as JSON', async () => {
+  const page = await (await get('/admin/autopost/feeder')).text();
+  for (const heading of ['Run settings', 'Write a post', 'Destinations', 'Sources', 'Routes', 'Edit everything as JSON']) assert.match(page, new RegExp(heading));
+  assert.match(page, /value="••••_abc"/, 'the webhook only ever shows masked');
+  assert.match(page, /Paused/);
+  assert.match(page, /never taken; NSFW only goes to destinations marked 18\+/);
+  assert.doesNotMatch(page, /<button[^>]*>\s*<input/, 'no inputs inside buttons');
+  calls.length = 0;
+  const saved = await post('/admin/autopost/feeder', { do: 'destination', intent: 'save', id: '', label: 'Second chat', type: 'telegram', target: '@sammysfw', audience: 'sfw', enabled: '1', times: '09:00, 21:00', maxPerDay: '4', perSlot: '1', ownShare: '50', days: 'sat', _csrf: ME().csrf });
+  assert.equal(saved.status, 303);
+  const sent = calls.find((call) => call.path === '/feeder/change').body;
+  assert.equal(sent.item.type, 'telegram');
+  assert.deepEqual(sent.item.schedule.days, ['sat']);
+  assert.equal(sent.item.schedule.times, '09:00, 21:00');
+  const dry = await (await post('/admin/autopost/feeder', { do: 'dry', _csrf: ME().csrf })).text();
+  assert.match(dry, /Dry run: nothing was sent/);
+  assert.match(dry, /VRChat 2027\.1/);
+  const composed = await post('/admin/autopost/feeder', { do: 'post', intent: 'send', text: 'hi pack', destinations: 'fu', nsfw: '1', _csrf: ME().csrf });
+  assert.equal(composed.status, 200);
+  assert.deepEqual(calls.filter((call) => call.path === '/feeder/change').at(-1).body.post.destinations, ['fu']);
+  const bad = await post('/admin/autopost/feeder', { do: 'json', json: '{oops', _csrf: ME().csrf });
+  assert.equal(bad.status, 400);
+  assert.match(await bad.text(), /<textarea name="json"[^>]*>\{oops<\/textarea>/, 'what was typed is kept');
+  const refused = await post('/admin/autopost/feeder', { do: 'json', json: '{"run": {}}', _csrf: ME().csrf });
+  assert.equal(refused.status, 400);
+  assert.match(await refused.text(), /Destination 1: choose a type\./);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'feeder.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((row) => row.action), ['feeder.destination.save', 'feeder.post.send'], 'dry runs and refused saves are not audited');
 });
 
 test('SEO shows the build\'s report with filters and sends IndexNow through the site Worker', async () => {

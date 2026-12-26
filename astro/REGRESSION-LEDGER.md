@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-61 invariants across 8 suites.
+62 invariants across 8 suites.
 
 ## audit
 
@@ -576,5 +576,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** An unsigned or replayed request could publish anyone’s posts in Sammy’s feed, and an NSFW post would reach the public site.
 
 **Enforced by:** `tools/test-reddit-push.mjs`  
+**First recorded:** 2026-12-26
+
+### feeder-never-posts-minors-or-nsfw-to-sfw
+
+**Must hold:** The Feeder (worker/src/feeder.js) never takes an item tagged as a minor (BLOCKED_TAGS) from any source whatever its filters, sends NSFW only to destinations marked adult and never to Bluesky or X, posts e621 art as a link to its e621 page with the artist credited, keeps Discord and webhook addresses masked in everything the console sees (a masked value sent back keeps the saved one), starts paused, makes a dry run send and save nothing, and never posts the same item twice to a destination within its dedupe window.
+
+**What went wrong:** Content of minors, or NSFW in a SFW channel or on Sammy’s main accounts, would be posted under Sammy’s name; a webhook token would leak to the console; a dry run would really post.
+
+**Enforced by:** `tools/test-feeder.mjs`  
 **First recorded:** 2026-12-26
 

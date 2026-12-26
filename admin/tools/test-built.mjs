@@ -2433,3 +2433,26 @@ test('deleting a monitor, an incident or a channel says so where it lands, and a
   const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action IN ('status.monitor.delete', 'status.incident.delete', 'webhooks.channel.delete') ORDER BY id`).all()).results;
   assert.deepEqual(audit.slice(-3).map((row) => row.action), ['status.monitor.delete', 'status.incident.delete', 'webhooks.channel.delete']);
 });
+
+test('sending what is due and the report actions say plainly when the site Worker can’t be reached, and audit nothing', async () => {
+  const before = (await db.prepare(`SELECT COUNT(*) AS n FROM audit_log WHERE action IN ('webhooks.flush', 'reports.test', 'reports.delete')`).first()).n;
+  siteDown = true;
+  try {
+    const flushed = await post('/admin/webhooks', { do: 'flush', _csrf: ME().csrf });
+    assert.equal(flushed.status, 502);
+    assert.match(await flushed.text(), /nothing was sent\. What is due stays queued/);
+    const tested = await post('/admin/reports', { do: 'test', _csrf: ME().csrf });
+    assert.equal(tested.status, 502);
+    assert.match(await tested.text(), /The test report couldn’t be saved/);
+    const deleted = await post('/admin/reports', { do: 'delete', handle: REPORT[1], _csrf: ME().csrf });
+    assert.equal(deleted.status, 502);
+    assert.match(await deleted.text(), /so the report was kept/);
+  } finally {
+    siteDown = false;
+  }
+  const gone = await post('/admin/reports', { do: 'delete', handle: '9999998299000:dddddddd-4444-4444-8444-444444444444', _csrf: ME().csrf });
+  assert.equal(gone.status, 200);
+  assert.match(await gone.text(), /That report had already been deleted\./);
+  const after = (await db.prepare(`SELECT COUNT(*) AS n FROM audit_log WHERE action IN ('webhooks.flush', 'reports.test', 'reports.delete')`).first()).n;
+  assert.equal(after, before);
+});

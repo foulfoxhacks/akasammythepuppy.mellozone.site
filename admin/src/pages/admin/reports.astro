@@ -18,18 +18,21 @@ if (Astro.request.method === 'POST') {
   const action = form.get('do');
   const handle = String(form.get('handle') ?? '');
   if (action === 'delete' && HANDLE.test(handle)) {
-    const result = await backendJson(env, Astro.request, '/reports/delete', { method: 'POST', body: { handle } }).catch(() => ({ ok: false }));
-    Astro.locals.audit = result.ok ? { action: 'reports.delete', target: `report ${handle.slice(14, 22)}` } : false;
-    if (result.ok) message = 'Deleted.';
-    else error = 'That report couldn’t be deleted. Reload and try again.';
+    // null when the site Worker couldn't be asked; {ok: false} when the report was already gone.
+    const result = await backendJson(env, Astro.request, '/reports/delete', { method: 'POST', body: { handle } }).catch(() => null);
+    Astro.locals.audit = result?.ok ? { action: 'reports.delete', target: `report ${handle.slice(14, 22)}` } : false;
+    if (result?.ok) message = 'Deleted.';
+    else if (result) message = 'That report had already been deleted.';
+    else { error = 'The site Worker couldn’t be reached, so the report was kept. Try again in a minute.'; Astro.response.status = 502; }
   } else if (action === 'test') {
     const result = await backendJson(env, Astro.request, '/reports/test', { method: 'POST', body: {} }).catch(() => null);
     Astro.locals.audit = result?.ok ? { action: 'reports.test', target: 'test report', detail: { emailed: result.emailed } } : false;
-    if (!result?.ok) error = 'The test report couldn’t be saved.';
+    if (!result?.ok) { error = 'The test report couldn’t be saved: the site Worker couldn’t be reached or has no report storage.'; Astro.response.status = 502; }
     else message = result.emailed ? 'Test report saved and emailed.' : 'Test report saved, but the email failed.';
   } else {
     Astro.locals.audit = false;
     error = 'That report wasn’t recognised.';
+    Astro.response.status = 400;
   }
 }
 

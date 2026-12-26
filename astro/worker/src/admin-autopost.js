@@ -14,7 +14,7 @@
 // and TikTok's photo posts stay private until TikTok audits the posting app, so neither is read.
 
 import { DEFAULT_SLOTS, PLATFORMS, WEEKDAYS, checkDailyCount, checkWeek, isDraft, localInstant, renderQueue } from './autopost-rules.js';
-import { autopostSettings, platformReadiness, saveAutopostSettings } from './autopost.js';
+import { autopostSettings, platformReadiness, saveAutopostSettings, testPlatform } from './autopost.js';
 import { AUTOPOST_BUNDLE, autopostWeekPath, commitFiles, headCommit, listAutopostWeeks, readAutopostWeek } from './github-content.js';
 
 export const STATS_KEY = 'autopost:stats';
@@ -308,6 +308,11 @@ function uniqueId(data, value) {
 }
 
 /** The switches, from the console's form. */
+/** The console's Check and Send a test post buttons: {ok, text, url?}, always HTTP 200. */
+export async function testAutopostPlatform(env, body, options = {}) {
+  return [await testPlatform(env, String(body?.platform ?? ''), String(body?.kind ?? ''), options), 200];
+}
+
 export async function changeAutopostSettings(env, body) {
   const update = {};
   if (body?.paused !== undefined) update.paused = body.paused === true || body.paused === 'true';

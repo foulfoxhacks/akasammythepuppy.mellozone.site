@@ -271,3 +271,41 @@ test('a refused TikTok creator_info call keeps TikTok’s error code and the nex
   const quiet = async () => Response.json({data: {privacy_level_options: []}, error: {code: 'spam_risk_too_many_posts'}});
   await assert.rejects(SENDERS.tiktok.send(env, post, {fetchImpl: quiet}), /HTTP 200 \(spam_risk_too_many_posts\): TikTok’s daily post limit/);
 });
+
+test('the console’s Check asks each platform without posting, names what is wrong, and never shows a key', async () => {
+  const { testPlatform } = await import('../worker/src/autopost.js');
+  const { TEST_POST, cardName } = await import('../worker/src/autopost-rules.js');
+  const env = {DISCORD_AUTOPOST_WEBHOOK: 'https://discord.com/api/webhooks/1/secret-hook', TELEGRAM_BOT_TOKEN: '123:secret-bot', TELEGRAM_CHANNEL: '@sammychannel', BLUESKY_IDENTIFIER: 'akasammythepuppy.me', BLUESKY_APP_PASSWORD: 'secret-app-pass'};
+  const calls = [];
+  const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json'}});
+  let botStatus = 'administrator';
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({url: String(url), method: init.method ?? 'GET'});
+    if (String(url).includes('discord.com')) return reply({name: 'Sammy autopost', channel_id: '9'});
+    if (String(url).endsWith('/getMe')) return reply({ok: true, result: {id: 77, username: 'sammy_bot'}});
+    if (String(url).includes('/getChatMember')) return reply({ok: true, result: {status: botStatus}});
+    if (String(url).includes('createSession')) return reply({handle: 'akasammythepuppy.me', did: 'did:plc:x', accessJwt: 'jwt'});
+    return reply({}, 500);
+  };
+  assert.deepEqual(await testPlatform(env, 'discord', 'check', {fetchImpl}), {ok: true, text: 'Webhook “Sammy autopost” is live.'});
+  assert.deepEqual(await testPlatform(env, 'telegram', 'check', {fetchImpl}), {ok: true, text: '@sammy_bot can post in @sammychannel.'});
+  assert.deepEqual(await testPlatform(env, 'bluesky', 'check', {fetchImpl}), {ok: true, text: 'Signed in as @akasammythepuppy.me.'});
+  assert.ok(calls.every((call) => call.method === 'GET' || call.url.includes('createSession')), 'a check never sends a post');
+  botStatus = 'member';
+  const member = await testPlatform(env, 'telegram', 'check', {fetchImpl});
+  assert.equal(member.ok, false);
+  assert.match(member.text, /make it an administrator/);
+  const gone = await testPlatform(env, 'discord', 'check', {fetchImpl: async () => reply({message: 'Unknown Webhook secret-hook'}, 404)});
+  assert.deepEqual(gone, {ok: false, text: 'Discord answered HTTP 404: the webhook was deleted'});
+  const refused = await testPlatform(env, 'telegram', 'check', {fetchImpl: async () => reply({ok: false, error_code: 401, description: 'Unauthorized'}, 401)});
+  assert.equal(refused.text, 'Telegram getMe answered HTTP 401 (401)');
+  for (const result of [member, gone, refused]) assert.doesNotMatch(JSON.stringify(result), /secret/);
+  assert.deepEqual(await testPlatform({}, 'x', 'check', {fetchImpl}), {ok: false, text: 'Its keys or connection aren’t saved yet.'});
+  assert.deepEqual(await testPlatform(env, 'myspace', 'check', {fetchImpl}), {ok: false, text: 'Unknown platform or test.'});
+  // Send a test post sends the fixed test post, and its TikTok card is drawn like a week's.
+  const sent = [];
+  const posted = await testPlatform(env, 'discord', 'post', {fetchImpl: async (url, init) => { sent.push(JSON.parse(init.body)); return reply({id: '5', channel_id: '6', guild_id: '7'}); }});
+  assert.deepEqual(posted, {ok: true, text: 'The test post went out.', url: 'https://discord.com/channels/7/6/5'});
+  assert.equal(sent[0].content, TEST_POST.text);
+  await fs.access(path.join(root, 'public', 'autopost', cardName(TEST_POST)));
+});

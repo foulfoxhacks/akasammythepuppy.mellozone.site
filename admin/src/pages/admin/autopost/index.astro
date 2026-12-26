@@ -21,6 +21,7 @@ async function weeksNow() {
   return listed;
 }
 let replacing = () => null;
+let tested = null;
 
 if (Astro.request.method === 'POST') {
   if (String((await Astro.request.clone().formData().catch(() => null))?.get('replace') ?? '') === '1') {
@@ -39,7 +40,19 @@ if (Astro.request.method === 'POST') {
     postsPerDay: String(form.get('postsPerDay') ?? ''), lateLimitHours: String(form.get('lateLimitHours') ?? ''), maxPerRun: String(form.get('maxPerRun') ?? ''),
     daysOff: form.getAll('dayOff').map(String), defaultPlatforms: form.getAll('defaultPlatform').map(String)
   } };
-  if (action === 'create' || action === 'import' || action === 'copy') {
+  if (action === 'test-check' || action === 'test-post') {
+    // Check asks the platform without posting; Send a test post really posts (audited).
+    const platform = String(form.get('platform') ?? '');
+    const kind = action === 'test-post' ? 'post' : 'check';
+    const { status, data } = await backendAnswer(env, Astro.request, '/autopost/test', { method: 'POST', body: { platform, kind } });
+    if (status === 200 && data) {
+      tested = { platform, kind, ok: Boolean(data.ok), text: String(data.text ?? ''), url: typeof data.url === 'string' && data.url.startsWith('https://') ? data.url : null };
+      if (kind === 'post') Astro.locals.audit = { action: 'autopost.test.post', target: `autopost/${platform}`, detail: { ok: tested.ok } };
+    } else {
+      error = data?.text ?? 'The site Worker couldn’t be reached, so nothing was tested.';
+      Astro.response.status = 502;
+    }
+  } else if (action === 'create' || action === 'import' || action === 'copy') {
     // The import's week comes from the JSON itself when it names one, else from the form.
     const upload = form.get('file');
     const pasted = String(form.get('json') ?? '').trim();
@@ -155,6 +168,37 @@ const hasWeek = (week) => opened && data.weeks.some((item) => item.week === week
         <div class="actions"><button type="submit" name="do" value="options">Save rules</button></div>
       </form>
       {!ready.bluesky && <p class="sub">Bluesky needs its app password on the <a href="/admin/keys">Keys page</a>, under Autopost. X needs four OAuth keys there and an API plan that allows posting.</p>}
+    </section>
+  )}
+
+  {settings && (
+    <section class="panel" aria-labelledby="autopost-test-title">
+      <h2 id="autopost-test-title">Test the connections</h2>
+      <p class="sub">Check asks each platform whether the saved keys would let a post through, and posts nothing. Send a test post really posts “testing my autopost connection 🐾 if you can see this, it works!”, so delete it afterwards if you don’t want it to stay.</p>
+      {tested && (
+        <p class:list={['notice', !tested.ok && 'bad']} role={tested.ok ? 'status' : 'alert'}>
+          <strong>{LABELS[tested.platform] ?? tested.platform}, {tested.kind === 'post' ? 'test post' : 'check'}:</strong> {tested.ok ? 'worked.' : 'failed.'} {tested.text} {tested.url && <a href={tested.url} rel="noopener" target="_blank">Open the post</a>}
+        </p>
+      )}
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Platform</th><th scope="col">Keys</th><th scope="col"><span class="sr-only">Tests</span></th></tr></thead>
+        <tbody>
+          {Object.entries(LABELS).map(([name, label]) => (
+            <tr>
+              <th scope="row">{label}</th>
+              <td data-label="Keys">{ready[name] ? <span class="tag ok">Saved</span> : <span class="tag warn">Missing</span>}</td>
+              <td data-label="Tests">
+                <form method="post" class="actions">
+                  <input type="hidden" name="_csrf" value={identity.csrf} />
+                  <input type="hidden" name="platform" value={name} />
+                  <button type="submit" name="do" value="test-check" class="ghost" disabled={!ready[name]}>Check<span class="sr-only"> {label}</span></button>
+                  <button type="submit" name="do" value="test-post" class="ghost" disabled={!ready[name]}>Send a test post<span class="sr-only"> to {label}</span></button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
     </section>
   )}
 

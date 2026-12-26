@@ -10,7 +10,7 @@ import { when } from '../../../lib/format.js';
 import { LABELS, dayLabel, longDay, statusLabel, weekLabel } from '../../../lib/autopost.js';
 
 // The changes a week's forms can ask for; anything else is refused before the backend is asked.
-const ACTIONS = ['save', 'delete', 'toggle', 'approve', 'draft', 'retime'];
+const ACTIONS = ['save', 'delete', 'toggle', 'approve', 'draft', 'retime', 'json'];
 const week = Astro.params.week ?? '';
 const valid = /^\d{4}-\d{2}-\d{2}$/.test(week);
 const identity = Astro.locals.identity;
@@ -19,6 +19,7 @@ let error = null;
 let errors = null;
 let typed = null;
 let editing = Astro.url.searchParams.get('post') ?? '';
+let typedJson = null;
 
 if (valid && Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -32,7 +33,10 @@ if (valid && Astro.request.method === 'POST') {
     platforms: form.getAll('platforms').map(String),
     off: form.get('off') === '1'
   };
-  const body = { week, sha: String(form.get('sha') ?? ''), action, id, ...(action === 'save' ? { fields } : {}) };
+  // The JSON editor saves the whole week as a replacing import, kept as a draft unless Approve is ticked.
+  const body = action === 'json'
+    ? { week, sha: String(form.get('sha') ?? ''), action: 'import', replace: true, approve: form.get('approve') === '1', json: String(form.get('json') ?? '') }
+    : { week, sha: String(form.get('sha') ?? ''), action, id, ...(action === 'save' ? { fields } : {}) };
   const { status, data } = ACTIONS.includes(action)
     ? await backendAnswer(env, Astro.request, '/autopost/change', { method: 'POST', body })
     : { status: 400, data: { text: 'That change wasn’t recognised.' } };
@@ -46,6 +50,7 @@ if (valid && Astro.request.method === 'POST') {
   errors = data?.errors ?? null;
   error = errors ? 'Nothing was saved. Fix what’s marked below.' : data?.text ?? 'The site Worker couldn’t be reached, so nothing was saved. Try again in a minute.';
   if (action === 'save') { typed = fields; editing = id || 'new'; }
+  if (action === 'json') typedJson = String(form.get('json') ?? '');
   message = null;
 }
 
@@ -215,9 +220,15 @@ const asJson = current ? JSON.stringify({ version: 1, week, timezone: 'America/N
         </section>
       ))}
       <section class="panel" aria-labelledby="week-json-title">
-        <h2 id="week-json-title">This week as JSON</h2>
-        <p class="sub">Copy it to edit in another tool, then bring it back with “Import a week from JSON” on the Autopost page, ticking Replace.</p>
-        <details><summary>Show the JSON</summary><pre class="code-block">{asJson}</pre></details>
+        <h2 id="week-json-title">Edit this week as JSON</h2>
+        <p class="sub">Change any post, time, platform or tag here and save: the whole week is checked and committed in one go. Every post must still be ahead, with the posting rules’ posts a day. Saving keeps the week as a draft unless you tick Approve.</p>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="sha" value={current.sha} />
+          <label class="field"><span>The week’s JSON</span><textarea name="json" rows="24" spellcheck="false" class="code-block">{typedJson ?? asJson}</textarea></label>
+          <label class="check"><input type="checkbox" name="approve" value="1" checked={current.status === 'approved'} /> Approve it, so it is sent</label>
+          <div class="actions"><button type="submit" name="do" value="json">Check and save the JSON</button></div>
+        </form>
       </section>
     </>
   )}

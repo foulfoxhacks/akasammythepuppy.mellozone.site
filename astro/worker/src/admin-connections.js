@@ -51,7 +51,7 @@ import { createPreview } from './draft-preview.js';
 import { MENU_FILE, checkMenu, serializeMenu } from './site-menu.js';
 import { webAnalyticsReport } from './web-analytics.js';
 import { categoriesFor } from './entries.js';
-import { changeAutopost, changeAutopostSettings, openAutopost } from './admin-autopost.js';
+import { changeAutopost, changeAutopostSettings, testAutopostPlatform, openAutopost } from './admin-autopost.js';
 import { KINDS, RECORD_FILES, applyRecordChange, isKind, readRecordForm, recordProblems, serializeRecords } from './records.js';
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
 import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
@@ -1647,6 +1647,7 @@ export async function backendRequest(request, env) {
   if (path === '/autopost' && !isPost) return json(...await openAutopost(env, await sessionGithubToken(env, session), {refresh: url.searchParams.get('refresh') === '1'}));
   if (path === '/autopost/change' && isPost) return json(...await changeAutopost(env, await sessionGithubToken(env, session), body));
   if (path === '/autopost/settings' && isPost) return json(...await changeAutopostSettings(env, body));
+  if (path === '/autopost/test' && isPost) return json(...await testAutopostPlatform(env, body));
   // The core records: identity, accounts, milestones, projects and releases.
   if (path === '/records/open' && !isPost) return json(...await openRecords(env, session, url.searchParams.get('kind') ?? ''));
   if (path === '/records/save' && isPost) return json(...await saveRecord(env, session, body));

@@ -15,7 +15,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -28,7 +30,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -42,7 +46,9 @@
       "platforms": [
         "bluesky",
         "x",
-        "tiktok"
+        "tiktok",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -55,7 +61,24 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
+      ]
+    },
+    {
+      "id": "mon-0104-night",
+      "at": "2027-01-04T21:00",
+      "text": "late night thought: the best part of the furry fandom is getting to be the version of you that feels right. no explanation needed. goodnight pack 💗",
+      "tags": [
+        "furry",
+        "FurrySky"
+      ],
+      "platforms": [
+        "bluesky",
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -68,7 +91,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -81,7 +106,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -95,7 +122,9 @@
       "platforms": [
         "bluesky",
         "x",
-        "tiktok"
+        "tiktok",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -108,7 +137,24 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
+      ]
+    },
+    {
+      "id": "tue-0105-night",
+      "at": "2027-01-05T21:00",
+      "text": "TikTok LIVE is 24 hours away 🐾 drop the one question you want puppy to answer on stream and i'll start with the best one",
+      "tags": [
+        "TikTokLive",
+        "furry"
+      ],
+      "platforms": [
+        "bluesky",
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -121,7 +167,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -134,7 +182,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -147,7 +197,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -161,7 +213,24 @@
       "platforms": [
         "bluesky",
         "x",
-        "tiktok"
+        "tiktok",
+        "discord",
+        "telegram"
+      ]
+    },
+    {
+      "id": "wed-0106-live-now",
+      "at": "2027-01-06T21:00",
+      "text": "LIVE NOW on TikTok 🐾 come say hi, puppy is waiting in chat: https://www.tiktok.com/@akasammythepuppy/live",
+      "tags": [
+        "TikTokLive",
+        "furry"
+      ],
+      "platforms": [
+        "bluesky",
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -174,7 +243,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -187,7 +258,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -201,7 +274,9 @@
       "platforms": [
         "bluesky",
         "x",
-        "tiktok"
+        "tiktok",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -214,7 +289,24 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
+      ]
+    },
+    {
+      "id": "thu-0107-night",
+      "at": "2027-01-07T21:00",
+      "text": "nighttime vrchat crew, where are we hanging out tonight? puppy has about two hours of energy left and wants to spend it with the pack 👀",
+      "tags": [
+        "VRChat",
+        "VRChatFurry"
+      ],
+      "platforms": [
+        "bluesky",
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -227,7 +319,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -240,7 +334,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -253,7 +349,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -267,7 +365,24 @@
       "platforms": [
         "bluesky",
         "x",
-        "tiktok"
+        "tiktok",
+        "discord",
+        "telegram"
+      ]
+    },
+    {
+      "id": "fri-0108-live-now",
+      "at": "2027-01-08T21:00",
+      "text": "LIVE NOW 🐾 last stream of the week, come hang: https://www.tiktok.com/@akasammythepuppy/live",
+      "tags": [
+        "TikTokLive",
+        "furry"
+      ],
+      "platforms": [
+        "bluesky",
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -280,7 +395,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -293,7 +410,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -306,7 +425,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -319,7 +440,24 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
+      ]
+    },
+    {
+      "id": "sat-0109-night",
+      "at": "2027-01-09T21:00",
+      "text": "saturday night check-in: are you a \"stay up way too late\" pup or an \"asleep by 11\" pup? no wrong answers (the wrong answer is sleeping)",
+      "tags": [
+        "furry",
+        "pup"
+      ],
+      "platforms": [
+        "bluesky",
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -332,7 +470,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -345,7 +485,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -358,7 +500,9 @@
       ],
       "platforms": [
         "bluesky",
-        "x"
+        "x",
+        "discord",
+        "telegram"
       ]
     },
     {
@@ -372,7 +516,24 @@
       "platforms": [
         "bluesky",
         "x",
-        "tiktok"
+        "tiktok",
+        "discord",
+        "telegram"
+      ]
+    },
+    {
+      "id": "sun-0110-night",
+      "at": "2027-01-10T21:00",
+      "text": "favorite moment this week: everyone who showed up on stream and in the replies. thank you for making the pack feel like home. see you monday 🐾",
+      "tags": [
+        "furry",
+        "SmallCreator"
+      ],
+      "platforms": [
+        "bluesky",
+        "x",
+        "discord",
+        "telegram"
       ]
     }
   ]

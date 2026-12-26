@@ -161,6 +161,14 @@ async function site(request) {
   if (!/admin_session=/.test(request.headers.get('cookie') ?? '')) return answer({ error: 'signed_out' }, 401);
   const pending = data.entries.filter((entry) => entry.status === 'pending').length;
   const route = `${request.method} ${url.pathname}`;
+  if (route === 'GET /autopost') return answer({
+    current: '2026-12-28', nextWeek: '2027-01-04', statsAt: null,
+    settings: { paused: false, pausedByWorker: false, platformsOff: ['x'], slots: ['09:00', '12:00', '15:00', '18:00', '21:00'], options: { postsPerDay: 5, daysOff: [], lateLimitHours: 3, maxPerRun: 2, defaultPlatforms: ['bluesky'] } },
+    ready: { bluesky: true, x: false, tiktok: true, discord: true, telegram: true },
+    weeks: [{ week: '2027-01-04', status: 'draft', sha: 'week-sha', problems: [], posts: [{ id: 'mon-0104-night', at: '2027-01-04T21:00', text: 'goodnight pack', tags: ['furry'], platforms: ['bluesky', 'discord'], log: {}, past: false }] }]
+  });
+  if (route === 'POST /autopost/test') return answer(body.platform === 'telegram' ? { ok: false, text: 'The bot is in the channel but can’t post there: make it an administrator with “Post messages”.' } : body.kind === 'post' ? { ok: true, text: 'The test post went out.', url: 'https://discord.com/channels/7/6/5' } : { ok: true, text: 'Webhook “Sammy autopost” is live.' });
+  if (route === 'POST /autopost/change' && body.action === 'import') return body.json.includes('"posts"') ? answer({ ok: true, message: 'Replaced the week.', title: 'Replace' }) : answer({ error: 'invalid', text: 'That isn’t valid JSON. Check it in a JSON validator and try again.' }, 400);
   if (route === 'GET /counts') return answer({ guestbook: pending, reports: 3, notifications: notices.filter((item) => item.tone !== 'info').length });
   if (route === 'GET /notifications') return answer({ items: notices });
   if (route === 'GET /overview') {
@@ -665,6 +673,31 @@ test('Settings chooses where X is read from, adds and removes a source of its ow
   assert.equal(odd.status, 400);
   const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'settings.xsource.%' ORDER BY id`).all()).results;
   assert.deepEqual(audit.map((row) => row.action), ['settings.xsource.select', 'settings.xsource.add', 'settings.xsource.remove']);
+});
+
+test('Autopost checks or test-posts each platform, and edits a week as JSON', async () => {
+  const page = await (await get('/admin/autopost')).text();
+  assert.match(page, /Test the connections/);
+  assert.match(page, /name="platform" value="x"[\s\S]*?value="test-check" class="ghost" disabled/, 'no keys, no test');
+  calls.length = 0;
+  const checked = await (await post('/admin/autopost', { do: 'test-check', platform: 'discord', _csrf: ME().csrf })).text();
+  assert.match(checked, /<strong>Discord, check:<\/strong> worked\. Webhook “Sammy autopost” is live\./);
+  assert.deepEqual(calls.find((call) => call.path === '/autopost/test').body, { platform: 'discord', kind: 'check' });
+  const failed = await (await post('/admin/autopost', { do: 'test-check', platform: 'telegram', _csrf: ME().csrf })).text();
+  assert.match(failed, /role="alert"><strong>Telegram, check:<\/strong> failed\. The bot is in the channel/);
+  const sent = await (await post('/admin/autopost', { do: 'test-post', platform: 'discord', _csrf: ME().csrf })).text();
+  assert.match(sent, /The test post went out\. <a href="https:\/\/discord\.com\/channels\/7\/6\/5"/);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'autopost.test.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((row) => row.action), ['autopost.test.post'], 'only the real post is audited');
+  const week = await (await get('/admin/autopost/2027-01-04')).text();
+  assert.match(week, /Edit this week as JSON/);
+  assert.match(week, /<textarea name="json"[^>]*>[\s\S]*mon-0104-night/);
+  const saved = await post('/admin/autopost/2027-01-04', { do: 'json', sha: 'week-sha', json: '{"posts": []}', _csrf: ME().csrf });
+  assert.equal(saved.status, 303);
+  assert.deepEqual(calls.filter((call) => call.path === '/autopost/change').at(-1).body, { week: '2027-01-04', sha: 'week-sha', action: 'import', replace: true, approve: false, json: '{"posts": []}' });
+  const bad = await post('/admin/autopost/2027-01-04', { do: 'json', sha: 'week-sha', json: 'not json', _csrf: ME().csrf });
+  assert.equal(bad.status, 400);
+  assert.match(await bad.text(), /<textarea name="json"[^>]*>not json<\/textarea>/, 'what was typed is kept');
 });
 
 test('SEO shows the build\'s report with filters and sends IndexNow through the site Worker', async () => {

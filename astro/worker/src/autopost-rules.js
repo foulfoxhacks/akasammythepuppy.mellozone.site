@@ -85,6 +85,8 @@ export function textHash(text) {
  * build draws any that are missing before the site deploys).
  */
 export const cardName = (post) => `${post.id}-${textHash(post.text)}.jpg`;
+/** The post a console "Send a test post" sends. Its card is drawn like a week's (tools/autopost-cards.mjs). */
+export const TEST_POST = Object.freeze({id: 'autopost-test', text: 'testing my autopost connection 🐾 if you can see this, it works!', tags: Object.freeze([])});
 /** Where TikTok pulls a post's photo card from. */
 export const cardUrl = (post) => `https://akasammythepuppy.me/autopost/${cardName(post)}`;
 const LOCAL_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;

@@ -36,7 +36,7 @@
 // AUTOPOST_PAUSED=true on the Worker, or the console key autopost:paused in FEEDS, stops sending.
 
 import { readKey } from './admin-keys.js';
-import { DEFAULT_OPTIONS, DEFAULT_SLOTS, PLATFORMS, URL_PATTERN, cardUrl, checkOptions, checkSlots, composeText, localInstant, weekdayOf } from './autopost-rules.js';
+import { DEFAULT_OPTIONS, DEFAULT_SLOTS, PLATFORMS, TEST_POST, URL_PATTERN, cardUrl, checkOptions, checkSlots, composeText, localInstant, weekdayOf } from './autopost-rules.js';
 import { usableGrant } from './admin-connections.js';
 import { AUTOPOST_WEEKS } from './generated/autopost-queue.js';
 
@@ -251,13 +251,84 @@ async function sendTelegram(env, post, {fetchImpl}) {
   return channel.startsWith('@') && Number.isSafeInteger(id) ? `https://t.me/${channel.slice(1)}/${id}` : (Number.isSafeInteger(id) ? `telegram:${id}` : '');
 }
 
+// ------------------------------------------------------------------------------------ checks
+// Each asks the platform whether the saved keys would let a post through, without posting. Returns a
+// short sentence; throws one naming the HTTP status (never a key, never the platform's own text).
+
+async function checkBluesky(env, {fetchImpl}) {
+  const response = await fetchImpl(`${BSKY}/com.atproto.server.createSession`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(await blueskyCredentials(env))});
+  if (!response.ok) throw new Error(`Bluesky sign-in answered HTTP ${response.status}`);
+  const handle = String((await response.json().catch(() => ({})))?.handle ?? '').replace(/[^a-z0-9.-]/gi, '');
+  return `Signed in${handle ? ` as @${handle}` : ''}.`;
+}
+
+async function checkX(env, {fetchImpl, now}) {
+  const url = 'https://api.x.com/2/users/me';
+  const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const authorization = await xAuthorization('GET', url, await xCredentials(env), {nonce, timestamp: Math.floor(now / 1000)});
+  const response = await fetchImpl(url, {headers: {authorization}});
+  if (!response.ok) throw new Error(`X answered HTTP ${response.status}`);
+  const username = String((await response.json().catch(() => ({})))?.data?.username ?? '').replace(/\W/g, '');
+  return `Keys accepted${username ? ` for @${username}` : ''}. Posting also needs an X API plan that allows it.`;
+}
+
+async function checkTikTok(env, {fetchImpl}) {
+  const grant = await tiktokGrant(env);
+  const info = await fetchImpl(`${TIKTOK}/post/publish/creator_info/query/`, {method: 'POST', headers: {authorization: `Bearer ${grant.accessToken}`, 'content-type': 'application/json; charset=UTF-8'}});
+  const answer = await info.json().catch(() => ({}));
+  const code = String(answer?.error?.code ?? '').replace(/[^a-z0-9_]/gi, '').slice(0, 60);
+  if (!info.ok || !answer?.data || (code && code !== 'ok')) throw new Error(`TikTok creator info answered HTTP ${info.status}${code ? ` (${code})` : ''}${TIKTOK_HINTS[code] ? `: ${TIKTOK_HINTS[code]}` : ''}`);
+  const name = String(answer.data.creator_username ?? '').replace(/[^\w.]/g, '');
+  const options = answer.data.privacy_level_options ?? [];
+  return `Ready to post${name ? ` as @${name}` : ''}${options.includes('PUBLIC_TO_EVERYONE') ? ', publicly' : ', privately only until TikTok audits the app'}.`;
+}
+
+async function checkDiscord(env, {fetchImpl}) {
+  // A GET on a webhook describes it and posts nothing.
+  const response = await fetchImpl(await readKey(env, 'DISCORD_AUTOPOST_WEBHOOK'));
+  if (!response.ok) throw new Error(`Discord answered HTTP ${response.status}${response.status === 404 ? ': the webhook was deleted' : ''}`);
+  const name = String((await response.json().catch(() => ({})))?.name ?? '').replace(/[<>]/g, '').slice(0, 80);
+  return `Webhook${name ? ` “${name}”` : ''} is live.`;
+}
+
+async function checkTelegram(env, {fetchImpl}) {
+  const {token, channel} = await telegramCredentials(env);
+  const call = async (method, query = '') => {
+    const response = await fetchImpl(`https://api.telegram.org/bot${token}/${method}${query}`);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || !body?.ok) throw new Error(`Telegram ${method} answered HTTP ${response.status}${body?.error_code ? ` (${Number(body.error_code)})` : ''}`);
+    return body.result;
+  };
+  const bot = await call('getMe');
+  const member = await call('getChatMember', `?chat_id=${encodeURIComponent(channel)}&user_id=${Number(bot?.id)}`);
+  if (!['administrator', 'creator'].includes(member?.status) || member?.can_post_messages === false) throw new Error('The bot is in the channel but can’t post there: make it an administrator with “Post messages”.');
+  return `@${String(bot?.username ?? '').replace(/\W/g, '')} can post in ${channel}.`;
+}
+
 export const SENDERS = {
-  bluesky: {ready: async (env) => Boolean(await blueskyCredentials(env)), send: sendBluesky},
-  x: {ready: async (env) => Boolean(await xCredentials(env)), send: sendX},
-  tiktok: {ready: async (env) => Boolean(await tiktokGrant(env)), send: sendTikTok},
-  discord: {ready: async (env) => Boolean(await readKey(env, 'DISCORD_AUTOPOST_WEBHOOK')), send: sendDiscord},
-  telegram: {ready: async (env) => Boolean(await telegramCredentials(env)), send: sendTelegram}
+  bluesky: {ready: async (env) => Boolean(await blueskyCredentials(env)), send: sendBluesky, check: checkBluesky},
+  x: {ready: async (env) => Boolean(await xCredentials(env)), send: sendX, check: checkX},
+  tiktok: {ready: async (env) => Boolean(await tiktokGrant(env)), send: sendTikTok, check: checkTikTok},
+  discord: {ready: async (env) => Boolean(await readKey(env, 'DISCORD_AUTOPOST_WEBHOOK')), send: sendDiscord, check: checkDiscord},
+  telegram: {ready: async (env) => Boolean(await telegramCredentials(env)), send: sendTelegram, check: checkTelegram}
 };
+
+/**
+ * The console's per-platform test: `check` asks without posting; `post` sends TEST_POST for real.
+ * Returns {ok, text, url?}. A failure's text names the HTTP status only, never a key.
+ */
+export async function testPlatform(env, platform, kind, {fetchImpl = fetch, now = Date.now(), senders = SENDERS} = {}) {
+  const sender = senders[platform];
+  if (!sender || !PLATFORMS.includes(platform) || !['check', 'post'].includes(kind)) return {ok: false, text: 'Unknown platform or test.'};
+  if (!(await sender.ready(env).catch(() => false))) return {ok: false, text: 'Its keys or connection aren’t saved yet.'};
+  try {
+    if (kind === 'check') return {ok: true, text: await sender.check(env, {fetchImpl, now})};
+    const url = await sender.send(env, TEST_POST, {fetchImpl, now, session: {}});
+    return {ok: true, text: 'The test post went out.', url: /^https:\/\//.test(url) ? url : undefined};
+  } catch (failure) {
+    return {ok: false, text: String(failure?.message ?? failure).slice(0, 240)};
+  }
+}
 
 // ------------------------------------------------------------------------------------ the job
 

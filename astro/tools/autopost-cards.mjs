@@ -13,7 +13,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readWeeks } from './autopost-queue.mjs';
-import { cardName } from '../worker/src/autopost-rules.js';
+import { TEST_POST, cardName } from '../worker/src/autopost-rules.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CARDS_DIR = path.join(ROOT, 'public', 'autopost');
@@ -46,7 +46,8 @@ export async function drawCard(post) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const {weeks, problems} = await readWeeks();
   if (problems.length) { for (const problem of problems) console.error(`[autopost-cards] ${problem}`); process.exit(1); }
-  const posts = tiktokPosts(weeks);
+  // The console's test post goes to TikTok too, so its card is always drawn.
+  const posts = [...tiktokPosts(weeks), TEST_POST];
   const missing = [];
   for (const post of posts) {
     try { await fs.access(cardFile(post)); } catch { missing.push(post); }

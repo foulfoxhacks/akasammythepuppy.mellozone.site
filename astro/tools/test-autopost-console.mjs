@@ -36,8 +36,11 @@ test('the committed draft week passes every check and is held back', async () =>
   assert.deepEqual(problems, []);
   const draft = weeks.find((item) => item.week === '2027-01-04');
   assert.equal(draft?.status, 'draft');
-  assert.ok(draft.posts.every((entry) => DEFAULT_SLOTS.includes(entry.at.slice(11))), 'every post sits on a posting time');
-  assert.equal(draft.posts.length, 28);
+  // Sammy's five daily times (the defaults plus 9 PM), five posts a day, as the posting rules ask.
+  assert.ok(draft.posts.every((entry) => [...DEFAULT_SLOTS, '21:00'].includes(entry.at.slice(11))), 'every post sits on a posting time');
+  assert.equal(draft.posts.length, 35);
+  assert.deepEqual(checkDailyCount(draft, 5), []);
+  assert.ok(draft.posts.every((entry) => entry.platforms.includes('discord') && entry.platforms.includes('telegram')));
   assert.ok(!renderQueue(weeks).includes('"week": "2027-01-04"'));
 });
 

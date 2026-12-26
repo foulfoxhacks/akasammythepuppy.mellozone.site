@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Autopost connection tests, week JSON editor, five posts a day — 2026-12-26
+
+- Before: the Autopost page showed whether each platform's keys were saved ("Ready"), not whether they worked, and a week's JSON was shown read-only. The saved rules (`autopost:options` in FEEDS) asked for 4 posts a day while the saved times listed five.
+- `autopost.js`: a `check` for each sender that posts nothing (Bluesky `createSession`, X `GET /2/users/me`, TikTok `creator_info`, Discord `GET` on the webhook, Telegram `getMe` plus `getChatMember`, which must be administrator or creator), and `testPlatform(env, platform, 'check' | 'post')`. A post sends `TEST_POST` (`autopost-rules.js`), whose TikTok card `autopost-cards.mjs` now always draws. Backend `POST /autopost/test` (`testAutopostPlatform`); console section "Test the connections" on `/admin/autopost` (the page's own POST, so `permissions.js` is unchanged); only a real test post is audited (`autopost.test.post`). The week page's JSON is now an editor that sends a replacing import (`action: 'import', replace: true`), approved only when ticked, and keeps the typed text on a failed check.
+- Data: `autopost:options` set to `postsPerDay: 5` with the other saved values unchanged (read back after writing). The draft `2027-01-04.json` gains seven 21:00 posts (35 in all), and every post adds `discord` and `telegram`. The approved week of 2026-12-28 was not changed.
+- First runs: the new `test-autopost.mjs` case and the console case passed. Then `test:worker` failed "the committed draft week passes every check and is held back", which pinned 28 posts on the four default times. It now checks 35 posts, five a day, on the five saved times, each going to Discord and Telegram. The audit failed on the new changelog entry's two keywords (3 are required); it now has four. Then `test:delivery` 333/334 and `test:worker` with only the Windows-only failure noted below, the build, `test:built` 4286/4286 and the audit (269 pages) passed. Admin: `test:unit` 68/68, build, `test:built` 113/113 and `wrangler deploy --dry-run` passed.
+
 ## Reddit posts pushed by a Devvit app; Instagram "no Pages granted" — 2026-12-26
 
 - Before: the `reddit` content collector needed `REDDIT_ACCESS_TOKEN`, which was never set: Reddit now steers new developers to Devvit rather than API keys. Reddit was not a social feed platform.

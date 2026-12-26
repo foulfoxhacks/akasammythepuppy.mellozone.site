@@ -571,6 +571,16 @@
         "tools/test-site-jobs.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "autopost-discord-never-pings-and-telegram-hides-its-token",
+      "invariant": "Autopost to Discord sends with allowed_mentions empty, so no post pings anyone; a failed Telegram send reports only its status and error code, never the bot token in its URL. Both wait for their keys.",
+      "regression": "Webhook text containing @everyone would ping the whole server, and a thrown Telegram error carrying the request URL would leak the token into autopost_log.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-autopost.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

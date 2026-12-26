@@ -1,6 +1,6 @@
 // Labels and small formatters for the Autopost pages (pages/admin/autopost/).
 
-export const LABELS = { bluesky: 'Bluesky', x: 'X', tiktok: 'TikTok' };
+export const LABELS = { bluesky: 'Bluesky', x: 'X', tiktok: 'TikTok', discord: 'Discord', telegram: 'Telegram' };
 export const WEEKDAY_LABELS = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 
 const DAY = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });

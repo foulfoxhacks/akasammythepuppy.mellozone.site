@@ -246,7 +246,7 @@ const hasWeek = (week) => opened && data.weeks.some((item) => item.week === week
         <h2 id="autopost-stats-title">How posts are doing</h2>
         <p class="sub">
           Bluesky’s public counters, read {data.statsAt ? when(data.statsAt) : 'never'} and kept for 30 minutes. <a href="/admin/autopost?refresh=1">Read them again</a>.
-          X’s counters need a paid API plan, and TikTok keeps autoposted photos private until it audits the posting app, so neither is read.
+          X’s counters need a paid API plan, and TikTok keeps autoposted photos private until it audits the posting app, so neither is read. Discord and Telegram give a webhook or a bot no view counts.
         </p>
         {data.statsError && <p class="notice bad" role="alert">{data.statsError}</p>}
         {sent.length === 0 ? (

@@ -137,8 +137,42 @@ const ADAPTERS = {
   ],
   discord: () => [
     ['credentials', (env) => credentialCheck(env, 'discord')],
-    ['sign-in', async () => skip('Tested when someone signs in with Discord.')]
+    ['sign-in', async () => skip('Tested when someone signs in with Discord.')],
+    // Reading a webhook (GET) describes it without posting anything.
+    ['autopost webhook', async (env, {fetcher}) => {
+      const webhook = await readKey(env, 'DISCORD_AUTOPOST_WEBHOOK');
+      if (!webhook) return skip('Optional: a channel webhook on the Keys page lets autopost send to Discord.');
+      const reply = await getJson(fetcher, webhook);
+      if (!reply.ok) return fail(reply.status === 404 || reply.status === 401 ? 'Discord doesn’t know this webhook any more: create a new one and save it.' : `Discord answered ${reply.status} to the webhook.`);
+      return pass(`Autopost can post as “${String(reply.body?.name ?? 'the webhook').slice(0, 60)}”.`);
+    }]
   ],
+  // Only reads: getMe and getChatMember never post. The token is in the request URL and never in a result.
+  telegram: () => {
+    let bot = null;
+    return [
+      ['credentials', async (env) => ((await readKey(env, 'TELEGRAM_BOT_TOKEN')) && (await readKey(env, 'TELEGRAM_CHANNEL'))
+        ? pass('A bot token and a channel are set.') : fail('Add the Telegram bot token and channel on the Keys page, under Autopost.'))],
+      ['bot', async (env, {done, fetcher}) => {
+        if (done.credentials !== 'pass') return skip('Needs the bot token.');
+        const reply = await getJson(fetcher, `https://api.telegram.org/bot${await readKey(env, 'TELEGRAM_BOT_TOKEN')}/getMe`);
+        if (!reply.ok || !reply.body?.ok) return fail(reply.status === 401 ? 'Telegram refused the bot token: copy it again from @BotFather.' : `Telegram answered ${reply.status}.`);
+        bot = reply.body.result;
+        return pass(`The token belongs to @${String(bot?.username ?? '').slice(0, 40)}.`);
+      }],
+      ['channel', async (env, {done, fetcher}) => {
+        if (done.bot !== 'pass') return skip('Needs a working bot token.');
+        const url = new URL(`https://api.telegram.org/bot${await readKey(env, 'TELEGRAM_BOT_TOKEN')}/getChatMember`);
+        url.searchParams.set('chat_id', await readKey(env, 'TELEGRAM_CHANNEL'));
+        url.searchParams.set('user_id', String(bot.id));
+        const reply = await getJson(fetcher, url.href);
+        const member = reply.body?.result;
+        if (!reply.ok || !reply.body?.ok) return fail(reply.status === 400 || reply.status === 403 ? 'Telegram can’t find the bot in that channel: check the @username and add the bot as an administrator.' : `Telegram answered ${reply.status}.`);
+        if (member?.status === 'creator' || (member?.status === 'administrator' && member?.can_post_messages !== false)) return pass('The bot is a channel administrator that can post.');
+        return fail('The bot is in the channel but can’t post: make it an administrator with “Post messages”.');
+      }]
+    ];
+  },
   'google-reporting': () => [
     ['credentials', (env) => credentialCheck(env, 'google-analytics')],
     ['report', async (env, {done, now}) => {

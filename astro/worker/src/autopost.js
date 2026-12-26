@@ -27,6 +27,10 @@
 //   post it sends private ("only me"); the job asks TikTok which privacy levels it may use and
 //   picks public only when TikTok offers it.
 //
+// - discord: a webhook for one channel (DISCORD_AUTOPOST_WEBHOOK on the Keys page). Mentions are
+//   switched off, so a post never pings anyone.
+// - telegram: a bot (TELEGRAM_BOT_TOKEN) that is an administrator of the channel TELEGRAM_CHANNEL.
+//
 // A platform without its keys is left out and the run says so; the post's row is not written, so
 // it goes out once the keys are saved, if that is still within LATE_LIMIT_MS of its time.
 // AUTOPOST_PAUSED=true on the Worker, or the console key autopost:paused in FEEDS, stops sending.
@@ -186,10 +190,57 @@ async function sendTikTok(env, post, {fetchImpl}) {
   return `tiktok:${String(body?.data?.publish_id ?? '').slice(0, 80)}${privacy === 'PUBLIC_TO_EVERYONE' ? '' : ' (private until the app is audited)'}`;
 }
 
+// ------------------------------------------------------------------------------------ Discord
+
+/**
+ * A message in Sammy's announcement channel through its webhook. allowed_mentions is empty, so a
+ * post can never ping @everyone or a role, whatever its text says. ?wait=true makes Discord answer
+ * with the message, so the log keeps its id.
+ */
+async function sendDiscord(env, post, {fetchImpl}) {
+  const webhook = await readKey(env, 'DISCORD_AUTOPOST_WEBHOOK');
+  const response = await fetchImpl(`${webhook}?wait=true`, {
+    method: 'POST',
+    headers: {'content-type': 'application/json'},
+    body: JSON.stringify({content: composeText(post), allowed_mentions: {parse: []}})
+  });
+  if (!response.ok) throw new Error(`Discord answered HTTP ${response.status}`);
+  const message = await response.json().catch(() => ({}));
+  const id = String(message?.id ?? '').replace(/\D/g, '');
+  const channel = String(message?.channel_id ?? '').replace(/\D/g, '');
+  const guild = String(message?.guild_id ?? '').replace(/\D/g, '');
+  return guild && channel && id ? `https://discord.com/channels/${guild}/${channel}/${id}` : (id ? `discord:${id}` : '');
+}
+
+// ------------------------------------------------------------------------------------ Telegram
+
+async function telegramCredentials(env) {
+  const token = await readKey(env, 'TELEGRAM_BOT_TOKEN');
+  const channel = await readKey(env, 'TELEGRAM_CHANNEL');
+  return token && channel ? {token, channel} : null;
+}
+
+/** A message in Sammy's Telegram channel from the bot, with the link preview shown. */
+async function sendTelegram(env, post, {fetchImpl}) {
+  const {token, channel} = await telegramCredentials(env);
+  const response = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: {'content-type': 'application/json'},
+    body: JSON.stringify({chat_id: channel, text: composeText(post), link_preview_options: {is_disabled: false}})
+  });
+  const body = await response.json().catch(() => ({}));
+  // Telegram's description never holds the token, but the URL does: keep only the status and code.
+  if (!response.ok || !body?.ok) throw new Error(`Telegram answered HTTP ${response.status}${body?.error_code ? ` (${Number(body.error_code)})` : ''}`);
+  const id = Number(body?.result?.message_id);
+  return channel.startsWith('@') && Number.isSafeInteger(id) ? `https://t.me/${channel.slice(1)}/${id}` : (Number.isSafeInteger(id) ? `telegram:${id}` : '');
+}
+
 export const SENDERS = {
   bluesky: {ready: async (env) => Boolean(await blueskyCredentials(env)), send: sendBluesky},
   x: {ready: async (env) => Boolean(await xCredentials(env)), send: sendX},
-  tiktok: {ready: async (env) => Boolean(await tiktokGrant(env)), send: sendTikTok}
+  tiktok: {ready: async (env) => Boolean(await tiktokGrant(env)), send: sendTikTok},
+  discord: {ready: async (env) => Boolean(await readKey(env, 'DISCORD_AUTOPOST_WEBHOOK')), send: sendDiscord},
+  telegram: {ready: async (env) => Boolean(await telegramCredentials(env)), send: sendTelegram}
 };
 
 // ------------------------------------------------------------------------------------ the job

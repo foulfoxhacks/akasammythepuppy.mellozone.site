@@ -136,7 +136,15 @@ const definitions = [
     scopes: ['identify'],
     capabilities: [
       {id: 'sign_in', state: 'supported'},
-      {id: 'notifications', state: 'supported', direction: 'deliver', requirement: 'A Discord webhook channel on the Webhooks page'}
+      {id: 'notifications', state: 'supported', direction: 'deliver', requirement: 'A Discord webhook channel on the Webhooks page'},
+      {id: 'publishing', state: 'supported', direction: 'write', requirement: 'Autopost: a channel webhook on the Keys page'}
+    ]
+  },
+  {
+    id: 'telegram', name: 'Telegram', category: 'messaging', status: 'implemented', auth: 'bot-token',
+    connection: null, credentialGroup: 'autopost', color: '#26a5e4', glyph: 'Tg', docs: 'https://core.telegram.org/bots/api', scopes: [],
+    capabilities: [
+      {id: 'publishing', state: 'supported', direction: 'write', requirement: 'Autopost: a bot token and the channel on the Keys page; the bot must be a channel administrator'}
     ]
   },
   {
@@ -155,7 +163,6 @@ const definitions = [
     ['threads', 'Threads', 'social', '#000000', '@', 'meta-oauth', 'https://developers.facebook.com/docs/threads'],
     ['mastodon', 'Mastodon', 'social', '#6364ff', 'M', 'oauth2', 'https://docs.joinmastodon.org/client/token/'],
     ['reddit', 'Reddit', 'community', '#ff4500', 'R', 'oauth2', 'https://github.com/reddit-archive/reddit/wiki/OAuth2'],
-    ['telegram', 'Telegram', 'messaging', '#26a5e4', 'Tg', 'bot-token', 'https://core.telegram.org/bots/api'],
     ['microsoft', 'Microsoft', 'identity', '#00a4ef', 'Ms', 'oidc', 'https://learn.microsoft.com/entra/identity-platform/'],
     ['linkedin', 'LinkedIn', 'professional', '#0a66c2', 'in', 'oauth2', 'https://learn.microsoft.com/linkedin/shared/authentication/authentication'],
     ['spotify', 'Spotify', 'media', '#1db954', 'Sp', 'oauth2-pkce', 'https://developer.spotify.com/documentation/web-api'],

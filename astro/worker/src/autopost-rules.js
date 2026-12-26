@@ -4,7 +4,7 @@
 
 import { zonedInstant } from './notify-schedules.js';
 
-export const PLATFORMS = ['bluesky', 'x', 'tiktok'];
+export const PLATFORMS = ['bluesky', 'x', 'tiktok', 'discord', 'telegram'];
 /** The daily posting times the console starts from (New York time); Sammy can change them there. */
 export const DEFAULT_SLOTS = ['09:00', '12:00', '15:00', '18:00'];
 const SLOT = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -72,7 +72,7 @@ export function checkDailyCount(week, count) {
 /** A week that is still a draft is never sent; committing status "approved" (or no status) sends it. */
 export const isDraft = (week) => week?.status === 'draft';
 // TikTok's photo-post caption allows 4,000 characters; a short one reads better under the card.
-export const LIMITS = {bluesky: 300, x: 280, tiktok: 2200};
+export const LIMITS = {bluesky: 300, x: 280, tiktok: 2200, discord: 2000, telegram: 4096};
 /** A short fingerprint of a post's words (FNV-1a, 32 bits), so a card is named for what it shows. */
 export function textHash(text) {
   let hash = 0x811c9dc5;

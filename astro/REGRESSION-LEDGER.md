@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-55 invariants across 8 suites.
+56 invariants across 8 suites.
 
 ## audit
 
@@ -522,5 +522,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** Google reporting and index coverage failed on every run because workerd refuses the error redirect mode, while the Node tests accepted it.
 
 **Enforced by:** `tools/test-site-jobs.mjs`  
+**First recorded:** 2026-12-26
+
+### autopost-discord-never-pings-and-telegram-hides-its-token
+
+**Must hold:** Autopost to Discord sends with allowed_mentions empty, so no post pings anyone; a failed Telegram send reports only its status and error code, never the bot token in its URL. Both wait for their keys.
+
+**What went wrong:** Webhook text containing @everyone would ping the whole server, and a thrown Telegram error carrying the request URL would leak the token into autopost_log.
+
+**Enforced by:** `tools/test-autopost.mjs`  
 **First recorded:** 2026-12-26
 

@@ -50,7 +50,7 @@ test('the migration and the schema snapshot both create autopost_log', async () 
 test('the site clock runs autopost every 5 minutes, and its keys are on the Keys page', () => {
   assert.equal(SITE_JOBS.find((job) => job.name === 'autopost')?.everyMinutes, 5);
   const group = KEY_GROUPS.find((item) => item.id === 'autopost');
-  assert.deepEqual(group.fields.map((field) => field.name), ['BLUESKY_IDENTIFIER', 'BLUESKY_APP_PASSWORD', 'X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET']);
+  assert.deepEqual(group.fields.map((field) => field.name), ['BLUESKY_IDENTIFIER', 'BLUESKY_APP_PASSWORD', 'X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET', 'DISCORD_AUTOPOST_WEBHOOK', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHANNEL']);
   assert.match('abcd-1234-efgh-5678', group.fields[1].pattern);
   assert.doesNotMatch('my real password', group.fields[1].pattern);
 });
@@ -116,7 +116,7 @@ function fakeSenders(log, {fail = false, ready = true} = {}) {
       return `https://example.test/${item.id}`;
     }
   });
-  return {bluesky: sender('bluesky'), x: sender('x'), tiktok: sender('tiktok')};
+  return {bluesky: sender('bluesky'), x: sender('x'), tiktok: sender('tiktok'), discord: sender('discord'), telegram: sender('telegram')};
 }
 
 test('each due post is sent once, at most MAX_PER_RUN a run, and late ones are skipped', async () => {
@@ -186,7 +186,7 @@ test('the queue tool reads and checks every week file, and the committed bundle 
 });
 
 test('TikTok posts go out as photo cards from their own connection, never the read connection', async () => {
-  assert.deepEqual(Object.keys(SENDERS), ['bluesky', 'x', 'tiktok']);
+  assert.deepEqual(Object.keys(SENDERS), ['bluesky', 'x', 'tiktok', 'discord', 'telegram']);
   assert.deepEqual(CONNECTIONS.tiktokpost.scopes, ['user.info.basic', 'video.publish']);
   assert.ok(!CONNECTIONS.tiktok.scopes.includes('video.publish'), 'the read connection must not ask for posting');
   assert.notEqual(CONNECTIONS.tiktokpost.clientIdVar, CONNECTIONS.tiktok.clientIdVar);
@@ -221,4 +221,35 @@ test('while nothing is due, Bluesky sign-in is checked once a day and nothing is
   assert.match(failed, /Bluesky sign-in failed \(HTTP 401/);
   assert.ok(!calls.some((url) => url.includes('createRecord')), 'the check never posts');
   assert.ok(!store.get(SIGNIN_CHECK_KEY).includes('abcd'), 'the password is never stored');
+});
+
+test('Discord posts through its webhook with mentions off, and Telegram through the bot to the channel', async () => {
+  const hook = 'https://discord.com/api/webhooks/123456789012345678/' + 'a'.repeat(68);
+  const group = KEY_GROUPS.find((item) => item.id === 'autopost');
+  const field = (name) => group.fields.find((item) => item.name === name);
+  assert.match(hook, field('DISCORD_AUTOPOST_WEBHOOK').pattern);
+  assert.doesNotMatch('https://evil.example/api/webhooks/1/x', field('DISCORD_AUTOPOST_WEBHOOK').pattern);
+  assert.match('@akasammythepuppy', field('TELEGRAM_CHANNEL').pattern);
+  assert.match('-1001234567890', field('TELEGRAM_CHANNEL').pattern);
+  assert.doesNotMatch('akasammythepuppy', field('TELEGRAM_CHANNEL').pattern);
+  const env = {DISCORD_AUTOPOST_WEBHOOK: hook, TELEGRAM_BOT_TOKEN: '123456789:' + 'B'.repeat(35), TELEGRAM_CHANNEL: '@akasammythepuppy'};
+  const item = {id: 'p1', text: 'Live tonight @everyone', tags: ['furry']};
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({url: String(url), body: JSON.parse(init.body)});
+    return String(url).includes('discord.com')
+      ? Response.json({id: '555', channel_id: '666', guild_id: '777'})
+      : Response.json({ok: true, result: {message_id: 42}});
+  };
+  assert.equal(await SENDERS.discord.ready(env), true);
+  assert.equal(await SENDERS.telegram.ready(env), true);
+  assert.equal(await SENDERS.telegram.ready({TELEGRAM_BOT_TOKEN: env.TELEGRAM_BOT_TOKEN}), false);
+  assert.equal(await SENDERS.discord.send(env, item, {fetchImpl}), 'https://discord.com/channels/777/666/555');
+  assert.equal(calls[0].url, `${hook}?wait=true`);
+  assert.deepEqual(calls[0].body.allowed_mentions, {parse: []}, 'a post never pings anyone');
+  assert.equal(calls[0].body.content, composeText(item));
+  assert.equal(await SENDERS.telegram.send(env, item, {fetchImpl}), 'https://t.me/akasammythepuppy/42');
+  assert.equal(calls[1].body.chat_id, '@akasammythepuppy');
+  const refused = async () => Response.json({ok: false, error_code: 403, description: 'bot is not a member'}, {status: 403});
+  await assert.rejects(SENDERS.telegram.send(env, item, {fetchImpl: refused}), (error) => error.message === 'Telegram answered HTTP 403 (403)' && !error.message.includes(env.TELEGRAM_BOT_TOKEN));
 });

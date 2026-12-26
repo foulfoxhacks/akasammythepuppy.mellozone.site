@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Autopost: Discord and Telegram senders — 2026-12-26
+
+- `worker/src/autopost.js`: `discord` (webhook `DISCORD_AUTOPOST_WEBHOOK`, `?wait=true`, `allowed_mentions: {parse: []}`) and `telegram` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL`, `sendMessage`). Keys in the Autopost group of `admin-keys.js`; `PLATFORMS` and `LIMITS` in `autopost-rules.js`; labels in `admin/src/lib/autopost.js`; Telegram moved from planned to implemented in `integration-registry.js`, and Discord gains `publishing`.
+- First runs: `test-autopost.mjs` 25 of 26 (it pinned `Object.keys(SENDERS)` to the old three; updated). `test-integration-registry.mjs` threw "Invalid integration scopes" (the new Telegram record had no `scopes`; added `[]`). Both pass; `test:worker` 518.
+- Full `test:worker` then failed 517 of 518 in `test-provider-tests.mjs`: every implemented provider must have a Test adapter, and Telegram had none. Added one that only reads (`getMe`, then `getChatMember` for the channel: administrator that can post), and a read-only `GET` of the Discord autopost webhook as a third Discord check; the stored-runs test now expects that check. New test: all requests are GET and no result holds the token. 519 pass; admin `test:built` 108.
+- A refused Telegram send reports only the status and error code, so the token in the request URL never reaches the log.
+
 ## Stratus Social offline; moved into the creator Worker — 2026-12-26
 
 - `stratus-social` monitor down since 2026-12-19 (HTTP 530, public incident 69). Cloudflare API: no `stratus-social` script and no custom domain for `stratussocial.mellozone.site` in the account. The media kit's history section (`src/pages/media-kit.astro`) embeds `/widget` from that host, so it was empty too.

@@ -157,7 +157,7 @@ test('runs are stored in order, read back newest per provider, kept 30 days, and
   assert.deepEqual(Object.keys(latest).sort(), ['bluesky', 'discord']);
   assert.equal(latest.bluesky.at, new Date(NOW + 60000).toISOString());
   assert.equal(latest.bluesky.ok, true);
-  assert.deepEqual(latest.discord.checks.map((check) => check.id), ['credentials', 'sign-in']);
+  assert.deepEqual(latest.discord.checks.map((check) => check.id), ['credentials', 'sign-in', 'autopost webhook']);
   assert.equal(latest.discord.ok, false);
   assert.equal((await runProviderTest(env, 'x', {now: NOW})).status, 400);
 });
@@ -169,4 +169,25 @@ test('before migration 0009 a test still runs and says it was not stored', async
   assert.match(result.stored, /waiting for migration 0009/);
   assert.deepEqual(await latestChecks(db), {});
   assert.deepEqual(await latestChecks(undefined), {});
+});
+
+test('the Telegram and Discord autopost checks only read, and never show the token', async () => {
+  const token = '123456789:' + 'Z'.repeat(35);
+  const env = {TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHANNEL: '@akasammythepuppy', DISCORD_AUTOPOST_WEBHOOK: 'https://discord.com/api/webhooks/1234567890123456789/' + 'w'.repeat(68), ADMIN_GRANTS: kv()};
+  const methods = [];
+  const fetcher = async (url, init = {}) => {
+    methods.push([new URL(url).pathname.split('/').pop(), init.method ?? 'GET']);
+    if (String(url).includes('/getMe')) return Response.json({ok: true, result: {id: 99, username: 'sammy_autopost_bot'}});
+    if (String(url).includes('/getChatMember')) return Response.json({ok: true, result: {status: 'administrator', can_post_messages: true}});
+    return Response.json({name: 'Autopost', channel_id: '1'});
+  };
+  const telegram = await testProvider(env, 'telegram', {fetcher});
+  assert.deepEqual(telegram.checks.map((check) => check.status), ['pass', 'pass', 'pass']);
+  assert.ok(!JSON.stringify(telegram).includes(token.split(':')[1]));
+  const discord = await testProvider(env, 'discord', {fetcher});
+  assert.equal(discord.checks.find((check) => check.id === 'autopost webhook').status, 'pass');
+  assert.ok(methods.every(([, method]) => method === 'GET'), 'nothing is posted by a test');
+  const member = await testProvider(env, 'telegram', {fetcher: async (url) => String(url).includes('/getMe')
+    ? Response.json({ok: true, result: {id: 99, username: 'b'}}) : Response.json({ok: true, result: {status: 'member'}})});
+  assert.match(member.checks.at(-1).detail, /can’t post/);
 });

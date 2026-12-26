@@ -105,7 +105,7 @@ export const KEY_GROUPS = [
   {
     id: 'autopost',
     title: 'Autopost',
-    intro: 'Lets the site’s clock send the week of text posts committed in src/data/autopost/ to Bluesky and X, at the times written in each file. For Bluesky, open Settings, Privacy and security, App passwords, create one named Autopost and paste it here with your handle. X is optional: it needs a developer app with Read and Write access and a plan that allows posting, and is skipped until all four of its keys are saved. Posts already sent are never sent again.',
+    intro: 'Lets the site’s clock send the week of text posts committed in src/data/autopost/ to Bluesky, X, Discord and Telegram, at the times written in each file. For Bluesky, open Settings, Privacy and security, App passwords, create one named Autopost and paste it here with your handle. X is optional: it needs a developer app with Read and Write access and a plan that allows posting, and is skipped until all four of its keys are saved. Discord needs one channel webhook, and Telegram a bot that is an administrator of your channel. Posts already sent are never sent again.',
     console: 'https://bsky.app/settings/app-passwords',
     fields: [
       {name: 'BLUESKY_IDENTIFIER', label: 'Bluesky handle', pattern: /^[a-z0-9][a-z0-9.-]{2,252}$/, hint: 'The handle you sign in with, such as akasammythepuppy.me.'},
@@ -113,7 +113,10 @@ export const KEY_GROUPS = [
       {name: 'X_API_KEY', label: 'X API key (consumer key)', secret: true, pattern: /^[A-Za-z0-9]{20,40}$/, hint: 'On the app’s Keys and tokens page in the X developer portal.'},
       {name: 'X_API_SECRET', label: 'X API key secret', secret: true, pattern: /^[A-Za-z0-9]{40,60}$/, hint: 'Shown with the API key.'},
       {name: 'X_ACCESS_TOKEN', label: 'X access token', secret: true, pattern: /^[0-9]+-[A-Za-z0-9]{20,60}$/, hint: 'Generate it after setting the app to Read and Write, so the token can post.'},
-      {name: 'X_ACCESS_SECRET', label: 'X access token secret', secret: true, pattern: /^[A-Za-z0-9]{35,60}$/, hint: 'Shown with the access token.'}
+      {name: 'X_ACCESS_SECRET', label: 'X access token secret', secret: true, pattern: /^[A-Za-z0-9]{35,60}$/, hint: 'Shown with the access token.'},
+      {name: 'DISCORD_AUTOPOST_WEBHOOK', label: 'Discord channel webhook', secret: true, pattern: /^https:\/\/(?:discord\.com|discordapp\.com)\/api\/webhooks\/\d{15,25}\/[A-Za-z0-9_-]{50,100}$/, hint: 'In Discord: the announcement channel’s settings, Integrations, Webhooks, New Webhook, Copy Webhook URL. Anyone with this address can post in that channel, so it is kept sealed.'},
+      {name: 'TELEGRAM_BOT_TOKEN', label: 'Telegram bot token', secret: true, pattern: /^\d{6,12}:[A-Za-z0-9_-]{30,50}$/, hint: 'From @BotFather (/newbot). Add the bot to your channel as an administrator allowed to post messages.'},
+      {name: 'TELEGRAM_CHANNEL', label: 'Telegram channel', pattern: /^(?:@[A-Za-z][A-Za-z0-9_]{4,31}|-100\d{6,15})$/, hint: 'The public channel’s @username, such as @akasammythepuppy, or a private channel’s id starting -100.'}
     ]
   }
 ];

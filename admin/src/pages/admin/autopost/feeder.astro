@@ -143,7 +143,7 @@ const targetHelp = { discord: 'The channel’s webhook address (Channel settings
           <fieldset>
             <legend>Image (optional)</legend>
             <div class="grid grid-3">
-              <label class="field"><span>Upload an image</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" data-feeder-file data-max={String(15 * 1024 * 1024)} data-widths="640,1280,1920" /><small class="sub">Goes into your media library; camera and location data are removed in this browser first.</small></label>
+              <label class="field"><span>Upload an image</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" data-feeder-file data-max={String(15 * 1024 * 1024)} data-widths="640,1280,1920" /><small class="sub">Goes into your media library, whose images are public, so not for NSFW posts; camera and location data are removed in this browser first.</small></label>
               <label class="field"><span>Or an image address</span><input type="url" name="image" placeholder="https://" data-feeder-image /></label>
               <label class="field"><span>Describe the image (alt text, needed with an image)</span><input type="text" name="imageAlt" maxlength="300" data-feeder-alt /></label>
             </div>

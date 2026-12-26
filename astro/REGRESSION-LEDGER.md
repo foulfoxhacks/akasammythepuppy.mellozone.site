@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-63 invariants across 8 suites.
+64 invariants across 8 suites.
 
 ## audit
 
@@ -594,5 +594,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** An NSFW post or injected markup would reach the public site, or the wall would store a birthday, outlive the session or block the site's own tests and crawlers.
 
 **Enforced by:** `tools/test-site-posts.mjs`  
+**First recorded:** 2026-12-26
+
+### restricted-only-verified-members
+
+**Must hold:** /restricted/ serves its feed only with a pass signed by RESTRICTED_SESSION_KEY or a key derived from ADMIN_SESSION_KEY, given only after Discord confirms membership of the configured server with an allowed role; the pass holds the Discord ID and an expiry only, is a session cookie refused after sessionHours, and the Discord token is revoked at once; the sign-in page is noindex and carries the RTA label; each verification is logged without mentions, IPs, codes or tokens, and members are counted by hash.
+
+**What went wrong:** Someone without the age-verified role, or with a forged or expired pass, would see 18+ content, or a member's token or data would be kept or leaked to the log.
+
+**Enforced by:** `tools/test-restricted.mjs`  
 **First recorded:** 2026-12-26
 

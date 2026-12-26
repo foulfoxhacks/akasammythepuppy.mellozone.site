@@ -652,6 +652,16 @@
         "tools/test-site-posts.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "restricted-only-verified-members",
+      "invariant": "/restricted/ serves its feed only with a pass signed by RESTRICTED_SESSION_KEY or a key derived from ADMIN_SESSION_KEY, given only after Discord confirms membership of the configured server with an allowed role; the pass holds the Discord ID and an expiry only, is a session cookie refused after sessionHours, and the Discord token is revoked at once; the sign-in page is noindex and carries the RTA label; each verification is logged without mentions, IPs, codes or tokens, and members are counted by hash.",
+      "regression": "Someone without the age-verified role, or with a forged or expired pass, would see 18+ content, or a member's token or data would be kept or leaked to the log.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-restricted.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

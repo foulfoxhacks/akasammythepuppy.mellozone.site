@@ -1,5 +1,14 @@
 # Screaming Frog follow-up regression log
 
+## Restricted section behind Discord roles; NSFW images kept out of the library — 2026-12-26
+
+- New: `worker/src/restricted.js`, served by the Worker at `/restricted/` (never cached; noindex; RTA label on the sign-in page). Discord OAuth with `identify guilds.members.read`, a state cookie checked on the callback, the member's roles in the configured server read once, and the token revoked straight after. A pass (`__Host-r18`, HMAC-SHA256, session cookie) holds only the Discord ID and an expiry of at most `sessionHours`. Its key is `RESTRICTED_SESSION_KEY` if set, else HKDF from `ADMIN_SESSION_KEY` with its own label, so the failed key command isn't needed.
+- Log: each verification goes to `RESTRICTED_LOG_WEBHOOK` with `allowed_mentions` empty and no IP, code or token. Day counts sit in FEEDS `restricted:stats:<day>`, members by hash. The job `restricted-summary` (hourly) posts yesterday's summary once.
+- Feeder: destination type `restricted` (always adult) adds items to `restricted:feed`. Console: `/admin/restricted` (settings permissions; forwarded by `CONSOLE_PATHS`) edits the client ID, server, roles, pass length, open and log, names the secrets without values, shows 14 days of counts, and sends a test log message.
+- Found in review before commit: library images (`/media/<hash>`) are public and ungated, so a composed NSFW post with a library image would publish it on the site. `changeFeeder` now refuses it and the composer won't upload for an NSFW post; `test-feeder.mjs` covers it.
+- Found by the checks: the fake webhook in the new test answered 204 with a body, which `Response` refuses; the summary and test-log tests failed until it answered `null`. The audit refused the changelog's link to `/restricted/` (a Worker page, not a built one); it is plain text now.
+- Checks: `test-restricted.mjs` 5/5 (ledger `restricted-only-verified-members`), `test-feeder.mjs` 10/10. `test:worker` 559/560 and `test:delivery` 342/343, each with its Windows-only failure. Build ok, `test:built` 4346/4346, audit passed (274 pages). Console: `test:unit` 68/68, build ok, `test:built` 115/115, `wrangler deploy --dry-run` ok.
+
 ## Posts page, composer uploads, rich embeds, birthday wall — 2026-12-26
 
 - `/social/posts/` (`src/pages/social/posts.astro`) is built with an empty `[data-site-posts]` list. `worker/src/site-posts.js` renders the Feeder's composed posts marked `site` into it as the page is served, through the same `renderFeedPage` path as the feed pages. Shown: due (`at` passed, New York time), not NSFW, not deleted, newest first, at most 50, every value escaped, https links and images only. Registered in `site-paths.js`, `audit.py`, `page-flow.ts`, `submit-indexnow.mjs`, the sitemap and the crawler snapshot. The built page carries an inert `<template>` of the post markup, so the build keeps the post styles (`flow-records.css`).

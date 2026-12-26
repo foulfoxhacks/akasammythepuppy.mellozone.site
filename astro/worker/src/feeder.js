@@ -19,6 +19,7 @@ import { readKey } from './admin-keys.js';
 import { WEEKDAYS, localInstant, weekdayOf } from './autopost-rules.js';
 import { SENDERS } from './autopost.js';
 import { queueRedditPost } from './reddit-push.js';
+import { addToFeed } from './restricted.js';
 
 export const CONFIG_KEY = 'feeder:config';
 export const POSTS_KEY = 'feeder:posts';
@@ -40,7 +41,7 @@ const MASK = '••••';
 export const BLOCKED_TAGS = Object.freeze(['young', 'cub', 'loli', 'shota', 'lolicon', 'shotacon', 'child', 'children', 'toddler', 'baby', 'infant', 'underage', 'minor', 'teen', 'teenager', 'preteen', 'adolescent', 'kid']);
 
 export const SOURCE_TYPES = {own: 'Sammy’s own posts (the social feed)', e621: 'e621', rss: 'RSS or Atom feed'};
-export const DESTINATION_TYPES = {discord: 'Discord webhook', telegram: 'Telegram chat', reddit: 'Subreddit (Reddit app)', webhook: 'Webhook (JSON)', bluesky: 'Bluesky (main account)', x: 'X (main account)'};
+export const DESTINATION_TYPES = {discord: 'Discord webhook', telegram: 'Telegram chat', reddit: 'Subreddit (Reddit app)', webhook: 'Webhook (JSON)', restricted: 'Restricted section (my site, 18+)', bluesky: 'Bluesky (main account)', x: 'X (main account)'};
 const SFW_ONLY = new Set(['bluesky', 'x']);
 const SECRET_TARGETS = new Set(['discord', 'webhook']);
 const RATINGS = ['s', 'q', 'e'];
@@ -62,6 +63,7 @@ export const DEFAULT_TEMPLATES = {
   telegram: '{nsfwmark}{title}\n{credit}\n{url}',
   reddit: '{text}\n\n{credit}\n\n{url}',
   webhook: '{title}',
+  restricted: '{title}',
   bluesky: '{title}\n{url}',
   x: '{title}\n{url}'
 };
@@ -161,7 +163,8 @@ function cleanDestination(raw, previous, errors, index) {
   } else {
     target = '';
   }
-  const audience = raw.audience === 'adult' ? 'adult' : 'sfw';
+  // The restricted section is only reached with a verified 18+ pass, so it is always adult.
+  const audience = type === 'restricted' || raw.audience === 'adult' ? 'adult' : 'sfw';
   if (audience === 'adult' && SFW_ONLY.has(type)) errors.push(`${where}: ${DESTINATION_TYPES[type]} can only be SFW.`);
   const template = String(raw.template ?? '').slice(0, 1000).trim() || DEFAULT_TEMPLATES[type];
   return {id, label: text(raw.label, 60) || DESTINATION_TYPES[type], type, target, audience, enabled: raw.enabled !== false && raw.enabled !== 'false', embeds: raw.embeds !== false && raw.embeds !== 'false', template, filters: cleanFilters(raw.filters), schedule: cleanSchedule(raw.schedule, errors, where)};
@@ -484,6 +487,10 @@ export async function sendItem(env, destination, item, {fetchImpl = fetch, now =
     await queueRedditPost(env, {id: `feeder-${destination.id}-${item.key}`.slice(0, 120), text: item.title}, message, {subreddit: destination.target, url: item.url || item.image || '', nsfw: item.nsfw});
     return '';
   }
+  if (destination.type === 'restricted') {
+    await addToFeed(env, item, now);
+    return 'https://akasammythepuppy.me/restricted/';
+  }
   if (destination.type === 'webhook') {
     const response = await fetchImpl(destination.target, {method: 'POST', headers: {'content-type': 'application/json', 'user-agent': USER_AGENT}, body: JSON.stringify({message, title: item.title, text: item.text, url: item.url, image: item.image, imageAlt: item.imageAlt ?? '', credit: item.credit, tags: item.tags, hashtags: item.hashtags ?? [], nsfw: item.nsfw, rating: item.rating, own: item.own, composed: Boolean(item.composed), published: item.published, embed: discordEmbed(item)})});
     if (!response.ok) throw new Error(`The webhook answered HTTP ${response.status}`);
@@ -704,6 +711,8 @@ export async function changeFeeder(env, body, {now = Date.now(), fetchImpl = fet
     if (image && !imageAlt) errors.push('Describe the image for people who can’t see it (its alt text).');
     const nsfw = raw.nsfw === true || raw.nsfw === 'true' || raw.nsfw === '1';
     if (nsfw && destinations.some((id) => { const destination = previous.destinations.find((item) => item.id === id); return destination.audience !== 'adult' || SFW_ONLY.has(destination.type); })) errors.push('An NSFW post can only go to destinations marked adult.');
+    // The media library's addresses are public and ungated, so an NSFW image never comes from it.
+    if (nsfw && image && /^https:\/\/akasammythepuppy\.me\/media\//.test(image)) errors.push('An NSFW image can’t come from your media library: its address on your site is public. Use an image hosted elsewhere, or post without one.');
     if (nsfw && site) errors.push('An NSFW post can’t show on your site: the public site carries no NSFW.');
     if (posts.filter((post) => post.status === 'scheduled').length >= MAX_POSTS) errors.push(`At most ${MAX_POSTS} posts can wait.`);
     if (errors.length) return [{error: 'invalid', text: errors[0], errors}, 400];

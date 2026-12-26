@@ -167,6 +167,17 @@ async function site(request) {
     ready: { bluesky: true, x: false, tiktok: true, discord: true, telegram: true },
     weeks: [{ week: '2027-01-04', status: 'draft', sha: 'week-sha', problems: [], posts: [{ id: 'mon-0104-night', at: '2027-01-04T21:00', text: 'goodnight pack', tags: ['furry'], platforms: ['bluesky', 'discord'], log: {}, past: false }] }]
   });
+  if (route === 'GET /restricted') return answer({
+    config: { open: true, clientId: '1586350974426153092', guildId: '1483048984745345099', roles: [{ id: '1483057034969485437', label: 'Age verified' }], sessionHours: 12, log: true },
+    redirectUri: 'https://akasammythepuppy.me/restricted/callback', scopes: 'identify guilds.members.read',
+    reasons: { passed: 'Let in', 'no-role': 'Missing an allowed role' },
+    ready: { clientSecret: true, logWebhook: true, passKey: true, passKeySource: 'derived from ADMIN_SESSION_KEY' },
+    stats: [{ day: '2027-01-05', attempts: 3, results: { passed: 2, 'no-role': 1 }, members: 2 }], feed: 4
+  });
+  if (route === 'POST /restricted/change') {
+    if (body.action === 'save' && !body.config.roles.length) return answer({ error: 'invalid', text: 'Allow at least one role.', errors: ['Allow at least one role.'] }, 400);
+    return answer({ ok: true, text: body.action === 'test-log' ? 'The test message went to the verification log.' : 'Saved.' });
+  }
   if (route === 'GET /feeder') return answer({
     config: { version: 1, run: { paused: true, maxPerRun: 3, maxAgeHours: 72, dedupeDays: 30 },
       sources: [{ id: 'vrc', label: 'VRChat blog', type: 'rss', url: 'https://hello.vrchat.com/blog/rss.xml', nsfw: 'never', enabled: true, filters: {} }],
@@ -714,6 +725,28 @@ test('Autopost checks or test-posts each platform, and edits a week as JSON', as
   const bad = await post('/admin/autopost/2027-01-04', { do: 'json', sha: 'week-sha', json: 'not json', _csrf: ME().csrf });
   assert.equal(bad.status, 400);
   assert.match(await bad.text(), /<textarea name="json"[^>]*>not json<\/textarea>/, 'what was typed is kept');
+});
+
+test('The restricted section page shows setup by name, edits the server and roles, and tests the log', async () => {
+  const page = await (await get('/admin/restricted')).text();
+  assert.match(page, /RESTRICTED_DISCORD_CLIENT_SECRET/);
+  assert.match(page, /https:\/\/akasammythepuppy\.me\/restricted\/callback/);
+  assert.match(page, /value="1483048984745345099"/);
+  assert.match(page, /value="1483057034969485437"/);
+  assert.match(page, /3 attempts, 2 let in\. 4 items/);
+  calls.length = 0;
+  const saved = await post('/admin/restricted', [['do', 'save'], ['clientId', '1586350974426153092'], ['guildId', '1483048984745345099'], ['sessionHours', '6'], ['roleId', '1483057034969485437'], ['roleLabel', 'Age verified'], ['roleId', '1483089623570845787'], ['roleLabel', 'Second'], ['open', '1'], ['log', '1'], ['_csrf', ME().csrf]]);
+  assert.equal(saved.status, 303);
+  const body = calls.find((call) => call.path === '/restricted/change').body;
+  assert.deepEqual(body.config.roles, [{ id: '1483057034969485437', label: 'Age verified' }, { id: '1483089623570845787', label: 'Second' }]);
+  assert.equal(body.config.sessionHours, 6);
+  const removed = await post('/admin/restricted', { do: 'save', clientId: '1586350974426153092', guildId: '1483048984745345099', roleId: '1483057034969485437', roleLabel: 'Age verified', remove: '1483057034969485437', _csrf: ME().csrf });
+  assert.equal(removed.status, 400);
+  assert.match(await removed.text(), /Allow at least one role\./);
+  const tested = await (await post('/admin/restricted', { do: 'test-log', _csrf: ME().csrf })).text();
+  assert.match(tested, /The test message went to the verification log\./);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'restricted.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((row) => row.action), ['restricted.save', 'restricted.test-log']);
 });
 
 test('The Feeder page shows its setup with secrets masked, saves items, dry-runs, composes and edits as JSON', async () => {

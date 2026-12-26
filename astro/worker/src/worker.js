@@ -25,6 +25,7 @@ import { PREVIEW_PATH, draftPreviewRequest } from './draft-preview.js';
 import { HOOK_PATH, githubHookRequest } from './github-webhook.js';
 import { MEDIA_PREFIX, mediaResponse } from './media.js';
 import { sitePostsPlan } from './site-posts.js';
+import { restrictedRequest } from './restricted.js';
 import { localInstant } from './autopost-rules.js';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
@@ -349,6 +350,12 @@ export default withSentry(sentryOptions, {
       return adminRequest(request, env);
     }
     // Signed draft previews (draft-preview.js): never a page of the site, never cached, never indexed.
+    // The restricted section (restricted.js): Discord sign-in and role check, never cached or indexed.
+    if (url.pathname === '/restricted' || url.pathname.startsWith('/restricted/')) {
+      const served = applyPageHeaders(await restrictedRequest(request, env, ctx), url.pathname);
+      served.headers.set('Cache-Control', 'private, no-store');
+      return served;
+    }
     if (url.pathname.startsWith(PREVIEW_PATH)) {
       return draftPreviewRequest(request, env);
     }

@@ -34,6 +34,8 @@ if (form) {
     const chosen = file.files?.[0];
     if (!chosen || uploaded === chosen) return;
     event.preventDefault();
+    // Library images are public on the site, so an NSFW post never uploads one (the server refuses it too).
+    if (form.querySelector('[name="nsfw"]')?.checked) { status.textContent = 'An NSFW image can’t go into your media library, because its address on your site is public. Use an image hosted elsewhere, or untick NSFW.'; return; }
     const submitter = event.submitter;
     if (!alt.value.trim()) { status.textContent = 'Describe the image (its alt text) before posting.'; alt.focus(); return; }
     try {

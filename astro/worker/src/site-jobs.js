@@ -44,6 +44,7 @@ import { recordSeoSnapshot } from './seo-history.js';
 import { LINK_JOB, runLinkCheck } from './seo-links.js';
 import { runAutopost } from './autopost.js';
 import { runFeeder } from './feeder.js';
+import { sendDailySummary } from './restricted.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 import { recordJobHeartbeat } from './status-monitor.js';
 import { runInboxRetention } from './forms.js';
@@ -247,6 +248,8 @@ export const SITE_JOBS = [
     if (!result.ok) throw new Error([result.detail, ...(result.problems ?? [])].join(' ').slice(0, 200));
     return result.detail;
   }},
+  // Yesterday's restricted-section verifications, posted once to the verification log (restricted.js).
+  {name: 'restricted-summary', everyMinutes: 60, run: (env, now) => sendDailySummary(env, now)},
   {name: 'inbox-retention', everyMinutes: 24 * 60, run: (env, now) => runInboxRetention(env, now)}
 ];
 

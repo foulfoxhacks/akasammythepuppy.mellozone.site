@@ -4,7 +4,7 @@ The working record of the site and console audit that began on 2026-12-25 from a
 Each line says what was checked and how; nothing here is marked done because a page or button
 exists. Update it as work lands, so the next session starts from evidence rather than memory.
 
-Last updated: 2026-12-26 (platform connections pass).
+Last updated: 2026-12-26 (Feeder, posts page, birthday wall, restricted section).
 
 ## Production
 
@@ -47,6 +47,10 @@ ever been run from the console (`integration_checks` was empty): the Test button
 | Cloudflare Web Analytics | site tag set; `CF_ANALYTICS_TOKEN` absent (checked 2026-12-26) | none | needs a token from Sammy |
 | Discord, Telegram autopost | senders and Test adapters built | no `DISCORD_AUTOPOST_WEBHOOK`, `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHANNEL` saved (2026-12-26) | needs keys from Sammy |
 | Draft previews | signing key (2026-12-25) | none yet | ready |
+| Feeder (all destinations) | `feeder.js`, console Autopost → Feeder; KV `feeder:*` | tests only: `test-feeder.mjs` 10/10; no destinations saved yet | needs Sammy: add destinations, sources and routes in the console |
+| Restricted section (Discord) | client ID, server and two roles in config; `RESTRICTED_DISCORD_CLIENT_SECRET` and `RESTRICTED_LOG_WEBHOOK` set by Sammy 2026-12-26; pass key derived from `ADMIN_SESSION_KEY` | tests only: `test-restricted.mjs` 5/5 | needs Sammy: add `https://akasammythepuppy.me/restricted/callback` as a redirect on the Discord app, then sign in once |
+| `/social/posts/` | Feeder posts marked "Show on my site" | live 2026-12-26: 200, empty list | working |
+| Birthday wall | `site-v18.js`, flag `age-gate-off` | live 2026-12-26: in the served script | working |
 
 ## Console actions
 
@@ -146,3 +150,6 @@ Sammy decides otherwise. What each would need:
 5. After the next Google reporting run, act on the reason it names.
 6. Run each provider's Test button once from the Integrations page, so `integration_checks` has evidence.
 7. Upload one image to the media library to prove the R2 path end to end.
+8. Sammy: add the restricted callback redirect on the Discord app, sign in at /restricted/ once, and press "Send a test message to the log" on the console's Restricted section page.
+9. Sammy: approve a privacy-page line about the restricted section's Discord check (drafted in chat), and decide whether the site links to /restricted/.
+10. Sammy: `npx devvit upload` in `sammy-autopost`, so Feeder subreddit posts (link, NSFW, subreddit) are delivered.

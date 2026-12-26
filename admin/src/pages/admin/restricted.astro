@@ -1,0 +1,138 @@
+---
+// The restricted section's settings (astro/worker/src/restricted.js, through the site Worker's
+// backend): the Discord application, the server and its allowed roles, the pass length, whether the
+// section is open and whether verifications are logged, plus two weeks of counts. Secrets are only
+// ever named here, never shown.
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+import State from '../../components/State.astro';
+import { backendAnswer } from '../../lib/backend.js';
+
+const identity = Astro.locals.identity;
+let message = Astro.url.searchParams.get('message');
+let error = null;
+let errors = null;
+let result = null;
+const field = (form, name) => String(form.get(name) ?? '').trim();
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = field(form, 'do');
+  let body = null;
+  if (action === 'save') {
+    const ids = form.getAll('roleId').map(String);
+    const labels = form.getAll('roleLabel').map(String);
+    const roles = ids.map((id, index) => ({ id: id.trim(), label: labels[index] ?? '' })).filter((role) => role.id && !form.getAll('remove').includes(role.id));
+    body = { action, config: { open: form.get('open') === '1', log: form.get('log') === '1', clientId: field(form, 'clientId'), guildId: field(form, 'guildId'), sessionHours: Number(field(form, 'sessionHours')), roles } };
+  } else if (action === 'test-log' || action === 'clear-feed') {
+    body = { action };
+  }
+  if (body) {
+    const { status, data } = await backendAnswer(env, Astro.request, '/restricted/change', { method: 'POST', body });
+    if (status === 200 && data?.ok !== undefined) {
+      Astro.locals.audit = { action: `restricted.${action}`, target: 'restricted', detail: { ok: Boolean(data.ok) } };
+      if (action === 'test-log') result = data;
+      else return Astro.redirect(`/admin/restricted?message=${encodeURIComponent(data.text ?? 'Saved.')}`, 303);
+    } else {
+      Astro.locals.audit = false;
+      error = data?.text ?? 'The site Worker couldn’t be reached, so nothing was saved.';
+      errors = data?.errors ?? null;
+      Astro.response.status = status >= 400 && status < 500 ? status : 502;
+    }
+  } else {
+    Astro.locals.audit = false;
+    error = 'That change wasn’t recognised.';
+    Astro.response.status = 400;
+  }
+  message = null;
+}
+
+const { status, data } = await backendAnswer(env, Astro.request, '/restricted');
+const opened = status === 200 && data?.config;
+const config = data?.config;
+const totals = (data?.stats ?? []).reduce((sum, day) => ({ attempts: sum.attempts + day.attempts, passed: sum.passed + (day.results.passed ?? 0) }), { attempts: 0, passed: 0 });
+---
+<Admin title="Restricted section" crumbs={[{ label: 'Site' }, { label: 'Restricted section' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Restricted section</h1>
+      <p class="sub">The 18+ section at <a href="https://akasammythepuppy.me/restricted/" rel="noopener" target="_blank">/restricted/</a>. Visitors sign in with Discord and are let in only if they are in your server with one of the roles below. Feeder destinations of the type “Restricted section” fill it.</p>
+    </div>
+  </div>
+  {error && <div class="notice bad" role="alert"><p>{error}</p>{errors && errors.length > 1 && <ul>{errors.slice(1, 6).map((item) => <li>{item}</li>)}</ul>}</div>}
+  {message && <p class="notice" role="status">{message}</p>}
+  {result && <p class:list={['notice', !result.ok && 'bad']} role="status">{result.text}</p>}
+
+  {!opened ? (
+    <State kind="error" title="The settings couldn’t be opened"><p>{data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'}</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="restricted-ready-title">
+        <h2 id="restricted-ready-title">Setup</h2>
+        <ul class="stack">
+          <li>{data.ready.clientSecret ? <span class="tag ok">Set</span> : <span class="tag bad">Missing</span>} <code>RESTRICTED_DISCORD_CLIENT_SECRET</code> on the creator Worker</li>
+          <li>{data.ready.logWebhook ? <span class="tag ok">Set</span> : <span class="tag warn">Not set</span>} <code>RESTRICTED_LOG_WEBHOOK</code>, the verification log</li>
+          <li>{data.ready.passKey ? <span class="tag ok">Ready</span> : <span class="tag bad">Missing</span>} Pass key: {data.ready.passKeySource}</li>
+          <li>Redirect address to add on the Discord application’s OAuth2 page: <code>{data.redirectUri}</code></li>
+          <li>Scopes asked for: <code>{data.scopes}</code></li>
+        </ul>
+        <form method="post" class="actions">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <button type="submit" name="do" value="test-log" class="ghost" disabled={!data.ready.logWebhook}>Send a test message to the log</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="restricted-settings-title">
+        <h2 id="restricted-settings-title">Server and roles</h2>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <div class="grid grid-3">
+            <label class="field"><span>Discord application client ID</span><input type="text" name="clientId" value={config.clientId} inputmode="numeric" pattern="\d{17,20}" required /></label>
+            <label class="field"><span>Server ID</span><input type="text" name="guildId" value={config.guildId} inputmode="numeric" pattern="\d{17,20}" required /></label>
+            <label class="field"><span>Pass lasts at most (hours)</span><input type="number" name="sessionHours" min="1" max="168" value={config.sessionHours} /></label>
+          </div>
+          <fieldset>
+            <legend>Allowed roles (any one lets a member in)</legend>
+            <div class="table-wrap"><table>
+              <thead><tr><th scope="col">Name</th><th scope="col">Role ID</th><th scope="col">Remove</th></tr></thead>
+              <tbody>
+                {config.roles.map((role) => (
+                  <tr>
+                    <td data-label="Name"><input type="text" name="roleLabel" value={role.label} maxlength="60" aria-label={`Name for role ${role.id}`} /></td>
+                    <td data-label="Role ID"><input type="text" name="roleId" value={role.id} inputmode="numeric" pattern="\d{17,20}" aria-label="Role ID" /></td>
+                    <td data-label="Remove"><label class="check"><input type="checkbox" name="remove" value={role.id} /> Remove</label></td>
+                  </tr>
+                ))}
+                <tr>
+                  <td data-label="Name"><input type="text" name="roleLabel" maxlength="60" placeholder="New role name" aria-label="New role name" /></td>
+                  <td data-label="Role ID"><input type="text" name="roleId" inputmode="numeric" pattern="\d{17,20}" placeholder="Add a role ID" aria-label="New role ID" /></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table></div>
+          </fieldset>
+          <div class="checkbox-grid">
+            <label class="check"><input type="checkbox" name="open" value="1" checked={config.open} /> The section is open</label>
+            <label class="check"><input type="checkbox" name="log" value="1" checked={config.log} /> Post each verification and a daily summary to the log</label>
+          </div>
+          <div class="actions"><button type="submit" name="do" value="save">Save</button></div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="restricted-stats-title">
+        <h2 id="restricted-stats-title">Verifications, last 14 days</h2>
+        <p>{totals.attempts} attempts, {totals.passed} let in. {data.feed} items in the restricted feed.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Attempts</th>{Object.entries(data.reasons).map(([, label]) => <th scope="col">{label}</th>)}<th scope="col">Unique members</th></tr></thead>
+          <tbody>{data.stats.map((day) => (
+            <tr><th scope="row">{day.day}</th><td data-label="Attempts">{day.attempts}</td>{Object.entries(data.reasons).map(([key, label]) => <td data-label={label}>{day.results[key] ?? 0}</td>)}<td data-label="Unique members">{day.members}</td></tr>
+          ))}</tbody>
+        </table></div>
+        <form method="post" class="actions spaced">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <button type="submit" name="do" value="clear-feed" class="danger">Empty the restricted feed</button>
+        </form>
+      </section>
+    </>
+  )}
+</Admin>

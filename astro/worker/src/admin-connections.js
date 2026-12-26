@@ -53,6 +53,7 @@ import { webAnalyticsReport } from './web-analytics.js';
 import { categoriesFor } from './entries.js';
 import { changeAutopost, changeAutopostSettings, testAutopostPlatform, openAutopost } from './admin-autopost.js';
 import { changeFeeder, openFeeder } from './feeder.js';
+import { changeRestricted, openRestricted } from './restricted.js';
 import { KINDS, RECORD_FILES, applyRecordChange, isKind, readRecordForm, recordProblems, serializeRecords } from './records.js';
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
 import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
@@ -1651,6 +1652,8 @@ export async function backendRequest(request, env) {
   if (path === '/autopost/test' && isPost) return json(...await testAutopostPlatform(env, body));
   if (path === '/feeder' && !isPost) return json(...await openFeeder(env));
   if (path === '/feeder/change' && isPost) return json(...await changeFeeder(env, body));
+  if (path === '/restricted' && !isPost) return json(...await openRestricted(env));
+  if (path === '/restricted/change' && isPost) return json(...await changeRestricted(env, body));
   // The core records: identity, accounts, milestones, projects and releases.
   if (path === '/records/open' && !isPost) return json(...await openRecords(env, session, url.searchParams.get('kind') ?? ''));
   if (path === '/records/save' && isPost) return json(...await saveRecord(env, session, body));

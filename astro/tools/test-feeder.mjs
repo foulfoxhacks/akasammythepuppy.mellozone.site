@@ -265,6 +265,7 @@ test('composed posts: own text with hashtags, alt text required with an image, s
   const call = (post, intent = 'send') => changeFeeder(env, {action: 'post', intent, post}, {now: NOW, ...options});
   assert.match((await call({text: 'hi', image: 'https://akasammythepuppy.me/media/abc', destinations: ['fu']}))[0].text, /alt text/);
   assert.match((await call({text: 'hi', site: '1', nsfw: '1', destinations: ['fu']}))[0].text, /can’t show on your site/);
+  assert.match((await call({text: 'lewd', nsfw: '1', image: 'https://akasammythepuppy.me/media/abc', imageAlt: 'x', destinations: ['fu']}))[0].text, /can’t come from your media library/, 'library images are public');
   assert.match((await call({text: 'hi'}))[0].text, /or show it on your site/);
 
   const [siteOnly] = await call({text: 'just for the site', site: '1', hashtags: '#furry'});

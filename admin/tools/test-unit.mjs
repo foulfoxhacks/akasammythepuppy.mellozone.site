@@ -103,7 +103,7 @@ test('every console route is mapped, and anything else is refused', () => {
 test('every console page is one the site Worker forwards, and the other way round', () => {
   // The site Worker sends a signed-in request here only when CONSOLE_PATHS matches it; a console page
   // it doesn't forward would be unreachable, and a forwarded path the console doesn't map is a 404.
-  const pages = ['/admin', '/admin/', '/admin/autopost', '/admin/autopost/2027-01-04', '/admin/guestbook', '/admin/settings', '/admin/seo', '/admin/backup', '/admin/backup/all.json',
+  const pages = ['/admin', '/admin/', '/admin/autopost', '/admin/autopost/2027-01-04', '/admin/autopost/feeder', '/admin/restricted', '/admin/guestbook', '/admin/settings', '/admin/seo', '/admin/backup', '/admin/backup/all.json',
     '/admin/backup/reports.csv', '/admin/activity', '/admin/events', '/admin/sessions', '/admin/system', '/admin/api/console/preferences',
     '/admin/reports', '/admin/connections', '/admin/keys', '/admin/alerts', '/admin/social', '/admin/security',
     '/admin/content', '/admin/content/new', '/admin/content/edit', '/admin/content/save', '/admin/content/import',

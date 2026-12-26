@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T10:13:39.317Z",
+  "generatedAt": "2026-12-26T11:14:15.839Z",
   "polledAt": "2026-12-26",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5kvyhswfi2r",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "testing my autopost connection 🐾 if you can see this, it works!",
+      "text": "testing my autopost connection 🐾 if you can see this, it works!",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5kvyhswfi2r",
+      "published": "2026-12-26T10:34:39.115Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5kf7sa3p226",
       "platform": "bluesky",
@@ -197,20 +211,6 @@
       "imageWidth": null,
       "imageHeight": null,
       "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5bweycfmc2p",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "Full-body tracking from just your headset and controllers, no trackers needed.",
-      "text": "Full-body tracking from just your headset and controllers, no trackers needed. 🦊 KineForge is free and open source, with VRChat OSC, SteamVR trackers, optional webcam tracking and an in-VR overlay. Testers wanted! github.com/foulfoxhacks/KineForge-Studio #VRChat #FBT #SteamVR #OpenSource",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5bweycfmc2p",
-      "published": "2026-12-22T20:47:41.629Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-357ce40898368cc81e.webp",
-      "imageWidth": 1000,
-      "imageHeight": 500,
-      "imageAlt": "Bluesky preview: Full-body tracking from just your headset and controllers, no trackers needed."
     },
     {
       "id": "lSIxHm4ZuWM",

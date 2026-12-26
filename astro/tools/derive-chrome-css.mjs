@@ -16,6 +16,8 @@
 //   - selectors scoped to `.creator-home` are dropped, because site-v18.css never reaches the home
 //     page, so they never applied to anything;
 //   - selectors in a mixed list that are not header or footer selectors are dropped;
+//   - the birthday wall (.age-gate, added by site-v18.js on every page) comes along too: the home
+//     page loads site-home-v19.css, not site-v18.css, so without it the wall there was unstyled;
 //   - the custom properties those rules read are pinned on .site-header and .site-footer to their
 //     site-v18.css values, including the overrides it makes inside media queries (the header is
 //     shorter below 58rem), because site-home-v19.css defines some of the same names differently
@@ -32,7 +34,7 @@ import { transform } from 'esbuild';
 
 export const CHROME_BUNDLE = 'public/assets/css/site-chrome.min.css';
 
-export const CHROME_SELECTOR = /\.(site-header|header-inner|brand|brand-mark|brand-copy|brand-word|site-nav|nav-toggle|nav-cta|site-footer|site-footer-inner|footer-brand|footer-links|footer-link-group|footer-legal|nav-group|nav-group-start|nav-group-end|header-tools|site-floaters|site-floater|site-floater-kofi|site-floater-discord|site-panel|site-panel-head|site-panel-title|site-panel-close|site-panel-frame|site-panel-note|kofi-panel|kofi-panel-note|discord-panel)\b/;
+export const CHROME_SELECTOR = /\.(site-header|header-inner|brand|brand-mark|brand-copy|brand-word|site-nav|nav-toggle|nav-cta|site-footer|site-footer-inner|footer-brand|footer-links|footer-link-group|footer-legal|nav-group|nav-group-start|nav-group-end|header-tools|site-floaters|site-floater|site-floater-kofi|site-floater-discord|site-panel|site-panel-head|site-panel-title|site-panel-close|site-panel-frame|site-panel-note|kofi-panel|kofi-panel-note|discord-panel|age-gate|age-gate-open|age-gate-form|age-gate-mark|age-gate-field|age-gate-error|age-gate-actions|age-gate-go|age-gate-leave)\b/;
 
 function chromeSelector(selector) {
   if (!CHROME_SELECTOR.test(selector) || /\.creator-home\b|\.creator-header\b/.test(selector)) return null;
@@ -60,7 +62,7 @@ function mediaTokenOverrides(root) {
   return overrides;
 }
 
-const PIN_SELECTOR = '.site-header,\n.site-footer';
+const PIN_SELECTOR = '.site-header,\n.site-footer,\n.age-gate';
 
 /** Returns the derived stylesheet text for the given site-v18.css source. */
 export function deriveChromeCss(source) {

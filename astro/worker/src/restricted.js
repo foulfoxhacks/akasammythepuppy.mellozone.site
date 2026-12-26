@@ -212,13 +212,48 @@ export async function sendDailySummary(env, now = Date.now(), {fetchImpl = fetch
 
 const PAGE_HEAD = (title) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} | Sammy The Femboy Puppy</title><meta name="robots" content="noindex, nofollow"><meta name="rating" content="RTA-5042-1996-1400-1577-RTA"><meta name="rating" content="adult"><link rel="icon" href="/assets/images/favicon-v9.png"><link rel="stylesheet" href="/assets/css/site-v18.min.css"><link rel="stylesheet" href="/assets/css/flow-records.min.css"></head><body class="records-page restricted-page"><main id="main-content" class="flow-shell">`;
 const PAGE_FOOT = '</main></body></html>';
+const bare = (main, title = 'Restricted section') => `${PAGE_HEAD(title)}${main}${PAGE_FOOT}`;
 
-export function gatePage({reason = '', ref = '', configured = true, open = true} = {}) {
+// The section's pages are drawn inside the site's own layout: the built 404 page (served at /404/)
+// has the header, footer, display settings and stylesheet bundle every page has, so its <main> is
+// swapped for the section's content, and its head loses what describes the 404 page (canonical,
+// description, social cards, structured data) and gains noindex, the adult rating and the two
+// stylesheets the records layout needs. Without that shell (assets unavailable) the bare page is used.
+const SHELL_PATH = '/404/';
+const SHELL_HEAD = '<meta name="robots" content="noindex, nofollow"><meta name="rating" content="RTA-5042-1996-1400-1577-RTA"><meta name="rating" content="adult"><link rel="stylesheet" href="/assets/css/site-flow.min.css"><link rel="stylesheet" href="/assets/css/flow-records.min.css">';
+
+/** The section's content inside the site's page `shell`. Replacements are functions, so `$` in feed text stays literal. */
+export function fillShell(shell, main, title = 'Restricted section') {
+  return shell
+    .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escape(title)} | Sammy The Femboy Puppy</title>`)
+    .replace(/<link\b[^>]*\brel="canonical"[^>]*>/gi, '')
+    .replace(/<meta\b[^>]*\b(?:property="og:[^"]*"|name="twitter:[^"]*"|name="description"|name="(?:robots|googlebot|bingbot)")[^>]*>/gi, '')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/gi, '')
+    .replace(/<\/head>/i, () => `${SHELL_HEAD}</head>`)
+    .replace(/<body\b[^>]*>/i, () => '<body class="inner-page records-page restricted-page">')
+    .replace(/<main\b[^>]*>[\s\S]*<\/main>/i, () => `<main class="records-shell" id="main-content" tabindex="-1">${main}</main>`);
+}
+
+async function inShell(env, main) {
+  try {
+    const response = await env.ASSETS?.fetch(new Request(`https://akasammythepuppy.me${SHELL_PATH}`));
+    if (response?.ok) {
+      const shell = await response.text();
+      if (/<main\b/i.test(shell) && /<\/main>/i.test(shell)) return fillShell(shell, main);
+    } else await response?.body?.cancel();
+  } catch {
+    // Fall through to the bare page.
+  }
+  return bare(main);
+}
+
+export const gatePage = (options) => bare(gateMain(options));
+export function gateMain({reason = '', ref = '', configured = true, open = true} = {}) {
   const note = reason && reason !== 'passed' ? `<p class="records-lede" role="alert">${escape(REASONS[reason] ?? 'That didn’t work.')}.${reason === 'no-role' || reason === 'not-member' ? ' The restricted section is for members of Sammy’s Discord server who are age verified there.' : ''}${ref ? ` Reference <code>${escape(ref)}</code>.` : ''}</p>` : '';
   const action = !open ? '<p class="records-lede">The restricted section is closed for now.</p>'
     : !configured ? '<p class="records-lede">The restricted section isn’t set up yet.</p>'
-      : '<p><a class="restricted-button" href="/restricted/login" rel="nofollow">Sign in with Discord</a></p>';
-  return `${PAGE_HEAD('Restricted section')}<header class="records-head"><p class="flow-eyebrow">18+ only</p><h1>Restricted section</h1><p class="records-lede">For members of Sammy’s Discord server with an age-verified role. Signing in with Discord shares your Discord name and your roles in that server, nothing else. You stay signed in until you close your browser.</p>${note}${action}<p><a href="/">Back to the site</a></p></header>${PAGE_FOOT}`;
+      : '<a class="button primary" href="/restricted/login" rel="nofollow">Sign in with Discord</a>';
+  return `<header class="records-head flow-shell"><p class="flow-eyebrow">18+ only</p><h1>Restricted section</h1><p class="records-lede">For members of Sammy’s Discord server with an age-verified role. Signing in with Discord shares your Discord name and your roles in that server, nothing else. You stay signed in until you close your browser.</p>${note}<div class="button-row">${action}<a class="button" href="/">Back to the site</a></div></header>`;
 }
 
 /** One item of the restricted feed. Escaped; https links and images only. */
@@ -239,10 +274,11 @@ export function renderItem(item) {
   ].join('');
 }
 
-export function sectionPage(feed, pass, links = []) {
-  const profiles = links.length ? `<nav class="records-lede" aria-label="Sammy’s 18+ profiles">${links.map((link) => `<a href="${escape(link.url)}" rel="noopener nofollow">${escape(link.label)}</a>`).join(' · ')}</nav>` : '';
+export const sectionPage = (feed, pass, links = []) => bare(sectionMain(feed, pass, links));
+export function sectionMain(feed, pass, links = []) {
+  const profiles = links.length ? `<nav class="records-years" aria-label="Sammy’s 18+ profiles">${links.map((link) => `<a href="${escape(link.url)}" rel="noopener nofollow">${escape(link.label)}</a>`).join('')}</nav>` : '';
   const list = feed.length ? feed.map(renderItem).join('') : '<li class="records-row"><p class="records-main">Nothing here yet.</p></li>';
-  return `${PAGE_HEAD('Restricted section')}<header class="records-head"><p class="flow-eyebrow">18+ only</p><h1>Restricted section</h1><p class="records-lede">Signed in with Discord until ${escape(new Date(pass.exp).toISOString().slice(11, 16))} UTC, or until you close your browser. <a href="/restricted/logout" rel="nofollow">Sign out</a></p>${profiles}</header><section class="flow-section"><ol class="records-list">${list}</ol></section>${PAGE_FOOT}`;
+  return `<header class="records-head flow-shell"><p class="flow-eyebrow">18+ only</p><h1>Restricted section</h1><p class="records-lede">Signed in with Discord until ${escape(new Date(pass.exp).toISOString().slice(11, 16))} UTC, or until you close your browser. <a href="/restricted/logout" rel="nofollow">Sign out</a></p>${profiles}</header><section class="flow-section" aria-label="Posts"><div class="flow-shell"><ol class="records-list">${list}</ol></div></section>`;
 }
 
 // ---------------------------------------------------------------------------- the feed
@@ -289,8 +325,8 @@ export async function restrictedRequest(request, env, ctx = {}, {now = Date.now(
 
   if (url.pathname === BASE) {
     const pass = config.open ? await readPass(env, readCookie(request, PASS_COOKIE), now) : null;
-    if (pass) return html(sectionPage(await readFeed(env), pass, config.links));
-    return html(gatePage({reason: url.searchParams.get('result') ?? '', ref: (url.searchParams.get('ref') ?? '').replace(/[^a-f0-9]/g, '').slice(0, 12), configured, open: config.open}), 200);
+    if (pass) return html(await inShell(env, sectionMain(await readFeed(env), pass, config.links)));
+    return html(await inShell(env, gateMain({reason: url.searchParams.get('result') ?? '', ref: (url.searchParams.get('ref') ?? '').replace(/[^a-f0-9]/g, '').slice(0, 12), configured, open: config.open})), 200);
   }
   if (url.pathname === '/restricted/logout') return redirect(BASE, [cookie(PASS_COOKIE, '', 0)]);
   if (url.pathname === '/restricted/login') {

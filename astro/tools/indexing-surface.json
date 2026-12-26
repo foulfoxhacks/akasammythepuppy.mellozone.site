@@ -1397,6 +1397,41 @@
           "WebSite"
         ]
       },
+      "/changelog/age-gate-restricted-layout/": {
+        "title": "Birthday wall and restricted section layout fixes | Sammy",
+        "description": "The 18+ birthday wall is styled on the home page too, and the restricted section now has the site's header, footer and layout.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/age-gate-restricted-layout/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/age-gate-restricted-layout/ [en-US]",
+          "https://akasammythepuppy.me/changelog/age-gate-restricted-layout/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/age-gate-restricted-layout/",
+        "ogTitle": "Birthday wall and restricted section layout fixes | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/ametherian-modules/": {
         "title": "The site&#39;s tools move onto Ametherian | Sammy",
         "description": "The site's tools move from gray-matter and Node's built-in fetch to Ametherian, Sammy's own Node.js modules, with identical output.",
@@ -13462,6 +13497,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/adsense-ad-spaces/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/age-gate-restricted-layout/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

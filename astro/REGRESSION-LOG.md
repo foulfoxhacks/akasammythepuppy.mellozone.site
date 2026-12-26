@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Birthday wall and restricted section layout — 2026-12-27
+
+- Reported from a phone: the birthday wall on the home page showed as plain, cramped text and controls, and the restricted section had the same problem.
+- Cause 1: the wall's styles (`.age-gate*`) live in `site-v18.css`, but the home page loads `site-home-v19.css` and the shared `site-chrome.min.css` instead, so its stylesheet bundle (all 8 languages) had none of them. Every other bundle had them; checked by grepping each built page's bundle for `.age-gate{`. Fixed at the source: `tools/derive-chrome-css.mjs` now carries the `.age-gate*` rules into `site-chrome.min.css` and pins the tokens they read (`--pink`, `--muted`, `--bg-deep`, `--line`, `--text`) on `.age-gate`, because the home page defines some of the same names differently. Test: `test-generated-assets.mjs` checks the wall's selectors and pinned tokens.
+- Cause 2: the restricted pages were bare documents built in the Worker, with no site header, footer, page wrapper or `site-flow.min.css`, so `.flow-shell` and the page margins never applied. They are now drawn inside the built 404 page, read from ASSETS at `/404/` (`fillShell`). Its `<main>` is replaced, and its title, canonical, description, social cards, structured data and robots tags are swapped for the section's title, `noindex, nofollow`, the adult rating, `site-flow.min.css` and `flow-records.min.css`. Replacements use functions so `$` in feed text stays literal. If the shell can't be read, the bare page is used. The buttons now use the site's `button primary` and `button`. Test: `test-restricted.mjs` fills the real `dist/404.html` and checks the header, footer, title, a single robots tag, that the 404 metadata is gone and that `$&` is preserved, plus the ASSETS and no-ASSETS paths through `restrictedRequest`.
+- Checked at 375×812 in the built site: the wall is styled on `/`, and both restricted views (sign-in page and feed, rendered locally from `dist/404.html`) have the header, margins, buttons and footer.
+
 ## Crawler report — 2026-12-27
 
 - New `worker/src/crawlers.js` and migration `0015_crawler_report.sql` (applied to the remote `creator-site` before this push; it creates `crawler_visits`, `crawler_pages` and `crawler_state` and changes nothing existing). It is mirrored in `tools/site-db.sql`.

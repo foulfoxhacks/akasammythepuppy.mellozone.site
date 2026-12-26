@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BASE, CALLBACK_PATH, CONFIG_KEY, DEFAULT_CONFIG, FEED_KEY, PASS_COOKIE, STATE_COOKIE, STATS_PREFIX, SUMMARY_KEY,
-  addToFeed, changeRestricted, checkConfig, openRestricted, readPass, restrictedRequest, sendDailySummary, signPass
+  addToFeed, changeRestricted, fillShell, checkConfig, openRestricted, readPass, restrictedRequest, sendDailySummary, signPass
 } from '../worker/src/restricted.js';
 import { checkFeederConfig, sendItem } from '../worker/src/feeder.js';
 import { CONSOLE_PATHS } from '../worker/src/admin-console.js';
@@ -187,4 +187,26 @@ test('the restricted feed stays newest first whatever order items arrive in', as
   await addToFeed(e, {key: 'old', title: 'oldest', published: '2026-12-01T00:00:00Z'});
   await addToFeed(e, {key: 'mid', title: 'middle', published: '2026-12-10T00:00:00Z'});
   assert.deepEqual(JSON.parse(e.FEEDS.store.get(FEED_KEY)).map((item) => item.key), ['new', 'mid', 'old']);
+});
+
+test('the section is drawn inside the site’s own layout, with the 404 page’s description stripped', async () => {
+  const fs = await import('node:fs/promises');
+  const shell = await fs.readFile(new URL('../dist/404.html', import.meta.url), 'utf8').catch(() => null);
+  if (!shell) return; // needs a build
+  const page = fillShell(shell, '<p>Price $& and $1 stay as written</p>');
+  assert.match(page, /class="site-header/, 'the site header');
+  assert.match(page, /class="site-footer/, 'the site footer');
+  assert.match(page, /<title>Restricted section \| Sammy The Femboy Puppy<\/title>/);
+  assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
+  assert.equal((page.match(/name="robots"/g) ?? []).length, 1, 'one robots tag');
+  assert.doesNotMatch(page, /rel="canonical"|property="og:|name="twitter:|application\/ld\+json|name="description"/);
+  assert.doesNotMatch(page, /Page not found|Where to next/, 'the 404 content is gone');
+  assert.match(page, /Price \$& and \$1 stay as written/);
+  assert.match(page, /flow-records\.min\.css/);
+  const e = env({ASSETS: {fetch: async (request) => (new URL(request.url).pathname === '/404/' ? new Response(shell) : new Response('', {status: 404}))}});
+  const gate = await (await restrictedRequest(get(BASE), e, {}, {now: NOW})).text();
+  assert.match(gate, /class="site-header/);
+  assert.match(gate, /<a class="button primary" href="\/restricted\/login"/);
+  const bareGate = await (await restrictedRequest(get(BASE), env(), {}, {now: NOW})).text();
+  assert.match(bareGate, /Sign in with Discord/, 'without assets the bare page still works');
 });

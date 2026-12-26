@@ -66,7 +66,16 @@ test('the derived header and footer styles carry the inner-page design to any pa
   // The tokens the rules read are pinned, so the home page's own values for the same names
   // (a wider --content, an orange --purple) cannot leak into the header and footer.
   for (const token of ['--header-height', '--content', '--purple']) {
-    assert.match(css, new RegExp(`\\.site-header,\\s*\\.site-footer\\s*\\{[^}]*${token}:`), `${token} is not pinned`);
+    assert.match(css, new RegExp(`\\.site-header,\\s*\\.site-footer(?:,\\s*\\.age-gate)?\\s*\\{[^}]*${token}:`), `${token} is not pinned`);
+  }
+
+  // The birthday wall (site-v18.js) runs on every page, the home page included, which doesn't load
+  // site-v18.css: its styles come along, with the tokens they read pinned on it.
+  for (const selector of ['.age-gate', '.age-gate-form', '.age-gate-field input', '.age-gate-actions', '.age-gate-go']) {
+    assert.ok(css.includes(`${selector} {`) || css.includes(`${selector}{`), `${selector} is in the shared styles`);
+  }
+  for (const token of ['--pink', '--muted', '--bg-deep']) {
+    assert.match(css, new RegExp(`\\.age-gate\\s*\\{[^}]*${token}:`), `${token} is pinned for the wall`);
   }
 });
 

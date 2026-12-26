@@ -561,6 +561,16 @@
         "tools/test-site-jobs.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "worker-fetch-never-asks-for-redirect-error",
+      "invariant": "No request made with the Worker's own fetch sets redirect: 'error'; redirects are refused by treating a 3xx as a failure, or by the shared createFetch client.",
+      "regression": "Google reporting and index coverage failed on every run because workerd refuses the error redirect mode, while the Node tests accepted it.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-site-jobs.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

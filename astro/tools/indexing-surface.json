@@ -2587,6 +2587,41 @@
           "WebSite"
         ]
       },
+      "/changelog/google-reporting-fix/": {
+        "title": "Google Search Console reporting works again | Sammy",
+        "description": "Every Google reporting and index-coverage run had failed before reaching Google, because of a request option the site's Worker doesn't accept. Fixed.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/google-reporting-fix/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/google-reporting-fix/ [en-US]",
+          "https://akasammythepuppy.me/changelog/google-reporting-fix/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/google-reporting-fix/",
+        "ogTitle": "Google Search Console reporting works again | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/guestbook-boop-and-security-check/": {
         "title": "A guestbook and a boop counter | Sammy The Femboy Puppy",
         "description": "The site now has a moderated guestbook and a boop counter on Sammy's art, and the admin area starts with a Cloudflare Turnstile security check.",
@@ -4898,7 +4933,7 @@
       },
       "/changelog/status-monitor-projects/": {
         "title": "Status page matched to current projects | Sammy",
-        "description": "The status monitor now checks ExpandVRC and three more releases, hears from the site's own jobs, drops a duplicate and a dead check, and closes stale incidents.",
+        "description": "The status monitor now checks ExpandVRC and three more releases, hears from the site's own jobs, drops a duplicate check and closes stale incidents.",
         "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
@@ -10858,7 +10893,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/social/videos/to-my-future-and-world-the-person-whose/",
         "ogTitle": "To my future and world, the person whose there, through the… | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/video-thumbs/youtube-gWbkLyHZp1o-312b1f348a81e8a392.webp",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -12932,6 +12967,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/google-generative-ai-reporting/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/google-reporting-fix/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

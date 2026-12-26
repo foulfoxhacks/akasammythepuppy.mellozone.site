@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## Google reporting refused by the Worker runtime — 2026-12-26
+
+- Production `jobs`: `google-reporting` and `google-index-coverage` failed on every run with "Google could not be reached (Invalid redirect value. Use follow or manual…)". `requestJson` and the sitemap read in `worker/src/google-reporting.js` passed `redirect: 'error'` to the platform `fetch`, which workerd refuses without a compatibility flag; the TypeError fired before any request left. Tests passed because Node's fetch accepts `'error'`.
+- Fix: `redirect: 'manual'`; a 3xx is not `ok`, so redirects are still refused. Other `redirect: 'error'` callers go through `createFetch` (ametherian-http), which applies the mode itself over a manual fetch, and were unaffected.
+- New test in `tools/test-site-jobs.mjs`: Google token requests use `'manual'`, and any `redirect: 'error'` in `worker/src` must sit behind `createFetch`. It first failed on my own explanatory comment, which was reworded. `test:worker` 514 pass.
+
 ## Status monitor matched to current projects — 2026-12-26
 
 - Compared `admin/src/lib/status-monitor-registry.json` and production `status_monitors` with `src/data/projects.json` and the account's Workers and custom domains (Cloudflare API). Found: `expandvrc.foulfoxhacks.dev` and `wc.mellogram.foulfoxhacks.dev` live but unmonitored; releases for SyncifyX, mellozone-android and betteryts-vrchat unmonitored; `ametherian` duplicating `ametherian-web` (same target); `pearconnect` checking a site that doesn't exist; heartbeat monitors paused since 2026-12-06 for lack of a sender; incidents 25, 26 and 58 open on paused release monitors; the `stratus-social` Worker and its custom domain absent from the account (HTTP 530, public incident 69).

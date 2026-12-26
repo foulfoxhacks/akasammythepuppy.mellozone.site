@@ -51,9 +51,12 @@ async function credentials(env) {
 }
 
 async function requestJson(url, options = {}, label = 'Google API', fetcher = fetch) {
+  // Workers' own fetch refuses the 'error' redirect mode (it needs a compatibility flag this Worker doesn't
+  // set), which failed every Google call before it left. 'manual' answers a redirect as a 3xx, and
+  // a 3xx is not ok, so a redirect is still refused below.
   const response = await fetcher(url, {
     ...options,
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(12000)
   });
   if (!response.ok) throw new Error(label + ' HTTP ' + response.status);
@@ -394,7 +397,7 @@ async function sitemapUrls(env) {
     if (parsed.origin !== origin) return;
     visited.add(address);
     const request = new Request(address);
-    const response = env.ASSETS?.fetch ? await env.ASSETS.fetch(request) : await fetch(address, {redirect: 'error', signal: AbortSignal.timeout(12000)});
+    const response = env.ASSETS?.fetch ? await env.ASSETS.fetch(request) : await fetch(address, {redirect: 'manual', signal: AbortSignal.timeout(12000)});
     if (!response.ok) throw new Error('Site sitemap HTTP ' + response.status);
     const xml = await response.text();
     if (/<sitemapindex[\s>]/i.test(xml)) {

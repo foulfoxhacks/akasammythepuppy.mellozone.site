@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-54 invariants across 8 suites.
+55 invariants across 8 suites.
 
 ## audit
 
@@ -513,5 +513,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** The status page kept the site's own job monitors paused for weeks because nothing sent them heartbeats, so a stopped job showed nowhere.
 
 **Enforced by:** `tools/test-status-monitor.mjs`, `tools/test-site-jobs.mjs`  
+**First recorded:** 2026-12-26
+
+### worker-fetch-never-asks-for-redirect-error
+
+**Must hold:** No request made with the Worker's own fetch sets redirect: 'error'; redirects are refused by treating a 3xx as a failure, or by the shared createFetch client.
+
+**What went wrong:** Google reporting and index coverage failed on every run because workerd refuses the error redirect mode, while the Node tests accepted it.
+
+**Enforced by:** `tools/test-site-jobs.mjs`  
 **First recorded:** 2026-12-26
 

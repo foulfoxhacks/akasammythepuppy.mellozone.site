@@ -656,3 +656,22 @@ test('the site clock jobs that report to the status page name their heartbeat mo
     assert.ok(monitor.interval_minutes + monitor.heartbeat_grace_minutes >= SITE_JOBS.find((job) => job.heartbeat === id).everyMinutes, `${id} allows for its job's interval`);
   }
 });
+
+test('Google calls never send redirect: error, which the Workers runtime refuses before the request leaves', async () => {
+  const seen = [];
+  const fetcher = async (url, init) => { seen.push(init.redirect); return new Response(JSON.stringify({access_token: 'x', expires_in: 3600}), {status: 200, headers: {'content-type': 'application/json'}}); };
+  const { generateKeyPairSync: keys } = await import('node:crypto');
+  const pem = keys('rsa', {modulusLength: 2048}).privateKey.export({type: 'pkcs8', format: 'pem'});
+  await googleAccessToken({email: 'reporting@example.iam.gserviceaccount.com', key: pem}, fetcher);
+  assert.ok(seen.length > 0);
+  assert.ok(seen.every((value) => value === 'manual'), JSON.stringify(seen));
+  // Plain fetch is only reached through this module; nothing else in the Worker may ask for 'error'.
+  const sources = (await fs.readdir(path.resolve(import.meta.dirname, '../worker/src'))).filter((name) => name.endsWith('.js'));
+  for (const name of sources) {
+    const code = await fs.readFile(path.resolve(import.meta.dirname, '../worker/src', name), 'utf8');
+    for (const match of code.matchAll(/redirect:\s*'error'/g)) {
+      const before = code.slice(Math.max(0, match.index - 600), match.index);
+      assert.match(before, /createFetch|guarded|fetcher\(env\)/, `${name} sends redirect: 'error' to plain fetch`);
+    }
+  }
+});

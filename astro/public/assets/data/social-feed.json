@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T08:12:44.640Z",
+  "generatedAt": "2026-12-26T10:13:39.317Z",
   "polledAt": "2026-12-26",
   "itemCount": 16,
   "sources": {
@@ -29,6 +29,12 @@
       "count": 15
     },
     "facebook": {
+      "ok": true,
+      "configured": false,
+      "shown": false,
+      "count": 0
+    },
+    "reddit": {
       "ok": true,
       "configured": false,
       "shown": false,

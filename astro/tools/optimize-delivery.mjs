@@ -111,6 +111,26 @@ export function splitThemes(css) {
   return { base: base.toString(), themes: Object.fromEntries(THEMES.map((theme) => [theme, themes[theme].toString()])) };
 }
 
+// Pruning depends only on which of a sheet's selectors can match the page, and pages built from
+// one template (a page in its seven languages, the video watch pages) give the same answer. So each
+// sheet's selectors are read once, a page's answer becomes a signature, and the pruned, minified
+// sheet is reused for every page with the same signature. The output is byte-for-byte what pruning
+// each page on its own gave; the build profile (tools/profile-build.mjs) measured this step at
+// about 25 of the build's 39 seconds before the cache.
+const sheetSelectors = new Map();
+async function selectorsOf(input) {
+  if (!sheetSelectors.has(input)) {
+    const css = await fs.readFile(input, 'utf8');
+    const selectors = new Set();
+    postcss.parse(css).walkRules((rule) => { for (const selector of rule.selectors) selectors.add(selector); });
+    sheetSelectors.set(input, { css, selectors: [...selectors] });
+  }
+  return sheetSelectors.get(input);
+}
+const prunedSheets = new Map();
+const mergedSheets = new Map();
+export const cacheStats = { pruneHits: 0, pruneMisses: 0, mergeHits: 0, mergeMisses: 0 };
+
 const minifyCss = async (css) => (await transform(css, { loader: 'css', minify: true, target: 'es2022', legalComments: 'none' })).code;
 
 async function writeHashed(code) {
@@ -153,8 +173,14 @@ async function main() {
       if (!href?.startsWith('/assets/css/') || href.startsWith('/assets/css/pages/')) continue;
       const input = path.resolve(dist, `.${href.split('?')[0]}`);
       if (!input.startsWith(`${dist}${path.sep}`)) throw new Error(`Unsafe stylesheet: ${href}`);
-      const css = await fs.readFile(input, 'utf8');
-      const { code } = await transform(prune(css, href, tokens), { loader: 'css', minify: true, target: 'es2022', legalComments: 'none' });
+      const { css, selectors } = await selectorsOf(input);
+      const key = `${href}\n${selectors.map((selector) => (canMatch(selector, tokens) ? 1 : 0)).join('')}`;
+      let code = prunedSheets.get(key);
+      if (code === undefined) {
+        cacheStats.pruneMisses += 1;
+        ({ code } = await transform(prune(css, href, tokens), { loader: 'css', minify: true, target: 'es2022', legalComments: 'none' }));
+        prunedSheets.set(key, code);
+      } else cacheStats.pruneHits += 1;
       before += Buffer.byteLength(css);
       after += Buffer.byteLength(code);
       (/\bmedia=["']/i.test(tag) ? standalone : mergeable).push({ tag, href, code });
@@ -168,13 +194,21 @@ async function main() {
     }
 
     if (mergeable.length) {
-      const split = splitThemes(mergeable.map((sheet) => sheet.code).join(''));
-      const outputHref = await writeHashed(await minifyCss(split.base));
-      let themeAttributes = '';
-      for (const theme of THEMES) {
-        const code = await minifyCss(split.themes[theme]);
-        if (code.trim()) themeAttributes += ` data-theme-${theme}="${await writeHashed(code)}"`;
-      }
+      const joined = mergeable.map((sheet) => sheet.code).join('');
+      let merged = mergedSheets.get(joined);
+      if (!merged) {
+        cacheStats.mergeMisses += 1;
+        const split = splitThemes(joined);
+        const outputHref = await writeHashed(await minifyCss(split.base));
+        let themeAttributes = '';
+        for (const theme of THEMES) {
+          const code = await minifyCss(split.themes[theme]);
+          if (code.trim()) themeAttributes += ` data-theme-${theme}="${await writeHashed(code)}"`;
+        }
+        merged = { outputHref, themeAttributes };
+        mergedSheets.set(joined, merged);
+      } else cacheStats.mergeHits += 1;
+      const { outputHref, themeAttributes } = merged;
       // The first link keeps its position in the head, so the cascade order relative to any
       // inline <style> that follows is unchanged. The rest are dropped.
       const [first, ...rest] = mergeable;
@@ -190,6 +224,7 @@ async function main() {
   }
   await fs.mkdir(path.join(root, '.astro'), { recursive: true });
   await fs.writeFile(path.join(root, '.astro/delivery-report.json'), JSON.stringify(report, null, 2));
+  console.log(`[delivery] ${report.length} pages; pruned sheets reused ${cacheStats.pruneHits} times, built ${cacheStats.pruneMisses}; merged bundles reused ${cacheStats.mergeHits} times, built ${cacheStats.mergeMisses}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

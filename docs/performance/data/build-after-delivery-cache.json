@@ -1,0 +1,131 @@
+{
+  "label": "after-delivery-cache",
+  "measuredAt": "2026-12-26T02:01:08.031Z",
+  "node": "v22.24.0",
+  "totalMs": 12907,
+  "dist": {
+    "files": 809,
+    "bytes": 36268131
+  },
+  "steps": [
+    {
+      "phase": "prebuild",
+      "command": "node tools/dependency-inventory.mjs",
+      "ms": 60,
+      "peakRssMb": 0,
+      "code": 0
+    },
+    {
+      "phase": "prebuild",
+      "command": "node tools/autopost-queue.mjs",
+      "ms": 77,
+      "peakRssMb": 59,
+      "code": 0
+    },
+    {
+      "phase": "prebuild",
+      "command": "node tools/autopost-cards.mjs",
+      "ms": 73,
+      "peakRssMb": 0,
+      "code": 0
+    },
+    {
+      "phase": "prebuild",
+      "command": "node tools/convert-feed-images.mjs",
+      "ms": 1119,
+      "peakRssMb": 108,
+      "code": 0
+    },
+    {
+      "phase": "prebuild",
+      "command": "node tools/convert-video-thumbs.mjs",
+      "ms": 36,
+      "peakRssMb": 0,
+      "code": 0
+    },
+    {
+      "phase": "prebuild",
+      "command": "node tools/generate-sitemap.mjs",
+      "ms": 162,
+      "peakRssMb": 57,
+      "code": 0
+    },
+    {
+      "phase": "prebuild",
+      "command": "node tools/minify-assets.mjs",
+      "ms": 392,
+      "peakRssMb": 110,
+      "code": 0
+    },
+    {
+      "phase": "build",
+      "command": "astro build",
+      "ms": 3255,
+      "peakRssMb": 643,
+      "code": 0
+    },
+    {
+      "phase": "postbuild",
+      "command": "node tools/responsive-media.mjs",
+      "ms": 350,
+      "peakRssMb": 78,
+      "code": 0
+    },
+    {
+      "phase": "postbuild",
+      "command": "node tools/finalize-html.mjs",
+      "ms": 482,
+      "peakRssMb": 61,
+      "code": 0
+    },
+    {
+      "phase": "postbuild",
+      "command": "node tools/i18n.mjs apply",
+      "ms": 1375,
+      "peakRssMb": 109,
+      "code": 0
+    },
+    {
+      "phase": "postbuild",
+      "command": "node tools/apply-links.mjs",
+      "ms": 34,
+      "peakRssMb": 0,
+      "code": 0
+    },
+    {
+      "phase": "postbuild",
+      "command": "node tools/stamp-build.mjs",
+      "ms": 359,
+      "peakRssMb": 58,
+      "code": 0
+    },
+    {
+      "phase": "postbuild",
+      "command": "node tools/optimize-delivery.mjs",
+      "ms": 3694,
+      "peakRssMb": 158,
+      "code": 0
+    },
+    {
+      "phase": "postbuild",
+      "command": "node tools/fingerprint-scripts.mjs",
+      "ms": 282,
+      "peakRssMb": 57,
+      "code": 0
+    },
+    {
+      "phase": "postbuild",
+      "command": "node tools/generate-csp.mjs",
+      "ms": 162,
+      "peakRssMb": 52,
+      "code": 0
+    },
+    {
+      "phase": "postbuild",
+      "command": "node tools/admin-report.mjs",
+      "ms": 937,
+      "peakRssMb": 212,
+      "code": 0
+    }
+  ]
+}

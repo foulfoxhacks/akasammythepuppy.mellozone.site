@@ -3636,6 +3636,41 @@
           "WebSite"
         ]
       },
+      "/changelog/performance-baseline/": {
+        "title": "Faster builds, measured pages and enforced budgets | Sammy",
+        "description": "Every page was measured on mobile and desktop, the build dropped from 39 to 13 seconds with identical output, and page budgets now fail the checks.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/performance-baseline/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/performance-baseline/ [en-US]",
+          "https://akasammythepuppy.me/changelog/performance-baseline/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/performance-baseline/",
+        "ogTitle": "Faster builds, measured pages and enforced budgets | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/permanent-press-page/": {
         "title": "A permanent press and media page | Sammy",
         "description": "Find official creator bios, project links, profiles, downloadable media, credit guidance, and interview contact together at /press/.",
@@ -12896,6 +12931,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/one-screen-sections/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/performance-baseline/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

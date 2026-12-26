@@ -530,6 +530,16 @@
         "tools/test-autopost.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "pages-stay-within-performance-budgets",
+      "invariant": "Every built page stays within its budgets (HTML 150 KB; CSS 22 KB and scripts 20 KB gzipped; at most 6 scripts), loads no render-blocking or outside script except the webring widget named on /buttons/, gives every image its width and height, and names no image over 1.1 MB.",
+      "regression": "The site measured well on 2026-12-26 (CLS 0 on every route, one stylesheet request per page, deferred scripts only), but nothing failed the build if a change undid that: a framework on every page, an unpruned stylesheet, a blocking script or an image without its size.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-performance-budget.mjs"
+      ],
+      "suite": "test:built"
     }
   ]
 }

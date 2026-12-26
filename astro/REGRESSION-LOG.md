@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Performance baseline and build cache — 2026-12-26
+
+- Measured: 21 routes × mobile/desktop × cold/warm on the local preview (`tools/measure-routes.mjs`), and the build step by step (`tools/profile-build.mjs`). Data and reports in `docs/performance/`.
+- Found: `tools/optimize-delivery.mjs` took 26.0 s of a 38.8 s cold build (24.6 s warm), pruning and minifying every stylesheet again for each of 330 pages. Fix: a cache keyed on which of a sheet's selectors can match the page, and on the merged sheets. 3.7 s; whole build 12.9 s warm. Output compared by SHA-256 over all 451 HTML and CSS files: identical.
+- Added `tools/test-performance-budget.mjs` to `test:built`. First run: 3 of 4 passed; it found the furry webring's two outside scripts on `/buttons/`, disclosed in the privacy policy. Fixed in the test by allowing those two by name for that page; 4 of 4 pass. Ledger: `pages-stay-within-performance-budgets`.
+- Not reproduced: `/es/` measured 1.05–1.5 s to first byte once; re-measured with curl, about 0.1 s, like `/`. Left open for a production check (`docs/performance/REMAINING_BLOCKERS.md`).
+
 ## Autopost control panel — 2026-12-26
 
 - Added: `worker/src/admin-autopost.js` (backend `/autopost`, `/autopost/change`, `/autopost/settings`), console pages `/admin/autopost` and `/admin/autopost/<Monday>`, `CONSOLE_PATHS` forwarding for `autopost`, week `status` (draft/approved) and post `off` in `autopost-rules.js`, posting times and platform switches in FEEDS (`autopost:slots`, `autopost:platforms-off`).

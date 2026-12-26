@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-51 invariants across 8 suites.
+52 invariants across 8 suites.
 
 ## audit
 
@@ -208,6 +208,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-structured-data.mjs`  
 **First recorded:** 2026-12-24
+
+### pages-stay-within-performance-budgets
+
+**Must hold:** Every built page stays within its budgets (HTML 150 KB; CSS 22 KB and scripts 20 KB gzipped; at most 6 scripts), loads no render-blocking or outside script except the webring widget named on /buttons/, gives every image its width and height, and names no image over 1.1 MB.
+
+**What went wrong:** The site measured well on 2026-12-26 (CLS 0 on every route, one stylesheet request per page, deferred scripts only), but nothing failed the build if a change undid that: a framework on every page, an unpruned stylesheet, a blocking script or an image without its size.
+
+**Enforced by:** `tools/test-performance-budget.mjs`  
+**First recorded:** 2026-12-26
 
 
 ## test:delivery

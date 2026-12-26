@@ -1,0 +1,3305 @@
+{
+  "base": "http://127.0.0.1:8787",
+  "label": "baseline",
+  "measuredAt": "2026-12-26T01:44:58.858Z",
+  "profiles": {
+    "mobile": {
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "deviceScaleFactor": 2.625,
+      "isMobile": true,
+      "hasTouch": true,
+      "cpu": 4
+    },
+    "desktop": {
+      "viewport": {
+        "width": 1350,
+        "height": 940
+      },
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false,
+      "cpu": 1
+    }
+  },
+  "results": [
+    {
+      "route": "/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 16,
+      "bytes": 312119,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 21961
+        },
+        "image": {
+          "requests": 8,
+          "bytes": 245093
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19694
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24934
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 139,
+      "lcpMs": 696,
+      "lcpElement": "img /assets/images/scene-hero-portrait-600.webp",
+      "cls": 0,
+      "longTasks": 3,
+      "blockingMs": 320,
+      "domNodes": 581,
+      "overflowPx": 0
+    },
+    {
+      "route": "/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 18,
+      "bytes": 20500,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 10706
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "image": {
+          "requests": 8,
+          "bytes": 1332
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 447,
+      "lcpMs": 720,
+      "lcpElement": "img /assets/images/scene-hero-portrait-600.webp",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 32,
+      "domNodes": 581,
+      "overflowPx": 0
+    },
+    {
+      "route": "/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 18,
+      "bytes": 465568,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 21961
+        },
+        "image": {
+          "requests": 10,
+          "bytes": 398548
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19694
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 150,
+      "lcpMs": 548,
+      "lcpElement": "img /assets/images/sammy-hero-1920.webp",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 127,
+      "domNodes": 591,
+      "overflowPx": 0
+    },
+    {
+      "route": "/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 20,
+      "bytes": 20494,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 10700
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "image": {
+          "requests": 10,
+          "bytes": 1332
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 132,
+      "lcpMs": 452,
+      "lcpElement": "img /assets/images/sammy-hero-1920.webp",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 591,
+      "overflowPx": 0
+    },
+    {
+      "route": "/about/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 11,
+      "bytes": 282891,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 18957
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 20998
+        },
+        "image": {
+          "requests": 3,
+          "bytes": 217571
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 10,
+      "lcpMs": 472,
+      "lcpElement": "p.about-hero-deck",
+      "cls": 0,
+      "longTasks": 3,
+      "blockingMs": 205,
+      "domNodes": 566,
+      "overflowPx": 0
+    },
+    {
+      "route": "/about/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 11,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 3,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 12,
+      "lcpMs": 300,
+      "lcpElement": "p.about-hero-deck",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 37,
+      "domNodes": 566,
+      "overflowPx": 0
+    },
+    {
+      "route": "/about/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 11,
+      "bytes": 267849,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 18957
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 20998
+        },
+        "image": {
+          "requests": 3,
+          "bytes": 202529
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 8,
+      "lcpMs": 296,
+      "lcpElement": "div.about-hero-grid",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 106,
+      "domNodes": 576,
+      "overflowPx": 0
+    },
+    {
+      "route": "/about/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 11,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 3,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 12,
+      "lcpMs": 364,
+      "lcpElement": "div.about-hero-grid",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 576,
+      "overflowPx": 0
+    },
+    {
+      "route": "/work/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 13,
+      "bytes": 161922,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 26200
+        },
+        "image": {
+          "requests": 5,
+          "bytes": 87478
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 22879
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 9,
+      "lcpMs": 392,
+      "lcpElement": "header.page-hero",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 220,
+      "domNodes": 1163,
+      "overflowPx": 0
+    },
+    {
+      "route": "/work/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 14,
+      "bytes": 9794,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "image": {
+          "requests": 5,
+          "bytes": 1332
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 12,
+      "lcpMs": 256,
+      "lcpElement": "header.page-hero",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 4,
+      "domNodes": 1163,
+      "overflowPx": 0
+    },
+    {
+      "route": "/work/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 13,
+      "bytes": 161930,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 26200
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 22887
+        },
+        "image": {
+          "requests": 5,
+          "bytes": 87478
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 304,
+      "lcpElement": "header.page-hero",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 108,
+      "domNodes": 1173,
+      "overflowPx": 0
+    },
+    {
+      "route": "/work/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 13,
+      "bytes": 3975,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "image": {
+          "requests": 5,
+          "bytes": 1332
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 376,
+      "lcpElement": "header.page-hero",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 1173,
+      "overflowPx": 0
+    },
+    {
+      "route": "/community/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 10,
+      "bytes": 187501,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 19603
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 22381
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 120152
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 8,
+      "lcpMs": 284,
+      "lcpElement": "img /assets/images/streaming/community-night-beach.webp",
+      "cls": 0,
+      "longTasks": 3,
+      "blockingMs": 100,
+      "domNodes": 644,
+      "overflowPx": 0
+    },
+    {
+      "route": "/community/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 11,
+      "bytes": 8462,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 248,
+      "lcpElement": "img /assets/images/streaming/community-night-beach.webp",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 35,
+      "domNodes": 644,
+      "overflowPx": 0
+    },
+    {
+      "route": "/community/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 14,
+      "bytes": 154521,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 19603
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 22375
+        },
+        "image": {
+          "requests": 6,
+          "bytes": 87171
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24935
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 308,
+      "lcpElement": "img /assets/responsive-media/4cebfdacc943c7598be3-640.webp",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 114,
+      "domNodes": 654,
+      "overflowPx": 0
+    },
+    {
+      "route": "/community/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 14,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 6,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 10,
+      "lcpMs": 408,
+      "lcpElement": "img /assets/responsive-media/4cebfdacc943c7598be3-640.webp",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 654,
+      "overflowPx": 0
+    },
+    {
+      "route": "/schedule/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 9,
+      "bytes": 66012,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 15337
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 20424
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 252,
+      "lcpElement": "p.schedule-hero-deck",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 60,
+      "domNodes": 479,
+      "overflowPx": 0
+    },
+    {
+      "route": "/schedule/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 9,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 236,
+      "lcpElement": "p.schedule-hero-deck",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 15,
+      "domNodes": 479,
+      "overflowPx": 0
+    },
+    {
+      "route": "/schedule/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 9,
+      "bytes": 66026,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 15337
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 20424
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24942
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 284,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 98,
+      "domNodes": 489,
+      "overflowPx": 0
+    },
+    {
+      "route": "/schedule/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 9,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 428,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 489,
+      "overflowPx": 0
+    },
+    {
+      "route": "/live/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 11,
+      "bytes": 141947,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 15809
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19844
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 79133
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 26724
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 300,
+      "lcpElement": "p.live-state-deck",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 152,
+      "domNodes": 463,
+      "overflowPx": 0
+    },
+    {
+      "route": "/live/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 11,
+      "bytes": 2690,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2253
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 244,
+      "lcpElement": "p.live-state-deck",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 1,
+      "domNodes": 463,
+      "overflowPx": 0
+    },
+    {
+      "route": "/live/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 11,
+      "bytes": 141947,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 15809
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19844
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 79133
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 26724
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 236,
+      "lcpElement": "img /assets/images/scene-live.webp",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 65,
+      "domNodes": 473,
+      "overflowPx": 0
+    },
+    {
+      "route": "/live/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 12,
+      "bytes": 2690,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 0
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2253
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 18,
+      "lcpMs": 180,
+      "lcpElement": "img /assets/images/scene-live.webp",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 473,
+      "overflowPx": 0
+    },
+    {
+      "route": "/connect/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 10,
+      "bytes": 150375,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 20922
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 21403
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 82685
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 11,
+      "lcpMs": 376,
+      "lcpElement": "div.connect-v20-hero-inner",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 227,
+      "domNodes": 647,
+      "overflowPx": 0
+    },
+    {
+      "route": "/connect/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 10,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 12,
+      "lcpMs": 288,
+      "lcpElement": "div.connect-v20-hero-inner",
+      "cls": 0,
+      "longTasks": 3,
+      "blockingMs": 62,
+      "domNodes": 647,
+      "overflowPx": 0
+    },
+    {
+      "route": "/connect/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 10,
+      "bytes": 94583,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 20922
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 21403
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 26893
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 10,
+      "lcpMs": 248,
+      "lcpElement": "div.connect-v20-hero-inner",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 72,
+      "domNodes": 657,
+      "overflowPx": 0
+    },
+    {
+      "route": "/connect/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 10,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 10,
+      "lcpMs": 356,
+      "lcpElement": "div.connect-v20-hero-inner",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 657,
+      "overflowPx": 0
+    },
+    {
+      "route": "/blog/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 7,
+      "bytes": 123617,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 14551
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13846
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 9812
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 84971
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 11,
+      "lcpMs": 472,
+      "lcpElement": "section.page-hero",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 127,
+      "domNodes": 380,
+      "overflowPx": 0
+    },
+    {
+      "route": "/blog/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 7,
+      "bytes": 3186,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2749
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 10,
+      "lcpMs": 284,
+      "lcpElement": "section.page-hero",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 380,
+      "overflowPx": 0
+    },
+    {
+      "route": "/blog/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 7,
+      "bytes": 123617,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 14551
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13846
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 9812
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 84971
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 272,
+      "lcpElement": "section.page-hero",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 118,
+      "domNodes": 390,
+      "overflowPx": 0
+    },
+    {
+      "route": "/blog/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 7,
+      "bytes": 3186,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2749
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 15,
+      "lcpMs": 376,
+      "lcpElement": "section.page-hero",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 390,
+      "overflowPx": 0
+    },
+    {
+      "route": "/changelog/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 7,
+      "bytes": 138590,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 29325
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 14045
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 9812
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 84971
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 9,
+      "lcpMs": 312,
+      "lcpElement": "section.page-hero",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 65,
+      "domNodes": 1269,
+      "overflowPx": 0
+    },
+    {
+      "route": "/changelog/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 7,
+      "bytes": 3186,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2749
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 292,
+      "lcpElement": "section.page-hero",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 43,
+      "domNodes": 1269,
+      "overflowPx": 0
+    },
+    {
+      "route": "/changelog/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 7,
+      "bytes": 138590,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 29325
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 14045
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 9812
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 84971
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 308,
+      "lcpElement": "section.page-hero",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 76,
+      "domNodes": 1279,
+      "overflowPx": 0
+    },
+    {
+      "route": "/changelog/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 7,
+      "bytes": 3186,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2749
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 348,
+      "lcpElement": "section.page-hero",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 1279,
+      "overflowPx": 0
+    },
+    {
+      "route": "/projects/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 9,
+      "bytes": 282480,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 18660
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13998
+        },
+        "image": {
+          "requests": 5,
+          "bytes": 240580
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8805
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 8,
+      "lcpMs": 252,
+      "lcpElement": "p.project-lead",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 125,
+      "domNodes": 649,
+      "overflowPx": 0
+    },
+    {
+      "route": "/projects/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 9,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 5,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 220,
+      "lcpElement": "p.project-lead",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 27,
+      "domNodes": 649,
+      "overflowPx": 0
+    },
+    {
+      "route": "/projects/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 12,
+      "bytes": 288193,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 18660
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13998
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8805
+        },
+        "image": {
+          "requests": 8,
+          "bytes": 246293
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 180,
+      "lcpElement": "p.project-lead",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 18,
+      "domNodes": 659,
+      "overflowPx": 0
+    },
+    {
+      "route": "/projects/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 12,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 8,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 12,
+      "lcpMs": 200,
+      "lcpElement": "p.project-lead",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 659,
+      "overflowPx": 0
+    },
+    {
+      "route": "/media-kit/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 10,
+      "bytes": 77933,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 24200
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 15540
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 17427
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 19301
+        },
+        "fetch": {
+          "requests": 2,
+          "bytes": 1465
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 8,
+      "lcpMs": 276,
+      "lcpElement": "img /assets/images/portfolio/marshmello-masc-01.webp",
+      "cls": 0,
+      "longTasks": 3,
+      "blockingMs": 154,
+      "domNodes": 1421,
+      "overflowPx": 0
+    },
+    {
+      "route": "/media-kit/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 10,
+      "bytes": 3671,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 2,
+          "bytes": 1465
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 12,
+      "lcpMs": 276,
+      "lcpElement": "img /assets/images/portfolio/marshmello-masc-01.webp",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 9,
+      "domNodes": 1421,
+      "overflowPx": 0
+    },
+    {
+      "route": "/media-kit/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 10,
+      "bytes": 77933,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 24200
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 15540
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 17427
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 19301
+        },
+        "fetch": {
+          "requests": 2,
+          "bytes": 1465
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 212,
+      "lcpElement": "img /assets/images/portfolio/marshmello-masc-01.webp",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 16,
+      "domNodes": 1431,
+      "overflowPx": 0
+    },
+    {
+      "route": "/media-kit/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 10,
+      "bytes": 3671,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 2,
+          "bytes": 1465
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 15,
+      "lcpMs": 176,
+      "lcpElement": "img /assets/images/portfolio/marshmello-masc-01.webp",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 1431,
+      "overflowPx": 0
+    },
+    {
+      "route": "/social/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 18,
+      "bytes": 339661,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 23482
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13529
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8805
+        },
+        "image": {
+          "requests": 14,
+          "bytes": 293408
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 260,
+      "lcpElement": "p.records-note",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 138,
+      "domNodes": 1010,
+      "overflowPx": 0
+    },
+    {
+      "route": "/social/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 18,
+      "bytes": 8064,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 14,
+          "bytes": 5421
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 212,
+      "lcpElement": "p.records-note",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 1010,
+      "overflowPx": 0
+    },
+    {
+      "route": "/social/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 38,
+      "bytes": 706208,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 23482
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13529
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8805
+        },
+        "image": {
+          "requests": 34,
+          "bytes": 659955
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 212,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 21,
+      "domNodes": 1020,
+      "overflowPx": 0
+    },
+    {
+      "route": "/social/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 38,
+      "bytes": 16404,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 34,
+          "bytes": 13761
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 252,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 1020,
+      "overflowPx": 0
+    },
+    {
+      "route": "/avatars/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 14,
+      "bytes": 161931,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 15446
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 20007
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "image": {
+          "requests": 6,
+          "bytes": 101113
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 356,
+      "lcpElement": "img /assets/images/portfolio/twilight-01.webp",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 117,
+      "domNodes": 450,
+      "overflowPx": 0
+    },
+    {
+      "route": "/avatars/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 15,
+      "bytes": 8462,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 6,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 10,
+      "lcpMs": 200,
+      "lcpElement": "img /assets/images/portfolio/twilight-01.webp",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 450,
+      "overflowPx": 0
+    },
+    {
+      "route": "/avatars/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 19,
+      "bytes": 302862,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 15446
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 20007
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "image": {
+          "requests": 11,
+          "bytes": 242044
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 184,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 27,
+      "domNodes": 460,
+      "overflowPx": 0
+    },
+    {
+      "route": "/avatars/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 19,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 11,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 8,
+      "lcpMs": 196,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 460,
+      "overflowPx": 0
+    },
+    {
+      "route": "/press/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 10,
+      "bytes": 81062,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 17062
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 20160
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 18475
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 304,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 174,
+      "domNodes": 557,
+      "overflowPx": 0
+    },
+    {
+      "route": "/press/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 10,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 11,
+      "lcpMs": 204,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 10,
+      "domNodes": 557,
+      "overflowPx": 0
+    },
+    {
+      "route": "/press/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 12,
+      "bytes": 281272,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 17062
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 20160
+        },
+        "image": {
+          "requests": 4,
+          "bytes": 218672
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24941
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 8,
+      "lcpMs": 192,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 27,
+      "domNodes": 567,
+      "overflowPx": 0
+    },
+    {
+      "route": "/press/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 12,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 10,
+      "lcpMs": 212,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 567,
+      "overflowPx": 0
+    },
+    {
+      "route": "/accounts/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 5,
+      "bytes": 43030,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 15453
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13449
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8805
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 9,
+      "lcpMs": 348,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 135,
+      "domNodes": 607,
+      "overflowPx": 0
+    },
+    {
+      "route": "/accounts/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 5,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 204,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 15,
+      "domNodes": 607,
+      "overflowPx": 0
+    },
+    {
+      "route": "/accounts/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 5,
+      "bytes": 43030,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 15453
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13449
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8805
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 156,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 617,
+      "overflowPx": 0
+    },
+    {
+      "route": "/accounts/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 5,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 10,
+      "lcpMs": 188,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 617,
+      "overflowPx": 0
+    },
+    {
+      "route": "/timeline/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 5,
+      "bytes": 42074,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 14581
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13365
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8805
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 328,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 125,
+      "domNodes": 464,
+      "overflowPx": 0
+    },
+    {
+      "route": "/timeline/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 5,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 212,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 14,
+      "domNodes": 464,
+      "overflowPx": 0
+    },
+    {
+      "route": "/timeline/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 5,
+      "bytes": 42074,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 14581
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13365
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8805
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 9,
+      "lcpMs": 168,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 22,
+      "domNodes": 474,
+      "overflowPx": 0
+    },
+    {
+      "route": "/timeline/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 5,
+      "bytes": 2643,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 11,
+      "lcpMs": 140,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 474,
+      "overflowPx": 0
+    },
+    {
+      "route": "/guestbook/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 11,
+      "bytes": 66759,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 14489
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19910
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 26768
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "fetch": {
+          "requests": 2,
+          "bytes": 706
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 220,
+      "lcpElement": "p.press-purpose",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 82,
+      "domNodes": 396,
+      "overflowPx": 0
+    },
+    {
+      "route": "/guestbook/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 12,
+      "bytes": 8462,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 2,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 16,
+      "lcpMs": 216,
+      "lcpElement": "p.press-purpose",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 396,
+      "overflowPx": 0
+    },
+    {
+      "route": "/guestbook/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 11,
+      "bytes": 66752,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 14489
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19910
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 26761
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "fetch": {
+          "requests": 2,
+          "bytes": 706
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 172,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 24,
+      "domNodes": 406,
+      "overflowPx": 0
+    },
+    {
+      "route": "/guestbook/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 12,
+      "bytes": 2643,
+      "byType": {
+        "fetch": {
+          "requests": 3,
+          "bytes": 437
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 196,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 406,
+      "overflowPx": 0
+    },
+    {
+      "route": "/privacy/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 9,
+      "bytes": 69645,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 19491
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19896
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24935
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 400,
+      "lcpElement": "p.press-purpose",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 171,
+      "domNodes": 546,
+      "overflowPx": 0
+    },
+    {
+      "route": "/privacy/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 10,
+      "bytes": 8462,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 11,
+      "lcpMs": 248,
+      "lcpElement": "p.press-purpose",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 17,
+      "domNodes": 546,
+      "overflowPx": 0
+    },
+    {
+      "route": "/privacy/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 9,
+      "bytes": 69638,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 19491
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19896
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24928
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 8,
+      "lcpMs": 200,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 32,
+      "domNodes": 556,
+      "overflowPx": 0
+    },
+    {
+      "route": "/privacy/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 11,
+      "bytes": 19162,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 10700
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 18,
+      "lcpMs": 152,
+      "lcpElement": "header.press-intro",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 556,
+      "overflowPx": 0
+    },
+    {
+      "route": "/es/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 16,
+      "bytes": 315194,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 25036
+        },
+        "image": {
+          "requests": 8,
+          "bytes": 245093
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19694
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24934
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 1057,
+      "lcpMs": 1392,
+      "lcpElement": "img /assets/images/scene-hero-portrait-600.webp",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 127,
+      "domNodes": 581,
+      "overflowPx": 0
+    },
+    {
+      "route": "/es/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 18,
+      "bytes": 20494,
+      "byType": {
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 10700
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "image": {
+          "requests": 8,
+          "bytes": 1332
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 1524,
+      "lcpMs": 1792,
+      "lcpElement": "img /assets/images/scene-hero-portrait-600.webp",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 581,
+      "overflowPx": 0
+    },
+    {
+      "route": "/es/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 18,
+      "bytes": 468650,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 25036
+        },
+        "image": {
+          "requests": 10,
+          "bytes": 398548
+        },
+        "css": {
+          "requests": 2,
+          "bytes": 19694
+        },
+        "js": {
+          "requests": 4,
+          "bytes": 24935
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 1514,
+      "lcpMs": 1852,
+      "lcpElement": "img /assets/images/sammy-hero-1920.webp",
+      "cls": 0,
+      "longTasks": 2,
+      "blockingMs": 127,
+      "domNodes": 591,
+      "overflowPx": 0
+    },
+    {
+      "route": "/es/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 25,
+      "bytes": 283903,
+      "byType": {
+        "image": {
+          "requests": 15,
+          "bytes": 264741
+        },
+        "css": {
+          "requests": 3,
+          "bytes": 5819
+        },
+        "js": {
+          "requests": 5,
+          "bytes": 10700
+        },
+        "html": {
+          "requests": 1,
+          "bytes": 2206
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 1524,
+      "lcpMs": 1904,
+      "lcpElement": "img /assets/images/sammy-hero-1920.webp",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 591,
+      "overflowPx": 0
+    },
+    {
+      "route": "/blog/back-to-streaming/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 6,
+      "bytes": 44848,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 16312
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13401
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 9812
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 11,
+      "lcpMs": 340,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 126,
+      "domNodes": 404,
+      "overflowPx": 0
+    },
+    {
+      "route": "/blog/back-to-streaming/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 6,
+      "bytes": 3186,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2749
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 6,
+      "lcpMs": 172,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 5,
+      "domNodes": 404,
+      "overflowPx": 0
+    },
+    {
+      "route": "/blog/back-to-streaming/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 6,
+      "bytes": 44848,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 16312
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13401
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 4886
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 9812
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 160,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 414,
+      "overflowPx": 0
+    },
+    {
+      "route": "/blog/back-to-streaming/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 6,
+      "bytes": 3186,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2749
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 2,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 184,
+      "lcpElement": "h1",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 414,
+      "overflowPx": 0
+    },
+    {
+      "route": "/social/videos/wee-woo-literally-get-out-the-way/",
+      "profile": "mobile",
+      "cache": "cold",
+      "status": 200,
+      "requests": 6,
+      "bytes": 60070,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 14667
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13585
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 22570
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8811
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 348,
+      "lcpElement": "img /assets/video-thumbs/tiktok-7717380696075013390-fc698d0106837695f8.webp",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 134,
+      "domNodes": 390,
+      "overflowPx": 0
+    },
+    {
+      "route": "/social/videos/wee-woo-literally-get-out-the-way/",
+      "profile": "mobile",
+      "cache": "warm",
+      "status": 200,
+      "requests": 6,
+      "bytes": 3142,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2288
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 417
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 7,
+      "lcpMs": 176,
+      "lcpElement": "img /assets/video-thumbs/tiktok-7717380696075013390-fc698d0106837695f8.webp",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 390,
+      "overflowPx": 0
+    },
+    {
+      "route": "/social/videos/wee-woo-literally-get-out-the-way/",
+      "profile": "desktop",
+      "cache": "cold",
+      "status": 200,
+      "requests": 6,
+      "bytes": 60064,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 14667
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 13585
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 22570
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 8805
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 9,
+      "lcpMs": 168,
+      "lcpElement": "img /assets/video-thumbs/tiktok-7717380696075013390-fc698d0106837695f8.webp",
+      "cls": 0,
+      "longTasks": 1,
+      "blockingMs": 18,
+      "domNodes": 400,
+      "overflowPx": 0
+    },
+    {
+      "route": "/social/videos/wee-woo-literally-get-out-the-way/",
+      "profile": "desktop",
+      "cache": "warm",
+      "status": 200,
+      "requests": 6,
+      "bytes": 3142,
+      "byType": {
+        "html": {
+          "requests": 1,
+          "bytes": 2288
+        },
+        "css": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "js": {
+          "requests": 1,
+          "bytes": 0
+        },
+        "image": {
+          "requests": 2,
+          "bytes": 417
+        },
+        "fetch": {
+          "requests": 1,
+          "bytes": 437
+        }
+      },
+      "thirdParty": {},
+      "ttfbMs": 11,
+      "lcpMs": 204,
+      "lcpElement": "img /assets/video-thumbs/tiktok-7717380696075013390-fc698d0106837695f8.webp",
+      "cls": 0,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "domNodes": 400,
+      "overflowPx": 0
+    }
+  ]
+}

@@ -1,8 +1,63 @@
 {
   "version": 1,
-  "polledAt": "2026-12-25",
-  "count": 75,
+  "polledAt": "2026-12-26",
+  "count": 77,
   "videos": [
+    {
+      "slug": "pov-the-average-vrchat-mirror-dweller-meets-his",
+      "matchKey": "pov the average vrchat mirror dweller",
+      "title": "POV: The Average VRChat Mirror Dweller Meets His Fate 💀",
+      "caption": "POV: The Average VRChat Mirror Dweller Meets His Fate 💀 #VRChat #Furry #Shorts",
+      "tags": [
+        "vrchat",
+        "furry",
+        "shorts"
+      ],
+      "published": "2026-12-26T02:08:15+00:00",
+      "posts": [
+        {
+          "platform": "youtube",
+          "id": "Alfo961n8z0",
+          "url": "https://www.youtube.com/shorts/Alfo961n8z0",
+          "embed": "https://www.youtube-nocookie.com/embed/Alfo961n8z0",
+          "published": "2026-12-26T02:08:15+00:00"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/youtube-Alfo961n8z0-7f57a21a84fff6456a.jpg",
+      "thumbnailWidth": 480,
+      "thumbnailHeight": 360
+    },
+    {
+      "slug": "pov-you-ve-been-mirror-dwelling-in-vrchat",
+      "matchKey": "pov you ve been mirror dwelling",
+      "title": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to touch grass 🍳💫 ",
+      "caption": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to touch grass 🍳💫 in fact, he wasn't okay #vrchat #vrchatfurry #furry #fursona #mirrordweller #furrytiktok #blender #3danimation #relatable #comedy",
+      "tags": [
+        "vrchat",
+        "vrchatfurry",
+        "furry",
+        "fursona",
+        "mirrordweller",
+        "furrytiktok",
+        "blender",
+        "3danimation",
+        "relatable",
+        "comedy"
+      ],
+      "published": "2026-12-26T02:04:25.000Z",
+      "posts": [
+        {
+          "platform": "tiktok",
+          "id": "7723427737829985550",
+          "url": "https://www.tiktok.com/@akasammythepuppy/video/7723427737829985550",
+          "embed": "https://www.tiktok.com/embed/v2/7723427737829985550",
+          "published": "2026-12-26T02:04:25.000Z"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/tiktok-7723427737829985550-80231a4b51c1631366.jpg",
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 400
+    },
     {
       "slug": "my-vrchat-avatar-does-the-interloper-trend",
       "matchKey": "my vrchat avatar does the interloper",
@@ -391,9 +446,9 @@
           "published": "2026-12-10T16:19:45.000Z"
         }
       ],
-      "thumbnail": null,
-      "thumbnailWidth": null,
-      "thumbnailHeight": null
+      "thumbnail": "/assets/video-thumbs/youtube-IbX5Z8ZDJHM-30875f06b574195afe.jpg",
+      "thumbnailWidth": 480,
+      "thumbnailHeight": 360
     },
     {
       "slug": "creative-expression-is-creative-expression-are-we-mad",

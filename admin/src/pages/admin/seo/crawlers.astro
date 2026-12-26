@@ -139,10 +139,10 @@ const levelTag = { error: 'bad', warn: 'warn', info: '' };
 
       <section class="panel" aria-labelledby="crawler-audit-title">
         <h2 id="crawler-audit-title">What each crawler is served</h2>
-        <p class="sub">Every {AUDIT_JOB.everyMinutes} minutes, {AUDIT_JOB.pagesPerRun} pages from the sitemap are run through the site as each crawler and as a browser, so a full pass takes about a day. It reads what the site sends before any JavaScript runs, which is what most crawlers index. {auditState ? <>This pass: {auditState.cursor || auditState.pages} of {auditState.pages} pages{auditState.pass_completed_at ? <>, last full pass finished {when(auditState.pass_completed_at)}</> : ''}. Last run {when(auditState.polled_at)}.</> : 'The first run hasn’t happened yet.'}</p>
+        <p class="sub">Every {AUDIT_JOB.everyMinutes} minutes, {AUDIT_JOB.pagesPerRun} pages from the sitemap are run through the site as each crawler and as a browser, so a full pass takes about a day. It reads what the site sends before any JavaScript runs, which is what most crawlers index. Times are approximate: a Worker’s clock only moves while it waits on storage or the network, so they show waiting time, not total time. {auditState ? <>This pass: {auditState.cursor || auditState.pages} of {auditState.pages} pages{auditState.pass_completed_at ? <>, last full pass finished {when(auditState.pass_completed_at)}</> : ''}. Last run {when(auditState.polled_at)}.</> : 'The first run hasn’t happened yet.'}</p>
         {data.audit.perBot.length > 0 && (
           <div class="table-wrap"><table>
-            <thead><tr><th scope="col">Fetched as</th><th scope="col">Pages</th><th scope="col">Served differently</th><th scope="col">Blocked by robots.txt</th><th scope="col">Noindex</th><th scope="col">Not 200</th><th scope="col">Average time</th></tr></thead>
+            <thead><tr><th scope="col">Fetched as</th><th scope="col">Pages</th><th scope="col">Served differently</th><th scope="col">Blocked by robots.txt</th><th scope="col">Noindex</th><th scope="col">Not 200</th><th scope="col">Average time (approximate)</th></tr></thead>
             <tbody>{data.audit.perBot.map((row) => (
               <tr>
                 <th scope="row"><a href={`/admin/seo/crawlers?days=${days}&bot=${row.bot}`}>{botLabel(row.bot)}</a></th>
@@ -151,7 +151,7 @@ const levelTag = { error: 'bad', warn: 'warn', info: '' };
                 <td data-label="Blocked by robots.txt">{row.blocked > 0 ? <span class:list={['tag', botPurpose(row.bot) === 'ai-training' ? '' : 'bad']}>{row.blocked}</span> : 0}</td>
                 <td data-label="Noindex">{row.noindex}</td>
                 <td data-label="Not 200">{row.not_ok}</td>
-                <td data-label="Average time">{Math.round(row.ms)} ms</td>
+                <td data-label="Average time (approximate)">{Math.round(row.ms)} ms</td>
               </tr>
             ))}</tbody>
           </table></div>

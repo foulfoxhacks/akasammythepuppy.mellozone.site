@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-64 invariants across 8 suites.
+65 invariants across 8 suites.
 
 ## audit
 
@@ -604,4 +604,13 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-restricted.mjs`  
 **First recorded:** 2026-12-26
+
+### crawler-report-private-and-faithful
+
+**Must hold:** Crawler visits are counted per day, crawler, path, status and verification only: no IP address or user agent is stored, and browsers are never counted. A visit is verified only against the operator's published address list. The audit renders pages through the Worker's own handler as each crawler and as a browser, never asks the site clock to start itself, reads robots.txt per RFC 9309, flags any crawler served differently from a browser, and treats robots.txt blocks on training crawlers as intended.
+
+**What went wrong:** Visitor addresses or user agents would be kept, fake crawlers would be counted as real, or the report would miss cloaking or robots.txt blocks on search crawlers.
+
+**Enforced by:** `tools/test-crawlers.mjs`  
+**First recorded:** 2026-12-27
 

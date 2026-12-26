@@ -60,6 +60,7 @@ export const GROUPS = [
     {href: '/admin/seo/structured-data', label: 'Structured data', permission: 'seo:read:all'},
     {href: '/admin/seo/sitemap', label: 'Sitemap', permission: 'seo:read:all'},
     {href: '/admin/seo/links', label: 'Link checker', permission: 'seo:read:all'},
+    {href: '/admin/seo/crawlers', label: 'Crawlers', permission: 'seo:read:all'},
     {href: '/admin/backup', label: 'Backup and export', permission: 'settings:read:all'}
   ]},
   {label: 'People', items: [

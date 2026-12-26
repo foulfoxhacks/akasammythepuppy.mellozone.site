@@ -45,6 +45,7 @@ import { LINK_JOB, runLinkCheck } from './seo-links.js';
 import { runAutopost } from './autopost.js';
 import { runFeeder } from './feeder.js';
 import { sendDailySummary } from './restricted.js';
+import { AUDIT_JOB, refreshRanges, runCrawlerAudit } from './crawlers.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 import { recordJobHeartbeat } from './status-monitor.js';
 import { runInboxRetention } from './forms.js';
@@ -248,6 +249,10 @@ export const SITE_JOBS = [
     if (!result.ok) throw new Error([result.detail, ...(result.problems ?? [])].join(' ').slice(0, 200));
     return result.detail;
   }},
+  // The crawler report (crawlers.js): the operators' published address lists daily, and a few pages
+  // checked as each crawler every ten minutes.
+  {name: 'crawler-ranges', everyMinutes: 1440, run: (env, now) => refreshRanges(env, now)},
+  {name: 'crawler-audit', everyMinutes: AUDIT_JOB.everyMinutes, run: (env, now) => runCrawlerAudit(env, now)},
   // Yesterday's restricted-section verifications, posted once to the verification log (restricted.js).
   {name: 'restricted-summary', everyMinutes: 60, run: (env, now) => sendDailySummary(env, now)},
   {name: 'inbox-retention', everyMinutes: 24 * 60, run: (env, now) => runInboxRetention(env, now)}

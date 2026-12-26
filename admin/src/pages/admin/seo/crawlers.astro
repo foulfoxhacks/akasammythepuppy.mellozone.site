@@ -1,0 +1,179 @@
+---
+// The crawler report (astro/worker/src/crawlers.js): which crawlers visit, whether they are who they
+// say they are, what they hit, and what each of them is served when the crawler-audit job runs the
+// site's pages through the Worker as that crawler. This page only reads D1; its one button asks
+// the next run to start a new pass.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { when } from '../../../lib/format.js';
+import { AUDIT_JOB, openCrawlers, restartCrawlerPass } from '../../../../../astro/worker/src/crawlers.js';
+
+const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
+let message = null;
+let error = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (String(form.get('do') ?? '') === 'restart') {
+    try {
+      const changed = await restartCrawlerPass(env.SITE_DB);
+      message = changed ? 'The next run starts checking every page again.' : 'No pass has started yet; the first run starts one.';
+      Astro.locals.audit = { action: 'seo.crawlers.restart', target: 'crawler report pass' };
+    } catch {
+      Astro.locals.audit = false;
+      error = 'The crawler report’s tables aren’t there yet (migration 0015_crawler_report.sql).';
+      Astro.response.status = 503;
+    }
+  } else {
+    Astro.locals.audit = false;
+    error = 'That isn’t something this page does.';
+    Astro.response.status = 400;
+  }
+}
+
+const days = [7, 30, 90].includes(Number(Astro.url.searchParams.get('days'))) ? Number(Astro.url.searchParams.get('days')) : 30;
+const onlyBot = String(Astro.url.searchParams.get('bot') ?? '');
+const [data, status] = await openCrawlers(env, Date.now(), days);
+const ready = status === 200;
+const bots = ready ? data.bots : [];
+const botLabel = (id) => (id === 'browser' ? 'Browser' : bots.find((bot) => bot.id === id)?.label ?? id);
+const botPurpose = (id) => bots.find((bot) => bot.id === id)?.purpose ?? '';
+
+// Visits per crawler: real (on the published list or no list to check) and impostors.
+const perBot = new Map();
+for (const row of ready ? data.visits : []) {
+  const entry = perBot.get(row.bot) ?? { bot: row.bot, real: 0, fake: 0, unchecked: 0, failed: 0, noindex: 0, paths: 0, last: '' };
+  if (row.verified === 'no') entry.fake += row.hits;
+  else {
+    if (row.verified === 'yes') entry.real += row.hits; else entry.unchecked += row.hits;
+    entry.failed += row.failed;
+    entry.noindex += row.noindex;
+    entry.paths = Math.max(entry.paths, row.paths);
+  }
+  if (row.last_at > entry.last) entry.last = row.last_at;
+  perBot.set(row.bot, entry);
+}
+const visitRows = [...perBot.values()].sort((a, b) => (b.real + b.unchecked) - (a.real + a.unchecked));
+const fakeTotal = visitRows.reduce((sum, row) => sum + row.fake, 0);
+
+// The audit: issues by type, errors first.
+const issueTypes = ready ? data.issueTypes : {};
+const levelOrder = { error: 0, warn: 1, info: 2 };
+const byIssue = new Map();
+for (const row of ready ? data.audit.issues : []) {
+  if (onlyBot && row.bot !== onlyBot) continue;
+  for (const code of row.issues) {
+    const list = byIssue.get(code) ?? [];
+    list.push(row);
+    byIssue.set(code, list);
+  }
+}
+const issueGroups = [...byIssue.entries()].sort(([a], [b]) => (levelOrder[issueTypes[a]?.level] ?? 3) - (levelOrder[issueTypes[b]?.level] ?? 3) || a.localeCompare(b));
+const auditState = ready ? data.audit.state : null;
+const levelTag = { error: 'bad', warn: 'warn', info: '' };
+---
+<Admin title="Crawlers" crumbs={[{ label: 'SEO', href: '/admin/seo' }, { label: 'Crawlers' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Crawlers</h1>
+      <p class="sub">Which search engines, AI services and link-preview bots visit the site, whether they’re really who they claim to be, and what each of them is served. No visitor addresses are kept: only each crawler’s name and counts.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {!ready ? (
+    <State kind="error" title="The crawler report isn’t ready"><p>{data?.text ?? 'The site database couldn’t be read.'}</p></State>
+  ) : (
+    <>
+      <nav class="actions" aria-label="Time range">
+        {[7, 30, 90].map((range) => <a class:list={['button', range !== days && 'ghost']} href={`/admin/seo/crawlers?days=${range}${onlyBot ? `&bot=${onlyBot}` : ''}`} aria-current={range === days ? 'page' : undefined}>Last {range} days</a>)}
+      </nav>
+
+      <section class="panel" aria-labelledby="crawler-visits-title">
+        <h2 id="crawler-visits-title">Visits, last {days} days</h2>
+        <p class="sub">“Verified” means the visit came from an address the crawler’s operator publishes (Google, Bing, Apple, OpenAI, Perplexity and DuckDuckGo publish theirs). Others can’t be checked. {fakeTotal > 0 ? <strong>{fakeTotal} {fakeTotal === 1 ? 'visit' : 'visits'} pretended to be a crawler from an address it doesn’t use.</strong> : 'No impostors seen.'}</p>
+        {visitRows.length === 0 ? <p>No crawler visits counted yet. They start being counted from the first visit after this went live.</p> : (
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Crawler</th><th scope="col">Kind</th><th scope="col">Verified</th><th scope="col">Not checkable</th><th scope="col">Impostors</th><th scope="col">Pages asked for</th><th scope="col">Errors served</th><th scope="col">Served noindex</th><th scope="col">Last seen</th></tr></thead>
+            <tbody>{visitRows.map((row) => (
+              <tr>
+                <th scope="row"><a href={`/admin/seo/crawlers?days=${days}&bot=${row.bot}`}>{botLabel(row.bot)}</a></th>
+                <td data-label="Kind">{data.purposes[botPurpose(row.bot)] ?? ''}</td>
+                <td data-label="Verified">{row.real}</td>
+                <td data-label="Not checkable">{row.unchecked}</td>
+                <td data-label="Impostors">{row.fake > 0 ? <span class="tag bad">{row.fake}</span> : 0}</td>
+                <td data-label="Pages asked for">{row.paths}</td>
+                <td data-label="Errors served">{row.failed > 0 ? <span class="tag warn">{row.failed}</span> : 0}</td>
+                <td data-label="Served noindex">{row.noindex}</td>
+                <td data-label="Last seen">{when(row.last)}</td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        )}
+      </section>
+
+      {data.errors.length > 0 && (
+        <section class="panel" aria-labelledby="crawler-errors-title">
+          <h2 id="crawler-errors-title">Errors crawlers ran into</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Address</th><th scope="col">Crawler</th><th scope="col">Status</th><th scope="col">Times</th><th scope="col">Last</th></tr></thead>
+            <tbody>{data.errors.filter((row) => !onlyBot || row.bot === onlyBot).map((row) => (
+              <tr><th scope="row"><code>{row.path}</code></th><td data-label="Crawler">{botLabel(row.bot)}</td><td data-label="Status">{row.status}</td><td data-label="Times">{row.hits}</td><td data-label="Last">{when(row.last_at)}</td></tr>
+            ))}</tbody>
+          </table></div>
+        </section>
+      )}
+
+      {data.topPaths.length > 0 && (
+        <details class="panel">
+          <summary><strong>Most-crawled pages</strong></summary>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Address</th><th scope="col">Crawler</th><th scope="col">Times</th><th scope="col">Status</th></tr></thead>
+            <tbody>{data.topPaths.filter((row) => !onlyBot || row.bot === onlyBot).slice(0, 40).map((row) => (
+              <tr><th scope="row"><a href={`${SITE}${row.path}`} rel="noopener" target="_blank"><code>{row.path}</code></a></th><td data-label="Crawler">{botLabel(row.bot)}</td><td data-label="Times">{row.hits}</td><td data-label="Status">{row.status}</td></tr>
+            ))}</tbody>
+          </table></div>
+        </details>
+      )}
+
+      <section class="panel" aria-labelledby="crawler-audit-title">
+        <h2 id="crawler-audit-title">What each crawler is served</h2>
+        <p class="sub">Every {AUDIT_JOB.everyMinutes} minutes, {AUDIT_JOB.pagesPerRun} pages from the sitemap are run through the site as each crawler and as a browser, so a full pass takes about a day. It reads what the site sends before any JavaScript runs, which is what most crawlers index. {auditState ? <>This pass: {auditState.cursor || auditState.pages} of {auditState.pages} pages{auditState.pass_completed_at ? <>, last full pass finished {when(auditState.pass_completed_at)}</> : ''}. Last run {when(auditState.polled_at)}.</> : 'The first run hasn’t happened yet.'}</p>
+        {data.audit.perBot.length > 0 && (
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Fetched as</th><th scope="col">Pages</th><th scope="col">Served differently</th><th scope="col">Blocked by robots.txt</th><th scope="col">Noindex</th><th scope="col">Not 200</th><th scope="col">Average time</th></tr></thead>
+            <tbody>{data.audit.perBot.map((row) => (
+              <tr>
+                <th scope="row"><a href={`/admin/seo/crawlers?days=${days}&bot=${row.bot}`}>{botLabel(row.bot)}</a></th>
+                <td data-label="Pages">{row.pages}</td>
+                <td data-label="Served differently">{row.differs > 0 ? <span class="tag bad">{row.differs}</span> : 0}</td>
+                <td data-label="Blocked by robots.txt">{row.blocked > 0 ? <span class:list={['tag', botPurpose(row.bot) === 'ai-training' ? '' : 'bad']}>{row.blocked}</span> : 0}</td>
+                <td data-label="Noindex">{row.noindex}</td>
+                <td data-label="Not 200">{row.not_ok}</td>
+                <td data-label="Average time">{Math.round(row.ms)} ms</td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        )}
+        {onlyBot && <p>Showing {botLabel(onlyBot)} only. <a href={`/admin/seo/crawlers?days=${days}`}>Show every crawler</a></p>}
+        {issueGroups.length === 0 ? <p>{data.audit.perBot.length ? 'No problems found in the pages checked so far.' : 'Nothing checked yet.'}</p> : issueGroups.map(([code, rows]) => {
+          const pages = [...new Set(rows.map((row) => row.path))];
+          return (
+            <details class="spaced" open={issueTypes[code]?.level === 'error'}>
+              <summary><span class:list={['tag', levelTag[issueTypes[code]?.level]]}>{issueTypes[code]?.level ?? 'note'}</span> <strong>{issueTypes[code]?.text ?? code}</strong> · {pages.length} {pages.length === 1 ? 'page' : 'pages'}</summary>
+              <ul class="stack">{pages.slice(0, 50).map((page) => (
+                <li><a href={`${SITE}${page}`} rel="noopener" target="_blank"><code>{page}</code></a> · {rows.filter((row) => row.path === page).map((row) => botLabel(row.bot)).join(', ')}</li>
+              ))}</ul>
+              {pages.length > 50 && <p class="sub">And {pages.length - 50} more.</p>}
+            </details>
+          );
+        })}
+        <form method="post" class="actions spaced">
+          <input type="hidden" name="_csrf" value={Astro.locals.identity.csrf} />
+          <button type="submit" name="do" value="restart" class="ghost">Check every page again</button>
+        </form>
+      </section>
+    </>
+  )}
+</Admin>

@@ -26,6 +26,7 @@ import { HOOK_PATH, githubHookRequest } from './github-webhook.js';
 import { MEDIA_PREFIX, mediaResponse } from './media.js';
 import { sitePostsPlan } from './site-posts.js';
 import { restrictedRequest } from './restricted.js';
+import { observeCrawler } from './crawlers.js';
 import { localInstant } from './autopost-rules.js';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
@@ -306,8 +307,9 @@ function applyPageHeaders(response, pathname) {
   });
 }
 
-// Unhandled errors reach Sentry, and still fail the request exactly as before (sentry.js).
-export default withSentry(sentryOptions, {
+// The site's request handler. The crawler report (crawlers.js) runs pages through it directly, as
+// each crawler, so it sees exactly what the Worker serves.
+export const siteHandler = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     startClock(env, ctx);
@@ -474,5 +476,15 @@ export default withSentry(sentryOptions, {
     // The real page during maintenance is for the admin alone: no shared cache may keep it.
     if (admin) served.headers.set('Cache-Control', PRIVATE_REVALIDATE);
     return served;
+  }
+};
+
+// Unhandled errors reach Sentry, and still fail the request exactly as before (sentry.js). Crawler
+// visits are counted after the answer is ready, without slowing it (crawlers.js).
+export default withSentry(sentryOptions, {
+  async fetch(request, env, ctx) {
+    const response = await siteHandler.fetch(request, env, ctx);
+    observeCrawler(request, response, env, ctx);
+    return response;
   }
 });

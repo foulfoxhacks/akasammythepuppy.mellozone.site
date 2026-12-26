@@ -1992,6 +1992,41 @@
           "WebSite"
         ]
       },
+      "/changelog/crawler-report/": {
+        "title": "A crawler report: who visits, and what they see | Sammy",
+        "description": "The console now shows which crawlers visit, whether they're genuine, and what each one is served, page by page, so crawler problems show up early.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/crawler-report/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/crawler-report/ [en-US]",
+          "https://akasammythepuppy.me/changelog/crawler-report/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/crawler-report/",
+        "ogTitle": "A crawler report: who visits, and what they see | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/creator-page-redesign-and-local-social-feed/": {
         "title": "Creator page redesign and local social feed | Sammy",
         "description": "The site moved to the image-led creator design, added real Sammy media, section transitions, and a locally cached social feed.",
@@ -13529,6 +13564,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/crawler-and-feed-stabilization/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/crawler-report/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

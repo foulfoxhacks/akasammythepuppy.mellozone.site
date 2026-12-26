@@ -662,6 +662,16 @@
         "tools/test-restricted.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "crawler-report-private-and-faithful",
+      "invariant": "Crawler visits are counted per day, crawler, path, status and verification only: no IP address or user agent is stored, and browsers are never counted. A visit is verified only against the operator's published address list. The audit renders pages through the Worker's own handler as each crawler and as a browser, never asks the site clock to start itself, reads robots.txt per RFC 9309, flags any crawler served differently from a browser, and treats robots.txt blocks on training crawlers as intended.",
+      "regression": "Visitor addresses or user agents would be kept, fake crawlers would be counted as real, or the report would miss cloaking or robots.txt blocks on search crawlers.",
+      "firstSeen": "2026-12-27",
+      "enforcedBy": [
+        "tools/test-crawlers.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

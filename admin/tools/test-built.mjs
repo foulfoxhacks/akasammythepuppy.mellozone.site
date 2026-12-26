@@ -2480,6 +2480,32 @@ test('content quality sorts and filters entries by their signals', async () => {
   assert.match(odd, /aria-current="page">Sort: Most to fix/);
 });
 
+test('the crawler report shows visits, impostors and what each crawler is served, escaped', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date().toISOString();
+  await db.prepare(`INSERT INTO crawler_visits (day, bot, path, status, verified, hits, noindex_hits, last_at) VALUES
+    (?, 'googlebot', '/about/', 200, 'yes', 12, 0, ?), (?, 'googlebot', '/old/', 404, 'yes', 3, 0, ?), (?, 'googlebot', '/about/', 200, 'no', 5, 0, ?), (?, 'twitterbot', '/', 200, 'unknown', 2, 0, ?)`).bind(today, now, today, now, today, now, today, now).run();
+  await db.prepare(`INSERT INTO crawler_state (id, cursor, pages, pass_started_at, polled_at) VALUES (1, 2, 4, ?, ?)`).bind(now, now).run();
+  await db.prepare(`INSERT INTO crawler_pages (path, bot, checked_at, status, title, canonical, words, ms, same_as_browser, robots_allowed, issues) VALUES
+    ('/about/', 'googlebot', ?, 200, 'Different <b>', 'https://akasammythepuppy.me/about/', 300, 40, 0, 1, '["differs"]'),
+    ('/about/', 'gptbot', ?, 200, 'About', 'https://akasammythepuppy.me/about/', 300, 40, 1, 0, '["robots-reserved"]')`).bind(now, now).run();
+  const html = await (await get('/admin/seo/crawlers')).text();
+  assert.match(html, /<h1>Crawlers<\/h1>/);
+  assert.match(html, /5 visits pretended to be a crawler/);
+  assert.match(html, /<code>\/old\/<\/code>/);
+  assert.match(html, /served differently from a browser/);
+  assert.match(html, /robots\.txt blocks this training crawler, as intended/);
+  assert.match(html, /This pass: 2 of 4 pages/);
+  const one = await (await get('/admin/seo/crawlers?bot=gptbot&days=7')).text();
+  assert.doesNotMatch(one, /served differently from a browser/, 'filtered to one crawler');
+  assert.equal((await post('/admin/seo/crawlers', { do: 'restart', _csrf: 'stolen' })).status, 403);
+  assert.match(await (await post('/admin/seo/crawlers', { do: 'restart', _csrf: ME().csrf })).text(), /next run starts checking every page again/);
+  assert.equal((await db.prepare('SELECT cursor FROM crawler_state').first()).cursor, 0);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'seo.crawlers.%'`).all()).results;
+  assert.deepEqual(audit.map((row) => row.action), ['seo.crawlers.restart']);
+  for (const table of ['crawler_visits', 'crawler_pages', 'crawler_state']) await db.prepare(`DELETE FROM ${table}`).run();
+});
+
 test('the link checker lists broken links where they appear, and its buttons are CSRF-checked and audited', async () => {
   await db.prepare(`INSERT INTO seo_link_state (id, build, cursor, pages, pass_started_at, polled_at) VALUES (1, 'abc1234', 2, 5, '2026-11-12T09:00:00Z', '2026-11-12T09:10:00Z')`).run();
   await db.prepare(`INSERT INTO seo_links (target, kind, state, status, note, checked_at, checked_build) VALUES

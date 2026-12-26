@@ -82,7 +82,8 @@ const routeMap=new Map([
   ['src/data/identity.json','/accounts/'],
   ['src/pages/timeline.astro','/timeline/'],
   ['src/data/milestones.json','/timeline/'],
-  ['src/pages/social.astro','/social/']
+  ['src/pages/social.astro','/social/'],
+  ['src/pages/social/posts.astro','/social/posts/']
 ]);
 
 const sitemapUrls=sitemapCanonicalUrls();

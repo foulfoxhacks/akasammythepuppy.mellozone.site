@@ -74,6 +74,9 @@ const routes = [
   // The social archive changes with the social snapshot, which the poller commits on every change.
   { loc: `${SITE}/social/`, lastmod: JSON.parse(await fs.readFile(path.join(ROOT,'public/assets/data/social-feed.json'),'utf8')).generatedAt.slice(0,10), changefreq: 'daily', priority: '0.60' },
   ...entries.map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' })),
+  // Sammy's own posts (src/pages/social/posts.astro). They live in KV, not git, so the page's own
+  // date is the day it was added; crawlers see new posts through changefreq.
+  { loc: `${SITE}/social/posts/`, lastmod: '2026-12-26', changefreq: 'daily', priority: '0.60' },
   // One watch page per archived video (src/pages/social/videos/[slug].astro).
   ...videoArchive.videos.map((video) => ({ loc: `${SITE}/social/videos/${video.slug}/`, lastmod: video.published.slice(0, 10), changefreq: 'yearly', priority: '0.50' }))
 ];

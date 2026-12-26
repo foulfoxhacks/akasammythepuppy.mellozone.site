@@ -642,6 +642,16 @@
         "tools/test-feeder.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "site-posts-never-nsfw-and-escaped",
+      "invariant": "/social/posts/ shows only Feeder posts marked for the site whose time has come, never one marked NSFW or deleted, with every value escaped and only https links and images (worker/src/site-posts.js); the birthday wall is on unless the age-gate-off flag is on (so pages stay byte for byte as built with nothing saved), and its script keeps only an 18+ answer in sessionStorage, sends nothing and skips automated browsers.",
+      "regression": "An NSFW post or injected markup would reach the public site, or the wall would store a birthday, outlive the session or block the site's own tests and crawlers.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-site-posts.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

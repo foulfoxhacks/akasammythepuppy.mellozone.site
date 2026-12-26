@@ -723,6 +723,10 @@ test('The Feeder page shows its setup with secrets masked, saves items, dry-runs
   assert.match(page, /Paused/);
   assert.match(page, /never taken; NSFW only goes to destinations marked 18\+/);
   assert.doesNotMatch(page, /<button[^>]*>\s*<input/, 'no inputs inside buttons');
+  assert.match(page, /data-feeder-composer/);
+  assert.match(page, /name="site" value="1" checked\s*\/?> Show on my site/);
+  assert.match(page, /type="file" accept="image\/jpeg[^"]*" data-feeder-file/);
+  assert.match(page, /name="embeds" value="1" checked/);
   calls.length = 0;
   const saved = await post('/admin/autopost/feeder', { do: 'destination', intent: 'save', id: '', label: 'Second chat', type: 'telegram', target: '@sammysfw', audience: 'sfw', enabled: '1', times: '09:00, 21:00', maxPerDay: '4', perSlot: '1', ownShare: '50', days: 'sat', _csrf: ME().csrf });
   assert.equal(saved.status, 303);
@@ -733,9 +737,10 @@ test('The Feeder page shows its setup with secrets masked, saves items, dry-runs
   const dry = await (await post('/admin/autopost/feeder', { do: 'dry', _csrf: ME().csrf })).text();
   assert.match(dry, /Dry run: nothing was sent/);
   assert.match(dry, /VRChat 2027\.1/);
-  const composed = await post('/admin/autopost/feeder', { do: 'post', intent: 'send', text: 'hi pack', destinations: 'fu', nsfw: '1', _csrf: ME().csrf });
+  const composed = await post('/admin/autopost/feeder', { do: 'post', intent: 'send', text: 'hi pack', destinations: 'fu', nsfw: '1', hashtags: '#furry', imageAlt: 'A puppy', image: 'https://akasammythepuppy.me/media/abc', _csrf: ME().csrf });
   assert.equal(composed.status, 200);
-  assert.deepEqual(calls.filter((call) => call.path === '/feeder/change').at(-1).body.post.destinations, ['fu']);
+  const composedBody = calls.filter((call) => call.path === '/feeder/change').at(-1).body.post;
+  assert.deepEqual([composedBody.destinations, composedBody.site, composedBody.hashtags, composedBody.imageAlt, composedBody.nsfw], [['fu'], false, '#furry', 'A puppy', true]);
   const bad = await post('/admin/autopost/feeder', { do: 'json', json: '{oops', _csrf: ME().csrf });
   assert.equal(bad.status, 400);
   assert.match(await bad.text(), /<textarea name="json"[^>]*>\{oops<\/textarea>/, 'what was typed is kept');

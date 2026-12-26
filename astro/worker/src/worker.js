@@ -24,6 +24,8 @@ import { statusHostRedirect, statusRequest } from './status-pages.js';
 import { PREVIEW_PATH, draftPreviewRequest } from './draft-preview.js';
 import { HOOK_PATH, githubHookRequest } from './github-webhook.js';
 import { MEDIA_PREFIX, mediaResponse } from './media.js';
+import { sitePostsPlan } from './site-posts.js';
+import { localInstant } from './autopost-rules.js';
 
 const SITE_ORIGIN = 'https://akasammythepuppy.me';
 const ALLOWED_EVENTS = new Set(['PageView','ViewContent','Contact','Lead','Subscribe','Search','LeadSubmitted']);
@@ -446,7 +448,8 @@ export default withSentry(sentryOptions, {
         admin = true;
         notice = await maintenanceNoticePlan(settings.maintenance);
       }
-      const settingsPlan = isPage ? mergePlans(await settingsPagePlan(settings, url.pathname), notice) : null;
+      // /social/posts/ also gets Sammy's site posts from the Feeder (site-posts.js).
+      const settingsPlan = isPage ? mergePlans(await settingsPagePlan(settings, url.pathname), notice, await sitePostsPlan(env, url.pathname, Date.now(), localInstant)) : null;
       response = await serveFeedPage(request, env, url.pathname, settingsPlan);
     }
     response ??= await env.ASSETS.fetch(request);

@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BLOCKED_TAGS, CONFIG_KEY, LOG_KEY, POSTS_KEY, STATE_KEY, changeFeeder, checkFeederConfig, destinationRefusal, dueNow,
-  e621Items, feedItems, filterSource, maskConfig, newYorkClock, openFeeder, pickItems, publicHttps, render, runFeeder
+  e621Items, feedItems, filterSource, hashtags, maskConfig, newYorkClock, openFeeder, pickItems, publicHttps, render, runFeeder, sendItem
 } from '../worker/src/feeder.js';
 import { REDDIT_OUTBOX_KEY } from '../worker/src/reddit-push.js';
 import { SITE_JOBS } from '../worker/src/site-jobs.js';
@@ -215,4 +215,70 @@ test('the console backend: open masks secrets, item saves and deletes, previews,
 test('the site clock runs the Feeder every five minutes', () => {
   const job = SITE_JOBS.find((entry) => entry.name === 'feeder');
   assert.equal(job?.everyMinutes, 5);
+});
+
+test('rich embeds: a Discord embed, a Telegram photo (spoilered when NSFW) or link preview, a Bluesky link card; off sends plain text', async () => {
+  const art = {...e621Items({posts: [e621(1)]}, {id: 'art'})[0], sourceLabel: 'e621 popular'};
+  const sent = [];
+  const fetchImpl = async (url, init = {}) => {
+    sent.push({url: String(url), body: JSON.parse(init.body ?? '{}')});
+    if (String(url).includes('createSession')) return Response.json({did: 'did:plc:x', accessJwt: 'jwt'});
+    if (String(url).includes('createRecord')) return Response.json({uri: 'at://did:plc:x/app.bsky.feed.post/abc'});
+    return Response.json({ok: true, id: '1', channel_id: '2', guild_id: '3', result: {message_id: 4}});
+  };
+  const env = {TELEGRAM_BOT_TOKEN: 'synthetic-bot', BLUESKY_IDENTIFIER: 'me', BLUESKY_APP_PASSWORD: 'pw'};
+  const discord = {type: 'discord', target: HOOK, audience: 'adult', template: '{title}', filters: {}};
+  await sendItem(env, discord, art, {fetchImpl});
+  const embed = sent[0].body.embeds[0];
+  assert.equal(embed.url, 'https://e621.net/posts/1');
+  assert.equal(embed.image.url, 'https://static1.e621.net/data/sample/1.jpg', 'linked from e621, never re-uploaded');
+  assert.equal(embed.footer.text, 'Art by someartist');
+  assert.equal(sent[0].body.content, '🔞 NSFW');
+
+  await sendItem(env, {type: 'telegram', target: '@adultchat', audience: 'adult', template: '{title}', filters: {}}, art, {fetchImpl});
+  assert.match(sent[1].url, /\/sendPhoto$/);
+  assert.equal(sent[1].body.has_spoiler, true);
+  assert.equal(sent[1].body.parse_mode, 'HTML');
+  assert.match(sent[1].body.caption, /<b><a href="https:\/\/e621\.net\/posts\/1">Art by someartist on e621<\/a><\/b>/);
+
+  const news = {key: 'n', title: 'A <b> & news', text: 'Body', url: 'https://hello.vrchat.com/blog/one', image: '', tags: [], nsfw: false, credit: 'VRChat blog', sourceLabel: 'VRChat blog', published: '2027-01-04T15:00:00.000Z'};
+  await sendItem(env, {type: 'telegram', target: '@sfw', audience: 'sfw', template: '{title}', filters: {}}, news, {fetchImpl});
+  assert.match(sent[2].url, /\/sendMessage$/);
+  assert.match(sent[2].body.text, /A &lt;b&gt; &amp; news/, 'escaped for Telegram HTML');
+  assert.deepEqual(sent[2].body.link_preview_options, {url: news.url, prefer_large_media: true});
+
+  await sendItem(env, {type: 'bluesky', target: '', audience: 'sfw', template: '{title}\n{url}', filters: {}}, news, {fetchImpl});
+  const record = sent.find((request) => request.url.includes('createRecord')).body.record;
+  assert.deepEqual(record.embed, {$type: 'app.bsky.embed.external', external: {uri: news.url, title: news.title, description: 'Body'}});
+
+  sent.length = 0;
+  await sendItem(env, {...discord, embeds: false, template: '{title} {url}'}, art, {fetchImpl});
+  assert.equal(sent[0].body.embeds, undefined);
+  assert.equal(sent[0].body.content, 'Art by someartist on e621 https://e621.net/posts/1');
+});
+
+test('composed posts: own text with hashtags, alt text required with an image, site-only posts, NSFW never on the site', async () => {
+  assert.deepEqual(hashtags('#furry vrchat, #art #art bad-tag! #ok_2'), ['furry', 'vrchat', 'art', 'ok_2']);
+  const env = {FEEDS: kv(), TELEGRAM_BOT_TOKEN: 'synthetic-bot'};
+  await env.FEEDS.put(CONFIG_KEY, JSON.stringify(checkFeederConfig(config()).config));
+  const {sent, options} = fakes();
+  const call = (post, intent = 'send') => changeFeeder(env, {action: 'post', intent, post}, {now: NOW, ...options});
+  assert.match((await call({text: 'hi', image: 'https://akasammythepuppy.me/media/abc', destinations: ['fu']}))[0].text, /alt text/);
+  assert.match((await call({text: 'hi', site: '1', nsfw: '1', destinations: ['fu']}))[0].text, /can’t show on your site/);
+  assert.match((await call({text: 'hi'}))[0].text, /or show it on your site/);
+
+  const [siteOnly] = await call({text: 'just for the site', site: '1', hashtags: '#furry'});
+  assert.match(siteOnly.text, /on your site now/);
+  assert.equal(sent.length, 0);
+  const [both, status] = await call({text: 'new art is up 🐾', title: 'New art', hashtags: '#furry #art', image: 'https://akasammythepuppy.me/media/abc', imageAlt: 'A pink puppy', url: 'https://akasammythepuppy.me/', site: '1', destinations: ['fu', 'sfw']});
+  assert.equal(status, 200, JSON.stringify(both));
+  const discord = sent.find((request) => request.url.startsWith(HOOK)).body;
+  assert.equal(discord.content, 'new art is up 🐾\n\n#furry #art');
+  assert.deepEqual([discord.embeds[0].title, discord.embeds[0].url, discord.embeds[0].image.url], ['New art', 'https://akasammythepuppy.me/', 'https://akasammythepuppy.me/media/abc']);
+  const telegram = sent.find((request) => request.url.includes('/sendPhoto')).body;
+  assert.equal(telegram.has_spoiler, false);
+  assert.match(telegram.caption, /new art is up 🐾\n\n#furry #art\n\nhttps:\/\/akasammythepuppy\.me\//);
+  const posts = JSON.parse(env.FEEDS.store.get(POSTS_KEY));
+  assert.deepEqual(posts.map((post) => [post.site, post.status, post.hashtags]), [[true, 'sent', ['furry', 'art']], [true, 'sent', ['furry']]]);
+  assert.equal(posts[0].imageAlt, 'A pink puppy');
 });

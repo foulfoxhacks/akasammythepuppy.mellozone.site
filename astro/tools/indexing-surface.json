@@ -1642,6 +1642,41 @@
           "WebSite"
         ]
       },
+      "/changelog/autopost-reddit/": {
+        "title": "Autopost can post to Reddit | Sammy The Femboy Puppy",
+        "description": "Reddit is now an autopost platform: Sammy's Reddit app collects due posts every five minutes and posts them as Sammy.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/autopost-reddit/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/autopost-reddit/ [en-US]",
+          "https://akasammythepuppy.me/changelog/autopost-reddit/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/autopost-reddit/",
+        "ogTitle": "Autopost can post to Reddit | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/autopost-signin-check/": {
         "title": "Autopost checks its Bluesky sign-in before the first post",
         "description": "Autopost signs in to Bluesky once a day while nothing is due, so a bad app password shows before Monday's first post.",
@@ -1664,6 +1699,41 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/autopost-signin-check/",
         "ogTitle": "Autopost checks its Bluesky sign-in before the first post",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/autopost-tests-json-editor/": {
+        "title": "Autopost can test each platform and edit weeks as JSON",
+        "description": "The console's Autopost page can check or test-post each platform, each week can be edited as JSON in place, and the next draft week has five posts a day.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/autopost-tests-json-editor/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/autopost-tests-json-editor/ [en-US]",
+          "https://akasammythepuppy.me/changelog/autopost-tests-json-editor/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/autopost-tests-json-editor/",
+        "ogTitle": "Autopost can test each platform and edit weeks as JSON",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -2469,6 +2539,41 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/feed-pages-render-the-latest-snapshot/",
         "ogTitle": "Feed pages can now show a snapshot newer than the build",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/feeder/": {
+        "title": "The Feeder: Sammy&#39;s posts and community content, routed",
+        "description": "A new console page sets up sources, destinations, routes and schedules, shows a dry run before anything posts, and lets Sammy write posts to send now or later.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/feeder/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/feeder/ [en-US]",
+          "https://akasammythepuppy.me/changelog/feeder/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/feeder/",
+        "ogTitle": "The Feeder: Sammy's posts and community content, routed",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -3951,6 +4056,41 @@
           "WebSite"
         ]
       },
+      "/changelog/platform-connections-check/": {
+        "title": "TikTok posting errors now say why TikTok refused | Sammy",
+        "description": "Each platform connection was checked against production. TikTok posting failures now say why TikTok refused, instead of a bare HTTP status.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/platform-connections-check/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/platform-connections-check/ [en-US]",
+          "https://akasammythepuppy.me/changelog/platform-connections-check/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/platform-connections-check/",
+        "ogTitle": "TikTok posting errors now say why TikTok refused | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/platform-links/": {
         "title": "One place to change every platform link | Sammy",
         "description": "A renamed account or a new Discord invite is now changed once in the console, and the next build updates it on every page, in every language.",
@@ -4043,6 +4183,41 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/portfolio-creator-systems-and-professional-evidence/",
         "ogTitle": "Portfolio, creator systems, and professional evidence",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/posts-embeds-birthday-wall/": {
+        "title": "Posts on the site, rich embeds and a birthday wall | Sammy",
+        "description": "Sammy's posts have a page at /social/posts, the composer takes image uploads and hashtags, posts carry full embeds, and visitors confirm they are 18+.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/posts-embeds-birthday-wall/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/posts-embeds-birthday-wall/ [en-US]",
+          "https://akasammythepuppy.me/changelog/posts-embeds-birthday-wall/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/posts-embeds-birthday-wall/",
+        "ogTitle": "Posts on the site, rich embeds and a birthday wall | Sammy",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -4183,6 +4358,41 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/publish-from-the-admin-panel/",
         "ogTitle": "Write and publish posts from the admin panel | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/reddit-posts/": {
+        "title": "Sammy&#39;s Reddit posts join the social feed | Sammy",
+        "description": "A small Reddit app sends Sammy's newest Reddit posts to the site, where they appear in the social feed and the content samples.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/reddit-posts/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/reddit-posts/ [en-US]",
+          "https://akasammythepuppy.me/changelog/reddit-posts/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/reddit-posts/",
+        "ogTitle": "Sammy's Reddit posts join the social feed | Sammy",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -5758,6 +5968,41 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/work-page-flow/",
         "ogTitle": "Work, Projects and Avatars on the shared page layout | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/x-source-picker/": {
+        "title": "Choose where the site reads X from | Sammy",
+        "description": "The console can now switch the site's X source between Sammy's own FxEmbed, fxtwitter and vxtwitter, or a source Sammy adds.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/x-source-picker/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/x-source-picker/ [en-US]",
+          "https://akasammythepuppy.me/changelog/x-source-picker/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/x-source-picker/",
+        "ogTitle": "Choose where the site reads X from | Sammy",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -9256,6 +9501,40 @@
           "CollectionPage",
           "ImageObject",
           "ItemList",
+          "ListItem",
+          "Person",
+          "WebSite"
+        ]
+      },
+      "/social/posts/": {
+        "title": "Posts | Sammy The Femboy Puppy",
+        "description": "Posts Sammy The Femboy Puppy (AKASammyThePuppy) writes on this site, newest first.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/social/posts/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/social/posts/ [en-US]",
+          "https://akasammythepuppy.me/social/posts/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/social/posts/",
+        "ogTitle": "Posts | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "CollectionPage",
+          "ImageObject",
           "ListItem",
           "Person",
           "WebSite"
@@ -13020,7 +13299,19 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/autopost-reddit/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/autopost-signin-check/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/autopost-tests-json-editor/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0
@@ -13159,6 +13450,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/feed-pages-render-the-latest-snapshot/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/feeder/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0
@@ -13410,6 +13707,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/platform-connections-check/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/platform-links/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -13423,6 +13726,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/portfolio-creator-systems-and-professional-evidence/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/posts-embeds-birthday-wall/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0
@@ -13447,6 +13756,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/publish-from-the-admin-panel/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/reddit-posts/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0
@@ -13722,6 +14037,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/x-source-picker/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/youtube-feed-api/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -13813,6 +14134,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/social/",
+          "changefreq": "daily",
+          "priority": "0.60",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/social/posts/",
           "changefreq": "daily",
           "priority": "0.60",
           "images": 0

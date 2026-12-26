@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-62 invariants across 8 suites.
+63 invariants across 8 suites.
 
 ## audit
 
@@ -585,5 +585,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** Content of minors, or NSFW in a SFW channel or on Sammy’s main accounts, would be posted under Sammy’s name; a webhook token would leak to the console; a dry run would really post.
 
 **Enforced by:** `tools/test-feeder.mjs`  
+**First recorded:** 2026-12-26
+
+### site-posts-never-nsfw-and-escaped
+
+**Must hold:** /social/posts/ shows only Feeder posts marked for the site whose time has come, never one marked NSFW or deleted, with every value escaped and only https links and images (worker/src/site-posts.js); the birthday wall is on unless the age-gate-off flag is on (so pages stay byte for byte as built with nothing saved), and its script keeps only an 18+ answer in sessionStorage, sends nothing and skips automated browsers.
+
+**What went wrong:** An NSFW post or injected markup would reach the public site, or the wall would store a birthday, outlive the session or block the site's own tests and crawlers.
+
+**Enforced by:** `tools/test-site-posts.mjs`  
 **First recorded:** 2026-12-26
 

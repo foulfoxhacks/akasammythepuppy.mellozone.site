@@ -29,6 +29,8 @@ export const MAX_SOURCES = 40;
 export const MAX_DESTINATIONS = 40;
 export const MAX_ROUTES = 60;
 export const MAX_POSTS = 100;
+/** Posts kept in all, sent ones included: what /social/posts/ can show. */
+export const MAX_STORED_POSTS = 300;
 export const SLOT_WINDOW_MS = 60 * 60000;
 const TIMEOUT_MS = 12000;
 const USER_AGENT = 'AkaSammyFeeder/1.0 (by akasammythepuppy on e621; +https://akasammythepuppy.me/)';
@@ -162,7 +164,7 @@ function cleanDestination(raw, previous, errors, index) {
   const audience = raw.audience === 'adult' ? 'adult' : 'sfw';
   if (audience === 'adult' && SFW_ONLY.has(type)) errors.push(`${where}: ${DESTINATION_TYPES[type]} can only be SFW.`);
   const template = String(raw.template ?? '').slice(0, 1000).trim() || DEFAULT_TEMPLATES[type];
-  return {id, label: text(raw.label, 60) || DESTINATION_TYPES[type], type, target, audience, enabled: raw.enabled !== false && raw.enabled !== 'false', template, filters: cleanFilters(raw.filters), schedule: cleanSchedule(raw.schedule, errors, where)};
+  return {id, label: text(raw.label, 60) || DESTINATION_TYPES[type], type, target, audience, enabled: raw.enabled !== false && raw.enabled !== 'false', embeds: raw.embeds !== false && raw.embeds !== 'false', template, filters: cleanFilters(raw.filters), schedule: cleanSchedule(raw.schedule, errors, where)};
 }
 
 /**
@@ -397,11 +399,65 @@ export function render(template, item) {
 
 async function readJsonAnswer(response) { return response.json().catch(() => ({})); }
 
-/** Sends one item. Returns the post's address when the platform gives one. */
+/** Hashtags from a list or a "#furry vrchat, #art" string: letters, digits and _ only, no #. */
+export const hashtags = (value, max = 10) => list(String(Array.isArray(value) ? value.join(' ') : value ?? '').replace(/#/g, ' '), max).filter((tag) => /^[\p{L}\p{N}_]{1,40}$/u.test(tag));
+const tagLine = (item) => (item.hashtags ?? []).map((tag) => `#${tag}`).join(' ');
+
+/** A composed post's message: its own text, then its hashtags and link. Templates are for fed items. */
+export function composedMessage(item) {
+  return [`${item.nsfw ? '🔞 ' : ''}${item.text}`, tagLine(item), item.url ?? ''].filter(Boolean).join('\n\n');
+}
+
+const htmlEscape = (value) => String(value ?? '').replace(/[&<>]/g, (char) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[char]);
+const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const EMBED_COLOR = 0xe86fa8;
+
+/** The Discord embed for an item: title linking to it, text, image, source and credit. */
+export function discordEmbed(item) {
+  const embed = {color: EMBED_COLOR};
+  if (item.composed) {
+    if (item.title && item.title !== item.text) embed.title = item.title.slice(0, 256);
+    else if (item.url) embed.title = hostOf(item.url).slice(0, 256);
+  } else {
+    embed.title = item.title.slice(0, 256);
+    if (item.text && item.text !== item.title) embed.description = item.text.slice(0, 4096);
+    embed.author = {name: String(item.sourceLabel || '').slice(0, 256)};
+    if (item.credit) embed.footer = {text: item.credit.slice(0, 2048)};
+  }
+  if (item.url) embed.url = item.url;
+  if (item.image) embed.image = {url: item.image};
+  if (item.published) embed.timestamp = item.published;
+  return embed;
+}
+
+/** Telegram HTML: a bold linked title, the text, the credit and hashtags. */
+export function telegramHtml(item, limit) {
+  const parts = item.composed
+    ? [`${item.nsfw ? '🔞 ' : ''}${htmlEscape(item.text)}`, htmlEscape(tagLine(item)), item.url ? htmlEscape(item.url) : '']
+    : [`${item.nsfw ? '🔞 ' : ''}<b>${item.url ? `<a href="${htmlEscape(item.url)}">${htmlEscape(item.title)}</a>` : htmlEscape(item.title)}</b>`, item.text && item.text !== item.title ? htmlEscape(item.text.slice(0, 600)) : '', htmlEscape(item.credit), htmlEscape(tagLine(item))];
+  const joined = parts.filter(Boolean).join('\n\n');
+  return joined.length <= limit ? joined : `${joined.slice(0, limit - 1).replace(/<[^>]*$/, '').replace(/&[a-z]*$/, '')}…`;
+}
+
+/**
+ * Sends one item. Returns the post's address when the platform gives one. With the destination's
+ * embeds on (the default), Discord gets an embed, Telegram a photo with a caption (spoilered when
+ * NSFW) or a message with a link preview, and Bluesky a link card; off, the template's plain text.
+ */
 export async function sendItem(env, destination, item, {fetchImpl = fetch, now = Date.now()} = {}) {
-  const message = render(destination.template, item);
+  const message = item.composed ? composedMessage(item) : render(destination.template, item);
+  const rich = destination.embeds !== false;
   if (destination.type === 'discord') {
-    const response = await fetchImpl(`${destination.target}?wait=true`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({content: message.slice(0, 2000), allowed_mentions: {parse: []}})});
+    const payload = {allowed_mentions: {parse: []}};
+    if (rich) {
+      const embed = discordEmbed(item);
+      payload.content = (item.composed ? [`${item.nsfw ? '🔞 ' : ''}${item.text}`, tagLine(item)].filter(Boolean).join('\n\n') : `${item.nsfw ? '🔞 NSFW' : ''}`).slice(0, 2000);
+      if (embed.title || embed.image || embed.description) payload.embeds = [embed];
+      if (!payload.content && !payload.embeds) payload.content = message.slice(0, 2000);
+    } else {
+      payload.content = message.slice(0, 2000);
+    }
+    const response = await fetchImpl(`${destination.target}?wait=true`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(payload)});
     if (!response.ok) throw new Error(`Discord answered HTTP ${response.status}${response.status === 404 ? ': the webhook was deleted' : ''}`);
     const answer = await readJsonAnswer(response);
     const [guild, channel, id] = [answer?.guild_id, answer?.channel_id, answer?.id].map((value) => String(value ?? '').replace(/\D/g, ''));
@@ -410,18 +466,26 @@ export async function sendItem(env, destination, item, {fetchImpl = fetch, now =
   if (destination.type === 'telegram') {
     const token = await readKey(env, 'TELEGRAM_BOT_TOKEN');
     if (!token) throw new Error('TELEGRAM_BOT_TOKEN isn’t saved on the Keys page.');
-    const response = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({chat_id: destination.target, text: message.slice(0, 4096), link_preview_options: {is_disabled: false, url: item.url || undefined}})});
+    const photo = rich && item.image;
+    const method = photo ? 'sendPhoto' : 'sendMessage';
+    const body = photo
+      ? {chat_id: destination.target, photo: item.image, caption: telegramHtml(item, 1024), parse_mode: 'HTML', has_spoiler: Boolean(item.nsfw)}
+      : rich
+        ? {chat_id: destination.target, text: telegramHtml(item, 4096), parse_mode: 'HTML', link_preview_options: item.url ? {url: item.url, prefer_large_media: true} : {is_disabled: true}}
+        : {chat_id: destination.target, text: message.slice(0, 4096), link_preview_options: {is_disabled: !item.url, url: item.url || undefined}};
+    const response = await fetchImpl(`https://api.telegram.org/bot${token}/${method}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
     const answer = await readJsonAnswer(response);
     if (!response.ok || !answer?.ok) throw new Error(`Telegram answered HTTP ${response.status}${answer?.error_code ? ` (${Number(answer.error_code)})` : ''}`);
     const id = Number(answer?.result?.message_id);
     return destination.target.startsWith('@') && Number.isSafeInteger(id) ? `https://t.me/${destination.target.slice(1)}/${id}` : '';
   }
   if (destination.type === 'reddit') {
-    await queueRedditPost(env, {id: `feeder-${destination.id}-${item.key}`.slice(0, 120), text: item.title}, message, {subreddit: destination.target, url: item.url, nsfw: item.nsfw});
+    // A link post to the item, or to the image when there is only an image; otherwise a text post.
+    await queueRedditPost(env, {id: `feeder-${destination.id}-${item.key}`.slice(0, 120), text: item.title}, message, {subreddit: destination.target, url: item.url || item.image || '', nsfw: item.nsfw});
     return '';
   }
   if (destination.type === 'webhook') {
-    const response = await fetchImpl(destination.target, {method: 'POST', headers: {'content-type': 'application/json', 'user-agent': USER_AGENT}, body: JSON.stringify({message, title: item.title, text: item.text, url: item.url, image: item.image, credit: item.credit, tags: item.tags, nsfw: item.nsfw, rating: item.rating, own: item.own, published: item.published})});
+    const response = await fetchImpl(destination.target, {method: 'POST', headers: {'content-type': 'application/json', 'user-agent': USER_AGENT}, body: JSON.stringify({message, title: item.title, text: item.text, url: item.url, image: item.image, imageAlt: item.imageAlt ?? '', credit: item.credit, tags: item.tags, hashtags: item.hashtags ?? [], nsfw: item.nsfw, rating: item.rating, own: item.own, composed: Boolean(item.composed), published: item.published, embed: discordEmbed(item)})});
     if (!response.ok) throw new Error(`The webhook answered HTTP ${response.status}`);
     return '';
   }
@@ -429,7 +493,9 @@ export async function sendItem(env, destination, item, {fetchImpl = fetch, now =
     if (item.nsfw) throw new Error('NSFW never goes to Bluesky or X.');
     const sender = SENDERS[destination.type];
     if (!(await sender.ready(env))) throw new Error(`${DESTINATION_TYPES[destination.type]} has no keys saved.`);
-    return sender.send(env, {id: item.key, text: message, tags: []}, {fetchImpl, now, session: {}});
+    // X makes its own card from the link in the text; Bluesky needs the card in the post.
+    const external = rich && destination.type === 'bluesky' && item.url ? {uri: item.url, title: (item.composed ? hostOf(item.url) : item.title).slice(0, 300), description: (item.composed ? '' : item.text || item.credit || '').slice(0, 1000)} : null;
+    return sender.send(env, {id: item.key, text: message, tags: [], ...(external ? {external} : {})}, {fetchImpl, now, session: {}});
   }
   throw new Error('Unknown destination type.');
 }
@@ -479,7 +545,7 @@ export async function runFeeder(env, now = Date.now(), {dryRun = false, ignoreSc
   let postsChanged = false;
   for (const post of posts.filter((item) => item.status === 'scheduled' && (!item.at || localInstant(item.at) <= now))) {
     if (onlyDestination && !post.destinations.includes(onlyDestination)) continue;
-    const item = {key: `post:${post.id}`, sourceId: null, own: true, title: post.title || text(post.text, 300), text: post.text, url: post.url ?? '', image: post.image ?? '', tags: post.tags ?? [], rating: post.nsfw ? 'e' : 's', nsfw: Boolean(post.nsfw), published: stamp, credit: '', score: 0, sourceLabel: 'Composed'};
+    const item = {key: `post:${post.id}`, sourceId: null, own: true, composed: true, title: post.title || text(post.text.split('\n')[0], 300), text: post.text, url: post.url ?? '', image: post.image ?? '', imageAlt: post.imageAlt ?? '', tags: post.hashtags ?? post.tags ?? [], hashtags: post.hashtags ?? [], rating: post.nsfw ? 'e' : 's', nsfw: Boolean(post.nsfw), published: stamp, credit: '', score: 0, sourceLabel: 'Composed'};
     const results = {...(post.results ?? {})};
     for (const destination of config.destinations.filter((entry) => post.destinations.includes(entry.id) && entry.enabled)) {
       if (results[destination.id]?.ok) continue;
@@ -498,7 +564,7 @@ export async function runFeeder(env, now = Date.now(), {dryRun = false, ignoreSc
       postsChanged = true;
     }
   }
-  if (postsChanged) await env.FEEDS.put(POSTS_KEY, JSON.stringify(posts.slice(0, MAX_POSTS)));
+  if (postsChanged) await env.FEEDS.put(POSTS_KEY, JSON.stringify(posts.slice(0, MAX_STORED_POSTS)));
 
   const due = composedOnly ? [] : config.destinations.filter((destination) => destination.enabled && (!onlyDestination || destination.id === onlyDestination))
     .map((destination) => {
@@ -627,18 +693,23 @@ export async function changeFeeder(env, body, {now = Date.now(), fetchImpl = fet
     const at = String(raw.at ?? '').trim();
     const errors = [];
     if (!postText) errors.push('Write the post.');
-    if (!destinations.length) errors.push('Choose at least one destination.');
+    const site = raw.site === true || raw.site === 'true' || raw.site === '1';
+    if (!destinations.length && !site) errors.push('Choose at least one destination, or show it on your site.');
     if (at && !Number.isFinite(localInstant(at))) errors.push('The time is a date and time, like 2027-01-04T21:00.');
     const url = String(raw.url ?? '').trim() ? publicHttps(raw.url) : '';
     const image = String(raw.image ?? '').trim() ? publicHttps(raw.image) : '';
     if (url === null) errors.push('The link needs a public https address.');
     if (image === null) errors.push('The image needs a public https address.');
+    const imageAlt = text(raw.imageAlt, 300);
+    if (image && !imageAlt) errors.push('Describe the image for people who can’t see it (its alt text).');
     const nsfw = raw.nsfw === true || raw.nsfw === 'true' || raw.nsfw === '1';
     if (nsfw && destinations.some((id) => { const destination = previous.destinations.find((item) => item.id === id); return destination.audience !== 'adult' || SFW_ONLY.has(destination.type); })) errors.push('An NSFW post can only go to destinations marked adult.');
+    if (nsfw && site) errors.push('An NSFW post can’t show on your site: the public site carries no NSFW.');
     if (posts.filter((post) => post.status === 'scheduled').length >= MAX_POSTS) errors.push(`At most ${MAX_POSTS} posts can wait.`);
     if (errors.length) return [{error: 'invalid', text: errors[0], errors}, 400];
-    const post = {id: newId('post'), title: text(raw.title, 300), text: postText, url, image, tags: list(raw.tags, 10), destinations, at, nsfw, status: 'scheduled', results: {}, createdAt: new Date(now).toISOString()};
-    await env.FEEDS.put(POSTS_KEY, JSON.stringify([post, ...posts].slice(0, MAX_POSTS)));
+    const post = {id: newId('post'), title: text(raw.title, 300), text: postText, url, image, imageAlt: image ? imageAlt : '', hashtags: hashtags(raw.hashtags ?? raw.tags), destinations, site, at, nsfw, status: destinations.length ? 'scheduled' : 'sent', results: {}, createdAt: new Date(now).toISOString()};
+    await env.FEEDS.put(POSTS_KEY, JSON.stringify([post, ...posts].slice(0, MAX_STORED_POSTS)));
+    if (!destinations.length) return [{ok: true, text: at ? `It shows on your site from ${at.replace('T', ' ')} New York time.` : 'It’s on your site now, at /social/posts/.'}, 200];
     if (!at && body.intent === 'send') {
       const result = await runFeeder(env, now, {dryRun: false, onlyDestination: null, fetchImpl, ...options, composedOnly: true});
       return [{ok: result.ok, text: result.ok ? 'Sent.' : 'Sent, with problems: see the log.', result}, 200];

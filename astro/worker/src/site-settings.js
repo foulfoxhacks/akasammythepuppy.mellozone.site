@@ -46,6 +46,15 @@ export const FLAGS = [
     description: 'Changes nothing. It shows how a flag works: nothing on the site reads it yet, and it isn’t written into pages.',
     default: false,
     exposed: false
+  },
+  {
+    // Named for turning it off, so with nothing saved every page stays exactly as built and the
+    // wall is on (test-feed-pages.mjs holds pages byte for byte when no setting changes them).
+    key: 'age-gate-off',
+    label: 'Turn off the birthday wall',
+    description: 'The birthday wall asks each visitor for their date of birth once per browser session and turns away anyone under 18; the date stays in their browser, and crawlers, link previews and the privacy, terms and trust pages aren’t affected. Turn this on to switch the wall off.',
+    default: false,
+    exposed: true
   }
 ];
 const FLAG_KEY = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;

@@ -1,0 +1,34 @@
+---
+// Sammy's own posts, written in the console's Feeder with "Show on my site" ticked. The build has
+// none (they live in FEEDS, not in git), so it ships the empty list; the Worker renders the posts
+// into [data-site-posts] and the count into [data-site-posts-count] as the page is served
+// (worker/src/site-posts.js). NSFW posts are never shown here.
+import ProjectDocument from '../../components/ProjectDocument.astro';
+import identity from '../../data/identity.json';
+
+const SITE = 'https://akasammythepuppy.me';
+const title = 'Posts | Sammy The Femboy Puppy';
+const description = `Posts ${identity.canonicalName} (${identity.handle}) writes on this site, newest first.`;
+const entity = { '@type': 'CollectionPage', '@id': `${SITE}/social/posts/#posts`, name: `${identity.canonicalName} posts`, url: `${SITE}/social/posts/` };
+---
+<ProjectDocument path="/social/posts/" name="Posts" {title} {description} keywords={[identity.canonicalName, identity.handle, 'posts', 'updates']} {entity} records={{ stylesheet: '/assets/css/flow-records.min.css', image: '/assets/images/social/card-v9-about.jpg', bodyClass: 'records-page' }}>
+  <header class="records-head flow-shell">
+    <p class="flow-eyebrow">{identity.canonicalName}</p>
+    <h1 itemprop="name">Posts</h1>
+    <p class="records-lede" data-site-posts-count>Posts written here, newest first.</p>
+    <nav aria-label="More" class="records-years"><a href="/social/">Social archive</a></nav>
+  </header>
+  <section class="flow-section" aria-labelledby="posts-title">
+    <div class="flow-shell">
+      <div class="flow-section-head"><h2 id="posts-title">Latest</h2></div>
+      <ol class="records-list" data-site-posts>
+        <li class="records-row"><p class="records-main">No posts yet.</p></li>
+      </ol>
+      {/* The markup the Worker renders for a post (site-posts.js renderPost), inert here. It keeps
+          the post styles in this page's stylesheet: the build drops rules no built page uses. */}
+      <template data-site-post-sample>
+        <li class="records-row site-post"><p class="records-platform"><a href="#posts-title"><time>Date</time></a></p><div class="records-main"><h3>Title</h3><p class="site-post-text">Text</p><figure class="site-post-image"><img src="/assets/images/site-logo-96.webp" alt="" width="96" height="96" /></figure><p class="site-post-link"><a href="/social/">Link</a></p></div><p class="records-meta"><span class="records-status">#tag</span></p></li>
+      </template>
+    </div>
+  </section>
+</ProjectDocument>

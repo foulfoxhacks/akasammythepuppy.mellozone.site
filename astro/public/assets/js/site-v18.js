@@ -930,3 +930,77 @@
 
   applySemanticTitles();
 })();
+
+/*
+  The birthday wall. Unless the console's "age-gate-off" flag is on (worker/src/site-settings.js,
+  written into <html data-flags>), a visitor is asked for their date of birth once per browser session.
+  The date never leaves the browser: only "18+ checked" is kept, in sessionStorage, which ends when
+  the browser closes. It is a dialog over the page, so crawlers and link previews read the page as
+  before. Automated browsers (navigator.webdriver: the site's own tests, Lighthouse) aren't asked.
+  The privacy, terms and trust pages stay readable without it.
+*/
+(() => {
+  const root = document.documentElement;
+  const KEY = 'age-gate';
+  if ((root.dataset.flags || '').split(' ').includes('age-gate-off') || navigator.webdriver) return;
+  if (/^\/(privacy|terms|trust)(\/|$)/.test(location.pathname)) return;
+  let state = null;
+  try { state = sessionStorage.getItem(KEY); } catch { /* storage blocked: ask every page */ }
+  if (state === 'ok') return;
+  if (typeof HTMLDialogElement !== 'function') return;
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'age-gate';
+  dialog.setAttribute('aria-labelledby', 'age-gate-title');
+  const today = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const max = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  dialog.innerHTML = `<form method="dialog" class="age-gate-form">
+    <p class="age-gate-mark" aria-hidden="true">18+</p>
+    <h2 id="age-gate-title">This community is for adults</h2>
+    <p>Enter your date of birth to continue. It stays in this browser and is forgotten when you close it.</p>
+    <label class="age-gate-field"><span>Date of birth</span><input type="date" name="birthday" required min="1900-01-01" max="${max}" autocomplete="bday"></label>
+    <p class="age-gate-error" role="alert" hidden></p>
+    <div class="age-gate-actions"><button type="submit" class="age-gate-go">Continue</button><a class="age-gate-leave" href="https://www.google.com/" rel="noopener">Leave</a></div>
+  </form>`;
+  const form = dialog.querySelector('form');
+  const input = dialog.querySelector('input');
+  const error = dialog.querySelector('.age-gate-error');
+
+  const refuse = () => {
+    form.querySelector('.age-gate-field').hidden = true;
+    form.querySelector('.age-gate-go').hidden = true;
+    error.hidden = false;
+    error.textContent = 'Sorry, this site is only for people 18 and over.';
+  };
+  const adult = (value) => {
+    const [y, m, d] = value.split('-').map(Number);
+    if (!y || !m || !d) return null;
+    const now = new Date();
+    let age = now.getFullYear() - y;
+    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age -= 1;
+    return age >= 18 && age < 125;
+  };
+
+  // Escape doesn't dismiss it.
+  dialog.addEventListener('cancel', (event) => event.preventDefault());
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const result = adult(input.value);
+    if (result === null) { error.hidden = false; error.textContent = 'Enter a full date of birth.'; input.focus(); return; }
+    if (!result) {
+      try { sessionStorage.setItem(KEY, 'no'); } catch { /* nothing to keep */ }
+      refuse();
+      return;
+    }
+    try { sessionStorage.setItem(KEY, 'ok'); } catch { /* asked again next page */ }
+    dialog.close();
+    dialog.remove();
+    root.classList.remove('age-gate-open');
+  });
+
+  document.body.append(dialog);
+  root.classList.add('age-gate-open');
+  dialog.showModal();
+  if (state === 'no') refuse();
+})();

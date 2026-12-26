@@ -28,11 +28,11 @@ if (Astro.request.method === 'POST') {
   if (action === 'run') body = { action, run: { paused: form.get('paused') === '1', maxPerRun: field(form, 'maxPerRun'), maxAgeHours: field(form, 'maxAgeHours'), dedupeDays: field(form, 'dedupeDays') } };
   else if (action === 'pause' || action === 'resume') body = { action: 'run', run: { paused: action === 'pause' } };
   else if (action === 'source') body = { action, intent, item: { id, label: field(form, 'label'), type: field(form, 'type'), enabled: form.get('enabled') === '1', url: field(form, 'url'), nsfw: field(form, 'nsfw'), tags: field(form, 'tags'), ratings: form.getAll('ratings').map(String), minScore: field(form, 'minScore'), filters: filtersFrom(form) } };
-  else if (action === 'destination') body = { action, intent, item: { id, label: field(form, 'label'), type: field(form, 'type'), target: field(form, 'target'), audience: field(form, 'audience'), enabled: form.get('enabled') === '1', template: field(form, 'template'), filters: filtersFrom(form), schedule: { times: field(form, 'times'), everyMinutes: field(form, 'everyMinutes'), maxPerDay: field(form, 'maxPerDay'), perSlot: field(form, 'perSlot'), days: form.getAll('days').map(String), quietStart: field(form, 'quietStart'), quietEnd: field(form, 'quietEnd'), ownShare: field(form, 'ownShare') } } };
+  else if (action === 'destination') body = { action, intent, item: { id, label: field(form, 'label'), type: field(form, 'type'), target: field(form, 'target'), audience: field(form, 'audience'), enabled: form.get('enabled') === '1', embeds: form.get('embeds') === '1', template: field(form, 'template'), filters: filtersFrom(form), schedule: { times: field(form, 'times'), everyMinutes: field(form, 'everyMinutes'), maxPerDay: field(form, 'maxPerDay'), perSlot: field(form, 'perSlot'), days: form.getAll('days').map(String), quietStart: field(form, 'quietStart'), quietEnd: field(form, 'quietEnd'), ownShare: field(form, 'ownShare') } } };
   else if (action === 'route') body = { action, intent, item: { id, label: field(form, 'label'), enabled: form.get('enabled') === '1', sources: form.getAll('sources').map(String), destinations: form.getAll('destinations').map(String) } };
   else if (action === 'preset') body = { action: 'source', intent: 'save', item: JSON.parse(field(form, 'preset') || '{}') };
   else if (['preview', 'dry', 'now', 'message'].includes(action)) body = { action, id, ignoreSchedule: form.get('asScheduled') !== '1' };
-  else if (action === 'post') body = { action, intent, id, post: { title: field(form, 'title'), text: field(form, 'text'), url: field(form, 'url'), image: field(form, 'image'), tags: field(form, 'tags'), destinations: form.getAll('destinations').map(String), at: field(form, 'at'), nsfw: form.get('nsfw') === '1' } };
+  else if (action === 'post') body = { action, intent, id, post: { title: field(form, 'title'), text: field(form, 'text'), url: field(form, 'url'), image: field(form, 'image'), imageAlt: field(form, 'imageAlt'), hashtags: field(form, 'hashtags'), site: form.get('site') === '1', destinations: form.getAll('destinations').map(String), at: field(form, 'at'), nsfw: form.get('nsfw') === '1' } };
   else if (action === 'json') {
     typedJson = field(form, 'json');
     try { body = { action: 'save', config: JSON.parse(typedJson) }; } catch { error = 'That isn’t valid JSON. Check it and save again.'; Astro.response.status = 400; }
@@ -131,24 +131,35 @@ const targetHelp = { discord: 'The channel’s webhook address (Channel settings
 
       <section class="panel" id="posts" aria-labelledby="feeder-compose-title">
         <h2 id="feeder-compose-title">Write a post</h2>
-        {config.destinations.length === 0 ? <State kind="empty" title="No destinations yet"><p>Add a destination below first.</p></State> : (
-          <form method="post" class="stack">
-            <input type="hidden" name="_csrf" value={identity.csrf} />
-            <label class="field"><span>Post</span><textarea name="text" rows="4" required maxlength="4000"></textarea></label>
+        <p class="sub">Shown on your site at <a href="https://akasammythepuppy.me/social/posts/" rel="noopener" target="_blank">/social/posts</a>, sent to the destinations you tick, or both. Discord and Telegram get a full embed with the image and link; Bluesky gets a link card.</p>
+        <form method="post" class="stack" data-feeder-composer>
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <label class="field"><span>Post</span><textarea name="text" rows="5" required maxlength="4000"></textarea></label>
+          <div class="grid grid-3">
+            <label class="field"><span>Title (optional; the embed and Reddit title)</span><input type="text" name="title" maxlength="300" /></label>
+            <label class="field"><span>Link (optional)</span><input type="url" name="url" placeholder="https://" /></label>
+            <label class="field"><span>Hashtags (optional)</span><input type="text" name="hashtags" placeholder="#furry #vrchat" /></label>
+          </div>
+          <fieldset>
+            <legend>Image (optional)</legend>
             <div class="grid grid-3">
-              <label class="field"><span>Title (Reddit and webhooks; first line if empty)</span><input type="text" name="title" maxlength="300" /></label>
-              <label class="field"><span>Link (optional)</span><input type="url" name="url" placeholder="https://" /></label>
-              <label class="field"><span>Image address (optional)</span><input type="url" name="image" placeholder="https://" /></label>
+              <label class="field"><span>Upload an image</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" data-feeder-file data-max={String(15 * 1024 * 1024)} data-widths="640,1280,1920" /><small class="sub">Goes into your media library; camera and location data are removed in this browser first.</small></label>
+              <label class="field"><span>Or an image address</span><input type="url" name="image" placeholder="https://" data-feeder-image /></label>
+              <label class="field"><span>Describe the image (alt text, needed with an image)</span><input type="text" name="imageAlt" maxlength="300" data-feeder-alt /></label>
             </div>
-            <fieldset><legend>Send to</legend><div class="checkbox-grid">{config.destinations.map((item) => <label class="check"><input type="checkbox" name="destinations" value={item.id} /> {item.label} <span class:list={['tag', item.audience === 'adult' ? 'bad' : 'ok']}>{item.audience === 'adult' ? '18+' : 'SFW'}</span></label>)}</div></fieldset>
-            <div class="grid grid-3">
-              <label class="field"><span>When (New York time; empty for now)</span><input type="datetime-local" name="at" step="300" /></label>
-              <label class="field"><span>Tags (optional)</span><input type="text" name="tags" placeholder="furry vrchat" /></label>
-              <label class="check"><input type="checkbox" name="nsfw" value="1" /> NSFW (only 18+ destinations)</label>
-            </div>
-            <div class="actions"><input type="hidden" name="intent" value="send" /><button type="submit" name="do" value="post">Send or schedule</button></div>
-          </form>
-        )}
+            <p class="sub" data-feeder-upload-status role="status" aria-live="polite"></p>
+            <img class="feeder-preview" alt="" hidden data-feeder-preview />
+          </fieldset>
+          <fieldset><legend>Where it goes</legend><div class="checkbox-grid">
+            <label class="check"><input type="checkbox" name="site" value="1" checked /> Show on my site (SFW only)</label>
+            {config.destinations.map((item) => <label class="check"><input type="checkbox" name="destinations" value={item.id} /> {item.label} <span class:list={['tag', item.audience === 'adult' ? 'bad' : 'ok']}>{item.audience === 'adult' ? '18+' : 'SFW'}</span></label>)}
+          </div></fieldset>
+          <div class="grid grid-3">
+            <label class="field"><span>When (New York time; empty for now)</span><input type="datetime-local" name="at" step="300" /></label>
+            <label class="check"><input type="checkbox" name="nsfw" value="1" /> NSFW (only 18+ destinations, never the site)</label>
+          </div>
+          <div class="actions"><input type="hidden" name="intent" value="send" /><button type="submit" name="do" value="post">Post or schedule</button></div>
+        </form>
         {data.posts.length > 0 && (
           <div class="table-wrap spaced"><table>
             <thead><tr><th scope="col">Post</th><th scope="col">When</th><th scope="col">To</th><th scope="col">State</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
@@ -183,6 +194,7 @@ const targetHelp = { discord: 'The channel’s webhook address (Channel settings
                 </div>
                 <label class="field"><span>Address, chat or subreddit</span><input type="text" name="target" value={item?.target ?? ''} spellcheck="false" autocomplete="off" /><small class="sub">{item ? targetHelp[item.type] : Object.entries(targetHelp).map(([type, help]) => `${destinationTypes[type]}: ${help}`).join(' ')}</small></label>
                 <label class="check"><input type="checkbox" name="enabled" value="1" checked={item ? item.enabled : true} /> On</label>
+                <label class="check"><input type="checkbox" name="embeds" value="1" checked={item ? item.embeds !== false : true} /> Rich embeds (Discord embed, Telegram photo or link preview, Bluesky link card)</label>
                 <fieldset>
                   <legend>Schedule (New York time)</legend>
                   <div class="grid grid-3">
@@ -319,4 +331,7 @@ const targetHelp = { discord: 'The channel’s webhook address (Channel settings
       </section>
     </>
   )}
+  <script>
+    import '../../../scripts/feeder-image.js';
+  </script>
 </Admin>

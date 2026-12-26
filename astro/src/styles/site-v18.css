@@ -3437,3 +3437,52 @@ html:not(.js) .footer-cookie-choices {
     white-space: nowrap;
   }
 }
+
+/* The birthday wall (site-v18.js), while the console's age-gate flag is on. */
+.age-gate-open { overflow: hidden; }
+.age-gate {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--bg-deep);
+  color: var(--text);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .6);
+}
+.age-gate::backdrop { background: rgba(5, 4, 13, .92); backdrop-filter: blur(14px); }
+.age-gate-form { display: grid; gap: .85rem; padding: 1.75rem; }
+.age-gate-form h2, .age-gate-form p { margin: 0; }
+.age-gate-form p { color: var(--muted); line-height: 1.55; }
+.age-gate-mark {
+  justify-self: start;
+  padding: .25rem .7rem;
+  border: 2px solid var(--pink);
+  border-radius: 999px;
+  color: var(--pink) !important;
+  font-weight: 900;
+}
+.age-gate-field { display: grid; gap: .35rem; font-weight: 700; }
+.age-gate-field input {
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: rgba(255, 255, 255, .06);
+  color: var(--text);
+  font: inherit;
+  color-scheme: dark;
+}
+.age-gate-error { color: var(--text) !important; font-weight: 700; }
+.age-gate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.age-gate-go {
+  min-height: 2.75rem;
+  padding: .55rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--bg-deep);
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+}
+.age-gate-leave { color: var(--muted); }

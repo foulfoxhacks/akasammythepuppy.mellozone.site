@@ -665,3 +665,6 @@ progress[hidden] { display: none; }
 .seo-sources { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
 th a { color: inherit; }
 @media (max-width: 64rem) { .seo-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* The Feeder composer's image preview (feeder-image.js). */
+.feeder-preview { display: block; max-width: 16rem; max-height: 12rem; margin-top: .5rem; border: 1px solid var(--line, #3a3128); border-radius: .5rem; object-fit: contain; }

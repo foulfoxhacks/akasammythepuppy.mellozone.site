@@ -290,3 +290,24 @@
 .video-grid .sub { color: var(--flow-text); font-size: .82rem; }
 .video-grid a:hover .video-grid-title,
 .video-grid a:focus-visible .video-grid-title { color: var(--flow-accent); text-decoration: underline; }
+
+/* Sammy's posts (/social/posts/, rendered by worker/src/site-posts.js). */
+.site-post-text {
+  color: var(--flow-ink);
+  font-size: 1.02rem;
+  white-space: normal;
+}
+.site-post-image {
+  margin: .5rem 0 0;
+}
+.site-post-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 36rem;
+  height: auto;
+  border: 1px solid var(--flow-line);
+  border-radius: .75rem;
+}
+.site-post-link a {
+  font-size: .9rem;
+}

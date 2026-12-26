@@ -100,6 +100,8 @@ async function sendBluesky(env, post, {fetchImpl, now, session}) {
   const record = {$type: 'app.bsky.feed.post', text, createdAt: new Date(now).toISOString(), langs: [post.lang ?? 'en']};
   const facets = blueskyFacets(text);
   if (facets.length) record.facets = facets;
+  // A link card, from the Feeder (feeder.js sendItem). Autopost posts carry none.
+  if (post.external?.uri) record.embed = {$type: 'app.bsky.embed.external', external: {uri: post.external.uri, title: post.external.title ?? '', description: post.external.description ?? ''}};
   const response = await fetchImpl(`${BSKY}/com.atproto.repo.createRecord`, {
     method: 'POST',
     headers: {'content-type': 'application/json', authorization: `Bearer ${session.bluesky.token}`},

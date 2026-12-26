@@ -29,6 +29,7 @@ export const DESTINATIONS: Readonly<Record<string, Destination>> = {
   '/accounts/': { title: 'Accounts', line: 'Every official account, with its status and when it was last checked.' },
   '/timeline/': { title: 'Timeline', line: 'Milestones and releases, in the order they happened.' },
   '/social/': { title: 'Social archive', line: 'Recent posts from each platform, and when each was last synced.' },
+  '/social/posts/': { title: 'Posts', line: 'Posts Sammy writes here, newest first.' },
   '/press/': { title: 'Press', line: 'Official bios, names, photos and interview contact.' },
   '/media-kit/': { title: 'Media kit', line: 'Platforms, dated audience numbers and recent work.' },
   '/blog/': { title: 'Blog', line: 'Announcements and life updates.' },
@@ -67,6 +68,7 @@ export const PAGE_NEXT: Readonly<Record<string, readonly [string, string, string
   '/accounts/': ['/connect/', '/press/', '/timeline/'],
   '/timeline/': ['/about/', '/projects/', '/accounts/'],
   '/social/': ['/media-kit/', '/accounts/', '/connect/'],
+  '/social/posts/': ['/social/', '/connect/', '/community/'],
   // A video's watch page: more videos, then the places to follow Sammy and join the community.
   'video-entry': ['/social/', '/connect/', '/community/'],
   '/press/': ['/media-kit/', '/about/', '/connect/'],

@@ -1,5 +1,10 @@
 # Screaming Frog follow-up regression log
 
+## Privacy policy: restricted section — 2026-12-26
+
+- `src/page-source/privacy.html` gains "Restricted section" (`#restricted`) under "Visiting the site", in the words Sammy approved. Last Updated and `dateModified` move to 2026-12-26. Changelog `privacy-restricted-section`.
+- Checks: build ok, audit passed (275 pages), `test:built` 4358/4358, `test:delivery` 342/343 and `test:worker` 559/560, each with its Windows-only failure.
+
 ## Restricted section behind Discord roles; NSFW images kept out of the library — 2026-12-26
 
 - New: `worker/src/restricted.js`, served by the Worker at `/restricted/` (never cached; noindex; RTA label on the sign-in page). Discord OAuth with `identify guilds.members.read`, a state cookie checked on the callback, the member's roles in the configured server read once, and the token revoked straight after. A pass (`__Host-r18`, HMAC-SHA256, session cookie) holds only the Discord ID and an expiry of at most `sessionHours`. Its key is `RESTRICTED_SESSION_KEY` if set, else HKDF from `ADMIN_SESSION_KEY` with its own label, so the failed key command isn't needed.

@@ -181,7 +181,7 @@
   <!-- GENERATED CONTENT ROUTES -->
   <url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-11-28</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
-  <url><loc>https://akasammythepuppy.me/media-kit/</loc><lastmod>2026-12-25</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>
+  <url><loc>https://akasammythepuppy.me/media-kit/</loc><lastmod>2026-12-26</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/projects/</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
   <url><loc>https://akasammythepuppy.me/accounts/</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
   <url><loc>https://akasammythepuppy.me/timeline/</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
@@ -206,6 +206,7 @@
   <url><loc>https://akasammythepuppy.me/changelog/platform-connections-check/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/platform-links/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/posts-embeds-birthday-wall/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/privacy-restricted-section/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/reddit-posts/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/restricted-section/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/status-monitor-projects/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>

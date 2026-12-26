@@ -4,7 +4,7 @@ The working record of the site and console audit that began on 2026-12-25 from a
 Each line says what was checked and how; nothing here is marked done because a page or button
 exists. Update it as work lands, so the next session starts from evidence rather than memory.
 
-Last updated: 2026-12-26.
+Last updated: 2026-12-26 (platform connections pass).
 
 ## Production
 
@@ -31,19 +31,20 @@ ever been run from the console (`integration_checks` was empty): the Test button
 | Provider | Configured | Live evidence | State |
 |---|---|---|---|
 | TikTok | keys, login | content and counts collected hourly | working; the login lacks `user.info.stats` counts |
-| TikTok posting | keys, login (2026-12-25) | none yet | connected; posts stay private until TikTok audits the app |
-| Twitch | keys, login | followers collected (29); no archived videos | working |
-| Instagram | Sammy Site Social app, config | last sign-in stopped: no professional account linked to the granted Page | needs Meta account setup (Creator account linked to the Page) |
-| Facebook | Sammy Site Login app, login (2026-12-25) | none yet | connected; records who signed in only. Page posts come through Instagram |
-| Kick | keys, login | `credential_rejected`: Kick answers `invalid_client` | needs the Kick client secret reset and saved again, then reconnect |
+| TikTok posting | keys, login (grant stored) | a sandbox send answered HTTP 401; the code was dropped | code fixed 2026-12-26: the log now names TikTok's error code and next step. Needs Sammy: run Autopost or the Test button, then act on the code |
+| Twitch | keys (client ID as a dashboard var), login | followers collected; content 0 because there are no archived videos (2026-12-26 08:00 run) | working |
+| Instagram | Sammy Site Social app (…78, Live); redirect URI checked in the Meta dashboard 2026-12-26 | last sign-in stopped (2026-12-25): no professional account linked to the granted Page | needs Sammy: the account is already a Creator account; Page "Sammy The Femboy Puppy" created 2026-12-26 (Sammy had no active Page). Finish linking Instagram in the Page settings, then Connect |
+| Facebook | Sammy Site Login app (…00, development mode); redirect URI checked 2026-12-26 | grant stored | working (sign-in identity only) |
+| Kick | `KICK_CLIENT_ID` (dashboard var) and `KICK_CLIENT_SECRET` both set; grant stored | 2026-12-26 08:00 run still `credential_rejected` (`invalid_client`) | needs Sammy: the saved secret doesn't match client ID `01M2…`; regenerate it in Kick, save, reconnect |
 | YouTube | API key | 20 items collected hourly | working; statistics now show Supported once the key is saved |
 | Bluesky | app password | 8 feed items; autopost sign-in ok | working |
 | GitHub | app keys | 20 items; webhook deliveries recorded | working |
-| X | public counters | `upstream_unavailable` | outside the site's control |
+| X | public counters (fxtwitter) | `invalid_response`; on 2026-12-26 fxtwitter answered 404/500 for every account, @jack included | blocked upstream; no paid X read is set up |
 | Google reporting | service account keys | sign-in failing; the reason was hidden by a code bug | code fixed 2026-12-25; the next run names the reason |
 | GitHub sign-in | keys | the console session is signed in through GitHub | working |
-| Discord, Google sign-in | keys saved | no sign-in seen in this audit | untested |
-| Cloudflare Web Analytics | site tag (2026-12-25) | needs `CF_ANALYTICS_TOKEN` (Account Analytics: Read) | needs a token from Sammy |
+| Discord, Google sign-in | keys saved on the Keys page (KV) | no sign-in yet | needs Sammy to try each from the sign-in page |
+| Cloudflare Web Analytics | site tag set; `CF_ANALYTICS_TOKEN` absent (checked 2026-12-26) | none | needs a token from Sammy |
+| Discord, Telegram autopost | senders and Test adapters built | no `DISCORD_AUTOPOST_WEBHOOK`, `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHANNEL` saved (2026-12-26) | needs keys from Sammy |
 | Draft previews | signing key (2026-12-25) | none yet | ready |
 
 ## Console actions
@@ -137,7 +138,7 @@ Sammy decides otherwise. What each would need:
 
 ## Next actions
 
-1. Sammy: make Instagram a Creator account linked to the Facebook Page, then Connect Instagram.
+1. Sammy: finish linking Instagram to the new Page "Sammy The Femboy Puppy" (Instagram sign-in popup), then Connect Instagram.
 2. Sammy: reset the Kick client secret, save it as `KICK_CLIENT_SECRET`, reconnect Kick.
 3. Sammy: create a Cloudflare API token with Account Analytics: Read; save it as `CF_ANALYTICS_TOKEN`.
 4. After the next Google reporting run, act on the reason it names.

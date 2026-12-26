@@ -154,6 +154,16 @@ async function sendX(env, post, {fetchImpl, now}) {
 
 const TIKTOK = 'https://open.tiktokapis.com/v2';
 
+// What to do about the creator_info errors TikTok documents, so the log names the next step.
+export const TIKTOK_HINTS = {
+  access_token_invalid: 'the TikTok posting token is expired or revoked; reconnect TikTok posting',
+  scope_not_authorized: 'the grant lacks video.publish; add the Content Posting API to the app and reconnect',
+  scope_permission_missed: 'the grant lacks video.publish; add the Content Posting API to the app and reconnect',
+  unaudited_client_can_only_post_to_private_accounts: 'set the TikTok account to private until the app passes TikTok’s audit',
+  spam_risk_too_many_posts: 'TikTok’s daily post limit was reached; it retries later',
+  reached_active_user_cap: 'the unaudited app has reached TikTok’s daily user cap'
+};
+
 async function tiktokGrant(env) {
   const {grant} = await usableGrant(env, 'tiktokpost').catch(() => ({}));
   return grant?.scopes?.includes('video.publish') ? grant : null;
@@ -169,8 +179,14 @@ async function sendTikTok(env, post, {fetchImpl}) {
   const grant = await tiktokGrant(env);
   const headers = {authorization: `Bearer ${grant.accessToken}`, 'content-type': 'application/json; charset=UTF-8'};
   const info = await fetchImpl(`${TIKTOK}/post/publish/creator_info/query/`, {method: 'POST', headers});
-  const creator = (await info.json().catch(() => ({})))?.data;
-  if (!info.ok || !creator) throw new Error(`TikTok creator info answered HTTP ${info.status}`);
+  const answer = await info.json().catch(() => ({}));
+  const creator = answer?.data;
+  if (!info.ok || !creator || (answer?.error?.code && answer.error.code !== 'ok')) {
+    // TikTok's error code is what tells an expired token from a missing scope or an account the
+    // sandbox app does not list, so keep it (never the token, never TikTok's free-text message).
+    const code = String(answer?.error?.code ?? '').replace(/[^a-z0-9_]/gi, '').slice(0, 60);
+    throw new Error(`TikTok creator info answered HTTP ${info.status}${code ? ` (${code})` : ''}${TIKTOK_HINTS[code] ? `: ${TIKTOK_HINTS[code]}` : ''}`);
+  }
   const options = creator.privacy_level_options ?? [];
   const privacy = options.includes('PUBLIC_TO_EVERYONE') ? 'PUBLIC_TO_EVERYONE' : options.includes('SELF_ONLY') ? 'SELF_ONLY' : options[0];
   if (!privacy) throw new Error('TikTok offered no privacy level for this account');

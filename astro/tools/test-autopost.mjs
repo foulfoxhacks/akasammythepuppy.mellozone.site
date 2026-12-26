@@ -253,3 +253,21 @@ test('Discord posts through its webhook with mentions off, and Telegram through 
   const refused = async () => Response.json({ok: false, error_code: 403, description: 'bot is not a member'}, {status: 403});
   await assert.rejects(SENDERS.telegram.send(env, item, {fetchImpl: refused}), (error) => error.message === 'Telegram answered HTTP 403 (403)' && !error.message.includes(env.TELEGRAM_BOT_TOKEN));
 });
+
+test('a refused TikTok creator_info call keeps TikTok’s error code and the next step, never the token', async () => {
+  const { seal } = await import('../worker/src/sealed.js');
+  const store = new Map();
+  const env = {ADMIN_GRANT_KEY: 'b2'.repeat(32), ADMIN_GRANTS: {get: async (key) => store.get(key) ?? null, put: async (key, value) => { store.set(key, value); }, delete: async (key) => { store.delete(key); }}};
+  const token = 'act.synthetic-posting-token';
+  store.set('grant:tiktokpost', await seal(env, {accessToken: token, identity: 'union-1', scopes: ['user.info.basic', 'video.publish']}));
+  assert.equal(await SENDERS.tiktok.ready(env), true);
+  const post = {id: 'p1', text: 'Live tonight', tags: []};
+  for (const [code, hint] of [['access_token_invalid', /reconnect TikTok posting/], ['scope_not_authorized', /lacks video\.publish/]]) {
+    const refused = async () => Response.json({data: {}, error: {code, message: `secret ${token}`, log_id: 'x'}}, {status: 401});
+    await assert.rejects(SENDERS.tiktok.send(env, post, {fetchImpl: refused}), (error) =>
+      error.message.startsWith(`TikTok creator info answered HTTP 401 (${code}): `) && hint.test(error.message) && !error.message.includes(token));
+  }
+  // A 200 that still carries an error code is a failure too, not a creator with no options.
+  const quiet = async () => Response.json({data: {privacy_level_options: []}, error: {code: 'spam_risk_too_many_posts'}});
+  await assert.rejects(SENDERS.tiktok.send(env, post, {fetchImpl: quiet}), /HTTP 200 \(spam_risk_too_many_posts\): TikTok’s daily post limit/);
+});

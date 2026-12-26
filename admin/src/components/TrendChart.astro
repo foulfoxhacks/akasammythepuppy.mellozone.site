@@ -55,6 +55,13 @@ const overflow = placed.length ? placed.at(-1).ly - (M.top + plotH) : 0;
 if (overflow > 0) for (const item of placed) item.ly -= overflow;
 const xLabels = days.length ? [...new Set([0, Math.floor((days.length - 1) / 2), days.length - 1])].filter((index) => days.length > 2 || index !== Math.floor((days.length - 1) / 2) || index === 0) : [];
 const step = days.length > 1 ? plotW / (days.length - 1) : plotW;
+// Each day's hover column, kept inside the plot: with one day its point sits on the right edge, and
+// a column centred there would reach past the chart (the svg draws overflow, so the page widened).
+const column = (index) => {
+  const right = M.left + plotW;
+  const width = Math.max(8, Math.min(right, x(index) + step / 2) - Math.max(M.left, x(index) - step / 2));
+  return { x: Math.min(Math.max(M.left, x(index) - step / 2), right - width), width };
+};
 const id = `tc-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 ---
 <figure class:list={['trend-chart', { compact }]} aria-labelledby={`${id}-title`}>
@@ -80,7 +87,7 @@ const id = `tc-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
       {days.map((day, index) => (
         <g class="tc-col">
           <title>{`${dayText(day, true)}: ${lines.map((line) => `${line.label} ${at(line, day) === null ? 'no reading' : label(at(line, day))}`).join(', ')}`}</title>
-          <rect x={Math.max(M.left, x(index) - step / 2)} y={M.top} width={Math.max(8, Math.min(step, x(index) + step / 2 - Math.max(M.left, x(index) - step / 2)))} height={plotH} />
+          <rect x={column(index).x} y={M.top} width={column(index).width} height={plotH} />
           <line class="tc-cross" x1={x(index)} x2={x(index)} y1={M.top} y2={M.top + plotH} />
           {lines.map((line) => at(line, day) !== null && <circle class={`tc-dot s${line.slot}`} cx={x(index)} cy={y(at(line, day))} r="4" />)}
         </g>

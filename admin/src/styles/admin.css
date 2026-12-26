@@ -465,7 +465,7 @@ legend { padding: 0 .35rem; font-weight: 600; }
 .tiles-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 1.5rem; }
 .dash-columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .dash-main > .panel, .dash-side > .panel { margin-bottom: 1rem; }
-.rows .state { padding: 0; }
+.rows .state { padding: 0; flex: none; }
 .services li > span:first-child .sub { margin-left: .35rem; font-size: .85rem; }
 @media (max-width: 75rem) { .tiles-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 64rem) { .dash-columns { grid-template-columns: minmax(0, 1fr); } }

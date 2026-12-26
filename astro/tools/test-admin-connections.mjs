@@ -2089,3 +2089,83 @@ test('a 429 from GitHub\'s token endpoint is tried once more after a short wait,
   assert.match(body, /limiting sign-ins/);
   assert.match(body, /<code>rate_limited<\/code>, HTTP 429/);
 });
+
+// The second sign-in step (worker/src/admin-mfa.js): nothing changes until a factor is added; then
+// every provider sign-in stops at /admin/verify until a code, a passkey or a backup code passes.
+test('the second sign-in step: enrol through the backend, then a code or a backup code is needed to get a session', async () => {
+  const {hotp} = await import('../worker/src/admin-mfa.js');
+  const env = stubEnv();
+  const first = await signIn(env);
+  assert.ok(first.session, 'with no factor, signing in works as before');
+  const summary = await (await backendGet('/mfa', {env, cookie: first.session})).json();
+  assert.equal(summary.required, false);
+
+  const started = await (await backendPost('/mfa/totp/start', {}, {env, cookie: first.session})).json();
+  assert.match(started.secret, /^[A-Z2-7]{32}$/);
+  assert.equal((await backendPost('/mfa/totp/confirm', {code: '000000'}, {env, cookie: first.session})).status, 400);
+  const step = Math.floor(Date.now() / 30000);
+  const confirmed = await (await backendPost('/mfa/totp/confirm', {code: await hotp(started.secret, step)}, {env, cookie: first.session})).json();
+  assert.equal(confirmed.codes.length, 10, 'the first factor comes with backup codes');
+  const after = await (await backendGet('/mfa', {env, cookie: first.session})).json();
+  assert.equal(after.required, true);
+  assert.equal(after.backupLeft, 10);
+  assert.doesNotMatch(JSON.stringify(after), new RegExp(started.secret), 'the summary never carries the key');
+
+  // Signing in now stops at the second step: no session yet, a short-lived pending cookie.
+  const upstream = stubFetch();
+  let pending;
+  try {
+    const start = await get('/admin/login', {env});
+    const state = cookieValue(start, 'admin_oauth_state');
+    const done = await get(`/admin/callback?code=abc&state=${state}`, {env, cookie: `admin_oauth_state=${state}`});
+    assert.equal(done.status, 303);
+    assert.equal(done.headers.get('location'), '/admin/verify');
+    assert.equal(cookieValue(done, 'admin_session'), undefined, 'no session before the second step');
+    pending = `admin_mfa=${cookieValue(done, 'admin_mfa')}`;
+  } finally { upstream.restore(); }
+  const page = await get('/admin/verify', {env, cookie: pending});
+  assert.equal(page.status, 200);
+  const body = await page.text();
+  assert.match(body, /One more step/);
+  assert.match(body, /autocomplete="one-time-code"/);
+  assert.match(body, /Use a backup code instead/);
+  assert.doesNotMatch(body, /admin-verify\.js/, 'no passkey script without a passkey');
+  assert.equal((await post('/admin/verify/passkey/options', {env, cookie: pending})).status, 400);
+
+  const form = (fields) => worker.fetch(new Request(`${SITE}/admin/verify`, {method: 'POST', headers: {cookie: pending, 'content-type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams(fields)}), env);
+  const wrong = await form({code: '000000'});
+  assert.equal(wrong.status, 400);
+  assert.match(await wrong.text(), /didn’t match/);
+  assert.equal((await form({code: await hotp(started.secret, step)})).status, 400, 'the code used to enrol can’t be used again');
+  const passed = await form({code: await hotp(started.secret, step + 1)});
+  assert.equal(passed.status, 303);
+  assert.equal(passed.headers.get('location'), '/admin/');
+  const session = cookieValue(passed, 'admin_session');
+  assert.ok(session, 'the code gives a session');
+  assert.equal(cookieValue(passed, 'admin_mfa'), '', 'and clears the pending cookie');
+  assert.equal((await backendGet('/mfa', {env, cookie: `admin_session=${session}`})).status, 200);
+
+  // A backup code works once; five wrong tries end the pending sign-in.
+  const second = await (async () => {
+    const again = stubFetch();
+    try {
+      const start = await get('/admin/login', {env});
+      const state = cookieValue(start, 'admin_oauth_state');
+      return `admin_mfa=${cookieValue(await get(`/admin/callback?code=abc&state=${state}`, {env, cookie: `admin_oauth_state=${state}`}), 'admin_mfa')}`;
+    } finally { again.restore(); }
+  })();
+  pending = second;
+  const backup = await form({backup: confirmed.codes[0].toUpperCase()});
+  assert.equal(backup.status, 303);
+  assert.ok(cookieValue(backup, 'admin_session'));
+  assert.equal((await (await backendGet('/mfa', {env, cookie: `admin_session=${cookieValue(backup, 'admin_session')}`})).json()).backupLeft, 9);
+  const reused = await form({backup: confirmed.codes[0]});
+  assert.equal(reused.status, 400, 'a backup code works once');
+  for (let tries = 2; tries < 5; tries += 1) assert.equal((await form({code: '111111'})).status, 400);
+  assert.equal((await form({code: '111111'})).status, 401, 'the fifth wrong try ends it');
+  assert.equal((await form({code: await hotp(started.secret, step + 1)})).status, 401, 'even a right code after that');
+
+  // The dashboard switch is the way back in; a forged pending cookie gets nothing.
+  assert.ok((await signIn({...env, ADMIN_MFA_OFF: 'true'})).session);
+  assert.equal((await get('/admin/verify', {env, cookie: 'admin_mfa=forged.cookie'})).status, 303);
+});

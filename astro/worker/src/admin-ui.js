@@ -33,6 +33,8 @@ a{color:var(--gold)}code{font-size:.9em}
 .gate .cf-turnstile{min-height:65px;margin-bottom:.9rem}
 .gate details{margin-top:1.5rem;color:var(--muted)}
 .gate summary{cursor:pointer;color:var(--ink)}
+.code-input{font:inherit;padding:.3rem .5rem;margin:.5rem .5rem 0 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.code-input.totp{font-size:1.4rem;letter-spacing:.2em;width:9ch}
 .gate-foot{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
 `;
 

@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-56 invariants across 8 suites.
+57 invariants across 8 suites.
 
 ## audit
 
@@ -531,5 +531,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** Webhook text containing @everyone would ping the whole server, and a thrown Telegram error carrying the request URL would leak the token into autopost_log.
 
 **Enforced by:** `tools/test-autopost.mjs`  
+**First recorded:** 2026-12-26
+
+### console-second-step-never-skipped-once-enrolled
+
+**Must hold:** Once an authenticator, passkey or backup code is enrolled, no provider sign-in issues admin_session before /admin/verify passes; an unreadable factor store still requires the step, a used TOTP step never matches again, backup codes work once, and five wrong tries end the pending sign-in.
+
+**What went wrong:** A provider callback that issued the session directly, or a sealed factor value that failed to open and read as 'no factors', would silently bypass the second step.
+
+**Enforced by:** `tools/test-admin-mfa.mjs`, `tools/test-admin-connections.mjs`  
 **First recorded:** 2026-12-26
 

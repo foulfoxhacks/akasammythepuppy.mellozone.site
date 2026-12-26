@@ -1747,6 +1747,41 @@
           "WebSite"
         ]
       },
+      "/changelog/console-sign-in-step/": {
+        "title": "Console sign-in gets a second step | Sammy",
+        "description": "After GitHub, Discord or Google, the admin console can now ask for an authenticator code, a passkey or a backup code. Any one passes.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/console-sign-in-step/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/console-sign-in-step/ [en-US]",
+          "https://akasammythepuppy.me/changelog/console-sign-in-step/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/console-sign-in-step/",
+        "ogTitle": "Console sign-in gets a second step | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/cookie-choices/": {
         "title": "Cookie choices: nothing optional loads until you agree",
         "description": "A cookie bar asks every visitor before analytics or marketing load. Google Analytics, Clarity and Meta Pixel wait for consent, changeable from any footer.",
@@ -1944,6 +1979,41 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/creator-site-foundation/",
         "ogTitle": "Creator site foundation | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/dashboard-failing-jobs/": {
+        "title": "Console dashboard flags failing jobs and silent alerts",
+        "description": "The dashboard's Needs attention list now names every scheduled job whose last run failed, and warns when no alert channel exists to send outages anywhere.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/dashboard-failing-jobs/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/dashboard-failing-jobs/ [en-US]",
+          "https://akasammythepuppy.me/changelog/dashboard-failing-jobs/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/dashboard-failing-jobs/",
+        "ogTitle": "Console dashboard flags failing jobs and silent alerts",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -12898,6 +12968,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/console-sign-in-step/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/cookie-choices/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -12929,6 +13005,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/creator-site-foundation/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/dashboard-failing-jobs/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

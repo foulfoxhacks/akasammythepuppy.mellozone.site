@@ -62,6 +62,11 @@ import { latestChecks, runProviderTest } from './provider-tests.js';
 import { runSecurityWatchNow, securityReport } from './security-watch.js';
 import { CloudflareError, buildLog, deployOverview, purgeCache, rollback, startBuild } from './admin-deploys.js';
 import { allNotifications, localNotifications, urgentCount } from './admin-notifications.js';
+import {
+  CHALLENGE_TTL_SECONDS, MAX_ATTEMPTS, PENDING_TTL_SECONDS, REGISTER_CHALLENGE_KEY, TOTP_PENDING_KEY, attemptsKey, authChallengeKey,
+  authenticationOptions, factorSummary, newBackupCodes, newTotpSecret, otpauthUri, readFactors, registrationOptions, relyingParty,
+  stepRequired, useBackupCode, verifyAuthentication, verifyRegistration, verifyTotp, writeFactors
+} from './admin-mfa.js';
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -346,6 +351,184 @@ async function issueSession(env, login, githubToken = null, via = 'github', requ
     await audit(env, request, {actor: login, via, action: 'sign-in', target: via});
   }
   return `${payload}.${await sign(env.ADMIN_SESSION_KEY, payload)}`;
+}
+
+// ---------------------------------------------------------------------------- second step (admin-mfa.js)
+
+const MFA_COOKIE = 'admin_mfa';
+const mfaOrigin = (env) => relyingParty(env.SITE_ORIGIN || SITE_ORIGIN);
+
+/** Finishes a provider sign-in: a session now, or the second step first when a factor is enrolled. */
+async function completeSignIn(env, request, {login, githubToken = null, via, next}) {
+  const factors = await readFactors(env);
+  if (!stepRequired(env, factors)) {
+    return redirect(next, {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, login, githubToken, via, request), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
+  }
+  const pending = {purpose: 'mfa', login, via, next: safeNext(next), nonce: randomToken(), exp: Math.floor(Date.now() / 1000) + PENDING_TTL_SECONDS,
+    ...(githubToken ? {gh: await seal(env, {token: githubToken})} : {})};
+  const payload = base64url(encoder.encode(JSON.stringify(pending)));
+  await audit(env, request, {actor: login, via, action: 'sign-in.second-step', target: via});
+  return redirect('/admin/verify', {cookies: [setCookie(MFA_COOKIE, `${payload}.${await sign(env.ADMIN_SESSION_KEY, payload)}`, PENDING_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
+}
+
+async function readPending(request, env) {
+  const raw = cookies(request)[MFA_COOKIE];
+  const [payload, signature] = String(raw ?? '').split('.');
+  if (!payload || !signature || !await equals(env.ADMIN_SESSION_KEY, signature, await sign(env.ADMIN_SESSION_KEY, payload))) return null;
+  let pending;
+  try { pending = JSON.parse(new TextDecoder().decode(fromBase64url(payload))); } catch { return null; }
+  if (pending.purpose !== 'mfa' || pending.login !== ADMIN_LOGIN || !Number.isFinite(pending.exp) || pending.exp * 1000 <= Date.now()) return null;
+  return pending;
+}
+
+/** One failed try against this pending sign-in; the fifth ends it. */
+async function failedTry(env, pending) {
+  const key = attemptsKey(pending.nonce);
+  const tries = Number(await env.ADMIN_GRANTS.get(key) ?? 0) + 1;
+  await env.ADMIN_GRANTS.put(key, String(tries), {expirationTtl: PENDING_TTL_SECONDS});
+  return tries >= MAX_ATTEMPTS;
+}
+const triesUsed = async (env, pending) => Number(await env.ADMIN_GRANTS.get(attemptsKey(pending.nonce)) ?? 0) >= MAX_ATTEMPTS;
+
+async function verifiedCookies(env, request, pending, method) {
+  let githubToken = null;
+  try { githubToken = pending.gh ? (await unseal(env, pending.gh))?.token ?? null : null; } catch {}
+  await env.ADMIN_GRANTS.delete(attemptsKey(pending.nonce)).catch(() => {});
+  const session = await issueSession(env, pending.login, githubToken, pending.via, request);
+  await audit(env, request, {actor: pending.login, via: pending.via, action: 'sign-in.verified', target: method});
+  return [setCookie(SESSION_COOKIE, session, SESSION_TTL_SECONDS), setCookie(MFA_COOKIE, '', 0)];
+}
+
+const VERIFY_CSP = ADMIN_CSP.replace("script-src 'none'", "script-src 'self'; connect-src 'self'");
+
+function verifyPage(factors, {error = '', status = 200} = {}) {
+  const parts = [];
+  if (factors.totp) parts.push(`<article><form method="post" action="/admin/verify"><label for="code"><strong>Code from your authenticator app</strong></label><br>
+<input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus class="code-input totp">
+<button>Verify</button></form></article>`);
+  if (factors.passkeys.length) parts.push(`<article><button type="button" id="passkey" data-passkey>Use a passkey</button><p id="passkey-status" role="status" class="sub"></p>
+<noscript><p class="note">A passkey needs JavaScript in this tab.</p></noscript></article>`);
+  if (factors.backup.length) parts.push(`<details><summary>Use a backup code instead</summary><form method="post" action="/admin/verify"><input name="backup" autocomplete="off" aria-label="Backup code" maxlength="20" required class="code-input"><button class="ghost">Use code</button></form><small>Each backup code works once.</small></details>`);
+  if (factors.broken) parts.push('<p class="error">The saved sign-in factors couldn’t be read. Turn the step off with ADMIN_MFA_OFF=true on the Worker in the Cloudflare dashboard, sign in, and set them up again.</p>');
+  return html(page('Second step', `<h1>One more step</h1><p class="sub">Confirm it’s you with any one of these.</p>
+${error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : ''}${parts.join('\n')}
+<p class="gate-foot"><a href="/admin/">Start again</a></p>${factors.passkeys.length ? '<script src="/assets/js/admin-verify.js" defer></script>' : ''}`), status, {'content-security-policy': VERIFY_CSP});
+}
+
+/** /admin/verify and its passkey calls: before any session exists. */
+async function verifyRequest(request, env, path) {
+  const pending = await readPending(request, env);
+  const expired = () => html(page('Sign-in expired', '<h1>That sign-in has expired</h1><p>Start again from <a href="/admin/">the admin page</a>.</p>'), 401, {'set-cookie': setCookie(MFA_COOKIE, '', 0)});
+  if (!pending) return path === '/admin/verify' && request.method === 'GET' ? redirect('/admin/') : (path === '/admin/verify' ? expired() : json({error: 'expired'}, 401));
+  if (await triesUsed(env, pending)) return path === '/admin/verify' ? expired() : json({error: 'expired'}, 401);
+  const factors = await readFactors(env);
+  const rp = mfaOrigin(env);
+
+  if (path === '/admin/verify/passkey/options' && request.method === 'POST') {
+    if (!factors.passkeys.length) return json({error: 'no_passkeys'}, 400);
+    const options = authenticationOptions(rp, factors.passkeys);
+    await env.ADMIN_GRANTS.put(authChallengeKey(pending.nonce), options.challenge, {expirationTtl: CHALLENGE_TTL_SECONDS});
+    return json(options);
+  }
+  if (path === '/admin/verify/passkey' && request.method === 'POST') {
+    const challenge = await env.ADMIN_GRANTS.get(authChallengeKey(pending.nonce));
+    await env.ADMIN_GRANTS.delete(authChallengeKey(pending.nonce));
+    const answer = await request.json().catch(() => null);
+    const result = challenge ? await verifyAuthentication(answer, challenge, rp, factors.passkeys) : {error: 'The passkey request expired. Try again.'};
+    if (result.error) {
+      const over = await failedTry(env, pending);
+      return json({error: over ? 'Too many tries. Start again from the admin page.' : result.error}, over ? 401 : 400);
+    }
+    await writeFactors(env, {...factors, passkeys: result.passkeys});
+    const response = json({next: pending.next});
+    for (const cookie of await verifiedCookies(env, request, pending, 'passkey')) response.headers.append('set-cookie', cookie);
+    return response;
+  }
+  if (path !== '/admin/verify') return json({error: 'not_found'}, 404);
+  if (request.method === 'GET') return verifyPage(factors);
+  if (request.method !== 'POST') return json({error: 'method_not_allowed'}, 405);
+
+  const form = await request.formData().catch(() => null);
+  const code = String(form?.get('code') ?? '');
+  const backup = String(form?.get('backup') ?? '');
+  if (code && factors.totp) {
+    const step = await verifyTotp(factors.totp.secret, code, Date.now(), factors.totp.lastStep ?? -1);
+    if (step !== null) {
+      await writeFactors(env, {...factors, totp: {...factors.totp, lastStep: step}});
+      return redirect(pending.next, {cookies: await verifiedCookies(env, request, pending, 'authenticator')});
+    }
+  } else if (backup && factors.backup.length) {
+    const left = await useBackupCode(factors.backup, backup);
+    if (left) {
+      await writeFactors(env, {...factors, backup: left});
+      return redirect(pending.next, {cookies: await verifiedCookies(env, request, pending, 'backup-code')});
+    }
+  }
+  if (await failedTry(env, pending)) return expired();
+  return verifyPage(factors, {error: code ? 'That code didn’t match. Codes change every 30 seconds.' : 'That backup code isn’t valid or was already used.', status: 400});
+}
+
+/** The console's Sign-in security page, through the backend. Every change needs a fresh sign-in. */
+async function mfaBackend(env, session, path, body) {
+  const factors = await readFactors(env);
+  const rp = mfaOrigin(env);
+  const withBackups = async (next) => {
+    if (next.backup.length) return {next, codes: null};
+    const {codes, hashes} = await newBackupCodes();
+    return {next: {...next, backup: hashes}, codes};
+  };
+  if (path === '/mfa') return [factorSummary(env, factors), 200];
+  if (!freshSignIn(session)) return [{error: 'stale_sign_in'}, 403];
+  if (factors.broken) return [{error: 'The saved factors couldn’t be read; see the note on this page.'}, 409];
+  if (path === '/mfa/totp/start') {
+    const secret = newTotpSecret();
+    await env.ADMIN_GRANTS.put(TOTP_PENDING_KEY, await seal(env, {secret}), {expirationTtl: 600});
+    return [{secret, uri: otpauthUri(secret, session.login)}, 200];
+  }
+  if (path === '/mfa/totp/confirm') {
+    let pending = null;
+    try { pending = await unseal(env, await env.ADMIN_GRANTS.get(TOTP_PENDING_KEY)); } catch {}
+    if (!pending?.secret) return [{error: 'Start again: the setup code expired after 10 minutes.'}, 400];
+    const step = await verifyTotp(pending.secret, body.code, Date.now());
+    if (step === null) return [{error: 'That code didn’t match. Check the time on your phone and try the next code.'}, 400];
+    const {next, codes} = await withBackups({...factors, totp: {secret: pending.secret, lastStep: step, addedAt: new Date().toISOString()}});
+    await writeFactors(env, next);
+    await env.ADMIN_GRANTS.delete(TOTP_PENDING_KEY);
+    return [{ok: true, codes}, 200];
+  }
+  if (path === '/mfa/totp/remove') {
+    await writeFactors(env, {...factors, totp: null});
+    return [{ok: true}, 200];
+  }
+  if (path === '/mfa/passkey/options') {
+    const options = await registrationOptions(rp, session.login, factors.passkeys);
+    await env.ADMIN_GRANTS.put(REGISTER_CHALLENGE_KEY, options.challenge, {expirationTtl: CHALLENGE_TTL_SECONDS});
+    return [options, 200];
+  }
+  if (path === '/mfa/passkey/add') {
+    const challenge = await env.ADMIN_GRANTS.get(REGISTER_CHALLENGE_KEY);
+    await env.ADMIN_GRANTS.delete(REGISTER_CHALLENGE_KEY);
+    if (!challenge) return [{error: 'The passkey request expired. Try again.'}, 400];
+    if (factors.passkeys.length >= 10) return [{error: 'Ten passkeys is the most the console keeps. Remove one first.'}, 400];
+    const result = await verifyRegistration(body.answer, challenge, rp, {name: body.name});
+    if (result.error) return [result, 400];
+    if (factors.passkeys.some((item) => item.id === result.passkey.id)) return [{error: 'That passkey is already added.'}, 400];
+    const {next, codes} = await withBackups({...factors, passkeys: [...factors.passkeys, result.passkey]});
+    await writeFactors(env, next);
+    return [{ok: true, name: result.passkey.name, codes}, 200];
+  }
+  if (path === '/mfa/passkey/remove') {
+    if (!factors.passkeys.some((item) => item.id === body.id)) return [{error: 'That passkey wasn’t found.'}, 404];
+    await writeFactors(env, {...factors, passkeys: factors.passkeys.filter((item) => item.id !== body.id)});
+    return [{ok: true}, 200];
+  }
+  if (path === '/mfa/backup/new') {
+    if (!factors.totp && !factors.passkeys.length) return [{error: 'Add an authenticator app or a passkey first.'}, 400];
+    const {codes, hashes} = await newBackupCodes();
+    await writeFactors(env, {...factors, backup: hashes});
+    return [{ok: true, codes}, 200];
+  }
+  return [{error: 'not_found'}, 404];
 }
 
 // A sensitive change needs a sign-in from the last 15 minutes (spec §4.3).
@@ -1161,6 +1344,10 @@ export async function backendRequest(request, env) {
   const body = isPost ? await request.json().catch(() => ({})) : {};
 
   if (path === '/overview' && !isPost) return json(await overviewData(env));
+  if (path === '/mfa' && !isPost || path.startsWith('/mfa/') && isPost) {
+    const [answer, status] = await mfaBackend(env, session, path, body);
+    return json(answer, status);
+  }
   if (path === '/counts' && !isPost) {
     const counts = await tabCounts(env);
     return json({...counts, ...(env.SITE_DB ? await statusCounts(env.SITE_DB) : {}), notifications: urgentCount(await localNotifications(env, {counts}))});
@@ -1463,6 +1650,7 @@ export async function adminRequest(request, env) {
 <form method="get" action="/admin/login"><input type="hidden" name="next" value="${escapeHtml(next)}"/><button name="provider" value="github">Sign in with GitHub</button>${(await readyProviders(env)).map(([id, label]) => ` <button class="ghost" name="provider" value="${id}">Sign in with ${label}</button>`).join('')}</form>`));
   }
   if (path === '/admin/callback') return finishGithubLogin(request, env);
+  if (path === '/admin/verify' || path.startsWith('/admin/verify/')) return verifyRequest(request, env, path);
   const providerCallback = path.match(/^\/admin\/callback\/([a-z]+)$/);
   if (providerCallback && Object.hasOwn(SIGN_IN, providerCallback[1])) return finishProviderLogin(request, env, providerCallback[1]);
 
@@ -1539,7 +1727,7 @@ async function finishProviderLogin(request, env, id) {
     console.log(JSON.stringify({type: 'admin_sign_in_failed', provider: id}));
     return fail(result.error);
   }
-  return redirect(nextFrom(stored), {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, ADMIN_LOGIN, null, id, request), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
+  return completeSignIn(env, request, {login: ADMIN_LOGIN, via: id, next: nextFrom(stored)});
 }
 
 // The state value in KV carries the page to return to after signing in (always inside /admin).
@@ -1652,7 +1840,7 @@ async function finishGithubLogin(request, env) {
     return html(page('Not permitted', `<h1>Not permitted</h1><p>This admin surface is limited to one account.</p>`), 403);
   }
 
-  return redirect(nextFrom(stored), {cookies: [setCookie(SESSION_COOKIE, await issueSession(env, who.login, token.access_token, 'github', request), SESSION_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
+  return completeSignIn(env, request, {login: who.login, githubToken: token.access_token, via: 'github', next: nextFrom(stored)});
 }
 
 async function startConnect(request, env, platform) {

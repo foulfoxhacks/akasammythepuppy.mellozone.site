@@ -1,0 +1,178 @@
+---
+// The Security page's "Sign-in step" panel: the second step after GitHub, Discord or Google
+// (astro/worker/src/admin-mfa.js). An authenticator app, passkeys and backup codes; any one passes.
+// Every change goes through the creator Worker's backend (lib/mfa.js) and needs a recent sign-in.
+// The passkey button needs the script below; everything else is plain forms.
+import { when } from '../lib/format.js';
+
+interface Props {
+  factors: null | {
+    required: boolean;
+    switchedOff: boolean;
+    broken: boolean;
+    totp: null | { addedAt: string };
+    passkeys: { id: string; name: string; addedAt: string; lastUsedAt: string | null }[];
+    backupLeft: number;
+  };
+  shown: null | { totp?: { secret: string; uri: string }; codes?: string[] };
+  csrf: string;
+}
+const { factors, shown, csrf } = Astro.props;
+const grouped = (secret: string) => secret.match(/.{1,4}/g)?.join(' ') ?? secret;
+---
+<section class="panel sign-in-steps" aria-labelledby="sign-in-steps-title">
+  <h2 id="sign-in-steps-title">Sign-in step</h2>
+  {!factors ? (
+    <p class="notice bad" role="alert">The sign-in step settings couldn’t be read just now. Reload in a minute.</p>
+  ) : (
+    <>
+      <p class="sub">
+        After GitHub, Discord or Google, the console asks for one more thing: a code from an authenticator app, a passkey or a backup code. Any one of them passes.
+        {factors.required ? <> <span class="tag ok">On</span></> : factors.switchedOff ? <> <span class="tag warn">Switched off on the Worker</span></> : <> <span class="tag">Off until you add one</span></>}
+      </p>
+      {factors.switchedOff && <p class="notice">ADMIN_MFA_OFF is set on the creator Worker, so the step is skipped. Remove it in the Cloudflare dashboard once you can sign in with a factor again.</p>}
+      {factors.broken && <p class="notice bad">The saved factors couldn’t be opened. Set ADMIN_MFA_OFF=true on the creator Worker in the Cloudflare dashboard to sign in without them, then add them again here.</p>}
+
+      {shown?.codes && (
+        <div class="notice" role="status">
+          <p><strong>Your backup codes.</strong> Save them somewhere safe now: they aren’t shown again. Each works once.</p>
+          <ul class="backup-codes">{shown.codes.map((code) => <li><code>{code}</code></li>)}</ul>
+        </div>
+      )}
+
+      <h3>Authenticator app</h3>
+      {factors.totp ? (
+        <div class="row">
+          <p>Added {when(factors.totp.addedAt)}.</p>
+          <form method="post">
+            <input type="hidden" name="_csrf" value={csrf} />
+            <input type="hidden" name="do" value="totp-remove" />
+            <button type="submit" class="ghost">Remove</button>
+          </form>
+        </div>
+      ) : shown?.totp ? (
+        <div>
+          <ol>
+            <li>On your phone, <a href={shown.totp.uri}>open this in your authenticator app</a>, or add an account by hand with this key: <code class="secret">{grouped(shown.totp.secret)}</code> (time-based, 6 digits).</li>
+            <li>Type the code it shows. The key expires in 10 minutes if you don’t.</li>
+          </ol>
+          <form method="post" class="inline-form">
+            <input type="hidden" name="_csrf" value={csrf} />
+            <input type="hidden" name="do" value="totp-confirm" />
+            <label for="totp-code">Code</label>
+            <input id="totp-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required />
+            <button type="submit">Confirm</button>
+          </form>
+        </div>
+      ) : (
+        <form method="post">
+          <input type="hidden" name="_csrf" value={csrf} />
+          <input type="hidden" name="do" value="totp-start" />
+          <button type="submit">Set up an authenticator app</button>
+        </form>
+      )}
+
+      <h3>Passkeys</h3>
+      {factors.passkeys.length > 0 && (
+        <ul class="plain-list">
+          {factors.passkeys.map((passkey) => (
+            <li class="row">
+              <span><strong>{passkey.name}</strong> <span class="sub">added {when(passkey.addedAt)}{passkey.lastUsedAt && <>, last used {when(passkey.lastUsedAt)}</>}</span></span>
+              <form method="post">
+                <input type="hidden" name="_csrf" value={csrf} />
+                <input type="hidden" name="do" value="passkey-remove" />
+                <input type="hidden" name="id" value={passkey.id} />
+                <button type="submit" class="ghost">Remove</button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form method="post" class="inline-form" data-passkey-form>
+        <input type="hidden" name="_csrf" value={csrf} />
+        <input type="hidden" name="do" value="passkey-add" />
+        <input type="hidden" name="answer" value="" />
+        <label for="passkey-name">Name</label>
+        <input id="passkey-name" name="name" maxlength="40" placeholder="Phone, laptop, security key" />
+        <button type="button" data-passkey-add>Add a passkey</button>
+        <p class="sub" role="status" data-passkey-status></p>
+      </form>
+      <noscript><p class="sub">Adding a passkey needs JavaScript on this page.</p></noscript>
+
+      <h3>Backup codes</h3>
+      <div class="row">
+        <p>{factors.backupLeft > 0 ? `${factors.backupLeft} of 10 left.` : 'None yet: they’re made when you add your first app or passkey.'}</p>
+        {(factors.totp || factors.passkeys.length > 0) && (
+          <form method="post">
+            <input type="hidden" name="_csrf" value={csrf} />
+            <input type="hidden" name="do" value="backup-new" />
+            <button type="submit" class="ghost">Make new codes</button>
+          </form>
+        )}
+      </div>
+      <p class="sub">Lost everything? Set <code>ADMIN_MFA_OFF</code> to <code>true</code> on the creator Worker in the Cloudflare dashboard, sign in, and set the step up again.</p>
+    </>
+  )}
+</section>
+
+<style>
+  .sign-in-steps h3 { margin: 1.1rem 0 .4rem; font-size: 1rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; }
+  .row p { margin: 0; }
+  .plain-list { list-style: none; margin: 0 0 .6rem; padding: 0; display: grid; gap: .4rem; }
+  .inline-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .inline-form [role='status'] { flex-basis: 100%; }
+  .backup-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .3rem 1rem; list-style: none; padding: 0; }
+  .secret { overflow-wrap: anywhere; letter-spacing: .05em; }
+</style>
+
+<script>
+  // Adding a passkey: ask the creator Worker for options (through this page), let the browser make
+  // the passkey, then post its public part back in the form. Runs only when the button is pressed.
+  const form = document.querySelector<HTMLFormElement>('[data-passkey-form]');
+  const button = form?.querySelector<HTMLButtonElement>('[data-passkey-add]');
+  const status = form?.querySelector<HTMLElement>('[data-passkey-status]');
+  const fromB64 = (text: string) => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
+  const toB64 = (buffer: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(buffer))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+
+  if (form && button && status) {
+    if (!window.PublicKeyCredential) {
+      button.disabled = true;
+      status.textContent = 'This browser can’t make passkeys.';
+    }
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      status.textContent = 'Waiting for your device…';
+      try {
+        const ask = new FormData();
+        ask.set('_csrf', String(new FormData(form).get('_csrf')));
+        ask.set('do', 'passkey-options');
+        const response = await fetch(window.location.pathname, { method: 'POST', body: ask, credentials: 'same-origin' });
+        const options = await response.json();
+        if (options.reauth) { window.location.assign(options.reauth); return; }
+        if (!response.ok) throw new Error(options.error || 'The passkey request couldn’t start.');
+        const credential = await navigator.credentials.create({ publicKey: {
+          ...options,
+          challenge: fromB64(options.challenge),
+          user: { ...options.user, id: fromB64(options.user.id) },
+          excludeCredentials: options.excludeCredentials.map((item: { type: 'public-key'; id: string }) => ({ ...item, id: fromB64(item.id) }))
+        } }) as PublicKeyCredential;
+        const attestation = credential.response as AuthenticatorAttestationResponse;
+        const publicKey = attestation.getPublicKey();
+        if (!publicKey) throw new Error('This device didn’t share a public key the console can read.');
+        (form.elements.namedItem('answer') as HTMLInputElement).value = JSON.stringify({
+          rawId: toB64(credential.rawId),
+          publicKey: toB64(publicKey),
+          publicKeyAlgorithm: attestation.getPublicKeyAlgorithm(),
+          authenticatorData: toB64(attestation.getAuthenticatorData()),
+          clientDataJSON: toB64(attestation.clientDataJSON)
+        });
+        form.submit();
+      } catch (error) {
+        const failure = error as Error;
+        status.textContent = failure?.name === 'NotAllowedError' ? 'The passkey was cancelled or timed out.' : (failure?.message || 'The passkey couldn’t be made.');
+        button.disabled = false;
+      }
+    });
+  }
+</script>

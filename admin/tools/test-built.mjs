@@ -113,6 +113,9 @@ let deploys = deployFixtures();
 // The security watch's report (astro/worker/src/security-watch.js), and what Run now answers.
 let securityReport = null;
 let securityRun = { message: 'The watch is running. Reload in a minute for the new report.' };
+// The sign-in step (astro/worker/src/admin-mfa.js), as the backend's /mfa routes report it.
+let mfa = { required: false, switchedOff: false, broken: false, totp: null, passkeys: [], backupLeft: 0 };
+let mfaStale = false;
 // How /notify/clear answers: false makes it fail, as when the site Worker can't be asked.
 let notifyClears = true;
 const noticeFixtures = () => [
@@ -287,6 +290,17 @@ async function site(request) {
   if (route === 'POST /notify/secret') return answer({ ok: true, hint: 'discord.com · webhook …wxyz', signingSecret: body.rotate ? 'whsec-new-0123456789abcdef' : null });
   if (route === 'POST /notify/clear') return notifyClears ? answer({ ok: true }) : new WorkerResponse('down', { status: 500 });
   if (route === 'GET /security') return answer({ report: securityReport });
+  if (route === 'GET /mfa') return answer(mfa);
+  if (route.startsWith('POST /mfa/') && mfaStale) return answer({ error: 'stale_sign_in' }, 403);
+  if (route === 'POST /mfa/totp/start') return answer({ secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', uri: 'otpauth://totp/Sammy%20admin%3Afoulfoxhacks?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Sammy%20admin' });
+  if (route === 'POST /mfa/totp/confirm') {
+    if (body.code !== '123456') return answer({ error: 'That code didn’t match. Check the time on your phone and try the next code.' }, 400);
+    mfa = { ...mfa, required: true, totp: { addedAt: '2026-12-26T06:00:00Z' }, backupLeft: 10 };
+    return answer({ ok: true, codes: ['abcde-fghij', 'klmno-pqrst', 'uvwxy-z2345', 'aaaaa-bbbbb', 'ccccc-ddddd', 'eeeee-fffff', 'ggggg-hhhhh', 'iiiii-jjjjj', 'kkkkk-lllll', 'mmmmm-nnnnn'] });
+  }
+  if (route === 'POST /mfa/passkey/options') return answer({ challenge: 'Y2hhbGxlbmdl', rp: { id: 'akasammythepuppy.me', name: 'Sammy admin' }, user: { id: 'dXNlcg', name: 'foulfoxhacks', displayName: 'Sammy' }, pubKeyCredParams: [], excludeCredentials: [] });
+  if (route === 'POST /mfa/passkey/add') return body.answer ? answer({ ok: true, name: body.name || 'Passkey', codes: null }) : answer({ error: 'The browser’s answer couldn’t be read.' }, 400);
+  if (route === 'POST /mfa/totp/remove') { mfa = { ...mfa, totp: null, required: false }; return answer({ ok: true }); }
   if (route === 'POST /security/run') return securityRun.error ? answer(securityRun, 409) : answer(securityRun);
   if (route === 'GET /github-hook') return answer({ configured: hookMade, createdAt: hookMade ? '2026-12-04T15:00:00Z' : null, suffix: hookMade ? 'beef' : null, url: `${SITE}/api/hooks/github` });
   if (route === 'POST /github-hook/secret') { hookMade = true; return answer({ configured: true, suffix: 'beef', url: `${SITE}/api/hooks/github`, secret: 'gh-secret-0123456789abcdef0123456789abbeef' }); }
@@ -2326,6 +2340,60 @@ test('a backend refusal code or a site Worker error is never shown as the reason
   assert.match(text, /The site Worker couldn’t be reached, so nothing changed/);
   const integration = await post('/admin/integrations', { do: 'site-off', platform: 'bluesky', _csrf: ME().csrf }, ME(), { cookie: 'other=1' });
   assert.doesNotMatch(await integration.text(), /signed_out/);
+});
+
+test('Security sets up the sign-in step through the backend: a key once, codes once, a fresh sign-in for every change', async () => {
+  mfa = { required: false, switchedOff: false, broken: false, totp: null, passkeys: [], backupLeft: 0 };
+  let html = await (await get('/admin/security')).text();
+  assert.match(html, /Sign-in step/);
+  assert.match(html, /Off until you add one/);
+  assert.match(html, /Set up an authenticator app/);
+  assert.match(html, /data-passkey-add/);
+  assert.doesNotMatch(html, / style="/, 'no inline style attributes (AGENTS rule 28)');
+
+  calls.length = 0;
+  const started = await post('/admin/security', { do: 'totp-start', _csrf: ME().csrf });
+  html = await started.text();
+  assert.match(html, /JBSW Y3DP EHPK 3PXP/);
+  assert.match(html, /otpauth:\/\/totp\//);
+  assert.equal(calls.filter((call) => call.path === '/mfa/totp/start').length, 1);
+
+  const wrong = await post('/admin/security', { do: 'totp-confirm', code: '000000', _csrf: ME().csrf });
+  assert.equal(wrong.status, 400);
+  assert.match(await wrong.text(), /That code didn’t match/);
+  const confirmed = await post('/admin/security', { do: 'totp-confirm', code: '123456', _csrf: ME().csrf });
+  html = await confirmed.text();
+  assert.match(html, /Authenticator app added/);
+  assert.match(html, /abcde-fghij/);
+  assert.match(html, /aren’t shown again/);
+  assert.match(html, /<span class="tag ok"[^>]*>On<\/span>/);
+  assert.doesNotMatch(await (await get('/admin/security')).text(), /abcde-fghij/, 'codes are shown once');
+  const audited = await db.prepare("SELECT action, detail FROM audit_log WHERE action LIKE 'mfa.%' ORDER BY id DESC LIMIT 1").first();
+  assert.equal(audited?.action, 'mfa.totp.add');
+  assert.doesNotMatch(String(audited?.detail), /JBSW|abcde|123456/);
+
+  const options = await post('/admin/security', { do: 'passkey-options', _csrf: ME().csrf });
+  assert.equal(options.status, 200);
+  assert.match(options.headers.get('content-type'), /application\/json/);
+  assert.equal((await options.json()).rp.id, 'akasammythepuppy.me');
+  const added = await post('/admin/security', { do: 'passkey-add', name: 'Phone', answer: JSON.stringify({ rawId: 'x' }), _csrf: ME().csrf });
+  assert.match(await added.text(), /Passkey “Phone” added/);
+  const broken = await post('/admin/security', { do: 'passkey-add', name: 'Phone', answer: 'not json', _csrf: ME().csrf });
+  assert.equal(broken.status, 400);
+
+  mfaStale = true;
+  try {
+    const stale = await post('/admin/security', { do: 'totp-remove', _csrf: ME().csrf });
+    assert.equal(stale.status, 303);
+    assert.equal(stale.headers.get('location'), '/admin/reauth?next=%2Fadmin%2Fsecurity');
+    const staleOptions = await post('/admin/security', { do: 'passkey-options', _csrf: ME().csrf });
+    assert.equal(staleOptions.status, 403);
+    assert.equal((await staleOptions.json()).reauth, '/admin/reauth?next=%2Fadmin%2Fsecurity');
+  } finally {
+    mfaStale = false;
+  }
+  assert.equal((await post('/admin/security', { do: 'totp-start', _csrf: 'stolen' })).status, 403);
+  mfa = { required: false, switchedOff: false, broken: false, totp: null, passkeys: [], backupLeft: 0 };
 });
 
 test('Security shows the watch’s report by severity, runs it now with an audit entry, and says when it can’t', async () => {

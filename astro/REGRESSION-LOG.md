@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Console sign-in: second step (TOTP, passkeys, backup codes) — 2026-12-26
+
+- `worker/src/admin-mfa.js`: RFC 6238 TOTP (SHA-1, 30 s, ±1 step, a used step never matches again), WebAuthn with attestation `none` (the browser's SPKI public key; only authenticator data's fixed layout is parsed; ES256 and RS256; DER→raw for ECDSA; counter must rise), ten SHA-256-hashed backup codes. All sealed with `ADMIN_GRANT_KEY` in `ADMIN_GRANTS` under `mfa:factors`. An unreadable value counts as enrolled, so it never skips the step; `ADMIN_MFA_OFF=true` (dashboard only) is the way back in.
+- `admin-connections.js`: both provider callbacks go through `completeSignIn`. With a factor enrolled they set a signed 10-minute `admin_mfa` cookie instead of `admin_session` and send the browser to `/admin/verify` (drawn here, rule 32). Five failed tries per pending sign-in end it. `/mfa/*` backend routes for the console (rule 31), each change refused without a sign-in from the last 15 minutes.
+- Console: the "Sign-in step" panel on `/admin/security` (`components/SignInSteps.astro`, `lib/mfa.js`); no new route, so `CONSOLE_PATHS` and `permissions.js` are unchanged and no hand deploy is needed.
+- First admin `test:built`: 108 of 109. The panel's "On" tag carries Astro's scoping attribute, so `<span class="tag ok">On</span>` didn't match; the test now allows attributes. 109 pass. `test-admin-mfa.mjs` 5 of 5 first run; the flow test in `test-admin-connections.mjs` passed first run (90).
+
 ## Dashboard: failed jobs and the missing alert channel — 2026-12-26
 
 - Production D1: `automation_event_outbox` held 3,221 processed events while `notify_channels` and `notify_rules` were empty, so job-failure and outage alerts reached no one; the dashboard's attention list read neither `jobs.last_status` nor the channel count.

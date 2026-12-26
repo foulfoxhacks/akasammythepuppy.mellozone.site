@@ -8,14 +8,26 @@ import State from '../../components/State.astro';
 import { backendJson } from '../../lib/backend.js';
 import { when } from '../../lib/format.js';
 import { SEVERITIES, findingSeverity, severityCounts } from '../../lib/security.js';
+import SignInSteps from '../../components/SignInSteps.astro';
+import { MFA_ACTIONS, mfaChange } from '../../lib/mfa.js';
 
 const identity = Astro.locals.identity;
 let message = null;
 let error = null;
+// What the sign-in step panel shows once, right after a change: a new authenticator key, or codes.
+let shown = null;
 if (Astro.request.method === 'POST') {
   Astro.locals.audit = false;
   const form = await Astro.request.formData();
-  if (form.get('do') === 'run') {
+  const action = String(form.get('do') ?? '');
+  if (MFA_ACTIONS.has(action)) {
+    const result = await mfaChange(env, Astro.request, action, form);
+    if (result.redirect) return Astro.redirect(result.redirect, 303);
+    if (result.json) return new Response(JSON.stringify(result.json), { status: result.status ?? 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+    if (result.audit) Astro.locals.audit = result.audit;
+    ({ message = null, error = null, shown = null } = result);
+    if (result.status) Astro.response.status = result.status;
+  } else if (action === 'run') {
     try {
       message = (await backendJson(env, Astro.request, '/security/run', { method: 'POST', body: {} })).message;
       Astro.locals.audit = { action: 'security.run', target: 'security watch' };
@@ -28,6 +40,9 @@ if (Astro.request.method === 'POST') {
     Astro.response.status = 400;
   }
 }
+
+let factors = null;
+try { factors = await backendJson(env, Astro.request, '/mfa'); } catch {}
 
 let report = null;
 let unreadable = false;
@@ -52,6 +67,8 @@ const BAR = 220;
   </div>
   {error && <p class="notice bad" role="alert">{error}</p>}
   {message && <p class="notice" role="status">{message}</p>}
+
+  <SignInSteps factors={factors} shown={shown} csrf={identity.csrf} />
 
   {unreadable ? (
     <State kind="error" title="The report couldn’t be read" requestId={Astro.locals.requestId}><p>The site Worker didn’t answer. Reload the page in a minute.</p></State>

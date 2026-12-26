@@ -581,6 +581,17 @@
         "tools/test-autopost.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "console-second-step-never-skipped-once-enrolled",
+      "invariant": "Once an authenticator, passkey or backup code is enrolled, no provider sign-in issues admin_session before /admin/verify passes; an unreadable factor store still requires the step, a used TOTP step never matches again, backup codes work once, and five wrong tries end the pending sign-in.",
+      "regression": "A provider callback that issued the session directly, or a sealed factor value that failed to open and read as 'no factors', would silently bypass the second step.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-admin-mfa.mjs",
+        "tools/test-admin-connections.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

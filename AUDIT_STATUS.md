@@ -127,9 +127,10 @@ Sammy decides otherwise. What each would need:
   contrast checks run on save. Small to medium; no blocker beyond wanting it.
 - **Roles beyond Owner**: the permission grammar and route map already exist, so adding a role is
   data, not rework. Needs a second person to exist, then invitations and a sign-in allow-list.
-- **Console second factor**: sign-in is delegated to GitHub, Discord and Google, whose own MFA
-  applies, and key changes need a fresh sign-in (step-up). A console factor would mean WebAuthn
-  in the creator Worker's sign-in pages. Medium; needs a decision on whether the providers' MFA is enough.
+- **Console second factor**: built 2026-12-26 (Sammy chose "both, you choose each time"). After
+  the provider sign-in, an authenticator code, a passkey or a backup code (worker/src/admin-mfa.js,
+  `/admin/verify`); enrolment on the console's Security page. Off until Sammy enrols a factor;
+  `ADMIN_MFA_OFF=true` on the Worker is the recovery switch.
 - **Multi-platform publishing**: Bluesky autopost works; TikTok posting waits on TikTok's audit;
   Instagram and Facebook publishing need Meta app review and publishing permissions. Each platform
   is its own approval process outside the code.

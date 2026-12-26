@@ -68,3 +68,39 @@ test('the content collector uses pushed posts when there is no Reddit token', as
   assert.deepEqual(samples.map((sample) => [sample.id, sample.url, sample.metrics.score, sample.metrics.comments]), [['t3_abc123', `https://www.reddit.com${good.permalink}`, 12, 3]]);
   assert.equal(contentCollectors({}, {}, fetch).reddit, null, 'nothing pushed and no token: no Reddit collector');
 });
+
+test('autopost queues Reddit posts for the app, which collects them and reports each address or failure into the log', async () => {
+  const { OUTBOX_PATH, DONE_PATH, REDDIT_OUTBOX_KEY, REDDIT_LAST_POLL_KEY, redditOutbox, redditOutboxDone, redditAppCheck, redditTitle } = await import('../worker/src/reddit-push.js');
+  const { SENDERS, testPlatform } = await import('../worker/src/autopost.js');
+  const updates = [];
+  const env = {REDDIT_PUSH_SECRET: SECRET, FEEDS: kv(), DB: {prepare: (sql) => ({bind: (...values) => ({run: async () => { updates.push({sql, values}); }})})}};
+  const signed = async (handler, path, payload, timestamp) => {
+    const body = JSON.stringify(payload);
+    return handler(new Request(`https://akasammythepuppy.me${path}`, {method: 'POST', headers: {'x-reddit-push-timestamp': String(timestamp), 'x-reddit-push-signature': await signPush(SECRET, String(timestamp), body)}, body}), env, NOW);
+  };
+  assert.equal(await SENDERS.reddit.ready(env), true);
+  assert.equal(await SENDERS.reddit.ready({FEEDS: kv()}), false, 'no secret, not ready');
+  assert.equal(await SENDERS.reddit.send(env, {id: 'mon-night', text: 'goodnight pack\nsecond line', tags: ['furry']}, {}), '');
+  await SENDERS.reddit.send(env, {id: 'mon-night', text: 'goodnight pack', tags: []}, {});
+  assert.deepEqual(JSON.parse(env.FEEDS.store.get(REDDIT_OUTBOX_KEY)), [{id: 'mon-night', title: 'goodnight pack', text: 'goodnight pack\nsecond line\n\n#furry'}], 'queued once, titled by its first line');
+  assert.equal(redditTitle('x'.repeat(400)).length, 300);
+  assert.equal((await testPlatform(env, 'reddit', 'check', {now: NOW})).ok, false, 'the app has never collected');
+  assert.equal((await signed(redditOutbox, OUTBOX_PATH, {username: 'someone'}, NOW)).status, 400);
+  const collected = await signed(redditOutbox, OUTBOX_PATH, {username: 'luvzfurrz01998'}, NOW);
+  assert.deepEqual((await collected.json()).posts.map((post) => post.id), ['mon-night']);
+  assert.equal(env.FEEDS.store.get(REDDIT_LAST_POLL_KEY), new Date(NOW).toISOString());
+  assert.equal(await redditAppCheck(env, NOW + 3 * 60000), 'The Reddit app collected posts 3 minutes ago.');
+  await assert.rejects(redditAppCheck(env, NOW + 20 * 60000), /20 minutes ago/);
+  assert.equal((await signed(redditOutbox, OUTBOX_PATH, {username: 'luvzfurrz01998'}, NOW)).status, 409, 'replayed');
+  await SENDERS.reddit.send(env, {id: 'tue-night', text: 'second', tags: []}, {});
+  const done = await signed(redditOutboxDone, DONE_PATH, {username: 'luvzfurrz01998', results: [
+    {id: 'mon-night', url: 'https://www.reddit.com/r/AkaSammy/comments/abc123/goodnight_pack/'},
+    {id: 'tue-night', url: 'https://evil.example/r/x/comments/1/'}
+  ]}, NOW + 1);
+  assert.deepEqual(await done.json(), {ok: true, recorded: 2});
+  assert.deepEqual(JSON.parse(env.FEEDS.store.get(REDDIT_OUTBOX_KEY)), [], 'both leave the queue');
+  assert.match(updates[0].sql, /status = 'sent', url = \?/);
+  assert.equal(updates[0].values[0], 'https://www.reddit.com/r/AkaSammy/comments/abc123/goodnight_pack/');
+  assert.match(updates[1].sql, /status = 'failed'/);
+  assert.equal(updates[1].values[0], 'Reddit: Reddit gave no post address', 'an address off reddit.com is not recorded');
+});

@@ -4,7 +4,7 @@
 
 import { zonedInstant } from './notify-schedules.js';
 
-export const PLATFORMS = ['bluesky', 'x', 'tiktok', 'discord', 'telegram'];
+export const PLATFORMS = ['bluesky', 'x', 'tiktok', 'discord', 'telegram', 'reddit'];
 /** The daily posting times the console starts from (New York time); Sammy can change them there. */
 export const DEFAULT_SLOTS = ['09:00', '12:00', '15:00', '18:00'];
 const SLOT = /^([01]\d|2[0-3]):([0-5]\d)$/;

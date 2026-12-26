@@ -38,6 +38,7 @@
 import { readKey } from './admin-keys.js';
 import { DEFAULT_OPTIONS, DEFAULT_SLOTS, PLATFORMS, TEST_POST, URL_PATTERN, cardUrl, checkOptions, checkSlots, composeText, localInstant, weekdayOf } from './autopost-rules.js';
 import { usableGrant } from './admin-connections.js';
+import { queueRedditPost, redditAppCheck } from './reddit-push.js';
 import { AUTOPOST_WEEKS } from './generated/autopost-queue.js';
 
 // The defaults for the console's posting rules (DEFAULT_OPTIONS in autopost-rules.js), which can change them.
@@ -310,7 +311,9 @@ export const SENDERS = {
   x: {ready: async (env) => Boolean(await xCredentials(env)), send: sendX, check: checkX},
   tiktok: {ready: async (env) => Boolean(await tiktokGrant(env)), send: sendTikTok, check: checkTikTok},
   discord: {ready: async (env) => Boolean(await readKey(env, 'DISCORD_AUTOPOST_WEBHOOK')), send: sendDiscord, check: checkDiscord},
-  telegram: {ready: async (env) => Boolean(await telegramCredentials(env)), send: sendTelegram, check: checkTelegram}
+  telegram: {ready: async (env) => Boolean(await telegramCredentials(env)), send: sendTelegram, check: checkTelegram},
+  // Queued for the Reddit app, which posts it as Sammy within five minutes (reddit-push.js).
+  reddit: {ready: async (env) => Boolean(await readKey(env, 'REDDIT_PUSH_SECRET')), send: async (env, post) => queueRedditPost(env, post, composeText(post)), check: async (env, {now}) => redditAppCheck(env, now)}
 };
 
 /**

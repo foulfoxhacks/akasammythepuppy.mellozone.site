@@ -679,6 +679,8 @@ test('Autopost checks or test-posts each platform, and edits a week as JSON', as
   const page = await (await get('/admin/autopost')).text();
   assert.match(page, /Test the connections/);
   assert.match(page, /name="platform" value="x"[\s\S]*?value="test-check" class="ghost" disabled/, 'no keys, no test');
+  assert.match(page, /Needs REDDIT_PUSH_SECRET and the Reddit app/, 'Reddit is an autopost platform, waiting for its app');
+  assert.match(page, /name="platform" value="reddit"/);
   calls.length = 0;
   const checked = await (await post('/admin/autopost', { do: 'test-check', platform: 'discord', _csrf: ME().csrf })).text();
   assert.match(checked, /<strong>Discord, check:<\/strong> worked\. Webhook “Sammy autopost” is live\./);

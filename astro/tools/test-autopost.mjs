@@ -186,7 +186,7 @@ test('the queue tool reads and checks every week file, and the committed bundle 
 });
 
 test('TikTok posts go out as photo cards from their own connection, never the read connection', async () => {
-  assert.deepEqual(Object.keys(SENDERS), ['bluesky', 'x', 'tiktok', 'discord', 'telegram']);
+  assert.deepEqual(Object.keys(SENDERS), ['bluesky', 'x', 'tiktok', 'discord', 'telegram', 'reddit']);
   assert.deepEqual(CONNECTIONS.tiktokpost.scopes, ['user.info.basic', 'video.publish']);
   assert.ok(!CONNECTIONS.tiktok.scopes.includes('video.publish'), 'the read connection must not ask for posting');
   assert.notEqual(CONNECTIONS.tiktokpost.clientIdVar, CONNECTIONS.tiktok.clientIdVar);

@@ -128,7 +128,7 @@ const hasWeek = (week) => opened && data.weeks.some((item) => item.week === week
               {Object.entries(LABELS).map(([name, label]) => (
                 <label class="check">
                   <input type="checkbox" name={`on-${name}`} value="1" checked={!off.has(name)} /> {label}
-                  {ready[name] ? <span class="tag ok">Ready</span> : <span class="tag warn">{name === 'tiktok' ? 'Needs the TikTok posting connection' : 'Needs keys'}</span>}
+                  {ready[name] ? <span class="tag ok">Ready</span> : <span class="tag warn">{name === 'tiktok' ? 'Needs the TikTok posting connection' : name === 'reddit' ? 'Needs REDDIT_PUSH_SECRET and the Reddit app' : 'Needs keys'}</span>}
                 </label>
               ))}
             </fieldset>
@@ -168,6 +168,7 @@ const hasWeek = (week) => opened && data.weeks.some((item) => item.week === week
         <div class="actions"><button type="submit" name="do" value="options">Save rules</button></div>
       </form>
       {!ready.bluesky && <p class="sub">Bluesky needs its app password on the <a href="/admin/keys">Keys page</a>, under Autopost. X needs four OAuth keys there and an API plan that allows posting.</p>}
+      <p class="sub">Reddit posts go through Sammy’s Reddit app (sammy-autopost): it collects them every five minutes and posts each one as Sammy in its subreddit, so a Reddit post goes out up to five minutes after its time. Its Check says when the app last collected.</p>
     </section>
   )}
 

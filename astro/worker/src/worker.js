@@ -13,7 +13,7 @@ import { managedRedirect } from './redirects.js';
 import { hasSitePass, isMaintainedPath, maintenanceActive, maintenanceNoticePlan, maintenanceResponse } from './maintenance.js';
 import { reportRequest } from './report.js';
 import { boopRequest } from './boop.js';
-import { PUSH_PATH, redditPush } from './reddit-push.js';
+import { DONE_PATH, OUTBOX_PATH, PUSH_PATH, redditOutbox, redditOutboxDone, redditPush } from './reddit-push.js';
 import { guestbookRequest } from './guestbook.js';
 import { formsRequest } from './forms.js';
 import { alertsRequest } from './live-alerts.js';
@@ -360,6 +360,13 @@ export default withSentry(sentryOptions, {
     // Sammy's Reddit posts, pushed by the Devvit app (reddit-push.js).
     if (url.pathname === PUSH_PATH) {
       return redditPush(request, env);
+    }
+    // Autopost's Reddit queue, collected and reported on by the same app.
+    if (url.pathname === OUTBOX_PATH) {
+      return redditOutbox(request, env);
+    }
+    if (url.pathname === DONE_PATH) {
+      return redditOutboxDone(request, env);
     }
     if (url.pathname === '/api/alerts' || url.pathname.startsWith('/api/alerts/')) {
       return alertsRequest(request, env);

@@ -69,27 +69,114 @@ export function cleanPost(post) {
   };
 }
 
-/** Handles POST /api/reddit/push. */
-export async function redditPush(request, env, now = Date.now()) {
-  if (request.method !== 'POST') return json({error: 'method_not_allowed'}, 405);
+// Every request from the app is a signed POST: checked here before anything is read from it. Each path
+// keeps its own last accepted timestamp, so a captured request can't be replayed on it.
+async function signedBody(request, env, now, lastKey) {
+  if (request.method !== 'POST') return {response: json({error: 'method_not_allowed'}, 405)};
   const secret = await readKey(env, 'REDDIT_PUSH_SECRET');
-  if (!secret || !env.FEEDS) return json({error: 'not_configured'}, 503);
+  if (!secret || !env.FEEDS) return {response: json({error: 'not_configured'}, 503)};
   const timestamp = String(request.headers.get('x-reddit-push-timestamp') ?? '');
   const signature = String(request.headers.get('x-reddit-push-signature') ?? '').toLowerCase();
-  if (!/^\d{13}$/.test(timestamp) || Math.abs(now - Number(timestamp)) > SKEW_MS) return json({error: 'stale'}, 401);
-  if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) return json({error: 'too_large'}, 413);
+  if (!/^\d{13}$/.test(timestamp) || Math.abs(now - Number(timestamp)) > SKEW_MS) return {response: json({error: 'stale'}, 401)};
+  if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) return {response: json({error: 'too_large'}, 413)};
   const body = await request.text();
-  if (encoder.encode(body).length > MAX_BODY_BYTES) return json({error: 'too_large'}, 413);
-  if (!await verify(secret, timestamp, body, signature)) return json({error: 'bad_signature'}, 401);
-  const last = Number(await env.FEEDS.get(REDDIT_LAST_PUSH_KEY) ?? 0);
-  if (Number(timestamp) <= last) return json({error: 'replayed'}, 409);
+  if (encoder.encode(body).length > MAX_BODY_BYTES) return {response: json({error: 'too_large'}, 413)};
+  if (!await verify(secret, timestamp, body, signature)) return {response: json({error: 'bad_signature'}, 401)};
+  const last = Number(await env.FEEDS.get(lastKey) ?? 0);
+  if (Number(timestamp) <= last) return {response: json({error: 'replayed'}, 409)};
   let data;
-  try { data = JSON.parse(body); } catch { return json({error: 'bad_json'}, 400); }
-  if (String(data?.username ?? '').toLowerCase() !== REDDIT_USER || !Array.isArray(data.posts) || data.posts.length > MAX_POSTS) return json({error: 'bad_payload'}, 400);
+  try { data = JSON.parse(body); } catch { return {response: json({error: 'bad_json'}, 400)}; }
+  if (String(data?.username ?? '').toLowerCase() !== REDDIT_USER) return {response: json({error: 'bad_payload'}, 400)};
+  // The timestamp counts as used only once the request is accepted, so a refused one can be resent.
+  return {data, accept: () => env.FEEDS.put(lastKey, timestamp)};
+}
+
+/** Handles POST /api/reddit/push. */
+export async function redditPush(request, env, now = Date.now()) {
+  const {response, data, accept} = await signedBody(request, env, now, REDDIT_LAST_PUSH_KEY);
+  if (response) return response;
+  if (!Array.isArray(data.posts) || data.posts.length > MAX_POSTS) return json({error: 'bad_payload'}, 400);
+  await accept();
   const posts = data.posts.map(cleanPost).filter(Boolean);
-  await env.FEEDS.put(REDDIT_LAST_PUSH_KEY, timestamp);
   await env.FEEDS.put(REDDIT_POSTS_KEY, JSON.stringify({receivedAt: new Date(now).toISOString(), posts}));
   return json({ok: true, kept: posts.length, dropped: data.posts.length - posts.length}, 200);
+}
+
+// ---------------------------------------------------------------------------- autopost to Reddit
+// Autopost can't reach Reddit itself, so a due Reddit post waits in REDDIT_OUTBOX_KEY. The app collects
+// the queue every five minutes (POST /api/reddit/outbox), posts each one as Sammy, and reports back
+// (POST /api/reddit/outbox/done), which records the post's address, or the error, in autopost_log.
+
+export const OUTBOX_PATH = '/api/reddit/outbox';
+export const DONE_PATH = '/api/reddit/outbox/done';
+export const REDDIT_OUTBOX_KEY = 'reddit:outbox';
+export const REDDIT_LAST_POLL_KEY = 'reddit:last-poll';
+export const MAX_OUTBOX = 25;
+export const POLL_FRESH_MS = 15 * 60 * 1000;
+const REDDIT_URL = /^https:\/\/(www\.)?reddit\.com\/r\/[A-Za-z0-9_]{1,40}\/comments\/[a-z0-9]{1,12}\/[^\s]*$/;
+
+async function readOutbox(env) {
+  try { const list = JSON.parse(await env.FEEDS.get(REDDIT_OUTBOX_KEY) ?? '[]'); return Array.isArray(list) ? list : []; } catch { return []; }
+}
+
+/** A Reddit post's title: its first line, at most 300 characters (Reddit's limit). */
+export function redditTitle(text) {
+  const first = String(text ?? '').split('\n').map((line) => line.trim()).find(Boolean) ?? 'Post';
+  const chars = [...first];
+  return chars.length <= 300 ? first : `${chars.slice(0, 299).join('').trimEnd()}…`;
+}
+
+/** Autopost's Reddit sender: queues the post for the app. Returns '' (the address comes later). */
+export async function queueRedditPost(env, post, body) {
+  const outbox = await readOutbox(env);
+  if (!outbox.some((item) => item.id === post.id)) {
+    if (outbox.length >= MAX_OUTBOX) throw new Error('The Reddit queue is full: the Reddit app hasn’t collected posts lately.');
+    outbox.push({id: post.id, title: redditTitle(post.text), text: body});
+    await env.FEEDS.put(REDDIT_OUTBOX_KEY, JSON.stringify(outbox));
+  }
+  return '';
+}
+
+/** Autopost's Reddit check: whether the app has collected the queue in the last 15 minutes. */
+export async function redditAppCheck(env, now = Date.now()) {
+  const last = Date.parse(await env.FEEDS?.get(REDDIT_LAST_POLL_KEY) ?? '');
+  if (!Number.isFinite(last)) throw new Error('The Reddit app has never collected posts: upload it, install it and set its pushSecret.');
+  const minutes = Math.round((now - last) / 60000);
+  if (now - last > POLL_FRESH_MS) throw new Error(`The Reddit app last collected posts ${minutes} minutes ago, so it may be stopped.`);
+  return `The Reddit app collected posts ${minutes <= 1 ? 'in the last minute' : `${minutes} minutes ago`}.`;
+}
+
+/** Handles POST /api/reddit/outbox: the posts waiting for Reddit. */
+export async function redditOutbox(request, env, now = Date.now()) {
+  const {response, accept} = await signedBody(request, env, now, 'reddit:last:outbox');
+  if (response) return response;
+  await accept();
+  await env.FEEDS.put(REDDIT_LAST_POLL_KEY, new Date(now).toISOString());
+  return json({posts: await readOutbox(env)}, 200);
+}
+
+/** Handles POST /api/reddit/outbox/done: what the app posted, or why it couldn't. */
+export async function redditOutboxDone(request, env, now = Date.now()) {
+  const {response, data, accept} = await signedBody(request, env, now, 'reddit:last:done');
+  if (response) return response;
+  if (!Array.isArray(data.results) || data.results.length > MAX_OUTBOX) return json({error: 'bad_payload'}, 400);
+  await accept();
+  const done = new Map(data.results.filter((item) => typeof item?.id === 'string').map((item) => [item.id, item]));
+  const outbox = await readOutbox(env);
+  await env.FEEDS.put(REDDIT_OUTBOX_KEY, JSON.stringify(outbox.filter((item) => !done.has(item.id))));
+  let recorded = 0;
+  for (const item of outbox.filter((entry) => done.has(entry.id)).map((entry) => done.get(entry.id))) {
+    const url = typeof item.url === 'string' && REDDIT_URL.test(item.url) ? item.url : null;
+    const failure = url ? null : String(item.error ?? 'Reddit gave no post address').replace(/\s+/g, ' ').slice(0, 200);
+    if (env.DB) {
+      await env.DB.prepare(url
+        ? `UPDATE autopost_log SET status = 'sent', url = ?, detail = NULL, updated_at = ? WHERE post_id = ? AND platform = 'reddit'`
+        : `UPDATE autopost_log SET status = 'failed', detail = ?, updated_at = ? WHERE post_id = ? AND platform = 'reddit'`)
+        .bind(url ?? `Reddit: ${failure}`, new Date(now).toISOString(), item.id).run();
+    }
+    recorded += 1;
+  }
+  return json({ok: true, recorded}, 200);
 }
 
 /** The last push, or null when the app has never pushed. */

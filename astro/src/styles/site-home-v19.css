@@ -447,11 +447,16 @@ main [id] {
   font-weight: 800;
   letter-spacing: .025em;
 }
+/* The title is set in the visitor's system font, so its width differs by platform: Segoe UI on
+   Windows sets heavy capitals wider than a digit, and a limit in ch ("8.5ch") broke "Sammy The"
+   onto two lines there, four lines in all. A limit in em is the same share of the type everywhere.
+   Sizing by width alone also pushed the introduction and buttons below the first screen in a
+   browser window shorter than it is wide, so the size is capped by the window's height too. */
 .hero-content h1 {
-  max-width: 8.5ch;
+  max-width: min(6.4em, 100%);
   margin: 0;
   color: #fff;
-  font-size: clamp(4rem, 8.9vw, 8.9rem);
+  font-size: clamp(3.2rem, min(8.9vw, 11.5svh), 8.9rem);
   font-weight: 950;
   line-height: .82;
   letter-spacing: -.075em;

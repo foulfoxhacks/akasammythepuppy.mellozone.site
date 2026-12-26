@@ -16,7 +16,7 @@ body>:where(header,main,footer){max-width:100%}
 :where(.brand,.brand-copy,.site-nav,.site-nav ul,.site-nav li,.scene-copy,.feed-heading,.social-rail,.social-feed-grid,.social-feed-grid-inner,.social-feed-card,.feed-card-body,.platform-feed-directory,.platform-feed-panel,.platform-feed-header,.platform-feed-identity,.platform-feed-identity>span,.carousel-track,.content-list,.content-card,.content-body,.footer-links){min-width:0;max-width:100%}
 :where(.hero-content,.scene-copy,.links-content,.feed-heading,.page-hero-inner,.about-v11-content,.schedule-hero-inner,.connect-v13-hero-copy,.live-status-copy,.content-card,.content-article) :where(h1,h2,h3){max-width:100%;overflow-wrap:break-word}
 :where(.social-rail a,.feed-source-links a,.social-feed-card,.platform-feed-header>a,.footer-links a){min-width:0;max-width:100%}
-.hero-content h1{max-width:min(9ch,100%)}
+.hero-content h1{max-width:min(6.4em,100%)}
 .feed-card-title{overflow-wrap:anywhere}
 .feed-card-meta{flex-wrap:wrap}
 .creator-home .feed-shell{padding-block-end:clamp(2.5rem,4vw,4rem)}

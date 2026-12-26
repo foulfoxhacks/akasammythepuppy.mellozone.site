@@ -1,5 +1,10 @@
 # Screaming Frog follow-up regression log
 
+## Home title sizing and GitHub sign-in 429 — 2026-12-26
+
+- Reported by Sammy, with a screenshot on Windows at 1913 px wide: the home title ran to four lines and the introduction was cut off at the bottom of the first screen. Cause: the title was sized by width only (`clamp(4rem, 8.9vw, 8.9rem)`) and limited to `9ch` (`src/lib/layout-safety.ts`, overriding `8.5ch` in `site-home-v19.css`). In Segoe UI heavy capitals are wider than a digit, so "Sammy The" broke. Fix: `font-size: clamp(3.2rem, min(8.9vw, 11.5svh), 8.9rem)` and `max-width: min(6.4em, 100%)` in both places. Measured on the preview: buttons below the first screen at 1440×760, 1366×650 and 1280×620 before; after, all fit except 1280×620, which is 14 px short. 2560 and 3440 px unchanged. Segoe UI isn't available on the build machine, so the Windows rendering is reasoned, not measured.
+- Reported by Sammy: sign-in failed with "GitHub answered with HTTP 429 instead of a token." GitHub's token endpoint rate-limits by network, and the Worker shares Cloudflare's. Fix: `githubToken` tries once more after `Retry-After`, capped at 3 s, and a second 429 shows `rate_limited` with a plain explanation. Test added in `tools/test-admin-connections.mjs` (89 pass).
+
 ## Performance baseline and build cache — 2026-12-26
 
 - Measured: 21 routes × mobile/desktop × cold/warm on the local preview (`tools/measure-routes.mjs`), and the build step by step (`tools/profile-build.mjs`). Data and reports in `docs/performance/`.

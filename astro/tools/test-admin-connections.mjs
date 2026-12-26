@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import worker from '../worker/src/worker.js';
-import { PLATFORMS } from '../worker/src/admin-connections.js';
+import { PLATFORMS, githubToken, TOKEN_RETRY_MAX_MS } from '../worker/src/admin-connections.js';
 import { seal } from '../worker/src/sealed.js';
 
 const SITE = 'https://akasammythepuppy.me';
@@ -2065,4 +2065,27 @@ test('taxonomy mutations use the reviewed Git file and preserve IDs on rename', 
     assert.equal((await change({},{id:'stories',sha:'sha-2',action:'delete'})).status,409);
     assert.equal(github.calls.filter((call) => call.method === 'PUT').length,2);
   } finally { github.restore(); }
+});
+
+test('a 429 from GitHub\'s token endpoint is tried once more after a short wait, then explained', async () => {
+  const env = {ADMIN_GITHUB_CLIENT_ID: 'id', ADMIN_GITHUB_CLIENT_SECRET: 'gh-secret'};
+  const limited = () => new Response('{}', {status: 429, headers: {'content-type': 'application/json', 'retry-after': '60'}});
+  const waits = [];
+  const sleep = async (ms) => { waits.push(ms); };
+
+  let calls = 0;
+  const recovered = await githubToken(env, 'abc', 'https://example.test/admin/callback', {sleep, fetchImpl: async () => (++calls === 1 ? limited() : new Response(JSON.stringify({access_token: 'gh-token'}), {headers: {'content-type': 'application/json'}}))});
+  assert.equal(recovered.access_token, 'gh-token');
+  assert.equal(calls, 2);
+  assert.deepEqual(waits, [TOKEN_RETRY_MAX_MS], 'a long Retry-After is capped so the callback stays quick');
+
+  calls = 0;
+  const stillLimited = await githubToken(env, 'abc', 'https://example.test/admin/callback', {sleep, fetchImpl: async () => { calls += 1; return limited(); }});
+  assert.equal(calls, 2, 'only one retry');
+  assert.equal(stillLimited.error, 'rate_limited');
+
+  const {status, body} = await callbackWith(limited);
+  assert.equal(status, 400);
+  assert.match(body, /limiting sign-ins/);
+  assert.match(body, /<code>rate_limited<\/code>, HTTP 429/);
 });

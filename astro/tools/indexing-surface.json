@@ -2657,6 +2657,41 @@
           "WebSite"
         ]
       },
+      "/changelog/hero-sizing-and-sign-in/": {
+        "title": "Home title sized for every screen, and sign-in retries",
+        "description": "The home page title now fits shorter windows and sets the same on Windows, and the admin sign-in tries again once when GitHub briefly limits it.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/hero-sizing-and-sign-in/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/hero-sizing-and-sign-in/ [en-US]",
+          "https://akasammythepuppy.me/changelog/hero-sizing-and-sign-in/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/hero-sizing-and-sign-in/",
+        "ogTitle": "Home title sized for every screen, and sign-in retries",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/home-page-flow/": {
         "title": "A home page that flows | Sammy The Femboy Puppy",
         "description": "The home page drops its full-screen scenes for even spacing, moves the latest content up, and ends with links to where to go next.",
@@ -12769,6 +12804,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/headings-fit-every-font/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/hero-sizing-and-sign-in/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

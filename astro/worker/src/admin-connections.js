@@ -1571,18 +1571,29 @@ const SIGN_IN_HINTS = {
   redirect_uri_mismatch: 'The callback address doesn’t match the GitHub app’s settings.',
   timed_out: 'GitHub took too long to answer.',
   unreachable: 'The site couldn’t reach GitHub.',
-  not_json: 'GitHub answered with something other than a token.'
+  not_json: 'GitHub answered with something other than a token.',
+  rate_limited: 'GitHub is limiting sign-ins from this site’s network for a moment. Wait a minute, then start again.'
 };
+
+// GitHub's token endpoint answers 429 when too many requests come from one network, and a Worker
+// shares Cloudflare's. A 429 doesn't use up the sign-in code, so one more try after a short wait
+// usually gets the token; a second 429 is shown as rate_limited.
+export const TOKEN_RETRY_MAX_MS = 3000;
+function retryDelay(response) {
+  const seconds = Number(response.headers.get('retry-after'));
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, TOKEN_RETRY_MAX_MS) : 1500;
+}
 
 /**
  * Trades the sign-in code for a token. Whatever happens, the answer says why there's no token:
  * GitHub's own error code, the HTTP status of a reply that wasn't JSON, or that GitHub couldn't
  * be reached. None of that is a credential.
  */
-async function githubToken(env, code, redirectUri) {
+export async function githubToken(env, code, redirectUri, {fetchImpl = fetch, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))} = {}) {
   let response;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
   try {
-    response = await fetch('https://github.com/login/oauth/access_token', {
+    response = await fetchImpl('https://github.com/login/oauth/access_token', {
       method: 'POST',
       headers: {'content-type': 'application/x-www-form-urlencoded', accept: 'application/json', 'user-agent': GITHUB_USER_AGENT},
       body: new URLSearchParams({
@@ -1596,6 +1607,10 @@ async function githubToken(env, code, redirectUri) {
   } catch (error) {
     return {error: error?.name === 'TimeoutError' ? 'timed_out' : 'unreachable'};
   }
+  if (response.status !== 429) break;
+  if (attempt === 0) await sleep(retryDelay(response));
+  }
+  if (response.status === 429) return {status: 429, error: 'rate_limited'};
   const text = await response.text().catch(() => '');
   try {
     return {status: response.ok ? undefined : response.status, ...JSON.parse(text)};

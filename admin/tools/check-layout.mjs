@@ -22,7 +22,7 @@ const now = Math.floor(Date.now() / 1000);
 const identity = encodeIdentity({ login: 'layout-check', via: 'github', sid: 'layout-check', csrf: 'layout-check', authAt: now, exp: now + 3600 });
 
 // Every page in the navigation, plus the forms its actions open.
-const FORMS = ['/admin/content/new?collection=blog', '/admin/forms/new', '/admin/status/monitors/new', '/admin/webhooks/channels/new', '/admin/content/tags', '/admin/content/taxonomy', '/admin/media/orphans', '/admin/media/settings', '/admin/inbox/settings', '/admin/forms/blocklists', '/admin/records/identity', '/admin/records/projects'];
+const FORMS = ['/admin/content/new?collection=blog', '/admin/forms/new', '/admin/status/monitors/new', '/admin/webhooks/channels/new', '/admin/content/tags', '/admin/content/taxonomy', '/admin/media/orphans', '/admin/media/settings', '/admin/inbox/settings', '/admin/forms/blocklists', '/admin/records/identity', '/admin/records/projects', '/admin/autopost/2027-01-04'];
 const routes = [...new Set([...GROUPS.flatMap((group) => group.items.map((item) => item.href)), ...FORMS])];
 
 const browser = await chromium.launch();

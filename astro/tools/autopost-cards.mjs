@@ -13,6 +13,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readWeeks } from './autopost-queue.mjs';
+import { cardName } from '../worker/src/autopost-rules.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CARDS_DIR = path.join(ROOT, 'public', 'autopost');
@@ -21,7 +22,7 @@ const HEIGHT = 1920;
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export const tiktokPosts = (weeks) => weeks.flatMap((week) => week.posts.filter((post) => (post.platforms ?? week.platforms ?? ['bluesky']).includes('tiktok')));
-export const cardFile = (id) => path.join(CARDS_DIR, `${id}.jpg`);
+export const cardFile = (post) => path.join(CARDS_DIR, cardName(post));
 
 /** Draws one card: the post's text centred on a dark purple-to-pink gradient, handle at the foot. */
 export async function drawCard(post) {
@@ -48,17 +49,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const posts = tiktokPosts(weeks);
   const missing = [];
   for (const post of posts) {
-    try { await fs.access(cardFile(post.id)); } catch { missing.push(post); }
+    try { await fs.access(cardFile(post)); } catch { missing.push(post); }
   }
   if (process.argv.includes('--check')) {
-    if (missing.length) {
-      console.error(`[autopost-cards] no card for ${missing.map((post) => post.id).join(', ')}; run node tools/autopost-cards.mjs`);
-      process.exit(1);
-    }
-    console.log(`[autopost-cards] ${posts.length} TikTok card${posts.length === 1 ? '' : 's'} present`);
+    // A week changed in the console has no card for a new or edited TikTok post: the build draws it
+    // (prebuild) before the site deploys, so this only reports it. Run the tool and commit the card
+    // to review it first.
+    if (missing.length) console.log(`[autopost-cards] the build will draw ${missing.length} card${missing.length === 1 ? '' : 's'}: ${missing.map((post) => post.id).join(', ')}`);
+    else console.log(`[autopost-cards] ${posts.length} TikTok card${posts.length === 1 ? '' : 's'} present`);
   } else {
     await fs.mkdir(CARDS_DIR, {recursive: true});
-    for (const post of missing) await fs.writeFile(cardFile(post.id), await drawCard(post));
+    for (const post of missing) await fs.writeFile(cardFile(post), await drawCard(post));
     console.log(`[autopost-cards] ${posts.length} TikTok cards, ${missing.length} drawn`);
   }
 }

@@ -23,7 +23,7 @@ walk(PAGES);
 
 const routeOf = (file) => `/${path.relative(PAGES, file).replace(/\\/g, '/').replace(/\.astro$/, '').replace(/(^|\/)index$/, '')}`;
 // Sample values for a [parameter], so a pattern written for real addresses can be tried.
-const SAMPLES = ['contact', 'a'.repeat(64), 'projects', '1', 'betteryts', '00000000-0000-0000-0000-000000000000'];
+const SAMPLES = ['contact', 'a'.repeat(64), 'projects', '1', 'betteryts', '00000000-0000-0000-0000-000000000000', '2027-01-04'];
 const variants = (address) => (address.includes('[') ? SAMPLES.map((sample) => address.replace(/\[[^\]]+\]/g, sample)) : [address]);
 // The page that answers an address: a file named for it, or one with a [parameter] in its place.
 const pageFor = (address) => {

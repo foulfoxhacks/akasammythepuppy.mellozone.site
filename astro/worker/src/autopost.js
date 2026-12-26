@@ -32,7 +32,7 @@
 // AUTOPOST_PAUSED=true on the Worker, or the console key autopost:paused in FEEDS, stops sending.
 
 import { readKey } from './admin-keys.js';
-import { PLATFORMS, URL_PATTERN, cardUrl, composeText, localInstant } from './autopost-rules.js';
+import { DEFAULT_SLOTS, PLATFORMS, URL_PATTERN, cardUrl, checkSlots, composeText, localInstant } from './autopost-rules.js';
 import { usableGrant } from './admin-connections.js';
 import { AUTOPOST_WEEKS } from './generated/autopost-queue.js';
 
@@ -41,6 +41,9 @@ export const MAX_PER_RUN = 2;
 export const MAX_ATTEMPTS = 3;
 export const RETRY_AFTER_MS = 20 * 60000;
 export const PAUSE_KEY = 'autopost:paused';
+// Set from the console's Autopost page, in FEEDS, so they take effect on the next run, with no build.
+export const PLATFORMS_OFF_KEY = 'autopost:platforms-off';
+export const SLOTS_KEY = 'autopost:slots';
 const BSKY = 'https://bsky.social/xrpc';
 const encoder = new TextEncoder();
 
@@ -170,7 +173,7 @@ async function sendTikTok(env, post, {fetchImpl}) {
     headers,
     body: JSON.stringify({
       post_info: {title: tiktokTitle(post.text), description: composeText(post), privacy_level: privacy, disable_comment: Boolean(creator.comment_disabled), auto_add_music: true},
-      source_info: {source: 'PULL_FROM_URL', photo_cover_index: 0, photo_images: [cardUrl(post.id)]},
+      source_info: {source: 'PULL_FROM_URL', photo_cover_index: 0, photo_images: [cardUrl(post)]},
       post_mode: 'DIRECT_POST',
       media_type: 'PHOTO'
     })
@@ -188,6 +191,48 @@ export const SENDERS = {
 };
 
 // ------------------------------------------------------------------------------------ the job
+
+/** The console's switches: paused, the platforms switched off, and the daily posting times. */
+export async function autopostSettings(env) {
+  const read = async (key) => { try { return await env.FEEDS?.get(key); } catch { return null; } };
+  const parse = (text, fallback) => { try { return JSON.parse(text) ?? fallback; } catch { return fallback; } };
+  const off = parse(await read(PLATFORMS_OFF_KEY), []);
+  const slots = parse(await read(SLOTS_KEY), null);
+  return {
+    paused: await paused(env),
+    pausedByWorker: String(env.AUTOPOST_PAUSED ?? '').toLowerCase() === 'true',
+    platformsOff: Array.isArray(off) ? off.filter((name) => PLATFORMS.includes(name)) : [],
+    slots: Array.isArray(slots) && !checkSlots(slots).length ? slots : DEFAULT_SLOTS
+  };
+}
+
+/** Saves the console's switches. Returns {settings} or {error}. */
+export async function saveAutopostSettings(env, {paused: pause, platformsOff, slots} = {}) {
+  if (!env.FEEDS) return {error: 'The FEEDS store isn’t bound, so settings can’t be saved.'};
+  if (slots !== undefined) {
+    const problems = checkSlots(slots);
+    if (problems.length) return {error: problems[0]};
+    await env.FEEDS.put(SLOTS_KEY, JSON.stringify(slots));
+  }
+  if (platformsOff !== undefined) {
+    if (!Array.isArray(platformsOff) || platformsOff.some((name) => !PLATFORMS.includes(name))) return {error: 'Unknown platform.'};
+    await env.FEEDS.put(PLATFORMS_OFF_KEY, JSON.stringify([...new Set(platformsOff)]));
+  }
+  if (pause !== undefined) {
+    if (pause) await env.FEEDS.put(PAUSE_KEY, 'true');
+    else await env.FEEDS.delete(PAUSE_KEY);
+  }
+  return {settings: await autopostSettings(env)};
+}
+
+/** Whether each platform has what it needs to post (keys or connection), never the keys. */
+export async function platformReadiness(env, senders = SENDERS) {
+  const ready = {};
+  for (const platform of PLATFORMS) {
+    try { ready[platform] = await senders[platform].ready(env); } catch { ready[platform] = false; }
+  }
+  return ready;
+}
 
 async function paused(env) {
   if (String(env.AUTOPOST_PAUSED ?? '').toLowerCase() === 'true') return true;
@@ -250,8 +295,9 @@ export async function runAutopost(env, now = Date.now(), {weeks = AUTOPOST_WEEKS
     throw error;
   }
   const logged = new Map(rows.map((row) => [`${row.post_id}|${row.platform}`, row]));
-  const ready = {};
-  for (const platform of PLATFORMS) ready[platform] = await senders[platform].ready(env);
+  const {platformsOff} = await autopostSettings(env);
+  const off = new Set(platformsOff);
+  const ready = await platformReadiness(env, senders);
   const session = {};
   let sent = 0;
   let failed = 0;
@@ -263,6 +309,9 @@ export async function runAutopost(env, now = Date.now(), {weeks = AUTOPOST_WEEKS
       const row = logged.get(`${post.id}|${platform}`);
       if (row && (row.status === 'sent' || row.status === 'skipped' || row.status === 'sending')) continue;
       if (row && row.status === 'failed' && (row.attempts >= MAX_ATTEMPTS || now - Date.parse(row.updated_at) < RETRY_AFTER_MS)) continue;
+      // A platform switched off in the console writes nothing, so switching it back on within the
+      // late limit still sends the post.
+      if (off.has(platform)) continue;
       if (now - post.instant > LATE_LIMIT_MS) {
         await db.prepare(`INSERT INTO autopost_log (post_id, platform, status, attempts, updated_at, detail) VALUES (?, ?, 'skipped', 0, ?, ?)
           ON CONFLICT(post_id, platform) DO UPDATE SET status = 'skipped', updated_at = excluded.updated_at, detail = excluded.detail`)

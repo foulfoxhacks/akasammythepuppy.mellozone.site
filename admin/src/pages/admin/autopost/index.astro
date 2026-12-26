@@ -1,0 +1,186 @@
+---
+// Autopost: the switches (pause, platforms, daily posting times), the weeks of posts and how each
+// sent post is doing. The weeks are files in Git (astro/src/data/autopost/), read and committed
+// through the site Worker's backend (astro/worker/src/admin-autopost.js) with this session's GitHub
+// key; the switches are saved in the site Worker's FEEDS store and apply on its next run.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendAnswer } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { LABELS, dayLabel, weekLabel, totals } from '../../../lib/autopost.js';
+
+const identity = Astro.locals.identity;
+let message = Astro.url.searchParams.get('message');
+let error = null;
+
+if (Astro.request.method === 'POST') {
+  Astro.locals.audit = false;
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  let body = null;
+  let target = 'autopost';
+  if (action === 'pause' || action === 'resume') body = { paused: action === 'pause' };
+  else if (action === 'platforms') body = { platformsOff: Object.keys(LABELS).filter((name) => form.get(`on-${name}`) !== '1') };
+  else if (action === 'slots') body = { slots: form.getAll('slot').map(String).filter(Boolean) };
+  if (action === 'create') {
+    const week = String(form.get('week') ?? '');
+    const { status, data } = await backendAnswer(env, Astro.request, '/autopost/change', { method: 'POST', body: { week, action: 'create' } });
+    if (status === 200 && data?.ok) {
+      Astro.locals.audit = { action: 'autopost.week.create', target: `autopost/${week}` };
+      return Astro.redirect(`/admin/autopost/${week}?message=${encodeURIComponent(data.message)}`, 303);
+    }
+    error = data?.text ?? 'The site Worker couldn’t be reached, so nothing was saved.';
+    Astro.response.status = status >= 400 && status < 500 ? status : 502;
+  } else if (!body) {
+    error = 'That change wasn’t recognised.';
+    Astro.response.status = 400;
+  } else {
+    const { status, data } = await backendAnswer(env, Astro.request, '/autopost/settings', { method: 'POST', body });
+    if (status === 200 && data?.ok) {
+      Astro.locals.audit = { action: `autopost.settings.${action}`, target, detail: body };
+      return Astro.redirect(`/admin/autopost?message=${encodeURIComponent('Saved. It applies from the next run of the site clock, within five minutes.')}`, 303);
+    }
+    error = data?.text ?? 'The site Worker couldn’t be reached, so nothing was saved.';
+    Astro.response.status = status >= 400 && status < 500 ? status : 502;
+  }
+  message = null;
+}
+
+const refresh = Astro.url.searchParams.get('refresh') === '1';
+const { status, data } = await backendAnswer(env, Astro.request, `/autopost${refresh ? '?refresh=1' : ''}`);
+const opened = status === 200 && Array.isArray(data?.weeks);
+const settings = data?.settings ?? null;
+const ready = data?.ready ?? {};
+const off = new Set(settings?.platformsOff ?? []);
+const slots = settings?.slots ?? [];
+const slotFields = [...slots, '', ''].slice(0, Math.max(slots.length + 1, 4)).slice(0, 8);
+const upcoming = opened ? data.weeks.filter((week) => week.status === 'approved').flatMap((week) => week.posts.filter((post) => !post.past && !post.off)).slice(0, 6) : [];
+const sent = opened ? data.weeks.flatMap((week) => week.posts.filter((post) => Object.values(post.log).some((entry) => entry.status === 'sent'))) : [];
+const sum = totals(sent);
+const hasWeek = (week) => opened && data.weeks.some((item) => item.week === week);
+---
+<Admin title="Autopost" crumbs={[{ label: 'Engagement' }, { label: 'Autopost' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Autopost</h1>
+      <p class="sub">Text posts sent on the site’s own clock, from a week of posts saved in the repository. A draft week is never sent until you approve it.</p>
+    </div>
+  </div>
+  {error && <p class="notice bad" role="alert">{error}</p>}
+  {message && <p class="notice" role="status">{message}</p>}
+
+  {settings && (
+    <section class="panel" aria-labelledby="autopost-switches-title">
+      <h2 id="autopost-switches-title">Switches</h2>
+      <div class="grid grid-2">
+        <div class="stack">
+          <p>{settings.paused ? <span class="tag bad">Paused</span> : <span class="tag ok">Sending</span>} {settings.pausedByWorker && 'The Worker’s AUTOPOST_PAUSED setting holds it paused, whatever this switch says.'}</p>
+          <form method="post">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <button type="submit" name="do" value={settings.paused ? 'resume' : 'pause'} class:list={[settings.paused ? '' : 'ghost']}>{settings.paused ? 'Resume sending' : 'Pause everything'}</button>
+          </form>
+          <form method="post" class="stack">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <fieldset>
+              <legend>Platforms</legend>
+              {Object.entries(LABELS).map(([name, label]) => (
+                <label class="check">
+                  <input type="checkbox" name={`on-${name}`} value="1" checked={!off.has(name)} /> {label}
+                  {ready[name] ? <span class="tag ok">Ready</span> : <span class="tag warn">{name === 'tiktok' ? 'Needs the TikTok posting connection' : 'Needs keys'}</span>}
+                </label>
+              ))}
+            </fieldset>
+            <div class="actions"><button type="submit" name="do" value="platforms">Save platforms</button></div>
+          </form>
+        </div>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <fieldset>
+            <legend>Daily posting times (New York)</legend>
+            <p class="sub">New posts start at these times, and “Move to posting times” on a week lines its posts up with them. Leave a box empty to drop a time.</p>
+            <div class="actions">
+              {slotFields.map((slot, index) => <label class="check">Time {index + 1} <input type="time" name="slot" value={slot} step="300" /></label>)}
+            </div>
+          </fieldset>
+          <div class="actions"><button type="submit" name="do" value="slots">Save times</button></div>
+        </form>
+      </div>
+      {!ready.bluesky && <p class="sub">Bluesky needs its app password on the <a href="/admin/keys">Keys page</a>, under Autopost. X needs four OAuth keys there and an API plan that allows posting.</p>}
+    </section>
+  )}
+
+  {!opened ? (
+    <State kind="error" title="The weeks couldn’t be opened"><p>{data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'}</p></State>
+  ) : (
+    <>
+      <section class="panel" aria-labelledby="autopost-next-title">
+        <h2 id="autopost-next-title">Next up</h2>
+        {upcoming.length === 0 ? (
+          <State kind="empty" title="Nothing approved is waiting"><p>Approve a week below, or start one.</p></State>
+        ) : (
+          <ul class="entries" aria-label="Next posts">
+            {upcoming.map((post) => (
+              <li>
+                <p class="entry-head"><strong>{dayLabel(post.at)}</strong> {post.platforms.map((name) => <span class:list={['tag', off.has(name) && 'warn']}>{LABELS[name]}{off.has(name) && ' (off)'}</span>)}</p>
+                <p class="entry-body">{post.text}</p>
+                {post.tags?.length > 0 && <p class="sub">{post.tags.map((tag) => `#${tag}`).join(' ')}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="panel" aria-labelledby="autopost-weeks-title">
+        <h2 id="autopost-weeks-title">Weeks</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Week</th><th scope="col">State</th><th scope="col">Posts</th><th scope="col">Sent</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            {data.weeks.map((week) => {
+              const count = week.posts.filter((post) => !post.off).length;
+              const done = week.posts.filter((post) => Object.values(post.log).some((entry) => entry.status === 'sent')).length;
+              return (
+                <tr>
+                  <th scope="row">{weekLabel(week.week)}{week.week === data.current && <small class="measure">This week</small>}</th>
+                  <td data-label="State">{week.status === 'draft' ? <span class="tag warn">Draft</span> : <span class="tag ok">Approved</span>}{week.problems.length > 0 && <span class="tag bad">Fails checks</span>}</td>
+                  <td data-label="Posts">{count}{week.posts.length !== count && <small class="measure">{week.posts.length - count} switched off</small>}</td>
+                  <td data-label="Sent">{done}</td>
+                  <td data-label="Actions"><a class="button ghost" href={`/admin/autopost/${week.week}`}>Open<span class="sr-only"> the week of {weekLabel(week.week)}</span></a></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table></div>
+        {[data.current, data.nextWeek].filter((week) => !hasWeek(week)).map((week) => (
+          <form method="post" class="actions spaced">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="week" value={week} />
+            <button type="submit" name="do" value="create" class="ghost">Start the week of {weekLabel(week)} as a draft</button>
+          </form>
+        ))}
+      </section>
+
+      <section class="panel" aria-labelledby="autopost-stats-title">
+        <h2 id="autopost-stats-title">How posts are doing</h2>
+        <p class="sub">
+          Bluesky’s public counters, read {data.statsAt ? when(data.statsAt) : 'never'} and kept for 30 minutes. <a href="/admin/autopost?refresh=1">Read them again</a>.
+          X’s counters need a paid API plan, and TikTok keeps autoposted photos private until it audits the posting app, so neither is read.
+        </p>
+        {data.statsError && <p class="notice bad" role="alert">{data.statsError}</p>}
+        {sent.length === 0 ? (
+          <State kind="empty" title="Nothing sent yet"><p>Figures appear here after the first post goes out.</p></State>
+        ) : (
+          <>
+            <ul class="tiles" aria-label="Totals for the posts shown">
+              <li class="tile"><span class="stat">{sent.length}</span> posts sent</li>
+              <li class="tile"><span class="stat">{sum.likes}</span> likes</li>
+              <li class="tile"><span class="stat">{sum.reposts}</span> reposts</li>
+              <li class="tile"><span class="stat">{sum.replies}</span> replies</li>
+            </ul>
+            <p class="sub">Each post’s figures are on its week’s page.</p>
+          </>
+        )}
+      </section>
+    </>
+  )}
+</Admin>

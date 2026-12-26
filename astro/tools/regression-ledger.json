@@ -519,6 +519,17 @@
         "tools/test-link-registry.mjs"
       ],
       "suite": "test:delivery"
+    },
+    {
+      "id": "autopost-console-sends-only-approved-committed-posts",
+      "invariant": "A draft autopost week and a post switched off never reach the bundle the Worker sends from; the console commits a week together with its regenerated bundle, refuses a stale or failing week, keeps posting times at 8 AM or later and 45 minutes apart, leaves a platform switched off out of a run without logging it, and reads post figures only from Bluesky's public AppView, cached for 30 minutes.",
+      "regression": "Before the console page, every autopost change meant hand-editing JSON and regenerating the bundle; a week committed without its bundle failed check:autopost, and there was no way to hold a written week back for approval.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-autopost-console.mjs",
+        "tools/test-autopost.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

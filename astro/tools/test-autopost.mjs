@@ -190,7 +190,8 @@ test('TikTok posts go out as photo cards from their own connection, never the re
   assert.deepEqual(CONNECTIONS.tiktokpost.scopes, ['user.info.basic', 'video.publish']);
   assert.ok(!CONNECTIONS.tiktok.scopes.includes('video.publish'), 'the read connection must not ask for posting');
   assert.notEqual(CONNECTIONS.tiktokpost.clientIdVar, CONNECTIONS.tiktok.clientIdVar);
-  assert.equal(cardUrl('mon-1228-goodpup'), 'https://akasammythepuppy.me/autopost/mon-1228-goodpup.jpg');
+  assert.match(cardUrl({id: 'mon-1228-goodpup', text: 'GoodPup'}), /^https:\/\/akasammythepuppy\.me\/autopost\/mon-1228-goodpup-[0-9a-f]{8}\.jpg$/);
+  assert.notEqual(cardUrl({id: 'a-b-c', text: 'one'}), cardUrl({id: 'a-b-c', text: 'two'}), 'edited words get a new card');
   assert.equal(tiktokTitle('GoodPup.exe has encountered an error 🐾\n\nreason: x'), 'GoodPup.exe has encountered an error 🐾');
   assert.equal([...tiktokTitle('a'.repeat(120))].length, 90);
   assert.deepEqual(checkWeek(week([post('tt-one', '2026-12-28T10:00', 'hello pups', {platforms: ['bluesky', 'tiktok']})]), '2026-12-28.json'), []);
@@ -199,7 +200,7 @@ test('TikTok posts go out as photo cards from their own connection, never the re
 
 test('every committed TikTok post has its card', async () => {
   const {weeks} = await readWeeks();
-  for (const item of tiktokPosts(weeks)) await fs.access(cardFile(item.id));
+  for (const item of tiktokPosts(weeks)) await fs.access(cardFile(item));
 });
 
 test('while nothing is due, Bluesky sign-in is checked once a day and nothing is posted', async () => {

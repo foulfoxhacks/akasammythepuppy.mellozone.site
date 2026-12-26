@@ -1,0 +1,214 @@
+---
+// One week of Autopost: every post by day, with its platforms, what was sent and how it is doing,
+// and a form to add or change any post. Every change is a commit of the week's file and of the
+// bundle the Worker sends from (astro/worker/src/admin-autopost.js, changeAutopost).
+import { env } from 'cloudflare:workers';
+import Admin from '../../../layouts/Admin.astro';
+import State from '../../../components/State.astro';
+import { backendAnswer } from '../../../lib/backend.js';
+import { when } from '../../../lib/format.js';
+import { LABELS, dayLabel, longDay, statusLabel, weekLabel } from '../../../lib/autopost.js';
+
+// The changes a week's forms can ask for; anything else is refused before the backend is asked.
+const ACTIONS = ['save', 'delete', 'toggle', 'approve', 'draft', 'retime'];
+const week = Astro.params.week ?? '';
+const valid = /^\d{4}-\d{2}-\d{2}$/.test(week);
+const identity = Astro.locals.identity;
+let message = Astro.url.searchParams.get('message');
+let error = null;
+let errors = null;
+let typed = null;
+let editing = Astro.url.searchParams.get('post') ?? '';
+
+if (valid && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  const id = String(form.get('id') ?? '');
+  const fields = {
+    day: String(form.get('day') ?? ''),
+    time: String(form.get('time') ?? ''),
+    text: String(form.get('text') ?? ''),
+    tags: String(form.get('tags') ?? ''),
+    platforms: form.getAll('platforms').map(String),
+    off: form.get('off') === '1'
+  };
+  const body = { week, sha: String(form.get('sha') ?? ''), action, id, ...(action === 'save' ? { fields } : {}) };
+  const { status, data } = ACTIONS.includes(action)
+    ? await backendAnswer(env, Astro.request, '/autopost/change', { method: 'POST', body })
+    : { status: 400, data: { text: 'That change wasn’t recognised.' } };
+  if (status === 200 && data?.ok) {
+    // What changed, by week, action and post id; never the post's text.
+    Astro.locals.audit = { action: `autopost.week.${action}`, target: `autopost/${week}${id ? `/${id}` : ''}`, detail: { title: data.title } };
+    return Astro.redirect(`/admin/autopost/${week}?message=${encodeURIComponent(data.message)}`, 303);
+  }
+  Astro.locals.audit = false;
+  Astro.response.status = status >= 400 && status < 500 ? status : 502;
+  errors = data?.errors ?? null;
+  error = errors ? 'Nothing was saved. Fix what’s marked below.' : data?.text ?? 'The site Worker couldn’t be reached, so nothing was saved. Try again in a minute.';
+  if (action === 'save') { typed = fields; editing = id || 'new'; }
+  message = null;
+}
+
+const { status, data } = valid ? await backendAnswer(env, Astro.request, '/autopost') : { status: 404, data: null };
+const opened = status === 200 && Array.isArray(data?.weeks);
+const current = opened ? data.weeks.find((item) => item.week === week) : null;
+if (!current && Astro.response.status < 400) Astro.response.status = opened || !valid ? 404 : 502;
+const slots = data?.settings?.slots ?? ['09:00', '12:00', '15:00', '18:00'];
+const off = new Set(data?.settings?.platformsOff ?? []);
+const days = valid ? Array.from({ length: 7 }, (_, index) => {
+  const date = new Date(`${week}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + index);
+  return date.toISOString().slice(0, 10);
+}) : [];
+const post = current && editing && editing !== 'new' ? current.posts.find((item) => item.id === editing) : null;
+const showForm = Boolean(current) && (editing === 'new' || Boolean(post));
+const value = (name) => {
+  if (typed) return typed[name];
+  if (!post) return { day: days[0], time: slots[0], text: '', tags: '', platforms: ['bluesky', 'x'], off: false }[name];
+  return { day: post.at.slice(0, 10), time: post.at.slice(11, 16), text: post.text, tags: (post.tags ?? []).join(' '), platforms: post.platforms, off: Boolean(post.off) }[name];
+};
+const fieldError = (name) => errors?.[name];
+const postsOn = (date) => current.posts.filter((item) => item.at.startsWith(date));
+---
+<Admin title={current ? `Autopost: week of ${weekLabel(week)}` : 'Autopost week'} section="/admin/autopost" crumbs={[{ label: 'Engagement' }, { label: 'Autopost', href: '/admin/autopost' }, { label: valid ? `Week of ${weekLabel(week)}` : 'Not found' }]}>
+  {!current ? (
+    <>
+      <h1>Week not found</h1>
+      <State kind="error" title={opened || !valid ? 'There is no such week' : 'The weeks couldn’t be opened'}><p>{opened || !valid ? 'Start it from the Autopost page.' : data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'} <a href="/admin/autopost">Back to Autopost</a>.</p></State>
+    </>
+  ) : (
+    <>
+      <div class="page-head">
+        <div>
+          <h1>Week of {weekLabel(week)}</h1>
+          <p class="sub">
+            {current.status === 'draft' ? <span class="tag warn">Draft: nothing is sent</span> : <span class="tag ok">Approved</span>}
+            {' '}Saved to <code>astro/src/data/autopost/{week}.json</code>. Times are New York time.
+          </p>
+        </div>
+        <div class="actions">
+          {!showForm && <a class="button" href={`/admin/autopost/${week}?post=new#post-form`}>Add a post</a>}
+          <form method="post" class="inline">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="sha" value={current.sha} />
+            {current.status === 'draft'
+              ? <button type="submit" name="do" value="approve">Approve and send this week</button>
+              : <button type="submit" name="do" value="draft" class="ghost">Return to draft</button>}
+          </form>
+          <form method="post" class="inline">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="sha" value={current.sha} />
+            <button type="submit" name="do" value="retime" class="ghost">Move to posting times ({slots.join(', ')})</button>
+          </form>
+        </div>
+      </div>
+      {error && <p class="notice bad" role="alert">{error}</p>}
+      {message && <p class="notice" role="status">{message}</p>}
+      {current.problems.length > 0 && <p class="notice bad" role="alert">This week fails the checks, so the build would stop: {current.problems[0]}</p>}
+
+      {showForm && (
+        <section class="panel" id="post-form" aria-labelledby="post-form-title">
+          <h2 id="post-form-title">{post ? 'Change the post' : 'Add a post'}</h2>
+          <form method="post" class="stack">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <input type="hidden" name="sha" value={current.sha} />
+            <input type="hidden" name="do" value="save" />
+            {post && <input type="hidden" name="id" value={post.id} />}
+            <div class="grid grid-2">
+              <div class:list={['field', { 'has-error': Boolean(fieldError('day')) }]}>
+                <label for="post-day">Day</label>
+                <select id="post-day" name="day" aria-describedby={fieldError('day') ? 'post-day-error' : undefined}>
+                  {days.map((date) => <option value={date} selected={value('day') === date}>{longDay(date)}</option>)}
+                </select>
+                {fieldError('day') && <small class="field-error" id="post-day-error">{fieldError('day')}</small>}
+              </div>
+              <div class:list={['field', { 'has-error': Boolean(fieldError('time')) }]}>
+                <label for="post-time">Time</label>
+                <input id="post-time" type="time" name="time" step="300" value={value('time')} list="post-slots" required aria-describedby={fieldError('time') ? 'post-time-error' : 'post-time-help'} />
+                <datalist id="post-slots">{slots.map((slot) => <option value={slot} />)}</datalist>
+                <small id="post-time-help">Posting times: {slots.join(', ')}. Posts must be at least 45 minutes apart.</small>
+                {fieldError('time') && <small class="field-error" id="post-time-error">{fieldError('time')}</small>}
+              </div>
+            </div>
+            <div class:list={['field', { 'has-error': Boolean(fieldError('text')) }]}>
+              <label for="post-text">Post</label>
+              <textarea id="post-text" name="text" rows="5" required aria-describedby={fieldError('text') ? 'post-text-error' : 'post-text-help'}>{value('text')}</textarea>
+              <small id="post-text-help">Without hashtags: they go in the box below, so every platform gets them in the same place. Bluesky allows 300 characters with tags, X 280.</small>
+              {fieldError('text') && <small class="field-error" id="post-text-error">{fieldError('text')}</small>}
+            </div>
+            <div class="field">
+              <label for="post-tags">Hashtags <small>(optional, up to four)</small></label>
+              <input id="post-tags" type="text" name="tags" value={value('tags')} aria-describedby="post-tags-help" />
+              <small id="post-tags-help">Separated by spaces, with or without #.</small>
+            </div>
+            <fieldset class:list={[{ 'has-error': Boolean(fieldError('platforms')) }]}>
+              <legend>Send to</legend>
+              {Object.entries(LABELS).map(([name, label]) => (
+                <label class="check"><input type="checkbox" name="platforms" value={name} checked={value('platforms').includes(name)} /> {label}{off.has(name) && ' (switched off on the Autopost page)'}</label>
+              ))}
+              <small class="sub">TikTok receives the post as a photo card with the text as its caption.</small>
+              {fieldError('platforms') && <small class="field-error">{fieldError('platforms')}</small>}
+            </fieldset>
+            <label class="check"><input type="checkbox" name="off" value="1" checked={value('off')} /> Switched off: keep it in the week but don’t send it</label>
+            <div class="actions">
+              <button type="submit">{post ? 'Save and commit' : 'Add and commit'}</button>
+              <a class="button ghost" href={`/admin/autopost/${week}`}>Cancel</a>
+            </div>
+          </form>
+        </section>
+      )}
+
+      {days.map((date) => (
+        <section class="panel" aria-labelledby={`day-${date}`}>
+          <h2 id={`day-${date}`}>{longDay(date)}</h2>
+          {postsOn(date).length === 0 ? <p class="sub">No posts.</p> : (
+            <ul class="entries" aria-label={`Posts on ${longDay(date)}`}>
+              {postsOn(date).map((item) => (
+                <li>
+                  <p class="entry-head">
+                    <strong>{dayLabel(item.at).split(', ').pop()}</strong>
+                    {item.platforms.map((name) => <span class:list={['tag', off.has(name) && 'warn']}>{LABELS[name]}</span>)}
+                    {item.off && <span class="tag warn">Switched off</span>}
+                  </p>
+                  <p class="entry-body">{item.text}</p>
+                  {item.tags?.length > 0 && <p class="sub">{item.tags.map((tag) => `#${tag}`).join(' ')}</p>}
+                  {Object.keys(item.log).length > 0 && (
+                    <ul class="measure" aria-label="Sent">
+                      {Object.entries(item.log).map(([name, entry]) => (
+                        <li>
+                          {LABELS[name]}: <span class:list={['tag', entry.status === 'sent' ? 'ok' : entry.status === 'failed' ? 'bad' : '']}>{statusLabel(entry.status)}</span> {when(entry.at)}
+                          {entry.url && <> · <a href={entry.url} rel="noopener noreferrer" target="_blank">View post</a></>}
+                          {entry.stats && !entry.stats.gone && <> · {entry.stats.likes} likes, {entry.stats.reposts} reposts, {entry.stats.replies} replies, {entry.stats.quotes} quotes</>}
+                          {entry.stats?.gone && <> · no longer on Bluesky</>}
+                          {entry.detail && <> · {entry.detail}</>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div class="actions">
+                    <a class="button ghost" href={`/admin/autopost/${week}?post=${encodeURIComponent(item.id)}#post-form`}>Edit<span class="sr-only"> the post at {dayLabel(item.at)}</span></a>
+                    <form method="post" class="inline">
+                      <input type="hidden" name="_csrf" value={identity.csrf} />
+                      <input type="hidden" name="sha" value={current.sha} />
+                      <input type="hidden" name="id" value={item.id} />
+                      <button type="submit" name="do" value="toggle" class="ghost">{item.off ? 'Switch on' : 'Switch off'}<span class="sr-only"> the post at {dayLabel(item.at)}</span></button>
+                    </form>
+                    <details class="confirm">
+                      <summary>Delete<span class="sr-only"> the post at {dayLabel(item.at)}</span></summary>
+                      <form method="post">
+                        <input type="hidden" name="_csrf" value={identity.csrf} />
+                        <input type="hidden" name="sha" value={current.sha} />
+                        <input type="hidden" name="id" value={item.id} />
+                        <button type="submit" name="do" value="delete" class="danger">Delete and commit</button>
+                      </form>
+                    </details>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </>
+  )}
+</Admin>

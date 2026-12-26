@@ -5,6 +5,38 @@ TikTok as photo posts once the TikTok posting connection is made.
 No GitHub Actions, no third-party scheduler: the `autopost` job in `worker/src/site-jobs.js` runs
 every 5 minutes inside the creator Worker.
 
+## The console page
+
+**Engagement → Autopost** in the admin console (`/admin/autopost`) is the control panel:
+
+- **Switches:** pause everything, switch a platform off or on, and set the daily posting times
+  (9:00, 12:00, 15:00 and 18:00 New York time by default; between one and eight, 8 AM or later,
+  45 minutes apart). They are saved in the Worker's FEEDS store and apply on the clock's next run,
+  with no build. A platform switched off writes nothing to `autopost_log`, so switching it back on
+  within 3 hours still sends the post.
+- **Weeks:** each week's state (draft or approved), its posts and how many were sent. "Start the
+  week of …" creates a draft for this week or next.
+- **A week's page** (`/admin/autopost/<Monday>`): every post by day, with its platforms, what was
+  sent, a link to the sent post and its figures. Add a post, edit any field (day, time, words,
+  hashtags, platforms), switch a post off, delete it, **Approve and send this week**, return it to
+  draft, or **Move to posting times**, which lines each day's posts up with the posting times
+  (a day with more posts than times is left alone).
+- **Figures:** likes, reposts, replies and quotes for each sent Bluesky post, from Bluesky's
+  public AppView, kept for 30 minutes. Bluesky shows no view counts. X's counters need a paid API
+  plan, and TikTok keeps autoposted photos private until it audits the posting app, so neither is
+  read yet.
+
+Every change on a week's page is one commit of the week's file **and** the regenerated bundle,
+made with your GitHub sign-in, so `npm run check:autopost` keeps passing. The week is checked
+against the rules below before anything is committed.
+
+## Drafts and approval
+
+A week with `"status": "draft"` is checked like any other but never reaches the bundle, so nothing
+in it is sent. "Approve and send this week" commits `"status": "approved"`. A post with
+`"off": true` stays in its week but is never sent. A week with no `status` is approved, as the
+first week was.
+
 ## Feeding it a week
 
 1. Write `src/data/autopost/YYYY-MM-DD.json`, named for the **Monday** the week starts:
@@ -35,9 +67,13 @@ every 5 minutes inside the creator Worker.
    - `id` must be unique and must never be reused: it is how the clock knows a post was sent.
 2. Run `npm run prebuild` (or `node tools/autopost-queue.mjs && node tools/autopost-cards.mjs`).
    It checks the week, writes `worker/src/generated/autopost-queue.js`, and draws a card in
-   `public/autopost/<id>.jpg` for each TikTok post. Look at the cards, then commit all of it.
-3. The deploy that ships that commit starts sending. **Committing is the approval:** read the week
-   before you push it.
+   `public/autopost/<id>-<hash>.jpg` for each TikTok post, named for the post's words so an edited
+   post gets a new card. Look at the cards, then commit all of it. A card that is missing (a post
+   added or edited in the console) is drawn by the build before the site deploys;
+   `check:autopost` only reports it.
+3. The deploy that ships that commit starts sending. **Committing a week without `"status":
+   "draft"` is the approval:** read the week before you push it, or commit it as a draft and
+   approve it in the console.
 
 `npm run check:autopost` enforces these rules (shared with the Worker in
 `worker/src/autopost-rules.js`):
@@ -81,7 +117,7 @@ Admin console → **Keys → Autopost**:
 
 TikTok has no text posts. A post that lists `tiktok` goes out as a one-photo post: its card
 (the text, large, on a purple-pink gradient, with the handle at the foot) plus the full text and
-hashtags as the caption. An existing card is never redrawn; delete it to redraw it.
+hashtags as the caption. An existing card is never redrawn; editing the words gives the post a new card file (the old one stays until deleted).
 
 Setup, once, in the [TikTok developer portal](https://developers.tiktok.com/):
 

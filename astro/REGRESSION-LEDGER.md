@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-50 invariants across 8 suites.
+51 invariants across 8 suites.
 
 ## audit
 
@@ -478,4 +478,13 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-security-watch.mjs`  
 **First recorded:** 2026-11-26
+
+### autopost-console-sends-only-approved-committed-posts
+
+**Must hold:** A draft autopost week and a post switched off never reach the bundle the Worker sends from; the console commits a week together with its regenerated bundle, refuses a stale or failing week, keeps posting times at 8 AM or later and 45 minutes apart, leaves a platform switched off out of a run without logging it, and reads post figures only from Bluesky's public AppView, cached for 30 minutes.
+
+**What went wrong:** Before the console page, every autopost change meant hand-editing JSON and regenerating the bundle; a week committed without its bundle failed check:autopost, and there was no way to hold a written week back for approval.
+
+**Enforced by:** `tools/test-autopost-console.mjs`, `tools/test-autopost.mjs`  
+**First recorded:** 2026-12-26
 

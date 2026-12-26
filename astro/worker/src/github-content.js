@@ -153,6 +153,39 @@ export async function writeRecordFile(token, repoPath, text, {sha, message}) {
   return {commit: data.commit?.sha ?? null, url: data.commit?.html_url ?? null};
 }
 
+// ---------------------------------------------------------------------------- autopost weeks
+//
+// Autopost's weekly files (src/data/autopost/YYYY-MM-DD.json, autopost.js): listed, read and
+// committed for the console's Autopost page. Only files of that exact shape can be touched.
+
+export const AUTOPOST_DIR = 'astro/src/data/autopost';
+const WEEK_NAME = /^\d{4}-\d{2}-\d{2}$/;
+/** The bundle the Worker sends from (tools/autopost-queue.mjs), committed with every week change. */
+export const AUTOPOST_BUNDLE = 'astro/worker/src/generated/autopost-queue.js';
+export const autopostWeekPath = (week) => `${AUTOPOST_DIR}/${week}.json`;
+const isAutopostPath = (path) => path === AUTOPOST_BUNDLE || new RegExp(`^${AUTOPOST_DIR}/\\d{4}-\\d{2}-\\d{2}\\.json$`).test(path);
+
+/** The week files on main, oldest first, as their Monday dates. */
+export async function listAutopostWeeks(token, {ref = BRANCH} = {}) {
+  const response = await call(`${API}/${AUTOPOST_DIR}?ref=${ref}`, {headers: headers(token)});
+  if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached. Try again in a minute.'};
+  if (response.status === 404) return {weeks: []};
+  if (!response.ok) return problem(response.status);
+  const list = await response.json();
+  return {weeks: (Array.isArray(list) ? list : []).map((item) => String(item.name ?? '').replace(/\.json$/, '')).filter((name) => WEEK_NAME.test(name)).sort()};
+}
+
+/** A week file's text and blob sha; {missing: true} when it doesn't exist yet. */
+export async function readAutopostWeek(token, week, {ref = BRANCH} = {}) {
+  if (!WEEK_NAME.test(String(week))) return {error: 'bad_file', text: 'That isn’t a week.'};
+  const response = await call(`${API}/${AUTOPOST_DIR}/${week}.json?ref=${ref}`, {headers: headers(token)});
+  if (!response) return {error: 'unreachable', text: 'GitHub couldn’t be reached. Try again in a minute.'};
+  if (response.status === 404) return {missing: true};
+  if (!response.ok) return problem(response.status);
+  const data = await response.json();
+  return {sha: data.sha, text: fromBase64(data.content ?? '')};
+}
+
 /** The commits on main that changed a record file, newest first, as entryHistory gives them. */
 export async function recordHistory(token, repoPath) {
   if (!isRecordPath(repoPath)) return {error: 'bad_file', text: 'That isn’t a record file.'};
@@ -184,7 +217,7 @@ export async function commitDetails(token, sha) {
 // no file, to delete one), a commit of that tree, and main moved to it without force. If main moved
 // in between, GitHub refuses the move and nothing changes, so a change made since is never lost.
 
-const isCommitPath = (repoPath) => isRecordPath(repoPath) || (repoPath.startsWith('astro/src/content/') && ENTRY_FILE.test(repoPath.slice('astro/src/content/'.length)));
+const isCommitPath = (repoPath) => isRecordPath(repoPath) || isAutopostPath(repoPath) || (repoPath.startsWith('astro/src/content/') && ENTRY_FILE.test(repoPath.slice('astro/src/content/'.length)));
 
 /** The commit main points at now, for reading files at it before a commitFiles. */
 export async function headCommit(token) {
@@ -203,7 +236,7 @@ export async function headCommit(token) {
 export async function commitFiles(token, parent, changes, {message}) {
   if (!COMMIT_SHA.test(parent ?? '')) return {error: 'bad_version', text: 'That isn’t a version of the repository.'};
   if (!changes.length || changes.length > 30) return {error: 'bad_file', text: 'Between 1 and 30 files can change in one commit.'};
-  if (changes.some((change) => !isCommitPath(change.path))) return {error: 'bad_file', text: 'Only posts, changelog entries, records and the menu can be changed here.'};
+  if (changes.some((change) => !isCommitPath(change.path))) return {error: 'bad_file', text: 'Only posts, changelog entries, records, the menu and autopost weeks can be changed here.'};
   const json = (body) => ({method: 'POST', headers: {...headers(token), 'content-type': 'application/json'}, body: JSON.stringify(body)});
   const parentResponse = await call(`${REPOSITORY_API}/git/commits/${parent}`, {headers: headers(token)});
   if (!parentResponse) return {error: 'unreachable', text: 'GitHub couldn’t be reached, so nothing was changed. Try again in a minute.'};

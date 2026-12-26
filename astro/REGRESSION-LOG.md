@@ -1,5 +1,13 @@
 # Screaming Frog follow-up regression log
 
+## Autopost control panel — 2026-12-26
+
+- Added: `worker/src/admin-autopost.js` (backend `/autopost`, `/autopost/change`, `/autopost/settings`), console pages `/admin/autopost` and `/admin/autopost/<Monday>`, `CONSOLE_PATHS` forwarding for `autopost`, week `status` (draft/approved) and post `off` in `autopost-rules.js`, posting times and platform switches in FEEDS (`autopost:slots`, `autopost:platforms-off`).
+- Risk found: a console commit of the week file alone would leave `worker/src/generated/autopost-queue.js` stale and fail `check:autopost`. Fix: the render moved into `autopost-rules.js` (`renderQueue`) and every console change commits the week and the bundle in one commit (`commitFiles`).
+- Risk found: TikTok cards were named by post id and never redrawn, so an edited post would go out under the old card, and a card missing after a console edit failed `check:autopost` in CI. Fix: cards are named `<id>-<FNV-1a of the text>.jpg`, the 13 existing cards renamed, and `--check` reports a missing card (the build draws it in prebuild) instead of failing.
+- First run of `tools/test-autopost-console.mjs`: 7 of 8 passed; the GitHub stand-in read `init.body` while the HTTP client passed a `Request`. Fixed in the test by reading through `new Request(input, init)`; 8 of 8 pass.
+- Deploy order (rule 29): wrangler isn't signed in in this session, so the console pages are pushed first and the `CONSOLE_PATHS` change only after the console's Workers Build is live.
+
 ## Platform links registry — 2026-12-26
 
 - Found: each platform address was written by hand in about 60 files (pages, 7 translation catalogs, JSON-LD, Markdown mirrors, scripts). Fix: `src/data/links.json` plus the record kind `links` (edit-only, current address only), the console page `/admin/records/links` (Site menu and Settings), and `tools/apply-links.mjs` in postbuild after `i18n apply` and before fingerprinting and CSP hashing. Test: `tools/test-link-registry.mjs`, ledger entry `platform-links-registry-reaches-every-reference`.

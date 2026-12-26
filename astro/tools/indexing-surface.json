@@ -1537,6 +1537,41 @@
           "WebSite"
         ]
       },
+      "/changelog/autopost-control-panel/": {
+        "title": "Autopost control panel and a draft week at four times",
+        "description": "The console now runs autopost: posting times, switches, draft weeks to approve, an editor for every post and each Bluesky post's figures.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/autopost-control-panel/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/autopost-control-panel/ [en-US]",
+          "https://akasammythepuppy.me/changelog/autopost-control-panel/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/autopost-control-panel/",
+        "ogTitle": "Autopost control panel and a draft week at four times",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/autopost-signin-check/": {
         "title": "Autopost checks its Bluesky sign-in before the first post",
         "description": "Autopost signs in to Bluesky once a day while nothing is due, so a bad app password shows before Monday's first post.",
@@ -12507,6 +12542,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/audit-connectors-recovery/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/autopost-control-panel/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

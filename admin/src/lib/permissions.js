@@ -75,6 +75,8 @@ export const ROUTES = [
   {pattern: /^\/admin\/keys\/?$/, GET: 'settings:manage:all', POST: 'settings:manage:all', action: 'keys.update'},
   {pattern: /^\/admin\/alerts\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'alerts.update'},
   {pattern: /^\/admin\/social\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'social.update'},
+  {pattern: /^\/admin\/autopost\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'autopost.update'},
+  {pattern: /^\/admin\/autopost\/\d{4}-\d{2}-\d{2}\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'autopost.week.update'},
   {pattern: /^\/admin\/audience\/?$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/security\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'security.run'},
   {pattern: /^\/admin\/deploys\/?$/, GET: 'deploys:read:all', POST: 'deploys:manage:all', action: 'deploys.change'},

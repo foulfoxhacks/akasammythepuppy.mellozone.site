@@ -36,7 +36,7 @@
 // AUTOPOST_PAUSED=true on the Worker, or the console key autopost:paused in FEEDS, stops sending.
 
 import { readKey } from './admin-keys.js';
-import { DEFAULT_OPTIONS, DEFAULT_SLOTS, PLATFORMS, TEST_POST, URL_PATTERN, cardUrl, checkOptions, checkSlots, composeText, localInstant, weekdayOf } from './autopost-rules.js';
+import { DEFAULT_OPTIONS, DEFAULT_SLOTS, PLATFORMS, TEST_POST, URL_PATTERN, cardUrl, checkOptions, checkSlots, composeText, forPlatform, localInstant, weekdayOf } from './autopost-rules.js';
 import { usableGrant } from './admin-connections.js';
 import { queueRedditPost, redditAppCheck } from './reddit-push.js';
 import { AUTOPOST_WEEKS } from './generated/autopost-queue.js';
@@ -485,7 +485,8 @@ export async function runAutopost(env, now = Date.now(), {weeks = AUTOPOST_WEEKS
         WHERE autopost_log.status = 'failed'`).bind(post.id, platform, iso).run();
       if ((claim.meta?.changes ?? 0) === 0) continue;
       try {
-        const url = await senders[platform].send(env, post, {fetchImpl, now, session});
+        // Each platform gets its own version of the post when the week gives one (variants).
+        const url = await senders[platform].send(env, forPlatform(post, platform), {fetchImpl, now, session});
         await db.prepare(`UPDATE autopost_log SET status = 'sent', updated_at = ?, url = ?, detail = NULL WHERE post_id = ? AND platform = ?`).bind(new Date(now).toISOString(), url || null, post.id, platform).run();
         sent += 1;
       } catch (error) {

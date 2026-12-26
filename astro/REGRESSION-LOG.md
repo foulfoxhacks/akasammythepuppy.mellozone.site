@@ -1,5 +1,13 @@
 # Screaming Frog follow-up regression log
 
+## Autopost: five times a day from 2026-12-26, per-platform versions — 2026-12-26
+
+- Found: no week covered 2026-12-26 and 2026-12-27 (weeks start on Monday, and the first file was `2026-12-28.json`), and 2027-01-02 and 2027-01-03 had 4 posts each. Sammy set the times 09:00, 12:00, 15:00, 18:00 and 21:00.
+- New `src/data/autopost/2026-12-21.json`: 10 posts for Saturday and Sunday. `2026-12-28.json`: every post moved onto the five times, plus one new post on each weekend day. Three texts that named the old times were reworded ("3 hours until", and the 23:59 New Year post now reads "3 hours left of 2026" at 21:00).
+- New `variants` on a post (`autopost-rules.js` `forPlatform`): per platform, its own `text` and/or `tags`. `runAutopost` sends `forPlatform(post, platform)`, and `autopost-cards.mjs` draws TikTok cards from the TikTok version, so card names match what the sender asks for. `checkWeek` refuses a variant for a platform the post doesn't go to, hashtags inside text, bad tags, and a version over its platform's length limit. Bluesky tags carry #FurrySky, X keeps one or two tags, and TikTok gets #furrytiktok.
+- Found by the checker: two Bluesky-only posts were first given X versions; they were removed.
+- Checks: `test-autopost.mjs` 18/18 (new variants test), `check:autopost` 3 weeks and 80 posts, 2 new TikTok cards drawn. Build ok, audit passed (277 pages), `test:built` 4382/4382, `test:worker` 561/562 and `test:delivery` 342/343, each with its Windows-only failure.
+
 ## New Discord invite; X posts as a Feeder source — 2026-12-26
 
 - The Mello Zone invite `discord.com/invite/BUvasrwDWP` had expired: Discord's public invite lookup answered "Invite is expired". The new invite `discord.gg/9F5WjyaArC` resolves to Mello Zone Furry Community (server 1483048984745345099), with no expiry. It replaces the old one in every source: `links.json` (original and current), `site-chrome.ts`, `social-links.ts`, `accounts.json`, page sources, all seven translations (the `source.en.json` key and each message file), the public Markdown and `llms.txt`, the draft week, `gumroad/` and `retro-static/`, and the tests that pin it. The old changelog entry keeps its historical link. The second invite (`discord.gg/WQCzdgDUhn`) is for another server and is unchanged.

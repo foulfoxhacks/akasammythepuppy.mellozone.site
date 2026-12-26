@@ -1607,6 +1607,41 @@
           "WebSite"
         ]
       },
+      "/changelog/autopost-five-times-per-platform/": {
+        "title": "Autopost: five times a day, a version for each platform",
+        "description": "Autopost now posts at 9 AM, noon, 3 PM, 6 PM and 9 PM every day from today, and each post can carry its own version for X, TikTok and others.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/autopost-five-times-per-platform/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/autopost-five-times-per-platform/ [en-US]",
+          "https://akasammythepuppy.me/changelog/autopost-five-times-per-platform/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/autopost-five-times-per-platform/",
+        "ogTitle": "Autopost: five times a day, a version for each platform",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/autopost-import-and-rules/": {
         "title": "Autopost: import a week&#39;s JSON, and posting rules | Sammy",
         "description": "The Autopost panel imports a whole week from JSON, checked for four posts a day, copies past weeks, and adds days off, late limits and default platforms.",
@@ -13393,6 +13428,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/autopost-discord-telegram/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/autopost-five-times-per-platform/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

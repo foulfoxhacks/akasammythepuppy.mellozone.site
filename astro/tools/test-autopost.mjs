@@ -309,3 +309,17 @@ test('the console’s Check asks each platform without posting, names what is wr
   assert.equal(sent[0].content, TEST_POST.text);
   await fs.access(path.join(root, 'public', 'autopost', cardName(TEST_POST)));
 });
+
+test('a post can carry its own version per platform, and each version is checked', async () => {
+  const { checkWeek: check, forPlatform: shape, composeText: compose } = await import('../worker/src/autopost-rules.js');
+  const post = {id: 'sat-variants', at: '2026-12-26T12:00', text: 'base text for bluesky', tags: ['furry', 'FurrySky'], platforms: ['bluesky', 'x', 'tiktok'],
+    variants: {x: {tags: ['furry']}, tiktok: {text: 'tiktok caption', tags: ['furry', 'furrytiktok']}}};
+  assert.equal(compose(shape(post, 'bluesky')), 'base text for bluesky\n\n#furry #FurrySky');
+  assert.equal(compose(shape(post, 'x')), 'base text for bluesky\n\n#furry');
+  assert.equal(compose(shape(post, 'tiktok')), 'tiktok caption\n\n#furry #furrytiktok');
+  const week = (variants) => ({version: 1, week: '2026-12-21', posts: [{...post, variants}]});
+  assert.deepEqual(check(week(post.variants)), []);
+  assert.match(check(week({discord: {tags: ['furry']}})).join(' '), /variants\.discord is for a platform this post doesn't go to/);
+  assert.match(check(week({x: {text: 'has a #tag'}})).join(' '), /put hashtags in tags/);
+  assert.match(check(week({x: {text: 'x'.repeat(300)}})).join(' '), /over x's 280/);
+});

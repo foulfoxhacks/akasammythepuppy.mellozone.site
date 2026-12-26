@@ -13,7 +13,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readWeeks } from './autopost-queue.mjs';
-import { TEST_POST, cardName } from '../worker/src/autopost-rules.js';
+import { TEST_POST, cardName, forPlatform } from '../worker/src/autopost-rules.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CARDS_DIR = path.join(ROOT, 'public', 'autopost');
@@ -21,7 +21,7 @@ const WIDTH = 1080;
 const HEIGHT = 1920;
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export const tiktokPosts = (weeks) => weeks.flatMap((week) => week.posts.filter((post) => (post.platforms ?? week.platforms ?? ['bluesky']).includes('tiktok')));
+export const tiktokPosts = (weeks) => weeks.flatMap((week) => week.posts.filter((post) => (post.platforms ?? week.platforms ?? ['bluesky']).includes('tiktok')).map((post) => forPlatform(post, 'tiktok')));
 export const cardFile = (post) => path.join(CARDS_DIR, cardName(post));
 
 /** Draws one card: the post's text centred on a dark purple-to-pink gradient, handle at the foot. */

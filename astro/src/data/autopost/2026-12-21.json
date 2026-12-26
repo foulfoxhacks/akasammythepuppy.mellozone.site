@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "week": "2026-12-21",
+  "timezone": "America/New_York",
+  "lang": "en",
+  "posts": [
+    {
+      "id": "sat-1226-morning",
+      "at": "2026-12-26T09:00",
+      "text": "day after christmas puppy report: full of snacks, wrapped in a blanket, refusing to move :3 how was your holiday?",
+      "tags": [
+        "furry",
+        "FurrySky"
+      ],
+      "platforms": [
+        "bluesky",
+        "x"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sat-1226-question",
+      "at": "2026-12-26T12:00",
+      "text": "what's the best thing you got (or gave) this year? puppy wants to hear about it 🎁",
+      "tags": [
+        "furry",
+        "FurrySky"
+      ],
+      "platforms": [
+        "bluesky",
+        "x"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sat-1226-vrchat",
+      "at": "2026-12-26T15:00",
+      "text": "saturday vrchat plans: find a cozy world, sit down, and absolutely not get up for 3 hours. who's joining? 🐾",
+      "tags": [
+        "furry",
+        "FurrySky",
+        "VRChat"
+      ],
+      "platforms": [
+        "bluesky",
+        "x",
+        "tiktok"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry",
+            "VRChat"
+          ]
+        },
+        "tiktok": {
+          "tags": [
+            "furry",
+            "furrytiktok",
+            "VRChat",
+            "pup"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sat-1226-discord",
+      "at": "2026-12-26T18:00",
+      "text": "if you want somewhere chill to hang out over the holidays, the Mello Zone discord is open: vrchat meetups, memes, and a very friendly pack 💗 https://discord.gg/9F5WjyaArC",
+      "tags": [
+        "furry",
+        "FurrySky",
+        "MelloZone"
+      ],
+      "platforms": [
+        "bluesky",
+        "x"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry",
+            "MelloZone"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sat-1226-night",
+      "at": "2026-12-26T21:00",
+      "text": "saturday night check-in: how much sleep is puppy getting tonight? (wrong answer: enough) 🌙",
+      "tags": [
+        "furry",
+        "FurrySky",
+        "pup"
+      ],
+      "platforms": [
+        "bluesky",
+        "x"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry",
+            "pup"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sun-1227-morning",
+      "at": "2026-12-27T09:00",
+      "text": "sunday morning, slow and soft ☀️ blanket on, water nearby, zero plans. what's your sunday comfort thing?",
+      "tags": [
+        "furry",
+        "FurrySky"
+      ],
+      "platforms": [
+        "bluesky",
+        "x"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sun-1227-relatable",
+      "at": "2026-12-27T12:00",
+      "text": "pup brain at the end of the year:\n\n🐾 what day is it\n🐾 is it still the holidays\n🐾 have i eaten\n🐾 nap?",
+      "tags": [
+        "furry",
+        "FurrySky",
+        "pup"
+      ],
+      "platforms": [
+        "bluesky",
+        "x",
+        "tiktok"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry",
+            "pup"
+          ]
+        },
+        "tiktok": {
+          "tags": [
+            "furry",
+            "furrytiktok",
+            "pup"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sun-1227-creators",
+      "at": "2026-12-27T15:00",
+      "text": "shoutout to everyone who made art, skits, avatars or worlds this year. small creators keep this fandom alive 💗 drop yours below so i can see it!",
+      "tags": [
+        "furry",
+        "FurrySky",
+        "FurryArt"
+      ],
+      "platforms": [
+        "bluesky",
+        "x"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry",
+            "FurryArt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sun-1227-week",
+      "at": "2026-12-27T18:00",
+      "text": "new week tomorrow 🐾 TikTok LIVE Wednesday and Friday at 9 PM Eastern, the last streams of the year. come hang!",
+      "tags": [
+        "furry",
+        "FurrySky",
+        "VRChat"
+      ],
+      "platforms": [
+        "bluesky",
+        "x"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry",
+            "VRChat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sun-1227-night",
+      "at": "2026-12-27T21:00",
+      "text": "night pups, see you tomorrow 🌙🐾 thank you for hanging out with me this weekend",
+      "tags": [
+        "furry",
+        "FurrySky",
+        "pup"
+      ],
+      "platforms": [
+        "bluesky",
+        "x"
+      ],
+      "variants": {
+        "x": {
+          "tags": [
+            "furry",
+            "pup"
+          ]
+        }
+      }
+    }
+  ]
+}

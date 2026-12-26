@@ -103,6 +103,17 @@ export function localInstant(value) {
 }
 
 /** The text a platform receives: the body, then a blank line and the hashtags, if any. */
+/**
+ * The post as one platform gets it. A post may carry `variants`: per platform, its own `text` and/or
+ * `tags` (for example a shorter X version, or a TikTok caption with more hashtags). Anything a variant
+ * leaves out comes from the post itself.
+ */
+export function forPlatform(post, platform) {
+  const variant = post?.variants?.[platform];
+  if (!variant || typeof variant !== 'object') return post;
+  return {...post, text: typeof variant.text === 'string' && variant.text.trim() ? variant.text : post.text, tags: Array.isArray(variant.tags) ? variant.tags : post.tags};
+}
+
 export function composeText(post) {
   const tags = (post.tags ?? []).map((tag) => `#${tag}`).join(' ');
   return tags ? `${post.text.trim()}\n\n${tags}` : post.text.trim();
@@ -172,9 +183,22 @@ export function checkWeek(week, fileName = '') {
     const platforms = post?.platforms ?? week.platforms ?? ['bluesky'];
     if (!Array.isArray(platforms) || !platforms.length || platforms.some((name) => !PLATFORMS.includes(name))) problems.push(`${at}: platforms must be from ${PLATFORMS.join(', ')}`);
     else if (typeof post?.text === 'string') {
-      const text = composeText({text: post.text, tags: Array.isArray(tags) ? tags : []});
+      const variants = post.variants;
+      if (variants !== undefined) {
+        if (!variants || typeof variants !== 'object' || Array.isArray(variants)) problems.push(`${at}: variants must be an object keyed by platform`);
+        else for (const [name, variant] of Object.entries(variants)) {
+          if (!platforms.includes(name)) problems.push(`${at}: variants.${name} is for a platform this post doesn't go to`);
+          else if (!variant || typeof variant !== 'object' || Array.isArray(variant)) problems.push(`${at}: variants.${name} must be an object with text and/or tags`);
+          else {
+            if (variant.text !== undefined && (typeof variant.text !== 'string' || !variant.text.trim())) problems.push(`${at}: variants.${name}.text is empty`);
+            if (/#\w/.test(variant.text ?? '')) problems.push(`${at}: variants.${name}: put hashtags in tags, not in text`);
+            if (variant.tags !== undefined && (!Array.isArray(variant.tags) || variant.tags.length > 4 || variant.tags.some((tag) => !TAG.test(String(tag))))) problems.push(`${at}: variants.${name}.tags must be at most 4 tags, letters, digits or _ without #`);
+          }
+        }
+      }
       for (const platform of platforms) {
-        const length = lengthOn(platform, text);
+        const shaped = forPlatform({text: post.text, tags: Array.isArray(tags) ? tags : [], variants: variants && typeof variants === 'object' ? variants : undefined}, platform);
+        const length = lengthOn(platform, composeText({text: shaped.text, tags: Array.isArray(shaped.tags) ? shaped.tags : []}));
         if (length > LIMITS[platform]) problems.push(`${at}: ${length} characters with its tags, over ${platform}'s ${LIMITS[platform]}`);
       }
     }

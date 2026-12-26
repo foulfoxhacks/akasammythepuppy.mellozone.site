@@ -2,12 +2,157 @@
 // the week's file and run `node tools/autopost-queue.mjs` from astro/.
 export const AUTOPOST_WEEKS = [
  {
+  "week": "2026-12-21",
+  "lang": "en",
+  "posts": [
+   {
+    "id": "sat-1226-morning",
+    "at": "2026-12-26T09:00",
+    "text": "day after christmas puppy report: full of snacks, wrapped in a blanket, refusing to move :3 how was your holiday?",
+    "tags": [
+     "furry",
+     "FurrySky"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   },
+   {
+    "id": "sat-1226-question",
+    "at": "2026-12-26T12:00",
+    "text": "what's the best thing you got (or gave) this year? puppy wants to hear about it 🎁",
+    "tags": [
+     "furry",
+     "FurrySky"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   },
+   {
+    "id": "sat-1226-vrchat",
+    "at": "2026-12-26T15:00",
+    "text": "saturday vrchat plans: find a cozy world, sit down, and absolutely not get up for 3 hours. who's joining? 🐾",
+    "tags": [
+     "furry",
+     "FurrySky",
+     "VRChat"
+    ],
+    "platforms": [
+     "bluesky",
+     "x",
+     "tiktok"
+    ]
+   },
+   {
+    "id": "sat-1226-discord",
+    "at": "2026-12-26T18:00",
+    "text": "if you want somewhere chill to hang out over the holidays, the Mello Zone discord is open: vrchat meetups, memes, and a very friendly pack 💗 https://discord.gg/9F5WjyaArC",
+    "tags": [
+     "furry",
+     "FurrySky",
+     "MelloZone"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   },
+   {
+    "id": "sat-1226-night",
+    "at": "2026-12-26T21:00",
+    "text": "saturday night check-in: how much sleep is puppy getting tonight? (wrong answer: enough) 🌙",
+    "tags": [
+     "furry",
+     "FurrySky",
+     "pup"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   },
+   {
+    "id": "sun-1227-morning",
+    "at": "2026-12-27T09:00",
+    "text": "sunday morning, slow and soft ☀️ blanket on, water nearby, zero plans. what's your sunday comfort thing?",
+    "tags": [
+     "furry",
+     "FurrySky"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   },
+   {
+    "id": "sun-1227-relatable",
+    "at": "2026-12-27T12:00",
+    "text": "pup brain at the end of the year:\n\n🐾 what day is it\n🐾 is it still the holidays\n🐾 have i eaten\n🐾 nap?",
+    "tags": [
+     "furry",
+     "FurrySky",
+     "pup"
+    ],
+    "platforms": [
+     "bluesky",
+     "x",
+     "tiktok"
+    ]
+   },
+   {
+    "id": "sun-1227-creators",
+    "at": "2026-12-27T15:00",
+    "text": "shoutout to everyone who made art, skits, avatars or worlds this year. small creators keep this fandom alive 💗 drop yours below so i can see it!",
+    "tags": [
+     "furry",
+     "FurrySky",
+     "FurryArt"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   },
+   {
+    "id": "sun-1227-week",
+    "at": "2026-12-27T18:00",
+    "text": "new week tomorrow 🐾 TikTok LIVE Wednesday and Friday at 9 PM Eastern, the last streams of the year. come hang!",
+    "tags": [
+     "furry",
+     "FurrySky",
+     "VRChat"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   },
+   {
+    "id": "sun-1227-night",
+    "at": "2026-12-27T21:00",
+    "text": "night pups, see you tomorrow 🌙🐾 thank you for hanging out with me this weekend",
+    "tags": [
+     "furry",
+     "FurrySky",
+     "pup"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   }
+  ]
+ },
+ {
   "week": "2026-12-28",
   "lang": "en",
   "posts": [
    {
     "id": "mon-1228-morning",
-    "at": "2026-12-28T09:30",
+    "at": "2026-12-28T09:00",
     "text": "good morning!! puppy is awake, puppy has had zero coffee, puppy is running on vibes and one (1) brain cell :3 who else is still in holiday mode uwu",
     "tags": [
      "furry",
@@ -24,6 +169,7 @@ export const AUTOPOST_WEEKS = [
     "text": "the duality of being a pup:\n\n5 minutes ago: chaotic zoomies\nnow: horizontal. unresponsive. please do not perceive",
     "tags": [
      "furry",
+     "FurrySky",
      "pup"
     ],
     "platforms": [
@@ -36,8 +182,9 @@ export const AUTOPOST_WEEKS = [
     "at": "2026-12-28T15:00",
     "text": "what's the one VRChat world you always end up back in? i need new hangout spots for the new year 👀 drop em below~",
     "tags": [
-     "VRChat",
-     "VRChatFurry"
+     "furry",
+     "FurrySky",
+     "VRChat"
     ],
     "platforms": [
      "bluesky",
@@ -46,10 +193,11 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "mon-1228-goodpup",
-    "at": "2026-12-28T17:30",
+    "at": "2026-12-28T18:00",
     "text": "GoodPup.exe has encountered an error 🐾\n\nreason: someone said \"good boy\"\nstatus: tail wagging uncontrollably\nfix: none. this is permanent",
     "tags": [
      "furry",
+     "FurrySky",
      "pup"
     ],
     "platforms": [
@@ -60,9 +208,10 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "mon-1228-evening",
-    "at": "2026-12-28T20:30",
+    "at": "2026-12-28T21:00",
     "text": "reminder that you're doing better than you think. drink some water, pet a dog (or a pup), go to bed at a reasonable hour. i won't, but you should 💗",
     "tags": [
+     "furry",
      "FurrySky"
     ],
     "platforms": [
@@ -71,7 +220,7 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "tue-1229-morning",
-    "at": "2026-12-29T09:30",
+    "at": "2026-12-29T09:00",
     "text": "rise and shine pups and cuties ☀️ what's everyone's plan for the last few days of the year? mine is \"exist adorably\" and maybe edit a skit or two :3",
     "tags": [
      "furry",
@@ -88,6 +237,7 @@ export const AUTOPOST_WEEKS = [
     "text": "be honest: are you a\n\n🐶 golden retriever energy friend\n🦊 chaotic fox gremlin\n🐺 quiet wolf who's secretly soft\n\ni'm the first one. obviously. arf",
     "tags": [
      "furry",
+     "FurrySky",
      "furryfandom"
     ],
     "platforms": [
@@ -100,8 +250,9 @@ export const AUTOPOST_WEEKS = [
     "at": "2026-12-29T15:00",
     "text": "still a little proud of KineForge: full-body tracking from just your headset and controllers, no extra trackers. free and open source 🦊 if you try it in VRChat, tell me how your legs behave lol",
     "tags": [
-     "VRChat",
-     "opensource"
+     "furry",
+     "FurrySky",
+     "VRChat"
     ],
     "platforms": [
      "bluesky",
@@ -110,11 +261,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "tue-1229-skit",
-    "at": "2026-12-29T17:30",
+    "at": "2026-12-29T18:00",
     "text": "me: i'm gonna be productive tonight\nalso me, 4 hours later: in VRChat, upside down, in a mirror, saying \"bark\" to strangers\n\nno regrets uwu",
     "tags": [
-     "VRChat",
-     "furry"
+     "furry",
+     "FurrySky",
+     "VRChat"
     ],
     "platforms": [
      "bluesky",
@@ -124,11 +276,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "tue-1229-tomorrow",
-    "at": "2026-12-29T20:30",
+    "at": "2026-12-29T21:00",
     "text": "TikTok LIVE tomorrow at 9 PM Eastern 🐾 come hang out, say hi, and help me pick what chaos we get into first. wednesday nights are puppy nights~",
     "tags": [
-     "TikTokLive",
-     "furry"
+     "furry",
+     "FurrySky",
+     "TikTokLive"
     ],
     "platforms": [
      "bluesky",
@@ -137,11 +290,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "wed-1230-morning",
-    "at": "2026-12-30T09:30",
+    "at": "2026-12-30T09:00",
     "text": "it's wednesday, which means LIVE tonight 🐾 9 PM Eastern on TikTok. what should we do? VRChat world hopping? chill chat? pure nonsense? (it will be pure nonsense)",
     "tags": [
-     "TikTokLive",
-     "VRChat"
+     "furry",
+     "FurrySky",
+     "TikTokLive"
     ],
     "platforms": [
      "bluesky",
@@ -150,11 +304,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "wed-1230-midday",
-    "at": "2026-12-30T12:30",
+    "at": "2026-12-30T12:00",
     "text": "tiny reminder that the fandom is better when we lift each other up 💗 compliment a creator today, share someone's art, tell a friend they matter. small paws, big impact",
     "tags": [
-     "furryfandom",
-     "FurrySky"
+     "furry",
+     "FurrySky",
+     "furryfandom"
     ],
     "platforms": [
      "bluesky"
@@ -162,10 +317,11 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "wed-1230-afternoon",
-    "at": "2026-12-30T15:30",
+    "at": "2026-12-30T15:00",
     "text": "puppy fact: i will absolutely forget what i was saying mid-sentence if someone says my name nicely. it's not a bug, it's a feature TwT",
     "tags": [
      "furry",
+     "FurrySky",
      "pup"
     ],
     "platforms": [
@@ -176,9 +332,11 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "wed-1230-soon",
-    "at": "2026-12-30T20:00",
-    "text": "one hour until TikTok LIVE!! 🐾 grabbing snacks, fixing my ears, pretending i'm organized. see you at 9 PM Eastern~",
+    "at": "2026-12-30T18:00",
+    "text": "3 hours until TikTok LIVE!! 🐾 grabbing snacks, fixing my ears, pretending i'm organized. 9 PM Eastern, see you there",
     "tags": [
+     "furry",
+     "FurrySky",
      "TikTokLive"
     ],
     "platforms": [
@@ -188,11 +346,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "wed-1230-live",
-    "at": "2026-12-30T21:02",
+    "at": "2026-12-30T21:00",
     "text": "WE'RE LIVE 🐾 come say hi!! https://www.tiktok.com/@akasammythepuppy/live",
     "tags": [
-     "TikTokLive",
-     "furry"
+     "furry",
+     "FurrySky",
+     "TikTokLive"
     ],
     "platforms": [
      "bluesky",
@@ -201,7 +360,7 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "thu-1231-morning",
-    "at": "2026-12-31T10:00",
+    "at": "2026-12-31T09:00",
     "text": "last day of 2026!! 🎉 thank you to everyone who watched, laughed, joined a LIVE, or just quietly scrolled past my nonsense this year. you're all very good pups (even the cats)",
     "tags": [
      "furry",
@@ -214,11 +373,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "thu-1231-recap",
-    "at": "2026-12-31T13:00",
+    "at": "2026-12-31T12:00",
     "text": "2026 for me in one sentence: built things, made skits, met amazing people in VRChat, and got called a good boy more than is legally allowed :3\n\nwhat's yours in one sentence?",
     "tags": [
-     "VRChat",
-     "furry"
+     "furry",
+     "FurrySky",
+     "VRChat"
     ],
     "platforms": [
      "bluesky",
@@ -227,10 +387,11 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "thu-1231-resolution",
-    "at": "2026-12-31T16:00",
+    "at": "2026-12-31T15:00",
     "text": "new year's resolutions but make it pup:\n\n✅ more zoomies\n✅ more skits\n✅ drink water (apparently it's important)\n❌ stop being dramatic (impossible)",
     "tags": [
      "furry",
+     "FurrySky",
      "NewYear"
     ],
     "platforms": [
@@ -241,11 +402,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "thu-1231-evening",
-    "at": "2026-12-31T19:30",
+    "at": "2026-12-31T18:00",
     "text": "whatever you're doing tonight, a party, a VRChat countdown, or sleeping through midnight like a legend, be safe and be kind to yourself 💗 see you in 2027",
     "tags": [
-     "NewYearsEve",
-     "VRChat"
+     "furry",
+     "FurrySky",
+     "NewYearsEve"
     ],
     "platforms": [
      "bluesky",
@@ -254,11 +416,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "thu-1231-midnight",
-    "at": "2026-12-31T23:59",
-    "text": "HAPPY NEW YEAR from one very excited puppy 🎆🐾 arf arf arf!!!",
+    "at": "2026-12-31T21:00",
+    "text": "3 hours left of 2026 🎆🐾 thank you for being part of my year. see you on the other side, arf arf!!",
     "tags": [
-     "HappyNewYear",
-     "furry"
+     "furry",
+     "FurrySky",
+     "HappyNewYear"
     ],
     "platforms": [
      "bluesky",
@@ -267,11 +430,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "fri-0101-morning",
-    "at": "2027-01-01T11:00",
+    "at": "2027-01-01T09:00",
     "text": "first morning of 2027 and i've already tripped over my own paws. off to a strong start :3 happy new year, cuties 💗",
     "tags": [
-     "HappyNewYear",
-     "FurrySky"
+     "furry",
+     "FurrySky",
+     "HappyNewYear"
     ],
     "platforms": [
      "bluesky",
@@ -280,11 +444,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "fri-0101-live-plan",
-    "at": "2027-01-01T13:30",
+    "at": "2027-01-01T12:00",
     "text": "first TikTok LIVE of 2027 tonight at 9 PM Eastern 🐾 bring your resolutions, your hot takes, and your best \"arf\". we're starting the year chaotic",
     "tags": [
-     "TikTokLive",
-     "furry"
+     "furry",
+     "FurrySky",
+     "TikTokLive"
     ],
     "platforms": [
      "bluesky",
@@ -293,11 +458,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "fri-0101-question",
-    "at": "2027-01-01T16:00",
+    "at": "2027-01-01T15:00",
     "text": "what's one thing you want to try in VRChat this year? new avatar, first world build, finally going to a dance event? i'll cheer for you, pinky paw promise",
     "tags": [
-     "VRChat",
-     "VRChatFurry"
+     "furry",
+     "FurrySky",
+     "VRChat"
     ],
     "platforms": [
      "bluesky",
@@ -307,9 +473,11 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "fri-0101-soon",
-    "at": "2027-01-01T20:00",
-    "text": "one hour until the first LIVE of the year!! 🐾 9 PM Eastern on TikTok. ears are on, snacks are ready, brain cell is... present",
+    "at": "2027-01-01T18:00",
+    "text": "3 hours until the first LIVE of the year!! 🐾 9 PM Eastern on TikTok. ears are on, snacks are ready, chaos is loading",
     "tags": [
+     "furry",
+     "FurrySky",
      "TikTokLive"
     ],
     "platforms": [
@@ -319,11 +487,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "fri-0101-live",
-    "at": "2027-01-01T21:02",
+    "at": "2027-01-01T21:00",
     "text": "LIVE NOW 🐾 first stream of 2027, come hang! https://www.tiktok.com/@akasammythepuppy/live",
     "tags": [
-     "TikTokLive",
-     "furry"
+     "furry",
+     "FurrySky",
+     "TikTokLive"
     ],
     "platforms": [
      "bluesky",
@@ -332,7 +501,7 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "sat-0102-morning",
-    "at": "2027-01-02T10:30",
+    "at": "2027-01-02T09:00",
     "text": "thank you to everyone who came to last night's LIVE 💗 you made the first stream of the year so fun. puppy is very sleepy and very grateful",
     "tags": [
      "furry",
@@ -345,10 +514,11 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "sat-0102-relatable",
-    "at": "2027-01-02T13:00",
+    "at": "2027-01-02T12:00",
     "text": "things that make a pup's day:\n\n🐾 headpats\n🐾 someone remembering your name\n🐾 a long nap in a sunbeam\n🐾 being told you did a good job\n\nadd yours~",
     "tags": [
      "furry",
+     "FurrySky",
      "pup"
     ],
     "platforms": [
@@ -358,11 +528,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "sat-0102-mellozone",
-    "at": "2027-01-02T16:00",
+    "at": "2027-01-02T15:00",
     "text": "if you're looking for a chill furry and VRChat community to start the year with, Mello Zone is where my friends and i hang out 💙 mellozone.site",
     "tags": [
-     "VRChat",
-     "furry"
+     "furry",
+     "FurrySky",
+     "VRChat"
     ],
     "platforms": [
      "bluesky",
@@ -371,11 +542,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "sat-0102-skit",
-    "at": "2027-01-02T19:00",
+    "at": "2027-01-02T18:00",
     "text": "pov: you said you'd \"just check VRChat for 5 minutes\"\n\nit is now 3 AM. you are a tiny dog. you have 4 new friends and no idea where your shoes are",
     "tags": [
-     "VRChat",
-     "VRChatFurry"
+     "furry",
+     "FurrySky",
+     "VRChat"
     ],
     "platforms": [
      "bluesky",
@@ -384,8 +556,22 @@ export const AUTOPOST_WEEKS = [
     ]
    },
    {
+    "id": "sat-0102-night",
+    "at": "2027-01-02T21:00",
+    "text": "first saturday night of the year 🐾 where's everyone hanging out in vrchat tonight?",
+    "tags": [
+     "furry",
+     "FurrySky",
+     "VRChat"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   },
+   {
     "id": "sun-0103-morning",
-    "at": "2027-01-03T11:00",
+    "at": "2027-01-03T09:00",
     "text": "sunday mode: blanket burrito, soft music, zero responsibilities 🐶 what's your comfort thing on lazy days?",
     "tags": [
      "furry",
@@ -398,11 +584,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "sun-0103-community",
-    "at": "2027-01-03T14:00",
+    "at": "2027-01-03T12:00",
     "text": "shoutout to every small creator who kept posting this year even when the numbers were quiet. i see you, i'm proud of you, keep going 💗",
     "tags": [
-     "furryfandom",
-     "SmallCreator"
+     "furry",
+     "FurrySky",
+     "furryfandom"
     ],
     "platforms": [
      "bluesky",
@@ -411,11 +598,12 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "sun-0103-hottake",
-    "at": "2027-01-03T17:00",
+    "at": "2027-01-03T15:00",
     "text": "furry hot take: the best part of the fandom isn't the art or the avatars (though they're amazing), it's the people who make you feel welcome on day one. agree?",
     "tags": [
-     "furryfandom",
-     "furry"
+     "furry",
+     "FurrySky",
+     "furryfandom"
     ],
     "platforms": [
      "bluesky",
@@ -425,11 +613,26 @@ export const AUTOPOST_WEEKS = [
    },
    {
     "id": "sun-0103-week",
-    "at": "2027-01-03T20:00",
+    "at": "2027-01-03T18:00",
     "text": "new week, new chaos 🐾 TikTok LIVE every Wednesday and Friday at 9 PM Eastern. come be part of the pack~",
     "tags": [
-     "TikTokLive",
-     "furry"
+     "furry",
+     "FurrySky",
+     "TikTokLive"
+    ],
+    "platforms": [
+     "bluesky",
+     "x"
+    ]
+   },
+   {
+    "id": "sun-0103-night",
+    "at": "2027-01-03T21:00",
+    "text": "first week of 2027 done 🐾 thank you for every reply, follow and \"hi puppy\" in chat. goodnight pups 🌙",
+    "tags": [
+     "furry",
+     "FurrySky",
+     "pup"
     ],
     "platforms": [
      "bluesky",

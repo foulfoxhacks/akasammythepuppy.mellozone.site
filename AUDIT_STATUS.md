@@ -74,6 +74,7 @@ tests), PARTIAL, BROKEN, CONFIG_REQUIRED (code complete, waits on a key or accou
 | `/admin/activity` | D1 `audit_log` | COMPLETE | COMPLETE |
 | `/admin/content` and `new`, `edit`, `save`, `history`, `diff`, `review`, `views`, `bulk`, `preview`, `import` | backend `/content/*`, `/import/*`; D1 workflow tables | COMPLETE | COMPLETE (previews need `DRAFT_PREVIEW_KEY`, saved 2026-12-25) |
 | `/admin/records`, `/admin/records/<kind>` | backend `/records/open`, `/records/save` (GitHub commit) | PARTIAL: a 401 read as "couldn't be reached" | COMPLETE (needs a GitHub sign-in to open) |
+| `/admin/records/links` Platform links (Site menu, linked from Settings) | backend `/records/open`, `/records/save`; build step `astro/tools/apply-links.mjs` | — (new 2026-12-26) | COMPLETE (needs a GitHub sign-in to open; not yet used in production) |
 | `/admin/content/taxonomy`, `/admin/content/tags` | backend `/taxonomy/merge`; D1 tags | COMPLETE | COMPLETE |
 | `/admin/media`, `/<hash>`, `orphans`, `settings`, `api/media/*` | R2 `MEDIA`, D1 media tables | COMPLETE | COMPLETE (no production upload yet) |
 | `/admin/inbox`, `/admin/inbox/settings` | D1 forms tables; backend guestbook, reports, retention | COMPLETE | COMPLETE |

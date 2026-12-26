@@ -416,10 +416,15 @@ export async function archiveVideos(text, chosen, remotes, hidden, polledAt, {fe
     if (video.thumbnail) continue;
     // The feed usually downloaded this post's image in the same run: those bytes are reused, and
     // only a fetch of its own counts against the run's image budget.
+    // A video that has left the feed keeps no image address there, but YouTube serves every video's
+    // poster at a fixed address, so a YouTube copy fills the gap on a later run.
+    const youtube = video.posts.find((candidate) => candidate.platform === 'youtube' && /^[\w-]{11}$/.test(candidate.id));
     const post = video.posts.find((candidate) => downloaded.has(`${candidate.platform}:${candidate.id}`))
-      ?? video.posts.find((candidate) => remotes.has(`${candidate.platform}:${candidate.id}`));
+      ?? video.posts.find((candidate) => remotes.has(`${candidate.platform}:${candidate.id}`))
+      ?? youtube;
     if (!post) continue;
     const key = `${post.platform}:${post.id}`;
+    if (post === youtube && !remotes.has(key)) remotes.set(key, `https://i.ytimg.com/vi/${post.id}/hqdefault.jpg`);
     if (!downloaded.has(key)) {
       if (downloads >= budget) continue;
       downloads += 1;

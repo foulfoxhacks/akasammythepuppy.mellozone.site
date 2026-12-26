@@ -61,6 +61,15 @@ test('the site clock commits the archive and a thumbnail for a new video, and no
   assert.deepEqual(same.additions, []);
 });
 
+test('an archived YouTube video with no thumbnail gets YouTube’s poster once it has left the feed', async () => {
+  const before = { videos: [{ slug: 'old', title: 'Old', caption: 'Old', tags: [], published: '2026-11-23T09:04:05Z', posts: [{ platform: 'youtube', id: 'Jz4d8DDpVYg', url: 'https://www.youtube.com/shorts/Jz4d8DDpVYg', embed: 'https://www.youtube-nocookie.com/embed/Jz4d8DDpVYg' }] }] };
+  const asked = [];
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 1, 104, 1, 224]);
+  const result = await archiveVideos(JSON.stringify(before), [], new Map(), new Set(), '2026-12-26', { fetchImage: async (url) => { asked.push(url); return { bytes: jpeg, type: 'jpg', hash: 'def' }; } });
+  assert.deepEqual(asked, ['https://i.ytimg.com/vi/Jz4d8DDpVYg/hqdefault.jpg']);
+  assert.equal(result.archive.videos[0].thumbnail, '/assets/video-thumbs/youtube-Jz4d8DDpVYg-def.jpg');
+});
+
 test('the sitemap lists each video with a thumbnail and a player, in the caption’s words', () => {
   const archive = { videos: [
     { slug: 'a', title: 'A & B', caption: 'A & B #tag', tags: ['tag'], published: '2026-12-01T10:00:00Z', posts: [{ platform: 'youtube', id: 'x', embed: 'https://www.youtube-nocookie.com/embed/aaaaaaaaaaa' }], thumbnail: '/assets/video-thumbs/a.webp' },

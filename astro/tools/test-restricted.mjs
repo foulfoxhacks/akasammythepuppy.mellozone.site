@@ -180,3 +180,11 @@ test('the after-dark Bluesky feeds the restricted section: own posts only, adult
   assert.equal(items[0].image, 'https://cdn.bsky.app/img/a.jpg');
   assert.match(check({sources: [{type: 'bluesky', handle: 'not a handle'}]}).errors.join(' '), /Bluesky account is its handle/);
 });
+
+test('the restricted feed stays newest first whatever order items arrive in', async () => {
+  const e = env();
+  await addToFeed(e, {key: 'new', title: 'newest', published: '2026-12-20T00:00:00Z'});
+  await addToFeed(e, {key: 'old', title: 'oldest', published: '2026-12-01T00:00:00Z'});
+  await addToFeed(e, {key: 'mid', title: 'middle', published: '2026-12-10T00:00:00Z'});
+  assert.deepEqual(JSON.parse(e.FEEDS.store.get(FEED_KEY)).map((item) => item.key), ['new', 'mid', 'old']);
+});

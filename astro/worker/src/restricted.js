@@ -255,6 +255,8 @@ export async function addToFeed(env, item, now = Date.now()) {
   if (!Array.isArray(feed)) feed = [];
   if (feed.some((entry) => entry.key === item.key)) return;
   feed.unshift({key: String(item.key).slice(0, 200), title: String(item.title ?? '').slice(0, 300), text: String(item.text ?? '').slice(0, 4000), url: item.url ?? '', image: item.image ?? '', imageAlt: item.imageAlt ?? '', credit: item.credit ?? '', nsfw: Boolean(item.nsfw), published: item.published ?? new Date(now).toISOString()});
+  // Newest first, whatever order a run adds them in.
+  feed.sort((a, b) => String(b.published ?? '').localeCompare(String(a.published ?? '')));
   await env.FEEDS.put(FEED_KEY, JSON.stringify(feed.slice(0, MAX_FEED)));
 }
 

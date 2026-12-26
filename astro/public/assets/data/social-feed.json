@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T05:11:15.051Z",
+  "generatedAt": "2026-12-26T06:11:31.285Z",
   "polledAt": "2026-12-26",
   "itemCount": 16,
   "sources": {
@@ -36,6 +36,34 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5kf7sa3p226",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "Custom fit im doing for a special friend (one of my pups, JJ for his winterpaw) #vrchat #blend…",
+      "text": "Custom fit im doing for a special friend (one of my pups, JJ for his winterpaw) #vrchat #blender #CustomFittings #avatarcreator",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5kf7sa3p226",
+      "published": "2026-12-26T05:34:31.499Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-24f004bcb0b593064b.webp",
+      "imageWidth": 1000,
+      "imageHeight": 500,
+      "imageAlt": "Bluesky preview: Custom fit im doing for a special friend (one of my pups, JJ for his winterpaw) #vrchat #blend…"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5kf436mes26",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "A custom crop top hoodie for my winterpaw in full view #blender #vrchat #custom #croptop",
+      "text": "A custom crop top hoodie for my winterpaw in full view #blender #vrchat #custom #croptop",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5kf436mes26",
+      "published": "2026-12-26T05:32:26.678Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-8ef88bc1cb5ede13b8.webp",
+      "imageWidth": 1000,
+      "imageHeight": 667,
+      "imageAlt": "Bluesky preview: A custom crop top hoodie for my winterpaw in full view #blender #vrchat #custom #croptop"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5k22htmbc2q",
       "platform": "bluesky",
@@ -177,34 +205,6 @@
       "imageWidth": 1000,
       "imageHeight": 500,
       "imageAlt": "Bluesky preview: Full-body tracking from just your headset and controllers, no trackers needed."
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n52qmcqtbc22",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "I’m opening The Hypnotic Drop 🌀 An 18+ Discord for hypnosis, creativity and social VR.",
-      "text": "I’m opening The Hypnotic Drop 🌀 An 18+ Discord for hypnosis, creativity and social VR. Consent comes first. Read the rules before requesting access. What would you join first? A VRChat world hop, a Resonite hangout or a beginner Q&A? discord.gg/xptSZSWdw",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n52qmcqtbc22",
-      "published": "2026-12-20T00:15:46.849Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4w7awr65k2u",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "Hanging over on tiktok wanted to invite y'all: tiktok.com/@akasammythe...",
-      "text": "Hanging over on tiktok wanted to invite y'all: tiktok.com/@akasammythe...",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4w7awr65k2u",
-      "published": "2026-12-18T04:54:32.612Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-5f6a8961d7c7a0b1fc.webp",
-      "imageWidth": 450,
-      "imageHeight": 1000,
-      "imageAlt": "Bluesky preview: Hanging over on tiktok wanted to invite y'all: tiktok.com/@akasammythe..."
     },
     {
       "id": "lSIxHm4ZuWM",

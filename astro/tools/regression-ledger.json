@@ -509,6 +509,16 @@
         "tools/test-video-archive.mjs"
       ],
       "suite": "test:delivery"
+    },
+    {
+      "id": "platform-links-registry-reaches-every-reference",
+      "invariant": "Every platform address in src/data/links.json still appears in the site's sources, the console can change only an entry's current address, and the build rewrites each changed address in every built text file (pages, languages, structured data, Markdown mirrors, scripts) without touching addresses that merely start with it.",
+      "regression": "A renamed account or a replaced Discord invite was written by hand in about sixty files across pages, seven translation catalogs, structured data and the Markdown mirrors, so a change missed some of them and the site kept sending people to a dead link.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-link-registry.mjs"
+      ],
+      "suite": "test:delivery"
     }
   ]
 }

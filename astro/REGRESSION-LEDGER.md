@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-49 invariants across 8 suites.
+50 invariants across 8 suites.
 
 ## audit
 
@@ -382,6 +382,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-video-archive.mjs`  
 **First recorded:** 2026-12-25
+
+### platform-links-registry-reaches-every-reference
+
+**Must hold:** Every platform address in src/data/links.json still appears in the site's sources, the console can change only an entry's current address, and the build rewrites each changed address in every built text file (pages, languages, structured data, Markdown mirrors, scripts) without touching addresses that merely start with it.
+
+**What went wrong:** A renamed account or a replaced Discord invite was written by hand in about sixty files across pages, seven translation catalogs, structured data and the Markdown mirrors, so a change missed some of them and the site kept sending people to a dead link.
+
+**Enforced by:** `tools/test-link-registry.mjs`  
+**First recorded:** 2026-12-26
 
 
 ## test:interactions

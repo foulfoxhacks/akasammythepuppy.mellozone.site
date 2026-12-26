@@ -85,7 +85,7 @@ const groupLabel = (id) => ACCOUNT_GROUPS.find((group) => group.id === id)?.labe
 const lifecycleLabel = (id) => KINDS.projects.fields.find((field) => field.name === 'lifecycle').options.find((option) => option.id === id)?.label ?? 'From GitHub activity';
 const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ? `Edit “${editing.title}”` : `Add a ${definition?.singular}`;
 ---
-<Admin title={opened ? definition.label : problem.title} section={kind === 'projects' ? '/admin/records/projects' : kind === 'taxonomy' ? '/admin/content/taxonomy' : '/admin/records'} crumbs={[{ label: 'Content' }, { label: 'Records', href: '/admin/records' }, { label: definition?.label ?? 'Not found' }]}>
+<Admin title={opened ? definition.label : problem.title} section={kind === 'projects' ? '/admin/records/projects' : kind === 'taxonomy' ? '/admin/content/taxonomy' : kind === 'links' ? '/admin/records/links' : '/admin/records'} crumbs={kind === 'links' ? [{ label: 'Site' }, { label: 'Settings', href: '/admin/settings' }, { label: definition.label }] : [{ label: 'Content' }, { label: 'Records', href: '/admin/records' }, { label: definition?.label ?? 'Not found' }]}>
   {!opened ? (
     <>
       <div class="page-head"><div><h1>{problem.title}</h1></div></div>
@@ -151,7 +151,7 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
         <section aria-labelledby="record-list-title" class="spaced">
           <h2 id="record-list-title" class="section-title">{items.length} {items.length === 1 ? definition.singular : definition.label.toLowerCase()}</h2>
           {items.length === 0 ? (
-            <State kind="empty" title={`No ${definition.label.toLowerCase()} yet`}><p>{editOnly ? 'There are no reviewed project records to edit.' : 'Add the first one above.'}</p></State>
+            <State kind="empty" title={`No ${definition.label.toLowerCase()} yet`}><p>{editOnly ? `There are no ${definition.label.toLowerCase()} to edit.` : 'Add the first one above.'}</p></State>
           ) : (
             <div class="table-wrap">
               <table>
@@ -159,6 +159,7 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
                 {kind === 'milestones' && <thead><tr><th scope="col">Date</th><th scope="col">Milestone</th><th scope="col">Category</th><th scope="col">Visibility</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
                 {kind === 'taxonomy' && <thead><tr><th scope="col">Category</th><th scope="col">Collection</th><th scope="col">Actions</th></tr></thead>}
                 {kind === 'projects' && <thead><tr><th scope="col">Project</th><th scope="col">Status</th><th scope="col">Lifecycle</th><th scope="col">Reviewed</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
+                {kind === 'links' && <thead><tr><th scope="col">Link</th><th scope="col">Current address</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
                 {kind === 'releases' && <thead><tr><th scope="col">Release</th><th scope="col">Channel</th><th scope="col">Published</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>}
                 <tbody>
                   {items.map((item) => (
@@ -181,6 +182,10 @@ const formTitle = single ? `Edit ${definition?.label.toLowerCase()}` : editing ?
                         <td data-label="Status">{item.status}</td>
                         <td data-label="Lifecycle">{lifecycleLabel(item.lifecycle)}</td>
                         <td data-label="Reviewed"><time datetime={item.reviewed}>{formatRecordDate(item.reviewed)}</time></td>
+                      </>}
+                      {kind === 'links' && <>
+                        <td data-label="Link"><strong>{item.label}</strong>{item.current !== item.original && <small class="measure">Was <code>{item.original}</code></small>}</td>
+                        <td data-label="Current address">{item.current === item.original ? <code>{item.current}</code> : <><span class="tag ok">Changed</span> <code>{item.current}</code></>}</td>
                       </>}
                       {kind === 'releases' && <>
                         <td data-label="Release"><strong>{item.projectName}</strong> <code>{item.version}</code><small class="measure">{item.url}</small></td>

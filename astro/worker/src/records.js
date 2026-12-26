@@ -16,7 +16,8 @@ export const RECORD_FILES = {
   accounts: 'astro/src/data/accounts.json',
   milestones: 'astro/src/data/milestones.json',
   projects: 'astro/src/data/projects.json',
-  releases: 'astro/src/data/projects.json'
+  releases: 'astro/src/data/projects.json',
+  links: 'astro/src/data/links.json'
 };
 
 // What each choice means. The account statuses are the blueprint's labels (section 4.2); the
@@ -165,6 +166,15 @@ export const KINDS = {
       {name: 'url', label: 'Release page', type: 'url', required: true, max: 300, help: 'The release on GitHub: the project’s repository, then /releases/tag/…'},
       {name: 'notes', label: 'Notes', type: 'textarea', max: 600}
     ]
+  },
+  links: {
+    label: 'Platform links',
+    singular: 'platform link',
+    editOnly: true,
+    intro: 'Every profile, channel and invite address the sites link to. When an account is renamed or an invite is replaced, change its current address here: the next build rewrites it everywhere it appears, in every page, language, structured data and the Markdown copies. The original address stays as the sources write it.',
+    fields: [
+      {name: 'current', label: 'Current address', type: 'url', required: true, max: 300, help: 'The full https address as it should appear on the site now. Set it back to the original to undo a change.'}
+    ]
   }
 };
 
@@ -270,6 +280,7 @@ export function itemsOf(kind, data) {
   if (kind === 'accounts') return data.map((item) => ({...item, title: `${item.platform} · ${item.handle}`}));
   if (kind === 'milestones') return data.map((item) => ({...item}));
   if (kind === 'projects') return data.map((item) => ({...item, id: item.slug, title: item.name}));
+  if (kind === 'links') return data.map((item) => ({...item, title: item.label}));
   return data.flatMap((project) => (project.releases ?? []).map((release) => ({
     ...release,
     project: project.slug,
@@ -324,6 +335,17 @@ export function applyRecordChange(kind, data, {action, id = '', value = null}) {
       else if (Object.hasOwn(value, name)) next[name] = value[name];
     }
     return {data: data.map((project, at) => at === index ? next : project), id, title: next.name};
+  }
+
+  if (kind === 'links') {
+    if (action !== 'save' || !id) return {error: 'Only the listed links can be changed here.'};
+    const index = data.findIndex((item) => item.id === id);
+    if (index === -1) return {error: 'That link is no longer in the records.'};
+    const current = String(value.current).replace(/\/+$/, '');
+    if (data.some((item, at) => at !== index && item.current.replace(/\/+$/, '').toLowerCase() === current.toLowerCase())) {
+      return {errors: {current: 'Another link already uses that address.'}};
+    }
+    return {data: data.map((item, at) => at === index ? {...item, current} : item), id, title: data[index].label};
   }
 
   if (kind === 'releases') {
@@ -517,6 +539,14 @@ export function recordProblems(kind, data, {projects = []} = {}) {
       if (new Set(versions).size !== versions.length) problems.push(`${project.slug}: a version is listed twice.`);
     }
     return problems;
+  }
+  if (kind === 'links') {
+    for (const item of data) {
+      if (!item?.label || typeof item.label !== 'string') problems.push(`links ${item?.id}: the link has no label.`);
+      if (typeof item?.original !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(item.original)) problems.push(`links ${item?.id}: the original address must be an https address.`);
+    }
+    const currents = data.map((item) => String(item?.current ?? '').replace(/\/+$/, '').toLowerCase());
+    if (new Set(currents).size !== currents.length) problems.push('links: two links share a current address.');
   }
   const seen = new Set();
   for (const item of data) {

@@ -26,10 +26,11 @@
 // Usage: node tools/test-text-fit.mjs [base]   (requires npm run preview)
 import { chromium } from 'playwright';
 import { servedTranslations } from './served-translations.mjs';
+import { sampleVideoRoutes } from './lib/route-sample.mjs';
 
 const base = process.argv[2] || 'http://127.0.0.1:8787';
 const sitemap = await (await fetch(new URL('/sitemap.xml', base))).text();
-const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+const routes = sampleVideoRoutes([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname));
 if (!routes.length) throw new Error(`No routes in ${new URL('/sitemap.xml', base).href}`);
 routes.push(...await servedTranslations(base), '/missing-page-for-text-fit/');
 const WIDTHS = [320, 390, 768, 1024, 1366, 1440];

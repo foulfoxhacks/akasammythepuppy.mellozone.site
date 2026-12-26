@@ -16,6 +16,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { servedTranslations } from './served-translations.mjs';
+import { sampleVideoRoutes } from './lib/route-sample.mjs';
 
 const require = createRequire(import.meta.url);
 const base = process.argv[2] || 'http://127.0.0.1:8787';
@@ -26,7 +27,7 @@ const output = path.resolve('.astro/regression', label);
 await fs.mkdir(output, { recursive: true });
 
 const sitemap = await (await fetch(new URL('/sitemap.xml', base))).text();
-const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+const routes = sampleVideoRoutes([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname));
 if (!routes.length) throw new Error(`No routes found in ${new URL('/sitemap.xml', base).href}`);
 routes.push(...await servedTranslations(base));
 

@@ -15,6 +15,7 @@ import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { servedTranslations } from './served-translations.mjs';
+import { sampleVideoRoutes } from './lib/route-sample.mjs';
 
 const require = createRequire(import.meta.url);
 const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -22,7 +23,7 @@ const [base = 'http://127.0.0.1:8787', ...widthArgs] = process.argv.slice(2);
 const WIDTHS = widthArgs.length ? widthArgs.map(Number) : [1280, 390];
 const THEMES = ['light', 'contrast'];
 const sitemap = await (await fetch(new URL('/sitemap.xml', base))).text();
-const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+const routes = sampleVideoRoutes([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname));
 if (!routes.length) throw new Error(`No routes in ${new URL('/sitemap.xml', base).href}`);
 routes.push(...await servedTranslations(base), '/missing-page-for-theme-check/');
 

@@ -61,7 +61,7 @@ export const ROUTES = [
   {pattern: /^\/admin\/media\/[0-9a-f]{64}\/?$/, GET: 'media:read:all', POST: 'media:update:all', action: 'media.alt'},
   {pattern: /^\/admin\/api\/media\/upload\/?$/, POST: 'media:create:all', action: 'media.upload'},
   {pattern: /^\/admin\/api\/media\/file\/[0-9a-f]{64}$/, GET: 'media:read:all'},
-  {pattern: /^\/admin\/records\/(identity|accounts|milestones|projects|releases|taxonomy)\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'records.save'},
+  {pattern: /^\/admin\/records\/(identity|accounts|milestones|projects|releases|taxonomy|links)\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'records.save'},
   {pattern: /^\/admin\/reports\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'reports.update'},
   // Forms and moderation (phase 6): one inbox, the form builder, blocklists, spam and retention.
   {pattern: /^\/admin\/inbox\/?$/, GET: 'forms:read:all', POST: 'forms:moderate:all', action: 'inbox.update'},

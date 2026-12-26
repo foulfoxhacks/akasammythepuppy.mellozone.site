@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Platform links registry — 2026-12-26
+
+- Found: each platform address was written by hand in about 60 files (pages, 7 translation catalogs, JSON-LD, Markdown mirrors, scripts). Fix: `src/data/links.json` plus the record kind `links` (edit-only, current address only), the console page `/admin/records/links` (Site menu and Settings), and `tools/apply-links.mjs` in postbuild after `i18n apply` and before fingerprinting and CSP hashing. Test: `tools/test-link-registry.mjs`, ledger entry `platform-links-registry-reaches-every-reference`.
+- Matching: the address with or without its scheme and `www.`, not preceded by a name character and not followed by one, so `x.com/akasammythepup` never matches inside `x.com/akasammythepuppy` or `max.com/akasammythepup`.
+- Not covered: `dev/`, `retro-static/` and the Worker's own strings; recorded in the changelog.
+- Test suites: the layout suites (responsive a11y, text fit, themes) now render a fixed sample of watch pages (`tools/lib/route-sample.mjs`). Rendering all 75 at every width and theme made `test:a11y` run past 30 minutes and grew it with every upload; `test:browser` still checks every page.
+
 ## Video archive and video sitemap — 2026-12-26
 
 - Found: `public/video-sitemap.xml` was an empty urlset, and `/social` kept only the 16 newest posts, so no video had an indexable page on the site. Fix: `src/data/video-archive.json` (backfilled from 182 feed versions by `tools/backfill-video-archive.mjs`), watch pages at `/social/videos/<slug>/`, the video sitemap written by `tools/generate-sitemap.mjs` through `tools/video-sitemap.mjs`, and the site clock merging new videos (`archiveVideos` in `worker/src/social-feed.js`). Test: `tools/test-video-archive.mjs`, ledger entry `video-archive-keeps-every-video-with-a-sitemap-entry`.

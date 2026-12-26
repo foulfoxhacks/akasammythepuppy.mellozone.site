@@ -58,6 +58,11 @@ const open = saved.guestbook?.open !== false;
   {error && <p class="notice bad" role="alert">{error}</p>}
   {message && <p class="notice" role="status">{message}</p>}
 
+  <section class="panel" aria-labelledby="links-title">
+    <h2 id="links-title">Platform links</h2>
+    <p>Account renamed, or a new Discord invite? Change its address once under <a href="/admin/records/links">Platform links</a>. Unlike the settings below, it is a commit: the next build, about two minutes later, rewrites the address on every page, in every language and in the structured data.</p>
+  </section>
+
   <section class="panel" aria-labelledby="announcement-title">
     <h2 id="announcement-title">Announcement bar</h2>
     <p>A short message at the top of every page. It shows in English on every language’s pages. It’s {saved.announcement.on ? 'showing now' : 'hidden'}.</p>

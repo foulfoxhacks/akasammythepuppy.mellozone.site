@@ -1045,7 +1045,7 @@ async function saveRecord(env, session, body) {
   if (!isKind(kind)) return [{error: 'bad_kind', text: 'There are no records of that kind.'}, 400];
   if (action !== 'save' && action !== 'delete') return [{error: 'bad_action', text: 'That action wasn’t recognised.'}, 400];
   if (kind === 'identity' && action === 'delete') return [{error: 'bad_action', text: 'The identity record can’t be deleted.'}, 400];
-  if (KINDS[kind].editOnly && (action !== 'save' || !id)) return [{error: 'bad_action', text: 'Only existing projects can be edited here.'}, 400];
+  if (KINDS[kind].editOnly && (action !== 'save' || !id)) return [{error: 'bad_action', text: `Only existing ${KINDS[kind].label.toLowerCase()} can be edited here.`}, 400];
   if (action === 'delete' && !id) return [{error: 'bad_action', text: 'Choose what to delete.'}, 400];
   const token = await sessionGithubToken(env, session);
   if (!token) return [{error: 'no_token', text: 'This session can’t save records yet. Sign out and sign in again with GitHub.'}, 403];

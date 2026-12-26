@@ -46,6 +46,7 @@ export const GROUPS = [
   ]},
   {label: 'Site', items: [
     {href: '/admin/settings', label: 'Settings', permission: 'settings:read:all'},
+    {href: '/admin/records/links', label: 'Platform links', permission: 'content:read:all'},
     {href: '/admin/redirects', label: 'Redirects', permission: 'settings:read:all'},
     {href: '/admin/menu', label: 'Menu builder', permission: 'settings:read:all'},
     {href: '/admin/seo', label: 'SEO', permission: 'seo:read:all'},

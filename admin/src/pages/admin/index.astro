@@ -7,7 +7,7 @@ import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import { backendJson } from '../../lib/backend.js';
 import { listAudit } from '../../lib/audit.js';
-import { TICK_FRESH_MS, lastTick } from '../../lib/jobs.js';
+import { JOBS, TICK_FRESH_MS, lastTick } from '../../lib/jobs.js';
 import { clock, dayLine, greeting, known, plural, todo, when } from '../../lib/format.js';
 import { STATE_LABELS, consoleState } from '../../lib/status-ui.js';
 import { listIncidents, listMonitors, statusCounts } from '../../../../astro/worker/src/status-monitor.js';
@@ -16,7 +16,7 @@ import TrendChart from '../../components/TrendChart.astro';
 
 const settle = (work) => Promise.resolve().then(work).then((value) => ({ ok: true, value }), () => ({ ok: false }));
 const now = Date.now();
-const [overview, report, activity, tick, monitorRows, incidentRows, statusFigures, seoRows, uptimeRows] = await Promise.all([
+const [overview, report, activity, tick, monitorRows, incidentRows, statusFigures, seoRows, uptimeRows, failedJobs, alertChannels] = await Promise.all([
   settle(() => backendJson(env, Astro.request, '/overview')),
   settle(() => backendJson(env, Astro.request, '/report')),
   settle(() => listAudit(env.SITE_DB, { limit: 8 })),
@@ -29,7 +29,12 @@ const [overview, report, activity, tick, monitorRows, incidentRows, statusFigure
   // or degraded (degraded still answers), the way the status page counts it.
   settle(async () => (await env.SITE_DB.prepare(`SELECT day, SUM(up_minutes) AS up, SUM(degraded_minutes) AS degraded, SUM(down_minutes) AS down,
       SUM(latency_sum) AS latency_sum, SUM(latency_count) AS latency_count FROM status_daily WHERE day >= ? GROUP BY day ORDER BY day`)
-    .bind(new Date(now - 29 * 86400000).toISOString().slice(0, 10)).all()).results ?? [])
+    .bind(new Date(now - 29 * 86400000).toISOString().slice(0, 10)).all()).results ?? []),
+  // Scheduled jobs whose last run failed. A job fails quietly otherwise: Google reporting failed
+  // every day for weeks before anyone looked (2026-12-26).
+  settle(async () => (await env.SITE_DB.prepare(`SELECT name, last_detail, last_run_at FROM jobs WHERE last_status = 'failed' ORDER BY name`).all()).results ?? []),
+  // Enabled alert channels. With none, outages and failed jobs reach no one.
+  settle(async () => (await env.SITE_DB.prepare('SELECT COUNT(*) AS n FROM notify_channels WHERE enabled = 1').first())?.n ?? 0)
 ]);
 const data = overview.ok ? overview.value : { connections: {} };
 const content = report.ok ? report.value.report?.content : null;
@@ -54,6 +59,11 @@ const attention = [];
 for (const incident of incidents) attention.push({ tone: 'bad', text: `Open incident: ${incident.title}`, href: `/admin/status/incidents/${incident.id}`, action: 'Update' });
 if (down.length) attention.push({ tone: 'bad', text: `${plural(down.length, 'service is', 'services are')} down: ${down.map((monitor) => monitor.name).join(', ')}`, href: '/admin/status?show=down', action: 'Check' });
 if (degraded.length) attention.push({ tone: 'warn', text: `${plural(degraded.length, 'service is', 'services are')} slow or degraded`, href: '/admin/status?show=degraded', action: 'Check' });
+const jobLabel = (name) => JOBS.find((job) => job.name === name)?.label ?? name;
+for (const job of failedJobs.ok ? failedJobs.value : []) {
+  attention.push({ tone: 'bad', text: `Failing job: ${jobLabel(job.name)}${job.last_detail ? ` — ${String(job.last_detail).slice(0, 140)}` : ''}`, href: '/admin/system', action: 'Look' });
+}
+if (alertChannels.ok && alertChannels.value === 0) attention.push({ tone: 'warn', text: 'No alert channel is set up, so outages and failed jobs notify no one', href: '/admin/webhooks', action: 'Set up' });
 if (dead) attention.push({ tone: 'warn', text: `${plural(dead, 'alert', 'alerts')} couldn’t be delivered in the last day`, href: '/admin/webhooks?status=dead', action: 'Review' });
 if (known(data.guestbook) && data.guestbook.value.pending) attention.push({ tone: 'warn', text: `${plural(data.guestbook.value.pending, 'guestbook message is', 'guestbook messages are')} waiting`, href: '/admin/guestbook', action: 'Moderate' });
 for (const connection of Object.values(data.connections ?? {}).filter((connection) => connection.state !== 'connected')) attention.push({ tone: 'warn', text: `${connection.label} is ${connection.state}`, href: '/admin/connections', action: 'Reconnect' });

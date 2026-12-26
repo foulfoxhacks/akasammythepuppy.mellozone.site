@@ -499,6 +499,8 @@ test('System inspects the environment and needs a fresh sign-in to create a sche
 test('the dashboard reads the site Worker\'s overview and report, with the cookie, and shows what needs Sammy', async () => {
   data = fixtures();
   calls.length = 0;
+  await db.prepare(`INSERT INTO jobs (name, every_minutes, next_run_at, last_run_at, last_status, last_detail) VALUES ('google-reporting', 1440, '2099-01-01T00:00:00.000Z', '2026-12-26T05:00:00.000Z', 'failed', 'Google could not be reached')
+    ON CONFLICT(name) DO UPDATE SET last_status = 'failed', last_detail = excluded.last_detail`).run();
   const response = await get('/admin');
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -509,6 +511,9 @@ test('the dashboard reads the site Worker\'s overview and report, with the cooki
   assert.match(html, /<span>Drafts<\/span><span>1 draft<\/span>/);
   assert.match(html, /<code>01234567<\/code>/);
   assert.match(html, /<h2 id="attention-title">Needs attention/, 'what needs Sammy is listed first');
+  assert.match(html, /Failing job: Refresh Google search and analytics reports — Google could not be reached<\/span><a class="button ghost small" href="\/admin\/system">Look<\/a>/, 'a failed job is listed with its reason');
+  assert.match(html, /No alert channel is set up, so outages and failed jobs notify no one<\/span><a class="button ghost small" href="\/admin\/webhooks">Set up<\/a>/);
+  await db.prepare(`DELETE FROM jobs WHERE name = 'google-reporting'`).run();
   assert.match(html, /Twitch is expired<\/span><a class="button ghost small" href="\/admin\/connections">Reconnect<\/a>/, 'each item links to where it is dealt with');
   assert.match(html, /Guestbook<span class="count">2<span class="sr-only"> waiting<\/span><\/span>/, 'the sidebar counts what is waiting');
   assert.doesNotMatch(html, /<img src=x/, 'what the site Worker sends is escaped');
@@ -526,7 +531,8 @@ test('when the site Worker can\'t answer, the dashboard still loads and says so'
     const html = await response.text();
     assert.match(html, /Some of the site couldn’t be read just now/);
     assert.doesNotMatch(html, /All clear/, 'nothing is called clear when its sources couldn’t be read');
-    assert.match(html, /the site Worker, the content report couldn’t be read just now, so this list may be incomplete/);
+    // With no alert channel the list is never empty, so the sources it couldn't read are named beneath it.
+    assert.match(html, /(the site Worker, the content report couldn’t be read just now, so this list may be incomplete|Also not read just now: the site Worker, the content report\.)/);
     assert.doesNotMatch(html, /class="count"/);
     assert.match(await (await get('/admin/guestbook')).text(), /The guestbook couldn’t be read/);
     const unreachable = await post('/admin/guestbook', { do: 'approve', id: GB[0], _csrf: ME().csrf });

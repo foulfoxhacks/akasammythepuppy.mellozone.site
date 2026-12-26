@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## Dashboard: failed jobs and the missing alert channel — 2026-12-26
+
+- Production D1: `automation_event_outbox` held 3,221 processed events while `notify_channels` and `notify_rules` were empty, so job-failure and outage alerts reached no one; the dashboard's attention list read neither `jobs.last_status` nor the channel count.
+- `admin/src/pages/admin/index.astro` reads both (settled, so a failed read never breaks the page) and lists each failed job with its `JOBS` label and reason, and "No alert channel is set up" when none is enabled.
+- First admin `test:built`: 107 of 108. The "site Worker unreachable" test expected the empty-list sentence ("…so this list may be incomplete"), but the new channel warning means the list has an item, and the page names the unread sources in its "Also not read just now" line instead. Test accepts either; 108 pass.
+
 ## Autopost: Discord and Telegram senders — 2026-12-26
 
 - `worker/src/autopost.js`: `discord` (webhook `DISCORD_AUTOPOST_WEBHOOK`, `?wait=true`, `allowed_mentions: {parse: []}`) and `telegram` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL`, `sendMessage`). Keys in the Autopost group of `admin-keys.js`; `PLATFORMS` and `LIMITS` in `autopost-rules.js`; labels in `admin/src/lib/autopost.js`; Telegram moved from planned to implemented in `integration-registry.js`, and Discord gains `publishing`.

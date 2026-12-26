@@ -643,3 +643,16 @@ test('a Google key pasted as the whole JSON file or with escaped line breaks sti
   const noToken = await inspectSitemapBatch(env, {fetcher: async () => Response.json({})});
   assert.match(noToken.error, /did not issue an access token/);
 });
+
+test('the site clock jobs that report to the status page name their heartbeat monitors', async () => {
+  const { SITE_JOBS } = await import('../worker/src/site-jobs.js');
+  const registry = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../../admin/src/lib/status-monitor-registry.json', import.meta.url), 'utf8'));
+  const reporting = Object.fromEntries(SITE_JOBS.filter((job) => job.heartbeat).map((job) => [job.name, job.heartbeat]));
+  assert.deepEqual(reporting, { 'publish-scheduled': 'creator-publishing', 'social-feed': 'creator-social-sync', 'status-monitors': 'status-clock', 'seo-history': 'creator-seo-sync', autopost: 'creator-autopost' });
+  for (const id of Object.values(reporting)) {
+    const monitor = registry.monitors.find((item) => item.id === id);
+    assert.equal(monitor?.kind, 'heartbeat', id);
+    assert.equal(monitor.enabled, true, id);
+    assert.ok(monitor.interval_minutes + monitor.heartbeat_grace_minutes >= SITE_JOBS.find((job) => job.heartbeat === id).everyMinutes, `${id} allows for its job's interval`);
+  }
+});

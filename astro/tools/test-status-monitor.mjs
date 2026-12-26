@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import {
   acceptHeartbeat, checkMaintenance, checkMonitor, checkTarget, createIncident, getIncident, getMonitor, hostProblem, incidentUpdates, isStale, listIncidents,
   newHeartbeatToken, nextState, overall, runDueMonitors, runMonitorNow, runProbe, saveMaintenance, saveMonitor, statusMatcher, valueAt, windowStats, dailyHistories,
-  engineHealth, workloadBudget, retireMonitor, setIncidentFollowUp, addIncidentUpdate, listMonitors, setMonitorEnabled
+  engineHealth, workloadBudget, retireMonitor, setIncidentFollowUp, addIncidentUpdate, listMonitors, setMonitorEnabled, recordJobHeartbeat
 } from '../worker/src/status-monitor.js';
 import { availableAt, channelWants, checkChannel, sampleEvent, checkDestination, formatMessage, queueEvent, renderTemplate, replayDelivery, saveChannel } from '../worker/src/notify-events.js';
 import { checkSchedule, fromLocalInput, nextRun, runSchedules, saveSchedule, toLocalInput } from '../worker/src/notify-schedules.js';
@@ -766,4 +766,18 @@ test('social history keeps fresh durable readings, one per platform, metric and 
   assert.match(await recordSocialDay(old, snapshot(1), NOW), /waiting for migration 0008/);
   assert.deepEqual(await socialHistory(old), []);
   assert.equal(await recordSocialDay(undefined, snapshot(1), NOW), 'History: no database.');
+});
+
+test('a job on the site clock reports to its heartbeat monitor without a token, and a stopped job goes down', async () => {
+  const env = environment();
+  await addMonitor(env, {id: 'creator-autopost', kind: 'heartbeat', target: '', interval_minutes: '15', heartbeat_grace_minutes: '30', fail_threshold: '1'});
+  assert.equal((await recordJobHeartbeat(env.SITE_DB, 'creator-autopost', {now: NOW})).status, 200);
+  assert.equal((await getMonitor(env.SITE_DB, 'creator-autopost')).state, 'up');
+  assert.equal((await recordJobHeartbeat(env.SITE_DB, 'site-home', {now: NOW})).status, 404, 'only heartbeat monitors take it');
+  const late = NOW + 60 * 60000;
+  env.SITE_DB.raw.prepare("UPDATE status_monitors SET next_due_at = ? WHERE id = 'creator-autopost'").run(new Date(late).toISOString());
+  await runDueMonitors(env, {now: late, fetchImpl: async () => { throw new Error('heartbeats fetch nothing'); }, clock: () => late});
+  assert.equal((await getMonitor(env.SITE_DB, 'creator-autopost')).state, 'down', 'no run for longer than the interval and grace');
+  await setMonitorEnabled(env.SITE_DB, 'creator-autopost', false, late);
+  assert.equal((await recordJobHeartbeat(env.SITE_DB, 'creator-autopost', {now: late + 1000})).status, 404, 'a paused monitor stays paused');
 });

@@ -550,6 +550,17 @@
         "tools/test-autopost-console.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "site-jobs-report-to-their-heartbeat-monitors",
+      "invariant": "Each site clock job that names a heartbeat monitor records a heartbeat after every run, without a token, only to an enabled unretired heartbeat monitor; a failed run reports down, and once a monitor has heard from its job, a missed run past the interval and grace marks it down.",
+      "regression": "The status page kept the site's own job monitors paused for weeks because nothing sent them heartbeats, so a stopped job showed nowhere.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-status-monitor.mjs",
+        "tools/test-site-jobs.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

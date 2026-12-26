@@ -1,5 +1,13 @@
 # Screaming Frog follow-up regression log
 
+## Status monitor matched to current projects — 2026-12-26
+
+- Compared `admin/src/lib/status-monitor-registry.json` and production `status_monitors` with `src/data/projects.json` and the account's Workers and custom domains (Cloudflare API). Found: `expandvrc.foulfoxhacks.dev` and `wc.mellogram.foulfoxhacks.dev` live but unmonitored; releases for SyncifyX, mellozone-android and betteryts-vrchat unmonitored; `ametherian` duplicating `ametherian-web` (same target); `pearconnect` checking a site that doesn't exist; heartbeat monitors paused since 2026-12-06 for lack of a sender; incidents 25, 26 and 58 open on paused release monitors; the `stratus-social` Worker and its custom domain absent from the account (HTTP 530, public incident 69).
+- Fix: `recordJobHeartbeat` (no token; enabled heartbeat monitors only) called by `runSiteJobs` for jobs that name a `heartbeat`; `runDueMonitors` now checks a tokenless heartbeat once it has received one, so a stopped job goes down. Registry 2026-12-26.1: five instrumented heartbeats enabled (private), six monitors added, `ametherian` retired. `pearconnect` stays defined but paused and private: retiring a monitor the registry also defines would re-add it on the next import. Incidents 25, 26 and 58 resolved in D1 with an update saying why. Incident 69 left open: the outage is real.
+- First run of `test-status-registry.mjs`: 7 of 10. Admin `test:built` first run 107 of 108: the registry walk-through used `creator-publishing`, `creator-social-sync` and `creator-seo-sync` as paused fixtures; moved to `status-notifications`, `betteryts-api` and `melloid-api`, counts updated (59 monitors, 33 enabled). 108 pass.
+- The tests encoded "every heartbeat stays paused"; now "a heartbeat is on only when its sender is deployed, and stays private", with the deployed five named. 10 of 10 pass. New tests in `test-status-monitor.mjs` (37 pass) and `test-site-jobs.mjs` (24 pass).
+- Needs a console step after deploy: Status → "Import from registry" (adds and retires), then "Sync registry" (enables the five heartbeats).
+
 ## Autopost import, copy and posting rules — 2026-12-26
 
 - Reported by Sammy, with a screenshot: the five "Daily posting times" boxes on `/admin/autopost` were small empty circles. Cause: they sat in `label.check`, whose `.check input` rule (`admin.css`) sizes checkboxes to 1.15rem, hiding the time. Fix: `label.field.time-field`, 8.5rem wide.

@@ -795,8 +795,10 @@ export async function runDueMonitors(env, {now = Date.now(), limit = 4, concurre
     const slot = await claim(db, monitor, now);
     if (!slot) return {id: monitor.id, skipped: true};
     // A heartbeat without a token cannot possibly call in. Keep it unknown, advance its schedule,
-    // and avoid manufacturing an outage or incident while the registry sync is pending.
-    if (monitor.kind === 'heartbeat' && !monitor.heartbeat_token_sha256) {
+    // and avoid manufacturing an outage or incident while the registry sync is pending. A job on
+    // this Worker's clock reports without a token (recordJobHeartbeat): once it has, the monitor
+    // is checked like any other, so a job that stops running shows as down.
+    if (monitor.kind === 'heartbeat' && !monitor.heartbeat_token_sha256 && !monitor.last_heartbeat_at) {
       return {id: monitor.id, skipped: true, reason: 'heartbeat_not_configured'};
     }
     const check = await runProbe(monitor, {fetchImpl, clock});
@@ -832,6 +834,21 @@ export async function acceptHeartbeat(db, id, token, {now = Date.now(), seq = nu
   if ((await sha256(token)) !== monitor.heartbeat_token_sha256) return {status: 404};
   if (!monitor.enabled) return {status: 409, error: 'paused'};
   if (Number.isInteger(seq) && Number.isInteger(monitor.last_heartbeat_seq) && seq <= monitor.last_heartbeat_seq) return {status: 409, error: 'stale_sequence'};
+  return recordHeartbeat(db, id, {now, seq, failed});
+}
+
+/**
+ * A heartbeat from a job on this Worker's own clock (site-jobs.js), which needs no token: the
+ * job's run is the evidence. Only an enabled, unretired heartbeat monitor takes it, so a monitor
+ * paused in the console stays paused.
+ */
+export async function recordJobHeartbeat(db, id, {now = Date.now(), failed = false} = {}) {
+  const monitor = await getMonitor(db, id);
+  if (!monitor || monitor.kind !== 'heartbeat' || !monitor.enabled || monitor.retired_at) return {status: 404};
+  return recordHeartbeat(db, id, {now, failed});
+}
+
+async function recordHeartbeat(db, id, {now, seq = null, failed = false}) {
   const at = iso(now);
   if (!failed) {
     await db.prepare(`INSERT INTO status_state (monitor_id, state, since, last_heartbeat_at, last_heartbeat_seq) VALUES (?, 'unknown', ?, ?, ?)

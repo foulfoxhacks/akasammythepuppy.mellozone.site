@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-53 invariants across 8 suites.
+54 invariants across 8 suites.
 
 ## audit
 
@@ -504,5 +504,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** Weeks could only be built post by post, and a bulk import with no count check could leave a day empty or overwrite posts already sent.
 
 **Enforced by:** `tools/test-autopost-console.mjs`  
+**First recorded:** 2026-12-26
+
+### site-jobs-report-to-their-heartbeat-monitors
+
+**Must hold:** Each site clock job that names a heartbeat monitor records a heartbeat after every run, without a token, only to an enabled unretired heartbeat monitor; a failed run reports down, and once a monitor has heard from its job, a missed run past the interval and grace marks it down.
+
+**What went wrong:** The status page kept the site's own job monitors paused for weeks because nothing sent them heartbeats, so a stopped job showed nowhere.
+
+**Enforced by:** `tools/test-status-monitor.mjs`, `tools/test-site-jobs.mjs`  
 **First recorded:** 2026-12-26
 

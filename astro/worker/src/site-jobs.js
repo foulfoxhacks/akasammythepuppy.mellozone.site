@@ -44,6 +44,7 @@ import { recordSeoSnapshot } from './seo-history.js';
 import { LINK_JOB, runLinkCheck } from './seo-links.js';
 import { runAutopost } from './autopost.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
+import { recordJobHeartbeat } from './status-monitor.js';
 import { runInboxRetention } from './forms.js';
 
 const INDEX_KEY = 'jobs:publish:index';
@@ -211,16 +212,16 @@ export async function indexNowChanged(env, now = Date.now()) {
 // ---------------------------------------------------------------------------- the runner
 
 export const SITE_JOBS = [
-  {name: 'publish-scheduled', everyMinutes: 5, run: publishScheduled},
+  {name: 'publish-scheduled', everyMinutes: 5, run: publishScheduled, heartbeat: 'creator-publishing'},
   {name: 'indexnow', everyMinutes: 60, run: indexNowChanged},
-  {name: 'social-feed', everyMinutes: 60, run: (env, now) => refreshSocialFeed(env, now)},
+  {name: 'social-feed', everyMinutes: 60, run: (env, now) => refreshSocialFeed(env, now), heartbeat: 'creator-social-sync'},
   {name: 'social-metrics', everyMinutes: 60, run: (env, now) => refreshSocialMetrics(env, now)},
   {name: 'social-poller-fast', everyMinutes: 5, run: (env) => socialPollerScheduled({cron: '*/5 * * * *'}, env)},
   {name: 'social-poller-history', everyMinutes: 60, run: (env) => socialPollerScheduled({cron: '47 * * * *'}, env)},
   {name: 'stratus-handoff-retention', everyMinutes: 15, run: (env, now) => purgeHandoffs(env.OAUTH_HANDOFFS, now)},
   {name: 'admin-search', everyMinutes: 30, run: rebuildAdminSearch},
   {name: 'security-watch', everyMinutes: 360, run: (env, now) => runSecurityWatch(env, now)},
-  {name: 'status-monitors', everyMinutes: 1, run: (env, now) => runStatusClock(env, now)},
+  {name: 'status-monitors', everyMinutes: 1, run: (env, now) => runStatusClock(env, now), heartbeat: 'status-clock'},
   {name: 'status-retention', everyMinutes: 24 * 60, run: (env, now) => statusRetention(env, now)},
   {name: 'google-reporting', everyMinutes: 1440, run: async (env, now) => {
     if (!(await googleStatus(env)).configured) return 'Waiting for Google reporting keys.';
@@ -236,9 +237,9 @@ export const SITE_JOBS = [
     if (result.error) throw new Error(result.error);
     return result.message;
   }},
-  {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now)},
+  {name: 'seo-history', everyMinutes: 24 * 60, run: (env, now) => recordSeoSnapshot(env, now), heartbeat: 'creator-seo-sync'},
   {name: 'seo-links', everyMinutes: LINK_JOB.everyMinutes, run: (env, now) => runLinkCheck(env, now)},
-  {name: 'autopost', everyMinutes: 5, run: (env, now) => runAutopost(env, now)},
+  {name: 'autopost', everyMinutes: 5, run: (env, now) => runAutopost(env, now), heartbeat: 'creator-autopost'},
   {name: 'inbox-retention', everyMinutes: 24 * 60, run: (env, now) => runInboxRetention(env, now)}
 ];
 
@@ -290,6 +291,11 @@ export async function runSiteJobs(env, {now = Date.now(), jobs = SITE_JOBS, cloc
     // waiting out its whole interval (a day, for the daily jobs).
     if ((status === 'failed' || /^Waiting for migration/.test(detail ?? '')) && job.everyMinutes > 15) {
       await db.prepare('UPDATE jobs SET next_run_at = ? WHERE name = ?').bind(new Date(now + 15 * 60000).toISOString(), job.name).run();
+    }
+    // A job named for a heartbeat monitor reports each run to it, so the status page shows the
+    // site's own jobs as running (or not) from the runs themselves. A failure here never fails the job.
+    if (job.heartbeat) {
+      try { await recordJobHeartbeat(db, job.heartbeat, {now, failed: status === 'failed'}); } catch {}
     }
     ran.push({name: job.name, status, detail});
   }

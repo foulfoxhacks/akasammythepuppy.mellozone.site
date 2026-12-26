@@ -4896,6 +4896,41 @@
           "WebSite"
         ]
       },
+      "/changelog/status-monitor-projects/": {
+        "title": "Status page matched to current projects | Sammy",
+        "description": "The status monitor now checks ExpandVRC and three more releases, hears from the site's own jobs, drops a duplicate and a dead check, and closes stale incidents.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/status-monitor-projects/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/status-monitor-projects/ [en-US]",
+          "https://akasammythepuppy.me/changelog/status-monitor-projects/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/status-monitor-projects/",
+        "ogTitle": "Status page matched to current projects | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/status-page-and-alerts/": {
         "title": "A status page, incident history and alerts | Sammy",
         "description": "A public status page for Sammy’s sites and projects, with uptime history, incidents, maintenance windows, feeds and alerts run from the admin console.",
@@ -9948,7 +9983,7 @@
         "ogType": "website",
         "ogUrl": "https://akasammythepuppy.me/social/videos/my-toxic-trait-is/",
         "ogTitle": "My toxic trait is.... | Sammy The Femboy Puppy",
-        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-about.jpg",
+        "ogImage": "https://akasammythepuppy.me/assets/video-thumbs/youtube-IbX5Z8ZDJHM-030d1c31fb65bacfef.webp",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -10194,6 +10229,76 @@
         "ogUrl": "https://akasammythepuppy.me/social/videos/people-reveal-where-you-truly-stand-through-their/",
         "ogTitle": "People reveal where you truly stand through their actions,… | Sammy The Femboy Puppy",
         "ogImage": "https://akasammythepuppy.me/assets/video-thumbs/tiktok-7717688895030267166-e5fe892b321f82d765.webp",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "VideoObject",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/social/videos/pov-the-average-vrchat-mirror-dweller-meets-his/": {
+        "title": "POV: The Average VRChat Mirror Dweller Meets His Fate 💀 | Sammy The Femboy Puppy",
+        "description": "POV: The Average VRChat Mirror Dweller Meets His Fate 💀 #VRChat #Furry #Shorts",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/social/videos/pov-the-average-vrchat-mirror-dweller-meets-his/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/social/videos/pov-the-average-vrchat-mirror-dweller-meets-his/ [en-US]",
+          "https://akasammythepuppy.me/social/videos/pov-the-average-vrchat-mirror-dweller-meets-his/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/social/videos/pov-the-average-vrchat-mirror-dweller-meets-his/",
+        "ogTitle": "POV: The Average VRChat Mirror Dweller Meets His Fate 💀 | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/video-thumbs/youtube-Alfo961n8z0-677c2cfeb60531a697.webp",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "VideoObject",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/social/videos/pov-you-ve-been-mirror-dwelling-in-vrchat/": {
+        "title": "POV: you&#39;ve been mirror dwelling in VRChat for 6 hours and… | Sammy The Femboy Puppy",
+        "description": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to touch grass 🍳💫 in fact, he wasn't okay #vrchat #vrchatfurry #f…",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/social/videos/pov-you-ve-been-mirror-dwelling-in-vrchat/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/social/videos/pov-you-ve-been-mirror-dwelling-in-vrchat/ [en-US]",
+          "https://akasammythepuppy.me/social/videos/pov-you-ve-been-mirror-dwelling-in-vrchat/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "website",
+        "ogUrl": "https://akasammythepuppy.me/social/videos/pov-you-ve-been-mirror-dwelling-in-vrchat/",
+        "ogTitle": "POV: you've been mirror dwelling in VRChat for 6 hours and… | Sammy The Femboy Puppy",
+        "ogImage": "https://akasammythepuppy.me/assets/video-thumbs/tiktok-7723427737829985550-f011ceb5d208f4726a.webp",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
         "schemaTypes": [
@@ -13222,6 +13327,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/status-monitor-projects/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/status-page-and-alerts/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -13625,6 +13736,18 @@
         },
         {
           "loc": "https://akasammythepuppy.me/social/videos/people-reveal-where-you-truly-stand-through-their/",
+          "changefreq": "yearly",
+          "priority": "0.50",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/social/videos/pov-the-average-vrchat-mirror-dweller-meets-his/",
+          "changefreq": "yearly",
+          "priority": "0.50",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/social/videos/pov-you-ve-been-mirror-dwelling-in-vrchat/",
           "changefreq": "yearly",
           "priority": "0.50",
           "images": 0

@@ -12,17 +12,17 @@ test('the JSON registry has unique, schema-valid monitor definitions', () => {
 
 test('registry sync explicitly manages public visibility for every service', () => {
   const managed = STATUS_MONITOR_REGISTRY.monitors.filter((monitor) => Array.isArray(monitor.sync_fields) && monitor.sync_fields.length);
-  assert.equal(managed.length, 53);
+  assert.equal(managed.length, 59);
   assert.ok(managed.every((monitor) => monitor.sync_fields.includes('public')));
 
   const releases = managed.filter((monitor) => monitor.id.startsWith('release-'));
   assert.deepEqual(releases.map((monitor) => monitor.id).sort(), [
-    'release-ametherian', 'release-betteryts', 'release-expandvrc', 'release-mellogram',
-    'release-openradio', 'release-seo-index', 'release-tikcord', 'release-unitycord'
+    'release-ametherian', 'release-betteryts', 'release-betteryts-vrchat', 'release-expandvrc', 'release-mellogram',
+    'release-mellozone-android', 'release-openradio', 'release-seo-index', 'release-syncifyx', 'release-tikcord', 'release-unitycord'
   ]);
   const publicReleases = releases.filter((monitor) => monitor.public);
   assert.deepEqual(publicReleases.map((monitor) => monitor.id).sort(), [
-    'release-betteryts', 'release-mellogram', 'release-tikcord', 'release-unitycord'
+    'release-betteryts', 'release-betteryts-vrchat', 'release-mellogram', 'release-mellozone-android', 'release-syncifyx', 'release-tikcord', 'release-unitycord'
   ]);
   for (const monitor of publicReleases) {
     assert.equal(monitor.kind, 'http');
@@ -33,9 +33,18 @@ test('registry sync explicitly manages public visibility for every service', () 
     assert.equal(monitor.enabled, false, monitor.id);
   }
 
+  // A heartbeat is on only when its sender is deployed: the site clock's own jobs
+  // (site-jobs.js, recordJobHeartbeat). Those stay private; the rest stay paused.
   const heartbeats = managed.filter((monitor) => monitor.kind === 'heartbeat');
-  assert.equal(heartbeats.length, 20);
-  for (const monitor of heartbeats) {
+  assert.equal(heartbeats.length, 21);
+  const instrumented = heartbeats.filter((monitor) => monitor.verification_status === 'instrumented');
+  assert.deepEqual(instrumented.map((monitor) => monitor.id).sort(), ['creator-autopost', 'creator-publishing', 'creator-seo-sync', 'creator-social-sync', 'status-clock']);
+  for (const monitor of instrumented) {
+    assert.equal(monitor.enabled, true, monitor.id);
+    assert.equal(monitor.public, false, monitor.id);
+    assert.deepEqual(monitor.sync_fields, ['description', 'enabled', 'public']);
+  }
+  for (const monitor of heartbeats.filter((item) => item.verification_status !== 'instrumented')) {
     assert.equal(monitor.enabled, false, monitor.id);
     assert.equal(monitor.public, false, monitor.id);
     assert.deepEqual(monitor.sync_fields, ['enabled', 'public']);
@@ -67,12 +76,14 @@ test('existing monitor IDs are skipped without changing their settings', () => {
 
 test('unverified and instrumentation-dependent monitors are paused and private', () => {
   for (const monitor of STATUS_MONITOR_REGISTRY.monitors) {
-    if (monitor.verification_status !== 'verified') {
+    if (monitor.verification_status === 'instrumented') {
+      assert.equal(monitor.public, false, monitor.id);
+    } else if (monitor.verification_status !== 'verified') {
       assert.equal(monitor.enabled, false, monitor.id);
       assert.equal(monitor.public, false, monitor.id);
     }
   }
-  for (const monitor of STATUS_MONITOR_REGISTRY.monitors.filter((item) => item.kind === 'heartbeat')) {
+  for (const monitor of STATUS_MONITOR_REGISTRY.monitors.filter((item) => item.kind === 'heartbeat' && item.verification_status !== 'instrumented')) {
     assert.equal(monitor.enabled, false, monitor.id);
     assert.equal(monitor.public, false, monitor.id);
   }
@@ -127,14 +138,14 @@ test('explicit JSON sync updates only declared fields and leaves runtime/manual 
 });
 
 test('explicit JSON sync pauses uninstrumented heartbeat monitors and provider status accepts degraded values', () => {
-  const heartbeat = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'creator-publishing');
+  const heartbeat = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'creator-webhooks');
   const activeHeartbeat = {...heartbeat, enabled: 1, public: 1, open_incident_id: 42};
   const provider = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'external-cloudflare');
   const strictProvider = {...provider, enabled: 1, public: 0, json_expect: 'none'};
   const robots = STATUS_MONITOR_REGISTRY.monitors.find((monitor) => monitor.id === 'creator-robots');
   const dailyRobots = {...robots, interval_minutes: 1440};
   const plan = planStatusMonitorSync([activeHeartbeat, strictProvider, dailyRobots]);
-  const heartbeatUpdate = plan.updates.find((entry) => entry.definition.id === 'creator-publishing');
+  const heartbeatUpdate = plan.updates.find((entry) => entry.definition.id === 'creator-webhooks');
   const providerUpdate = plan.updates.find((entry) => entry.definition.id === 'external-cloudflare');
 
   assert.deepEqual(heartbeatUpdate.fields, ['enabled', 'public']);
@@ -150,7 +161,7 @@ test('explicit JSON sync pauses uninstrumented heartbeat monitors and provider s
   assert.deepEqual(robotsUpdate.fields, ['interval_minutes']);
   assert.equal(robotsUpdate.value.interval_minutes, 15);
   assert.equal(plan.invalid.length, 0);
-  assert.deepEqual(plan.visibility.sort(), ['creator-publishing', 'creator-robots', 'external-cloudflare'].sort());
+  assert.deepEqual(plan.visibility.sort(), ['creator-webhooks', 'creator-robots', 'external-cloudflare'].sort());
 });
 
 test('explicit JSON sync does not update retired monitors or records without sync_fields', () => {

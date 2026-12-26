@@ -540,6 +540,16 @@
         "tools/test-performance-budget.mjs"
       ],
       "suite": "test:built"
+    },
+    {
+      "id": "autopost-import-checks-four-a-day-and-lands-as-draft",
+      "invariant": "A week imported in the console passes the week checks, has the posting rules' posts a day (4 by default) on all seven days, has no post in the past, and is committed as a draft unless approved; replacing needs the current sha and never touches an approved week that has started. Days off, the late limit and sends per run come from the saved rules.",
+      "regression": "Weeks could only be built post by post, and a bulk import with no count check could leave a day empty or overwrite posts already sent.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-autopost-console.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

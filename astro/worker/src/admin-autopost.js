@@ -13,7 +13,7 @@
 // reposts, replies and quotes for any public post without a key. X's counters need a paid API plan,
 // and TikTok's photo posts stay private until TikTok audits the posting app, so neither is read.
 
-import { DEFAULT_SLOTS, PLATFORMS, checkWeek, isDraft, localInstant, renderQueue } from './autopost-rules.js';
+import { DEFAULT_SLOTS, PLATFORMS, WEEKDAYS, checkDailyCount, checkWeek, isDraft, localInstant, renderQueue } from './autopost-rules.js';
 import { autopostSettings, platformReadiness, saveAutopostSettings } from './autopost.js';
 import { AUTOPOST_BUNDLE, autopostWeekPath, commitFiles, headCommit, listAutopostWeeks, readAutopostWeek } from './github-content.js';
 
@@ -168,7 +168,10 @@ export function retimeWeek(data, slots) {
 /**
  * Applies one change to the weeks and commits it with the bundle. `body`: {week, sha, action, id,
  * fields}. Actions: save (add or edit a post), delete, toggle (switch a post off or on), approve,
- * draft, retime, create (an empty draft week, filled from the posting times).
+ * draft, retime, create (an empty draft week, filled from the posting times), import (a whole week
+ * from JSON, checked to have the posts-a-day the rules ask for, saved as a draft unless approve is
+ * set; replace overwrites an existing week) and copy (a past week's posts moved to this one, as a
+ * draft).
  */
 export async function changeAutopost(env, token, body, {now = Date.now()} = {}) {
   if (!token) return [{error: 'no_token', text: 'This session can’t save autopost weeks yet. Sign out and sign in again with GitHub.'}, 403];
@@ -176,18 +179,28 @@ export async function changeAutopost(env, token, body, {now = Date.now()} = {}) 
   const action = String(body?.action ?? '');
   const id = String(body?.id ?? '');
   if (!WEEK.test(week) || new Date(`${week}T12:00:00Z`).getUTCDay() !== 1) return [{error: 'bad_week', text: 'Choose a week by its Monday.'}, 400];
-  if (!['save', 'delete', 'toggle', 'approve', 'draft', 'retime', 'create'].includes(action)) return [{error: 'bad_action', text: 'That action wasn’t recognised.'}, 400];
+  if (!['save', 'delete', 'toggle', 'approve', 'draft', 'retime', 'create', 'import', 'copy'].includes(action)) return [{error: 'bad_action', text: 'That action wasn’t recognised.'}, 400];
+  let imported = null;
+  if (action === 'import') {
+    const read = readImport(body?.json, week, {now});
+    if (read.error) return [{error: 'invalid', text: read.error}, 400];
+    imported = read.data;
+  }
   const read = await readWeeksAt(token);
   if (read.error) return [{error: read.error, text: read.text}, 502];
   const index = read.weeks.findIndex((item) => item.week === week);
   const existing = index === -1 ? null : read.weeks[index];
-  if (action === 'create') {
-    if (existing) return [{error: 'exists', text: `The week of ${week} already exists.`}, 409];
+  if (action === 'create' || action === 'copy' || (action === 'import' && !body?.replace)) {
+    if (existing) return [{error: 'exists', text: `The week of ${week} already exists.${action === 'import' ? ' Tick “Replace it” to overwrite it.' : ''}`}, 409];
+  } else if (action === 'import') {
+    if (!existing) return [{error: 'gone', text: `There is no week of ${week} to replace.`}, 404];
+    if (existing.sha !== String(body?.sha ?? '')) return [{error: 'conflict', text: 'That week changed on GitHub since you opened it, so nothing was saved. Reload the page and import again.'}, 409];
+    if (existing.data.posts.some((post) => localInstant(post.at) <= now) && !isDraft(existing.data)) return [{error: 'started', text: `The week of ${week} is approved and has already started, so it can’t be replaced: some of its posts may have been sent. Return it to draft first, or edit its posts.`}, 409];
   } else {
     if (!existing) return [{error: 'gone', text: `There is no week of ${week}.`}, 404];
     if (existing.sha !== String(body?.sha ?? '')) return [{error: 'conflict', text: 'That week changed on GitHub since you opened it, so nothing was saved. Reload the page and make your change again.'}, 409];
   }
-  const {slots} = await autopostSettings(env);
+  const {slots, options} = await autopostSettings(env);
   let data = existing ? structuredClone(existing.data) : {version: 1, week, timezone: 'America/New_York', lang: 'en', status: 'draft', posts: []};
   let title = '';
   let note = '';
@@ -229,6 +242,25 @@ export async function changeAutopost(env, token, body, {now = Date.now()} = {}) 
     data = moved.data;
     title = `Move posts to ${slots.join(', ')}`;
     if (moved.crowded.length) note = ` Days with more posts than times were left as they were: ${moved.crowded.join(', ')}.`;
+  } else if (action === 'import') {
+    const counted = checkDailyCount(imported, options.postsPerDay);
+    if (counted.length) return [{error: 'invalid', text: `Nothing was imported, because ${counted[0]} The posting rules ask for ${options.postsPerDay} a day.`}, 400];
+    data = {...imported, status: body?.approve === true || body?.approve === 'true' ? 'approved' : 'draft'};
+    title = existing ? 'Replace' : 'Import';
+  } else if (action === 'copy') {
+    const from = read.weeks.find((item) => item.week === String(body?.from ?? ''));
+    if (!from) return [{error: 'gone', text: 'Choose a week to copy from.'}, 404];
+    const shift = Math.round((Date.parse(`${week}T12:00:00Z`) - Date.parse(`${from.week}T12:00:00Z`)) / 86400000);
+    for (const post of from.data.posts) {
+      const day = addDays(String(post.at).slice(0, 10), shift);
+      const copy = {...post, at: `${day}T${String(post.at).slice(11, 16)}`};
+      delete copy.off;
+      copy.id = uniqueId(data, copy);
+      data.posts.push(copy);
+    }
+    if (from.data.platforms) data.platforms = from.data.platforms;
+    title = `Copy the week of ${from.week} into`;
+    note = ' Every post is the same text as before: edit them so the week isn’t a repeat.';
   } else if (action === 'create') {
     // A week needs one post to pass the checks: the first slot of Monday, switched off, to be edited.
     data.posts.push({id: `${week}-start`, at: `${week}T${slots[0]}`, text: 'Write this post, or delete it once the week has others.', platforms: ['bluesky'], off: true});
@@ -251,6 +283,22 @@ export async function changeAutopost(env, token, body, {now = Date.now()} = {}) 
   return [{ok: true, week, action, title, message: `${title}: saved.${note}${live}`}, 200];
 }
 
+/** A week from pasted or uploaded JSON, or {error}. Its posts must all still be ahead. */
+export function readImport(json, week, {now = Date.now()} = {}) {
+  const text = String(json ?? '').trim();
+  if (!text) return {error: 'Paste the week’s JSON or choose its file.'};
+  if (text.length > 200000) return {error: 'That file is too large for one week.'};
+  const data = parse(text);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {error: 'That isn’t valid JSON. Check it in a JSON validator and try again.'};
+  const value = {version: 1, timezone: 'America/New_York', lang: 'en', ...data, week: data.week ?? week};
+  if (value.week !== week) return {error: `The file is for the week of ${value.week}, not ${week}.`};
+  const problems = checkWeek(value, `${week}.json`);
+  if (problems.length) return {error: `Nothing was imported, because the week would not pass the checks: ${problems[0]}`};
+  const late = (value.posts ?? []).find((post) => localInstant(post.at) <= now);
+  if (late) return {error: `Nothing was imported, because ${late.id} at ${late.at} is already in the past.`};
+  return {data: value};
+}
+
 function uniqueId(data, value) {
   const day = new Date(`${value.at.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', {weekday: 'short', timeZone: 'UTC'}).toLowerCase();
   const base = `${day}-${value.at.slice(5, 10).replace('-', '')}-${slug(value.text.split(/\s+/).slice(0, 3).join(' ')) || 'post'}`.slice(0, 60).replace(/-+$/, '');
@@ -264,6 +312,15 @@ export async function changeAutopostSettings(env, body) {
   const update = {};
   if (body?.paused !== undefined) update.paused = body.paused === true || body.paused === 'true';
   if (body?.platformsOff !== undefined) update.platformsOff = (Array.isArray(body.platformsOff) ? body.platformsOff : [body.platformsOff]).map(String).filter(Boolean);
+  if (body?.options !== undefined) {
+    const raw = body.options ?? {};
+    const number = (value) => (value === undefined || value === '' ? undefined : Number(value));
+    const list = (value) => (value === undefined ? undefined : (Array.isArray(value) ? value : [value]).map(String).filter(Boolean));
+    update.options = Object.fromEntries(Object.entries({
+      postsPerDay: number(raw.postsPerDay), lateLimitHours: number(raw.lateLimitHours), maxPerRun: number(raw.maxPerRun),
+      daysOff: list(raw.daysOff)?.filter((day) => WEEKDAYS.includes(day)), defaultPlatforms: list(raw.defaultPlatforms)
+    }).filter(([, value]) => value !== undefined));
+  }
   if (body?.slots !== undefined) update.slots = (Array.isArray(body.slots) ? body.slots : String(body.slots).split(/[\s,]+/)).map((slot) => String(slot).trim()).filter(Boolean);
   const result = await saveAutopostSettings(env, update);
   return result.error ? [{error: 'invalid', text: result.error}, 400] : [{ok: true, ...result}, 200];

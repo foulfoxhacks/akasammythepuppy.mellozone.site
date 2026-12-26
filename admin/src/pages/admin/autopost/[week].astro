@@ -64,11 +64,15 @@ const post = current && editing && editing !== 'new' ? current.posts.find((item)
 const showForm = Boolean(current) && (editing === 'new' || Boolean(post));
 const value = (name) => {
   if (typed) return typed[name];
-  if (!post) return { day: days[0], time: slots[0], text: '', tags: '', platforms: ['bluesky', 'x'], off: false }[name];
+  if (!post) return { day: days[0], time: slots[0], text: '', tags: '', platforms: data?.settings?.options?.defaultPlatforms ?? ['bluesky'], off: false }[name];
   return { day: post.at.slice(0, 10), time: post.at.slice(11, 16), text: post.text, tags: (post.tags ?? []).join(' '), platforms: post.platforms, off: Boolean(post.off) }[name];
 };
 const fieldError = (name) => errors?.[name];
 const postsOn = (date) => current.posts.filter((item) => item.at.startsWith(date));
+const perDay = data?.settings?.options?.postsPerDay ?? 4;
+const shortDays = current ? days.filter((date) => postsOn(date).filter((item) => !item.off).length !== perDay) : [];
+// The week as its file holds it, to copy, edit elsewhere and import again.
+const asJson = current ? JSON.stringify({ version: 1, week, timezone: 'America/New_York', lang: 'en', status: current.status, posts: current.posts.map(({ log, past, ...item }) => item) }, null, 2) : '';
 ---
 <Admin title={current ? `Autopost: week of ${weekLabel(week)}` : 'Autopost week'} section="/admin/autopost" crumbs={[{ label: 'Engagement' }, { label: 'Autopost', href: '/admin/autopost' }, { label: valid ? `Week of ${weekLabel(week)}` : 'Not found' }]}>
   {!current ? (
@@ -105,6 +109,7 @@ const postsOn = (date) => current.posts.filter((item) => item.at.startsWith(date
       {error && <p class="notice bad" role="alert">{error}</p>}
       {message && <p class="notice" role="status">{message}</p>}
       {current.problems.length > 0 && <p class="notice bad" role="alert">This week fails the checks, so the build would stop: {current.problems[0]}</p>}
+      {shortDays.length > 0 && <p class="notice" role="status">The posting rules ask for {perDay} posts a day. Days with a different number of posts switched on: {shortDays.map((date) => `${longDay(date)} (${postsOn(date).filter((item) => !item.off).length})`).join(', ')}.</p>}
 
       {showForm && (
         <section class="panel" id="post-form" aria-labelledby="post-form-title">
@@ -209,6 +214,11 @@ const postsOn = (date) => current.posts.filter((item) => item.at.startsWith(date
           )}
         </section>
       ))}
+      <section class="panel" aria-labelledby="week-json-title">
+        <h2 id="week-json-title">This week as JSON</h2>
+        <p class="sub">Copy it to edit in another tool, then bring it back with “Import a week from JSON” on the Autopost page, ticking Replace.</p>
+        <details><summary>Show the JSON</summary><pre class="code-block">{asJson}</pre></details>
+      </section>
     </>
   )}
 </Admin>

@@ -8,13 +8,25 @@ import Admin from '../../../layouts/Admin.astro';
 import State from '../../../components/State.astro';
 import { backendAnswer } from '../../../lib/backend.js';
 import { when } from '../../../lib/format.js';
-import { LABELS, dayLabel, weekLabel, totals } from '../../../lib/autopost.js';
+import { LABELS, WEEKDAY_LABELS, dayLabel, weekLabel, totals } from '../../../lib/autopost.js';
 
 const identity = Astro.locals.identity;
 let message = Astro.url.searchParams.get('message');
 let error = null;
 
+// The week list, read once, for the sha an import that replaces a week has to send.
+let listed = null;
+async function weeksNow() {
+  if (!listed) { const { status, data } = await backendAnswer(env, Astro.request, '/autopost'); listed = status === 200 && Array.isArray(data?.weeks) ? data.weeks : []; }
+  return listed;
+}
+let replacing = () => null;
+
 if (Astro.request.method === 'POST') {
+  if (String((await Astro.request.clone().formData().catch(() => null))?.get('replace') ?? '') === '1') {
+    const all = await weeksNow();
+    replacing = (week) => all.find((item) => item.week === week) ?? null;
+  }
   Astro.locals.audit = false;
   const form = await Astro.request.formData();
   const action = String(form.get('do') ?? '');
@@ -23,11 +35,22 @@ if (Astro.request.method === 'POST') {
   if (action === 'pause' || action === 'resume') body = { paused: action === 'pause' };
   else if (action === 'platforms') body = { platformsOff: Object.keys(LABELS).filter((name) => form.get(`on-${name}`) !== '1') };
   else if (action === 'slots') body = { slots: form.getAll('slot').map(String).filter(Boolean) };
-  if (action === 'create') {
-    const week = String(form.get('week') ?? '');
-    const { status, data } = await backendAnswer(env, Astro.request, '/autopost/change', { method: 'POST', body: { week, action: 'create' } });
+  else if (action === 'options') body = { options: {
+    postsPerDay: String(form.get('postsPerDay') ?? ''), lateLimitHours: String(form.get('lateLimitHours') ?? ''), maxPerRun: String(form.get('maxPerRun') ?? ''),
+    daysOff: form.getAll('dayOff').map(String), defaultPlatforms: form.getAll('defaultPlatform').map(String)
+  } };
+  if (action === 'create' || action === 'import' || action === 'copy') {
+    // The import's week comes from the JSON itself when it names one, else from the form.
+    const upload = form.get('file');
+    const pasted = String(form.get('json') ?? '').trim();
+    const json = action !== 'import' ? '' : (upload && typeof upload === 'object' && upload.size ? await upload.text() : pasted);
+    let week = String(form.get('week') ?? '');
+    if (action === 'import') { try { const named = JSON.parse(json)?.week; if (typeof named === 'string') week = named; } catch {} }
+    const existing = replacing(week);
+    const change = { week, action, json: action === 'import' ? json : undefined, from: String(form.get('from') ?? ''), approve: form.get('approve') === '1', replace: form.get('replace') === '1', sha: existing?.sha };
+    const { status, data } = await backendAnswer(env, Astro.request, '/autopost/change', { method: 'POST', body: change });
     if (status === 200 && data?.ok) {
-      Astro.locals.audit = { action: 'autopost.week.create', target: `autopost/${week}` };
+      Astro.locals.audit = { action: `autopost.week.${action}`, target: `autopost/${week}`, detail: action === 'copy' ? { from: change.from } : action === 'import' ? { approve: change.approve, replace: change.replace } : undefined };
       return Astro.redirect(`/admin/autopost/${week}?message=${encodeURIComponent(data.message)}`, 303);
     }
     error = data?.text ?? 'The site Worker couldn’t be reached, so nothing was saved.';
@@ -55,6 +78,11 @@ const ready = data?.ready ?? {};
 const off = new Set(settings?.platformsOff ?? []);
 const slots = settings?.slots ?? [];
 const slotFields = [...slots, '', ''].slice(0, Math.max(slots.length + 1, 4)).slice(0, 8);
+const options = settings?.options ?? { postsPerDay: 4, daysOff: [], lateLimitHours: 3, maxPerRun: 2, defaultPlatforms: ['bluesky'] };
+const example = JSON.stringify({ version: 1, week: data?.nextWeek ?? '2027-01-04', status: 'draft', platforms: ['bluesky', 'tiktok'], posts: [
+  { id: 'mon-0104-morning', at: `${data?.nextWeek ?? '2027-01-04'}T09:00`, text: 'Your post here.', tags: ['furry', 'VRChat'] },
+  { id: 'mon-0104-noon', at: `${data?.nextWeek ?? '2027-01-04'}T12:00`, text: 'Another post, on X too.', platforms: ['bluesky', 'x'] }
+] }, null, 2);
 const upcoming = opened ? data.weeks.filter((week) => week.status === 'approved').flatMap((week) => week.posts.filter((post) => !post.past && !post.off)).slice(0, 6) : [];
 const sent = opened ? data.weeks.flatMap((week) => week.posts.filter((post) => Object.values(post.log).some((entry) => entry.status === 'sent'))) : [];
 const sum = totals(sent);
@@ -100,12 +128,32 @@ const hasWeek = (week) => opened && data.weeks.some((item) => item.week === week
             <legend>Daily posting times (New York)</legend>
             <p class="sub">New posts start at these times, and “Move to posting times” on a week lines its posts up with them. Leave a box empty to drop a time.</p>
             <div class="actions">
-              {slotFields.map((slot, index) => <label class="check">Time {index + 1} <input type="time" name="slot" value={slot} step="300" /></label>)}
+              {slotFields.map((slot, index) => <label class="field time-field"><span>Time {index + 1}</span><input type="time" name="slot" value={slot} step="300" /></label>)}
             </div>
           </fieldset>
           <div class="actions"><button type="submit" name="do" value="slots">Save times</button></div>
         </form>
       </div>
+      <form method="post" class="stack spaced">
+        <input type="hidden" name="_csrf" value={identity.csrf} />
+        <fieldset>
+          <legend>Posting rules</legend>
+          <div class="grid grid-3">
+            <label class="field"><span>Posts a day, for imported weeks</span><input type="number" name="postsPerDay" min="1" max="8" value={options.postsPerDay} required /></label>
+            <label class="field"><span>Send a missed post up to this many hours late</span><input type="number" name="lateLimitHours" min="1" max="12" value={options.lateLimitHours} required /></label>
+            <label class="field"><span>Sends per run of the clock (every 5 minutes)</span><input type="number" name="maxPerRun" min="1" max="6" value={options.maxPerRun} required /></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Days off (nothing is sent on these days)</legend>
+          <div class="checkbox-grid">{Object.entries(WEEKDAY_LABELS).map(([day, label]) => <label class="check"><input type="checkbox" name="dayOff" value={day} checked={options.daysOff.includes(day)} /> {label}</label>)}</div>
+        </fieldset>
+        <fieldset>
+          <legend>Platforms a new post starts with</legend>
+          <div class="checkbox-grid">{Object.entries(LABELS).map(([name, label]) => <label class="check"><input type="checkbox" name="defaultPlatform" value={name} checked={options.defaultPlatforms.includes(name)} /> {label}</label>)}</div>
+        </fieldset>
+        <div class="actions"><button type="submit" name="do" value="options">Save rules</button></div>
+      </form>
       {!ready.bluesky && <p class="sub">Bluesky needs its app password on the <a href="/admin/keys">Keys page</a>, under Autopost. X needs four OAuth keys there and an API plan that allows posting.</p>}
     </section>
   )}
@@ -159,6 +207,40 @@ const hasWeek = (week) => opened && data.weeks.some((item) => item.week === week
           </form>
         ))}
       </section>
+
+      <section class="panel" aria-labelledby="autopost-import-title">
+        <h2 id="autopost-import-title">Import a week from JSON</h2>
+        <p class="sub">Choose a week’s file or paste its JSON. It must have {options.postsPerDay} posts on each of its seven days (the posting rules above) and every post still ahead. It’s saved as a draft unless you tick Approve.</p>
+        <form method="post" enctype="multipart/form-data" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <div class="grid grid-2">
+            <label class="field"><span>Week (if the JSON doesn’t name one)</span><select name="week">{[data.current, data.nextWeek, ...data.weeks.map((week) => week.week)].filter((week, index, all) => all.indexOf(week) === index).sort().map((week) => <option value={week} selected={week === data.nextWeek}>{weekLabel(week)}</option>)}</select></label>
+            <label class="field"><span>File</span><input type="file" name="file" accept="application/json,.json" /></label>
+          </div>
+          <label class="field"><span>Or paste the JSON</span><textarea name="json" rows="8" spellcheck="false"></textarea></label>
+          <label class="check"><input type="checkbox" name="approve" value="1" /> Approve it on import, so it is sent</label>
+          <label class="check"><input type="checkbox" name="replace" value="1" /> Replace it if the week already exists (not for an approved week that has started)</label>
+          <div class="actions"><button type="submit" name="do" value="import">Import</button></div>
+        </form>
+        <details class="spaced">
+          <summary>The JSON format</summary>
+          <p class="sub">Times are New York time, at least 45 minutes apart and not before 8 AM. Hashtags go in <code>tags</code> (up to four, without #). <code>platforms</code> on a post overrides the week’s.</p>
+          <pre class="code-block">{example}</pre>
+        </details>
+      </section>
+
+      {data.weeks.length > 0 && (
+        <section class="panel" aria-labelledby="autopost-copy-title">
+          <h2 id="autopost-copy-title">Copy a week</h2>
+          <p class="sub">Start a new week as a draft from an earlier one: the same days, times, platforms and text. Edit the posts before approving it.</p>
+          <form method="post" class="grid grid-3">
+            <input type="hidden" name="_csrf" value={identity.csrf} />
+            <label class="field"><span>Copy from</span><select name="from">{data.weeks.map((week) => <option value={week.week}>{weekLabel(week.week)}</option>)}</select></label>
+            <label class="field"><span>Into the week of</span><select name="week">{[data.current, data.nextWeek, ...[1, 2, 3].map((n) => new Date(Date.parse(`${data.nextWeek}T12:00:00Z`) + n * 7 * 86400000).toISOString().slice(0, 10))].filter((week) => !hasWeek(week)).map((week) => <option value={week}>{weekLabel(week)}</option>)}</select></label>
+            <div class="actions"><button type="submit" name="do" value="copy" class="ghost">Copy as a draft</button></div>
+          </form>
+        </section>
+      )}
 
       <section class="panel" aria-labelledby="autopost-stats-title">
         <h2 id="autopost-stats-title">How posts are doing</h2>

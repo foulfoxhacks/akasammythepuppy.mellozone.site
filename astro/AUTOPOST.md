@@ -14,8 +14,20 @@ every 5 minutes inside the creator Worker.
   45 minutes apart). They are saved in the Worker's FEEDS store and apply on the clock's next run,
   with no build. A platform switched off writes nothing to `autopost_log`, so switching it back on
   within 3 hours still sends the post.
+- **Posting rules**, saved with the switches: posts a day an imported week must have (4 by
+  default), days off (nothing is sent on those weekdays; their posts wait and are skipped as late
+  once the late limit passes), how many hours late a missed post may still go out (3), how many
+  sends one run of the clock may make (2), and the platforms a new post starts with (Bluesky).
 - **Weeks:** each week's state (draft or approved), its posts and how many were sent. "Start the
   week of …" creates a draft for this week or next.
+- **Import a week from JSON:** choose a week's file or paste it. It's checked like a committed
+  week, must have the posts a day the rules ask for on each of its seven days, and every post must
+  still be ahead. It comes in as a draft unless "Approve it on import" is ticked. "Replace it"
+  overwrites an existing week, except an approved week that has already started. The panel shows
+  the format with an example. A week's page shows the week as JSON, to edit elsewhere and import
+  again.
+- **Copy a week:** starts a new draft week from an earlier one (same days, times, platforms and
+  text, every post switched on), to edit before approving.
 - **A week's page** (`/admin/autopost/<Monday>`): every post by day, with its platforms, what was
   sent, a link to the sent post and its figures. Add a post, edit any field (day, time, words,
   hashtags, platforms), switch a post off, delete it, **Approve and send this week**, return it to

@@ -26,6 +26,49 @@ export function checkSlots(slots) {
   return problems;
 }
 
+export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+/**
+ * The console's posting rules, kept with the switches in the Worker's FEEDS store:
+ * - postsPerDay: how many posts an imported week must have on each of its seven days;
+ * - daysOff: weekdays (New York) when nothing is sent; their posts wait, untouched, and are
+ *   skipped as late once the late limit passes;
+ * - lateLimitHours: how late a missed post may still go out;
+ * - maxPerRun: how many sends one run of the site clock (every five minutes) may make;
+ * - defaultPlatforms: the platforms a new post starts with in the console.
+ */
+export const DEFAULT_OPTIONS = Object.freeze({postsPerDay: 4, daysOff: [], lateLimitHours: 3, maxPerRun: 2, defaultPlatforms: ['bluesky']});
+
+/** Problems with the posting rules, as sentences. */
+export function checkOptions(options) {
+  const problems = [];
+  const whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
+  if (!whole(options?.postsPerDay, 1, 8)) problems.push('Posts a day must be a whole number from 1 to 8.');
+  if (!Array.isArray(options?.daysOff) || options.daysOff.some((day) => !WEEKDAYS.includes(day))) problems.push('Days off must be weekdays.');
+  else if (new Set(options.daysOff).size === 7) problems.push('Leave at least one day on, or pause everything instead.');
+  if (!whole(options?.lateLimitHours, 1, 12)) problems.push('The late limit must be from 1 to 12 hours.');
+  if (!whole(options?.maxPerRun, 1, 6)) problems.push('Sends per run must be from 1 to 6.');
+  if (!Array.isArray(options?.defaultPlatforms) || !options.defaultPlatforms.length || options.defaultPlatforms.some((name) => !PLATFORMS.includes(name))) problems.push('Choose at least one default platform.');
+  return problems;
+}
+
+/** The weekday of a New York date like 2027-01-04, as mon…sun. */
+export const weekdayOf = (day) => WEEKDAYS[(new Date(`${String(day).slice(0, 10)}T12:00:00Z`).getUTCDay() + 6) % 7];
+
+/** Days of a week (by its Monday) that don't have exactly `count` posts, as sentences. */
+export function checkDailyCount(week, count) {
+  const perDay = new Map();
+  for (const post of week?.posts ?? []) perDay.set(String(post?.at).slice(0, 10), (perDay.get(String(post?.at).slice(0, 10)) ?? 0) + 1);
+  const problems = [];
+  const monday = new Date(`${week?.week}T12:00:00Z`);
+  for (let index = 0; index < 7; index += 1) {
+    const day = new Date(monday.getTime() + index * 86400000).toISOString().slice(0, 10);
+    const have = perDay.get(day) ?? 0;
+    if (have !== count) problems.push(`${day} has ${have} post${have === 1 ? '' : 's'}; each day needs ${count}.`);
+  }
+  return problems;
+}
+
 /** A week that is still a draft is never sent; committing status "approved" (or no status) sends it. */
 export const isDraft = (week) => week?.status === 'draft';
 // TikTok's photo-post caption allows 4,000 characters; a short one reads better under the card.

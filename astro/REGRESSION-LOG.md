@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Autopost import, copy and posting rules — 2026-12-26
+
+- Reported by Sammy, with a screenshot: the five "Daily posting times" boxes on `/admin/autopost` were small empty circles. Cause: they sat in `label.check`, whose `.check input` rule (`admin.css`) sizes checkboxes to 1.15rem, hiding the time. Fix: `label.field.time-field`, 8.5rem wide.
+- Added: actions `import` (JSON from a file or pasted; `checkWeek`, `checkDailyCount` against `postsPerDay`, every post ahead; draft unless approved; `replace` needs the week's sha and refuses an approved week that has started) and `copy` (an earlier week shifted to a new Monday, as a draft, with fresh ids). Posting rules in FEEDS `autopost:options` (`checkOptions`): posts a day, days off, late limit, sends per run, default platforms; `runAutopost` reads them.
+- First run of the new tests: 10 of 11 passed. The existing settings test compared the whole settings object, which now carries `options`; updated to expect `DEFAULT_OPTIONS`. 11 of 11 pass; `test:worker` 511.
+- Not checked in a browser: the console's local preview can't reach the site Worker, so `/admin/autopost` shows its error state there. `test:layout` passed (57 pages at 11 sizes), but the new forms only appear in production.
+
 ## Home title sizing and GitHub sign-in 429 — 2026-12-26
 
 - Reported by Sammy, with a screenshot on Windows at 1913 px wide: the home title ran to four lines and the introduction was cut off at the bottom of the first screen. Cause: the title was sized by width only (`clamp(4rem, 8.9vw, 8.9rem)`) and limited to `9ch` (`src/lib/layout-safety.ts`, overriding `8.5ch` in `site-home-v19.css`). In Segoe UI heavy capitals are wider than a digit, so "Sammy The" broke. Fix: `font-size: clamp(3.2rem, min(8.9vw, 11.5svh), 8.9rem)` and `max-width: min(6.4em, 100%)` in both places. Measured on the preview: buttons below the first screen at 1440×760, 1366×650 and 1280×620 before; after, all fit except 1280×620, which is 14 px short. 2560 and 3440 px unchanged. Segoe UI isn't available on the build machine, so the Windows rendering is reasoned, not measured.

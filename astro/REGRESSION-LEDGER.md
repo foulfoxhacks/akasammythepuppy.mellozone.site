@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-52 invariants across 8 suites.
+53 invariants across 8 suites.
 
 ## audit
 
@@ -495,5 +495,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** Before the console page, every autopost change meant hand-editing JSON and regenerating the bundle; a week committed without its bundle failed check:autopost, and there was no way to hold a written week back for approval.
 
 **Enforced by:** `tools/test-autopost-console.mjs`, `tools/test-autopost.mjs`  
+**First recorded:** 2026-12-26
+
+### autopost-import-checks-four-a-day-and-lands-as-draft
+
+**Must hold:** A week imported in the console passes the week checks, has the posting rules' posts a day (4 by default) on all seven days, has no post in the past, and is committed as a draft unless approved; replacing needs the current sha and never touches an approved week that has started. Days off, the late limit and sends per run come from the saved rules.
+
+**What went wrong:** Weeks could only be built post by post, and a bulk import with no count check could leave a day empty or overwrite posts already sent.
+
+**Enforced by:** `tools/test-autopost-console.mjs`  
 **First recorded:** 2026-12-26
 

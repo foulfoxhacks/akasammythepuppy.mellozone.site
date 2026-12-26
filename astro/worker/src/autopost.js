@@ -32,10 +32,11 @@
 // AUTOPOST_PAUSED=true on the Worker, or the console key autopost:paused in FEEDS, stops sending.
 
 import { readKey } from './admin-keys.js';
-import { DEFAULT_SLOTS, PLATFORMS, URL_PATTERN, cardUrl, checkSlots, composeText, localInstant } from './autopost-rules.js';
+import { DEFAULT_OPTIONS, DEFAULT_SLOTS, PLATFORMS, URL_PATTERN, cardUrl, checkOptions, checkSlots, composeText, localInstant, weekdayOf } from './autopost-rules.js';
 import { usableGrant } from './admin-connections.js';
 import { AUTOPOST_WEEKS } from './generated/autopost-queue.js';
 
+// The defaults for the console's posting rules (DEFAULT_OPTIONS in autopost-rules.js), which can change them.
 export const LATE_LIMIT_MS = 3 * 3600000;
 export const MAX_PER_RUN = 2;
 export const MAX_ATTEMPTS = 3;
@@ -44,6 +45,7 @@ export const PAUSE_KEY = 'autopost:paused';
 // Set from the console's Autopost page, in FEEDS, so they take effect on the next run, with no build.
 export const PLATFORMS_OFF_KEY = 'autopost:platforms-off';
 export const SLOTS_KEY = 'autopost:slots';
+export const OPTIONS_KEY = 'autopost:options';
 const BSKY = 'https://bsky.social/xrpc';
 const encoder = new TextEncoder();
 
@@ -198,7 +200,10 @@ export async function autopostSettings(env) {
   const parse = (text, fallback) => { try { return JSON.parse(text) ?? fallback; } catch { return fallback; } };
   const off = parse(await read(PLATFORMS_OFF_KEY), []);
   const slots = parse(await read(SLOTS_KEY), null);
+  const saved = parse(await read(OPTIONS_KEY), null);
+  const options = saved && typeof saved === 'object' ? {...DEFAULT_OPTIONS, ...saved} : {...DEFAULT_OPTIONS};
   return {
+    options: checkOptions(options).length ? {...DEFAULT_OPTIONS} : options,
     paused: await paused(env),
     pausedByWorker: String(env.AUTOPOST_PAUSED ?? '').toLowerCase() === 'true',
     platformsOff: Array.isArray(off) ? off.filter((name) => PLATFORMS.includes(name)) : [],
@@ -207,8 +212,14 @@ export async function autopostSettings(env) {
 }
 
 /** Saves the console's switches. Returns {settings} or {error}. */
-export async function saveAutopostSettings(env, {paused: pause, platformsOff, slots} = {}) {
+export async function saveAutopostSettings(env, {paused: pause, platformsOff, slots, options} = {}) {
   if (!env.FEEDS) return {error: 'The FEEDS store isn’t bound, so settings can’t be saved.'};
+  if (options !== undefined) {
+    const merged = {...(await autopostSettings(env)).options, ...options};
+    const problems = checkOptions(merged);
+    if (problems.length) return {error: problems[0]};
+    await env.FEEDS.put(OPTIONS_KEY, JSON.stringify(merged));
+  }
   if (slots !== undefined) {
     const problems = checkSlots(slots);
     if (problems.length) return {error: problems[0]};
@@ -295,8 +306,10 @@ export async function runAutopost(env, now = Date.now(), {weeks = AUTOPOST_WEEKS
     throw error;
   }
   const logged = new Map(rows.map((row) => [`${row.post_id}|${row.platform}`, row]));
-  const {platformsOff} = await autopostSettings(env);
+  const {platformsOff, options} = await autopostSettings(env);
   const off = new Set(platformsOff);
+  const daysOff = new Set(options.daysOff);
+  const lateLimit = options.lateLimitHours * 3600000;
   const ready = await platformReadiness(env, senders);
   const session = {};
   let sent = 0;
@@ -312,15 +325,17 @@ export async function runAutopost(env, now = Date.now(), {weeks = AUTOPOST_WEEKS
       // A platform switched off in the console writes nothing, so switching it back on within the
       // late limit still sends the post.
       if (off.has(platform)) continue;
-      if (now - post.instant > LATE_LIMIT_MS) {
+      if (now - post.instant > lateLimit) {
         await db.prepare(`INSERT INTO autopost_log (post_id, platform, status, attempts, updated_at, detail) VALUES (?, ?, 'skipped', 0, ?, ?)
           ON CONFLICT(post_id, platform) DO UPDATE SET status = 'skipped', updated_at = excluded.updated_at, detail = excluded.detail`)
-          .bind(post.id, platform, iso, `More than ${LATE_LIMIT_MS / 3600000} hours late; not sent.`).run();
+          .bind(post.id, platform, iso, `More than ${options.lateLimitHours} hours late; not sent.`).run();
         skipped += 1;
         continue;
       }
+      // A day off writes nothing either: its posts wait and are skipped as late once the limit passes.
+      if (daysOff.has(weekdayOf(post.at))) continue;
       if (!ready[platform]) { waiting.add(platform); continue; }
-      if (sent + failed >= MAX_PER_RUN) continue;
+      if (sent + failed >= options.maxPerRun) continue;
       // Claim the pair before sending, so an overlapping run can't send it too.
       const claim = await db.prepare(`INSERT INTO autopost_log (post_id, platform, status, attempts, updated_at, detail) VALUES (?, ?, 'sending', 1, ?, NULL)
         ON CONFLICT(post_id, platform) DO UPDATE SET status = 'sending', attempts = autopost_log.attempts + 1, updated_at = excluded.updated_at

@@ -3,9 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { DEFAULT_SLOTS, checkSlots, checkWeek, renderQueue, sendableWeeks } from '../worker/src/autopost-rules.js';
+import { DEFAULT_OPTIONS, DEFAULT_SLOTS, checkDailyCount, checkOptions, checkSlots, checkWeek, renderQueue, sendableWeeks, weekdayOf } from '../worker/src/autopost-rules.js';
 import { autopostSettings, runAutopost, saveAutopostSettings } from '../worker/src/autopost.js';
-import { blueskyStats, blueskyUri, changeAutopost, daysOf, mondayOf, readPostForm, retimeWeek } from '../worker/src/admin-autopost.js';
+import { blueskyStats, blueskyUri, changeAutopost, changeAutopostSettings, daysOf, mondayOf, readImport, readPostForm, retimeWeek } from '../worker/src/admin-autopost.js';
 import { readWeeks } from './autopost-queue.mjs';
 
 function kv() {
@@ -51,7 +51,7 @@ test('posting times are checked, saved in FEEDS and default to 9, 12, 3 and 6', 
   assert.deepEqual((await autopostSettings(env)).slots, DEFAULT_SLOTS);
   assert.ok((await saveAutopostSettings(env, { slots: ['10:00', '09:00'] })).error);
   const saved = await saveAutopostSettings(env, { slots: ['10:00', '14:00'], platformsOff: ['x'], paused: true });
-  assert.deepEqual(saved.settings, { paused: true, pausedByWorker: false, platformsOff: ['x'], slots: ['10:00', '14:00'] });
+  assert.deepEqual(saved.settings, { options: { ...DEFAULT_OPTIONS }, paused: true, pausedByWorker: false, platformsOff: ['x'], slots: ['10:00', '14:00'] });
   assert.ok((await saveAutopostSettings(env, { platformsOff: ['myspace'] })).error);
 });
 
@@ -158,6 +158,83 @@ test('the week editor commits the week and its bundle together, and refuses stal
     const fresh = JSON.parse(github.commits.at(-1)[0].content);
     assert.equal(fresh.status, 'draft');
     assert.equal(fresh.posts[0].off, true);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+// A full week: `perDay` posts on each of its seven days, at the default posting times.
+function fullWeek(monday, perDay = 4, extra = {}) {
+  const posts = [];
+  for (const day of daysOf(monday)) DEFAULT_SLOTS.slice(0, perDay).forEach((slot, index) => posts.push({ id: `${day}-${index}`, at: `${day}T${slot}`, text: `Post ${day} ${index}`, platforms: ['bluesky'] }));
+  return { version: 1, week: monday, posts, ...extra };
+}
+
+test('the posting rules are checked, saved with the switches, and default to four a day', async () => {
+  assert.deepEqual(checkOptions(DEFAULT_OPTIONS), []);
+  assert.equal(DEFAULT_OPTIONS.postsPerDay, 4);
+  assert.ok(checkOptions({ ...DEFAULT_OPTIONS, postsPerDay: 9 }).length);
+  assert.ok(checkOptions({ ...DEFAULT_OPTIONS, daysOff: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] }).length, 'every day off is a pause, not a rule');
+  assert.ok(checkOptions({ ...DEFAULT_OPTIONS, defaultPlatforms: [] }).length);
+  const env = { FEEDS: kv() };
+  const [saved, status] = await changeAutopostSettings(env, { options: { postsPerDay: '3', daysOff: ['sun', 'nope'], lateLimitHours: '6' } });
+  assert.equal(status, 200, JSON.stringify(saved));
+  const { options } = await autopostSettings(env);
+  assert.deepEqual([options.postsPerDay, options.daysOff, options.lateLimitHours, options.maxPerRun], [3, ['sun'], 6, 2]);
+  assert.equal((await changeAutopostSettings(env, { options: { maxPerRun: '0' } }))[1], 400);
+  assert.equal(weekdayOf('2027-01-10T09:00'), 'sun');
+});
+
+test('a day off holds its posts, and the late limit and sends per run come from the rules', async () => {
+  const env = { FEEDS: kv(), SITE_DB: d1() };
+  await saveAutopostSettings(env, { options: { daysOff: ['mon'], lateLimitHours: 5, maxPerRun: 1 } });
+  const weeks = [week([post('mon-a', '2027-01-04T09:00', { platforms: ['bluesky'] }), post('tue-a', '2027-01-05T09:00', { platforms: ['bluesky'] }), post('tue-b', '2027-01-05T10:00', { platforms: ['bluesky'] })])];
+  const log = [];
+  const at = (iso) => Date.parse(iso);
+  await runAutopost(env, at('2027-01-04T14:05:00Z'), { weeks, senders: senders(log) });
+  assert.deepEqual(log, [], 'Monday is a day off');
+  await runAutopost(env, at('2027-01-05T15:30:00Z'), { weeks, senders: senders(log) });
+  assert.deepEqual(log, ['bluesky:tue-a'], 'one send per run');
+  await runAutopost(env, at('2027-01-05T15:35:00Z'), { weeks, senders: senders(log) });
+  assert.deepEqual(log, ['bluesky:tue-a', 'bluesky:tue-b'], 'still within five hours, so it goes');
+});
+
+test('an imported week needs the rules\' posts a day, every post still ahead, and comes in as a draft', async () => {
+  const now = Date.parse('2026-12-30T12:00:00Z');
+  assert.deepEqual(checkDailyCount(fullWeek('2027-01-04'), 4), []);
+  assert.match(checkDailyCount(fullWeek('2027-01-04', 3), 4)[0], /has 3 posts; each day needs 4/);
+  assert.match(readImport('not json', '2027-01-04', { now }).error, /valid JSON/);
+  assert.match(readImport(JSON.stringify(fullWeek('2027-01-11')), '2027-01-04', { now }).error, /week of 2027-01-11, not 2027-01-04/);
+  assert.match(readImport(JSON.stringify(fullWeek('2027-01-04')), '2027-01-04', { now: Date.parse('2027-01-05T00:00:00Z') }).error, /already in the past/);
+  assert.ok(readImport(JSON.stringify(fullWeek('2027-01-04')), '2027-01-04', { now }).data);
+
+  const original = globalThis.fetch;
+  const github = fakeGithub({ '2027-01-04': JSON.stringify(fullWeek('2027-01-04', 4, { status: 'draft' })) });
+  globalThis.fetch = github.fetchImpl;
+  try {
+    const env = { FEEDS: kv() };
+    const [done, status] = await changeAutopost(env, 'token', { week: '2027-01-11', action: 'import', json: JSON.stringify(fullWeek('2027-01-11', 4, { status: 'approved' })) }, { now });
+    assert.equal(status, 200, JSON.stringify(done));
+    const saved = JSON.parse(github.commits.at(-1)[0].content);
+    assert.equal(saved.status, 'draft', 'imported as a draft unless Approve is ticked');
+    assert.equal(saved.posts.length, 28);
+
+    const [short, shortStatus] = await changeAutopost(env, 'token', { week: '2027-01-18', action: 'import', json: JSON.stringify(fullWeek('2027-01-18', 3)) }, { now });
+    assert.equal(shortStatus, 400);
+    assert.match(short.text, /each day needs 4/);
+
+    assert.equal((await changeAutopost(env, 'token', { week: '2027-01-04', action: 'import', json: JSON.stringify(fullWeek('2027-01-04')) }, { now }))[1], 409, 'an existing week needs Replace');
+    const [replaced, replacedStatus] = await changeAutopost(env, 'token', { week: '2027-01-04', action: 'import', replace: true, approve: true, sha: 'sha-2027-01-04', json: JSON.stringify(fullWeek('2027-01-04')) }, { now });
+    assert.equal(replacedStatus, 200, JSON.stringify(replaced));
+    assert.equal(JSON.parse(github.commits.at(-1)[0].content).status, 'approved');
+
+    const [copied, copiedStatus] = await changeAutopost(env, 'token', { week: '2027-01-25', action: 'copy', from: '2027-01-04' }, { now });
+    assert.equal(copiedStatus, 200, JSON.stringify(copied));
+    const copy = JSON.parse(github.commits.at(-1)[0].content);
+    assert.equal(copy.status, 'draft');
+    assert.equal(copy.posts.length, 28);
+    assert.equal(copy.posts[0].at, '2027-01-25T09:00');
+    assert.equal(new Set(copy.posts.map((item) => item.id)).size, 28, 'every copied post has its own id');
   } finally {
     globalThis.fetch = original;
   }

@@ -42,7 +42,7 @@ The canonical HTML pages below are statically rendered. Software references iden
 ## Mello Zone
 
 - [Mello Zone Furry Community](https://mellozone.site/): Public community website, resources, editorial work, standards, events, and official links.
-- [Mello Zone Discord](https://discord.com/invite/BUvasrwDWP): Primary community conversation and onboarding hub.
+- [Mello Zone Discord](https://discord.gg/9F5WjyaArC): Primary community conversation and onboarding hub.
 - [Mello Zone Telegram](https://t.me/mellozonefurrycommunity): Secondary community communication route.
 - [Mello Zone VRChat group](https://vrc.group/MELLO.5355): Official VRChat group for community activity.
 

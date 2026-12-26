@@ -283,3 +283,29 @@ test('composed posts: own text with hashtags, alt text required with an image, s
   assert.deepEqual(posts.map((post) => [post.site, post.status, post.hashtags]), [[true, 'sent', ['furry', 'art']], [true, 'sent', ['furry']]]);
   assert.equal(posts[0].imageAlt, 'A pink puppy');
 });
+
+test('the X source reads Sammy’s posts from the chosen X source, SFW only, and never back to X', async () => {
+  const { xItems, fetchSource, destinationRefusal, SOURCE_TYPES: types, PRESETS: presets } = await import('../worker/src/feeder.js');
+  assert.ok(types.x && presets.some((preset) => preset.type === 'x'));
+  const source = {id: 'src-x', type: 'x', label: 'My X'};
+  const status = (id, extra = {}) => ({id, text: `hello #VRChat ${id}`, created_timestamp: 1767000000, author: {screen_name: 'akasammythepup'}, media: {photos: [{url: 'https://pbs.twimg.com/media/a.jpg', altText: 'a pup'}]}, ...extra});
+  const body = {code: 200, results: [status('1'), status('2', {possibly_sensitive: true}), status('3', {author: {screen_name: 'someoneelse'}}), status('<4>')]};
+  const items = xItems(body, source);
+  assert.deepEqual(items.map((item) => item.key), ['x:1'], 'sensitive posts, other accounts and odd IDs are left out');
+  assert.equal(items[0].url, 'https://x.com/akasammythepup/status/1');
+  assert.equal(items[0].nsfw, false);
+  assert.equal(items[0].own, true);
+  assert.deepEqual(items[0].tags, ['x', 'vrchat']);
+  assert.equal(items[0].imageAlt, 'a pup');
+  // The saved X source setting picks where posts are read from (here: Sammy’s own FxEmbed).
+  const db = {prepare: () => ({all: async () => ({results: [{key: 'xSource', value: JSON.stringify({selected: 'self', custom: []})}]})})};
+  const asked = [];
+  const got = await fetchSource({SITE_DB: db, ASSETS: null, FEEDS: null}, source, {fetchJson: async (url) => { asked.push(url); return body; }});
+  assert.equal(asked[0], 'https://embed-api.foulfoxhacks.dev/2/profile/akasammythepup/statuses?count=20');
+  assert.equal(got.length, 1);
+  const vxDb = {prepare: () => ({all: async () => ({results: [{key: 'xSource', value: JSON.stringify({selected: 'vxtwitter', custom: []})}]})})};
+  await assert.rejects(fetchSource({SITE_DB: vxDb}, source, {fetchJson: async () => body}), /has no list of posts/);
+  await assert.rejects(fetchSource({SITE_DB: db, cacheTag: 'x2'}, source, {fetchJson: async () => ({code: 404, results: []})}), /answered 404/);
+  assert.equal(destinationRefusal(items[0], {type: 'x', audience: 'sfw', filters: {}}), 'already on X');
+  assert.equal(destinationRefusal(items[0], {type: 'discord', audience: 'sfw', filters: {}}), null);
+});

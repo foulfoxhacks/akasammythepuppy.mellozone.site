@@ -1,5 +1,13 @@
 # Screaming Frog follow-up regression log
 
+## New Discord invite; X posts as a Feeder source — 2026-12-26
+
+- The Mello Zone invite `discord.com/invite/BUvasrwDWP` had expired: Discord's public invite lookup answered "Invite is expired". The new invite `discord.gg/9F5WjyaArC` resolves to Mello Zone Furry Community (server 1483048984745345099), with no expiry. It replaces the old one in every source: `links.json` (original and current), `site-chrome.ts`, `social-links.ts`, `accounts.json`, page sources, all seven translations (the `source.en.json` key and each message file), the public Markdown and `llms.txt`, the draft week, `gumroad/` and `retro-static/`, and the tests that pin it. The old changelog entry keeps its historical link. The second invite (`discord.gg/WQCzdgDUhn`) is for another server and is unchanged.
+- Feeder source type `x` (`feeder.js` `xItems`, preset "My X posts"): reads `/2/profile/akasammythepup/statuses` from the X source chosen in Settings (`x-source.js` `activeSource`, `statusesUrl`). It keeps only Sammy's own posts: reposts, other accounts and anything marked possibly sensitive are left out, and items are always SFW. A source without a post list (vxTwitter) or a non-200 answer gives a sentence in the run log. `destinationRefusal` refuses X items to X destinations ("already on X").
+- Live state on 2026-12-26: the chosen source is `self` (embed-api.foulfoxhacks.dev). It answered 200 with an empty `results`, because X shows no post list logged out, so the source currently yields nothing. fxtwitter answered 404.
+- Found by the checks: the crawler snapshot lacked the new changelog page (regenerated with `indexing-surface.mjs --write`, additions only).
+- Checks: `test-feeder.mjs` 11/11. Build ok, audit passed (276 pages), `test:built` 4370/4370, `test:delivery` 342/343 and `test:worker` 560/561, each with its Windows-only failure.
+
 ## Privacy policy: restricted section — 2026-12-26
 
 - `src/page-source/privacy.html` gains "Restricted section" (`#restricted`) under "Visiting the site", in the words Sammy approved. Last Updated and `dateModified` move to 2026-12-26. Changelog `privacy-restricted-section`.

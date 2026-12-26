@@ -58,14 +58,14 @@ test('the console changes only the current address, and refuses one another link
 test('the build step rewrites the built files and leaves them alone when nothing changed', async () => {
   const dist = await fs.mkdtemp(path.join(os.tmpdir(), 'links-'));
   await fs.mkdir(path.join(dist, 'about'));
-  await fs.writeFile(path.join(dist, 'about', 'index.html'), '<a href="https://discord.com/invite/BUvasrwDWP">Join</a>');
-  await fs.writeFile(path.join(dist, 'llms.txt'), 'Discord: https://discord.com/invite/BUvasrwDWP');
-  await fs.writeFile(path.join(dist, 'image.png'), 'https://discord.com/invite/BUvasrwDWP');
+  await fs.writeFile(path.join(dist, 'about', 'index.html'), '<a href="https://discord.gg/9F5WjyaArC">Join</a>');
+  await fs.writeFile(path.join(dist, 'llms.txt'), 'Discord: https://discord.gg/9F5WjyaArC');
+  await fs.writeFile(path.join(dist, 'image.png'), 'https://discord.gg/9F5WjyaArC');
   const unchanged = await applyLinksToBuild({ dist, registry });
   assert.equal(unchanged.files, 0);
   const moved = registry.map((entry) => entry.id === 'discord-invite' ? { ...entry, current: 'https://discord.gg/newinvite' } : entry);
   const result = await applyLinksToBuild({ dist, registry: moved });
   assert.deepEqual([result.files, result.replacements], [2, 2]);
   assert.match(await fs.readFile(path.join(dist, 'llms.txt'), 'utf8'), /discord\.gg\/newinvite/);
-  assert.match(await fs.readFile(path.join(dist, 'image.png'), 'utf8'), /BUvasrwDWP/, 'binary files are not touched');
+  assert.match(await fs.readFile(path.join(dist, 'image.png'), 'utf8'), /9F5WjyaArC/, 'binary files are not touched');
 });

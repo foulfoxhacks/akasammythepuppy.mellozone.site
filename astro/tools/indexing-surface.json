@@ -2272,6 +2272,41 @@
           "WebSite"
         ]
       },
+      "/changelog/discord-invite-and-x-source/": {
+        "title": "New Discord invite, and X posts as a Feeder source | Sammy",
+        "description": "Every Discord link now uses the new Mello Zone invite, which doesn't expire, and the Feeder can share Sammy's own SFW posts from X.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/discord-invite-and-x-source/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/discord-invite-and-x-source/ [en-US]",
+          "https://akasammythepuppy.me/changelog/discord-invite-and-x-source/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/discord-invite-and-x-source/",
+        "ogTitle": "New Discord invite, and X posts as a Feeder source | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/display-settings/": {
         "title": "Display settings: themes, larger text and reading options",
         "description": "A Display settings button in every header offers light and high-contrast themes, larger text, wider spacing, a readable font, link underlines and less motion.",
@@ -4266,6 +4301,41 @@
           "WebSite"
         ]
       },
+      "/changelog/privacy-restricted-section/": {
+        "title": "Privacy policy: the restricted section&#39;s Discord check",
+        "description": "The privacy policy now explains what the restricted section's Discord sign-in checks and what its private log records.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/privacy-restricted-section/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/privacy-restricted-section/ [en-US]",
+          "https://akasammythepuppy.me/changelog/privacy-restricted-section/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/privacy-restricted-section/",
+        "ogTitle": "Privacy policy: the restricted section's Discord check",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/project-manager/": {
         "title": "Shared Project Manager in the Control Center | Sammy",
         "description": "Edit shared project summaries and status in the private console and choose when the developer site should use an owner-supplied lifecycle.",
@@ -4498,6 +4568,41 @@
         "ogType": "article",
         "ogUrl": "https://akasammythepuppy.me/changelog/restore-home-layout/",
         "ogTitle": "Home and inner pages restored to the December 18 layout",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
+      "/changelog/restricted-section/": {
+        "title": "An 18+ restricted section for age-verified Discord members",
+        "description": "The restricted section lets in members of Sammy's Discord server who hold an age-verified role, checked on the site's own server, and logs each verification.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/restricted-section/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/restricted-section/ [en-US]",
+          "https://akasammythepuppy.me/changelog/restricted-section/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/restricted-section/",
+        "ogTitle": "An 18+ restricted section for age-verified Discord members",
         "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
         "twitterCard": "summary_large_image",
         "h1Count": 1,
@@ -13002,15 +13107,15 @@
     },
     "discovery": {
       "robots.txt": "9095839073059dd3",
-      "llms.txt": "a4bc2d233d682a8c",
+      "llms.txt": "86adc95d63f80302",
       ".well-known/security.txt": "376e5474f88c71a3",
       "index.md": "c9f8ddf2a001ec3c",
       "about.md": "0c1895f5d1a19750",
       "work.md": "cff5bf299af5521a",
-      "community.md": "8dcf79528d3a6f3f",
-      "schedule.md": "013bdf663fa760ea",
+      "community.md": "2b042a41b6641726",
+      "schedule.md": "631458f2aebc5e74",
       "live.md": "cbd3bb8c15f7f7f2",
-      "connect.md": "a4bcf754374f0dec",
+      "connect.md": "7366b5e34ae66fd6",
       "press.md": "e48911352094a63c",
       "video-sitemap.xml": "PRESENT"
     },
@@ -13407,6 +13512,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/discord-invite-and-x-source/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/display-settings/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -13743,6 +13854,12 @@
           "images": 0
         },
         {
+          "loc": "https://akasammythepuppy.me/changelog/privacy-restricted-section/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
           "loc": "https://akasammythepuppy.me/changelog/project-manager/",
           "changefreq": "monthly",
           "priority": "0.65",
@@ -13780,6 +13897,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/restore-home-layout/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/restricted-section/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

@@ -20,7 +20,7 @@ import { LOCALES, TRANSLATED_ROUTES, localeOfPath, localizedPath } from '../src/
 // to be made deliberately in both places.
 const EXPECTED_PRIMARY = [
   '/about/', '/work/', '/projects/', '/community/', '/schedule/', '/live/', '/connect/',
-  'https://discord.com/invite/BUvasrwDWP'
+  'https://discord.gg/9F5WjyaArC'
 ];
 const EXPECTED_FOOTER = [
   '/', '/about/', '/work/', '/projects/', '/community/', '/schedule/', '/live/', '/connect/',
@@ -32,12 +32,12 @@ const COPYRIGHT = 'Nexium Development Group, LLC // Sammy Belcastro. All Rights 
 // Sammy's profiles, as round icons in the footer, in this order. The Discord invite and Mello Zone
 // are community destinations rather than Sammy's own profiles, so only the others carry rel="me".
 const EXPECTED_SOCIAL = [
-  'https://discord.com/invite/BUvasrwDWP', 'https://www.twitch.tv/akasammythepuppy', 'https://kick.com/akasammythepuppy',
+  'https://discord.gg/9F5WjyaArC', 'https://www.twitch.tv/akasammythepuppy', 'https://kick.com/akasammythepuppy',
   'https://www.youtube.com/@akasammythepuppy', 'https://www.tiktok.com/@akasammythepuppy',
   'https://www.instagram.com/akasammythepuppy', 'https://bsky.app/profile/akasammythepuppy.me',
   'https://x.com/akasammythepup', 'https://github.com/foulfoxhacks', 'https://mellozone.site/'
 ];
-const NOT_OWN_PROFILES = new Set(['https://discord.com/invite/BUvasrwDWP', 'https://mellozone.site/']);
+const NOT_OWN_PROFILES = new Set(['https://discord.gg/9F5WjyaArC', 'https://mellozone.site/']);
 // The machine-readable files, linked from every footer; an indexed language links its own sitemap.
 const EXPECTED_MACHINES = ['/rss.xml', '/sitemap.xml', '/llms.txt', '/profile.json', '/robots.txt', '/.well-known/security.txt'];
 

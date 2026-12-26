@@ -20,6 +20,8 @@ import { WEEKDAYS, localInstant, weekdayOf } from './autopost-rules.js';
 import { SENDERS } from './autopost.js';
 import { queueRedditPost } from './reddit-push.js';
 import { addToFeed } from './restricted.js';
+import { readSettings } from './site-settings.js';
+import { X_HANDLE, activeSource, statusesUrl } from './x-source.js';
 
 export const CONFIG_KEY = 'feeder:config';
 export const POSTS_KEY = 'feeder:posts';
@@ -40,7 +42,7 @@ const MASK = '••••';
 /** Tags that mark a character as a minor. Never taken, from any source, whatever the filters say. */
 export const BLOCKED_TAGS = Object.freeze(['young', 'cub', 'loli', 'shota', 'lolicon', 'shotacon', 'child', 'children', 'toddler', 'baby', 'infant', 'underage', 'minor', 'teen', 'teenager', 'preteen', 'adolescent', 'kid']);
 
-export const SOURCE_TYPES = {own: 'Sammy’s own posts (the social feed)', e621: 'e621', rss: 'RSS or Atom feed'};
+export const SOURCE_TYPES = {own: 'Sammy’s own posts (the social feed)', x: 'Sammy’s X posts (the X source chosen in Settings)', e621: 'e621', rss: 'RSS or Atom feed'};
 export const DESTINATION_TYPES = {discord: 'Discord webhook', telegram: 'Telegram chat', reddit: 'Subreddit (Reddit app)', webhook: 'Webhook (JSON)', restricted: 'Restricted section (my site, 18+)', bluesky: 'Bluesky (main account)', x: 'X (main account)'};
 const SFW_ONLY = new Set(['bluesky', 'x']);
 const SECRET_TARGETS = new Set(['discord', 'webhook']);
@@ -55,7 +57,8 @@ export const PRESETS = Object.freeze([
   {label: 'Discord status', type: 'rss', url: 'https://discordstatus.com/history.rss'},
   {label: 'e621 popular (safe)', type: 'e621', tags: 'order:score', ratings: ['s'], minScore: 100},
   {label: 'e621 popular (explicit)', type: 'e621', tags: 'order:score', ratings: ['e'], minScore: 200},
-  {label: 'My posts', type: 'own'}
+  {label: 'My posts', type: 'own'},
+  {label: 'My X posts (@akasammythepup)', type: 'x'}
 ]);
 
 export const DEFAULT_TEMPLATES = {
@@ -269,6 +272,26 @@ export function ownItems(feed, source) {
   }).filter(Boolean);
 }
 
+/**
+ * Sammy's own X posts from an FxEmbed answer (/2/profile/<handle>/statuses). Always SFW: a post X
+ * marks possibly sensitive, a repost or a post by anyone else is left out, never relabelled.
+ */
+export function xItems(body, source) {
+  const results = Array.isArray(body?.results) ? body.results : [];
+  return results.map((status) => {
+    if (String(status?.author?.screen_name ?? '').toLowerCase() !== X_HANDLE) return null;
+    if (status.possibly_sensitive || status.sensitive || status.reposted_by || status.retweeted) return null;
+    const id = String(status.id ?? '');
+    if (!/^\d{1,25}$/.test(id)) return null;
+    const words = text(status.text ?? status.raw_text?.text, 500);
+    const photo = status.media?.photos?.[0];
+    const video = status.media?.videos?.[0];
+    const stamp = Number(status.created_timestamp) * 1000 || Date.parse(status.created_at);
+    const tags = [...new Set([...words.matchAll(/#(\w{1,60})/g)].map((match) => match[1].toLowerCase()))];
+    return {key: `x:${id}`, sourceId: source.id, own: true, sourceType: 'x', title: text(words.split('\n')[0], 300) || 'New post on X', text: words, url: `https://x.com/${X_HANDLE}/status/${id}`, image: publicHttps(photo?.url ?? video?.thumbnail_url ?? ''), imageAlt: text(photo?.altText ?? '', 400), tags: ['x', ...tags], rating: 's', nsfw: false, published: Number.isFinite(stamp) ? new Date(stamp).toISOString() : null, credit: 'Sammy The Femboy Puppy', score: 0};
+  }).filter(Boolean);
+}
+
 async function getText(url, init = {}) {
   const response = await fetch(url, {...init, headers: {'user-agent': USER_AGENT, ...init.headers}, signal: AbortSignal.timeout(TIMEOUT_MS)});
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -290,6 +313,20 @@ export async function fetchSource(env, source, {fetchJson, fetchFeed, readOwn} =
     } catch (failure) {
       throw new Error(`e621: ${String(failure?.message ?? failure).replaceAll(key || '\u0000', '[key]').slice(0, 120)}`);
     }
+  }
+  if (source.type === 'x') {
+    // The X source chosen on the console's Settings page (x-source.js); no X login is ever used.
+    const chosen = activeSource((await readSettings(env)).xSource);
+    const url = statusesUrl(chosen);
+    if (!url) throw new Error(`X: ${chosen.label} has no list of posts. Choose another X source in Settings.`);
+    let body;
+    try {
+      body = fetchJson ? await fetchJson(url, {}) : JSON.parse(await getText(url, {headers: {accept: 'application/json'}}));
+    } catch (failure) {
+      throw new Error(`X (${chosen.label}): ${String(failure?.message ?? failure).slice(0, 120)}`);
+    }
+    if (body?.code !== undefined && body.code !== 200) throw new Error(`X (${chosen.label}): answered ${body.code}.`);
+    return xItems(body, source);
   }
   if (source.type === 'own') {
     if (readOwn) return ownItems(await readOwn(), source);
@@ -335,6 +372,8 @@ export function filterSource(items, source, {now, maxAgeHours}) {
 /** Whether a destination may take an item at all: audience first, then its own filters. */
 export function destinationRefusal(item, destination) {
   if (item.nsfw && (destination.audience !== 'adult' || SFW_ONLY.has(destination.type))) return 'NSFW to a SFW destination';
+  // A post read from Sammy's X is already on X.
+  if (item.sourceType === 'x' && destination.type === 'x') return 'already on X';
   return refusal(item, destination.filters);
 }
 

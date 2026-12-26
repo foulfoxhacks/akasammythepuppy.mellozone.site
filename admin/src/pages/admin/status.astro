@@ -17,6 +17,9 @@ const db = env.SITE_DB;
 const registrySyncCount = STATUS_MONITOR_REGISTRY.monitors.filter((monitor) => Array.isArray(monitor.sync_fields) && monitor.sync_fields.length).length;
 let message = null;
 let error = null;
+// Back from a monitor's page after deleting it (status/monitors/[id].astro).
+const deleted = Astro.request.method === 'GET' ? Astro.url.searchParams.get('deleted') ?? '' : '';
+if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(deleted) && deleted.length <= 64) message = `Deleted the monitor ${deleted} and its check history.`;
 
 // Sends what the checks queued (alerts) through the site Worker; a failure only delays them.
 const flush = () => backendJson(env, Astro.request, '/notify/flush', { method: 'POST', body: {} }).catch(() => null);

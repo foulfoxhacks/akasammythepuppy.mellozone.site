@@ -4,7 +4,7 @@ The working record of the site and console audit that began on 2026-12-25 from a
 Each line says what was checked and how; nothing here is marked done because a page or button
 exists. Update it as work lands, so the next session starts from evidence rather than memory.
 
-Last updated: 2026-12-25.
+Last updated: 2026-12-26.
 
 ## Production
 
@@ -51,6 +51,57 @@ ever been run from the console (`integration_checks` was empty): the Test button
 - Every form that posts reaches a route listed for POST in `admin/src/lib/permissions.js`, and
   every literal intent it sends is handled by the page it posts to. `admin/tools/test-actions.mjs`
   (in `test:unit`) holds this.
+
+## Console feature map (2026-12-26 sweep)
+
+How it was checked: every page loaded and every safe post form submitted with Playwright against
+`wrangler dev` and a local `creator-site` database (migrations 0001–0014, then populated by the
+forms themselves: 53 registry monitors, an incident, a maintenance window, tags, settings); the built
+Worker in Miniflare with a stand-in site Worker (`test:built`, 108 tests). Locally the `SITE`
+binding answers nothing useful, so pages that need the creator Worker were seen only in their error
+states there; their working states are covered by the stand-in, not by production. Nothing here was
+checked in Sammy's signed-in production session.
+
+States: COMPLETE (works end to end with empty, error and success states, permission, audit and
+tests), PARTIAL, BROKEN, CONFIG_REQUIRED (code complete, waits on a key or account), DEFERRED.
+
+| Route | Backend | Before | After |
+|---|---|---|---|
+| `/admin/` Dashboard | backend `/overview`, `/report`; D1 audit, jobs, status | PARTIAL: "All clear" and "Not set up" shown when reads failed | COMPLETE |
+| `/admin/notifications` | backend `/notifications` | COMPLETE | COMPLETE |
+| `/admin/search` | D1 FTS5 `admin_search` | COMPLETE | COMPLETE |
+| `/admin/events` | D1 `automation_event_outbox` | COMPLETE | COMPLETE |
+| `/admin/activity` | D1 `audit_log` | COMPLETE | COMPLETE |
+| `/admin/content` and `new`, `edit`, `save`, `history`, `diff`, `review`, `views`, `bulk`, `preview`, `import` | backend `/content/*`, `/import/*`; D1 workflow tables | COMPLETE | COMPLETE (previews need `DRAFT_PREVIEW_KEY`, saved 2026-12-25) |
+| `/admin/records`, `/admin/records/<kind>` | backend `/records/open`, `/records/save` (GitHub commit) | PARTIAL: a 401 read as "couldn't be reached" | COMPLETE (needs a GitHub sign-in to open) |
+| `/admin/content/taxonomy`, `/admin/content/tags` | backend `/taxonomy/merge`; D1 tags | COMPLETE | COMPLETE |
+| `/admin/media`, `/<hash>`, `orphans`, `settings`, `api/media/*` | R2 `MEDIA`, D1 media tables | COMPLETE | COMPLETE (no production upload yet) |
+| `/admin/inbox`, `/admin/inbox/settings` | D1 forms tables; backend guestbook, reports, retention | COMPLETE | COMPLETE |
+| `/admin/forms`, `/admin/forms/<slug>`, `/admin/forms/blocklists` | D1 | COMPLETE | COMPLETE |
+| `/admin/guestbook` | backend `/guestbook*` | PARTIAL: unreachable reported as "already dealt with" | COMPLETE |
+| `/admin/reports` | backend `/reports*` | PARTIAL: failures returned 200; unreachable delete not told apart | COMPLETE |
+| `/admin/alerts` | backend `/alerts*` | COMPLETE | COMPLETE |
+| `/admin/social` | backend `/social*` | PARTIAL: raw codes such as `signed_out` shown | COMPLETE |
+| `/admin/audience` | D1 readings | COMPLETE | COMPLETE |
+| `/admin/status`, `monitors/<id>`, `incidents`, `incidents/<id>`, `maintenance` | D1 status tables; backend `/notify/flush` | PARTIAL: deletes landed with no confirmation | COMPLETE |
+| `/admin/webhooks`, `channels/<id>`, `schedules`, `rules`, `github` | D1 notify tables; backend `/notify/*`, `/github-hook*` (sealed in KV) | PARTIAL: "send what is due" 500 when unreachable; a channel deleted while its sealed address stayed | COMPLETE |
+| `/admin/settings`, `redirects`, `menu`, `maintenance`, `flags` | D1 settings, redirects, menu drafts; backend `/structure/probe`, `/menu/publish` | COMPLETE | COMPLETE |
+| `/admin/seo` | backend `/report`, `/indexnow`, `/google-reporting/*`; D1 `seo_snapshots` | BROKEN: any unknown action sent IndexNow; Google failures returned 200 | COMPLETE (Google reporting: see Connectors) |
+| `/admin/seo/quality`, `structured-data`, `sitemap`, `links` | backend `/report`; D1 link tables | COMPLETE | COMPLETE |
+| `/admin/analytics` | backend `/analytics` | CONFIG_REQUIRED | CONFIG_REQUIRED: `CF_ANALYTICS_TOKEN` |
+| `/admin/backup` and downloads | backend `/backup/*` | COMPLETE | COMPLETE |
+| `/admin/sessions` | D1 `admin_sessions` | COMPLETE | COMPLETE |
+| `/admin/system` | D1 jobs, KV scheduler token | PARTIAL: unknown action accepted silently | COMPLETE |
+| `/admin/security` | backend `/security*` | COMPLETE, untested | COMPLETE, tested |
+| `/admin/deploys` | backend `/deploys*` (Cloudflare API token) | PARTIAL: codes below 500 shown as the reason | COMPLETE (the Deploys token's presence in production not verified here) |
+| `/admin/integrations` and export | backend `/connections`, `/keys`, `/social`, `/integrations/*` | PARTIAL: raw codes shown | COMPLETE (provider tests need Sammy's session) |
+| `/admin/connections` | backend `/connections*`; connect flow on the creator Worker | PARTIAL: unreachable reported as "not recognised" | COMPLETE |
+| `/admin/connections/instances`, `/<id>` | D1 `connection_instances` | PARTIAL: no confirmation; labels could not be renamed or deleted | COMPLETE |
+| `/admin/keys` | backend `/keys*` (step-up) | COMPLETE | COMPLETE |
+| Page Studio, Theme Studio, roles beyond Owner, console MFA, multi-platform publishing | — | DEFERRED | DEFERRED |
+
+Also fixed: the middleware's refusal page used inline styles (rule 28); the dashboard was wider than
+a phone screen once monitors and a day of checks existed (chart hover columns, monitor state pill).
 
 ## Data and recovery
 

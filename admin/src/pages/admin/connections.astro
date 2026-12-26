@@ -19,11 +19,14 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const platform = String(form.get('platform') ?? '');
   if (form.get('do') === 'forget' && /^[a-z]{2,20}$/.test(platform)) {
-    const result = await backendJson(env, Astro.request, '/connections/forget', { method: 'POST', body: { platform } }).catch(() => null);
-    Astro.locals.audit = result?.ok ? { action: 'connections.forget', target: platform } : false;
-    if (result?.ok) message = `${result.label} grant forgotten. The pipeline falls back to its Actions secret until you reconnect.`;
-    else error = 'That platform wasn’t recognised.';
+    // The site Worker answers 404 for a platform it doesn't know; anything else means it couldn't be asked.
+    const result = await backendJson(env, Astro.request, '/connections/forget', { method: 'POST', body: { platform } }).catch((failure) => ({ ok: false, unknown: failure?.status === 404 }));
+    Astro.locals.audit = result.ok ? { action: 'connections.forget', target: platform } : false;
+    if (result.ok) message = `${result.label} grant forgotten. The pipeline falls back to its Actions secret until you reconnect.`;
+    else if (result.unknown) { error = 'That platform wasn’t recognised.'; Astro.response.status = 400; }
+    else { error = 'The site Worker couldn’t be reached, so the grant was kept. Try again in a minute.'; Astro.response.status = 502; }
   } else {
+    Astro.response.status = 400;
     Astro.locals.audit = false;
     error = 'That platform wasn’t recognised.';
   }

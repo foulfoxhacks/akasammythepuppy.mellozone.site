@@ -447,3 +447,17 @@ test('the content workflow, menu builder and analytics pages are mapped with the
   const hrefs = GROUPS.flatMap((group) => group.items.map((item) => item.href));
   for (const href of ['/admin/content/tags', '/admin/menu', '/admin/analytics']) assert.ok(hrefs.includes(href), href);
 });
+
+test('failureText shows only the site Worker’s own sentence, never a code, a status or a thrown error', async () => {
+  const { BackendError, failureText } = await import('../src/lib/backend.js');
+  const fallback = 'Try again.';
+  assert.equal(failureText(new BackendError('That isn’t a post from the feed.', 400), fallback), 'That isn’t a post from the feed.');
+  assert.equal(failureText(new BackendError('Already running.', 409), fallback), 'Already running.');
+  assert.equal(failureText(new BackendError('signed_out', 401), fallback), fallback);
+  assert.equal(failureText(new BackendError('stale_sign_in', 403), fallback), fallback);
+  assert.equal(failureText(new BackendError('unknown_platform', 400), fallback), fallback, 'a bare code is not a reason');
+  assert.equal(failureText(new BackendError('The site Worker answered 400.', 400), fallback), fallback);
+  assert.equal(failureText(new BackendError('Internal detail', 500), fallback), fallback);
+  assert.equal(failureText(new TypeError('Network connection lost'), fallback), fallback);
+  assert.equal(failureText(null, fallback), fallback);
+});

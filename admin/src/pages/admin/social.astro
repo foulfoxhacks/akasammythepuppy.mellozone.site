@@ -7,7 +7,7 @@
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
-import { backendJson } from '../../lib/backend.js';
+import { BackendError, backendJson, failureText } from '../../lib/backend.js';
 import { day, when } from '../../lib/format.js';
 import { SOCIAL_ITEM_KEY } from '../../lib/social.js';
 
@@ -27,7 +27,7 @@ if (Astro.request.method === 'POST') {
       Astro.locals.audit = { action: 'social.refresh', target: 'social feed' };
     } else if (action === 'hide' || action === 'show') {
       const key = String(form.get('key') ?? '');
-      if (!SOCIAL_ITEM_KEY.test(key)) throw Object.assign(new Error('That isn’t a post from the feed.'), { status: 400 });
+      if (!SOCIAL_ITEM_KEY.test(key)) throw new BackendError('That isn’t a post from the feed.', 400);
       await backendJson(env, Astro.request, '/social/hide', { method: 'POST', body: { key, hidden: action === 'hide' } });
       message = action === 'hide'
         ? 'Hidden. It leaves the home page at the next refresh, within the hour, or press Refresh now.'
@@ -35,7 +35,7 @@ if (Astro.request.method === 'POST') {
       Astro.locals.audit = { action: `social.${action}`, target: key.slice(0, 300) };
     } else if (action === 'platform-on' || action === 'platform-off') {
       const platform = String(form.get('platform') ?? '');
-      if (!Object.hasOwn(LABELS, platform)) throw Object.assign(new Error('That platform isn’t part of the social feed.'), { status: 400 });
+      if (!Object.hasOwn(LABELS, platform)) throw new BackendError('That platform isn’t part of the social feed.', 400);
       const shown = action === 'platform-on';
       await backendJson(env, Astro.request, '/social/platform', { method: 'POST', body: { platform, shown } });
       message = shown
@@ -47,7 +47,7 @@ if (Astro.request.method === 'POST') {
       Astro.response.status = 400;
     }
   } catch (failure) {
-    error = failure.message || 'The site couldn’t be reached. Try again in a minute.';
+    error = failureText(failure, 'The site Worker couldn’t be reached, so nothing changed. Try again in a minute.');
     Astro.response.status = failure.status === 409 || failure.status === 400 ? failure.status : 502;
   }
 }

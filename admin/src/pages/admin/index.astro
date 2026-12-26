@@ -60,6 +60,8 @@ for (const connection of Object.values(data.connections ?? {}).filter((connectio
 if (known(data.reports) && data.reports.value) attention.push({ tone: 'info', text: `${plural(data.reports.value, 'report is', 'reports are')} stored`, href: '/admin/reports', action: 'Read' });
 if (tick.ok && tick.value && !tickFresh) attention.push({ tone: 'warn', text: 'The site’s scheduler has gone quiet', href: '/admin/system', action: 'Look' });
 if (drafts) attention.push({ tone: 'info', text: `${plural(drafts, 'draft is', 'drafts are')} unpublished`, href: '/admin/content', action: 'Finish' });
+// The list can only say nothing is waiting when every source behind it answered.
+const unread = [!overview.ok && 'the site Worker', !monitorRows.ok && 'the monitors', !incidentRows.ok && 'the incidents', !report.ok && 'the content report', !tick.ok && 'the scheduler'].filter(Boolean);
 
 // Site health charts: readiness scores and availability over the last 30 days.
 const seoDays = seoRows.ok ? seoRows.value : [];
@@ -114,7 +116,9 @@ const tiles = [
           <li class={`tone-line ${item.tone}`}><span class="dot" aria-hidden="true"></span><span class="attention-text">{item.text}</span><a class="button ghost small" href={item.href}>{item.action}</a></li>
         ))}
       </ul>
-    ) : <p class="sub all-clear">All clear. Nothing is waiting on you.</p>}
+    ) : unread.length ? <p class="sub">Nothing found, but {unread.join(', ')} couldn’t be read just now, so this list may be incomplete. Reload to try again.</p>
+      : <p class="sub all-clear">All clear. Nothing is waiting on you.</p>}
+    {attention.length > 0 && unread.length > 0 && <p class="sub">Also not read just now: {unread.join(', ')}.</p>}
   </section>
 
   <h2 class="section-title">At a glance</h2>
@@ -173,7 +177,7 @@ const tiles = [
         <ul class="rows">
           <li><span>Deployed</span><span>{version?.timestamp ? when(version.timestamp) : 'Not reported'}</span></li>
           <li><span>Version</span><span>{version?.id ? <code>{String(version.id).slice(0, 8)}</code> : 'Not reported'}</span></li>
-          <li><span>Scheduler</span><span>{tick.ok && tick.value ? (tickFresh ? `Running, last tick ${clock(tick.value.polled_at)}` : 'Quiet') : 'Not set up'}</span></li>
+          <li><span>Scheduler</span><span>{!tick.ok ? 'Couldn’t be read just now' : tick.value ? (tickFresh ? `Running, last tick ${clock(tick.value.polled_at)}` : 'Quiet') : 'Not set up'}</span></li>
         </ul>
         <p class="sub"><a href="https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site/actions">Builds on GitHub</a></p>
       </section>

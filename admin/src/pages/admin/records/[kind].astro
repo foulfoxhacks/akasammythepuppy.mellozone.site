@@ -55,7 +55,7 @@ const opened = status === 200 && data?.data !== undefined;
 if (!opened && Astro.response.status < 400) Astro.response.status = status === 503 || !data ? 502 : status;
 const problem = opened ? null : {
   title: data?.title ?? 'Can’t open the records',
-  text: data?.text ?? 'The site Worker couldn’t be reached. Reload the page to try again.'
+  text: data?.text ?? (status === 401 ? 'The site Worker says this session has ended. Sign in again from the dashboard, then reopen this page.' : 'The site Worker couldn’t be reached. Reload the page to try again.')
 };
 
 const items = opened ? itemsOf(kind, data.data) : [];

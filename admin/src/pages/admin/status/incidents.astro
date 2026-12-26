@@ -13,6 +13,8 @@ const identity = Astro.locals.identity;
 const db = env.SITE_DB;
 let error = null;
 let typed = null;
+// Back from an incident's page after deleting it (status/incidents/[id].astro).
+const deleted = Astro.request.method === 'GET' && /^[1-9][0-9]{0,9}$/.test(Astro.url.searchParams.get('deleted') ?? '') ? Astro.url.searchParams.get('deleted') : null;
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -54,6 +56,7 @@ const now = Date.now();
     </div>
   </div>
   {error && <p class="notice bad" role="alert">{error}</p>}
+  {deleted && <p class="notice" role="status">Deleted incident {deleted} and its timeline.</p>}
 
   {missing ? (
     <State kind="empty" title="The status tables aren’t there yet"><p>Apply migration <code>0005_status_monitoring.sql</code> first. See <a href="/admin/status">Status monitors</a>.</p></State>

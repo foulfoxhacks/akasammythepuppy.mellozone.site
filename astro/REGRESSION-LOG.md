@@ -12,6 +12,19 @@
 - Failed `test:delivery`: `site-display.min.css` was already stale against its source on main; regenerated.
 - `indexing-surface`: the watch pages come and go like blog entries; `video-sitemap.xml` is compared for presence, and its entries by the new test.
 - After: `test:delivery` 280, `test:worker` 499, `test:built` 4030, audit passed (248 canonical pages).
+## Admin console page-by-page sweep — 2026-12-26
+
+- Method: every console page loaded and every safe post form submitted with Playwright against `wrangler dev` and a local `creator-site` database (all 14 migrations), plus the built Worker in Miniflare with a stand-in site Worker (`test:built`).
+- Failed: the dashboard showed "All clear. Nothing is waiting on you." while the site Worker, monitors or content report couldn't be read, and "Scheduler: Not set up" when the read failed. Fix: `admin/src/pages/admin/index.astro` lists what couldn't be read.
+- Failed: Guestbook reported an unreachable site Worker as "That message had already been dealt with" (200); Connections as "That platform wasn't recognised" (200); Reports delete as "couldn't be deleted" (200); the test report's failure was 200; Webhooks "Send what is due" threw a generic 500. Fix: each tells unreachable (502) from already handled; `guestbook.astro`, `connections.astro`, `reports.astro`, `webhooks.astro`.
+- Failed: Social feed and Platform integrations showed `failure.message` for any status: locally the raw code `signed_out`; a thrown fetch error's text would show the same way. Deploys showed any message below 500, including codes. Fix: `failureText` in `admin/src/lib/backend.js` shows only the site Worker's sentences on 400/404/409/410/413/422/429, never a bare code or a status line.
+- Failed: `seo.astro` sent IndexNow for any unrecognised `do`. Fix: the form sends `do=indexnow`; missing `do` still means IndexNow (older pages), anything else is 400. Google failures now keep a 400/403/502 status instead of 200.
+- Failed: deleting a monitor, an incident or a webhook channel redirected with no confirmation; a channel was deleted even when `/notify/clear` failed, leaving its sealed address in KV. Fix: `?deleted=` confirmations (ids validated before echoing); the channel is kept and the page says so when the address can't be cleared.
+- Partial: connection instance labels could be added but not renamed or deleted, and adding showed nothing. Fix: rename and delete on `connections/instances/[id].astro`, its POST route in `permissions.js` (`connections.instance.update`), CSRF-checked and audited; `?added=` confirmation.
+- Failed: System accepted an unknown action silently. Records pages said "couldn't be reached" on a 401. The middleware's refusal page used inline `style` attributes (rule 28). All fixed.
+- Failed (`test:layout` once the local database had the 53 registry monitors and a day of checks): `/admin/` 336–395 px wide at 320–390 px. Causes: `TrendChart` hover columns reached past the plot with a single day of data; `.rows .state` shrank below its nowrap text. Fix: columns clamped to the plot; `.rows .state { flex: none }`. The earlier passing run had an empty database.
+- First test run after the label work: the new instance test counted `connections.instance.create` rows written by an earlier test; it now filters by the instance's id. A file written to `connections/[id].astro` instead of `connections/instances/[id].astro` failed `test-actions.mjs` and the build; moved.
+- After: admin `test:unit` 68, `test:built` 108, `npx wrangler deploy --dry-run` ok, `test:layout` 54 pages × 11 sizes pass; crawl of 280 console addresses: one H1 each, no script errors.
 
 ## Audit follow-up: connectors, recovery, console actions — 2026-12-25
 

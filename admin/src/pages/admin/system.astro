@@ -23,6 +23,8 @@ if (Astro.request.method === 'POST') {
     }
   } else {
     Astro.locals.audit = false;
+    message = 'That change wasn’t recognised.';
+    Astro.response.status = 400;
   }
 }
 

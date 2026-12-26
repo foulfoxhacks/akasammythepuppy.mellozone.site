@@ -29,7 +29,7 @@ export const can = (identity, needed) => Boolean(identity) && allows(ROLES[ident
  * not listed is refused. `token` routes check their own bearer token instead of a session.
  */
 export const ROUTES = [
-  {pattern: /^\/admin\/connections\/instances\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/?$/, GET: 'settings:read:all'},
+  {pattern: /^\/admin\/connections\/instances\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'connections.instance.update'},
   {pattern: /^\/admin\/connections\/instances\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'connections.instance.create'},
   {pattern: /^\/admin\/content\/taxonomy\/?$/, GET: 'content:read:all', POST: 'content:manage:all', action: 'taxonomy.category.merge'},
   {pattern: /^\/admin\/?$/, GET: 'content:read:all'},

@@ -110,6 +110,11 @@ let googleConfigured = false;
 const V = (n) => `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`;
 const deployFixtures = () => ({ configured: { account: true, token: true, zone: true }, workers: [{ name: 'akasammythepuppy-admin', label: 'Admin console', live: { createdOn: '2026-11-30T10:01:00Z', message: '<script>x</script>', versions: [{ id: V(3), percentage: 100 }] }, deployments: { ok: true }, versions: { ok: true, value: [{ id: V(3), number: 3, createdOn: '2026-11-30T10:00:00Z', source: 'wrangler' }, { id: V(2), number: 2, createdOn: '2026-11-29T10:00:00Z', source: 'wrangler' }] }, builds: { ok: true, value: [{ id: V(7), status: 'stopped', outcome: 'fail', createdOn: '2026-11-30T10:00:00Z', branch: 'main', commit: 'c'.repeat(40), message: 'Break <i>it</i>', source: 'push' }] } }] });
 let deploys = deployFixtures();
+// The security watch's report (astro/worker/src/security-watch.js), and what Run now answers.
+let securityReport = null;
+let securityRun = { message: 'The watch is running. Reload in a minute for the new report.' };
+// How /notify/clear answers: false makes it fail, as when the site Worker can't be asked.
+let notifyClears = true;
 const noticeFixtures = () => [
   { id: 'job-indexnow', tone: 'bad', title: 'Sending <b>pages</b> failed', detail: 'IndexNow answered HTTP 403', href: '/admin/system', at: '2026-12-01T11:00:00Z' },
   { id: 'evil', tone: 'warn', title: 'Odd link', detail: '', href: 'javascript:alert(1)' },
@@ -280,7 +285,9 @@ async function site(request) {
   if (route === 'POST /notify/flush') { flushed.push(body.ids ?? null); return answer({ counts: body.ids?.length ? { sent: body.ids.length } : {} }); }
   if (route === 'POST /notify/test') return answer({ ok: true, status: 'sent', code: 204 });
   if (route === 'POST /notify/secret') return answer({ ok: true, hint: 'discord.com · webhook …wxyz', signingSecret: body.rotate ? 'whsec-new-0123456789abcdef' : null });
-  if (route === 'POST /notify/clear') return answer({ ok: true });
+  if (route === 'POST /notify/clear') return notifyClears ? answer({ ok: true }) : new WorkerResponse('down', { status: 500 });
+  if (route === 'GET /security') return answer({ report: securityReport });
+  if (route === 'POST /security/run') return securityRun.error ? answer(securityRun, 409) : answer(securityRun);
   if (route === 'GET /github-hook') return answer({ configured: hookMade, createdAt: hookMade ? '2026-12-04T15:00:00Z' : null, suffix: hookMade ? 'beef' : null, url: `${SITE}/api/hooks/github` });
   if (route === 'POST /github-hook/secret') { hookMade = true; return answer({ configured: true, suffix: 'beef', url: `${SITE}/api/hooks/github`, secret: 'gh-secret-0123456789abcdef0123456789abbeef' }); }
   // The inbox's retention (astro/worker/src/forms.js, inboxBackend).
@@ -364,6 +371,9 @@ test('unlisted paths and methods are refused, and every response carries the con
   assert.equal(missing.status, 404);
   const wrongMethod = await post('/admin/activity', { _csrf: ME().csrf });
   assert.equal(wrongMethod.status, 405);
+  const refusalPage = await missing.clone().text();
+  assert.doesNotMatch(refusalPage, / style=|<style|<script/, 'a refusal page carries no inline style or script (AGENTS.md rule 28)');
+  assert.equal(refusalPage.match(/<h1>/g).length, 1);
   for (const response of [missing, wrongMethod, await get('/admin/activity')]) {
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
     assert.match(response.headers.get('x-robots-tag'), /noindex/);
@@ -515,8 +525,21 @@ test('when the site Worker can\'t answer, the dashboard still loads and says so'
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(html, /Some of the site couldn’t be read just now/);
+    assert.doesNotMatch(html, /All clear/, 'nothing is called clear when its sources couldn’t be read');
+    assert.match(html, /the site Worker, the content report couldn’t be read just now, so this list may be incomplete/);
     assert.doesNotMatch(html, /class="count"/);
     assert.match(await (await get('/admin/guestbook')).text(), /The guestbook couldn’t be read/);
+    const unreachable = await post('/admin/guestbook', { do: 'approve', id: GB[0], _csrf: ME().csrf });
+    assert.equal(unreachable.status, 502);
+    const text = await unreachable.text();
+    assert.match(text, /The site Worker couldn’t be reached, so nothing changed/);
+    assert.doesNotMatch(text, /already been dealt with/, 'an unreachable site Worker isn’t reported as a message already handled');
+    const forget = await post('/admin/connections', { do: 'forget', platform: 'twitch', _csrf: ME().csrf });
+    assert.equal(forget.status, 502);
+    assert.match(await forget.text(), /The site Worker couldn’t be reached, so the grant was kept/);
+    const refresh = await post('/admin/social', { do: 'refresh', _csrf: ME().csrf });
+    assert.equal(refresh.status, 502);
+    assert.doesNotMatch(await refresh.text(), /answered 500/, 'no upstream status or body is shown');
   } finally {
     siteDown = false;
   }
@@ -587,11 +610,17 @@ test('SEO shows the build\'s report with filters and sends IndexNow through the 
   assert.match(issues, /class="filter" href="\/admin\/seo\?show=issues" aria-current="page"/);
   assert.doesNotMatch(issues, />\/es\/</);
   calls.length = 0;
-  const sent = await post('/admin/seo', { days: '30', _csrf: ME().csrf });
+  assert.match(html, /name="do" value="indexnow"/, 'the IndexNow form names its action');
+  const sent = await post('/admin/seo', { do: 'indexnow', days: '30', _csrf: ME().csrf });
   assert.match(await sent.text(), /Sent 2 pages changed in the last 30 days/);
   assert.deepEqual(calls.find((call) => call.path === '/indexnow').body, { days: 30 });
   await post('/admin/seo', { days: '9999', _csrf: ME().csrf });
   assert.deepEqual(calls.filter((call) => call.path === '/indexnow').at(-1).body, { days: 7 }, 'an odd span falls back to a week');
+  const sentBefore = calls.filter((call) => call.path === '/indexnow').length;
+  const odd = await post('/admin/seo', { do: 'google-nonsense', days: '30', _csrf: ME().csrf });
+  assert.equal(odd.status, 400);
+  assert.match(await odd.text(), /That change wasn’t recognised\./);
+  assert.equal(calls.filter((call) => call.path === '/indexnow').length, sentBefore, 'an unknown action never sends IndexNow');
   const audit = await db.prepare(`SELECT target FROM audit_log WHERE action = 'seo.indexnow' ORDER BY id LIMIT 1`).first();
   assert.equal(audit.target, 'pages changed in 30 days');
   } finally {
@@ -710,6 +739,7 @@ test('Connections reports the connect flow\'s result and forgets a grant with an
   assert.match(await forgot.text(), /Twitch grant forgotten\. The pipeline falls back to its Actions secret until you reconnect\./);
   assert.equal(platforms.find((item) => item.id === 'twitch').state, 'missing');
   const unknown = await post('/admin/connections', { do: 'forget', platform: 'myspace', _csrf: ME().csrf });
+  assert.equal(unknown.status, 400);
   assert.match(await unknown.text(), /That platform wasn’t recognised\./);
   const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'connections.%' ORDER BY id`).all()).results;
   assert.deepEqual(audit, [{ action: 'connections.forget', target: 'twitch' }]);
@@ -2279,4 +2309,159 @@ test('the link checker lists broken links where they appear, and its buttons are
   assert.deepEqual(audit.map((row) => row.action), ['seo.links.recheck', 'seo.links.restart']);
   assert.deepEqual(JSON.parse(audit[0].detail), { links: 2 });
   for (const table of ['seo_link_sources', 'seo_links', 'seo_link_state']) await db.prepare(`DELETE FROM ${table}`).run();
+});
+
+test('a backend refusal code or a site Worker error is never shown as the reason', async () => {
+  // Without the browser's session cookie, the stand-in answers 401 {error: 'signed_out'}.
+  const signedOut = await post('/admin/social', { do: 'refresh', _csrf: ME().csrf }, ME(), { cookie: 'other=1' });
+  assert.equal(signedOut.status, 502);
+  const text = await signedOut.text();
+  assert.doesNotMatch(text, /signed_out/);
+  assert.match(text, /The site Worker couldn’t be reached, so nothing changed/);
+  const integration = await post('/admin/integrations', { do: 'site-off', platform: 'bluesky', _csrf: ME().csrf }, ME(), { cookie: 'other=1' });
+  assert.doesNotMatch(await integration.text(), /signed_out/);
+});
+
+test('Security shows the watch’s report by severity, runs it now with an audit entry, and says when it can’t', async () => {
+  securityReport = null;
+  const empty = await get('/admin/security');
+  assert.equal(empty.status, 200);
+  assert.match(await empty.text(), /No report yet/);
+  securityReport = {
+    checkedAt: '2026-12-24T12:00:00Z', packages: 412, pending: 0, unchecked: [{ name: 'rclone', version: '1.0', projects: ['astro'] }],
+    findings: [
+      { name: 'left<pad>', version: '1.0.0', id: 'GHSA-xxxx', url: 'https://osv.dev/vulnerability/GHSA-xxxx', cve: 'CVE-2026-1', summary: 'Bad <script>alert(1)</script>', severity: 'HIGH', fixed: ['1.0.1'], projects: ['astro'], kev: { due: '2027-01-01', ransomware: false } },
+      { name: 'other', version: '2.0.0', id: 'GHSA-yyyy', url: 'https://osv.dev/vulnerability/GHSA-yyyy', severity: 'moderate', fixed: [], projects: ['admin', 'dev'], dev: true }
+    ]
+  };
+  const html = await (await get('/admin/security')).text();
+  assert.equal(html.match(/<h1>/g).length, 1);
+  assert.match(html, /412 package versions, 2 advisories/);
+  assert.match(html, /1 known exploited/);
+  assert.match(html, /left&lt;pad&gt;@1\.0\.0/);
+  assert.doesNotMatch(html, /<script>alert/);
+  assert.match(html, /no fix yet/);
+  assert.match(html, /rclone@1\.0/);
+  calls.length = 0;
+  const ran = await post('/admin/security', { do: 'run', _csrf: ME().csrf });
+  assert.equal(ran.status, 200);
+  assert.match(await ran.text(), /The watch is running/);
+  assert.equal(calls.filter((call) => call.path === '/security/run').length, 1);
+  securityRun = { error: 'The watch ran a minute ago. Try again shortly.' };
+  const refused = await post('/admin/security', { do: 'run', _csrf: ME().csrf });
+  assert.equal(refused.status, 409);
+  assert.match(await refused.text(), /The watch ran a minute ago/);
+  securityRun = { message: 'The watch is running. Reload in a minute for the new report.' };
+  const odd = await post('/admin/security', { do: 'nonsense', _csrf: ME().csrf });
+  assert.equal(odd.status, 400);
+  assert.equal((await post('/admin/security', { do: 'run', _csrf: 'stolen' })).status, 403);
+  siteDown = true;
+  try {
+    const down = await get('/admin/security');
+    assert.match(await down.text(), /The report couldn’t be read/);
+    const failed = await post('/admin/security', { do: 'run', _csrf: ME().csrf });
+    assert.equal(failed.status, 502);
+    assert.match(await failed.text(), /The watch couldn’t be run just now/);
+  } finally {
+    siteDown = false;
+  }
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action = 'security.run'`).all()).results;
+  assert.equal(audit.length, 1, 'only the run that happened is audited');
+  securityReport = null;
+});
+
+test('a connection instance label is added with a confirmation, renamed and deleted on its page, each audited', async () => {
+  await db.prepare('DELETE FROM connection_instances').run();
+  const added = await post('/admin/connections/instances', { provider: 'bluesky', label: 'Main <account>', _csrf: ME().csrf });
+  assert.equal(added.status, 303);
+  const back = await (await get(added.headers.get('location'))).text();
+  assert.match(back, /Added the label “Main &lt;account&gt;” for Bluesky/);
+  const { id } = await db.prepare('SELECT id FROM connection_instances').first();
+  const page = await (await get(`/admin/connections/instances/${id}`)).text();
+  assert.match(page, /name="do" value="rename"/);
+  assert.match(page, /name="do" value="delete"/);
+  const renamed = await post(`/admin/connections/instances/${id}`, { do: 'rename', label: 'Second', _csrf: ME().csrf });
+  assert.equal(renamed.status, 200);
+  assert.match(await renamed.text(), /Renamed to “Second”/);
+  const blank = await post(`/admin/connections/instances/${id}`, { do: 'rename', label: ' ', _csrf: ME().csrf });
+  assert.equal(blank.status, 400);
+  const unconfirmed = await post(`/admin/connections/instances/${id}`, { do: 'delete', _csrf: ME().csrf });
+  assert.equal(unconfirmed.status, 400);
+  assert.ok(await db.prepare('SELECT 1 FROM connection_instances WHERE id = ?').bind(id).first(), 'nothing is deleted without the confirmation');
+  assert.equal((await post(`/admin/connections/instances/${id}`, { do: 'delete', confirm: '1', _csrf: 'stolen' })).status, 403);
+  const deleted = await post(`/admin/connections/instances/${id}`, { do: 'delete', confirm: '1', _csrf: ME().csrf });
+  assert.equal(deleted.status, 303);
+  assert.equal(deleted.headers.get('location'), '/admin/connections/instances?removed=1');
+  assert.match(await (await get('/admin/connections/instances?removed=1')).text(), /Deleted the label\./);
+  assert.equal((await get(`/admin/connections/instances/${id}`)).status, 404);
+  const gone = await post(`/admin/connections/instances/${id}`, { do: 'rename', label: 'Again', _csrf: ME().csrf });
+  assert.equal(gone.status, 404);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'connections.instance.%' AND target = ? ORDER BY id`).bind(id).all()).results;
+  assert.deepEqual(audit.map((row) => row.action), ['connections.instance.create', 'connections.instance.rename', 'connections.instance.delete']);
+});
+
+test('deleting a monitor, an incident or a channel says so where it lands, and a channel keeps its row when its address can’t be removed', async () => {
+  const stamp = new Date().toISOString();
+  await db.prepare(`INSERT INTO status_monitors (id, name, kind, target, next_due_at, created_at, updated_at) VALUES ('delete-me', 'Delete me', 'http', 'https://example.com/', ?, ?, ?)`).bind(stamp, stamp, stamp).run();
+  const monitor = await post('/admin/status/monitors/delete-me', { do: 'delete', confirm: 'delete-me', _csrf: ME().csrf });
+  assert.equal(monitor.status, 303);
+  assert.equal(monitor.headers.get('location'), '/admin/status?deleted=delete-me');
+  assert.match(await (await get(monitor.headers.get('location'))).text(), /Deleted the monitor delete-me and its check history\./);
+  assert.doesNotMatch(await (await get('/admin/status?deleted=%3Cb%3E')).text(), /Deleted the monitor/, 'only a monitor id is ever echoed');
+
+  const opened = await post('/admin/status/incidents', { do: 'create', title: 'Short-lived', impact: 'minor', state: 'investigating', body: 'Checking.', _csrf: ME().csrf });
+  const incidentId = opened.headers.get('location').match(/incidents\/(\d+)\?/)[1];
+  const incident = await post(`/admin/status/incidents/${incidentId}`, { do: 'delete', confirm: 'delete', _csrf: ME().csrf });
+  assert.equal(incident.status, 303);
+  assert.equal(incident.headers.get('location'), `/admin/status/incidents?deleted=${incidentId}`);
+  assert.match(await (await get(incident.headers.get('location'))).text(), new RegExp(`Deleted incident ${incidentId} and its timeline\\.`));
+
+  await db.prepare(`INSERT INTO notify_channels (id, name, kind, created_at, updated_at) VALUES ('delete-chan', 'Delete chan', 'webhook', ?, ?)`).bind(stamp, stamp).run();
+  notifyClears = false;
+  try {
+    const kept = await post('/admin/webhooks/channels/delete-chan', { do: 'delete', confirm: 'delete-chan', _csrf: ME().csrf });
+    assert.equal(kept.status, 502);
+    assert.match(await kept.text(), /Nothing was deleted: the site Worker couldn’t remove the channel’s address/);
+    assert.ok(await db.prepare(`SELECT 1 FROM notify_channels WHERE id = 'delete-chan'`).first(), 'the channel stays while its address is still sealed');
+  } finally {
+    notifyClears = true;
+  }
+  const removed = await post('/admin/webhooks/channels/delete-chan', { do: 'delete', confirm: 'delete-chan', _csrf: ME().csrf });
+  assert.equal(removed.status, 303);
+  assert.equal(removed.headers.get('location'), '/admin/webhooks?deleted=delete-chan');
+  assert.match(await (await get(removed.headers.get('location'))).text(), /Deleted the channel delete-chan\. Its address is no longer stored\./);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action IN ('status.monitor.delete', 'status.incident.delete', 'webhooks.channel.delete') ORDER BY id`).all()).results;
+  assert.deepEqual(audit.slice(-3).map((row) => row.action), ['status.monitor.delete', 'status.incident.delete', 'webhooks.channel.delete']);
+});
+
+test('sending what is due and the report actions say plainly when the site Worker can’t be reached, and audit nothing', async () => {
+  const before = (await db.prepare(`SELECT COUNT(*) AS n FROM audit_log WHERE action IN ('webhooks.flush', 'reports.test', 'reports.delete')`).first()).n;
+  siteDown = true;
+  try {
+    const flushed = await post('/admin/webhooks', { do: 'flush', _csrf: ME().csrf });
+    assert.equal(flushed.status, 502);
+    assert.match(await flushed.text(), /nothing was sent\. What is due stays queued/);
+    const tested = await post('/admin/reports', { do: 'test', _csrf: ME().csrf });
+    assert.equal(tested.status, 502);
+    assert.match(await tested.text(), /The test report couldn’t be saved/);
+    const deleted = await post('/admin/reports', { do: 'delete', handle: REPORT[1], _csrf: ME().csrf });
+    assert.equal(deleted.status, 502);
+    assert.match(await deleted.text(), /so the report was kept/);
+  } finally {
+    siteDown = false;
+  }
+  const gone = await post('/admin/reports', { do: 'delete', handle: '9999998299000:dddddddd-4444-4444-8444-444444444444', _csrf: ME().csrf });
+  assert.equal(gone.status, 200);
+  assert.match(await gone.text(), /That report had already been deleted\./);
+  const after = (await db.prepare(`SELECT COUNT(*) AS n FROM audit_log WHERE action IN ('webhooks.flush', 'reports.test', 'reports.delete')`).first()).n;
+  assert.equal(after, before);
+});
+
+test('a record page says the session ended when the site Worker answers 401, and an unknown kind is not found', async () => {
+  const signedOut = await get('/admin/records/milestones', ME(), { headers: { cookie: 'other=1' } });
+  assert.equal(signedOut.status, 401);
+  const html = await signedOut.text();
+  assert.match(html, /says this session has ended/);
+  assert.doesNotMatch(html, /couldn’t be reached/);
+  assert.equal((await get('/admin/records/nonsense')).status, 404, 'an unlisted kind is refused before any page renders');
 });

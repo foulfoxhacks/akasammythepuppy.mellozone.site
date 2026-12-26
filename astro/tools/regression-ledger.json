@@ -602,6 +602,16 @@
         "tools/test-theme-studio.mjs"
       ],
       "suite": "test:delivery"
+    },
+    {
+      "id": "page-studio-edits-only-sections-and-nothing-unsafe",
+      "invariant": "Page Studio edits only the outermost sections of a page source: nothing outside them may change, sections with forms, tool markers, script hooks, the H1 or text another build step reads can only be moved, new or edited sections may use only allowlisted tags and attributes (no script, style, frames, handlers or outside images), the page keeps one H1, unique ids and resolving references, anchors other pages link to stay, and no template placeholder can be published.",
+      "regression": "A console edit is deployed without the test suite (Workers Builds runs only the build), so a section editor without these checks could ship a script, a second H1, a broken anchor, a removed live-status marker or the media kit's missing bio.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-page-studio.mjs"
+      ],
+      "suite": "test:delivery"
     }
   ]
 }

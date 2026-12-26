@@ -53,6 +53,9 @@ export const ROUTES = [
   {pattern: /^\/admin\/content\/preview\/?$/, GET: 'content:read:all', POST: 'content:update:all', action: 'content.preview'},
   {pattern: /^\/admin\/content\/tags\/?$/, GET: 'content:read:all', POST: 'content:manage:all', action: 'taxonomy.tags'},
   {pattern: /^\/admin\/content\/import\/?$/, GET: 'content:read:all', POST: 'content:create:all', action: 'content.import'},
+  // Page Studio (lib/page-studio.js): the page list, and one page's block editor and its draft.
+  {pattern: /^\/admin\/content\/pages\/?$/, GET: 'content:read:all'},
+  {pattern: /^\/admin\/content\/pages\/[a-z-]+\/?$/, GET: 'content:read:all', POST: 'content:publish:all', action: 'page.edit'},
   {pattern: /^\/admin\/records\/?$/, GET: 'content:read:all'},
   // The media library (phase 4). Uploads are JSON from the page's script; the files the library
   // shows come from /admin/api/media/file/, which skips the sidebar's lookups.

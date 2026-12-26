@@ -16,6 +16,7 @@ export const GROUPS = [
   ]},
   {label: 'Content', items: [
     {href: '/admin/content', label: 'Posts and changelog', permission: 'content:read:all', keys: 'g c'},
+    {href: '/admin/content/pages', label: 'Pages', permission: 'content:read:all'},
     {href: '/admin/records', label: 'Records', permission: 'content:read:all', keys: 'g r'},
     {href: '/admin/records/projects', label: 'Project manager', permission: 'content:read:all'},
     {href: '/admin/content/taxonomy', label: 'Editorial taxonomy', permission: 'content:read:all'},

@@ -69,6 +69,8 @@ import {
 } from './admin-mfa.js';
 import { THEME_FILE, checkTheme, cleanOverrides, serializeTheme } from './theme-studio.js';
 import themeManifest from '../../src/data/theme-manifest.json' with { type: 'json' };
+import { checkPage, describeChanges, pageById, pagePath, readPage } from './page-blocks.js';
+import pageAnchors from '../../src/data/page-anchors.json' with { type: 'json' };
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -1205,6 +1207,39 @@ async function saveTheme(env, session, body) {
   return [{ok: true, commit: written.commit, count}, 200];
 }
 
+// ---------------------------------------------------------------------------- Page Studio
+
+/** A page's source on main (page-blocks.js), for the console's block editor. */
+async function openPage(env, session, id) {
+  const page = pageById(id);
+  if (!page) return [{error: 'not_found', text: 'That page isn’t one the studio edits.'}, 404];
+  const token = await sessionGithubToken(env, session);
+  if (!token) return [{error: 'no_token', text: 'This session can’t read pages yet. Sign out and sign in again with GitHub.'}, 403];
+  const file = await readRecordFile(token, pagePath(id));
+  if (file.error) return [{error: file.error, text: file.text}, 502];
+  if (readPage(file.text).error) return [{error: 'unreadable', text: 'This page’s source can’t be read as sections. Edit it in the repository.'}, 409];
+  return [{page, text: file.text, sha: file.sha}, 200];
+}
+
+/** Commits an edited page after checking it again here against main. */
+async function savePage(env, session, body) {
+  const page = pageById(String(body.page ?? ''));
+  if (!page) return [{error: 'not_found', text: 'That page isn’t one the studio edits.'}, 404];
+  if (typeof body.html !== 'string' || body.html.length > 400000) return [{error: 'invalid', text: 'The edited page is missing or too large.'}, 400];
+  const token = await sessionGithubToken(env, session);
+  if (!token) return [{error: 'no_token', text: 'This session can’t publish yet. Sign out and sign in again with GitHub.'}, 403];
+  const current = await readRecordFile(token, pagePath(page.id));
+  if (current.error) return [{error: current.error, text: current.text}, 502];
+  if (body.sha && body.sha !== current.sha) return [{error: 'conflict', text: 'The page changed on main after this draft was started, so nothing was published. Your draft is kept: start a fresh draft and make the change again.'}, 409];
+  const problems = checkPage(current.text, body.html, {anchors: pageAnchors[page.id] ?? []});
+  if (problems.length) return [{error: 'invalid', errors: problems, text: problems[0]}, 400];
+  if (body.html === current.text) return [{ok: true, commit: null, unchanged: true}, 200];
+  const changes = describeChanges(current.text, body.html);
+  const written = await writeRecordFile(token, pagePath(page.id), body.html, {sha: current.sha, message: `Edit the ${page.label} page from Page Studio\n\n${(changes.length ? changes : ['Edited sections']).map((line) => `- ${line}`).join('\n')}`});
+  if (written.error) return [{error: written.error, text: written.text}, written.error === 'conflict' ? 409 : 502];
+  return [{ok: true, commit: written.commit, changes}, 200];
+}
+
 // ---------------------------------------------------------------------------- core records
 
 // Identity, accounts, milestones, projects and releases (records.js): JSON files read and committed with the
@@ -1620,6 +1655,8 @@ export async function backendRequest(request, env) {
   if (path === '/taxonomy/merge' && isPost) return json(...await mergeCategory(env, session, body));
   if (path === '/menu/publish' && isPost) return json(...await publishMenu(env, session, body));
   if (path === '/theme' && !isPost) return json(...await openTheme(env, session));
+  if (path === '/pages/open' && !isPost) return json(...await openPage(env, session, url.searchParams.get('page') ?? ''));
+  if (path === '/pages/save' && isPost) return json(...await savePage(env, session, body));
   if (path === '/theme/save' && isPost) return json(...await saveTheme(env, session, body));
   // Cloudflare Web Analytics (web-analytics.js): figures, or which keys are missing. Never a key.
   if (path === '/analytics' && !isPost) {

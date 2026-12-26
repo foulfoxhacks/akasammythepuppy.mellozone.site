@@ -118,10 +118,10 @@ a phone screen once monitors and a day of checks existed (chart hover columns, m
 These stay deferred under the blueprint (astro/docs/control-center-blueprint.md, section 13) until
 Sammy decides otherwise. What each would need:
 
-- **Page Studio** (block editor for pages): page copy is Sammy's authored HTML (rule 3), in seven
-  languages through a translation catalog. A block editor would need a content model for every page,
-  the translation pipeline re-plumbed, and Sammy's approval of every rewritten page. Needs a
-  decision: does Sammy want to edit page copy himself?
+- **Page Studio** (block editor for pages): built 2026-12-26 (Sammy chose the full block editor).
+  Console Content, Pages: sections of 20 page sources moved, added, removed, duplicated and edited
+  in a draft, checked by `astro/worker/src/page-blocks.js` in the console and again before commit.
+  Translations stay keyed by sentence; new text shows in English until translated.
 - **Theme Studio**: built 2026-12-26. Console Settings, Theme: colour tokens per theme (and inner
   pages), WCAG-checked in the console, the backend and the build; saved to
   `astro/src/data/theme-tokens.json` and applied to `dist` by `astro/tools/theme-tokens.mjs`.

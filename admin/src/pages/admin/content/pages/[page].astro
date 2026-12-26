@@ -1,0 +1,259 @@
+---
+// Page Studio's editor for one page (lib/page-studio.js, astro/worker/src/page-blocks.js). Every
+// edit is a plain form post that changes the draft and comes back here; Publish sends the draft to
+// the site Worker, which checks it against main again and commits it with this session's GitHub key.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../../layouts/Admin.astro';
+import State from '../../../../components/State.astro';
+import { backendAnswer } from '../../../../lib/backend.js';
+import { when } from '../../../../lib/format.js';
+import { TEMPLATES, applyEdit, discardDraft, draftState, pageById, readDraft, readPage, saveDraft } from '../../../../lib/page-studio.js';
+import { textFields } from '../../../../../../astro/worker/src/page-blocks.js';
+
+const page = pageById(Astro.params.page ?? '');
+if (!page) return new Response('Not found', { status: 404 });
+
+const identity = Astro.locals.identity;
+const kv = env.ADMIN_GRANTS;
+// The edits a form can send besides publish and discard; applyEdit (lib/page-studio.js) makes each.
+const EDITS = new Set(['move', 'remove', 'duplicate', 'add', 'text', 'html']);
+const editIndex = Astro.url.searchParams.has('edit') ? Number(Astro.url.searchParams.get('edit')) : null;
+let message = Astro.url.searchParams.get('done') ?? null;
+let error = null;
+let errors = [];
+let draft = await readDraft(kv, page.id);
+let unreadable = null;
+
+/** The page on main, for a new draft. */
+async function openFromMain() {
+  const opened = await backendAnswer(env, Astro.request, `/pages/open?page=${page.id}`);
+  if (opened.status !== 200) { unreadable = opened.data?.text ?? 'The site Worker didn’t answer. Reload the page in a minute.'; return null; }
+  return { base: opened.data.text, sha: opened.data.sha, html: opened.data.text, startedAt: new Date().toISOString(), by: identity.login };
+}
+
+if (Astro.request.method === 'POST') {
+  Astro.locals.audit = false;
+  const form = await Astro.request.formData();
+  const action = String(form.get('do') ?? '');
+  if (action === 'discard') {
+    await discardDraft(kv, page.id);
+    Astro.locals.audit = { action: 'page.draft.discard', target: page.id };
+    return Astro.redirect(`/admin/content/pages/${page.id}?done=${encodeURIComponent('Draft discarded.')}`, 303);
+  }
+  if (action === 'publish') {
+    if (!draft) { error = 'There’s no draft to publish.'; Astro.response.status = 400; }
+    else {
+      const saved = await backendAnswer(env, Astro.request, '/pages/save', { method: 'POST', body: { page: page.id, html: draft.html, sha: draft.sha } });
+      if (saved.status === 200) {
+        await discardDraft(kv, page.id);
+        Astro.locals.audit = { action: 'page.publish', target: page.id, detail: { changes: saved.data.changes ?? [], commit: saved.data.commit ?? null } };
+        const done = saved.data.unchanged ? 'Nothing had changed, so nothing was published.' : `Published. The site rebuilds with the new ${page.label} page in a few minutes.`;
+        return Astro.redirect(`/admin/content/pages/${page.id}?done=${encodeURIComponent(done)}`, 303);
+      }
+      error = saved.data?.text ?? 'The page couldn’t be published just now. Your draft is kept; try again in a minute.';
+      errors = saved.data?.errors ?? [];
+      Astro.response.status = saved.status >= 400 && saved.status < 500 ? saved.status : 502;
+    }
+  } else if (!EDITS.has(action)) {
+    error = 'That change wasn’t recognised.';
+    Astro.response.status = 400;
+  } else {
+    draft ??= await openFromMain();
+    if (draft) {
+      const result = applyEdit(draft.html, form);
+      if (result.error) {
+        error = result.error;
+        errors = result.errors ?? [];
+        Astro.response.status = 400;
+      } else {
+        await saveDraft(kv, page.id, { ...draft, html: result.html });
+        Astro.locals.audit = { action: 'page.draft', target: page.id, detail: { change: action } };
+        const back = action === 'text' || action === 'html' ? `?edit=${form.get('index')}&done=${encodeURIComponent('Saved to the draft.')}` : `?done=${encodeURIComponent('Saved to the draft.')}#block-${form.get('index') ?? ''}`;
+        return Astro.redirect(`/admin/content/pages/${page.id}${back}`, 303);
+      }
+    }
+  }
+}
+
+const working = draft ?? (unreadable ? null : await openFromMain());
+const parsed = working ? readPage(working.html) : null;
+const blocks = parsed?.blocks ?? [];
+const { changes, problems } = draftState(draft, page.id);
+const editing = editIndex !== null ? blocks[editIndex] ?? null : null;
+const fields = editing && !editing.locked ? textFields(editing.html) : [];
+const groupSizes = blocks.reduce((sizes, block) => sizes.set(block.group, (sizes.get(block.group) ?? 0) + 1), new Map());
+const positionInGroup = (block) => blocks.filter((item) => item.group === block.group).indexOf(block);
+---
+<Admin title={`${page.label} · Pages`} crumbs={[{ label: 'Content', href: '/admin/content' }, { label: 'Pages', href: '/admin/content/pages' }, { label: page.label }]}>
+  <div class="page-head">
+    <div>
+      <h1>{page.label}</h1>
+      <p class="sub"><a href={`https://akasammythepuppy.me${page.route}`}>{page.route}</a> · {draft ? `Draft started ${when(draft.startedAt)}, last changed ${when(draft.updatedAt)}.` : 'No draft: the sections below are the live page.'}</p>
+    </div>
+    {draft && (
+      <div class="actions">
+        <form method="post">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="discard" />
+          <button type="submit" class="ghost">Discard draft</button>
+        </form>
+        <form method="post">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="do" value="publish" />
+          <button type="submit" disabled={problems.length > 0 || changes.length === 0}>Publish</button>
+        </form>
+      </div>
+    )}
+  </div>
+  {error && <div class="notice bad" role="alert"><p>{error}</p>{errors.length > 1 && <ul>{errors.slice(1).map((line) => <li>{line}</li>)}</ul>}</div>}
+  {message && !error && <p class="notice" role="status">{message}</p>}
+
+  {!parsed ? (
+    <State kind="error" title="The page couldn’t be opened" requestId={Astro.locals.requestId}><p>{unreadable ?? 'Reload the page in a minute.'}</p></State>
+  ) : parsed.error ? (
+    <State kind="error" title="The page couldn’t be read as sections"><p>{parsed.error}</p></State>
+  ) : (
+    <>
+      {draft && (
+        <section class="panel" aria-labelledby="draft-title">
+          <h2 id="draft-title">Draft</h2>
+          {changes.length ? <ul>{changes.map((line) => <li>{line}</li>)}</ul> : <p class="sub">Nothing differs from the live page yet.</p>}
+          {problems.length > 0 && (
+            <div class="notice bad"><p><strong>Before this can be published:</strong></p><ul>{problems.map((line) => <li>{line}</li>)}</ul></div>
+          )}
+          <p class="sub">New text shows in English on the translated pages until it is translated.</p>
+        </section>
+      )}
+
+      {editing && (
+        <section class="panel" aria-labelledby="edit-title" id="edit">
+          <h2 id="edit-title">Edit “{editing.heading ?? editing.id}”</h2>
+          {editing.locked ? (
+            <p class="notice">{editing.locked} It can still be moved.</p>
+          ) : (
+            <>
+              <form method="post" class="studio-fields">
+                <input type="hidden" name="_csrf" value={identity.csrf} />
+                <input type="hidden" name="do" value="text" />
+                <input type="hidden" name="index" value={editing.index} />
+                <input type="hidden" name="block" value={editing.id} />
+                {fields.map((field) => (
+                  <label>
+                    <span class="field-tag">{field.tag}</span>
+                    <textarea name={`t${field.n}`} rows={field.inner.length > 160 ? 5 : field.inner.length > 70 ? 3 : 1}>{field.inner}</textarea>
+                  </label>
+                ))}
+                <p class="sub">Links, bold and other inline markup can be typed as HTML: <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>, <code>&lt;a href="/about/"&gt;</code>.</p>
+                <div class="actions"><button type="submit">Save text to the draft</button><a class="button ghost" href={`/admin/content/pages/${page.id}#block-${editing.index}`}>Done</a></div>
+              </form>
+              <details>
+                <summary>Edit the section’s HTML</summary>
+                <form method="post">
+                  <input type="hidden" name="_csrf" value={identity.csrf} />
+                  <input type="hidden" name="do" value="html" />
+                  <input type="hidden" name="index" value={editing.index} />
+                  <input type="hidden" name="block" value={editing.id} />
+                  <label for="block-html" class="sr-only">Section HTML</label>
+                  <textarea id="block-html" name="html" rows="16" spellcheck="false" class="code-area">{editing.html}</textarea>
+                  <p class="sub">One <code>&lt;section&gt;</code>, using the site’s classes. No scripts, inline styles or outside images.</p>
+                  <button type="submit">Save HTML to the draft</button>
+                </form>
+              </details>
+            </>
+          )}
+        </section>
+      )}
+
+      <section class="panel" aria-labelledby="blocks-title">
+        <h2 id="blocks-title">Sections</h2>
+        <ol class="studio-blocks">
+          <li class="studio-add">
+            <form method="post">
+              <input type="hidden" name="_csrf" value={identity.csrf} />
+              <input type="hidden" name="do" value="add" />
+              <input type="hidden" name="after" value="-1" />
+              <label class="sr-only" for="add-top">Section to add at the top</label>
+              <select id="add-top" name="template">{TEMPLATES.map((template) => <option value={template.id}>{template.label}</option>)}</select>
+              <button type="submit" class="ghost">Add at the top</button>
+            </form>
+          </li>
+          {blocks.map((block) => (
+            <>
+              <li class="studio-block" id={`block-${block.index}`}>
+                <div class="studio-block-head">
+                  <span class="studio-number">{block.index + 1}</span>
+                  <div>
+                    <strong>{block.heading ?? <em>No heading</em>}</strong>
+                    {block.locked && <span class="tag" title={block.locked}>Move only</span>}
+                    {groupSizes.size > 1 && <small class="sub"> · group {[...groupSizes.keys()].indexOf(block.group) + 1}</small>}
+                    <p class="sub">{block.excerpt}</p>
+                  </div>
+                </div>
+                <div class="studio-tools">
+                  {[['up', '↑ Up', positionInGroup(block) === 0], ['down', '↓ Down', positionInGroup(block) === groupSizes.get(block.group) - 1]].map(([dir, label, off]) => (
+                    <form method="post">
+                      <input type="hidden" name="_csrf" value={identity.csrf} />
+                      <input type="hidden" name="do" value="move" />
+                      <input type="hidden" name="dir" value={dir} />
+                      <input type="hidden" name="index" value={block.index} />
+                      <input type="hidden" name="block" value={block.id} />
+                      <button type="submit" class="ghost" disabled={off} aria-label={`Move “${block.heading ?? block.id}” ${dir}`}>{label}</button>
+                    </form>
+                  ))}
+                  <a class="button ghost" href={`/admin/content/pages/${page.id}?edit=${block.index}#edit`}>{block.locked ? 'Why locked' : 'Edit'}</a>
+                  {!block.locked && (
+                    <>
+                      <form method="post">
+                        <input type="hidden" name="_csrf" value={identity.csrf} />
+                        <input type="hidden" name="do" value="duplicate" />
+                        <input type="hidden" name="index" value={block.index} />
+                        <input type="hidden" name="block" value={block.id} />
+                        <button type="submit" class="ghost">Duplicate</button>
+                      </form>
+                      <form method="post">
+                        <input type="hidden" name="_csrf" value={identity.csrf} />
+                        <input type="hidden" name="do" value="remove" />
+                        <input type="hidden" name="index" value={block.index} />
+                        <input type="hidden" name="block" value={block.id} />
+                        <button type="submit" class="ghost danger">Remove</button>
+                      </form>
+                    </>
+                  )}
+                </div>
+              </li>
+              <li class="studio-add">
+                <form method="post">
+                  <input type="hidden" name="_csrf" value={identity.csrf} />
+                  <input type="hidden" name="do" value="add" />
+                  <input type="hidden" name="after" value={block.index} />
+                  <label class="sr-only" for={`add-${block.index}`}>{`Section to add after “${block.heading ?? block.id}”`}</label>
+                  <select id={`add-${block.index}`} name="template">{TEMPLATES.map((template) => <option value={template.id}>{template.label}</option>)}</select>
+                  <button type="submit" class="ghost">Add here</button>
+                </form>
+              </li>
+            </>
+          ))}
+        </ol>
+      </section>
+    </>
+  )}
+</Admin>
+
+<style>
+  .studio-blocks { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+  .studio-block { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .7rem .85rem; background: var(--surface); }
+  .studio-block-head { display: grid; grid-template-columns: auto 1fr; gap: .7rem; align-items: start; }
+  .studio-block-head p { margin: .2rem 0 0; }
+  .studio-block-head .tag { margin-left: .4rem; }
+  .studio-number { display: inline-grid; place-items: center; min-width: 1.8rem; height: 1.8rem; border-radius: 999px; border: 1px solid var(--line-strong); font-weight: 600; font-size: .85rem; }
+  .studio-tools { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+  .studio-tools form { margin: 0; }
+  .studio-add form { display: flex; gap: .4rem; align-items: center; justify-content: center; opacity: .8; }
+  .studio-add form:focus-within, .studio-add form:hover { opacity: 1; }
+  .studio-fields { display: grid; gap: .55rem; }
+  .studio-fields label { display: grid; grid-template-columns: 4.5rem 1fr; gap: .6rem; align-items: start; }
+  .studio-fields textarea, .code-area { width: 100%; font: inherit; }
+  .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+  .field-tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; color: var(--muted); padding-top: .35rem; }
+  button.danger { color: var(--bad); }
+</style>

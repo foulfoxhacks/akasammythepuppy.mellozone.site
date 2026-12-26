@@ -121,6 +121,18 @@ let mfaStale = false;
 // Theme Studio (astro/worker/src/theme-studio.js): the saved colours, and what was committed.
 let themeSaved = { dark: {}, light: {}, contrast: {} };
 const themeCommits = [];
+// Page Studio (astro/worker/src/page-blocks.js): one page on "main", and what was committed.
+const { checkPage: checkSitePage } = await import('../../astro/worker/src/page-blocks.js');
+const STUDIO_PAGE = `<!DOCTYPE html><html><head><title>T</title></head><body><!--site-header-->
+<main id="main-content">
+<header><h1>Trust</h1></header>
+<section aria-labelledby="one"><h2 id="one">First section</h2><p>Alpha words.</p></section>
+<section aria-labelledby="two"><h2 id="two">Second section</h2><p>Beta words.</p></section>
+<section aria-labelledby="live" data-live-state="off"><h2 id="live">Live box</h2><p>Hooked.</p></section>
+<!--page-next-->
+</main><!--site-footer--></body></html>`;
+let studioMain = { text: STUDIO_PAGE, sha: 'sha-1' };
+const pageCommits = [];
 // How /notify/clear answers: false makes it fail, as when the site Worker can't be asked.
 let notifyClears = true;
 const noticeFixtures = () => [
@@ -296,6 +308,15 @@ async function site(request) {
   if (route === 'POST /notify/clear') return notifyClears ? answer({ ok: true }) : new WorkerResponse('down', { status: 500 });
   if (route === 'GET /security') return answer({ report: securityReport });
   if (route === 'GET /mfa') return answer(mfa);
+  if (route === 'GET /pages/open') return url.searchParams.get('page') === 'trust' ? answer({ page: { id: 'trust' }, text: studioMain.text, sha: studioMain.sha }) : answer({ error: 'not_found', text: 'That page isn’t one the studio edits.' }, 404);
+  if (route === 'POST /pages/save') {
+    if (body.sha !== studioMain.sha) return answer({ error: 'conflict', text: 'The page changed on main after this draft was started, so nothing was published.' }, 409);
+    const problems = checkSitePage(studioMain.text, body.html);
+    if (problems.length) return answer({ error: 'invalid', errors: problems, text: problems[0] }, 400);
+    pageCommits.push(body.html);
+    studioMain = { text: body.html, sha: `sha-${pageCommits.length + 1}` };
+    return answer({ ok: true, commit: 'c0ffee', changes: ['Reordered sections'] });
+  }
   if (route === 'GET /theme') return answer({ overrides: themeSaved, manifest: themeManifest, ...checkSiteTheme(themeManifest, themeSaved) });
   if (route === 'POST /theme/save') {
     const overrides = cleanThemeOverrides(body.overrides);
@@ -2354,6 +2375,76 @@ test('a backend refusal code or a site Worker error is never shown as the reason
   assert.match(text, /The site Worker couldn’t be reached, so nothing changed/);
   const integration = await post('/admin/integrations', { do: 'site-off', platform: 'bluesky', _csrf: ME().csrf }, ME(), { cookie: 'other=1' });
   assert.doesNotMatch(await integration.text(), /signed_out/);
+});
+
+test('Page Studio keeps edits in a draft, refuses unsafe ones, and publishes only a page that passes the checks', async () => {
+  studioMain = { text: STUDIO_PAGE, sha: 'sha-1' };
+  pageCommits.length = 0;
+  await grants.delete('studio:page-draft:trust');
+  const list = await (await get('/admin/content/pages')).text();
+  assert.match(list, /href="\/admin\/content\/pages\/trust"/);
+  assert.match(list, /Responsible AI/);
+  assert.doesNotMatch(list, /href="\/admin\/content\/pages\/privacy"/, 'legal pages aren’t offered');
+  assert.equal((await get('/admin/content/pages/privacy')).status, 404);
+
+  let html = await (await get('/admin/content/pages/trust')).text();
+  assert.match(html, /No draft: the sections below are the live page/);
+  assert.match(html, /First section[\s\S]*Second section[\s\S]*Live box/);
+  assert.match(html, /Move only/, 'the section with a script hook is locked');
+  assert.doesNotMatch(html, / style="| on[a-z]+="/, 'no inline styles or handlers (AGENTS rule 28)');
+  assert.match(html, /href="\/admin\/content\/pages"/, 'in the console’s navigation');
+
+  const studio = (fields) => post('/admin/content/pages/trust', { ...fields, _csrf: ME().csrf });
+  const moved = await studio({ do: 'move', dir: 'down', index: '0', block: 'one' });
+  assert.equal(moved.status, 303);
+  const draft = JSON.parse(await grants.get('studio:page-draft:trust'));
+  assert.equal(draft.sha, 'sha-1');
+  assert.match(draft.html, /Second section[\s\S]*First section/);
+  html = await (await get('/admin/content/pages/trust')).text();
+  assert.match(html, /Reordered sections/);
+  assert.match(html, /<button type="submit"[^>]*>Publish<\/button>/);
+  assert.equal((await studio({ do: 'move', dir: 'down', index: '0', block: 'one' })).status, 400, 'a stale form can’t move the wrong section');
+  assert.equal((await studio({ do: 'remove', index: '2', block: 'live' })).status, 400, 'a locked section can’t be removed');
+
+  // A new section is held back until its placeholders are written; its text is then edited in place.
+  assert.equal((await studio({ do: 'add', after: '1', template: 'text' })).status, 303);
+  html = await (await get('/admin/content/pages/trust')).text();
+  assert.match(html, /there’s still a placeholder to write/);
+  assert.match(html, /<button type="submit" disabled[^>]*>Publish<\/button>/);
+  const edit = await (await get('/admin/content/pages/trust?edit=2')).text();
+  const fields = Object.fromEntries([...edit.matchAll(/name="(t\d+)"[^>]*>([^<]*)</g)].map(([, name, value]) => [name, value]));
+  assert.deepEqual(Object.values(fields), ['[Write a short label]', '[Write the heading]', '[Write the first paragraph]', '[Write the second paragraph]']);
+  const bad = await studio({ do: 'text', index: '2', block: 'new-section', t0: 'Label', t1: 'Heading', t2: 'Has <script>x</script>', t3: 'Two.' });
+  assert.equal(bad.status, 400);
+  assert.match(await bad.text(), /&lt;script&gt; isn’t allowed/);
+  assert.equal((await studio({ do: 'text', index: '2', block: 'new-section', t0: 'Label', t1: 'A new heading', t2: 'One <strong>bold</strong> line.', t3: 'Two.' })).status, 303);
+  const unsafe = await studio({ do: 'html', index: '2', block: 'new-section', html: '<section><h2>x</h2><img src="/a.png" onerror="alert(1)"></section>' });
+  assert.equal(unsafe.status, 400);
+  html = await (await get('/admin/content/pages/trust')).text();
+  assert.match(html, /Added “A new heading”/);
+  assert.doesNotMatch(html, /Before this can be published/);
+
+  // Publishing sends the draft; main moving on in the meantime keeps the draft and commits nothing.
+  studioMain = { ...studioMain, sha: 'sha-moved' };
+  const conflict = await studio({ do: 'publish' });
+  assert.equal(conflict.status, 409);
+  assert.match(await conflict.text(), /changed on main/);
+  assert.ok(await grants.get('studio:page-draft:trust'), 'the draft is kept');
+  studioMain = { ...studioMain, sha: 'sha-1' };
+  const published = await studio({ do: 'publish' });
+  assert.equal(published.status, 303);
+  assert.match(decodeURIComponent(published.headers.get('location')), /Published\. The site rebuilds/);
+  assert.equal(pageCommits.length, 1);
+  assert.match(pageCommits[0], /Second section[\s\S]*First section[\s\S]*A new heading[\s\S]*Live box/);
+  assert.equal(await grants.get('studio:page-draft:trust'), null, 'the draft is cleared');
+  const audit = await db.prepare("SELECT action, target FROM audit_log WHERE action = 'page.publish' ORDER BY id DESC LIMIT 1").first();
+  assert.deepEqual({ ...audit }, { action: 'page.publish', target: 'trust' });
+
+  assert.equal((await studio({ do: 'duplicate', index: '0', block: 'two' })).status, 303);
+  assert.equal((await studio({ do: 'discard' })).status, 303);
+  assert.equal(await grants.get('studio:page-draft:trust'), null);
+  assert.equal((await studio({ do: 'nonsense' })).status, 400);
+  assert.equal((await post('/admin/content/pages/trust', { do: 'discard', _csrf: 'stolen' })).status, 403);
 });
 
 test('Theme Studio shows every theme’s colours, checks contrast before saving, and commits only what differs from the design', async () => {

@@ -3846,6 +3846,41 @@
           "WebSite"
         ]
       },
+      "/changelog/page-studio/": {
+        "title": "Page Studio: edit the site&#39;s pages by section | Sammy",
+        "description": "The admin console can now rearrange, add, remove and edit the sections of the site's pages, in a draft with strict checks before publishing.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/page-studio/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/page-studio/ [en-US]",
+          "https://akasammythepuppy.me/changelog/page-studio/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/page-studio/",
+        "ogTitle": "Page Studio: edit the site's pages by section | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/performance-baseline/": {
         "title": "Faster builds, measured pages and enforced budgets | Sammy",
         "description": "Every page was measured on mobile and desktop, the build dropped from 39 to 13 seconds with identical output, and page budgets now fail the checks.",
@@ -13352,6 +13387,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/one-screen-sections/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/page-studio/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

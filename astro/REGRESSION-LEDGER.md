@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-58 invariants across 8 suites.
+59 invariants across 8 suites.
 
 ## audit
 
@@ -408,6 +408,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** A colour saved from the console that dropped body text below 4.5:1, or a stale manifest that offered tokens the build couldn't change, would ship unreadable pages or silently do nothing.
 
 **Enforced by:** `tools/test-theme-studio.mjs`  
+**First recorded:** 2026-12-26
+
+### page-studio-edits-only-sections-and-nothing-unsafe
+
+**Must hold:** Page Studio edits only the outermost sections of a page source: nothing outside them may change, sections with forms, tool markers, script hooks, the H1 or text another build step reads can only be moved, new or edited sections may use only allowlisted tags and attributes (no script, style, frames, handlers or outside images), the page keeps one H1, unique ids and resolving references, anchors other pages link to stay, and no template placeholder can be published.
+
+**What went wrong:** A console edit is deployed without the test suite (Workers Builds runs only the build), so a section editor without these checks could ship a script, a second H1, a broken anchor, a removed live-status marker or the media kit's missing bio.
+
+**Enforced by:** `tools/test-page-studio.mjs`  
 **First recorded:** 2026-12-26
 
 

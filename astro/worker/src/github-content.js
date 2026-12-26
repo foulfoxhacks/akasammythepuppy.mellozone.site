@@ -5,6 +5,7 @@
 // the site's old hostname, which the release checks forbid anywhere in astro/.
 
 import { THEME_FILE } from './theme-studio.js';
+import { isPagePath } from './page-blocks.js';
 import { createFetch } from '@foulfoxhacks/ametherian-http/edge';
 import { RECORD_FILES } from './records.js';
 import { MENU_FILE } from './site-menu.js';
@@ -127,7 +128,7 @@ export async function entryHistory(token, file) {
 // written here, by the same calls and with the same refusals as posts.
 
 // The menu builder's file (site-menu.js) is read and written the same way.
-const isRecordPath = (repoPath) => Object.values(RECORD_FILES).includes(repoPath) || repoPath === MENU_FILE || repoPath === THEME_FILE;
+const isRecordPath = (repoPath) => Object.values(RECORD_FILES).includes(repoPath) || repoPath === MENU_FILE || repoPath === THEME_FILE || isPagePath(repoPath);
 
 /** A record file's text and blob sha, or an error. A record file always exists. */
 export async function readRecordFile(token, repoPath, {ref = BRANCH} = {}) {

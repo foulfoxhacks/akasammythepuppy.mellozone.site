@@ -1,0 +1,37 @@
+---
+// Page Studio: the pages the block editor works on (astro/worker/src/page-blocks.js), each with
+// whether a draft is waiting.
+import { env } from 'cloudflare:workers';
+import Admin from '../../../../layouts/Admin.astro';
+import { PAGES } from '../../../../../../astro/worker/src/page-blocks.js';
+import { readDraft } from '../../../../lib/page-studio.js';
+import { when } from '../../../../lib/format.js';
+
+const drafts = Object.fromEntries(await Promise.all(PAGES.map(async (page) => [page.id, await readDraft(env.ADMIN_GRANTS, page.id).catch(() => null)])));
+---
+<Admin title="Pages" crumbs={[{ label: 'Content', href: '/admin/content' }, { label: 'Pages' }]}>
+  <div class="page-head">
+    <div>
+      <h1>Pages</h1>
+      <p class="sub">Rearrange, add, remove and edit the sections of the site’s pages. Changes stay in a draft until you publish; publishing checks the page again and the site rebuilds with it. The page header with its title, and sections with forms or live parts, can be moved but not edited here.</p>
+    </div>
+  </div>
+  <section class="panel" aria-labelledby="pages-title">
+    <h2 id="pages-title" class="sr-only">Editable pages</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Page</th><th scope="col">Address</th><th scope="col">Draft</th></tr></thead>
+        <tbody>
+          {PAGES.map((page) => (
+            <tr>
+              <td><a href={`/admin/content/pages/${page.id}`}>{page.label}</a></td>
+              <td><code>{page.route}</code></td>
+              <td>{drafts[page.id] ? <span class="tag warn">Draft, {when(drafts[page.id].updatedAt)}</span> : <span class="sub">None</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">The privacy policy, terms, COPPA, GDPR and do-not-share pages aren’t here: their wording is quoted on the developer site and changes in the repository with review.</p>
+  </section>
+</Admin>

@@ -2201,3 +2201,47 @@ test('Theme Studio colours are checked again here before anything is committed',
     assert.equal((await backendPost('/theme/save', {overrides: {}}, {env})).status, 401);
   } finally { github.restore(); }
 });
+
+// Page Studio (worker/src/page-blocks.js): a page source read and committed with the session's
+// GitHub key, refused if main moved on or the page fails the checks.
+test('Page Studio pages are checked against main again before anything is committed', async () => {
+  const PAGES_URL = 'https://api.github.com/repositories/1269481614/contents/astro/src/page-source/';
+  const source = '<!DOCTYPE html><html><head></head><body>\n<main id="main-content">\n<header><h1>Trust</h1></header>\n<section aria-labelledby="a"><h2 id="a">Alpha</h2><p>One.</p></section>\n<section aria-labelledby="b"><h2 id="b">Beta</h2><p>Two.</p></section>\n</main></body></html>';
+  let stored = {sha: 'sha-1', text: source};
+  const puts = [];
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (!url.startsWith(PAGES_URL)) return previous(input, init);
+    assert.equal(url.slice(PAGES_URL.length).split('?')[0], 'trust.html');
+    if ((init.method || 'GET') === 'GET') return Response.json({sha: stored.sha, content: b64(stored.text)});
+    const body = JSON.parse(bodyText(init.body));
+    puts.push(body);
+    stored = {sha: 'sha-2', text: unb64(body.content)};
+    return Response.json({commit: {sha: 'c0ffee', html_url: 'https://github.com/commit'}});
+  };
+  const env = stubEnv();
+  try {
+    const {session} = await signIn(env);
+    const opened = await (await backendGet('/pages/open?page=trust', {env, cookie: session})).json();
+    assert.equal(opened.sha, 'sha-1');
+    assert.equal(opened.text, source);
+    assert.equal((await backendGet('/pages/open?page=privacy', {env, cookie: session})).status, 404, 'legal pages aren’t offered');
+
+    const swapped = source.replace(/(<section aria-labelledby="a">.*?<\/section>)\n(<section aria-labelledby="b">.*?<\/section>)/, '$2\n$1');
+    assert.equal((await backendPost('/pages/save', {page: 'trust', html: swapped, sha: 'old'}, {env, cookie: session})).status, 409, 'main moved on');
+    const outside = await backendPost('/pages/save', {page: 'trust', html: swapped.replace('<h1>Trust</h1>', '<h1>Hacked</h1>'), sha: 'sha-1'}, {env, cookie: session});
+    assert.equal(outside.status, 400);
+    assert.match((await outside.json()).text, /outside the sections changed/);
+    const script = await backendPost('/pages/save', {page: 'trust', html: swapped.replace('<p>One.</p>', '<p>One.</p><script>alert(1)</script>'), sha: 'sha-1'}, {env, cookie: session});
+    assert.equal(script.status, 400);
+    assert.equal(puts.length, 0, 'nothing failing reaches GitHub');
+
+    const saved = await backendPost('/pages/save', {page: 'trust', html: swapped, sha: 'sha-1'}, {env, cookie: session});
+    assert.equal(saved.status, 200);
+    assert.deepEqual((await saved.json()).changes, ['Reordered sections']);
+    assert.match(puts[0].message, /^Edit the Trust page from Page Studio\n\n- Reordered sections$/);
+    assert.equal(stored.text, swapped);
+    assert.equal((await backendPost('/pages/save', {page: 'trust', html: swapped}, {env})).status, 401);
+  } finally { globalThis.fetch = previous; }
+});

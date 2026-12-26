@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T13:59:37.272Z",
+  "generatedAt": "2026-12-26T02:08:54.168Z",
   "polledAt": "2026-12-26",
   "itemCount": 16,
   "sources": {
@@ -36,6 +36,35 @@
     }
   },
   "items": [
+    {
+      "id": "Alfo961n8z0",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "POV: The Average VRChat Mirror Dweller Meets His Fate 💀 #VRChat #Furry #Shorts",
+      "text": "POV: The Average VRChat Mirror Dweller Meets His Fate 💀 #VRChat #Furry #Shorts",
+      "url": "https://www.youtube.com/shorts/Alfo961n8z0",
+      "published": "2026-12-26T02:08:15+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-7f57a21a84fff6456a.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: POV: The Average VRChat Mirror Dweller Meets His Fate 💀 #VRChat #Furry #Shorts"
+    },
+    {
+      "id": "7723427737829985550",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to t…",
+      "text": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to touch grass 🍳💫 in fact, he wasn't okay #vrchat #vrchatfurry #furry #fursona #mirrordweller #furrytiktok #blender #3danimation #relatable #comedy",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7723427737829985550?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-26T02:04:25.000Z",
+      "duration": 13,
+      "image": "/assets/social-cache/tiktok-80231a4b51c1631366.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to t…"
+    },
     {
       "id": "wNDe5u1FboU",
       "platform": "youtube",
@@ -234,35 +263,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: My toxic trait is....#forviral #furrycreator #unfiltered #fandomforward #viral"
-    },
-    {
-      "id": "d2c_SAjOZdk",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme",
-      "text": "wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme",
-      "url": "https://www.youtube.com/shorts/d2c_SAjOZdk",
-      "published": "2026-12-09T20:34:44+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-297d535d2990ee8455.jpg",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme"
-    },
-    {
-      "id": "7717380696075013390",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
-      "text": "wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7717380696075013390?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-09T18:58:47.000Z",
-      "duration": 7,
-      "image": "/assets/social-cache/tiktok-94ec0abead537ff956.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: wee-woo literally get out the way #viral #firetruck #weewoo #furrycreator #meme"
     }
   ]
 }

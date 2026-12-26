@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-59 invariants across 8 suites.
+60 invariants across 8 suites.
 
 ## audit
 
@@ -558,5 +558,14 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** A provider callback that issued the session directly, or a sealed factor value that failed to open and read as 'no factors', would silently bypass the second step.
 
 **Enforced by:** `tools/test-admin-mfa.mjs`, `tools/test-admin-connections.mjs`  
+**First recorded:** 2026-12-26
+
+### x-source-reads-only-public-https-mirrors-of-sammys-account
+
+**Must hold:** The X counters and post collector read only the source chosen on the Settings page (fxtwitter until one is chosen), each answer is checked against @akasammythepup and its ID, a saved source is a public https hostname with no IP, port, path or credentials, and a vxTwitter-style source never pretends to list posts.
+
+**What went wrong:** A hard-coded fxtwitter address left X empty whenever fxtwitter broke; a free-form source address could point the Worker at an internal or plain-http host, or a mirror answering for another account could be published as Sammy’s counts.
+
+**Enforced by:** `tools/test-x-source.mjs`  
 **First recorded:** 2026-12-26
 

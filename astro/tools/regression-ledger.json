@@ -612,6 +612,16 @@
         "tools/test-page-studio.mjs"
       ],
       "suite": "test:delivery"
+    },
+    {
+      "id": "x-source-reads-only-public-https-mirrors-of-sammys-account",
+      "invariant": "The X counters and post collector read only the source chosen on the Settings page (fxtwitter until one is chosen), each answer is checked against @akasammythepup and its ID, a saved source is a public https hostname with no IP, port, path or credentials, and a vxTwitter-style source never pretends to list posts.",
+      "regression": "A hard-coded fxtwitter address left X empty whenever fxtwitter broke; a free-form source address could point the Worker at an internal or plain-http host, or a mirror answering for another account could be published as Sammy’s counts.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-x-source.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

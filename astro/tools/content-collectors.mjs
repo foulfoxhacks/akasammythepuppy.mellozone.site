@@ -48,8 +48,12 @@ export function contentCollectors(env,tokens,fetcher=fetch){
    const videos=(await get('https://api.twitch.tv/helix/videos?first=20&user_id='+encodeURIComponent(user.id),options)).data;if(!Array.isArray(videos))throw Error('Invalid sample');
    return videos.map(v=>{requireIdentity(v.user_id,user.id);return post(v.id,v.url,v.title,v.published_at,{views:n(v.view_count)});});
   }:null,
+  // X_SOURCE_BASE and X_SOURCE_STYLE come from the console's X source setting (worker/src/x-source.js);
+  // a vxTwitter-style source has no list of posts.
   x:async()=>{
-   const p=await get('https://api.fxtwitter.com/2/profile/akasammythepup/statuses?count=20');if(p.code!==200||!Array.isArray(p.results))throw Error('Public source unavailable');
+   const base=/^https:\/\/[a-z0-9.-]+$/i.test(env.X_SOURCE_BASE||'')?env.X_SOURCE_BASE:'https://api.fxtwitter.com';
+   if((env.X_SOURCE_STYLE||'fx')!=='fx')throw Error('Source has no post list');
+   const p=await get(base+'/2/profile/akasammythepup/statuses?count=20');if(p.code!==200||!Array.isArray(p.results))throw Error('Public source unavailable');
    return p.results.filter(v=>v.type==='status'&&v.author?.screen_name?.toLowerCase()==='akasammythepup'&&v.author?.id==='1818144246383149056'&&v.author?.protected===false).map(v=>post(v.id,`https://x.com/akasammythepup/status/${v.id}`,v.text,v.created_at,{likes:n(v.likes),comments:n(v.replies),reposts:n(v.reposts),quotes:n(v.quotes)}));
   },
   // Confirmed personal profile: Page credentials must never be substituted.

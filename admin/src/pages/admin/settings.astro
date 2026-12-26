@@ -5,6 +5,10 @@
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 import { AD_PLACES, CACHE_SECONDS, LIMITS, VERIFICATION, readAds, readAnnouncement, readSettings, readVerification, saveSetting } from '../../../../astro/worker/src/site-settings.js';
+import { MAX_CUSTOM, STYLES, activeSource, allSources, readXSourceForm } from '../../../../astro/worker/src/x-source.js';
+
+// The X source section's intents, handled by readXSourceForm (x-source.js).
+const X_SOURCE_INTENTS = ['select', 'add', 'edit', 'remove'];
 
 const identity = Astro.locals.identity;
 let message = null;
@@ -34,11 +38,15 @@ if (Astro.request.method === 'POST') {
     const open = form.get('open') === '1';
     await saveSetting(env, 'guestbook', { open });
     message = open ? 'The guestbook is open again.' : 'The guestbook is closed to new messages.';
+  } else if (section === 'xsource' && X_SOURCE_INTENTS.includes(String(form.get('intent')))) {
+    const result = readXSourceForm(form, (await readSettings(env)).xSource);
+    if (result.error) error = result.error;
+    else { await saveSetting(env, 'xSource', result.value); message = result.message; }
   } else {
     error = 'That setting wasn’t recognised.';
   }
   // What changed, never a value someone typed into a code field.
-  Astro.locals.audit = error ? false : { action: `settings.${section}`, target: String(section) };
+  Astro.locals.audit = error ? false : { action: section === 'xsource' ? `settings.xsource.${form.get('intent')}` : `settings.${section}`, target: String(section) };
   if (error) Astro.response.status = 400;
 }
 
@@ -47,6 +55,9 @@ const settings = { ...saved, ...typed };
 const announcement = settings.announcement;
 const ads = settings.ads ?? {};
 const open = saved.guestbook?.open !== false;
+const xSources = allSources(saved.xSource);
+const xActive = activeSource(saved.xSource);
+const xCustom = xSources.filter((item) => item.custom);
 ---
 <Admin title="Settings" crumbs={[{ label: 'Site' }, { label: 'Settings' }]}>
   <div class="page-head">
@@ -106,6 +117,59 @@ const open = saved.guestbook?.open !== false;
       ))}
       <div class="actions"><button type="submit">Save ads</button></div>
     </form>
+  </section>
+
+  <section class="panel" aria-labelledby="xsource-title">
+    <h2 id="xsource-title">Where X is read from</h2>
+    <p>X has no free API, so the site reads Sammy’s public X profile and recent posts from a public mirror. None of them gets an X login from this site. Now reading from <strong>{xActive.label}</strong>. A change applies to the next collection, within the hour.</p>
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value={identity.csrf} />
+      <input type="hidden" name="section" value="xsource" />
+      <input type="hidden" name="intent" value="select" />
+      <fieldset class="stack">
+        <legend>Source</legend>
+        {xSources.map((item) => (
+          <label class="check"><input type="radio" name="selected" value={item.id} checked={item.id === xActive.id} /> {item.label} <small>{item.custom ? `${item.base.slice(8)}, ${STYLES[item.style]}` : item.note}</small></label>
+        ))}
+      </fieldset>
+      <div class="actions"><button type="submit">Use this source</button></div>
+    </form>
+    {xCustom.map((item) => (
+      <details>
+        <summary>Change {item.label}</summary>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="section" value="xsource" />
+          <input type="hidden" name="intent" value="edit" />
+          <input type="hidden" name="id" value={item.id} />
+          <label class="field"><span>Name</span><input type="text" name="label" maxlength="60" value={item.label} /></label>
+          <label class="field"><span>Address</span><input type="url" name="base" maxlength="200" value={item.base} required /></label>
+          <label class="field"><span>API</span><select name="style">{Object.entries(STYLES).map(([key, label]) => <option value={key} selected={key === item.style}>{label}</option>)}</select></label>
+          <div class="actions"><button type="submit">Save</button></div>
+        </form>
+        <form method="post">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="section" value="xsource" />
+          <input type="hidden" name="intent" value="remove" />
+          <input type="hidden" name="id" value={item.id} />
+          <button class="ghost" type="submit">Remove {item.label}</button>
+        </form>
+      </details>
+    ))}
+    {xCustom.length < MAX_CUSTOM && (
+      <details>
+        <summary>Add a source</summary>
+        <form method="post" class="stack">
+          <input type="hidden" name="_csrf" value={identity.csrf} />
+          <input type="hidden" name="section" value="xsource" />
+          <input type="hidden" name="intent" value="add" />
+          <label class="field"><span>Name</span><input type="text" name="label" maxlength="60" placeholder="My mirror" /></label>
+          <label class="field"><span>Address</span><input type="url" name="base" maxlength="200" placeholder="https://embed.example.com" required /><small>An https address with only a hostname: the API’s own host, such as https://api.fxtwitter.com.</small></label>
+          <label class="field"><span>API</span><select name="style">{Object.entries(STYLES).map(([key, label]) => <option value={key}>{label}</option>)}</select></label>
+          <div class="actions"><button type="submit">Add source</button></div>
+        </form>
+      </details>
+    )}
   </section>
 
   <section class="panel" aria-labelledby="guestbook-title">

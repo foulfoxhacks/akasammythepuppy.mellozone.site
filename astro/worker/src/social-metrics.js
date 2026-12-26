@@ -32,6 +32,8 @@ import { usableGrant } from './admin-connections.js';
 import { readKey } from './admin-keys.js';
 import { appConfigured, graphql, installationToken, repositoryFullName } from './github-app.js';
 import { countersEnabled, twitchCounters, xCounters } from './public-counters.js';
+import { readSettings } from './site-settings.js';
+import { xSourceSettings } from './x-source.js';
 import { recordSocialDay } from './social-history.js';
 
 export const MEDIA_KIT_KEY = 'social:media-kit';
@@ -91,6 +93,8 @@ export async function collectorSettings(env, tokens) {
     // A read-only token raises GitHub's limit for the public profile and repository lists.
     GITHUB_TOKEN: githubToken,
     INSTAGRAM_API_VERSION: env.INSTAGRAM_API_VERSION ?? 'v26.0',
+    // The X source chosen on the console's Settings page (x-source.js).
+    ...xSourceSettings((await readSettings(env)).xSource),
     MEDIA_KIT_PUBLISH_DEMOGRAPHICS: 'true'
   };
 }

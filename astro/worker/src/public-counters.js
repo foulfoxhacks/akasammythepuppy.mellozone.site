@@ -16,12 +16,12 @@
 //   leave it off unless they supply COUNTER_FETCH, so they never reach the network.
 
 import { createFetch } from '@foulfoxhacks/ametherian-http/edge';
+import { readSettings } from './site-settings.js';
+import { X_HANDLE, X_ID, activeSource, profileUrl, readProfile } from './x-source.js';
 
 export const TWITCH_ID = '1453387258';
-export const X_ID = '1818144246383149056';
-const X_HANDLE = 'akasammythepup';
+export { X_ID };
 const DECAPI = 'https://decapi.me';
-const FXEMBED = `https://api.fxtwitter.com/2/profile/${X_HANDLE}`;
 const USER_AGENT = 'AKASammyThePuppy-Site/1.0 (+https://akasammythepuppy.me/media-kit/)';
 const CACHE_SECONDS = 60;
 // The home page waits on the live check, and it has a working fallback, so give up quickly.
@@ -90,20 +90,20 @@ export async function twitchCounters(env, now = Date.now()) {
 /** The public X profile counts for Sammy's own account, checked against its numeric ID. */
 export async function xCounters(env, now = Date.now()) {
   if (!countersEnabled(env)) throw new Error('counters_off');
-  return cached('x', async () => {
-    const response = await fetcher(env)(FXEMBED, {redirect: 'error', headers: {accept: 'application/json', 'user-agent': USER_AGENT}});
+  // The source chosen on the console's Settings page (x-source.js); fxtwitter until one is chosen.
+  const source = activeSource((await readSettings(env)).xSource);
+  const url = profileUrl(source);
+  return cached(`x-${source.id}`, async () => {
+    const response = await fetcher(env)(url, {redirect: 'error', headers: {accept: 'application/json', 'user-agent': USER_AGENT}});
     if (!response.ok || !(response.headers.get('content-type') || '').includes('application/json')) {
       await response.body?.cancel();
       throw new Error([403, 404, 410].includes(response.status) ? 'profile_not_public' : 'upstream_unavailable');
     }
-    const body = await response.json();
-    const user = body?.user ?? {};
-    if (body?.code !== 200 || user.protected !== false) throw new Error('profile_not_public');
-    if (user.screen_name !== X_HANDLE || user.id !== X_ID) throw new Error('identity_mismatch');
+    const counts = readProfile(source, await response.json());
     const observedAt = new Date(now).toISOString();
     const metrics = {};
-    for (const [key, value] of Object.entries({followers: user.followers, following: user.following, posts: user.statuses})) {
-      if (Number.isSafeInteger(value) && value >= 0) metrics[key] = metric(value, observedAt, FXEMBED);
+    for (const [key, value] of Object.entries(counts)) {
+      if (Number.isSafeInteger(value) && value >= 0) metrics[key] = metric(value, observedAt, url);
     }
     if (!Object.keys(metrics).length) throw new Error('x_counters_unavailable');
     return {checkedAt: observedAt, metrics};

@@ -20,7 +20,9 @@ export const DEFAULTS = {
   // Maintenance mode (maintenance.js): off, or on with a message and an optional end time.
   maintenance: {on: false, message: '', until: '', since: ''},
   // Feature flags (FLAGS below), by name. A flag that isn't saved has its default.
-  flags: {}
+  flags: {},
+  // Where Sammy's public X profile and posts are read from (x-source.js), chosen on the Settings page.
+  xSource: {selected: 'fxtwitter', custom: []}
 };
 
 // Feature flags: named switches for parts of the site, toggled on the console's Feature flags page

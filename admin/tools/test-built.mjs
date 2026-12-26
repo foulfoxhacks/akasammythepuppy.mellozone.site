@@ -645,6 +645,28 @@ test('Settings saves through the site\'s own checks, keeps what was typed on an 
   assert.deepEqual(audit.map((row) => row.action), ['settings.announcement', 'settings.guestbook']);
 });
 
+test('Settings chooses where X is read from, adds and removes a source of its own, and refuses an unsafe address', async () => {
+  const page = await (await get('/admin/settings')).text();
+  assert.match(page, /Now reading from <strong>fxtwitter\.com<\/strong>/);
+  for (const id of ['self', 'fxtwitter', 'vxtwitter']) assert.match(page, new RegExp(`type="radio" name="selected" value="${id}"`));
+  assert.match(page, /value="fxtwitter" checked/);
+  const chosen = await post('/admin/settings', { section: 'xsource', intent: 'select', selected: 'self', _csrf: ME().csrf });
+  assert.match(await chosen.text(), /reads X from embed\.foulfoxhacks\.dev/);
+  const unsafe = await post('/admin/settings', { section: 'xsource', intent: 'add', base: 'https://127.0.0.1', style: 'fx', _csrf: ME().csrf });
+  assert.equal(unsafe.status, 400);
+  const added = await post('/admin/settings', { section: 'xsource', intent: 'add', label: 'Mirror', base: 'https://mirror.example.com', style: 'vx', _csrf: ME().csrf });
+  assert.match(await added.text(), /Added Mirror/);
+  const saved = JSON.parse((await db.prepare(`SELECT value FROM settings WHERE key = 'xSource'`).first()).value);
+  assert.equal(saved.selected, 'self');
+  assert.equal(saved.custom[0].base, 'https://mirror.example.com');
+  const removed = await post('/admin/settings', { section: 'xsource', intent: 'remove', id: saved.custom[0].id, _csrf: ME().csrf });
+  assert.match(await removed.text(), /Removed it\./);
+  const odd = await post('/admin/settings', { section: 'xsource', intent: 'wipe', _csrf: ME().csrf });
+  assert.equal(odd.status, 400);
+  const audit = (await db.prepare(`SELECT action FROM audit_log WHERE action LIKE 'settings.xsource.%' ORDER BY id`).all()).results;
+  assert.deepEqual(audit.map((row) => row.action), ['settings.xsource.select', 'settings.xsource.add', 'settings.xsource.remove']);
+});
+
 test('SEO shows the build\'s report with filters and sends IndexNow through the site Worker', async () => {
   googleConfigured = true;
   try {

@@ -2456,3 +2456,12 @@ test('sending what is due and the report actions say plainly when the site Worke
   const after = (await db.prepare(`SELECT COUNT(*) AS n FROM audit_log WHERE action IN ('webhooks.flush', 'reports.test', 'reports.delete')`).first()).n;
   assert.equal(after, before);
 });
+
+test('a record page says the session ended when the site Worker answers 401, and an unknown kind is not found', async () => {
+  const signedOut = await get('/admin/records/milestones', ME(), { headers: { cookie: 'other=1' } });
+  assert.equal(signedOut.status, 401);
+  const html = await signedOut.text();
+  assert.match(html, /says this session has ended/);
+  assert.doesNotMatch(html, /couldn’t be reached/);
+  assert.equal((await get('/admin/records/nonsense')).status, 404, 'an unlisted kind is refused before any page renders');
+});

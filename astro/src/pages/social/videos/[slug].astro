@@ -1,0 +1,101 @@
+---
+// One watch page per archived video (src/data/video-archive.json): the video in the platform's own
+// player, Sammy's caption, the date and every platform it was posted on. The player loads only when
+// the visitor presses play, so no platform's script or cookie arrives before they ask for it. Each
+// page is listed in /video-sitemap.xml with its thumbnail and player address.
+import ProjectDocument from '../../../components/ProjectDocument.astro';
+import identity from '../../../data/identity.json';
+import { SITE, PLATFORM_LABELS, videos, videoPath, videoTitle, videoDescription, platformsOf, listed, primaryPost, publishedDay, type Video } from '../../../lib/video-pages';
+
+export function getStaticPaths() {
+  return videos.map((video, index) => ({ params: { slug: video.slug }, props: { video, newer: videos[index - 1] ?? null, older: videos[index + 1] ?? null } }));
+}
+
+interface Props { video: Video; newer: Video | null; older: Video | null; }
+const { video, newer, older } = Astro.props;
+const path = videoPath(video);
+const name = videoTitle(video);
+const description = videoDescription(video);
+const platforms = platformsOf(video);
+const player = primaryPost(video);
+const portrait = (video.thumbnailHeight ?? 16) > (video.thumbnailWidth ?? 9) || player?.platform !== 'youtube';
+const keywords = [...new Set([identity.canonicalName, 'Creator video', ...platforms.map((platform) => `${platform} video`), ...video.tags])].slice(0, 12);
+// Long captions are shortened before a date that tells two same-captioned videos apart, never through it.
+const dated = name.match(/^(.*)( \([^()]*, [A-Z][a-z]+ \d{1,2}, \d{4}\))$/);
+const [head, tail] = dated ? [dated[1], dated[2]] : [name, ''];
+const room = 60 - tail.length;
+const title = `${head.length > room ? `${head.slice(0, room - 1).trimEnd()}…` : head}${tail} | ${identity.canonicalName}`;
+const metaDescription = description.length > 160 ? `${description.slice(0, 157).trimEnd()}…` : description;
+const thumbnail = video.thumbnail ? SITE + video.thumbnail : null;
+const entity = {
+  '@type': 'VideoObject', '@id': `${SITE}${path}#video`, name, description, url: SITE + path,
+  uploadDate: video.published, inLanguage: 'en-US',
+  ...(thumbnail ? { thumbnailUrl: thumbnail } : {}),
+  ...(player ? { embedUrl: player.embed } : {}),
+  keywords: keywords.join(', '),
+  sameAs: video.posts.map((post) => post.url),
+  author: { '@id': `${SITE}/#sammy` }, creator: { '@id': `${SITE}/#sammy` }, publisher: { '@id': `${SITE}/#sammy` }
+};
+---
+<ProjectDocument {path} {name} {title} description={metaDescription} {keywords} {entity} records={{ stylesheet: '/assets/css/flow-records.min.css', image: video.thumbnail ?? '/assets/images/social/card-v9-about.jpg', imageWidth: video.thumbnailWidth ?? undefined, imageHeight: video.thumbnailHeight ?? undefined, imageAlt: `Thumbnail of ${name}`, bodyClass: 'records-page video-page', parent: { name: 'Social archive', path: '/social/' }, webPage: true }}>
+  <article class="video-watch flow-shell">
+    <header class="records-head">
+      <p class="flow-eyebrow">Video by <a href="/about/" rel="author">{identity.canonicalName}</a></p>
+      <h1 itemprop="name">{name}</h1>
+      <p class="records-lede">Posted <time datetime={video.published}>{publishedDay(video.published)}</time> on {listed(platforms)}.</p>
+    </header>
+
+    {player ? (
+      <div class:list={['video-player', { portrait }]} data-video-player data-embed={player.embed} data-title={`${name} on ${PLATFORM_LABELS[player.platform]}`}>
+        <button type="button" class="video-play" aria-label={`Play ${name} here, from ${PLATFORM_LABELS[player.platform]}`}>
+          {video.thumbnail && <img src={video.thumbnail} width={video.thumbnailWidth ?? undefined} height={video.thumbnailHeight ?? undefined} alt="" loading="eager" fetchpriority="high" decoding="async" />}
+          <span class="video-play-label"><span aria-hidden="true">▶</span> Play from {PLATFORM_LABELS[player.platform]}</span>
+        </button>
+        <p class="video-player-note">Pressing play loads {PLATFORM_LABELS[player.platform]}’s player, which sets its own cookies. <a href={player.url}>Watch on {PLATFORM_LABELS[player.platform]} instead</a>.</p>
+      </div>
+    ) : video.thumbnail && <img class="video-still" src={video.thumbnail} width={video.thumbnailWidth ?? undefined} height={video.thumbnailHeight ?? undefined} alt={`Thumbnail of ${name}`} />}
+
+    <section class="video-caption" aria-labelledby="caption-heading">
+      <h2 id="caption-heading">Caption</h2>
+      <p>{description}</p>
+      {video.tags.length > 0 && <ul class="video-tags" aria-label="Hashtags">{video.tags.map((tag) => <li>#{tag}</li>)}</ul>}
+    </section>
+
+    <section class="video-elsewhere" aria-labelledby="elsewhere-heading">
+      <h2 id="elsewhere-heading">Watch, like and follow</h2>
+      <ul class="video-links">
+        {video.posts.map((post) => (
+          <li><a href={post.url}>Watch on {PLATFORM_LABELS[post.platform]}<span aria-hidden="true"> ↗</span></a> <span class="sub">posted {publishedDay(post.published)}</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <nav class="video-more" aria-label="More videos">
+      {newer && <a rel="prev" href={videoPath(newer)}><span class="sub">Newer</span> {videoTitle(newer)}</a>}
+      <a href="/social/#videos">All videos</a>
+      {older && <a rel="next" href={videoPath(older)}><span class="sub">Older</span> {videoTitle(older)}</a>}
+    </nav>
+  </article>
+  <script>
+    // A video's watch page (/social/videos/<slug>/): swaps the thumbnail for the platform's own player
+    // when, and only when, the visitor presses play, so no platform script or cookie arrives before.
+    for (const holder of document.querySelectorAll('[data-video-player]')) {
+      const button = holder.querySelector('button');
+      if (!button) continue;
+      button.addEventListener('click', () => {
+        const url = new URL(holder.dataset.embed || '', location.href);
+        if (!/^(www\.youtube-nocookie\.com|www\.tiktok\.com|www\.instagram\.com)$/.test(url.hostname)) return;
+        if (url.hostname === 'www.youtube-nocookie.com') url.searchParams.set('autoplay', '1');
+        const frame = document.createElement('iframe');
+        frame.src = url.toString();
+        frame.title = holder.dataset.title || 'Video player';
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        button.replaceWith(frame);
+        frame.focus();
+      }, { once: true });
+    }
+  </script>
+</ProjectDocument>
+

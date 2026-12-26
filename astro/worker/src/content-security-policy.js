@@ -4,6 +4,10 @@ import hashes from '../../.astro/csp-scripts.json' with { type: 'json' };
 // frames from ko-fi.com and WidgetBot, loaded only when asked for. The Twitch player and chat on
 // /live/ are frames from Twitch, so only the live page in each language may show them.
 const TWITCH_FRAMES = ' https://player.twitch.tv https://www.twitch.tv';
+// A video's watch page (/social/videos/<slug>/) shows the platform's own player once the visitor
+// presses play, so only those pages may frame YouTube, TikTok and Instagram.
+const VIDEO_FRAMES = ' https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com';
+const VIDEO_PAGE = /^\/social\/videos\/[^/]+\/$/;
 // Google AdSense on blog and changelog pages (site-settings.js). Google supports a nonce-based policy
 // for AdSense, but a nonce changes with every response, and these pages are revalidated with 304s
 // that keep the old page and its old nonce. So the ad hosts are allowed by name instead, on these
@@ -35,12 +39,14 @@ const buildPolicy = (pageScripts = '', pageFrames = '', pageConnect = '') => [
 export const CONTENT_SECURITY_POLICY = buildPolicy();
 const BUTTONS_PAGE_POLICY = buildPolicy(WEBRING_SCRIPTS);
 const LIVE_PAGE_POLICY = buildPolicy('', TWITCH_FRAMES);
+const VIDEO_PAGE_POLICY = buildPolicy('', VIDEO_FRAMES);
 const AD_PAGE_POLICY = buildPolicy(GOOGLE_ADS, GOOGLE_ADS, GOOGLE_ADS);
 const LIVE_PAGE = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?live\/$/;
 
 const policyFor = (pathname) => {
   if (pathname === '/buttons/') return BUTTONS_PAGE_POLICY;
   if (LIVE_PAGE.test(pathname)) return LIVE_PAGE_POLICY;
+  if (VIDEO_PAGE.test(pathname)) return VIDEO_PAGE_POLICY;
   if (AD_PAGE.test(pathname)) return AD_PAGE_POLICY;
   return CONTENT_SECURITY_POLICY;
 };

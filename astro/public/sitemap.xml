@@ -90,7 +90,7 @@
   </url>
   <url>
     <loc>https://akasammythepuppy.me/privacy/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
@@ -180,7 +180,7 @@
   </url>
   <!-- GENERATED CONTENT ROUTES -->
   <url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-11-28</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
-  <url><loc>https://akasammythepuppy.me/changelog/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
   <url><loc>https://akasammythepuppy.me/media-kit/</loc><lastmod>2026-12-25</lastmod><changefreq>daily</changefreq><priority>0.75</priority></url>
   <url><loc>https://akasammythepuppy.me/projects/</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
   <url><loc>https://akasammythepuppy.me/accounts/</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
@@ -190,6 +190,7 @@
   <url><loc>https://akasammythepuppy.me/blog/back-to-streaming/</loc><lastmod>2026-11-07</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/new-chapter-creating-and-growing/</loc><lastmod>2026-11-07</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/blog/life-update-after-streaming/</loc><lastmod>2026-10-24</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/changelog/video-archive/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/admin-console-layout/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/audit-connectors-recovery/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/meta-logins-without-business/</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
@@ -329,5 +330,80 @@
   <url><loc>https://akasammythepuppy.me/changelog/portfolio-creator-systems-and-professional-evidence/</loc><lastmod>2026-08-25</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/creator-page-redesign-and-local-social-feed/</loc><lastmod>2026-08-23</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://akasammythepuppy.me/changelog/creator-site-foundation/</loc><lastmod>2026-07-31</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/my-vrchat-avatar-does-the-interloper-trend/</loc><lastmod>2026-12-25</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/finally-on-time-for-a-trend-sammy-does/</loc><lastmod>2026-12-25</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/daddyyyyyyyyyyyy-mello-the-proto-puppy/</loc><lastmod>2026-12-21</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/which-vrchat-world-would-you-bring-a-new/</loc><lastmod>2026-12-20</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/i-appreciated-it-so-much-thank-you-progressive/</loc><lastmod>2026-12-18</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/video-2026-12-16/</loc><lastmod>2026-12-16</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/i-want-a-hamburger-please-sir-a-hamburger/</loc><lastmod>2026-12-14</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/i-saw-wrong-so-i-called-it-out/</loc><lastmod>2026-12-12</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/avoiding-accountability-instead-deflecting-i-saw-wrong-so/</loc><lastmod>2026-12-12</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/why-is-cash-windstar-getting-so-much-beware/</loc><lastmod>2026-12-12</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/i-hate-to-do-it-but-i-gave/</loc><lastmod>2026-12-12</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/nitrous-profile-steps-for-don-toliver/</loc><lastmod>2026-12-12</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/why-are-we-attacking-the-place-meant-to/</loc><lastmod>2026-12-10</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/creative-expression-isnt-defined-by-others-its-defined/</loc><lastmod>2026-12-10</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/my-toxic-trait-is/</loc><lastmod>2026-12-10</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/creative-expression-is-creative-expression-are-we-mad/</loc><lastmod>2026-12-10</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/people-reveal-where-you-truly-stand-through-their/</loc><lastmod>2026-12-10</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/wee-woo-literally-get-out-the-way/</loc><lastmod>2026-12-09</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/when-he-matches-your-energy/</loc><lastmod>2026-12-08</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/seeing-myself-with-my-future-in-my-present/</loc><lastmod>2026-12-08</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/this-is-one-of-the-better-avatars-and/</loc><lastmod>2026-12-08</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/what-s-the-deal-with-foulfoxhacks/</loc><lastmod>2026-12-07</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/kit-kit-it-s-name-is-karrat/</loc><lastmod>2026-12-06</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/goodpup-exe-one-good-boy-and-my-brain/</loc><lastmod>2026-11-29</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/looks-can-be-deceiving/</loc><lastmod>2026-11-29</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/to-my-future-and-world-the-person-whose/</loc><lastmod>2026-11-26</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/same-goals-different-methods/</loc><lastmod>2026-11-23</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/creators-dont-dont-this-i-do/</loc><lastmod>2026-11-23</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/same-goals-different-methods-but-that-s-what/</loc><lastmod>2026-11-23</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/audience-engagement-and-bonding-is-a-success-to/</loc><lastmod>2026-11-23</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/ftac-fallout-and-evidence-so-we-can-be/</loc><lastmod>2026-11-23</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/the-token-it-s-it-s-gone-and/</loc><lastmod>2026-11-23</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/video-2026-11-16/</loc><lastmod>2026-11-16</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/vrchat-furry-new-world-new-avatar/</loc><lastmod>2026-11-16</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/a-whole-new-furry-vrchat-world-made-by/</loc><lastmod>2026-11-15</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/your-a-pup-im-a-pup-we-should-2026-11-14/</loc><lastmod>2026-11-14</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/your-a-pup-im-a-pup-we-should/</loc><lastmod>2026-11-14</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/you-re-a-pup-so-am-i-we/</loc><lastmod>2026-11-14</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/we-benefit-from-not-destroying-others/</loc><lastmod>2026-11-14</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/want-to-see-what-s-new-drop-a/</loc><lastmod>2026-11-14</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/new-creator-merch-is-finally-here-check-out/</loc><lastmod>2026-11-14</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/new-furry-merch-on-my-store-if-you/</loc><lastmod>2026-11-14</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/video-2026-11-13/</loc><lastmod>2026-11-13</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/video-2026-11-12/</loc><lastmod>2026-11-12</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/eyes-here-streaming-soon-furry-vrchat/</loc><lastmod>2026-11-12</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/the-real-secret-to-making-friends-in-the/</loc><lastmod>2026-11-11</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/the-science-of-making-friends/</loc><lastmod>2026-11-11</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/good-puppies-roll-on-command/</loc><lastmod>2026-11-11</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/stop-drop-roll-good-puppies-follow-instructions/</loc><lastmod>2026-11-11</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/a-furry-community-thats-accepts-differences/</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/looking-for-a-furry-community-that-is-inclusive/</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/the-world-s-wants-you-to-know-your/</loc><lastmod>2026-11-08</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/existance-doesn-t-require-approvals/</loc><lastmod>2026-11-07</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/sammy-and-mello-the-proto-puppy-try-steak/</loc><lastmod>2026-11-05</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/ai-use-shouldn-t-mean-excluding-furries/</loc><lastmod>2026-11-02</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/true-acceptance-means-belonging-without-fear-of-judgment/</loc><lastmod>2026-11-02</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/stop-dividing-the-furry-fandom-over-ai-and/</loc><lastmod>2026-11-02</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/video-2026-11-01/</loc><lastmod>2026-11-01</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/video-2026-10-31/</loc><lastmod>2026-10-31</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/empty-promises-are-everywhere-these-days-let-s/</loc><lastmod>2026-10-31</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/words-without-action-are-meaningless-are-you-guilty/</loc><lastmod>2026-10-31</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/thephantomhyena-thank-you-for-the-incredible-support-in/</loc><lastmod>2026-10-30</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/video-2026-10-30/</loc><lastmod>2026-10-30</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/whether-its-with-friends-or-alone-there-s/</loc><lastmod>2026-10-13</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/c-m-g-did-an-adorable-piece-for/</loc><lastmod>2026-10-03</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/a-wild-puppy-has-just-appeared-on-your/</loc><lastmod>2026-09-22</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/oop-you-ve-found-puppy-what-do-you/</loc><lastmod>2026-09-22</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/life-update-what-to-expect-with-my-content/</loc><lastmod>2026-09-18</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/the-silence-while-the-thoughts-slip-in-the/</loc><lastmod>2026-09-12</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/five-minutes-in-furry-vrchat-turns-into-a/</loc><lastmod>2026-09-07</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/who-am-i-what-is-mello-zone/</loc><lastmod>2026-09-02</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/one-fox-one-community-one-talk-who-am/</loc><lastmod>2026-09-02</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/went-looking-for-a-late-night-snack-and/</loc><lastmod>2026-08-29</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/the-snack-that-merps-back-unexpectedly/</loc><lastmod>2026-08-29</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
+  <url><loc>https://akasammythepuppy.me/social/videos/r-i-p-dolly-parton-this-message-stands/</loc><lastmod>2026-08-27</lastmod><changefreq>yearly</changefreq><priority>0.50</priority></url>
 <!-- END GENERATED CONTENT ROUTES -->
 </urlset>

@@ -63,6 +63,7 @@ const readData = async (name) => JSON.parse(await fs.readFile(path.join(ROOT, 's
 const accountsLastmod = [RECORDS_PUBLISHED, ...(await readData('accounts.json')).map((account) => account.verified).filter(Boolean)].sort().at(-1);
 const timelineDays = [...(await readData('milestones.json')).filter((item) => item.visibility === 'public' && item.precision === 'day').map((item) => item.date), ...projects.flatMap((project) => (project.releases ?? []).map((release) => release.date))];
 const timelineLastmod = [RECORDS_PUBLISHED, ...timelineDays].sort().at(-1);
+const videoArchive = await readData('video-archive.json').catch(() => ({ videos: [] }));
 const routes = [
   { loc: `${SITE}/blog/`, lastmod: entries.find((entry) => entry.section === 'blog')?.updated || fallbackDate, changefreq: 'weekly', priority: '0.75' },
   { loc: `${SITE}/changelog/`, lastmod: entries.find((entry) => entry.section === 'changelog')?.updated || fallbackDate, changefreq: 'monthly', priority: '0.70' },
@@ -72,7 +73,9 @@ const routes = [
   { loc: `${SITE}/timeline/`, lastmod: timelineLastmod, changefreq: 'monthly', priority: '0.65' },
   // The social archive changes with the social snapshot, which the poller commits on every change.
   { loc: `${SITE}/social/`, lastmod: JSON.parse(await fs.readFile(path.join(ROOT,'public/assets/data/social-feed.json'),'utf8')).generatedAt.slice(0,10), changefreq: 'daily', priority: '0.60' },
-  ...entries.map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' }))
+  ...entries.map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' })),
+  // One watch page per archived video (src/pages/social/videos/[slug].astro).
+  ...videoArchive.videos.map((video) => ({ loc: `${SITE}/social/videos/${video.slug}/`, lastmod: video.published.slice(0, 10), changefreq: 'yearly', priority: '0.50' }))
 ];
 let sitemap = await fs.readFile(SITEMAP, 'utf8');
 
@@ -89,3 +92,15 @@ if (!sitemap.includes(MARKER_START) || !sitemap.includes(MARKER_END)) throw new 
 sitemap = sitemap.replace(new RegExp(`${MARKER_START}[\\s\\S]*?${MARKER_END}`), block);
 await fs.writeFile(SITEMAP, sitemap, 'utf8');
 console.log(`[sitemap] ${routes.length} content route(s); ${Object.keys(authoredLastmod).length} authored route(s), ${authoredChanged} with a new lastmod`);
+
+// The video sitemap: every archived video, on its watch page, with the platform's own player
+// (https://developers.google.com/search/docs/appearance/video#sitemaps). A /live/ entry that
+// tools/update-live-status.mjs wrote while a stream is live is kept.
+const VIDEO_SITEMAP = path.join(ROOT, 'public', 'video-sitemap.xml');
+const xml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+const { videoSitemapEntries } = await import('./video-sitemap.mjs');
+const previousVideo = await fs.readFile(VIDEO_SITEMAP, 'utf8').catch(() => '');
+const liveEntry = previousVideo.match(/<url><loc>https:\/\/akasammythepuppy\.me\/live\/<\/loc>[\s\S]*?<\/url>/)?.[0] ?? '';
+const videoEntries = videoSitemapEntries(videoArchive, xml);
+await fs.writeFile(VIDEO_SITEMAP, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">${liveEntry}${videoEntries.length ? `\n${videoEntries.join('\n')}\n` : ''}</urlset>\n`, 'utf8');
+console.log(`[sitemap] ${videoEntries.length} video(s) in video-sitemap.xml${liveEntry ? ' and the live stream' : ''}`);

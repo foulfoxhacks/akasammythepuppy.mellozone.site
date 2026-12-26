@@ -87,6 +87,9 @@ for section in ("blog", "changelog"):
         for entry in section_root.glob("*/index.html"):
             relative = entry.relative_to(DIST).as_posix()
             ROUTES[relative] = f"/{section}/{entry.parent.name}/"
+# One watch page per archived video (src/data/video-archive.json), built by social/videos/[slug].astro.
+for entry in sorted((DIST / "social" / "videos").glob("*/index.html")):
+    ROUTES[entry.relative_to(DIST).as_posix()] = f"/social/videos/{entry.parent.name}/"
 SOURCES = {
     "index.html": "home.html",
     "about/index.html": "about.html",

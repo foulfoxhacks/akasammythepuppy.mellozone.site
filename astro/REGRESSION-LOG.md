@@ -1,5 +1,18 @@
 # Screaming Frog follow-up regression log
 
+## Video archive and video sitemap — 2026-12-26
+
+- Found: `public/video-sitemap.xml` was an empty urlset, and `/social` kept only the 16 newest posts, so no video had an indexable page on the site. Fix: `src/data/video-archive.json` (backfilled from 182 feed versions by `tools/backfill-video-archive.mjs`), watch pages at `/social/videos/<slug>/`, the video sitemap written by `tools/generate-sitemap.mjs` through `tools/video-sitemap.mjs`, and the site clock merging new videos (`archiveVideos` in `worker/src/social-feed.js`). Test: `tools/test-video-archive.mjs`, ledger entry `video-archive-keeps-every-video-with-a-sitemap-entry`.
+- Failed backfill: a hashtag stuck to a word (`trend ✨#shorts`) left "shorts" in titles and slugs. Fix: strip every `#tag`, not just space-led ones.
+- Failed build: `src/lib/page-flow.ts` had no "where next" links for the watch pages. Added `video-entry`.
+- Failed build: `social.astro` already declared `listed`; the import is now `joinNames`.
+- Failed `test:worker`: the Worker served the watch pages `noindex, follow`. `isIndexablePath` now accepts `/social/videos/<slug>/`.
+- Failed `test:worker`: thumbnail fetches doubled a run's image downloads (6 against 3). The archive now reuses the bytes the feed just downloaded and shares the remaining budget.
+- Failed audit: the inventory didn't know the watch pages; the page script was hoisted after `</html>` (moved to `/assets/js/video-player.js`); five pages had too few keywords; same-captioned videos had duplicate titles and descriptions (the date and platforms now tell them apart, and the long caption is shortened before them).
+- Failed `test:delivery`: `site-display.min.css` was already stale against its source on main; regenerated.
+- `indexing-surface`: the watch pages come and go like blog entries; `video-sitemap.xml` is compared for presence, and its entries by the new test.
+- After: `test:delivery` 280, `test:worker` 499, `test:built` 4030, audit passed (248 canonical pages).
+
 ## Audit follow-up: connectors, recovery, console actions — 2026-12-25
 
 - Failed live (`jobs` table): `google-index-coverage` "error is not defined": `inspectSitemapBatch` had `catch {` and then read `error`. `google-reporting` "Google authorization failed; check the service account key": a cause outside the two known messages, hidden. Fix: bind the error; `googleDiagnostic` names a missing token, a timeout and a network failure; `normaliseKey` accepts the whole service account JSON or escaped `\n`. Test added in `test-site-jobs.mjs`.

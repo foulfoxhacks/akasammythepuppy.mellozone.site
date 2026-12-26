@@ -104,10 +104,14 @@ export async function indexingSurface(dir = path.join(root, 'dist')) {
   // policy should be a deliberate snapshot update, never a side effect.
   // sitemap.xml is deliberately absent: its bytes embed <lastmod>, which is meant to move. Its
   // inventory is compared entry by entry in surface.sitemap instead.
-  for (const name of ['robots.txt', 'video-sitemap.xml', 'llms.txt', '.well-known/security.txt', 'index.md', 'about.md', 'work.md', 'community.md', 'schedule.md', 'live.md', 'connect.md', 'press.md']) {
+  // video-sitemap.xml grows with every video Sammy posts, so only its presence is compared here;
+  // tools/test-video-archive.mjs checks every entry in it.
+  for (const name of ['robots.txt', 'llms.txt', '.well-known/security.txt', 'index.md', 'about.md', 'work.md', 'community.md', 'schedule.md', 'live.md', 'connect.md', 'press.md']) {
     const body = await fs.readFile(path.join(dir, name), 'utf8').catch(() => null);
     surface.discovery[name] = body === null ? 'MISSING' : sha(body);
   }
+  const videoSitemap = await fs.readFile(path.join(dir, 'video-sitemap.xml'), 'utf8').catch(() => null);
+  surface.discovery['video-sitemap.xml'] = videoSitemap === null ? 'MISSING' : /<urlset\b[^>]*sitemap-video\/1\.1/.test(videoSitemap) ? 'PRESENT' : 'INVALID';
 
   const sitemap = await fs.readFile(path.join(dir, 'sitemap.xml'), 'utf8').catch(() => '');
   for (const entry of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {

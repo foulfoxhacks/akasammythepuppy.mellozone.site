@@ -10,6 +10,7 @@ import identity from '../data/identity.json';
 import feed from '../../public/assets/data/social-feed.json';
 import { platformLabels, platformUrls, shownPlatforms } from '../lib/feed-render.js';
 import { socialConnection } from '../lib/social-archive.js';
+import { videos, videoPath, videoTitle, platformsOf, listed as joinNames, publishedDay } from '../lib/video-pages';
 
 const SITE = 'https://akasammythepuppy.me';
 const shown = shownPlatforms(feed);
@@ -33,8 +34,28 @@ const entity = { '@type': 'ItemList', '@id': `${SITE}/social/#posts`, name: `${i
     <p class="flow-eyebrow">{identity.canonicalName}</p>
     <h1 itemprop="name">Social archive</h1>
     <p class="records-lede">{items.length} recent posts across {groups.length} platforms, newest first. The poller last checked them on <time datetime={feed.polledAt}>{day(`${feed.polledAt}T12:00:00Z`)}</time>.</p>
-    <nav aria-label="Platforms" class="records-years">{groups.map((group) => <a href={`#${group.platform}`}>{group.label}</a>)}</nav>
+    <nav aria-label="Platforms" class="records-years">{videos.length > 0 && <a href="#videos">Videos</a>}{groups.map((group) => <a href={`#${group.platform}`}>{group.label}</a>)}</nav>
   </header>
+
+  {videos.length > 0 && (
+    <section class="flow-section" aria-labelledby="videos">
+      <div class="flow-shell">
+        <div class="flow-section-head"><h2 id="videos">Videos</h2></div>
+        <p class="records-note">Every video posted on {joinNames([...new Set(videos.flatMap(platformsOf))])} since the feed began, {videos.length} in all, newest first. Each has its own page with the video and its caption.</p>
+        <ol class="video-grid">
+          {videos.map((video) => (
+            <li>
+              <a href={videoPath(video)}>
+                {video.thumbnail ? <img src={video.thumbnail} width={video.thumbnailWidth ?? undefined} height={video.thumbnailHeight ?? undefined} alt="" loading="lazy" decoding="async" /> : <span class="video-grid-blank" aria-hidden="true"></span>}
+                <span class="video-grid-title">{videoTitle(video)}</span>
+                <span class="sub"><time datetime={video.published}>{publishedDay(video.published)}</time> · {joinNames(platformsOf(video))}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
 
   {groups.map((group) => (
     <section class="flow-section" aria-labelledby={group.platform}>

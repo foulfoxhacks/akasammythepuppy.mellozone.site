@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-48 invariants across 8 suites.
+49 invariants across 8 suites.
 
 ## audit
 
@@ -373,6 +373,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-page-scores.mjs`  
 **First recorded:** 2026-11-26
+
+### video-archive-keeps-every-video-with-a-sitemap-entry
+
+**Must hold:** Every video posted on YouTube, TikTok or Instagram stays in src/data/video-archive.json after the rolling feed drops it, one entry per video across platforms with a unique, stable slug, and /video-sitemap.xml lists each one that has a thumbnail and a player, on its own watch page, in the words of Sammy's caption.
+
+**What went wrong:** The video sitemap shipped empty while /social linked only out to the platforms, so no video of Sammy's could appear in Google's video results under the site, and each video vanished from the site once the 16-post feed moved on.
+
+**Enforced by:** `tools/test-video-archive.mjs`  
+**First recorded:** 2026-12-25
 
 
 ## test:interactions

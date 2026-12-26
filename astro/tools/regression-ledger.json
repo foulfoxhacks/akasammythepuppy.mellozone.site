@@ -499,6 +499,16 @@
         "tools/test-structured-data.mjs"
       ],
       "suite": "test:built"
+    },
+    {
+      "id": "video-archive-keeps-every-video-with-a-sitemap-entry",
+      "invariant": "Every video posted on YouTube, TikTok or Instagram stays in src/data/video-archive.json after the rolling feed drops it, one entry per video across platforms with a unique, stable slug, and /video-sitemap.xml lists each one that has a thumbnail and a player, on its own watch page, in the words of Sammy's caption.",
+      "regression": "The video sitemap shipped empty while /social linked only out to the platforms, so no video of Sammy's could appear in Google's video results under the site, and each video vanished from the site once the 16-post feed moved on.",
+      "firstSeen": "2026-12-25",
+      "enforcedBy": [
+        "tools/test-video-archive.mjs"
+      ],
+      "suite": "test:delivery"
     }
   ]
 }

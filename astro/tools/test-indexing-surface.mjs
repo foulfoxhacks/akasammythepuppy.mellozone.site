@@ -30,7 +30,9 @@ test('the snapshot covers a full build', () => {
 // The structure of every entry that exists in both (canonical, robots, hreflang, Open Graph type,
 // structured data, H1 count) is still compared, and the tests below check every page, entries
 // included, for index, self-canonical and one H1.
-const ENTRY = /^\/(blog|changelog)\/[^/]+\/$/;
+// A video's watch page is added by the site clock whenever Sammy posts a video, so it is treated the
+// same way.
+const ENTRY = /^\/(?:blog|changelog|social\/videos)\/[^/]+\/$/;
 const AUTHORED = ['title', 'description', 'ogTitle', 'ogImage'];
 
 export function withoutAuthoredText(expected, actual) {

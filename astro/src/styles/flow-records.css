@@ -191,3 +191,102 @@
 .records-status[data-status=unverified] {
   border-color: #ff8a7a;
 }
+
+/* A video's watch page (src/pages/social/videos/[slug].astro) and the Social page's video grid.
+   The player keeps the video's own shape: a short is tall, so it is held to a phone-like width
+   rather than stretched across a wide screen. */
+.video-page .records-head h1 {
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 3.6rem);
+  line-height: 1;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.video-watch { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.video-player,
+.video-still {
+  width: min(100%, 960px);
+  margin: 0 0 1.5rem;
+}
+.video-player.portrait,
+.video-still { width: min(100%, 420px); }
+.video-play,
+.video-player iframe {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 18px;
+  background: #000;
+  overflow: hidden;
+}
+.video-player.portrait .video-play,
+.video-player.portrait iframe { aspect-ratio: 9 / 16; }
+.video-play { padding: 0; cursor: pointer; }
+.video-play img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video-play-label {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  padding: .8rem 1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, #000 72%, transparent);
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+}
+.video-play:hover .video-play-label,
+.video-play:focus-visible .video-play-label { background: var(--flow-accent); color: #100c08; }
+.video-play:focus-visible { outline: 3px solid var(--flow-accent); outline-offset: 3px; }
+.video-player-note,
+.video-still { color: var(--flow-text); font-size: .9rem; line-height: 1.5; }
+.video-player-note { max-width: 420px; margin: .7rem 0 0; }
+.video-player:not(.portrait) .video-player-note { max-width: var(--flow-measure); }
+.video-caption,
+.video-elsewhere { max-width: var(--flow-measure); margin-top: 2rem; }
+.video-caption h2,
+.video-elsewhere h2 { margin: 0 0 .6rem; color: var(--flow-ink); font-size: 1.2rem; }
+.video-caption p { margin: 0; color: var(--flow-text); line-height: 1.65; overflow-wrap: anywhere; }
+.video-tags,
+.video-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.video-tags li { color: var(--flow-accent); font-weight: 700; }
+.video-links { flex-direction: column; }
+.video-links a { font-weight: 800; }
+.video-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--flow-gap);
+  margin-top: 2.5rem;
+}
+.video-more a {
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--flow-ink) 18%, transparent);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.video-more .sub { display: block; color: var(--flow-text); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--flow-gap);
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.video-grid a { display: grid; gap: .5rem; color: var(--flow-ink); text-decoration: none; }
+.video-grid img,
+.video-grid .video-grid-blank {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  object-fit: cover;
+  background: color-mix(in srgb, var(--flow-ink) 10%, transparent);
+}
+.video-grid .video-grid-title { font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.video-grid .sub { color: var(--flow-text); font-size: .82rem; }
+.video-grid a:hover .video-grid-title,
+.video-grid a:focus-visible .video-grid-title { color: var(--flow-accent); text-decoration: underline; }

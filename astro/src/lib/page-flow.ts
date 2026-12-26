@@ -67,6 +67,8 @@ export const PAGE_NEXT: Readonly<Record<string, readonly [string, string, string
   '/accounts/': ['/connect/', '/press/', '/timeline/'],
   '/timeline/': ['/about/', '/projects/', '/accounts/'],
   '/social/': ['/media-kit/', '/accounts/', '/connect/'],
+  // A video's watch page: more videos, then the places to follow Sammy and join the community.
+  'video-entry': ['/social/', '/connect/', '/community/'],
   '/press/': ['/media-kit/', '/about/', '/connect/'],
   '/media-kit/': ['/press/', '/projects/', '/connect/'],
   '/blog/': ['/now/', '/schedule/', '/connect/'],
@@ -107,6 +109,7 @@ export function pageNextKey(pathname: string): string {
   if (path === '/404.html/' || path === '/404/') return '/404/';
   if (/^\/blog\/[^/]+\/$/.test(path)) return 'blog-entry';
   if (/^\/changelog\/[^/]+\/$/.test(path)) return 'changelog-entry';
+  if (/^\/social\/videos\/[^/]+\/$/.test(path)) return 'video-entry';
   return path;
 }
 

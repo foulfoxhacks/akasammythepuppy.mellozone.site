@@ -27,9 +27,15 @@ import { ITEM_KEY } from './social-feed-key.js';
 export { ITEM_KEY } from './social-feed-key.js';
 import { usableGrant } from './admin-connections.js';
 import { appConfigured, graphql, repositoryFullName } from './github-app.js';
+import { mergeVideos, THUMB_PUBLIC } from './video-archive.js';
 
 export const FEED_PATH = 'astro/public/assets/data/social-feed.json';
 export const CACHE_DIR = 'astro/public/assets/social-cache';
+// Every video ever posted (worker/src/video-archive.js), kept after the feed lets it go, and the
+// thumbnails of its watch pages. The build turns each thumbnail into WebP (tools/convert-video-thumbs.mjs).
+export const ARCHIVE_PATH = 'astro/src/data/video-archive.json';
+export const THUMB_DIR = 'astro/public/assets/video-thumbs';
+export const MAX_THUMB_DOWNLOADS = 3;
 const CACHE_PUBLIC = '/assets/social-cache/';
 export const HIDDEN_KEY = 'social:hidden';
 export const PLATFORMS_HIDDEN_KEY = 'social:platforms-hidden';
@@ -365,6 +371,7 @@ const READ = `query($owner: String!, $name: String!) {
     ref(qualifiedName: "refs/heads/main") { target { oid } }
     feed: object(expression: "main:${FEED_PATH}") { ... on Blob { text } }
     cache: object(expression: "main:${CACHE_DIR}") { ... on Tree { entries { name } } }
+    archive: object(expression: "main:${ARCHIVE_PATH}") { ... on Blob { text } }
   }
 }`;
 const COMMIT = 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }';
@@ -395,6 +402,46 @@ export async function setPlatformShown(env, platform, shown) {
 }
 
 /** One run. Returns a short line for the System page; throws only when nothing could be done. */
+/**
+ * Adds the feed's videos to the archive, with a thumbnail for each new one (and for an older one
+ * still missing its thumbnail while its post is in the feed). Returns the files to commit.
+ */
+export async function archiveVideos(text, chosen, remotes, hidden, polledAt, {fetchImage = download, downloaded = new Map(), budget = MAX_THUMB_DOWNLOADS} = {}) {
+  let before = {videos: []};
+  try { before = JSON.parse(text ?? '{"videos":[]}'); } catch {}
+  const {archive} = mergeVideos(before, chosen, {hidden, polledAt: before.polledAt ?? polledAt});
+  const additions = [];
+  let downloads = 0;
+  for (const video of archive.videos) {
+    if (video.thumbnail) continue;
+    // The feed usually downloaded this post's image in the same run: those bytes are reused, and
+    // only a fetch of its own counts against the run's image budget.
+    const post = video.posts.find((candidate) => downloaded.has(`${candidate.platform}:${candidate.id}`))
+      ?? video.posts.find((candidate) => remotes.has(`${candidate.platform}:${candidate.id}`));
+    if (!post) continue;
+    const key = `${post.platform}:${post.id}`;
+    if (!downloaded.has(key)) {
+      if (downloads >= budget) continue;
+      downloads += 1;
+    }
+    try {
+      const {bytes, type, hash} = downloaded.get(key) ?? await fetchImage(remotes.get(key));
+      const file = `${post.platform}-${post.id}-${hash}.${type}`.replace(/[^\w.-]/g, '');
+      additions.push({path: `${THUMB_DIR}/${file}`, contents: toBase64(bytes)});
+      const size = imageSize(bytes, type);
+      video.thumbnail = `${THUMB_PUBLIC}${file}`;
+      video.thumbnailWidth = size?.width ?? null;
+      video.thumbnailHeight = size?.height ?? null;
+    } catch {}
+  }
+  const changed = JSON.stringify(before.videos ?? []) !== JSON.stringify(archive.videos);
+  if (changed) {
+    archive.polledAt = polledAt;
+    additions.push({path: ARCHIVE_PATH, contents: toBase64(new TextEncoder().encode(`${JSON.stringify(archive, null, 2)}\n`))});
+  }
+  return {changed, additions, archive};
+}
+
 export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCHERS} = {}) {
   if (!(await appConfigured(env))) return 'Waiting for the GitHub App on the Keys page.';
   const fullName = await repositoryFullName(env);
@@ -422,6 +469,8 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
   }
 
   const chosen = selectFeedItems(sources, hidden);
+  const remotes = new Map(chosen.filter((item) => item.imageRemote).map((item) => [itemKey(item), item.imageRemote]));
+  const downloaded = new Map();
   const additions = [];
   let downloads = 0;
   const imageNotes = [];
@@ -441,6 +490,7 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
       downloads += 1;
       try {
         const {bytes, type, hash} = await download(item.imageRemote);
+        downloaded.set(itemKey(item), {bytes, type, hash});
         const file = `${item.platform}-${hash}.${type}`;
         if (!cacheFiles.has(file)) additions.push({path: `${CACHE_DIR}/${file}`, contents: toBase64(bytes)});
         cacheFiles.add(file);
@@ -478,7 +528,8 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
     items: chosen
   };
   const comparable = (value) => JSON.stringify({items: value.items, sources: value.sources});
-  const changed = comparable(previous) !== comparable(output);
+  const videos = await archiveVideos(repository.archive?.text, chosen, remotes, hidden, today, {downloaded, budget: MAX_DOWNLOADS - downloads});
+  const changed = comparable(previous) !== comparable(output) || videos.changed;
   if (!changed && previous.generatedAt) output.generatedAt = previous.generatedAt;
   const summary = PLATFORMS.map((platform) => `${platform} ${chosen.filter((item) => item.platform === platform).length}${sources[platform].ok ? '' : '!'}`).join(', ');
   if (!changed && previous.polledAt === today) return `No change (${summary}).${imageNotes.length ? ` ${imageNotes.join('; ')}.` : ''}`;
@@ -486,6 +537,7 @@ export async function refreshSocialFeed(env, now = Date.now(), {fetchers = FETCH
   const keep = new Set(chosen.map((item) => item.image).filter(Boolean).map((image) => image.slice(CACHE_PUBLIC.length)));
   const deletions = [...cacheFiles].filter((file) => file !== '.gitkeep' && !keep.has(file) && !additions.some((added) => added.path.endsWith(`/${file}`)))
     .map((file) => ({path: `${CACHE_DIR}/${file}`}));
+  additions.push(...videos.additions);
   additions.push({path: FEED_PATH, contents: toBase64(new TextEncoder().encode(`${JSON.stringify(output, null, 2)}\n`))});
   await graphql(env, COMMIT, {input: {
     branch: {repositoryNameWithOwner: fullName, branchName: 'main'},

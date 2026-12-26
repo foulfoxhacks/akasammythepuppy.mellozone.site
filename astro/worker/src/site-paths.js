@@ -27,7 +27,8 @@ export function isIndexablePath(pathname) {
   // has read it, it is served noindex (src/i18n/locales.mjs).
   const translated = localeOfPath(pathname);
   if (translated) return translated.locale.status === 'indexed';
-  return INDEXABLE_PATHS.has(pathname) || /^\/(?:blog|changelog)\/[^/]+\/$/.test(pathname);
+  // A video's watch page is built from the video archive (src/pages/social/videos/[slug].astro).
+  return INDEXABLE_PATHS.has(pathname) || /^\/(?:blog|changelog)\/[^/]+\/$/.test(pathname) || /^\/social\/videos\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(pathname);
 }
 
 /** A fixed page of the site in any language: one of INDEXABLE_PATHS, or its translation. */

@@ -17,4 +17,6 @@ Reddit now offers new developers its own app platform, Devvit, instead of an API
 
 **Where the posts appear.** Reddit is now a platform in the social feed, with its own label, link and icon, up to four posts at a time like the others. Until the app's first push, Reddit shows as not linked and nothing appears. The content samples use the pushed posts too, with their score and comment count.
 
+**A switch in the console.** The console's Social page lists Reddit with the other platforms, so it can be switched off and on like them.
+
 **Verification.** New tests cover the signature, the time limit, replays, the account check, the NSFW filter, and the feed and sample output. The site checks ran before the push; the results are in the regression log.

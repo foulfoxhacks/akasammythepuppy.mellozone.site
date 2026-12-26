@@ -1754,6 +1754,10 @@ test('Social feed shows which platforms are on the site and switches one off and
   const page = await (await get('/admin/social')).text();
   assert.match(page, /Hidden until linked/, 'an unlinked platform stays off the site');
   assert.equal((page.match(/>Shown</g) ?? []).length, 3);
+  assert.match(page, /<th scope="row">Reddit<\/th>/, 'Reddit, pushed by the Devvit app, has a row and a switch');
+  const redditOff = await (await post('/admin/social', { do: 'platform-off', platform: 'reddit', _csrf: ME().csrf })).text();
+  assert.match(redditOff, /Reddit is switched off/);
+  await post('/admin/social', { do: 'platform-on', platform: 'reddit', _csrf: ME().csrf });
   const off = await (await post('/admin/social', { do: 'platform-off', platform: 'bluesky', _csrf: ME().csrf })).text();
   assert.match(off, /Bluesky is switched off: it leaves the Social page, the home page and the Work page/);
   assert.match(off, /Switched off/);
@@ -1762,7 +1766,7 @@ test('Social feed shows which platforms are on the site and switches one off and
   const refused = await post('/admin/social', { do: 'platform-off', platform: 'myspace', _csrf: ME().csrf });
   assert.equal(refused.status, 400);
   const audit = (await db.prepare(`SELECT action, target FROM audit_log WHERE action LIKE 'social.platform.%' ORDER BY id`).all()).results.map((row) => `${row.action} ${row.target}`);
-  assert.deepEqual(audit, ['social.platform.off bluesky', 'social.platform.on bluesky']);
+  assert.deepEqual(audit, ['social.platform.off reddit', 'social.platform.on reddit', 'social.platform.off bluesky', 'social.platform.on bluesky']);
 });
 
 test('Platform integrations lists every provider with its state, recommendations, filters, columns and details, and never shows a credential', async () => {

@@ -1,5 +1,9 @@
 # Screaming Frog follow-up regression log
 
+## Reddit missing from the console's Social page — 2026-12-26
+
+- Sammy reported Reddit wasn't offered as an option. The site's feed listed Reddit (`social-feed.js` `PLATFORMS`), but the console's Social page keeps its own `LABELS` (`admin/src/pages/admin/social.astro`), which still had five platforms: no Reddit row and no switch, and a switch request for Reddit was refused as "isn't part of the social feed". Added `reddit`. The Social feed test in `admin/tools/test-built.mjs` now expects a Reddit row and switches it off and on; it fails on the previous page (0/1) and passes now. Admin `test:unit` 68/68, build, `test:built` 113/113 and `wrangler deploy --dry-run` passed. No other console or site platform list lacked Reddit (`video-pages.ts` lists video platforms only; `report.js` lists where something happened).
+
 ## Autopost connection tests, week JSON editor, five posts a day — 2026-12-26
 
 - Before: the Autopost page showed whether each platform's keys were saved ("Ready"), not whether they worked, and a week's JSON was shown read-only. The saved rules (`autopost:options` in FEEDS) asked for 4 posts a day while the saved times listed five.

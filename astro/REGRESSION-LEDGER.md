@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-57 invariants across 8 suites.
+58 invariants across 8 suites.
 
 ## audit
 
@@ -399,6 +399,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 **What went wrong:** A renamed account or a replaced Discord invite was written by hand in about sixty files across pages, seven translation catalogs, structured data and the Markdown mirrors, so a change missed some of them and the site kept sending people to a dead link.
 
 **Enforced by:** `tools/test-link-registry.mjs`  
+**First recorded:** 2026-12-26
+
+### theme-studio-never-ships-failing-contrast
+
+**Must hold:** Theme Studio colours are checked against every WCAG contrast pair in the console, again by the backend before it commits, and again by the build, which refuses to ship a failing set; the token manifest matches the shipped stylesheets, and the build changes only single-selector theme-root rules in dist, never the authored stylesheets or their bundles.
+
+**What went wrong:** A colour saved from the console that dropped body text below 4.5:1, or a stale manifest that offered tokens the build couldn't change, would ship unreadable pages or silently do nothing.
+
+**Enforced by:** `tools/test-theme-studio.mjs`  
 **First recorded:** 2026-12-26
 
 

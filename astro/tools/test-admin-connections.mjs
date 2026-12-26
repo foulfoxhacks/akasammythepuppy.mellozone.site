@@ -2169,3 +2169,35 @@ test('the second sign-in step: enrol through the backend, then a code or a backu
   assert.ok((await signIn({...env, ADMIN_MFA_OFF: 'true'})).session);
   assert.equal((await get('/admin/verify', {env, cookie: 'admin_mfa=forged.cookie'})).status, 303);
 });
+
+// Theme Studio (worker/src/theme-studio.js): read and committed with the session's GitHub key, and
+// checked for contrast here as well as in the console.
+test('Theme Studio colours are checked again here before anything is committed', async () => {
+  const {serializeTheme} = await import('../worker/src/theme-studio.js');
+  const env = stubEnv();
+  const {session} = await signIn(env);
+  const github = recordsStub({'theme-tokens.json': serializeTheme({})});
+  try {
+    const opened = await (await backendGet('/theme', {env, cookie: session})).json();
+    assert.deepEqual(opened.overrides, {dark: {}, light: {}, contrast: {}});
+    assert.ok(opened.manifest.themes.dark['--text']);
+    assert.deepEqual(opened.errors, []);
+
+    const failing = await backendPost('/theme/save', {overrides: {dark: {'--text': '#111111'}}}, {env, cookie: session});
+    assert.equal(failing.status, 400);
+    assert.match((await failing.json()).text, /Body text on the page would be/);
+    const odd = await backendPost('/theme/save', {overrides: {dark: {'--text': 'expression(alert(1))'}}}, {env, cookie: session});
+    assert.equal(odd.status, 400);
+    assert.equal(github.calls.filter((call) => call.method === 'PUT').length, 0, 'nothing failing reaches GitHub');
+
+    const saved = await backendPost('/theme/save', {overrides: {dark: {'--text': '#FFFFFF'}}}, {env, cookie: session});
+    assert.equal(saved.status, 200);
+    assert.equal((await saved.json()).count, 1);
+    const put = github.calls.find((call) => call.method === 'PUT');
+    assert.match(put.url, /contents\/astro\/src\/data\/theme-tokens\.json$/);
+    assert.match(put.body.message, /1 colour differs from the design; every contrast pair passes/);
+    assert.equal(github.store.get('theme-tokens.json').text, serializeTheme({dark: {'--text': '#ffffff'}}));
+    assert.equal((await (await backendPost('/theme/save', {overrides: {dark: {'--text': '#ffffff'}}}, {env, cookie: session})).json()).unchanged, true);
+    assert.equal((await backendPost('/theme/save', {overrides: {}}, {env})).status, 401);
+  } finally { github.restore(); }
+});

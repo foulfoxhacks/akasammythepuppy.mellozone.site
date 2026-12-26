@@ -1,5 +1,13 @@
 # Screaming Frog follow-up regression log
 
+## Theme Studio: colour tokens with contrast checks — 2026-12-26
+
+- `worker/src/theme-studio.js` (shared by console, backend and build): colour parsing, WCAG ratio, 19 pairs (4.5:1 text, 3:1 accents and focus), `checkTheme`, `serializeTheme`. `tools/theme-tokens.mjs --manifest` writes `src/data/theme-manifest.json` from the shipped stylesheets; `--apply` runs in postbuild before `optimize-delivery.mjs` and rewrites single-selector `:root`, theme-root and `.inner-page` token declarations in `dist/assets/css` from `src/data/theme-tokens.json`, exiting 1 on a failing pair. Authored sheets and committed bundles untouched (rule 11).
+- Found while building it: `.inner-page` redefines `--bg-deep`, `--text`, `--muted`, `--pink`, `--purple`, `--cyan` and `--sammy-gold` in every theme, so a root-only token change would have missed most pages. The studio treats inner pages as their own set, with pairs checked in that context.
+- Console `/admin/settings/theme` (under the existing `/admin/settings(/.*)?` forward, so `CONSOLE_PATHS` is unchanged); route in `permissions.js`; nav entry. Backend `/theme`, `/theme/save` commit with the session's GitHub key; `THEME_FILE` added to the record paths GitHub writes may touch.
+- First runs: admin `test:built` theme test failed on `<h1>` (Astro's scoped style adds `data-astro-cid-*` to it); matched `<h1[\s>]`. `test:delivery` 314/315: the new check wasn't in the regression ledger; then 317/318 because an invariant listed a `test:worker` file under `test:delivery`. Fixed both; 318.
+- End to end on `dist`: two saved colours reached `site-v18.min.css` (`:root` and `.inner-page`); a saved `--text: #111111` stopped `--apply` with "Body text on the page would be 1.08:1".
+
 ## Console sign-in: second step (TOTP, passkeys, backup codes) — 2026-12-26
 
 - `worker/src/admin-mfa.js`: RFC 6238 TOTP (SHA-1, 30 s, ±1 step, a used step never matches again), WebAuthn with attestation `none` (the browser's SPKI public key; only authenticator data's fixed layout is parsed; ES256 and RS256; DER→raw for ECDSA; counter must rise), ten SHA-256-hashed backup codes. All sealed with `ADMIN_GRANT_KEY` in `ADMIN_GRANTS` under `mfa:factors`. An unreadable value counts as enrolled, so it never skips the step; `ADMIN_MFA_OFF=true` (dashboard only) is the way back in.

@@ -592,6 +592,16 @@
         "tools/test-admin-connections.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "theme-studio-never-ships-failing-contrast",
+      "invariant": "Theme Studio colours are checked against every WCAG contrast pair in the console, again by the backend before it commits, and again by the build, which refuses to ship a failing set; the token manifest matches the shipped stylesheets, and the build changes only single-selector theme-root rules in dist, never the authored stylesheets or their bundles.",
+      "regression": "A colour saved from the console that dropped body text below 4.5:1, or a stale manifest that offered tokens the build couldn't change, would ship unreadable pages or silently do nothing.",
+      "firstSeen": "2026-12-26",
+      "enforcedBy": [
+        "tools/test-theme-studio.mjs"
+      ],
+      "suite": "test:delivery"
     }
   ]
 }

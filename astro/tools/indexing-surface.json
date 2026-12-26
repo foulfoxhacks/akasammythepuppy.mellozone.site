@@ -5246,6 +5246,41 @@
           "WebSite"
         ]
       },
+      "/changelog/theme-studio/": {
+        "title": "Theme Studio: site colours with contrast checks | Sammy",
+        "description": "The admin console can now change the site's colours in the dark, light and high-contrast themes. Any change that fails a WCAG contrast check is refused.",
+        "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "googlebot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "bingbot": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "canonical": [
+          "https://akasammythepuppy.me/changelog/theme-studio/"
+        ],
+        "alternate": [
+          "https://akasammythepuppy.me/changelog/theme-studio/ [en-US]",
+          "https://akasammythepuppy.me/changelog/theme-studio/ [x-default]"
+        ],
+        "author": [
+          "/about/"
+        ],
+        "describedby": [
+          "https://akasammythepuppy.me/llms.txt"
+        ],
+        "ogType": "article",
+        "ogUrl": "https://akasammythepuppy.me/changelog/theme-studio/",
+        "ogTitle": "Theme Studio: site colours with contrast checks | Sammy",
+        "ogImage": "https://akasammythepuppy.me/assets/images/social/card-v9-changelog.jpg",
+        "twitterCard": "summary_large_image",
+        "h1Count": 1,
+        "schemaTypes": [
+          "Article",
+          "BreadcrumbList",
+          "ImageObject",
+          "ListItem",
+          "Person",
+          "WebPage",
+          "WebSite"
+        ]
+      },
       "/changelog/tiktok-live-and-autopost/": {
         "title": "TikTok LIVE schedule and autopost | Sammy",
         "description": "TikTok LIVE becomes the main live home across the live, schedule and connect pages, and a new site-clock job sends a reviewed week of text posts.",
@@ -13557,6 +13592,12 @@
         },
         {
           "loc": "https://akasammythepuppy.me/changelog/text-that-fits/",
+          "changefreq": "monthly",
+          "priority": "0.65",
+          "images": 0
+        },
+        {
+          "loc": "https://akasammythepuppy.me/changelog/theme-studio/",
           "changefreq": "monthly",
           "priority": "0.65",
           "images": 0

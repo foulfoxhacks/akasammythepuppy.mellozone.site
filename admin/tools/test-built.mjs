@@ -13,6 +13,8 @@ import { createRequire } from 'node:module';
 import { encodeIdentity } from '../src/lib/identity.js';
 import { enqueueEvent, jobFailure } from '../../astro/worker/src/automation-events.js';
 import { jpeg, png, svg, webp } from '../../astro/tools/lib/media-fixtures.mjs';
+import { checkTheme as checkSiteTheme, cleanOverrides as cleanThemeOverrides } from '../../astro/worker/src/theme-studio.js';
+const themeManifest = JSON.parse(await fs.readFile(new URL('../../astro/src/data/theme-manifest.json', import.meta.url), 'utf8'));
 
 const root = path.resolve(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
@@ -116,6 +118,9 @@ let securityRun = { message: 'The watch is running. Reload in a minute for the n
 // The sign-in step (astro/worker/src/admin-mfa.js), as the backend's /mfa routes report it.
 let mfa = { required: false, switchedOff: false, broken: false, totp: null, passkeys: [], backupLeft: 0 };
 let mfaStale = false;
+// Theme Studio (astro/worker/src/theme-studio.js): the saved colours, and what was committed.
+let themeSaved = { dark: {}, light: {}, contrast: {} };
+const themeCommits = [];
 // How /notify/clear answers: false makes it fail, as when the site Worker can't be asked.
 let notifyClears = true;
 const noticeFixtures = () => [
@@ -291,6 +296,15 @@ async function site(request) {
   if (route === 'POST /notify/clear') return notifyClears ? answer({ ok: true }) : new WorkerResponse('down', { status: 500 });
   if (route === 'GET /security') return answer({ report: securityReport });
   if (route === 'GET /mfa') return answer(mfa);
+  if (route === 'GET /theme') return answer({ overrides: themeSaved, manifest: themeManifest, ...checkSiteTheme(themeManifest, themeSaved) });
+  if (route === 'POST /theme/save') {
+    const overrides = cleanThemeOverrides(body.overrides);
+    const checked = checkSiteTheme(themeManifest, overrides);
+    if (checked.errors.length) return answer({ error: 'contrast', errors: checked.errors, text: checked.errors[0] }, 400);
+    themeSaved = overrides;
+    themeCommits.push(overrides);
+    return answer({ ok: true, commit: 'abc123', count: Object.values(overrides).reduce((n, tokens) => n + Object.keys(tokens).length, 0) });
+  }
   if (route.startsWith('POST /mfa/') && mfaStale) return answer({ error: 'stale_sign_in' }, 403);
   if (route === 'POST /mfa/totp/start') return answer({ secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', uri: 'otpauth://totp/Sammy%20admin%3Afoulfoxhacks?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Sammy%20admin' });
   if (route === 'POST /mfa/totp/confirm') {
@@ -2340,6 +2354,63 @@ test('a backend refusal code or a site Worker error is never shown as the reason
   assert.match(text, /The site Worker couldn’t be reached, so nothing changed/);
   const integration = await post('/admin/integrations', { do: 'site-off', platform: 'bluesky', _csrf: ME().csrf }, ME(), { cookie: 'other=1' });
   assert.doesNotMatch(await integration.text(), /signed_out/);
+});
+
+test('Theme Studio shows every theme’s colours, checks contrast before saving, and commits only what differs from the design', async () => {
+  themeSaved = { dark: {}, light: {}, contrast: {} };
+  themeCommits.length = 0;
+  const page = await get('/admin/settings/theme');
+  assert.equal(page.status, 200);
+  let html = await page.text();
+  assert.equal(html.match(/<h1[\s>]/g)?.length, 1);
+  assert.match(html, /Dark \(the design\)/);
+  assert.match(html, /High contrast/);
+  assert.match(html, /Inner pages/);
+  assert.match(html, /name="c:dark:--text"/);
+  assert.match(html, /name="c:light:\.inner-page --text"/);
+  assert.match(html, /All \d+ pairs pass/);
+  assert.doesNotMatch(html, / style="| on[a-z]+="/, 'no inline styles or handlers (AGENTS rule 28)');
+  assert.match(html, /href="\/admin\/settings\/theme"/, 'in the console’s navigation');
+
+  // Every field as the page drew it, so a post changes only what a test sets.
+  const fields = Object.fromEntries([...html.matchAll(/name="(c:[^"]+)" value="([^"]*)"/g)].map(([, name, value]) => [name, value.replaceAll('&amp;', '&')]));
+  assert.ok(Object.keys(fields).length > 60);
+
+  const failing = await post('/admin/settings/theme', { ...fields, 'c:dark:--text': '#202020', do: 'check', _csrf: ME().csrf });
+  assert.equal(failing.status, 400);
+  html = await failing.text();
+  assert.match(html, /fail a contrast check/);
+  assert.match(html, /Body text on the page would be 1\.\d+:1/);
+  assert.match(html, /unsaved colours/);
+  assert.equal(themeCommits.length, 0);
+
+  const refused = await post('/admin/settings/theme', { ...fields, 'c:dark:--text': '#202020', do: 'save', _csrf: ME().csrf });
+  assert.equal(refused.status, 400, 'the backend refuses it too');
+  assert.equal(themeCommits.length, 0);
+
+  const checked = await post('/admin/settings/theme', { ...fields, 'c:dark:--text': '#ffffff', do: 'check', _csrf: ME().csrf });
+  assert.equal(checked.status, 200);
+  assert.match(await checked.text(), /Every contrast pair passes\. Nothing is saved/);
+  assert.equal(themeCommits.length, 0, 'checking saves nothing');
+
+  const saved = await post('/admin/settings/theme', { ...fields, 'c:dark:--text': '#ffffff', 'c:light:--display-accent': '#7a4409', do: 'save', _csrf: ME().csrf });
+  assert.equal(saved.status, 200);
+  html = await saved.text();
+  assert.match(html, /Saved\. 2 colours differ from the design\. The site rebuilds/);
+  assert.deepEqual(themeCommits.at(-1), { dark: { '--text': '#ffffff' }, light: { '--display-accent': '#7a4409' }, contrast: {} });
+  assert.match(html, /changed<\/span>/);
+  const audit = await db.prepare("SELECT detail FROM audit_log WHERE action = 'theme.update' ORDER BY id DESC LIMIT 1").first();
+  assert.match(audit.detail, /"changed":2/);
+
+  const reset = await post('/admin/settings/theme', { do: 'reset', theme: 'dark', 'c:light:--display-accent': '#7a4409', _csrf: ME().csrf });
+  assert.equal(reset.status, 200);
+  assert.deepEqual(themeCommits.at(-1), { dark: {}, light: { '--display-accent': '#7a4409' }, contrast: {} }, 'reset keeps the other themes');
+
+  const garbage = await post('/admin/settings/theme', { ...fields, 'c:dark:--muted': 'url(evil)', do: 'save', _csrf: ME().csrf });
+  assert.equal(garbage.status, 400);
+  assert.match(await garbage.text(), /isn’t a colour/);
+  assert.equal((await post('/admin/settings/theme', { do: 'save', _csrf: 'stolen' })).status, 403);
+  themeSaved = { dark: {}, light: {}, contrast: {} };
 });
 
 test('Security sets up the sign-in step through the backend: a key once, codes once, a fresh sign-in for every change', async () => {

@@ -67,6 +67,8 @@ import {
   authenticationOptions, factorSummary, newBackupCodes, newTotpSecret, otpauthUri, readFactors, registrationOptions, relyingParty,
   stepRequired, useBackupCode, verifyAuthentication, verifyRegistration, verifyTotp, writeFactors
 } from './admin-mfa.js';
+import { THEME_FILE, checkTheme, cleanOverrides, serializeTheme } from './theme-studio.js';
+import themeManifest from '../../src/data/theme-manifest.json' with { type: 'json' };
 
 const SESSION_COOKIE = 'admin_session';
 const STATE_COOKIE = 'admin_oauth_state';
@@ -1170,6 +1172,39 @@ async function publishMenu(env, session, body) {
   return [{ok: true, commit: written.commit}, 200];
 }
 
+// ---------------------------------------------------------------------------- Theme Studio
+
+/** The saved Theme Studio colours on main (theme-studio.js), with the designed values beside them. */
+async function openTheme(env, session) {
+  const token = await sessionGithubToken(env, session);
+  if (!token) return [{error: 'no_token', text: 'This session can’t read the theme yet. Sign out and sign in again with GitHub.'}, 403];
+  const file = await readRecordFile(token, THEME_FILE);
+  if (file.error) return [{error: file.error, text: file.text}, 502];
+  let overrides;
+  try { overrides = cleanOverrides(JSON.parse(file.text)); } catch { return [{error: 'unreadable', text: 'theme-tokens.json on main isn’t valid JSON. Fix it in the repository, or save here to replace it.'}, 409]; }
+  return [{overrides, manifest: themeManifest, ...checkTheme(themeManifest, overrides)}, 200];
+}
+
+/** Commits a set of Theme Studio colours after checking every contrast pair again here. */
+async function saveTheme(env, session, body) {
+  const overrides = cleanOverrides(body.overrides);
+  const raw = body.overrides && typeof body.overrides === 'object' ? body.overrides : {};
+  const dropped = Object.values(raw).reduce((n, tokens) => n + Object.keys(tokens ?? {}).length, 0) - Object.values(overrides).reduce((n, tokens) => n + Object.keys(tokens).length, 0);
+  if (dropped > 0) return [{error: 'invalid', text: 'A colour wasn’t in a form the studio saves. Use #rrggbb.'}, 400];
+  const checked = checkTheme(themeManifest, overrides);
+  if (checked.errors.length) return [{error: 'contrast', errors: checked.errors, text: checked.errors[0]}, 400];
+  const token = await sessionGithubToken(env, session);
+  if (!token) return [{error: 'no_token', text: 'This session can’t publish yet. Sign out and sign in again with GitHub.'}, 403];
+  const current = await readRecordFile(token, THEME_FILE);
+  if (current.error) return [{error: current.error, text: current.text}, 502];
+  const text = serializeTheme(overrides);
+  if (text === current.text) return [{ok: true, commit: null, unchanged: true}, 200];
+  const count = Object.values(overrides).reduce((n, tokens) => n + Object.keys(tokens).length, 0);
+  const written = await writeRecordFile(token, THEME_FILE, text, {sha: current.sha, message: `Update the site's theme colours from the admin panel\n\n${count} ${count === 1 ? 'colour differs' : 'colours differ'} from the design; every contrast pair passes.`});
+  if (written.error) return [{error: written.error, text: written.text}, written.error === 'conflict' ? 409 : 502];
+  return [{ok: true, commit: written.commit, count}, 200];
+}
+
 // ---------------------------------------------------------------------------- core records
 
 // Identity, accounts, milestones, projects and releases (records.js): JSON files read and committed with the
@@ -1584,6 +1619,8 @@ export async function backendRequest(request, env) {
   if (path === '/content/bulk' && isPost) return json(...await bulkForConsole(env, session, body));
   if (path === '/taxonomy/merge' && isPost) return json(...await mergeCategory(env, session, body));
   if (path === '/menu/publish' && isPost) return json(...await publishMenu(env, session, body));
+  if (path === '/theme' && !isPost) return json(...await openTheme(env, session));
+  if (path === '/theme/save' && isPost) return json(...await saveTheme(env, session, body));
   // Cloudflare Web Analytics (web-analytics.js): figures, or which keys are missing. Never a key.
   if (path === '/analytics' && !isPost) {
     const {configured, missing, report, error} = await webAnalyticsReport(env, {days: Number(url.searchParams.get('days')) || 7});

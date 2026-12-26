@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T20:19:50.573Z",
+  "generatedAt": "2026-12-26T23:21:27.799Z",
   "polledAt": "2026-12-26",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5m7vrctti2r",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "if you want somewhere chill to hang out over the holidays, the Mello Zone discord is open: vrc…",
+      "text": "if you want somewhere chill to hang out over the holidays, the Mello Zone discord is open: vrchat meetups, memes, and a very friendly pack 💗 https://discord.gg/9F5WjyaArC #furry #FurrySky #MelloZone",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5m7vrctti2r",
+      "published": "2026-12-26T23:04:38.784Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5lvqwgsdd2z",
       "platform": "bluesky",
@@ -197,20 +211,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: finally on time for a trend 😳🐾 sammy does interruptor #furry #vrcfurry #VRChat #mmd #interrupt…"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ghimj27k2c",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "#hypno #vrchat #shader #winterpaw @juliawinterpaw.bsky.social thank you so much for the new re…",
-      "text": "#hypno #vrchat #shader #winterpaw @juliawinterpaw.bsky.social thank you so much for the new release. it gives dante vibes but is cool as hell, for yall im showcasing what i did with my remodel.",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ghimj27k2c",
-      "published": "2026-12-24T16:04:36.030Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-429fa1e6887d06b001.webp",
-      "imageWidth": 1000,
-      "imageHeight": 500,
-      "imageAlt": "Bluesky preview: #hypno #vrchat #shader #winterpaw @juliawinterpaw.bsky.social thank you so much for the new re…"
     },
     {
       "id": "lSIxHm4ZuWM",

@@ -116,6 +116,15 @@ export function deriveChromeCss(source) {
     for (let parent = atRule; parent && parent.type === 'atrule'; parent = parent.parent) node = parent.clone({ nodes: [node] });
     pins.push(node);
   }
+  // The wall takes the inner pages' palette (the .inner-page token overrides: orange, not the
+  // :root pink), so it looks the same on the home page as on every other page.
+  const innerTokens = new Map();
+  root.walkRules((rule) => {
+    if (rule.selector.trim() !== '.inner-page' || rule.parent?.type !== 'root') return;
+    rule.walkDecls(/^--/, (decl) => innerTokens.set(decl.prop, decl.value));
+  });
+  const wallTokens = [...innerTokens].filter(([prop]) => pinned.has(prop));
+  if (wallTokens.length) pins.push(postcss.rule({ selector: '.age-gate', nodes: wallTokens.map(([prop, value]) => postcss.decl({ prop, value })) }));
   out.prepend(...pins);
   out.prepend(postcss.comment({ text: ' Generated from src/styles/site-v18.css by tools/derive-chrome-css.mjs. Do not edit. ' }));
   return out.toString();

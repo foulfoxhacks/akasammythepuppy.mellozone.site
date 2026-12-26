@@ -77,6 +77,7 @@ test('the derived header and footer styles carry the inner-page design to any pa
   for (const token of ['--pink', '--muted', '--bg-deep']) {
     assert.match(css, new RegExp(`\\.age-gate\\s*\\{[^}]*${token}:`), `${token} is pinned for the wall`);
   }
+  assert.match(css, /\n\.age-gate \{[^}]*--pink: #e75f12/, 'the wall uses the inner pages’ orange');
 });
 
 // The display stylesheet is src/styles/site-display.css plus the light and high-contrast themes

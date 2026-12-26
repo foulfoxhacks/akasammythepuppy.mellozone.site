@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T17:18:27.534Z",
+  "generatedAt": "2026-12-26T20:19:50.573Z",
   "polledAt": "2026-12-26",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5lvqwgsdd2z",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "saturday vrchat plans: find a cozy world, sit down, and absolutely not get up for 3 hours.",
+      "text": "saturday vrchat plans: find a cozy world, sit down, and absolutely not get up for 3 hours. who's joining? 🐾 #furry #FurrySky #VRChat",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5lvqwgsdd2z",
+      "published": "2026-12-26T20:03:01.352Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5llkwtoki2g",
       "platform": "bluesky",
@@ -197,20 +211,6 @@
       "imageWidth": 1000,
       "imageHeight": 500,
       "imageAlt": "Bluesky preview: #hypno #vrchat #shader #winterpaw @juliawinterpaw.bsky.social thank you so much for the new re…"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5gczgzwi22j",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "#vrchat #femboy",
-      "text": "#vrchat #femboy",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5gczgzwi22j",
-      "published": "2026-12-24T14:44:32.019Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-5173d466a0d3aee539.webp",
-      "imageWidth": 1000,
-      "imageHeight": 508,
-      "imageAlt": "Bluesky preview: #vrchat #femboy"
     },
     {
       "id": "lSIxHm4ZuWM",

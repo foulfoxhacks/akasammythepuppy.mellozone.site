@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T02:08:54.168Z",
+  "generatedAt": "2026-12-26T03:09:41.155Z",
   "polledAt": "2026-12-26",
   "itemCount": 16,
   "sources": {
@@ -37,6 +37,20 @@
   },
   "items": [
     {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5k22htmbc2q",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "6 hours of mirror dwelling.",
+      "text": "6 hours of mirror dwelling. one frying pan. \"i'm okay.\" (he wasn't okay) 🦊🍳 Rendered in Blender with my VRChat avatar #vrchat #furry #furryart #blender #b3d",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5k22htmbc2q",
+      "published": "2026-12-26T02:14:41.697Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-7059820c2a11037677.jpg",
+      "imageWidth": 1080,
+      "imageHeight": 1920,
+      "imageAlt": "Bluesky preview: 6 hours of mirror dwelling."
+    },
+    {
       "id": "Alfo961n8z0",
       "platform": "youtube",
       "kind": "video",
@@ -56,7 +70,7 @@
       "platform": "tiktok",
       "kind": "video",
       "title": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to t…",
-      "text": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to touch grass 🍳💫 in fact, he wasn't okay #vrchat #vrchatfurry #furry #fursona #mirrordweller #furrytiktok #blender #3danimation #relatable #comedy",
+      "text": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to touch grass 🍳💫 in fact, he wasn't okay #vrchat #vrchatfurry #mirrordweller #furrytiktok #comedy",
       "url": "https://www.tiktok.com/@akasammythepuppy/video/7723427737829985550?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
       "published": "2026-12-26T02:04:25.000Z",
       "duration": 13,
@@ -191,20 +205,6 @@
       "imageWidth": 450,
       "imageHeight": 1000,
       "imageAlt": "Bluesky preview: Hanging over on tiktok wanted to invite y'all: tiktok.com/@akasammythe..."
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n4nmlyj7x22r",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "I want a hamburger please sir… A HAMBURGER!",
-      "text": "I want a hamburger please sir… A HAMBURGER! 🍔😭 #vrchat #furry #hamburger #skits #meme",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n4nmlyj7x22r",
-      "published": "2026-12-14T18:59:24.547Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-4230ee5a0fd9b0a806.jpg",
-      "imageWidth": 720,
-      "imageHeight": 1280,
-      "imageAlt": "Bluesky preview: I want a hamburger please sir… A HAMBURGER!"
     },
     {
       "id": "lSIxHm4ZuWM",

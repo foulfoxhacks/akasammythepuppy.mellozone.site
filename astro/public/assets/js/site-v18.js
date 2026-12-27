@@ -869,13 +869,22 @@
       let queued = false;
       const place = () => {
         queued = false;
+        // Mobile uses the collapsed header; measuring the hidden desktop link groups forces
+        // layout during startup for no benefit. Clear desktop state when crossing the breakpoint.
+        if (!wide.matches) {
+          navHeader.removeAttribute('data-nav-centered');
+          navHeader.style.removeProperty('--header-tools-width');
+          return;
+        }
         const width = (element) => element.getBoundingClientRect().width;
         const badge = navHeader.querySelector('.live-badge:not([hidden])');
         const gap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5;
-        const side = Math.max(width(groupStart), width(groupEnd) + width(tools) + (badge ? width(badge) : 0) + gap);
-        const fits = wide.matches && width(brand) + 2 * (side + gap) <= inner.clientWidth;
-        navHeader.style.setProperty('--header-tools-width', `${Math.ceil(width(tools))}px`);
-        navHeader.toggleAttribute('data-nav-centered', fits);
+        const toolsWidth = width(tools);
+        const side = Math.max(width(groupStart), width(groupEnd) + toolsWidth + (badge ? width(badge) : 0) + gap);
+        const fits = width(brand) + 2 * (side + gap) <= inner.clientWidth;
+        const value = `${Math.ceil(toolsWidth)}px`;
+        if (navHeader.style.getPropertyValue('--header-tools-width') !== value) navHeader.style.setProperty('--header-tools-width', value);
+        if (navHeader.hasAttribute('data-nav-centered') !== fits) navHeader.toggleAttribute('data-nav-centered', fits);
       };
       const queue = () => { if (!queued) { queued = true; requestAnimationFrame(place); } };
       const observer = new ResizeObserver(queue);

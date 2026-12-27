@@ -90,3 +90,23 @@ test('every image has its size, so nothing shifts while it loads, and none is ov
   }
   assert.deepEqual([...new Set(problems)], []);
 });
+
+test('home responsive images are local, match preload selection, and stay below the previous transfer sizes', async () => {
+  const html = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
+  const mobile = '/assets/images/scene-hero-portrait-opt-600.webp';
+  const desktop = '/assets/images/sammy-hero-opt-1800.webp';
+  for (const src of [mobile, desktop]) {
+    assert.ok([...html.matchAll(/<link\b[^>]*>/gi)].some(([tag]) => tag.includes('preload') && tag.includes(src)), `preload: ${src}`);
+    assert.ok([...html.matchAll(/<source\b[^>]*>/gi)].some(([tag]) => tag.includes(src)), `picture: ${src}`);
+  }
+  for (const [src, budget] of [
+    [mobile, 60000], [desktop, 95000],
+    ['/assets/images/scene-about-opt-420.webp', 40000],
+    ['/assets/images/scene-about-opt-600.webp', 60000],
+    ['/assets/images/scene-about-opt-756.webp', 86000]
+  ]) {
+    const bytes = (await fs.stat(path.join(dist, src))).size;
+    assert.ok(bytes > 0 && bytes <= budget, `${src}: ${bytes} bytes, limit ${budget}`);
+    assert.ok(html.includes(src), `missing source ${src}`);
+  }
+});

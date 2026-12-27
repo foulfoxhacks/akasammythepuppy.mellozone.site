@@ -62,6 +62,48 @@ try {
     }
   }
 
+  // A narrow viewport must never measure hidden desktop nav groups; crossing the breakpoint
+  // in either direction must restore or clear the desktop layout state.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', extraHTTPHeaders: { DNT: '1' } });
+    const page = await context.newPage();
+    await page.goto(new URL('/', base).href, { waitUntil: 'load' });
+    const header = page.locator('.site-header');
+    const desktopWidth = () => header.evaluate((el) => el.style.getPropertyValue('--header-tools-width'));
+    ok(await desktopWidth() === '', 'Mobile must not set a desktop header width');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForFunction(() => !!document.querySelector('.site-header').style.getPropertyValue('--header-tools-width'));
+    ok(await desktopWidth() !== '', 'Desktop header measurement resumes after resize');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => !document.querySelector('.site-header').style.getPropertyValue('--header-tools-width'));
+    ok(await header.getAttribute('data-nav-centered') === null, 'Mobile clears desktop centering state');
+    await context.close();
+  }
+
+  // The unsolicited consent bar is non-modal and must not trap keyboard users. Preferences
+  // still has modal semantics, and declining cookies does not change the site’s privacy policy.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto(new URL('/', base).href, { waitUntil: 'load' });
+    const bar = page.locator('#cc-main .cm');
+    await bar.waitFor({ state: 'visible' });
+    ok(await bar.getAttribute('aria-modal') === 'false', 'Consent bar is non-modal');
+    const focusable = bar.locator('a[href], button:not([disabled])');
+    await focusable.last().focus();
+    await page.keyboard.press('Tab');
+    ok(await bar.evaluate((el) => !el.contains(document.activeElement)), 'Tab leaves the end of the consent bar');
+    await focusable.first().focus();
+    await page.keyboard.press('Shift+Tab');
+    ok(await bar.evaluate((el) => !el.contains(document.activeElement)), 'Shift+Tab leaves the start of the consent bar');
+    await bar.getByRole('button', { name: 'Choose', exact: true }).click();
+    const preferences = page.locator('#cc-main .pm');
+    await preferences.waitFor({ state: 'visible' });
+    ok(await preferences.getAttribute('aria-modal') === 'true', 'Preferences remains modal');
+    await preferences.getByRole('button', { name: 'Reject all', exact: true }).click();
+    await context.close();
+  }
+
   // The corner buttons wait for the cookie choice, so answer it, then look at the end of the page.
   for (const route of ['/', '/connect/']) {
     const context = await browser.newContext({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });

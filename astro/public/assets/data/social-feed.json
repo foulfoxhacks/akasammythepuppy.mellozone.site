@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T23:21:27.799Z",
+  "generatedAt": "2026-12-27T02:22:06.328Z",
   "polledAt": "2026-12-27",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5mjrqbiyi2p",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "saturday night check-in: how much sleep is puppy getting tonight?",
+      "text": "saturday night check-in: how much sleep is puppy getting tonight? (wrong answer: enough) 🌙 #furry #FurrySky #pup",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5mjrqbiyi2p",
+      "published": "2026-12-27T02:01:23.648Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5m7vrctti2r",
       "platform": "bluesky",
@@ -183,20 +197,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: my vrchat avatar does the interloper trend ✨#shorts #vrchat #interloper #furry #blender3d"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5hcshn7dc2t",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "finally on time for a trend 😳🐾 sammy does interruptor #furry #vrcfurry #VRChat #mmd #interrupt…",
-      "text": "finally on time for a trend 😳🐾 sammy does interruptor #furry #vrcfurry #VRChat #mmd #interruptor",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5hcshn7dc2t",
-      "published": "2026-12-25T00:13:17.513Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-912713d092397a66cf.jpg",
-      "imageWidth": 1080,
-      "imageHeight": 1920,
-      "imageAlt": "Bluesky preview: finally on time for a trend 😳🐾 sammy does interruptor #furry #vrcfurry #VRChat #mmd #interrupt…"
     },
     {
       "id": "7723026892906908942",

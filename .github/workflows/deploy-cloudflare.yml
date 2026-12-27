@@ -96,7 +96,12 @@ jobs:
             exit 1
           fi
 
-          count="$(grep -Fc 'Content-Signal: search=yes,ai-train=no,use=reference' "$policy_file" || true)"
+          count="$(grep -Fxc 'Content-Signal: search=yes,ai-train=no' "$policy_file" || true)"
+
+          if [ "$(grep -c '^Content-Signal:' "$policy_file" || true)" -ne "$count" ]; then
+            echo "::error::Unexpected active Content-Signal directive."
+            exit 1
+          fi
 
           # Five groups carry the signal: AI search, link previews, SEO tools, the wildcard and (since
           # 2026-11-26) the training and bulk-dataset crawlers, which a named group doesn't inherit.

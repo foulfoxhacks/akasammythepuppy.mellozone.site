@@ -123,7 +123,8 @@ test('every reviewed tool has its own page, a software entity, install answer an
 test("robots.txt carries the creator site's crawler policy with this site's host and sitemap", () => {
   const robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
   const source = readFileSync(new URL('../../astro/public/robots.txt', import.meta.url), 'utf8');
-  assert.match(robots, /^User-agent: \*\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: \/$/m);
+  assert.match(robots, /^User-agent: \*\nContent-Signal: search=yes,ai-train=no\nAllow: \/$/m);
+  assert.doesNotMatch(robots, /^Content-Signal:.*\buse=/m);
   assert.equal((robots.match(/^Content-Signal: /gm) ?? []).length, (source.match(/^Content-Signal: /gm) ?? []).length, 'every Content-Signal group carried over');
   assert.equal((robots.match(/^User-agent: /gm) ?? []).length, (source.match(/^User-agent: /gm) ?? []).length, 'every named crawler carried over');
   assert.deepEqual(robots.match(/^Sitemap: .+$/gm), [`Sitemap: ${SITE}/sitemap.xml`], "only this site's sitemap");

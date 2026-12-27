@@ -5,7 +5,7 @@
 - Public live samples returned 200 but lacked ETag and Last-Modified. Added content-derived ETag fallback and build-time static Last-Modified (dynamic feed/settings representations retain revision-specific ETags only). Revalidation checks cover fresh GET/HEAD, 304 and precedence.
 - Consolidated two high-confidence expanded caption matches with permanent redirects, and preserve uncertainty rather than merging videos on topics alone. Thumbnail alt labels use the creator caption; curated video eligibility remains unchanged. Tests enforce all eligible watch pages in the video sitemap, and report the uncurated archive/missing thumbnails separately.
 - IndexNow now persists a complete prior sitemap inventory, queues removal events, and retains them through rate limits or incomplete reads. Deployment script compares preceding sitemap when available, batches up to 100 and accepts removed URLs. Dry-run and queue regressions added. Existing robots training restriction and search allowance retained, nonstandard use token removed. /en/ redirects to root.
-- Validation pending full CI; no live deployment or search index claims made.
+- First CI run correctly failed on the old exact Content-Signal assertion in the creator workflow and developer built-site tests. Updated both to require exactly the new policy rather than allowing the old token; full CI rerun required. No live deployment or search index claims made.
 
 ## Search inventory and selected video watch pages — 2026-12-27
 

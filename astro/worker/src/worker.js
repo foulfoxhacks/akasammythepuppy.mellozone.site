@@ -9,6 +9,7 @@ import { feedResponse } from './feeds.js';
 import { mergePlans, serveFeedPage } from './feed-pages.js';
 import { readSettings, settingsPagePlan } from './site-settings.js';
 import { MOVED_PATHS, isIndexablePath, movedTarget } from './site-paths.js';
+import { archiveNoindex } from '../../src/lib/search-inventory.mjs';
 import { managedRedirect } from './redirects.js';
 import { hasSitePass, isMaintainedPath, maintenanceActive, maintenanceNoticePlan, maintenanceResponse } from './maintenance.js';
 import { reportRequest } from './report.js';
@@ -278,7 +279,7 @@ function applyPageHeaders(response, pathname) {
   // 304 confirms a cached representation; it is not an error or a redirect.
   // Its headers update the cached 200 response, so never change it to noindex.
   // Content-Type is optional on 304, hence the explicit canonical-path check.
-  const revalidatedPage = response.status === 304 && canonicalPage;
+  const revalidatedPage = response.status === 304 && (canonicalPage || archiveNoindex(pathname));
   const vary = new Set(
     (headers.get('Vary') || '')
       .split(',')

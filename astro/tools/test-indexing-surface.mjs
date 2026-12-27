@@ -15,6 +15,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { indexingSurface, readSnapshot, diffSurface } from './indexing-surface.mjs';
+import { archiveNoindex, archiveRobots } from '../src/lib/search-inventory.mjs';
+import fs from 'node:fs/promises';
 
 const snapshot = await readSnapshot();
 const { surface } = await indexingSurface();
@@ -79,11 +81,12 @@ test('every crawler signal matches the committed snapshot', () => {
 const canonicalRoutes = Object.entries(surface.routes).filter(([route]) => route.endsWith('/'));
 const legacyStubs = Object.entries(surface.routes).filter(([route]) => /^\/[a-z-]+\.html$/.test(route));
 
-test('every canonical page declares index and a self-canonical', () => {
+test('every public page declares the expected indexing policy and a self-canonical', () => {
   assert.ok(canonicalRoutes.length > 20, `only ${canonicalRoutes.length} canonical routes found`);
   const problems = [];
   for (const [route, page] of canonicalRoutes) {
-    if (!/(^|[,\s])index\b/.test(page.robots || '')) problems.push(`${route}: robots "${page.robots}"`);
+    if (page.robots !== archiveRobots(route)) problems.push(`${route}: robots "${page.robots}"`);
+    if (page.googlebot !== page.robots || page.bingbot !== page.robots) problems.push(`${route}: crawler metas disagree`);
     if (!page.canonical.some((href) => href.endsWith(route))) problems.push(`${route}: canonical ${page.canonical.join(', ') || '(none)'}`);
     if (page.h1Count !== 1) problems.push(`${route}: ${page.h1Count} H1 elements`);
   }
@@ -112,4 +115,18 @@ test('the Worker still sends an indexable HTTP robots directive', () => {
 test('no discovery resource is missing', () => {
   const missing = Object.entries(surface.discovery).filter(([, value]) => value === 'MISSING').map(([name]) => name);
   assert.deepEqual(missing, [], `discovery files absent from the build: ${missing.join(', ')}`);
+});
+
+test('archive policy, sitemap eligibility, and initially discoverable video players agree', async () => {
+  const sitemap = new Set(surface.sitemap.entries.map(entry => new URL(entry.loc).pathname));
+  for (const [route, page] of canonicalRoutes) {
+    if (!/^\/(?:changelog\/[^/]+|social\/videos\/[^/]+|social\/posts)\/$/.test(route)) continue;
+    assert.equal(sitemap.has(route), !archiveNoindex(route), route);
+    if (route.startsWith('/social/videos/')) {
+      const html = await fs.readFile(new URL('../dist' + route + 'index.html', import.meta.url), 'utf8');
+      const actual = /<iframe\b[^>]*\bsrc="https:\/\/www\.youtube-nocookie\.com\/embed\//i.test(html);
+      assert.equal(actual, !archiveNoindex(route), route + ': initial player');
+      if (actual) assert.match(html, /About this video/);
+    }
+  }
 });

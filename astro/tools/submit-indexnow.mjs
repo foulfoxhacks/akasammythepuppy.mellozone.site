@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import { toolFetch } from './lib/http.mjs';
+import { archiveNoindex } from '../src/lib/search-inventory.mjs';
 
 const BASE='https://akasammythepuppy.me';
 // The key whose file the site serves: public/2150d09272f847bba1debc471304f896.txt. IndexNow
@@ -119,6 +120,8 @@ for(const changedFile of changedFiles()){
   // refreshes, or live-status updates out to the whole site. The sitemap remains
   // the complete inventory; IndexNow is reserved for substantively changed URLs.
 }
+
+for(const url of urls) if(archiveNoindex(new URL(url).pathname)) urls.delete(url);
 
 if(!urls.size){
   console.log('[indexnow] no substantively changed canonical URLs');

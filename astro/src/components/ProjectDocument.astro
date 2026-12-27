@@ -3,6 +3,7 @@ import { LAYOUT_SAFETY_STYLE } from '../lib/layout-safety';
 import { DISPLAY_HEAD } from '../lib/display-preferences';
 import { renderSiteHeader, renderSiteFooter, SITE, AUTHOR } from '../lib/site-chrome';
 import { renderPageNext } from '../lib/page-flow';
+import { archiveRobots } from '../lib/search-inventory.mjs';
 // `records` is a page built from the core records (src/data/*.json, worker/src/records.js): its
 // stylesheet, share image and breadcrumb come from here instead of the projects defaults.
 // A records page may give its share image's size and description, and a parent page for the
@@ -16,7 +17,7 @@ const translated = path === '/projects/';
 // The hub and the media kit end with the shared "where next" links (src/lib/page-flow.ts);
 // project pages do not.
 const pageNext = !project ? renderPageNext(path) : '';
-const robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const robots = archiveRobots(path);
 const image = SITE + (project?.image || records?.image || (mediaKit ? '/assets/images/social/card-v9-media-kit.jpg' : '/assets/images/social/card-v9-projects.jpg'));
 const imageWidth = project?.imageWidth || records?.imageWidth || 1200;
 const imageHeight = project?.imageHeight || records?.imageHeight || 630;

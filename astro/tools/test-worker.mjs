@@ -216,6 +216,20 @@ const articlePage = await worker.fetch(new Request(`${SITE}/changelog/creator-si
 assert.equal(articlePage.status, 200);
 assert.equal(articlePage.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
 
+// Public archive pages remain live but are not independently indexed.
+for (const route of ['/social/posts/', '/changelog/crawler-report/', '/social/videos/video-2026-12-16/']) {
+  for (const method of ['GET', 'HEAD']) {
+    const fake = {ASSETS: {fetch: async () => new Response(method === 'HEAD' ? null : '<html></html>', {headers:{'content-type':'text/html'}})}};
+    const served = await worker.fetch(new Request(SITE + route, {method}), fake);
+    assert.equal(served.status, 200);
+    assert.equal(served.headers.get('x-robots-tag'), 'noindex, follow', route);
+    const cached = {ASSETS: {fetch: async () => new Response(null, {status:304, headers:{etag:'"cached"', 'x-robots-tag':'index, follow'}})}};
+    const revalidated = await worker.fetch(new Request(SITE + route, {method, headers:{'if-none-match':'"cached"'}}), cached);
+    assert.equal(revalidated.status, 304);
+    assert.equal(revalidated.headers.get('x-robots-tag'), 'noindex, follow', route);
+  }
+}
+
 // Use the actual release inventory so a new canonical page cannot silently
 // miss the Worker's indexable-path policy. Query strings must not change it.
 const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');

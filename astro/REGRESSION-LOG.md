@@ -1,5 +1,11 @@
 # Screaming Frog follow-up regression log
 
+## Search inventory and selected video watch pages — 2026-12-27
+
+- The read-only audit found the empty public posts archive indexable, and a disproportionate number of short maintenance and social-video URLs in the sitemap. Preserve every existing route, and curate standalone archive eligibility in `src/data/search-inventory.json`. The Worker, HTML templates and sitemap generator share the policy. Add regressions for GET, HEAD, conditional 304, sitemap exclusion and initial selected video player markup.
+- Selected public watch pages use a lazy privacy-enhanced YouTube frame without autoplay and provide context grounded in the original creator captions. Other third-party video embeds remain click-to-load. The privacy notice explicitly discloses the exception.
+- Validation pending CI. No search engine indexing outcome claimed.
+
 ## Birthday wall and restricted section layout — 2026-12-27
 
 - Reported from a phone: the birthday wall on the home page showed as plain, cramped text and controls, and the restricted section had the same problem.

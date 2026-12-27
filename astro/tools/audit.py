@@ -49,6 +49,16 @@ WORKER_CONTENT_LINKS = {f"/api/social-poller/content/{platform}" for platform in
 # public-routes test in tools/test-status-monitor.mjs. Exact paths only.
 WORKER_STATUS_LINKS = {"/status/", "/status/incidents/", "/status/maintenance/", "/status/methodology/"}
 ROBOTS = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+SEARCH_INVENTORY = json.loads((SOURCE / "src/data/search-inventory.json").read_text(encoding="utf-8"))
+
+def archive_noindex(route):
+    if route == "/social/posts/":
+        return True
+    change = re.fullmatch(r"/changelog/([^/]+)/", route)
+    if change:
+        return change.group(1) not in SEARCH_INVENTORY["changelog"]
+    video = re.fullmatch(r"/social/videos/([^/]+)/", route)
+    return bool(video and video.group(1) not in SEARCH_INVENTORY["videos"])
 ROUTES = {
     "index.html": "/",
     "about/index.html": "/about/",
@@ -414,7 +424,7 @@ for relative, route in ROUTES.items():
     elif len({item.casefold() for item in page_keywords}) != len(page_keywords):
         errors.append(f"{relative}: meta keywords contain duplicates")
     for crawler_meta in ("robots", "googlebot", "bingbot"):
-        if meta(parser, "name", crawler_meta) != ROBOTS:
+        if meta(parser, "name", crawler_meta) != ("noindex, follow" if archive_noindex(route) else ROBOTS):
             errors.append(f"{relative}: incomplete {crawler_meta} meta")
     if canonical(parser) != [page_url]:
         errors.append(f"{relative}: canonical mismatch {canonical(parser)}")
@@ -847,7 +857,7 @@ try:
     tree = ET.parse(DIST / "sitemap.xml")
     namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     sitemap_urls = [node.text for node in tree.findall("s:url/s:loc", namespace)]
-    expected = [f"{BASE}{route}" for route in ROUTES.values()]
+    expected = [f"{BASE}{route}" for route in ROUTES.values() if not archive_noindex(route)]
     if set(sitemap_urls) != set(expected):
         errors.append(f"sitemap canonical inventory mismatch; missing={sorted(set(expected) - set(sitemap_urls))}, extra={sorted(set(sitemap_urls) - set(expected))}")
     if sitemap_urls[:len(SOURCES)] != expected[:len(SOURCES)]:

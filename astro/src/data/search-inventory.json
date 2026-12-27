@@ -1,0 +1,42 @@
+{
+  "changelog": [
+    "creator-site-foundation",
+    "creator-search-identity-and-indexing-governance",
+    "portfolio-creator-systems-and-professional-evidence",
+    "creator-page-redesign-and-local-social-feed",
+    "astro-and-cloudflare-worker-release",
+    "developer-project-reference-hub",
+    "furry-con-archives-redesign-case-study",
+    "permanent-press-page",
+    "engineering-audit-and-verification-recovery",
+    "rendering-resilience-and-build-rendered-social-feeds",
+    "seven-languages-and-footer"
+  ],
+  "videos": {
+    "pov-the-average-vrchat-mirror-dweller-meets-his": {
+      "context": "A VRChat furry comedy short about mirror dwelling, the familiar habit of spending time in front of a virtual mirror. The title frames it as a point-of-view joke about the average mirror dweller. This is part of Sammy’s short-form VRChat creator work.",
+      "related": "/work/",
+      "label": "Explore Sammy’s VRChat creator portfolio"
+    },
+    "my-vrchat-avatar-does-the-interloper-trend": {
+      "context": "Sammy’s VRChat avatar takes part in the Interloper trend. The original post identifies the clip with VRChat, furry and Blender 3D tags. It belongs to Sammy’s avatar and creator-video work rather than a general explanation of the trend.",
+      "related": "/avatars/",
+      "label": "Explore Sammy’s avatar work"
+    },
+    "i-want-a-hamburger-please-sir-a-hamburger": {
+      "context": "A furry VRChat comedy skit built around a request for a hamburger. Sammy’s original caption identifies it as a skit and meme, and this watch page brings the YouTube and TikTok versions together as one creator record.",
+      "related": "/work/",
+      "label": "Explore Sammy’s creator work"
+    },
+    "who-am-i-what-is-mello-zone": {
+      "context": "This creator introduction focuses on two questions: who Sammy is and what Mello Zone is. The accompanying caption identifies VRChat, the furry community and Discord. For the broader story behind the creator and community, explore Sammy’s biography and community leadership portfolio.",
+      "related": "/community/",
+      "label": "Read about Sammy’s Mello Zone community work"
+    },
+    "the-snack-that-merps-back-unexpectedly": {
+      "context": "A short-form furry comedy video identified in the original caption as VRChat and Protogen content. Its title plays on an unexpected response from a snack, and the post is part of Sammy’s creator-video archive. More of the creator’s VRChat and avatar work is collected in the portfolio.",
+      "related": "/work/",
+      "label": "Explore Sammy’s VRChat and avatar portfolio"
+    }
+  }
+}

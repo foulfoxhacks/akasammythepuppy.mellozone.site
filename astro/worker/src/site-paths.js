@@ -4,6 +4,7 @@
 // imports nothing but the language list, which has no imports of its own.
 
 import { localeOfPath } from '../../src/i18n/locales.mjs';
+import { archiveNoindex } from '../../src/lib/search-inventory.mjs';
 
 export const SITE_ORIGIN = 'https://akasammythepuppy.me';
 
@@ -24,6 +25,7 @@ for (const path of ['/trust/', '/stream-rules/', '/conduct/', '/mellozone/safety
 export const STATUS_PAGE = /^\/status\/(?:|incidents\/|maintenance\/|methodology\/|services\/[a-z0-9]+(?:-[a-z0-9]+)*\/|incidents\/[a-z0-9-]{8,90}\/)$/;
 
 export function isIndexablePath(pathname) {
+  if (archiveNoindex(pathname)) return false;
   if (STATUS_PAGE.test(pathname)) return true;
   // A translated page is indexable only once its language is marked indexed: until someone fluent
   // has read it, it is served noindex (src/i18n/locales.mjs).

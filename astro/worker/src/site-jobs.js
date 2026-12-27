@@ -53,6 +53,7 @@ import { runInboxRetention } from './forms.js';
 const INDEX_KEY = 'jobs:publish:index';
 const SENT_KEY = 'jobs:indexnow:sent';
 const PENDING_KEY = 'jobs:indexnow:pending';
+const INVENTORY_KEY = 'jobs:indexnow:inventory';
 // After IndexNow says 429 (too many requests), wait this long before sending again.
 const PAUSE_KEY = 'jobs:indexnow:paused-until';
 const RATE_LIMIT_PAUSE_MS = 24 * 3600000;
@@ -163,7 +164,10 @@ async function allSitemaps(env) {
     .filter((href) => href.startsWith(`${SITE}/`) && !/video-sitemap/.test(href))
     .map((href) => new URL(href).pathname);
   const paths = [...new Set(['/sitemap.xml', ...listed])].slice(0, 12);
-  return (await Promise.all(paths.map((pathname) => asset(env, pathname)))).join('\n');
+  const documents = await Promise.all(paths.map((pathname) => asset(env, pathname)));
+  // Never infer removals from an unavailable or malformed sitemap, or a missing robots file.
+  if (!robots.trim() || documents.some(xml => !/<urlset(?:\s|>)/.test(xml) || !/<\/urlset>/.test(xml)) || !sitemapPages(documents[0]).length) return '';
+  return documents.join('\n');
 }
 
 /** Queue recently changed pages, retaining unsent work through pauses and failures. */
@@ -178,23 +182,34 @@ export async function indexNowChanged(env, now = Date.now()) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid IndexNow queue state');
     return data;
   };
-  const [sent, previous] = await Promise.all([read(SENT_KEY), read(PENDING_KEY)]);
+  const [sent, previous, inventory] = await Promise.all([read(SENT_KEY), read(PENDING_KEY), read(INVENTORY_KEY)]);
   // Multiple sitemaps may repeat a URL. Keep its newest valid lastmod.
   const listed = new Map();
+  const current = {};
   for (const page of sitemapPages(sitemap)) {
+    current[page.loc] = true;
     if (!Number.isFinite(page.lastmod) || page.lastmod > now) continue;
     if (!listed.has(page.loc) || listed.get(page.loc) < page.lastmod) listed.set(page.loc, page.lastmod);
   }
   const pending = {...previous};
+  // A removed URL needs notification even if it is no longer indexable. A re-added
+  // URL cancels its tombstone. First complete read initializes the baseline only.
+  for (const loc of Object.keys(inventory)) if (!Object.hasOwn(current, loc)) pending[loc] = null;
+  for (const [loc, value] of Object.entries(pending)) {
+    if (value === null && Object.hasOwn(current, loc)) { delete pending[loc]; }
+    else if (value === null && Object.hasOwn(sent, loc) && sent[loc] === null && !Object.hasOwn(inventory, loc)) delete pending[loc];
+  }
   for (const [loc, lastmod] of listed) {
     if (sent[loc] === lastmod) delete pending[loc];
-    else if (lastmod >= now - 2 * 86400000 || Object.hasOwn(previous, loc)) pending[loc] = lastmod;
+    else if (lastmod >= now - 2 * 86400000 || Object.hasOwn(previous, loc) || (Object.keys(inventory).length > 0 && !Object.hasOwn(inventory, loc)) || (Object.hasOwn(sent, loc) && sent[loc] === null)) pending[loc] = lastmod;
   }
   // Save before network I/O; a 429, timeout or process failure must not lose the batch.
   if (JSON.stringify(pending) !== JSON.stringify(previous)) await env.FEEDS.put(PENDING_KEY, JSON.stringify(pending));
-  // Never submit a URL missing from the current sitemap. Preserve it in storage if a
-  // sitemap fetch was temporarily incomplete; a later successful read can reconcile it.
-  const queued = Object.entries(pending).filter(([loc, lastmod]) => listed.get(loc) === lastmod && sent[loc] !== lastmod);
+  // Persist the complete inventory after pending events, so a crash cannot lose a removal.
+  if (JSON.stringify(inventory) !== JSON.stringify(current)) await env.FEEDS.put(INVENTORY_KEY, JSON.stringify(current));
+  const queued = Object.entries(pending).filter(([loc, lastmod]) => lastmod === null
+    ? !Object.hasOwn(current, loc) && (!Object.hasOwn(sent, loc) || sent[loc] !== null)
+    : listed.get(loc) === lastmod && sent[loc] !== lastmod);
   const fresh = queued.slice(0, 100);
   if (!fresh.length) return 'No new changes to send.';
   const pausedUntil = Number(await env.FEEDS.get(PAUSE_KEY) ?? 0);

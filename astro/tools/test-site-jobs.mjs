@@ -193,7 +193,7 @@ test('GitHub refusing the App is a failed run with a plain reason, never a crede
 
 test('IndexNow gets each recently changed page once per lastmod', async () => {
   const now = Date.parse('2026-11-24T15:00:00Z');
-  let sitemap = `<urlset><url><loc>https://akasammythepuppy.me/</loc><lastmod>2026-11-24</lastmod></url><url><loc>https://akasammythepuppy.me/about/</lastmod><lastmod>2026-10-01</lastmod></url><url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-11-23</lastmod></url></urlset>`;
+  let sitemap = `<urlset><url><loc>https://akasammythepuppy.me/</loc><lastmod>2026-11-24</lastmod></url><url><loc>https://akasammythepuppy.me/about/</loc><lastmod>2026-10-01</lastmod></url><url><loc>https://akasammythepuppy.me/blog/</loc><lastmod>2026-11-23</lastmod></url></urlset>`;
   const german = '<urlset><url><loc>https://akasammythepuppy.me/de/</loc><lastmod>2026-11-24</lastmod></url></urlset>';
   const robots = ['User-agent: *', 'Sitemap: https://akasammythepuppy.me/sitemap.xml', 'Sitemap: https://akasammythepuppy.me/video-sitemap.xml',
     'Sitemap: https://akasammythepuppy.me/de/sitemap.xml', 'Sitemap: https://elsewhere.example/sitemap.xml', ''].join('\n');
@@ -235,7 +235,7 @@ test('IndexNow retains rate-limited URLs beyond the discovery window and dedupli
   const url = 'https://akasammythepuppy.me/about/';
   const entry = '<url><loc>' + url + '</loc><lastmod>2026-12-05T13:00:00Z</lastmod></url>';
   const sitemap = '<urlset>' + entry + entry + '</urlset>';
-  const env = {FEEDS:kv(), ASSETS:{fetch:async request => new Response(new URL(request.url).pathname === '/robots.txt' ? '' : sitemap)}};
+  const env = {FEEDS:kv(), ASSETS:{fetch:async request => new Response(new URL(request.url).pathname === '/robots.txt' ? 'User-agent: *\nSitemap: https://akasammythepuppy.me/sitemap.xml\n' : sitemap)}};
   let calls = 0;
   await withFetch(async (url, init) => {
     calls += 1;
@@ -674,4 +674,35 @@ test('Google calls never send redirect: error, which the Workers runtime refuses
       assert.match(before, /createFetch|guarded|fetcher\(env\)/, `${name} sends redirect: 'error' to plain fetch`);
     }
   }
+});
+
+
+test('IndexNow retains removed URLs across rate limits and refuses false removals when a sitemap fails', async () => {
+  const now = Date.parse('2026-12-27T12:00:00Z');
+  const entry = (path) => '<url><loc>https://akasammythepuppy.me'+path+'</loc><lastmod>2026-11-01</lastmod></url>';
+  let primary = '<urlset>'+entry('/')+entry('/retired/')+'</urlset>';
+  let translated = '<urlset>'+entry('/de/about/')+'</urlset>';
+  const env = {FEEDS:kv(), ASSETS:{fetch:async request => {
+    const path = new URL(request.url).pathname;
+    if(path==='/robots.txt') return new Response('Sitemap: https://akasammythepuppy.me/sitemap.xml\nSitemap: https://akasammythepuppy.me/de/sitemap.xml');
+    return new Response(path==='/sitemap.xml'?primary:translated);
+  }}};
+  let calls=0;
+  await withFetch(async (_url, options) => {
+    calls++;
+    assert.deepEqual(JSON.parse(options.body).urlList,['https://akasammythepuppy.me/retired/']);
+    return new Response(null,{status:calls===1?429:202});
+  },async()=>{
+    assert.equal(await indexNowChanged(env,now),'No new changes to send.');
+    primary = '<urlset>'+entry('/')+'</urlset>';
+    translated = '';
+    assert.match(await indexNowChanged(env,now+3600000),/couldn’t be read/);
+    assert.equal(calls,0);
+    translated = '<urlset>'+entry('/de/about/')+'</urlset>';
+    assert.match(await indexNowChanged(env,now+7200000),/HTTP 429/);
+    assert.match(await indexNowChanged(env,now+3*3600000),/asked for a pause/);
+    assert.match(await indexNowChanged(env,now+27*3600000),/Sent 1 page/);
+    assert.equal(await indexNowChanged(env,now+28*3600000),'No new changes to send.');
+    assert.equal(calls,2);
+  });
 });

@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { MOVED_PATHS } from '../worker/src/worker.js';
+import { archiveNoindex } from '../src/lib/search-inventory.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -26,7 +27,7 @@ for (const [from, to] of MOVED_PATHS) {
     // A guide that moved to the developer site is checked by that site's own build.
     if (to.startsWith('https://foulfoxhacks.dev/')) return;
     assert.ok(await built(to), `${to} is not in the build, so the redirect would land on a 404`);
-    assert.ok(sitemap.includes(`<loc>${SITE}${to}</loc>`), `${to} is missing from the sitemap`);
+    assert.equal(sitemap.includes(`<loc>${SITE}${to}</loc>`), !archiveNoindex(to), `${to} sitemap eligibility must match the curated archive policy`);
   });
 
   test(`${from} is no longer built or listed`, async () => {

@@ -64,7 +64,9 @@ const readData = async (name) => JSON.parse(await fs.readFile(path.join(ROOT, 's
 const accountsLastmod = [RECORDS_PUBLISHED, ...(await readData('accounts.json')).map((account) => account.verified).filter(Boolean)].sort().at(-1);
 const timelineDays = [...(await readData('milestones.json')).filter((item) => item.visibility === 'public' && item.precision === 'day').map((item) => item.date), ...projects.flatMap((project) => (project.releases ?? []).map((release) => release.date))];
 const timelineLastmod = [RECORDS_PUBLISHED, ...timelineDays].sort().at(-1);
-const videoArchive = curatedArchive(await readData('video-archive.json').catch(() => ({ videos: [] })));
+const fullVideoArchive = await readData('video-archive.json').catch(() => ({ videos: [] }));
+const videoArchive = curatedArchive(fullVideoArchive);
+console.log(`[video coverage] ${videoArchive.videos.length}/${fullVideoArchive.videos.length} archive videos eligible for the curated sitemap; ${fullVideoArchive.videos.filter(video=>!video.thumbnail).length} without thumbnails; non-curated pages remain public and noindex.`);
 const routes = [
   { loc: `${SITE}/blog/`, lastmod: entries.find((entry) => entry.section === 'blog')?.updated || fallbackDate, changefreq: 'weekly', priority: '0.75' },
   { loc: `${SITE}/changelog/`, lastmod: entries.find((entry) => entry.section === 'changelog')?.updated || fallbackDate, changefreq: 'monthly', priority: '0.70' },

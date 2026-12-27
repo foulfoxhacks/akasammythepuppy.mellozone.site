@@ -73,7 +73,53 @@ const CONDITIONAL_HEADERS = ['if-none-match', 'if-modified-since', 'if-match', '
 
 const matchesEtag = (header, etag) => (header || '').split(',')
   .map((value) => value.trim().replace(/^W\//, ''))
-  .some((value) => value === etag || value === '*');
+  .some((value) => value === etag.replace(/^W\//, '') || value === '*');
+
+// The asset layer normally supplies an ETag; if it does not, hash the actual built
+// bytes, not the route or feed alone. GET and HEAD use the same representation.
+async function builtTag(built) {
+  const provided = built.headers.get('etag');
+  if (provided) return provided;
+  const bytes = await built.clone().arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return '"' + [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('') + '"';
+}
+
+/** Validators for unmodified public HTML. Dynamic plans are handled separately. */
+export async function serveStaticPage(request, env) {
+  // Preserve the asset layer's special precondition/range handling.
+  if (['if-match', 'if-unmodified-since', 'if-range', 'range'].some(name => request.headers.has(name))) return env.ASSETS.fetch(request);
+  const headers = new Headers(request.headers);
+  for (const name of CONDITIONAL_HEADERS) headers.delete(name);
+  const built = await env.ASSETS.fetch(new Request(request.url, {method:'GET', headers}));
+  if (built.status !== 200 || !built.headers.get('content-type')?.toLowerCase().includes('text/html')) {
+    if (request.method !== 'HEAD') return built;
+    await built.body?.cancel();
+    return new Response(null, {status:built.status, headers:built.headers});
+  }
+  const responseHeaders = new Headers(built.headers);
+  const etag = await builtTag(built);
+  responseHeaders.set('etag', etag);
+  if (!responseHeaders.has('last-modified')) {
+    try {
+      const metadata = await env.ASSETS.fetch(new Request(new URL('/assets/data/build-validators.json', request.url)));
+      if (metadata.ok) {
+        const value = (await metadata.json()).lastModified;
+        if (typeof value === 'string' && Number.isFinite(Date.parse(value))) responseHeaders.set('last-modified', value);
+      }
+    } catch { /* No invented timestamps when build metadata is unavailable. */ }
+  }
+  // ETag takes precedence over a date validator. The date is only used for unchanged static HTML.
+  const inm = request.headers.get('if-none-match');
+  const ims = Date.parse(request.headers.get('if-modified-since') ?? '');
+  const modified = Date.parse(responseHeaders.get('last-modified') ?? '');
+  const unchanged = inm !== null ? matchesEtag(inm, etag) : Number.isFinite(ims) && Number.isFinite(modified) && ims >= modified;
+  if (unchanged || request.method === 'HEAD') {
+    await built.body?.cancel();
+    return new Response(null, {status:unchanged ? 304 : 200, headers:responseHeaders});
+  }
+  return new Response(built.body, {status:200, headers:responseHeaders});
+}
 
 /** Two plans as one: both sets of rewrites, and both tags in the ETag. */
 export function mergePlans(...plans) {
@@ -95,18 +141,22 @@ export async function serveFeedPage(request, env, pathname, extra = null) {
   // for the built version even though the feed inside it has moved on.
   const headers = new Headers(request.headers);
   for (const name of CONDITIONAL_HEADERS) headers.delete(name);
-  const built = await env.ASSETS.fetch(new Request(request.url, { method: request.method, headers }));
+  const built = await env.ASSETS.fetch(new Request(request.url, { method: 'GET', headers }));
   if (built.status !== 200 || !(built.headers.get('content-type') || '').toLowerCase().includes('text/html')) return built;
 
-  const etag = feedPageEtag(built.headers.get('etag'), plan.tag);
+  const etag = feedPageEtag(await builtTag(built), plan.tag);
   const responseHeaders = new Headers(built.headers);
   responseHeaders.set('etag', etag);
   responseHeaders.delete('content-length');
   responseHeaders.delete('last-modified');
   if (matchesEtag(request.headers.get('if-none-match'), etag)) {
+    await built.body?.cancel();
     return new Response(null, { status: 304, headers: responseHeaders });
   }
-  if (request.method === 'HEAD') return new Response(null, { status: 200, headers: responseHeaders });
+  if (request.method === 'HEAD') {
+    await built.body?.cancel();
+    return new Response(null, { status: 200, headers: responseHeaders });
+  }
   return renderFeedPage(new Response(built.body, { status: 200, headers: responseHeaders }), plan.rewrites);
 }
 

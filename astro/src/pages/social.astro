@@ -46,7 +46,7 @@ const entity = { '@type': 'ItemList', '@id': `${SITE}/social/#posts`, name: `${i
           {videos.map((video) => (
             <li>
               <a href={videoPath(video)}>
-                {video.thumbnail ? <img src={video.thumbnail} width={video.thumbnailWidth ?? undefined} height={video.thumbnailHeight ?? undefined} alt="" loading="lazy" decoding="async" /> : <span class="video-grid-blank" aria-hidden="true"></span>}
+                {video.thumbnail ? <img src={video.thumbnail} width={video.thumbnailWidth ?? undefined} height={video.thumbnailHeight ?? undefined} alt={`Thumbnail of ${videoTitle(video)}`} loading="lazy" decoding="async" /> : <span class="video-grid-blank" aria-hidden="true"></span>}
                 <span class="video-grid-title">{videoTitle(video)}</span>
                 <span class="sub"><time datetime={video.published}>{publishedDay(video.published)}</time> · {joinNames(platformsOf(video))}</span>
               </a>

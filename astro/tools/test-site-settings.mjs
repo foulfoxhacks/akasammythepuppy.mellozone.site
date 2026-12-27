@@ -4,10 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   AD_PLACES, DEFAULTS, adHtml, announcementHtml, readAds, readAnnouncement, readSettings, readVerification, safeLink, saveSetting, settingsPagePlan, verificationHtml
 } from '../worker/src/site-settings.js';
-import { mergePlans } from '../worker/src/feed-pages.js';
+import { mergePlans, serveStaticPage } from '../worker/src/feed-pages.js';
 import { guestbookRequest } from '../worker/src/guestbook.js';
 import { INDEXNOW_KEY, changedSince, submitChanged } from '../worker/src/indexnow.js';
 
@@ -232,4 +234,34 @@ test('manual IndexNow submissions honor and set the existing scheduled-job coold
     assert.match((await submitChanged(env,7,now+1000)).text,/Wait until/);
     assert.equal(calls,1);
   } finally {globalThis.fetch=previous;}
+});
+
+
+test('deployment IndexNow dry run permits more than ten changed URLs without network submission', () => {
+  const changed = Array.from({length:12},(_,i)=>'astro/src/content/blog/test-'+i+'.md').join(',');
+  const output = execFileSync(process.execPath,[fileURLToPath(new URL('./submit-indexnow.mjs',import.meta.url))],{
+    encoding:'utf8',env:{...process.env,INDEXNOW_CHANGED_FILES:changed,INDEXNOW_DRY_RUN:'1',INDEXNOW_FORCE_BASELINE:'0',INDEXNOW_BYPASS_PAUSE:'1'}
+  });
+  assert.match(output,/dry run 13 URL\(s\)/);
+  assert.match(output,/\/blog\/test-11\//);
+});
+test('static HTML fallback ETag hashes bytes and honors conditional GET and HEAD', async () => {
+  let html = '<html>first</html>';
+  const env={ASSETS:{fetch:async request=>new URL(request.url).pathname.endsWith('build-validators.json') ? Response.json({lastModified:'Sun, 27 Dec 2026 12:00:00 GMT'}) : new Response(html,{headers:{'content-type':'text/html'}})}};
+  const first=await serveStaticPage(new Request(SITE+'/about/'),env);
+  const etag=first.headers.get('etag');
+  assert.match(etag,/^"[a-f0-9]{64}"$/);
+  assert.equal(first.headers.get('last-modified'),'Sun, 27 Dec 2026 12:00:00 GMT');
+  await first.text();
+  for(const method of ['GET','HEAD']){
+    const res=await serveStaticPage(new Request(SITE+'/about/',{method,headers:{'if-none-match':etag}}),env);
+    assert.equal(res.status,304);
+    assert.equal(res.headers.get('etag'),etag);
+    assert.equal(await res.text(),'');
+  }
+  html='<html>changed</html>';
+  const next=await serveStaticPage(new Request(SITE+'/about/',{headers:{'if-none-match':etag}}),env);
+  assert.equal(next.status,200);
+  assert.notEqual(next.headers.get('etag'),etag);
+  await next.text();
 });

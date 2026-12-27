@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import { mergeVideos, cleanCaption, embedUrl, cleanUrl, matchKey } from '../worker/src/video-archive.js';
 import { archiveVideos } from '../worker/src/social-feed.js';
 import { videoSitemapEntries } from './video-sitemap.mjs';
+import inventory from '../src/data/search-inventory.json' with {type:'json'};
 import { curatedArchive, curatedVideo, archiveNoindex } from '../src/lib/search-inventory.mjs';
 
 const post = (platform, id, text, published, extra = {}) => ({ platform, id, kind: 'video', title: text, text, url: platform === 'youtube' ? `https://www.youtube.com/shorts/${id}` : `https://www.tiktok.com/@akasammythepuppy/video/${id}?utm_campaign=tt4d_open_api&utm_source=x`, published, ...extra });
@@ -112,6 +113,7 @@ test('an image the feed just downloaded is reused, and a fetch of its own respec
 test('search inventory includes only curated videos with a local thumbnail and privacy-enhanced player', async () => {
   const archive = JSON.parse(await fs.readFile(new URL('../src/data/video-archive.json', import.meta.url), 'utf8'));
   const selected = curatedArchive(archive).videos;
+  assert.deepEqual(selected.map(v=>v.slug).sort(), Object.keys(inventory.videos).sort(), 'every curated video must exist and be eligible');
   assert.ok(selected.length > 0 && selected.length < archive.videos.length);
   for (const video of archive.videos) {
     const editorial = curatedVideo(video.slug);
@@ -125,4 +127,15 @@ test('search inventory includes only curated videos with a local thumbnail and p
   assert.equal(archiveNoindex('/changelog/'), false);
   assert.equal(archiveNoindex('/changelog/not-reviewed/'), true);
   assert.equal(archiveNoindex('/blog/an-article/'), false);
+});
+
+
+test('a distinctive expanded cross-platform caption within two hours merges, but a similar topic does not', () => {
+  const {archive} = mergeVideos({videos:[]}, [
+    post('youtube','Jz4d8DDpVYg','Same goals, different methods','2026-11-23T09:04:05Z'),
+    post('tiktok','7711286480974384415','Same goals, different methods, but that is what makes it unique.','2026-11-23T08:50:46Z'),
+    post('instagram','other','Different goals, different methods','2026-11-23T09:12:00Z')
+  ]);
+  assert.equal(archive.videos.length,2);
+  assert.equal(archive.videos.find(v=>v.posts.length===2).posts.length,2);
 });

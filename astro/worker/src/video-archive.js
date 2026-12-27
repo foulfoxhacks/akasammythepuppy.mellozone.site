@@ -75,6 +75,15 @@ export function slugFor(caption, published, taken) {
 
 const postKey = (platform, id) => `${platform}:${id}`;
 
+// A platform caption may add a preface or suffix. Match only a distinctive full
+// phrase at a word boundary, on disjoint platforms within two hours. Similar
+// topics, generic short captions and repeated same-platform posts stay separate.
+const normalizedCaption = value => cleanCaption(value).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+export function expandedCaptionMatch(first, second) {
+  const [short, long] = [normalizedCaption(first), normalizedCaption(second)].sort((a,b)=>a.length-b.length);
+  return short.split(' ').length >= 4 && long !== short && (long.startsWith(short+' ') || long.endsWith(' '+short));
+}
+
 /**
  * Adds the feed's video posts to the archive. Returns the new archive and the posts that started a
  * new entry (whose thumbnail the caller stores). Nothing is ever removed here, apart from posts on
@@ -94,9 +103,9 @@ export function mergeVideos(archive, items, {hidden = new Set(), polledAt = null
     const post = {platform: item.platform, id: item.id, url: cleanUrl(item.url), embed: embedUrl(item.platform, item.id, item.url), published: item.published};
     const match = matchKey(caption);
     const at = Date.parse(item.published);
-    const same = match && videos.find((video) => video.matchKey === match
-      && !video.posts.some((existing) => existing.platform === item.platform)
-      && Math.abs(Date.parse(video.published) - at) <= SAME_VIDEO_WINDOW_MS);
+    const same = match && videos.find((video) => !video.posts.some((existing) => existing.platform === item.platform)
+      && ((video.matchKey === match && Math.abs(Date.parse(video.published) - at) <= SAME_VIDEO_WINDOW_MS)
+          || (Math.abs(Date.parse(video.published) - at) <= 2 * 3600000 && expandedCaptionMatch(video.caption, caption))));
     if (same) {
       same.posts.push(post);
       if (caption.length > same.caption.length) { same.caption = caption; same.title = cleanCaption(caption).slice(0, 110); same.tags = hashtags(caption); }

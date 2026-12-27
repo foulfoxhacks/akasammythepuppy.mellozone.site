@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-27T08:25:35.520Z",
+  "generatedAt": "2026-12-27T14:29:44.996Z",
   "polledAt": "2026-12-27",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ns7dd7ay2r",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "sunday morning, slow and soft ☀️ blanket on, water nearby, zero plans.",
+      "text": "sunday morning, slow and soft ☀️ blanket on, water nearby, zero plans. what's your sunday comfort thing? #furry #FurrySky",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ns7dd7ay2r",
+      "published": "2026-12-27T14:04:48.862Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5mjrqbiyi2p",
       "platform": "bluesky",
@@ -139,20 +153,6 @@
       "imageWidth": 1000,
       "imageHeight": 667,
       "imageAlt": "Bluesky preview: A custom crop top hoodie for my winterpaw in full view #blender #vrchat #custom #croptop"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5k22htmbc2q",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "6 hours of mirror dwelling.",
-      "text": "6 hours of mirror dwelling. one frying pan. \"i'm okay.\" (he wasn't okay) 🦊🍳 Rendered in Blender with my VRChat avatar #vrchat #furry #furryart #blender #b3d",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5k22htmbc2q",
-      "published": "2026-12-26T02:14:41.697Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-7059820c2a11037677.jpg",
-      "imageWidth": 1080,
-      "imageHeight": 1920,
-      "imageAlt": "Bluesky preview: 6 hours of mirror dwelling."
     },
     {
       "id": "Alfo961n8z0",

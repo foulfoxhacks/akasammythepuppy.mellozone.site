@@ -1,7 +1,7 @@
 {
   "version": 1,
   "polledAt": "2026-12-26",
-  "count": 77,
+  "count": 75,
   "videos": [
     {
       "slug": "pov-the-average-vrchat-mirror-dweller-meets-his",
@@ -254,31 +254,6 @@
     {
       "slug": "i-saw-wrong-so-i-called-it-out",
       "matchKey": "i saw wrong so i called",
-      "title": "I saw wrong so I called it out.",
-      "caption": "I saw wrong so I called it out.#friendemies #furrycosplay #accountabilitycheck #furryfandom",
-      "tags": [
-        "friendemies",
-        "furrycosplay",
-        "accountabilitycheck",
-        "furryfandom"
-      ],
-      "published": "2026-12-12T22:27:01+00:00",
-      "posts": [
-        {
-          "platform": "youtube",
-          "id": "8NMDcA5YY2M",
-          "url": "https://www.youtube.com/shorts/8NMDcA5YY2M",
-          "embed": "https://www.youtube-nocookie.com/embed/8NMDcA5YY2M",
-          "published": "2026-12-12T22:27:01+00:00"
-        }
-      ],
-      "thumbnail": "/assets/video-thumbs/youtube-8NMDcA5YY2M-8d3e599423deaf9863.webp",
-      "thumbnailWidth": 480,
-      "thumbnailHeight": 360
-    },
-    {
-      "slug": "avoiding-accountability-instead-deflecting-i-saw-wrong-so",
-      "matchKey": "avoiding accountability instead deflecting i saw",
       "title": "Avoiding accountability instead deflecting, I saw wrong so I called it out.",
       "caption": "Avoiding accountability instead deflecting, I saw wrong so I called it out. #friendemies #furrycosplay #accountabilitycheck #furryfandom",
       "tags": [
@@ -290,6 +265,13 @@
       "published": "2026-12-12T22:15:12.000Z",
       "posts": [
         {
+          "platform": "youtube",
+          "id": "8NMDcA5YY2M",
+          "url": "https://www.youtube.com/shorts/8NMDcA5YY2M",
+          "embed": "https://www.youtube-nocookie.com/embed/8NMDcA5YY2M",
+          "published": "2026-12-12T22:27:01+00:00"
+        },
+        {
           "platform": "tiktok",
           "id": "7718544550242929934",
           "url": "https://www.tiktok.com/@akasammythepuppy/video/7718544550242929934",
@@ -297,9 +279,9 @@
           "published": "2026-12-12T22:15:12.000Z"
         }
       ],
-      "thumbnail": "/assets/video-thumbs/tiktok-7718544550242929934-3b792dc61c91c7a2a7.webp",
-      "thumbnailWidth": 300,
-      "thumbnailHeight": 400
+      "thumbnail": "/assets/video-thumbs/youtube-8NMDcA5YY2M-8d3e599423deaf9863.webp",
+      "thumbnailWidth": 480,
+      "thumbnailHeight": 360
     },
     {
       "slug": "why-is-cash-windstar-getting-so-much-beware",
@@ -748,31 +730,6 @@
       "thumbnailHeight": 360
     },
     {
-      "slug": "same-goals-different-methods",
-      "matchKey": "same goals different methods",
-      "title": "Same goals, different methods",
-      "caption": "Same goals, different methods #fandomforward #furry #createandinspire #uniqueness",
-      "tags": [
-        "fandomforward",
-        "furry",
-        "createandinspire",
-        "uniqueness"
-      ],
-      "published": "2026-11-23T09:04:05+00:00",
-      "posts": [
-        {
-          "platform": "youtube",
-          "id": "Jz4d8DDpVYg",
-          "url": "https://www.youtube.com/shorts/Jz4d8DDpVYg",
-          "embed": "https://www.youtube-nocookie.com/embed/Jz4d8DDpVYg",
-          "published": "2026-11-23T09:04:05+00:00"
-        }
-      ],
-      "thumbnail": null,
-      "thumbnailWidth": null,
-      "thumbnailHeight": null
-    },
-    {
       "slug": "creators-dont-dont-this-i-do",
       "matchKey": "creators dont dont this i do",
       "title": "Creators dont dont this, I do",
@@ -799,19 +756,26 @@
       "thumbnailHeight": null
     },
     {
-      "slug": "same-goals-different-methods-but-that-s-what",
-      "matchKey": "same goals different methods but that",
+      "slug": "same-goals-different-methods",
+      "matchKey": "same goals different methods",
       "title": "Same goals, different methods, but that's what makes it unique.",
       "caption": "Same goals, different methods, but that's what makes it unique. #fandomforward #beyourself #furry #createandinspire #uniqueness",
       "tags": [
         "fandomforward",
-        "beyourself",
         "furry",
         "createandinspire",
-        "uniqueness"
+        "uniqueness",
+        "beyourself"
       ],
       "published": "2026-11-23T08:50:46.000Z",
       "posts": [
+        {
+          "platform": "youtube",
+          "id": "Jz4d8DDpVYg",
+          "url": "https://www.youtube.com/shorts/Jz4d8DDpVYg",
+          "embed": "https://www.youtube-nocookie.com/embed/Jz4d8DDpVYg",
+          "published": "2026-11-23T09:04:05+00:00"
+        },
         {
           "platform": "tiktok",
           "id": "7711286480974384415",

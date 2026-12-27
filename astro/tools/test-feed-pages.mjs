@@ -311,3 +311,30 @@ test('ads that are off, or a place with no unit, leave the page as built', async
     assert.equal(await (await get('/blog/back-to-streaming/')).text(), await builtPage('/blog/back-to-streaming/'));
   }
 });
+
+
+test('static HTML provides a build-time Last-Modified and revalidates with matching GET and HEAD validators', async () => {
+  const get = await worker();
+  const page = await get('/about/');
+  const etag = page.headers.get('etag');
+  const modified = page.headers.get('last-modified');
+  assert.ok(etag);
+  assert.ok(Number.isFinite(Date.parse(modified)));
+  await page.text();
+  for(const method of ['GET','HEAD']){
+    const fresh = await get('/about/',{method});
+    assert.equal(fresh.headers.get('etag'),etag);
+    assert.equal(fresh.headers.get('last-modified'),modified);
+    await fresh.text();
+    for(const headers of [{'if-none-match':etag},{'if-modified-since':modified}]){
+      const res=await get('/about/',{method,headers});
+      assert.equal(res.status,304);
+      assert.equal(res.headers.get('etag'),etag);
+      assert.equal(res.headers.get('x-robots-tag'),'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+      assert.equal(await res.text(),'');
+    }
+  }
+  const stale = await get('/about/',{headers:{'if-none-match':'"old"','if-modified-since':modified}});
+  assert.equal(stale.status,200);
+  await stale.text();
+});

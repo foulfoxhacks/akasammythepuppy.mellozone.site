@@ -33,7 +33,6 @@
 #           augmented generation, grounding, or other real-time taking of content for
 #           generative AI search answers).
 # ai-train: training or fine-tuning AI models.
-# use:      how AI systems may consume the content (immediate, reference, or full).
 #
 # ai-input is intentionally omitted from the active Content-Signal. The site
 # neither grants nor restricts that use through Content-Signal; access for named
@@ -74,7 +73,7 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: DuckAssistBot
 User-agent: Gemini-Deep-Research
-Content-Signal: search=yes,ai-train=no,use=reference
+Content-Signal: search=yes,ai-train=no
 Allow: /
 
 # Brave Search does not expose a distinct robots.txt product token. Keeping
@@ -97,7 +96,7 @@ User-agent: Slackbot
 User-agent: TelegramBot
 User-agent: WhatsApp
 User-agent: ViberBot
-Content-Signal: search=yes,ai-train=no,use=reference
+Content-Signal: search=yes,ai-train=no
 Allow: /
 
 # ---------------------------------------------------------------------------
@@ -119,7 +118,7 @@ User-agent: MJ12bot
 User-agent: DotBot
 User-agent: DataForSeoBot
 User-agent: Chrome-Lighthouse
-Content-Signal: search=yes,ai-train=no,use=reference
+Content-Signal: search=yes,ai-train=no
 Allow: /
 
 # ---------------------------------------------------------------------------
@@ -127,7 +126,7 @@ Allow: /
 # This also permits legitimate crawlers not yet named above.
 # ---------------------------------------------------------------------------
 User-agent: *
-Content-Signal: search=yes,ai-train=no,use=reference
+Content-Signal: search=yes,ai-train=no
 Allow: /
 
 # ---------------------------------------------------------------------------
@@ -153,7 +152,7 @@ User-agent: AI2Bot-DeepResearchEval
 User-agent: DigitalOceanGenAICrawler
 User-agent: img2dataset
 User-agent: laion-huggingface-processor
-Content-Signal: search=yes,ai-train=no,use=reference
+Content-Signal: search=yes,ai-train=no
 Disallow: /
 
 # Sitemap Location:

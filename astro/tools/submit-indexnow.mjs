@@ -9,11 +9,12 @@ const BASE='https://akasammythepuppy.me';
 // Until 2026-11-10 this named a key that had no file.
 const KEY='2150d09272f847bba1debc471304f896';
 const KEY_LOCATION=`${BASE}/${KEY}.txt`;
-const AUTOMATIC_URL_LIMIT=10;
+const BATCH_LIMIT=100;
 
-function sitemapCanonicalUrls(){
+function sitemapCanonicalUrls(xml){
   try {
-    const xml=readFileSync(new URL('../public/sitemap.xml',import.meta.url),'utf8');
+    xml ??= readFileSync(new URL('../public/sitemap.xml',import.meta.url),'utf8');
+    if(!/<urlset(?:\s|>)/.test(xml)||!/<\/urlset>/.test(xml)) throw new Error('Invalid sitemap');
     return [...xml.matchAll(/<loc>(https:\/\/akasammythepuppy\.me\/[^<]*)<\/loc>/g)].map((match)=>match[1]);
   } catch {
     return [];
@@ -88,8 +89,22 @@ const routeMap=new Map([
 ]);
 
 const sitemapUrls=sitemapCanonicalUrls();
+// Compare the exact preceding deployment inventory, never infer deletions from a failed read.
+function previousSitemap(){
+  const before=String(process.env.GITHUB_EVENT_BEFORE||'').trim();
+  if(!before||/^0+$/.test(before)||process.env.INDEXNOW_CHANGED_FILES) return null;
+  try {
+    const xml=execFileSync('git',['show',before+':astro/public/sitemap.xml'],{encoding:'utf8'});
+    const urls=sitemapCanonicalUrls(xml);
+    return urls.length ? urls : null;
+  } catch { return null; }
+}
 const forceBaseline=process.env.INDEXNOW_FORCE_BASELINE==='1';
 const urls=new Set(forceBaseline?sitemapUrls:[]);
+const oldSitemap=forceBaseline?null:previousSitemap();
+const current=new Set(sitemapUrls);
+const removed=new Set(oldSitemap&&current.size?oldSitemap.filter(url=>!current.has(url)):[]);
+if(oldSitemap&&current.size) for(const url of current) if(!oldSitemap.includes(url)) urls.add(url);
 
 for(const changedFile of changedFiles()){
   if(forceBaseline) break;
@@ -122,6 +137,7 @@ for(const changedFile of changedFiles()){
 }
 
 for(const url of urls) if(archiveNoindex(new URL(url).pathname)) urls.delete(url);
+for(const url of removed) urls.add(url);
 
 if(!urls.size){
   console.log('[indexnow] no substantively changed canonical URLs');
@@ -133,28 +149,21 @@ if(pauseIsActive()&&!forceBaseline){
   process.exit(0);
 }
 
-if(!forceBaseline&&urls.size>AUTOMATIC_URL_LIMIT){
-  throw new Error(`[indexnow] refusing automatic batch of ${urls.size} URLs; limit is ${AUTOMATIC_URL_LIMIT}. Use INDEXNOW_FORCE_BASELINE=1 only for an intentional manual baseline.`);
-}
-
-const body={
-  host:'akasammythepuppy.me',
-  key:KEY,
-  keyLocation:KEY_LOCATION,
-  urlList:[...urls]
-};
 
 if(process.env.INDEXNOW_DRY_RUN==='1'){
   console.log(`[indexnow] dry run ${urls.size} URL(s):\n${[...urls].join('\n')}`);
   process.exit(0);
 }
 
-const res=await toolFetch('https://api.indexnow.org/indexnow',{
-  method:'POST',
-  headers:{'content-type':'application/json; charset=utf-8'},
-  body:JSON.stringify(body)
-});
-if(!res.ok){
-  throw new Error(`[indexnow] ${res.status} ${(await res.text()).slice(0,500)}`);
+const candidates=[...urls];
+for(let offset=0;offset<candidates.length;offset+=BATCH_LIMIT){
+  const batch=candidates.slice(offset,offset+BATCH_LIMIT);
+  const res=await toolFetch('https://api.indexnow.org/indexnow',{
+    method:'POST',
+    headers:{'content-type':'application/json; charset=utf-8'},
+    body:JSON.stringify({host:'akasammythepuppy.me',key:KEY,keyLocation:KEY_LOCATION,urlList:batch})
+  });
+  if(!res.ok) throw new Error(`[indexnow] ${res.status}; ${offset} accepted, ${candidates.length-offset} remaining: ${(await res.text()).slice(0,500)}`);
+  console.log(`[indexnow] accepted batch of ${batch.length} URL(s)`);
 }
-console.log(`[indexnow] submitted ${urls.size} URL(s):\n${[...urls].join('\n')}`);
+console.log(`[indexnow] submitted ${urls.size} URL(s)`);

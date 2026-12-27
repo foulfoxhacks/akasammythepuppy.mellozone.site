@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Crawler freshness and video archive — 2026-12-27
+
+- Public live samples returned 200 but lacked ETag and Last-Modified. Added content-derived ETag fallback and build-time static Last-Modified (dynamic feed/settings representations retain revision-specific ETags only). Revalidation checks cover fresh GET/HEAD, 304 and precedence.
+- Consolidated two high-confidence expanded caption matches with permanent redirects, and preserve uncertainty rather than merging videos on topics alone. Thumbnail alt labels use the creator caption; curated video eligibility remains unchanged. Tests enforce all eligible watch pages in the video sitemap, and report the uncurated archive/missing thumbnails separately.
+- IndexNow now persists a complete prior sitemap inventory, queues removal events, and retains them through rate limits or incomplete reads. Deployment script compares preceding sitemap when available, batches up to 100 and accepts removed URLs. Dry-run and queue regressions added. Existing robots training restriction and search allowance retained, nonstandard use token removed. /en/ redirects to root.
+- Validation pending full CI; no live deployment or search index claims made.
+
 ## Search inventory and selected video watch pages — 2026-12-27
 
 - The read-only audit found the empty public posts archive indexable, and a disproportionate number of short maintenance and social-video URLs in the sitemap. Preserve every existing route, and curate standalone archive eligibility in `src/data/search-inventory.json`. The Worker, HTML templates and sitemap generator share the policy. Add regressions for GET, HEAD, conditional 304, sitemap exclusion and initial selected video player markup.

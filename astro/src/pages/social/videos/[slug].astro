@@ -57,7 +57,7 @@ const entity = {
     ) : player ? (
       <div class:list={['video-player', { portrait }]} data-video-player data-embed={player.embed} data-title={`${name} on ${PLATFORM_LABELS[player.platform]}`}>
         <button type="button" class="video-play" aria-label={`Play ${name} here, from ${PLATFORM_LABELS[player.platform]}`}>
-          {video.thumbnail && <img src={video.thumbnail} width={video.thumbnailWidth ?? undefined} height={video.thumbnailHeight ?? undefined} alt="" loading="eager" fetchpriority="high" decoding="async" />}
+          {video.thumbnail && <img src={video.thumbnail} width={video.thumbnailWidth ?? undefined} height={video.thumbnailHeight ?? undefined} alt={`Thumbnail of ${name}`} loading="eager" fetchpriority="high" decoding="async" />}
           <span class="video-play-label"><span aria-hidden="true">▶</span> Play from {PLATFORM_LABELS[player.platform]}</span>
         </button>
         <p class="video-player-note">Pressing play loads {PLATFORM_LABELS[player.platform]}’s player, which sets its own cookies. <a href={player.url}>Watch on {PLATFORM_LABELS[player.platform]} instead</a>.</p>

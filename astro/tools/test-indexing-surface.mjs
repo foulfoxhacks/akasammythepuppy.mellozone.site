@@ -130,3 +130,15 @@ test('archive policy, sitemap eligibility, and initially discoverable video play
     }
   }
 });
+
+
+test('the video archive thumbnails have meaningful alt labels and all eligible watch pages are listed', async () => {
+  const archiveHtml = await fs.readFile(new URL('../dist/social/index.html',import.meta.url),'utf8');
+  const thumbs = [...archiveHtml.matchAll(/<img\b[^>]*\bsrc="[^"]*\/video-thumbs\/[^"]*"[^>]*>/gi)].map(m=>m[0]);
+  assert.ok(thumbs.length>0);
+  for(const tag of thumbs) assert.match(tag,/\balt="Thumbnail of [^"]+"/i);
+  const videoSitemap = await fs.readFile(new URL('../dist/video-sitemap.xml',import.meta.url),'utf8');
+  const listed = [...videoSitemap.matchAll(/<loc>https:\/\/akasammythepuppy\.me(\/social\/videos\/[^<]+)<\/loc>/g)].map(m=>m[1]).sort();
+  const eligible=canonicalRoutes.map(([route])=>route).filter(route=>route.startsWith('/social/videos/')&&!archiveNoindex(route)).sort();
+  assert.deepEqual(listed,eligible);
+});

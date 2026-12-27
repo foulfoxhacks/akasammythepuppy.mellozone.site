@@ -42,6 +42,9 @@ async function main() {
     }
   };
   await walk('dist');
+  // The actual build instant, not today's date per crawler request.
+  await fs.mkdir('dist/assets/data', {recursive:true});
+  await fs.writeFile('dist/assets/data/build-validators.json', JSON.stringify({lastModified: new Date().toUTCString()}));
   console.log(`[build] ${number} stamped on ${pages} page(s)`);
 }
 

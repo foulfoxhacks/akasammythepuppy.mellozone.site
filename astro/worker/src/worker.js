@@ -6,7 +6,7 @@ import { socialPollerFetch } from '../../../social-poller/src/index.ts';
 import { STRATUS_HOST, stratusRequest } from './stratus-host.js';
 import { BACKEND_HOST, adminRequest, backendRequest } from './admin-connections.js';
 import { feedResponse } from './feeds.js';
-import { mergePlans, serveFeedPage } from './feed-pages.js';
+import { mergePlans, serveFeedPage, serveStaticPage } from './feed-pages.js';
 import { readSettings, settingsPagePlan } from './site-settings.js';
 import { MOVED_PATHS, isIndexablePath, movedTarget } from './site-paths.js';
 import { archiveNoindex } from '../../src/lib/search-inventory.mjs';
@@ -445,9 +445,10 @@ export const siteHandler = {
     const readable = request.method === 'GET' || request.method === 'HEAD';
     let response = null;
     let admin = false;
+    let isPage = false;
     if (readable) {
       // Settings only ever change pages, so other files skip the settings lookup.
-      const isPage = url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+      isPage = url.pathname.endsWith('/') || url.pathname.endsWith('.html');
       const maintained = isMaintainedPath(url.pathname);
       const settings = isPage || maintained ? await readSettings(env) : null;
       // Maintenance mode (maintenance.js): a 503 for every page, except to a signed-in admin, who
@@ -462,7 +463,7 @@ export const siteHandler = {
       const settingsPlan = isPage ? mergePlans(await settingsPagePlan(settings, url.pathname), notice, await sitePostsPlan(env, url.pathname, Date.now(), localInstant)) : null;
       response = await serveFeedPage(request, env, url.pathname, settingsPlan);
     }
-    response ??= await env.ASSETS.fetch(request);
+    response ??= readable && isPage && !admin ? await serveStaticPage(request, env) : await env.ASSETS.fetch(request);
 
     // A redirect from the console (redirects.js) answers only where the site has nothing, so it can
     // never hide a page.

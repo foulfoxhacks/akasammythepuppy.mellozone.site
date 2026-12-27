@@ -44,6 +44,11 @@ export const isCanonicalRoute = (pathname) => INDEXABLE_PATHS.has(pathname) || B
 // no old address is still built as one. Redirects added from the console live in D1 instead
 // (redirects.js); these stay in code because they are part of the site's history.
 export const MOVED_PATHS = new Map([
+  // English lives at the root; preserve inbound links to the former language prefix.
+  ['/en/', '/'],
+  // Cross-platform copies with the same distinctive caption and publication window.
+  ['/social/videos/same-goals-different-methods-but-that-s-what/', '/social/videos/same-goals-different-methods/'],
+  ['/social/videos/avoiding-accountability-instead-deflecting-i-saw-wrong-so/', '/social/videos/i-saw-wrong-so-i-called-it-out/'],
   // Served for about four hours on 24 October 2026 as a bare Markdown page, before the post
   // joined the blog collection under its own slug.
   ['/blog/2026-10-24-life-update-after-moving/', '/blog/life-update-after-streaming/'],

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-27T17:30:18.787Z",
+  "generatedAt": "2026-12-27T20:32:21.938Z",
   "polledAt": "2026-12-27",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ogbyoecd2j",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "shoutout to everyone who made art, skits, avatars or worlds this year.",
+      "text": "shoutout to everyone who made art, skits, avatars or worlds this year. small creators keep this fandom alive 💗 drop yours below so i can see it! #furry #FurrySky #FurryArt",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ogbyoecd2j",
+      "published": "2026-12-27T20:04:07.924Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5o42wskjx2d",
       "platform": "bluesky",
@@ -139,20 +153,6 @@
       "imageWidth": null,
       "imageHeight": null,
       "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5kf7sa3p226",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "Custom fit im doing for a special friend (one of my pups, JJ for his winterpaw) #vrchat #blend…",
-      "text": "Custom fit im doing for a special friend (one of my pups, JJ for his winterpaw) #vrchat #blender #CustomFittings #avatarcreator",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5kf7sa3p226",
-      "published": "2026-12-26T05:34:31.499Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-24f004bcb0b593064b.webp",
-      "imageWidth": 1000,
-      "imageHeight": 500,
-      "imageAlt": "Bluesky preview: Custom fit im doing for a special friend (one of my pups, JJ for his winterpaw) #vrchat #blend…"
     },
     {
       "id": "Alfo961n8z0",

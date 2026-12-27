@@ -32,7 +32,7 @@ test('a post is escaped, its links and image are https only, and its hashtags ar
   assert.match(pictured, /<img src="https:\/\/akasammythepuppy\.me\/media\/abc" alt="A &quot;pink&quot; puppy" loading="lazy"/);
 });
 
-test('the posts are rendered into /social/posts/ only, which is built with the container and indexable', async () => {
+test('the posts are rendered into /social/posts/ only, which is built with the container and excluded from search', async () => {
   const env = {FEEDS: kv([post('a')])};
   const plan = await sitePostsPlan(env, POSTS_PATH, NOW, localInstant);
   assert.equal(plan.rewrites[0][0], '[data-site-posts]');
@@ -43,7 +43,7 @@ test('the posts are rendered into /social/posts/ only, which is built with the c
   const page = await readFile(new URL('../src/pages/social/posts.astro', import.meta.url), 'utf8');
   assert.match(page, /data-site-posts>/);
   assert.match(page, /data-site-posts-count>/);
-  assert.equal(isIndexablePath(POSTS_PATH), true);
+  assert.equal(isIndexablePath(POSTS_PATH), false);
 });
 
 test('the birthday wall is on unless the console turns it off, and pages stay as built until then', async () => {

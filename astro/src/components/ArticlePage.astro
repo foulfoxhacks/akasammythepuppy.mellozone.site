@@ -3,6 +3,7 @@ import { LAYOUT_SAFETY_STYLE } from '../lib/layout-safety';
 import { DISPLAY_HEAD } from '../lib/display-preferences';
 import { renderSiteHeader, renderSiteFooter, SITE, AUTHOR } from '../lib/site-chrome';
 import { renderPageNext } from '../lib/page-flow';
+import { archiveRobots } from '../lib/search-inventory.mjs';
 
 interface Props {
   entry: any;
@@ -31,7 +32,7 @@ const searchTitle = entry.data.searchTitle || entry.data.title;
 const titleSuffix = searchTitle.length > 30 ? ' | Sammy' : ` | ${AUTHOR}`;
 const pageTitle = searchTitle.length + titleSuffix.length <= 60 ? searchTitle + titleSuffix : searchTitle;
 const description = entry.data.description || entry.data.summary;
-const robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const robots = archiveRobots(`/${section}/${slug}/`);
 const keywords = entry.data.keywords.join(', ');
 const shareType = shareImage.toLowerCase().endsWith('.webp') ? 'image/webp' : shareImage.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
 const pageId = `${canonical}#page`;

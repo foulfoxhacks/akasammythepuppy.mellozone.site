@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from '@foulfoxhacks/ametherian-frontmatter';
 import { authoredRouteLastmod } from './route-lastmod.mjs';
+import { archiveNoindex, curatedArchive } from '../src/lib/search-inventory.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://akasammythepuppy.me';
@@ -63,7 +64,7 @@ const readData = async (name) => JSON.parse(await fs.readFile(path.join(ROOT, 's
 const accountsLastmod = [RECORDS_PUBLISHED, ...(await readData('accounts.json')).map((account) => account.verified).filter(Boolean)].sort().at(-1);
 const timelineDays = [...(await readData('milestones.json')).filter((item) => item.visibility === 'public' && item.precision === 'day').map((item) => item.date), ...projects.flatMap((project) => (project.releases ?? []).map((release) => release.date))];
 const timelineLastmod = [RECORDS_PUBLISHED, ...timelineDays].sort().at(-1);
-const videoArchive = await readData('video-archive.json').catch(() => ({ videos: [] }));
+const videoArchive = curatedArchive(await readData('video-archive.json').catch(() => ({ videos: [] })));
 const routes = [
   { loc: `${SITE}/blog/`, lastmod: entries.find((entry) => entry.section === 'blog')?.updated || fallbackDate, changefreq: 'weekly', priority: '0.75' },
   { loc: `${SITE}/changelog/`, lastmod: entries.find((entry) => entry.section === 'changelog')?.updated || fallbackDate, changefreq: 'monthly', priority: '0.70' },
@@ -73,10 +74,8 @@ const routes = [
   { loc: `${SITE}/timeline/`, lastmod: timelineLastmod, changefreq: 'monthly', priority: '0.65' },
   // The social archive changes with the social snapshot, which the poller commits on every change.
   { loc: `${SITE}/social/`, lastmod: JSON.parse(await fs.readFile(path.join(ROOT,'public/assets/data/social-feed.json'),'utf8')).generatedAt.slice(0,10), changefreq: 'daily', priority: '0.60' },
-  ...entries.map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' })),
-  // Sammy's own posts (src/pages/social/posts.astro). They live in KV, not git, so the page's own
-  // date is the day it was added; crawlers see new posts through changefreq.
-  { loc: `${SITE}/social/posts/`, lastmod: '2026-12-26', changefreq: 'daily', priority: '0.60' },
+  ...entries.filter((entry) => !archiveNoindex(`/${entry.section}/${entry.slug}/`)).map((entry) => ({ loc: `${SITE}/${entry.section}/${entry.slug}/`, lastmod: entry.updated, changefreq: 'monthly', priority: '0.65' })),
+  // The dynamic short-post archive stays available, but is not in the search inventory.
   // One watch page per archived video (src/pages/social/videos/[slug].astro).
   ...videoArchive.videos.map((video) => ({ loc: `${SITE}/social/videos/${video.slug}/`, lastmod: video.published.slice(0, 10), changefreq: 'yearly', priority: '0.50' }))
 ];

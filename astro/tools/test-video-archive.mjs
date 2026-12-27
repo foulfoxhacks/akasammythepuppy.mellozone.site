@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import { mergeVideos, cleanCaption, embedUrl, cleanUrl, matchKey } from '../worker/src/video-archive.js';
 import { archiveVideos } from '../worker/src/social-feed.js';
 import { videoSitemapEntries } from './video-sitemap.mjs';
+import { curatedArchive, curatedVideo, archiveNoindex } from '../src/lib/search-inventory.mjs';
 
 const post = (platform, id, text, published, extra = {}) => ({ platform, id, kind: 'video', title: text, text, url: platform === 'youtube' ? `https://www.youtube.com/shorts/${id}` : `https://www.tiktok.com/@akasammythepuppy/video/${id}?utm_campaign=tt4d_open_api&utm_source=x`, published, ...extra });
 const xml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
@@ -92,7 +93,7 @@ test('the committed archive and video sitemap agree', async () => {
     for (const p of video.posts) assert.ok(p.embed === null || /^https:\/\/www\.(youtube-nocookie|tiktok|instagram)\.com\//.test(p.embed));
   }
   const listed = [...sitemap.matchAll(/<loc>https:\/\/akasammythepuppy\.me\/social\/videos\/([^/]+)\/<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(listed, videoSitemapEntries(archive, xml).map((entry) => entry.match(/videos\/([^/]+)\//)[1]), 'run npm run prebuild to regenerate the video sitemap');
+  assert.deepEqual(listed, videoSitemapEntries(curatedArchive(archive), xml).map((entry) => entry.match(/videos\/([^/]+)\//)[1]), 'run npm run prebuild to regenerate the video sitemap');
 });
 
 test('an image the feed just downloaded is reused, and a fetch of its own respects the run’s budget', async () => {
@@ -106,4 +107,22 @@ test('an image the feed just downloaded is reused, and a fetch of its own respec
   });
   assert.equal(fetched, 0);
   assert.equal(result.archive.videos.filter((video) => video.thumbnail).length, 1);
+});
+
+test('search inventory includes only curated videos with a local thumbnail and privacy-enhanced player', async () => {
+  const archive = JSON.parse(await fs.readFile(new URL('../src/data/video-archive.json', import.meta.url), 'utf8'));
+  const selected = curatedArchive(archive).videos;
+  assert.ok(selected.length > 0 && selected.length < archive.videos.length);
+  for (const video of archive.videos) {
+    const editorial = curatedVideo(video.slug);
+    assert.equal(archiveNoindex('/social/videos/' + video.slug + '/'), !editorial);
+    if (editorial) {
+      assert.ok(selected.includes(video), 'curated video must have a thumbnail and eligible player');
+      assert.ok(editorial.context && editorial.related && editorial.label);
+    }
+  }
+  assert.equal(archiveNoindex('/social/posts/'), true);
+  assert.equal(archiveNoindex('/changelog/'), false);
+  assert.equal(archiveNoindex('/changelog/not-reviewed/'), true);
+  assert.equal(archiveNoindex('/blog/an-article/'), false);
 });

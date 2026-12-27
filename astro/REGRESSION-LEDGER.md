@@ -385,7 +385,7 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 ### video-archive-keeps-every-video-with-a-sitemap-entry
 
-**Must hold:** Every video posted on YouTube, TikTok or Instagram stays in src/data/video-archive.json after the rolling feed drops it, one entry per video across platforms with a unique, stable slug, and /video-sitemap.xml lists each one that has a thumbnail and a player, on its own watch page, in the words of Sammy's caption.
+**Must hold:** Every archived video remains available at its stable watch page. The video sitemap lists only the curated subset with original-caption context, a local thumbnail and eligible privacy-enhanced YouTube player; other watch pages are noindex.
 
 **What went wrong:** The video sitemap shipped empty while /social linked only out to the platforms, so no video of Sammy's could appear in Google's video results under the site, and each video vanished from the site once the 16-post feed moved on.
 
@@ -424,7 +424,7 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 ### embeds-stay-click-to-load
 
-**Must hold:** Third-party embeds make no request until the visitor asks, and focus moves into the frame when they do.
+**Must hold:** Third-party embeds make no request until the visitor asks, except the expressly selected public watch pages that disclose a lazy, privacy-enhanced YouTube player. Click-to-load embeds transfer focus into the frame when asked.
 
 **What went wrong:** Pre-existing check. Not runnable in the audit environment because it requires the public Google Calendar embed to load; it runs in CI and locally.
 

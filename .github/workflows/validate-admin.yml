@@ -21,6 +21,8 @@ on:
       - "astro/worker/src/site-settings.js"
       - "astro/worker/src/admin-console.js"
       - "astro/worker/src/entries.js"
+      - "astro/worker/src/crawlers.js"
+      - "astro/worker/src/crawler-report.js"
       - ".github/workflows/validate-admin.yml"
 
   pull_request:
@@ -39,6 +41,8 @@ on:
       - "astro/worker/src/site-settings.js"
       - "astro/worker/src/admin-console.js"
       - "astro/worker/src/entries.js"
+      - "astro/worker/src/crawlers.js"
+      - "astro/worker/src/crawler-report.js"
       - ".github/workflows/validate-admin.yml"
 
   workflow_dispatch:
@@ -80,8 +84,11 @@ jobs:
       - name: Library tests (identity, permissions, audit, sessions, scheduler, preferences)
         run: npm run test:unit
 
-      - name: Build
-        run: npm run build
+      # Admin is built from a clean checkout without a creator build, just as Workers Builds does.
+      - name: Build admin independently of creator artifacts
+        run: |
+          test ! -e ../astro/.astro/csp-scripts.json
+          npm run build
 
       - name: Built Worker tests (middleware, CSRF, permissions, pages, tick)
         run: npm run test:built

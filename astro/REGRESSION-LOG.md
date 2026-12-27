@@ -1,5 +1,10 @@
 # Screaming Frog follow-up regression log
 
+## Independent admin build — 2026-12-27
+
+- Cloudflare admin build 59174511 failed at Astro/Vite compilation after dependency install: the crawler console imported `crawlers.js`, whose dynamic audit import of `worker.js` pulled in `content-security-policy.js` and the creator-only generated `.astro/csp-scripts.json`. The creator Worker and public WebP assets deployed successfully. The earlier tree-shaking assumption was not valid on a clean admin build.
+- Moved the shared report D1 access and policy constants into an import-free `crawler-report.js` module; the admin imports only that module. Creator runtime re-exports the same symbols and retains its real handler for audits. No change to CSP, routes, bindings, D1 schema, crawler behavior, or authorization. Admin CI now asserts the creator-generated CSP manifest is absent before its build and runs for changes to either crawler module. Added a source-boundary unit regression alongside existing built report and CSRF/audit tests. The first isolated test fixture lacked the existing locales dependency; after copying that exact source, all 3 SEO/report unit checks and the creator compatibility-import/syntax check passed. Full clean CI/deployment verification pending.
+
 ## Mobile performance and cookie keyboard navigation — 2026-12-27
 
 - Live Chrome cold-load mobile trace: 2.725 s LCP (hero image), CLS 0, 43 ms header forced reflow. Desktop trace: 0.965 s LCP; no forced reflow. Existing per-page stylesheet showed no estimated render-blocking savings in either trace, so it stays blocking to prevent unstyled content and preserve the display preferences.

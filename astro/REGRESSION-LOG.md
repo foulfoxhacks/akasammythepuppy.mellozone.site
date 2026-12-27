@@ -1,5 +1,12 @@
 # Screaming Frog follow-up regression log
 
+## Mobile performance and cookie keyboard navigation — 2026-12-27
+
+- Live Chrome cold-load mobile trace: 2.725 s LCP (hero image), CLS 0, 43 ms header forced reflow. Desktop trace: 0.965 s LCP; no forced reflow. Existing per-page stylesheet showed no estimated render-blocking savings in either trace, so it stays blocking to prevent unstyled content and preserve the display preferences.
+- Local WebP quality-78 variants generated from the exact tracked originals, preserving image aspect ratios. Portrait hero 73,258 → 57,310 bytes; new 1800px landscape hero 89,096 bytes vs 127,296-byte 1920px source; About 420/600/756px variants 37,488/55,984/84,292 bytes vs prior 91,590. Kept original files and matching mobile/desktop preloads. Local processing only, no paid image transformations.
+- Collapsed header skips desktop geometry reads and clears desktop state when resized. Cookie bar has non-modal semantics and its vendor Tab trap is bypassed only within the non-modal banner, leaving preferences modal behavior unchanged.
+- Added built-output asset budgets and browser tests for both breakpoint transitions, both Tab directions and preferences semantics. An isolated Chromium fixture using the actual consent source and vendored library passed both Tab directions, modal preferences, and reject-all after an initial incomplete fixture timed out. Full CI and live post-deploy verification pending; no improvement to field Core Web Vitals claimed.
+
 ## Crawler freshness and video archive — 2026-12-27
 
 - Public live samples returned 200 but lacked ETag and Last-Modified. Added content-derived ETag fallback and build-time static Last-Modified (dynamic feed/settings representations retain revision-specific ETags only). Revalidation checks cover fresh GET/HEAD, 304 and precedence.

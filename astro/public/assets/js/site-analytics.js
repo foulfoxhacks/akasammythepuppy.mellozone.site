@@ -282,7 +282,19 @@
         onChange: ({ cookie, changedCategories }) => applyConsent(cookie.categories, {
           revoked: changedCategories.some((category) => loaded.has(category) && !cookie.categories.includes(category))
         }),
-        onModalReady: ({ modal }) => modal.closest('#cc-main')?.setAttribute('data-nosnippet', ''),
+        onModalReady: ({ modal }) => {
+          modal.closest('#cc-main')?.setAttribute('data-nosnippet', '');
+          if (!modal.classList.contains('cm')) return;
+          // The bottom bar is non-blocking, unlike the preferences dialog. The vendor marks
+          // both as modal and traps Tab inside the bar, even with disablePageInteraction off.
+          // Keep the browser's native Tab navigation, while leaving preferences modal behavior intact.
+          modal.setAttribute('aria-modal', 'false');
+          document.addEventListener('keydown', (event) => {
+            if (event.key === 'Tab' && modal.contains(event.target) && modal.getAttribute('aria-hidden') !== 'true') {
+              event.stopPropagation();
+            }
+          }, true);
+        },
         language: {
           default: 'page',
           translations: {

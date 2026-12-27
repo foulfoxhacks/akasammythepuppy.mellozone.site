@@ -117,7 +117,6 @@ main [id] {
   background: #fff;
   font-weight: 900;
   text-decoration: none;
-  transition: top .2s ease;
 }
 .skip-link:focus {
   top: 1rem;
@@ -370,13 +369,8 @@ main [id] {
   animation: live-pulse 1.6s ease-out infinite;
 }
 @keyframes live-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 59, 92, .7);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 .6rem rgba(255, 59, 92, 0);
-  }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.32); opacity: .66; }
 }
 .hero-scene[data-live] .instance-portal {
   filter: drop-shadow(0 0 3rem rgba(145, 70, 255, .5));
@@ -557,7 +551,7 @@ main [id] {
   object-position: center var(--focus-y, 50%);
   filter: saturate(.72) contrast(1.08) brightness(.72);
   transform: scale(1.1);
-  transition: filter 1.25s ease, transform 1.6s var(--ease);
+  transition: transform 1.6s var(--ease);
 }
 .creator-scene.is-active .scene-visual img {
   filter: saturate(1.08) contrast(1.03) brightness(.95);
@@ -811,11 +805,11 @@ main [id] {
   border-bottom: 1px solid var(--line);
   color: #fff;
   text-decoration: none;
-  transition: padding-left .22s var(--ease);
 }
 .plain-link-list a:hover,
 .plain-link-list a:focus-visible {
-  padding-left: .55rem;
+  text-decoration: underline;
+  text-underline-offset: .18em;
 }
 .plain-link-list h3 {
   margin: 0;
@@ -1529,3 +1523,4 @@ main [id] {
     max-width: 100% !important;
   }
 }
+

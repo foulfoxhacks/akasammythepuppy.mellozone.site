@@ -108,6 +108,15 @@ async function htmlFiles(directory) {
 const files = await htmlFiles(DIST);
 for (const file of files) {
   const original = await fs.readFile(file, 'utf8');
-  await fs.writeFile(file, finalizeDocument(original), 'utf8');
+  // Previously untracked public pages opt into Web Vitals only, not Meta, ads, Clarity,
+  // Metricool or Sentry. Keep the shared error/restricted shell and non-site HTML untracked.
+  const publicPage = !/(^|[\\/])404(?:\.html|[\\/])/i.test(path.relative(DIST, file))
+    && /data-cookie-choices\b/i.test(original) && /rel=["']canonical["']/i.test(original);
+  const hasAnalytics = /<script\b[^>]*src=["'][^"']*site-analytics/i.test(original);
+  const withVitals = publicPage && !hasAnalytics
+    ? original.replace(/<\/head>/i, '<script defer src="/assets/js/site-analytics.min.js" data-vitals-only="true"></script></head>')
+    : original;
+  await fs.writeFile(file, finalizeDocument(withVitals), 'utf8');
 }
 console.log(`[html-finalize] ${files.length} HTML document(s)`);
+

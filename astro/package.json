@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "prebuild": "node tools/dependency-inventory.mjs && node tools/page-anchors.mjs --write && node tools/autopost-queue.mjs && node tools/autopost-cards.mjs && node tools/convert-feed-images.mjs && node tools/convert-video-thumbs.mjs && node tools/generate-sitemap.mjs && npm run minify:assets",
     "build": "astro build",
-    "postbuild": "node tools/responsive-media.mjs && node tools/finalize-html.mjs && node tools/i18n.mjs apply && node tools/apply-links.mjs && node tools/stamp-build.mjs && node tools/theme-tokens.mjs --apply && node tools/optimize-delivery.mjs && node tools/fingerprint-scripts.mjs && node tools/generate-csp.mjs && node tools/admin-report.mjs",
+    "postbuild": "node tools/build-cwv-assets.mjs && node tools/responsive-media.mjs && node tools/finalize-html.mjs && node tools/i18n.mjs apply && node tools/apply-links.mjs && node tools/stamp-build.mjs && node tools/theme-tokens.mjs --apply && node tools/optimize-delivery.mjs && node tools/fingerprint-scripts.mjs && node tools/generate-csp.mjs && node tools/admin-report.mjs",
     "preview": "wrangler d1 migrations apply creator-site --local && wrangler dev --local --route \"localhost/*\" --route \"127.0.0.1/*\" --var SENTRY_DSN:",
     "dev:worker": "npm run preview",
     "deploy": "npm run build && wrangler deploy",
@@ -57,6 +57,7 @@
     "playwright": "1.63.0",
     "postcss": "8.5.26",
     "sharp": "^0.35.5",
+    "web-vitals": "6.2.3",
     "wrangler": "4.167.0"
   },
   "allowScripts": {
@@ -85,3 +86,4 @@
     "domutils": "4.1.2"
   }
 }
+

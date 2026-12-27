@@ -1,4 +1,6 @@
 {
+  "With Analytics consent, Google Analytics also receives Core Web Vitals: loading speed (LCP), interaction responsiveness (INP) and layout stability (CLS), with a metric identifier and page path. Previously untracked public articles and changelog entries use Google Analytics for performance measurement only; they do not load the other optional trackers.": "С согласия на аналитику Google Analytics также получает показатели Core Web Vitals: скорость загрузки (LCP), отзывчивость при взаимодействии (INP) и стабильность макета (CLS), вместе с идентификатором показателя и путём страницы. Общедоступные статьи и записи журнала изменений, ранее не отслеживавшиеся, используют Google Analytics только для измерения производительности и не загружают другие необязательные средства отслеживания.",
+  "client:Google Analytics also measures Core Web Vitals: loading, responsiveness and layout stability.": "Google Analytics также измеряет Core Web Vitals: загрузку, отзывчивость и стабильность макета.",
   "Skip to main content": "Перейти к основному содержанию",
   "Sammy The Femboy Puppy": "Sammy The Femboy Puppy",
   "Creator Page": "Страница автора",
@@ -1398,3 +1400,4 @@
   "The newest public posts and videos are refreshed by the site’s own scheduled job and cached locally. The page itself does not have to call three social platforms every time somebody visits.": "Новейшие публичные посты и видео обновляет собственное плановое задание сайта, и они хранятся в локальном кэше. Странице не нужно обращаться к трём соцсетям при каждом посещении.",
   "When no stream is active, the page remains a durable reference for TikTok LIVE, the official Twitch and Kick destinations, the public schedule, creator profiles, and Mello Zone community activity rather than becoming an empty status screen.": "Когда эфира нет, страница остаётся надёжной точкой входа к TikTok LIVE, официальным каналам Twitch и Kick, публичному расписанию, профилям автора и активности сообщества Mello Zone, а не превращается в пустой экран статуса."
 }
+

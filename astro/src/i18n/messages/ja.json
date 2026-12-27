@@ -1,4 +1,6 @@
 {
+  "With Analytics consent, Google Analytics also receives Core Web Vitals: loading speed (LCP), interaction responsiveness (INP) and layout stability (CLS), with a metric identifier and page path. Previously untracked public articles and changelog entries use Google Analytics for performance measurement only; they do not load the other optional trackers.": "分析への同意がある場合、Google Analytics は Core Web Vitals（読み込み速度 LCP、操作への応答性 INP、レイアウトの安定性 CLS）も、指標 ID とページのパスとともに受信します。これまで計測していなかった公開記事と変更履歴では、パフォーマンス計測のみに Google Analytics を使用し、他の任意のトラッカーは読み込みません。",
+  "client:Google Analytics also measures Core Web Vitals: loading, responsiveness and layout stability.": "Google Analytics は Core Web Vitals（読み込み、応答性、レイアウトの安定性）も測定します。",
   "Skip to main content": "メインコンテンツへスキップ",
   "Sammy The Femboy Puppy": "Sammy The Femboy Puppy",
   "Creator Page": "クリエイターページ",
@@ -1397,3 +1399,4 @@
   "The newest public posts and videos are refreshed by the site’s own scheduled job and cached locally. The page itself does not have to call three social platforms every time somebody visits.": "最新の公開投稿や動画は、サイト自身の定期ジョブで更新され、ローカルにキャッシュされます。誰かが訪れるたびにページが3つのSNSへ問い合わせる必要はありません。",
   "When no stream is active, the page remains a durable reference for TikTok LIVE, the official Twitch and Kick destinations, the public schedule, creator profiles, and Mello Zone community activity rather than becoming an empty status screen.": "配信していないときも、このページは空のステータス画面にはならず、TikTok LIVE、公式のTwitchとKick、公開スケジュール、クリエイタープロフィール、Mello Zoneコミュニティの活動への確かな入口であり続けます。"
 }
+

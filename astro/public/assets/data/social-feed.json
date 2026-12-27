@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-27T20:32:21.938Z",
+  "generatedAt": "2026-12-27T23:34:44.494Z",
   "polledAt": "2026-12-27",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,34 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ornt3rcx2k",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "testing my autopost connection 🐾 if you can see this, it works!",
+      "text": "testing my autopost connection 🐾 if you can see this, it works!",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ornt3rcx2k",
+      "published": "2026-12-27T23:27:45.888Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5oqccbc4j2t",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "new week tomorrow 🐾 TikTok LIVE Wednesday and Friday at 9 PM Eastern, the last streams of the…",
+      "text": "new week tomorrow 🐾 TikTok LIVE Wednesday and Friday at 9 PM Eastern, the last streams of the year. come hang! #furry #FurrySky #VRChat",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5oqccbc4j2t",
+      "published": "2026-12-27T23:03:19.470Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ogbyoecd2j",
       "platform": "bluesky",
@@ -120,34 +148,6 @@
       "text": "saturday vrchat plans: find a cozy world, sit down, and absolutely not get up for 3 hours. who's joining? 🐾 #furry #FurrySky #VRChat",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5lvqwgsdd2z",
       "published": "2026-12-26T20:03:01.352Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5llkwtoki2g",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "what's the best thing you got (or gave) this year?",
-      "text": "what's the best thing you got (or gave) this year? puppy wants to hear about it 🎁 #furry #FurrySky",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5llkwtoki2g",
-      "published": "2026-12-26T17:00:42.432Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5lbqpphhw2g",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "day after christmas puppy report: full of snacks, wrapped in a blanket, refusing to move :3 ho…",
-      "text": "day after christmas puppy report: full of snacks, wrapped in a blanket, refusing to move :3 how was your holiday? #furry #FurrySky",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5lbqpphhw2g",
-      "published": "2026-12-26T14:04:58.908Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,

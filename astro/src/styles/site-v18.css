@@ -269,8 +269,8 @@ a {
   color: #fff;
   text-decoration: none;
 }
-/* The badge says Sammy is live on Twitch, TikTok or both. Its ring alternates green and red so it
-   reads as a live signal at a glance, beside the red dot that pulses inside it. */
+/* The badge says Sammy is live on Twitch, TikTok or both. Its green outline stays static;
+   the red dot pulses with transform and opacity to avoid painting the outline each frame. */
 .site-header .live-badge {
   display: inline-flex;
   align-items: center;

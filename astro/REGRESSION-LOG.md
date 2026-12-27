@@ -1,5 +1,10 @@
 # Screaming Frog follow-up regression log
 
+## Live-badge browser regression follow-up — 2026-12-27
+
+- PR #51 creator run 52183062838 passed build, Worker and built-output regressions (4,465 built tests), 50 route browser checks and consent/Web Vitals checks, but stopped at `test-live-badge.mjs` because its old assertion required the removed `live-ring` outline animation. Later browser/a11y and Wrangler checks did not run.
+- Keep the static green outline and composited red dot introduced for performance. Test the outline color/style/width and absence of its animation, ensure the dot uses only opacity and transform under normal motion, and ensure reduced motion cannot repeat. Existing layout, contrast, freshness, language and state tests remain. Local isolated Chrome with the generated stylesheet passed both motion modes; Node syntax check passed. Full CI rerun is required before deployment.
+
 ## Core Web Vitals, AVIF and layout work — 2026-12-27
 
 - A fresh mobile cold trace on the deployed prior phase (390x844, DPR2, Slow 4G, 4x CPU) measured LCP 3,605 ms, TTFB 2,062 ms, CLS 0, estimated image waste 34.3 kB, and zero estimated render-blocking savings. These lab measurements vary with response time and are not field data. Preserve essential CSS and CSP.

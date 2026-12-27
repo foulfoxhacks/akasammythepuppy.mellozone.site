@@ -7,7 +7,7 @@ import { env } from 'cloudflare:workers';
 import Admin from '../../../layouts/Admin.astro';
 import State from '../../../components/State.astro';
 import { when } from '../../../lib/format.js';
-import { AUDIT_JOB, openCrawlers, restartCrawlerPass } from '../../../../../astro/worker/src/crawlers.js';
+import { AUDIT_JOB, openCrawlers, restartCrawlerPass } from '../../../../../astro/worker/src/crawler-report.js';
 
 const SITE = env.SITE_ORIGIN ?? 'https://akasammythepuppy.me';
 let message = null;

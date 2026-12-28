@@ -6,6 +6,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../worker/src/worker.js';
@@ -227,7 +229,7 @@ test('usage: /media/ addresses are found in any text, and a variant’s use coun
 });
 
 test('the build report lists media addresses in content, records and built pages, once each', async () => {
-  const dir = await fs.mkdtemp('/tmp/media-report-');
+  const dir = await fs.mkdtemp(join(tmpdir(), 'media-report-'));
   const key = 'e'.repeat(64);
   try {
     await fs.mkdir(`${dir}/about`, { recursive: true });

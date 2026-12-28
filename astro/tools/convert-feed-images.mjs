@@ -51,7 +51,7 @@ export async function convertFeedImages({feed = FEED, directory = DIRECTORY, loa
     let optimized;
     try {
       optimized = await writeOptimizedCacheImage(await fs.readFile(file), {
-        directory, publicPrefix: PREFIX, filenamePrefix: item.platform, maxWidth: 960, maxHeight: 960, quality: 80, maxBytes: MAX_PREVIEW_BYTES
+        directory, publicPrefix: PREFIX, filenamePrefix: item.platform, maxWidth: 960, maxHeight: 960, quality: 74, maxBytes: MAX_PREVIEW_BYTES
       });
     } catch (error) {
       console.warn(`[feed-images] dropping ${item.image}: ${error.message}`);

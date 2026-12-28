@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { applyLinks, bareAddress, changedLinks } from '../worker/src/link-registry.js';
 import { applyRecordChange, readRecordForm, recordProblems } from '../worker/src/records.js';
 import { applyLinksToBuild } from './apply-links.mjs';
@@ -26,7 +27,7 @@ test('every original address is still written somewhere in the sources, so the r
       else if (/\.(?:html|md|txt|json|ts|js|astro|xml)$/.test(entry.name) && !full.endsWith('links.json')) texts.push(await fs.readFile(full, 'utf8'));
     }
   };
-  for (const root of roots) await walk(root.pathname);
+  for (const root of roots) await walk(fileURLToPath(root));
   const all = texts.join('\n');
   for (const entry of registry) assert.ok(all.includes(bareAddress(entry.original)), `${entry.id}: ${entry.original} appears nowhere in src/ or public/; update or remove its entry`);
 });

@@ -1,5 +1,5 @@
 {
-  "polledAt": "2026-12-22",
+  "polledAt": "2026-12-28",
   "about": "Written by tools/sync-feeds.mjs: the whole article of each entry from the sources marked fullText in feed-sources.json (Mello Zone only), rebuilt from an allowlist by tools/lib/article.mjs.",
   "articles": [
     {

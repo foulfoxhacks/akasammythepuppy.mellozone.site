@@ -1,18 +1,7 @@
 {
-  "polledAt": "2026-12-25",
+  "polledAt": "2026-12-28",
   "source": "https://github.com/foulfoxhacks",
   "repos": [
-    {
-      "name": "OpenRadio-Network",
-      "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
-      "description": "A free, open-source, community-powered global radio network for system discovery, live listening, reference data, interactive mapping, receiver sharing, and developer APIs.",
-      "language": "Rust",
-      "homepage": "https://openradio.foulfoxhacks.dev",
-      "fork": false,
-      "archived": false,
-      "stars": 0,
-      "pushedAt": "2026-12-25T19:59:50Z"
-    },
     {
       "name": "akasammythepuppy.mellozone.site",
       "url": "https://github.com/foulfoxhacks/akasammythepuppy.mellozone.site",
@@ -22,7 +11,18 @@
       "fork": false,
       "archived": false,
       "stars": 0,
-      "pushedAt": "2026-12-25T19:48:21Z"
+      "pushedAt": "2026-12-28T14:41:50Z"
+    },
+    {
+      "name": "OpenRadio-Network",
+      "url": "https://github.com/foulfoxhacks/OpenRadio-Network",
+      "description": "A free, open-source, community-powered global radio network for system discovery, live listening, reference data, interactive mapping, receiver sharing, and developer APIs.",
+      "language": "Rust",
+      "homepage": "https://openradio.foulfoxhacks.dev",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "pushedAt": "2026-12-26T08:40:29Z"
     },
     {
       "name": "KineForge-Studio",
@@ -54,7 +54,7 @@
       "homepage": "https://sitesense.foulfoxhacks.dev",
       "fork": false,
       "archived": false,
-      "stars": 0,
+      "stars": 1,
       "pushedAt": "2026-12-24T01:12:26Z"
     },
     {

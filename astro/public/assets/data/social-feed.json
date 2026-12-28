@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T14:41:47.162Z",
+  "generatedAt": "2026-12-28T17:43:50.803Z",
   "polledAt": "2026-12-28",
   "itemCount": 16,
   "sources": {
@@ -17,10 +17,11 @@
       "count": 0
     },
     "bluesky": {
-      "ok": true,
+      "ok": false,
       "configured": true,
       "shown": true,
-      "count": 12
+      "count": 8,
+      "error": "The operation was aborted due to timeout; cached items preserved"
     },
     "youtube": {
       "ok": true,

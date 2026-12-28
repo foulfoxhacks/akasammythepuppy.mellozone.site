@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-65 invariants across 8 suites.
+66 invariants across 8 suites.
 
 ## audit
 
@@ -613,4 +613,13 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-crawlers.mjs`  
 **First recorded:** 2026-12-27
+
+### auth-access-security-history
+
+**Must hold:** Full IPs are encrypted and never listed in plaintext, expire after 30 days, and access history expires after 90 days. Community registration requires verified membership; screening, role checks and scoped revocation are preserved.
+
+**What went wrong:** Untrusted network headers, silent joining, raw address disclosure, unbounded retention, or unauthorized access could expose private information.
+
+**Enforced by:** `tools/test-auth-access.mjs`  
+**First recorded:** 2026-12-28
 

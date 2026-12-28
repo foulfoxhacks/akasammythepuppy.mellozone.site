@@ -4597,6 +4597,17 @@
   "Watch on TikTok LIVE": [
     "/work/",
     "/schedule/"
+  ],
+  "The restricted section asks you to sign in with Discord. We verify Mello Zone membership and the configured age-verified role, then revoke the Discord access token. A verified community member is registered locally by Discord ID, with registration and last verification dates. Membership screening and age verification are separate; joining does not grant additional roles or administrator access. Non-members can choose to join on Discord through the official invitation, then sign in again. Joining is optional.": [
+    "/privacy/"
+  ],
+  "Authentication and security history": [
+    "/privacy/"
+  ],
+  "When you attempt to sign in, sign out or use an authenticated session, the site keeps security records for abuse prevention, access review and session protection. They include the sign-in provider and result, verified account identifier when available, registration and Mello Zone membership status, browser-reported device type or model, operating system and browser, IP address, approximate network country, autonomous system number (ASN) and network organization. Network privacy signals, such as a Tor indicator, may be recorded; a VPN cannot always be detected and an unknown signal is not evidence of wrongdoing. We do not retrieve your computer hostname or build a device fingerprint.": [
+    "/privacy/"
+  ],
+  "Full IP addresses in this history are encrypted and available only through a recently authenticated security administrator, with each reveal recorded in the administrative audit log. Full addresses expire after 30 days and the remaining security history after 90 days. The existing administrator activity audit retains masked network prefixes for up to 400 days. Local community registration and access restrictions are maintained separately while the account exists. Security records are not used for advertising, and passwords, OAuth tokens and verification codes are not stored in them. The restricted section's private verification log records the Discord name and ID, result and country, but no full IP or device information. Contact Sammy through the privacy contact below with questions about your registration or records.": [
+    "/privacy/"
   ]
 }
-

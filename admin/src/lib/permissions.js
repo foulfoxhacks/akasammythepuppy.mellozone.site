@@ -90,7 +90,7 @@ export const ROUTES = [
   {pattern: /^\/admin\/notifications\/?$/, GET: 'settings:read:all'},
   {pattern: /^\/admin\/search\/?$/, GET: 'content:read:all'},
   {pattern: /^\/admin\/events\/?$/, GET: 'settings:read:all'},
-  {pattern: /^\/admin\/activity\/?$/, GET: 'audit:read:all'},
+  {pattern: /^\/admin\/activity\/?$/, GET: 'audit:read:all', POST: 'users:manage:all', action: 'auth-access.review'},
   {pattern: /^\/admin\/sessions\/?$/, GET: 'users:read:all', POST: 'users:manage:all', action: 'session.revoke'},
   {pattern: /^\/admin\/system\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'system.update'},
   {pattern: /^\/admin\/redirects\/?$/, GET: 'settings:read:all', POST: 'settings:manage:all', action: 'redirects.update'},

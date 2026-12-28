@@ -595,7 +595,7 @@ test('upgrading a populated creator database twice preserves labels and the exis
     assert.throws(() => db.prepare('INSERT INTO connection_instances VALUES (?,?,?,?)').run('another','twitch','channel','2026-12-03'), /UNIQUE/);
     reference.exec(schema);
     const definition = "SELECT sql FROM sqlite_schema WHERE name='connection_instances'";
-    assert.deepEqual(db.prepare(definition).get(), reference.prepare(definition).get());
+    assert.equal(db.prepare(definition).get().sql.replace(/\r\n/g,'\n'), reference.prepare(definition).get().sql.replace(/\r\n/g,'\n'));
   } finally {
     db.close();
     reference.close();

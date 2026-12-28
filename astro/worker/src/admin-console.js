@@ -9,6 +9,8 @@
 //
 // The schema is in tools/site-db.sql; the console reads the same tables.
 
+import { recordAuth, sessionReference } from './auth-access.js';
+
 const SESSION_TOUCH_SECONDS = 60;
 
 /** Pages served by the console's Worker. Everything else under /admin is still served here. */
@@ -54,7 +56,7 @@ export async function recordSession(env, request, session) {
  * request; the last-seen time is written at most once a minute. A database that can't be read
  * refuses the session: the console can't show or revoke what it can't check.
  */
-export async function sessionStillValid(env, session) {
+export async function sessionStillValid(env, session, request = null) {
   if (!env.SITE_DB) return true;
   if (typeof session.sid !== 'string') return false;
   try {
@@ -62,6 +64,7 @@ export async function sessionStillValid(env, session) {
     if (!row || row.revoked_at) return false;
     if (Date.now() - Date.parse(row.last_seen_at) > SESSION_TOUCH_SECONDS * 1000) {
       await env.SITE_DB.prepare('UPDATE admin_sessions SET last_seen_at = ? WHERE sid = ?').bind(new Date().toISOString(), session.sid).run();
+      if (request && new URL(request.url).hostname !== 'admin-backend.internal') await recordAuth(env,request,{surface:'admin',provider:session.via,outcome:'access',accountId:session.login,registered:'yes',sessionRef:await sessionReference(session.sid)});
     }
     return true;
   } catch {

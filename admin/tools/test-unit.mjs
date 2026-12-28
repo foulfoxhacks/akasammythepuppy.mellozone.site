@@ -88,7 +88,7 @@ test('every console route is mapped, and anything else is refused', () => {
   assert.equal(requirementFor('/admin/events', 'GET'), 'settings:read:all');
   assert.equal(requirementFor('/admin/events', 'POST'), null, 'internal event history is read only');
   assert.equal(requirementFor('/admin/activity', 'HEAD'), 'audit:read:all');
-  assert.equal(requirementFor('/admin/activity', 'POST'), null, 'no write on a read-only page');
+  assert.equal(requirementFor('/admin/activity', 'POST'), 'users:manage:all', 'only a security manager can review access history');
   assert.equal(requirementFor('/admin/sessions', 'POST'), 'users:manage:all');
   assert.equal(requirementFor('/admin/api/cron/tick', 'POST'), 'token');
   assert.equal(requirementFor('/admin/api/cron/tick', 'GET'), null);

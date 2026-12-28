@@ -45,6 +45,7 @@ import { LINK_JOB, runLinkCheck } from './seo-links.js';
 import { runAutopost } from './autopost.js';
 import { runFeeder } from './feeder.js';
 import { sendDailySummary } from './restricted.js';
+import { purgeAccess } from './auth-access.js';
 import { AUDIT_JOB, refreshRanges, runCrawlerAudit } from './crawlers.js';
 import { runStatusClock, statusRetention } from './status-clock.js';
 import { recordJobHeartbeat } from './status-monitor.js';
@@ -270,6 +271,7 @@ export const SITE_JOBS = [
   {name: 'crawler-audit', everyMinutes: AUDIT_JOB.everyMinutes, run: (env, now) => runCrawlerAudit(env, now)},
   // Yesterday's restricted-section verifications, posted once to the verification log (restricted.js).
   {name: 'restricted-summary', everyMinutes: 60, run: (env, now) => sendDailySummary(env, now)},
+  {name: 'auth-history-retention', everyMinutes: 60, run: (env, now) => purgeAccess(env, now)},
   {name: 'inbox-retention', everyMinutes: 24 * 60, run: (env, now) => runInboxRetention(env, now)}
 ];
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T22:46:39.265Z",
+  "generatedAt": "2026-12-28T23:47:19.074Z",
   "polledAt": "2026-12-28",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5rath5jo62z",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "GoodPup.exe has encountered an error 🐾 reason: someone said \"good boy\" status: tail wagging un…",
+      "text": "GoodPup.exe has encountered an error 🐾 reason: someone said \"good boy\" status: tail wagging uncontrollably fix: none. this is permanent #furry #FurrySky #pup",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5rath5jo62z",
+      "published": "2026-12-28T23:04:33.327Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5qwt6vhow2z",
       "platform": "bluesky",
@@ -134,20 +148,6 @@
       "text": "shoutout to everyone who made art, skits, avatars or worlds this year. small creators keep this fandom alive 💗 drop yours below so i can see it! #furry #FurrySky #FurryArt",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ogbyoecd2j",
       "published": "2026-12-27T20:04:07.924Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5o42wskjx2d",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "pup brain at the end of the year: 🐾 what day is it 🐾 is it still the holidays 🐾 have i eaten 🐾…",
-      "text": "pup brain at the end of the year: 🐾 what day is it 🐾 is it still the holidays 🐾 have i eaten 🐾 nap? #furry #FurrySky #pup",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5o42wskjx2d",
-      "published": "2026-12-27T17:01:19.572Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,

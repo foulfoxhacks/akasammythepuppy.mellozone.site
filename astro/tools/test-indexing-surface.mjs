@@ -142,3 +142,38 @@ test('the video archive thumbnails have meaningful alt labels and all eligible w
   const eligible=canonicalRoutes.map(([route])=>route).filter(route=>route.startsWith('/social/videos/')&&!archiveNoindex(route)).sort();
   assert.deepEqual(listed,eligible);
 });
+
+test('the well-known ARD manifest exposes a real, public read-only Agent Skill', async () => {
+  const source = new URL('../public/', import.meta.url);
+  const built = new URL('../dist/', import.meta.url);
+  const manifestFile = '.well-known/ard.json';
+  const manifestText = await fs.readFile(new URL(manifestFile, built), 'utf8');
+  assert.equal(manifestText, await fs.readFile(new URL(manifestFile, source), 'utf8'));
+  const manifest = JSON.parse(manifestText);
+  assert.equal(manifest.specVersion, '1.0');
+  assert.ok(Array.isArray(manifest.entries) && manifest.entries.length === 1);
+  assert.ok(!Object.hasOwn(manifest, 'collections'));
+  const entry = manifest.entries[0];
+  assert.match(entry.identifier, /^urn:air:akasammythepuppy\.me:skills:creator-reference$/);
+  assert.ok(typeof entry.displayName === 'string' && entry.displayName.trim());
+  assert.equal(entry.type, 'application/agent-skills+md');
+  assert.equal(Object.hasOwn(entry, 'url'), true);
+  assert.equal(Object.hasOwn(entry, 'data'), false);
+  assert.ok(Array.isArray(entry.representativeQueries) && entry.representativeQueries.length === 4);
+  assert.ok(entry.representativeQueries.every(q => typeof q === 'string' && q.trim()));
+  const resource = new URL(entry.url);
+  assert.equal(resource.origin, 'https://akasammythepuppy.me');
+  assert.equal(resource.pathname, '/skills/creator-reference/SKILL.md');
+  const skill = await fs.readFile(new URL(resource.pathname.slice(1), built), 'utf8');
+  assert.equal(skill, await fs.readFile(new URL(resource.pathname.slice(1), source), 'utf8'));
+  assert.match(skill, /^---\nname: creator-reference\ndescription: [^\n]+\n---\n/);
+  const headers = await fs.readFile(new URL('_headers', built), 'utf8');
+  for (const [route, mediaType] of [['/.well-known/ard.json', 'application/ai-catalog+json'], [resource.pathname, 'text/markdown']]) {
+    const block = headers.split(/\n\n+/).find(block => block.split('\n')[0] === route);
+    assert.ok(block, route + ': missing headers');
+    assert.ok(block.includes('Content-Type: ' + mediaType + '; charset=utf-8'));
+    assert.ok(block.includes('X-Robots-Tag: noindex, follow'));
+    assert.ok(block.includes('Cache-Control: public, max-age=3600, must-revalidate'));
+    assert.ok(!surface.sitemap.entries.some(e => new URL(e.loc).pathname === route));
+  }
+});

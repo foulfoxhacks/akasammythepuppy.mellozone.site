@@ -1,5 +1,10 @@
 # Screaming Frog follow-up regression log
 
+## Agentic resource discovery — 2026-12-27
+
+- Added a well-known ARD 1.0 catalog pointing to a genuine public, read-only creator-reference Agent Skill; domain identifier, four representative queries, one artifact URL and its matching local file, media-type/robots/cache header structure and Node test syntax checked locally. No MCP/A2A endpoint, private capability or permission to train is implied.
+- Preserve robots.txt, canonical indexing surface and existing CSP. Built regression verifies the served artifact files, header declarations and sitemap exclusion. Full CI and public deployment verification are pending; no Lighthouse conformance score is claimed.
+
 ## Live-badge browser regression follow-up — 2026-12-27
 
 - PR #51 creator run 52183062838 passed build, Worker and built-output regressions (4,465 built tests), 50 route browser checks and consent/Web Vitals checks, but stopped at `test-live-badge.mjs` because its old assertion required the removed `live-ring` outline animation. Later browser/a11y and Wrangler checks did not run.

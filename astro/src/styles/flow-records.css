@@ -167,7 +167,7 @@
   align-items: center;
   gap: .35rem .75rem;
   color: var(--flow-muted);
-  font-size: .86rem;
+  font-size: .9375rem;
   line-height: 1.5;
 }
 .records-meta a {

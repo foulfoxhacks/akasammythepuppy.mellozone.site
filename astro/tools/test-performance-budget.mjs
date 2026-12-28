@@ -108,9 +108,9 @@ test('home responsive AVIF preloads match the picture sources and WebP fallbacks
   for (const [src, budget] of [
     ['scene-hero-portrait-opt-600.webp', 60000], ['sammy-hero-opt-1800.webp', 95000],
     ['scene-about-opt-420.webp', 40000], ['scene-about-opt-600.webp', 60000], ['scene-about-opt-756.webp', 86000],
-    ['scene-hero-portrait-cwv-450.avif', 33000], ['scene-hero-portrait-cwv-600.avif', 46000],
-    ['sammy-hero-cwv-1800.avif', 75000], ['scene-about-cwv-420.avif', 32000],
-    ['scene-about-cwv-600.avif', 52000], ['scene-about-cwv-756.avif', 69000],
+    ['scene-hero-portrait-cwv-450.avif', 26000], ['scene-hero-portrait-cwv-520.avif', 30000], ['scene-hero-portrait-cwv-600.avif', 37000],
+    ['sammy-hero-cwv-1536.avif', 49000], ['sammy-hero-cwv-1800.avif', 60000], ['scene-about-cwv-420.avif', 32000], ['scene-about-cwv-480.avif', 31000],
+    ['scene-about-cwv-600.avif', 44000], ['scene-about-cwv-756.avif', 56000],
     ['scene-live-cwv-600.avif', 35000], ['scene-community-cwv-600.avif', 32000]
   ]) {
     const bytes = (await fs.stat(path.join(dist, 'assets/images', src))).size;
@@ -118,9 +118,10 @@ test('home responsive AVIF preloads match the picture sources and WebP fallbacks
     assert.ok(html.includes(src), 'missing source ' + src);
   }
   const { default: sharp } = await import('sharp');
-  for (const [,src,width] of html.matchAll(/(\/assets\/images\/[a-z0-9-]+-cwv-(\d+)\.(?:avif|webp))\s+\d+w/g)) {
+  for (const [,src,width,descriptor] of html.matchAll(/(\/assets\/images\/[a-z0-9-]+-cwv-(\d+)\.(?:avif|webp))\s+(\d+)w/g)) {
     const { width: actual } = await sharp(path.join(dist, src)).metadata();
     assert.equal(actual, Number(width), src);
+    assert.equal(actual, Number(descriptor), src + ' descriptor');
   }
 });
 

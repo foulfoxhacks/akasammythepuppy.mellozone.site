@@ -93,6 +93,30 @@ try {
     for (const edge of edges) ok(edge.left >= 4 && edge.right <= edge.width - 4, `/schedule/ at 390px: the calendar label touches the screen edge (${Math.round(edge.left)}..${Math.round(edge.right)})`);
     await context.close();
   }
+  // The homepage intro and shared content cards stay readable on smaller viewports.
+  for (const width of [320, 390, 768, 1024, 1440, 2560]) {
+    const { context, page } = await open('/', width, { height: width <= 390 ? 640 : 900 });
+    const metrics = await page.evaluate(() => {
+      const size = selector => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+      return { lead: size('.hero-lead'), copy: size('.scene-copy > p'), meta: size('.feed-updated'),
+        viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth };
+    });
+    ok(metrics.lead >= 16 && metrics.copy >= 16, '/ at ' + width + 'px: primary copy smaller than 16px');
+    ok(metrics.meta >= 14, '/ at ' + width + 'px: feed freshness text smaller than 14px');
+    ok(metrics.scroll <= metrics.viewport + 1, '/ at ' + width + 'px: page scrolls sideways');
+    if (width <= 390 && await page.locator('.language-menu > summary').count()) {
+      await page.locator('.language-menu > summary').click();
+      const menu = await page.locator('.language-menu ul').boundingBox();
+      ok(menu && menu.x >= -1 && menu.x + menu.width <= metrics.viewport + 1, '/ at ' + width + 'px: language menu exceeds viewport');
+    }
+    await context.close();
+  }
+  for (const route of ['/about/', '/social/posts/', '/blog/']) {
+    const { context, page } = await open(route, 320, { height: 640 });
+    const sizes = await page.locator('.flow-card p').evaluateAll(items => items.map(e => parseFloat(getComputedStyle(e).fontSize)));
+    ok(sizes.length > 0 && sizes.every(size => size >= 16), route + ': shared card text smaller than 16px');
+    await context.close();
+  }
 } finally {
   await browser.close();
 }

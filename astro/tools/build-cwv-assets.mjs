@@ -9,16 +9,16 @@ import { createRequire } from 'node:module';
 const root = path.resolve(import.meta.dirname, '..');
 const images = path.join(root, 'dist/assets/images');
 const specs = [
-  ['scene-hero-portrait', 'scene-hero-portrait.webp', [450, 600], []],
-  ['sammy-hero', 'sammy-hero-1920.webp', [768, 1280, 1800], []],
-  ['scene-about', 'scene-about.webp', [420, 600, 756, 900], []],
+  ['scene-hero-portrait', 'scene-hero-portrait.webp', [450, 520, 600], []],
+  ['sammy-hero', 'sammy-hero-1920.webp', [768, 1280, 1536, 1800], []],
+  ['scene-about', 'scene-about.webp', [420, 480, 600, 756, 900], []],
   ['scene-live', 'scene-live.webp', [420, 600, 720], [420, 600]],
   ['scene-community', 'scene-community.webp', [420, 600, 900], [420, 600]]
 ];
 for (const [name, filename, avifWidths, webpWidths] of specs) {
   const input = path.join(images, filename);
   const metadata = await sharp(input).metadata();
-  for (const [format, widths, quality] of [['avif', avifWidths, 52], ['webp', webpWidths, 78]]) {
+  for (const [format, widths, quality] of [['avif', avifWidths, ['scene-hero-portrait', 'sammy-hero', 'scene-about'].includes(name) ? 48 : 52], ['webp', webpWidths, 78]]) {
     for (const width of widths) {
       if (width > metadata.width || metadata.pages > 1) throw new Error('Unexpected source dimensions: ' + filename);
       const dest = path.join(images, name + '-cwv-' + width + '.' + format);

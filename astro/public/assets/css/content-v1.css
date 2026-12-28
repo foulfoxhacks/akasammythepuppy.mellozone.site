@@ -50,7 +50,7 @@
 .changelog-month .content-card:before,.changelog-month .content-card:after{display:none}
 .changelog-month .content-card time:after{display:none}
 .changelog-month .content-card h3{margin:0;font-size:1.05rem;line-height:1.3}
-.changelog-month .content-card p{margin:.25rem 0 0;font-size:.9rem;line-height:1.55}
+.changelog-month .content-card p{margin:.25rem 0 0;font-size:1rem;line-height:1.6}
 .changelog-month .content-card small{font-size:.72rem}
 @media(max-width:42rem){.changelog-month .content-card{grid-template-columns:1fr;padding:.8rem .9rem}}
 /* After a page hero (the blog and changelog indexes) the list needs no room for the fixed header:

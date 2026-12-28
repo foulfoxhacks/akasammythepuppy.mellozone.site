@@ -204,7 +204,7 @@ a.flow-card:focus-visible {
 .flow-card p {
   margin: 0;
   color: var(--flow-text);
-  font-size: .92rem;
+  font-size: 1rem;
   line-height: 1.6;
 }
 .flow-card small {
@@ -212,7 +212,7 @@ a.flow-card:focus-visible {
   margin-top: auto;
   padding-top: .6rem;
   color: var(--flow-muted);
-  font-size: .8rem;
+  font-size: .875rem;
   line-height: 1.5;
 }
 /* The arrow on a linked card, pinned to the bottom so a row of cards ends on one line. */

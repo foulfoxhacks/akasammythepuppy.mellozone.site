@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T17:43:50.803Z",
+  "generatedAt": "2026-12-28T18:43:57.351Z",
   "polledAt": "2026-12-28",
   "itemCount": 16,
   "sources": {
@@ -17,11 +17,10 @@
       "count": 0
     },
     "bluesky": {
-      "ok": false,
+      "ok": true,
       "configured": true,
       "shown": true,
-      "count": 8,
-      "error": "The operation was aborted due to timeout; cached items preserved"
+      "count": 12
     },
     "youtube": {
       "ok": true,
@@ -43,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5qmot4byl2k",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "the duality of being a pup: 5 minutes ago: chaotic zoomies now: horizontal.",
+      "text": "the duality of being a pup: 5 minutes ago: chaotic zoomies now: horizontal. unresponsive. please do not perceive #furry #FurrySky #pup",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5qmot4byl2k",
+      "published": "2026-12-28T17:04:04.506Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5qcjzbhgy2p",
       "platform": "bluesky",
@@ -135,20 +148,6 @@
       "text": "sunday morning, slow and soft ☀️ blanket on, water nearby, zero plans. what's your sunday comfort thing? #furry #FurrySky",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ns7dd7ay2r",
       "published": "2026-12-27T14:04:48.862Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5mjrqbiyi2p",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "saturday night check-in: how much sleep is puppy getting tonight?",
-      "text": "saturday night check-in: how much sleep is puppy getting tonight? (wrong answer: enough) 🌙 #furry #FurrySky #pup",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5mjrqbiyi2p",
-      "published": "2026-12-27T02:01:23.648Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T18:43:57.351Z",
+  "generatedAt": "2026-12-28T20:44:55.508Z",
   "polledAt": "2026-12-28",
   "itemCount": 16,
   "sources": {
@@ -23,10 +23,11 @@
       "count": 12
     },
     "youtube": {
-      "ok": true,
+      "ok": false,
       "configured": true,
       "shown": true,
-      "count": 15
+      "count": 4,
+      "error": "HTTP 429; cached items preserved"
     },
     "facebook": {
       "ok": true,
@@ -42,6 +43,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5qwt6vhow2z",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "what's the one VRChat world you always end up back in?",
+      "text": "what's the one VRChat world you always end up back in? i need new hangout spots for the new year 👀 drop em below~ #furry #FurrySky #VRChat",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5qwt6vhow2z",
+      "published": "2026-12-28T20:05:28.578Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5qmot4byl2k",
       "platform": "bluesky",
@@ -134,20 +149,6 @@
       "text": "pup brain at the end of the year: 🐾 what day is it 🐾 is it still the holidays 🐾 have i eaten 🐾 nap? #furry #FurrySky #pup",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5o42wskjx2d",
       "published": "2026-12-27T17:01:19.572Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ns7dd7ay2r",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "sunday morning, slow and soft ☀️ blanket on, water nearby, zero plans.",
-      "text": "sunday morning, slow and soft ☀️ blanket on, water nearby, zero plans. what's your sunday comfort thing? #furry #FurrySky",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ns7dd7ay2r",
-      "published": "2026-12-27T14:04:48.862Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,

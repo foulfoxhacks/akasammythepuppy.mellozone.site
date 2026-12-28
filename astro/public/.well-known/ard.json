@@ -1,0 +1,18 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:akasammythepuppy.me:skills:creator-reference",
+      "displayName": "Sammy The Femboy Puppy — Official Creator Reference",
+      "type": "application/agent-skills+md",
+      "url": "https://akasammythepuppy.me/skills/creator-reference/SKILL.md",
+      "description": "Read-only guidance for finding and citing Sammy's official creator biography, public profiles, current public content, developer projects, and media-kit information.",
+      "representativeQueries": [
+        "Where are Sammy The Femboy Puppy's official social profiles?",
+        "What VRChat content and developer projects does AKASammyThePuppy publish?",
+        "Where can I find Sammy's current stream schedule and public creator updates?",
+        "Where is Sammy's official press and media kit?"
+      ]
+    }
+  ]
+}

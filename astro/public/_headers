@@ -183,3 +183,13 @@
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=3600, must-revalidate
+
+/.well-known/ard.json
+  Content-Type: application/ai-catalog+json; charset=utf-8
+  X-Robots-Tag: noindex, follow
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/skills/creator-reference/SKILL.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex, follow
+  Cache-Control: public, max-age=3600, must-revalidate

@@ -162,7 +162,7 @@ try {
       } catch (e) { fail(route, 'schema parsing', e.message); }
     }
     delete entry.dom.schemas;
-    for (const width of [320, 390, 768, 1440]) {
+    for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.waitForTimeout(150);
       const layout = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, bodyWidth: document.body.scrollWidth }));
@@ -222,3 +222,4 @@ try {
 } finally { await browser.close(); }
 console.log(`Report: ${output}; ${report.failures.length} failures across ${report.checks.length} routes`);
 process.exitCode = report.failures.length ? 1 : 0;
+

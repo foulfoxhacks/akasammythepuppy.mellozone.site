@@ -84,11 +84,13 @@ try {
     await context.close();
   }
 
-  // Blog posts and changelog entries run no analytics, so there is no bar to wait for.
+  // Previously untracked content now asks for optional Web Vitals measurement too.
   for (const route of ['/blog/', '/changelog/kofi-and-discord-buttons/']) {
     const { context, page, state } = await open(route, { width: 375, height: 812 });
-    ok(await shown(page, '.site-floater-kofi', 1500), `${route}: shown at once on a page with no consent bar`);
-    ok(!(await consent(page, 'Reject all').isVisible()), `${route}: no consent bar`);
+    await consent(page, 'Reject all').waitFor();
+    ok(!(await page.locator('.site-floater-kofi').isVisible()), `${route}: waits for the cookie choice`);
+    await consent(page, 'Reject all').click();
+    ok(await shown(page, '.site-floater-kofi', 1500), `${route}: visible after declining metrics`);
     same(state.errors, [], `${route}: no console errors`);
     await context.close();
   }
@@ -225,3 +227,4 @@ try {
 }
 
 console.log(`[site-floaters] ${checks} checks passed`);
+

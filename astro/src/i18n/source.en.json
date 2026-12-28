@@ -1,4 +1,7 @@
 {
+  "With Analytics consent, Google Analytics also receives Core Web Vitals: loading speed (LCP), interaction responsiveness (INP) and layout stability (CLS), with a metric identifier and page path. Previously untracked public articles and changelog entries use Google Analytics for performance measurement only; they do not load the other optional trackers.": [
+    "/privacy/"
+  ],
   "Skip to main content": [
     "/",
     "/about/",
@@ -4596,3 +4599,4 @@
     "/schedule/"
   ]
 }
+

@@ -232,53 +232,82 @@
     const track = ticker.querySelector('.android-ticker-track');
     const original = track.querySelector('.android-ticker-item');
     const deadline = tickerDeadline;
-    const amount = (value, unit) => new Intl.NumberFormat(pageLanguage, { style: 'unit', unit, unitDisplay: 'long' }).format(value);
-    const both = (first, second) => (Intl.ListFormat ? new Intl.ListFormat(pageLanguage, { type: 'unit', style: 'long' }).format([first, second]) : `${first} ${second}`);
+    const units = Object.fromEntries(['day','hour','minute'].map(unit => [unit, new Intl.NumberFormat(pageLanguage, { style: 'unit', unit, unitDisplay: 'long' })]));
+    const list = Intl.ListFormat ? new Intl.ListFormat(pageLanguage, { type: 'unit', style: 'long' }) : null;
+    const amount = (value, unit) => units[unit].format(value);
+    const both = (first, second) => list ? list.format([first, second]) : `${first} ${second}`;
     const remaining = () => {
       const left = deadline - Date.now();
       const days = Math.floor(left / 864e5);
       const hours = Math.floor((left % 864e5) / 36e5);
       return days > 0 ? both(amount(days, 'day'), amount(hours, 'hour')) : both(amount(hours, 'hour'), amount(Math.floor((left % 36e5) / 6e4), 'minute'));
     };
-    const moving = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && root.dataset.motion !== 'reduce';
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const moving = () => !motion.matches && root.dataset.motion !== 'reduce';
+    const viewport = ticker.querySelector('.android-ticker-viewport');
     let itemWidth = 0;
+    let viewportWidth = 0;
+    let copies = 0;
+    let resizeFrame = 0;
     const layout = () => {
-      track.querySelectorAll('[data-ticker-copy]').forEach((copy) => copy.remove());
-      ticker.removeAttribute('data-moving');
-      itemWidth = original.getBoundingClientRect().width;
-      if (!moving() || !itemWidth) return;
-      // Half the track must be at least as wide as the strip; the track then moves by one half.
-      const perHalf = Math.max(1, Math.ceil(ticker.clientWidth / itemWidth));
-      for (let index = 1; index < perHalf * 2; index += 1) {
-        const copy = original.cloneNode(true);
-        copy.dataset.tickerCopy = '';
-        copy.setAttribute('aria-hidden', 'true');
-        copy.inert = true;
-        track.append(copy);
+      resizeFrame = 0;
+      const active = moving();
+      ticker.toggleAttribute('data-moving', active);
+      if (active && (!itemWidth || !viewportWidth)) return;
+      const perHalf = active ? Math.max(1, Math.ceil(viewportWidth / itemWidth)) : 0;
+      const desired = active ? perHalf * 2 - 1 : 0;
+      if (desired !== copies) {
+        track.querySelectorAll('[data-ticker-copy]').forEach(copy => copy.remove());
+        const fragment = document.createDocumentFragment();
+        for (let index = 0; index < desired; index += 1) {
+          const copy = original.cloneNode(true);
+          copy.dataset.tickerCopy = '';
+          copy.setAttribute('aria-hidden', 'true');
+          copy.inert = true;
+          fragment.append(copy);
+        }
+        track.append(fragment);
+        copies = desired;
       }
-      ticker.style.setProperty('--ticker-duration', `${Math.round((perHalf * itemWidth) / TICKER_SPEED)}s`);
-      ticker.setAttribute('data-moving', '');
+      if (active) {
+        const duration = `${Math.max(1, Math.round(perHalf * itemWidth / TICKER_SPEED))}s`;
+        if (ticker.style.getPropertyValue('--ticker-duration') !== duration) ticker.style.setProperty('--ticker-duration', duration);
+      }
+      ticker.setAttribute('data-ready', '');
     };
+    const queueLayout = () => { if (!resizeFrame) resizeFrame = requestAnimationFrame(layout); };
+    let countdownTimer;
     const tick = () => {
       if (Date.now() >= deadline) {
         root.dataset.ticker = 'hidden';
+        clearInterval(countdownTimer);
         return;
       }
       const text = remaining();
-      track.querySelectorAll('[data-android-countdown]').forEach((time) => { time.textContent = text; });
-      if (Math.abs(original.getBoundingClientRect().width - itemWidth) > 0.5) layout();
+      track.querySelectorAll('[data-android-countdown]').forEach(time => { if (time.textContent !== text) time.textContent = text; });
     };
     tick();
-    layout();
-    ticker.setAttribute('data-ready', '');
-    window.setInterval(tick, 60000);
-    let resizeFrame = 0;
-    new ResizeObserver(() => {
-      cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(layout);
-    }).observe(ticker);
-    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', layout);
-    new MutationObserver(layout).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+    ticker.toggleAttribute('data-moving', moving());
+    if ('ResizeObserver' in window) {
+      // Browser-provided measurements arrive after layout. Never remove clones or change styles
+      // and then synchronously query geometry during startup or the minute tick.
+      const observer = new ResizeObserver(entries => {
+        for (const entry of entries) {
+          const width = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+          if (entry.target === original) itemWidth = width;
+          else viewportWidth = width;
+        }
+        queueLayout();
+      });
+      observer.observe(original, { box: 'border-box' });
+      observer.observe(viewport, { box: 'border-box' });
+      motion.addEventListener('change', queueLayout);
+      new MutationObserver(queueLayout).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+    } else {
+      ticker.removeAttribute('data-moving');
+      ticker.setAttribute('data-ready', '');
+    }
+    countdownTimer = window.setInterval(tick, 60000);
 
     const pause = ticker.querySelector('[data-android-ticker-pause]');
     pause.addEventListener('click', () => {
@@ -896,7 +925,7 @@
 
   // Ko-fi and Discord buttons (site-chrome.ts). They show once the cookie choice is made, so they
   // never sit on the consent bar. There is no bar for a browser sending GPC or Do Not Track, or on
-  // pages that run no analytics (blog posts and changelog entries), so there they show at once.
+  // pages that run no analytics (such as the error/restricted shell), so there they show at once.
   // Each panel creates its frame on first open, so ko-fi.com and WidgetBot are only contacted then.
   const floaters = document.querySelector('[data-site-floaters]');
   if (floaters) {
@@ -1013,3 +1042,4 @@
   dialog.showModal();
   if (state === 'no') refuse();
 })();
+

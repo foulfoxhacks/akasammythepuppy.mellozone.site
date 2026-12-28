@@ -1,5 +1,18 @@
 # Screaming Frog follow-up regression log
 
+## Live-badge browser regression follow-up — 2026-12-27
+
+- PR #51 creator run 52183062838 passed build, Worker and built-output regressions (4,465 built tests), 50 route browser checks and consent/Web Vitals checks, but stopped at `test-live-badge.mjs` because its old assertion required the removed `live-ring` outline animation. Later browser/a11y and Wrangler checks did not run.
+- Keep the static green outline and composited red dot introduced for performance. Test the outline color/style/width and absence of its animation, ensure the dot uses only opacity and transform under normal motion, and ensure reduced motion cannot repeat. Existing layout, contrast, freshness, language and state tests remain. Local isolated Chrome with the generated stylesheet passed both motion modes; Node syntax check passed. Full CI rerun is required before deployment.
+
+## Core Web Vitals, AVIF and layout work — 2026-12-27
+
+- A fresh mobile cold trace on the deployed prior phase (390x844, DPR2, Slow 4G, 4x CPU) measured LCP 3,605 ms, TTFB 2,062 ms, CLS 0, estimated image waste 34.3 kB, and zero estimated render-blocking savings. These lab measurements vary with response time and are not field data. Preserve essential CSS and CSP.
+- Compared local source images at AVIF quality 52 and WebP quality 78; for example 600px portrait 39,980 vs 57,062 bytes and 1800px landscape 63,488 vs 90,944, similar or better sample PSNR. Build generates local variants from tracked originals, retains WebP fallback, and uses a single AVIF preload per hero media range. Isolated Chrome chose the 450px/600px portrait and 1800px desktop AVIF at 320/DPR1, 390/DPR2 and 1440/DPR1 with exactly one hero request each.
+- Pinned web-vitals 6.2.3 (7,974-byte generated ESM plus license). Analytics consent and browser privacy signals gate import and reporting; previously untracked public articles get GA performance measurement only, not other optional trackers. The shared 404/restricted shell is excluded. Synthetic Chrome tests passed denied, GPC, DNT, marketing-only, analytics-only, all-consent metrics-only and standard modes without external requests. An actual bundled-library fixture emitted LCP to an intercepted Google tag with query parameters excluded.
+- Ticker layout uses ResizeObserver border-box dimensions, avoids synchronous geometry reads after DOM writes, and caches Intl formatters. Replaced repeated live indicator paint animations, removed skip-link top transition and homepage padding animation. Existing reduced-motion support and accessibility remain. Expanded browser regression widths to 1024px. Read-only production checks of six pages across 320/390/768/1024/1440px found no document horizontal overflow; /work/ off-screen content was inside the scrollable carousel.
+- Local generated asset, dependency-inventory and syntax checks passed. Full validation, deployment and public post-deployment measurements remain pending; no field CWV improvement is claimed.
+
 ## Independent admin build — 2026-12-27
 
 - Cloudflare admin build 59174511 failed at Astro/Vite compilation after dependency install: the crawler console imported `crawlers.js`, whose dynamic audit import of `worker.js` pulled in `content-security-policy.js` and the creator-only generated `.astro/csp-scripts.json`. The creator Worker and public WebP assets deployed successfully. The earlier tree-shaking assumption was not valid on a clean admin build.

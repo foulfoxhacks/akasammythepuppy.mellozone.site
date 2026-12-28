@@ -91,22 +91,49 @@ test('every image has its size, so nothing shifts while it loads, and none is ov
   assert.deepEqual([...new Set(problems)], []);
 });
 
-test('home responsive images are local, match preload selection, and stay below the previous transfer sizes', async () => {
+test('home responsive AVIF preloads match the picture sources and WebP fallbacks remain', async () => {
   const html = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
-  const mobile = '/assets/images/scene-hero-portrait-opt-600.webp';
-  const desktop = '/assets/images/sammy-hero-opt-1800.webp';
-  for (const src of [mobile, desktop]) {
-    assert.ok([...html.matchAll(/<link\b[^>]*>/gi)].some(([tag]) => tag.includes('preload') && tag.includes(src)), `preload: ${src}`);
-    assert.ok([...html.matchAll(/<source\b[^>]*>/gi)].some(([tag]) => tag.includes(src)), `picture: ${src}`);
+  const hero = html.match(/<picture\b[^>]*class=["'][^"']*hero-backdrop[^"']*["'][^>]*>[\s\S]*?<\/picture>/i)?.[0];
+  assert.ok(hero, 'hero picture exists');
+  const attribute = (tag, name) => tag.match(new RegExp('\\b'+name+'=["\\\']([^"\\\']+)','i'))?.[1];
+  const links = [...html.matchAll(/<link\b[^>]*>/gi)].map(m=>m[0]).filter(tag=>tag.includes('rel="preload"')&&tag.includes('image/avif'));
+  assert.equal(links.length, 2, 'one AVIF preload for each mutually exclusive media range');
+  for (const link of links) {
+    const src = [...hero.matchAll(/<source\b[^>]*>/gi)].map(m=>m[0]).find(tag => attribute(tag,'media')===attribute(link,'media') && attribute(tag,'type')==='image/avif');
+    assert.ok(src);
+    assert.equal(attribute(src,'srcset'), attribute(link,'imagesrcset'));
+    assert.equal(attribute(src,'sizes'), attribute(link,'imagesizes'));
   }
+  assert.ok(![...html.matchAll(/<link\b[^>]*>/gi)].some(([tag])=>tag.includes('preload')&&tag.includes('image/webp')&&tag.includes('hero')), 'no duplicate hero WebP preload');
   for (const [src, budget] of [
-    [mobile, 60000], [desktop, 95000],
-    ['/assets/images/scene-about-opt-420.webp', 40000],
-    ['/assets/images/scene-about-opt-600.webp', 60000],
-    ['/assets/images/scene-about-opt-756.webp', 86000]
+    ['scene-hero-portrait-opt-600.webp', 60000], ['sammy-hero-opt-1800.webp', 95000],
+    ['scene-about-opt-420.webp', 40000], ['scene-about-opt-600.webp', 60000], ['scene-about-opt-756.webp', 86000],
+    ['scene-hero-portrait-cwv-450.avif', 33000], ['scene-hero-portrait-cwv-600.avif', 46000],
+    ['sammy-hero-cwv-1800.avif', 75000], ['scene-about-cwv-420.avif', 32000],
+    ['scene-about-cwv-600.avif', 52000], ['scene-about-cwv-756.avif', 69000],
+    ['scene-live-cwv-600.avif', 35000], ['scene-community-cwv-600.avif', 32000]
   ]) {
-    const bytes = (await fs.stat(path.join(dist, src))).size;
-    assert.ok(bytes > 0 && bytes <= budget, `${src}: ${bytes} bytes, limit ${budget}`);
-    assert.ok(html.includes(src), `missing source ${src}`);
+    const bytes = (await fs.stat(path.join(dist, 'assets/images', src))).size;
+    assert.ok(bytes > 0 && bytes <= budget, src + ': ' + bytes + ' bytes, limit ' + budget);
+    assert.ok(html.includes(src), 'missing source ' + src);
+  }
+  const { default: sharp } = await import('sharp');
+  for (const [,src,width] of html.matchAll(/(\/assets\/images\/[a-z0-9-]+-cwv-(\d+)\.(?:avif|webp))\s+\d+w/g)) {
+    const { width: actual } = await sharp(path.join(dist, src)).metadata();
+    assert.equal(actual, Number(width), src);
   }
 });
+
+test('Web Vitals bundle is local and public content has a consent-aware analytics loader', async () => {
+  const vendor = path.join(dist,'assets/vendor/web-vitals/6.2.3/web-vitals.js');
+  assert.ok((await fs.stat(vendor)).size < 14000);
+  assert.ok((await fs.stat(path.join(path.dirname(vendor),'LICENSE'))).size > 0);
+  for (const { route, html } of pages.filter(p=>/data-cookie-choices\b/i.test(p.html)&&/rel=["']canonical["']/i.test(p.html)&&!p.route.startsWith('/404'))) {
+    const scripts = [...html.matchAll(/<script\b[^>]*src=["'][^"']*site-analytics[^>]*>/gi)];
+    assert.equal(scripts.length,1,route+' analytics loader');
+  }
+  const article = pages.find(p=>p.route==='/blog/life-update-after-streaming/');
+  assert.ok(article?.html.includes('data-vitals-only="true"'), 'existing untracked article uses metrics-only loader');
+  assert.ok(!pages.find(p=>p.route==='/404/')?.html.includes('data-vitals-only'), 'error/restricted shell excluded');
+});
+

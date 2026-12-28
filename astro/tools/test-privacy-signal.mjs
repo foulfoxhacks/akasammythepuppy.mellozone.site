@@ -52,3 +52,55 @@ try {
   await browser.close();
 }
 console.log(`[privacy-signal] ${checks} checks passed across ${ROUTES.length} routes`);
+
+
+// Isolated synthetic origin: all requests are fulfilled locally, including a mock vitals
+// module and GA tag. No analytics consent, traffic, or tracking cookies are sent to production.
+const { readFile } = await import('node:fs/promises');
+const analyticsSource = await readFile(new URL('../public/assets/js/site-analytics.js', import.meta.url), 'utf8');
+const cwvBrowser = await chromium.launch({ channel: 'chrome', headless: true });
+try {
+  for (const scenario of ['denied', 'gpc', 'dnt', 'marketing-only', 'analytics-only', 'all-vitals-only', 'all-standard']) {
+    const context = await cwvBrowser.newContext();
+    const allowed = ['analytics-only', 'all-vitals-only', 'all-standard'].includes(scenario);
+    const standard = scenario === 'all-standard';
+    const categories = scenario === 'marketing-only' ? ['necessary','marketing']
+      : ['analytics-only'].includes(scenario) ? ['necessary','analytics']
+      : scenario === 'denied' ? ['necessary'] : ['necessary','analytics','marketing'];
+    if (scenario === 'gpc') await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {get: () => true}));
+    if (scenario === 'dnt') await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'doNotTrack', {get: () => '1'}));
+    await context.addCookies([{ name:'cc_cookie', value:encodeURIComponent(JSON.stringify({ revision:4, categories })), url:'https://cwv-test.invalid/' }]);
+    const requests = [];
+    await context.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      requests.push(url.hostname + url.pathname);
+      if (url.pathname === '/page/') return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Fixture</title><script defer src="/analytics.js"' + (standard ? '' : ' data-vitals-only="true"') + '></script><main>Fixture</main>'});
+      if (url.pathname === '/analytics.js') return route.fulfill({contentType:'application/javascript',body:analyticsSource});
+      if (url.pathname.includes('/web-vitals.js')) return route.fulfill({contentType:'application/javascript',body:
+        'const emit=(name,value)=>cb=>cb({name,value,delta:value,id:"synthetic-"+name,rating:"good"});export const onCLS=emit("CLS",0.01),onINP=emit("INP",123),onLCP=emit("LCP",456);'});
+      return route.fulfill({status:200,contentType:'application/javascript',body:''});
+    });
+    const page = await context.newPage();
+    await page.goto('https://cwv-test.invalid/page/?secret=do-not-send');
+    await page.locator('main').click();
+    if (allowed) {
+      await page.waitForFunction(() => window.dataLayer?.filter(a=>a[0]==='event'&&['CLS','INP','LCP'].includes(a[1])).length===3);
+      const events = await page.evaluate(() => window.dataLayer.filter(a=>a[0]==='event').map(a=>Array.from(a)));
+      for (const event of events) {
+        assert.equal(event[2].page_location, 'https://cwv-test.invalid/page/');
+        assert.ok(event[2].metric_id.startsWith('synthetic-'));
+        assert.ok(Number.isFinite(event[2].metric_value));
+        assert.equal(event[2].non_interaction,true);
+      }
+      assert.equal(requests.filter(r=>r.includes('/web-vitals.js')).length,1);
+      assert.ok(requests.some(r=>r.startsWith('www.googletagmanager.com/')));
+      if (!standard) assert.ok(!requests.some(r=>/metricool|clarity|sentry|facebook|googlesyndication|\/api\/meta/.test(r)),scenario+': unexpected non-GA tracker');
+    } else {
+      await page.waitForTimeout(100);
+      assert.ok(!requests.some(r=>/web-vitals|googletagmanager|metricool|clarity|sentry|facebook|googlesyndication|\/api\/meta/.test(r)),scenario+': optional network request');
+    }
+    await context.close();
+  }
+} finally { await cwvBrowser.close(); }
+console.log('[web-vitals] consent, opt-out, local import, GA payload and metrics-only coverage passed');
+

@@ -1,6 +1,8 @@
 (() => {
     const META_PIXEL_ID = '1366628518782776';
     const META_CAPI_ENDPOINT = '/api/meta/events';
+    const vitalsOnly = document.currentScript?.dataset.vitalsOnly === 'true';
+    const WEB_VITALS_LIBRARY = '/assets/vendor/web-vitals/6.2.3/web-vitals.js';
     const GA_MEASUREMENT_ID = 'G-MGJELF5Z4R';
     const METRICOOL_PIXEL_URL = 'https://tracker.metricool.com/c3po.jpg?hash=d3632bf973602757368f50d6bce70b94';
     // Built by tools/build-sentry-browser.mjs; the DSN is the Worker's (wrangler.jsonc).
@@ -50,7 +52,7 @@
     };
 
     let granted = new Set(readConsent()?.categories || []);
-    const allowed = (category) => granted.has(category) && !isTrackingOptOut() && !isLocalPreview;
+    const allowed = (category) => granted.has(category) && !isTrackingOptOut() && !isLocalPreview && (!vitalsOnly || category === 'analytics');
     const loaded = new Set();
 
     const runWhenIdle = (callback) => {
@@ -108,30 +110,57 @@
     // Google Consent Mode: every Google tag starts denied and follows the visitor's categories.
     const googleConsent = () => ({
       analytics_storage: granted.has('analytics') ? 'granted' : 'denied',
-      ad_storage: granted.has('marketing') ? 'granted' : 'denied',
-      ad_user_data: granted.has('marketing') ? 'granted' : 'denied',
-      ad_personalization: granted.has('marketing') ? 'granted' : 'denied'
+      ad_storage: !vitalsOnly && granted.has('marketing') ? 'granted' : 'denied',
+      ad_user_data: !vitalsOnly && granted.has('marketing') ? 'granted' : 'denied',
+      ad_personalization: !vitalsOnly && granted.has('marketing') ? 'granted' : 'denied'
     });
+
+    let vitalsStarted = false;
+    const startWebVitals = () => {
+      if (vitalsStarted || !allowed('analytics')) return;
+      vitalsStarted = true;
+      import(WEB_VITALS_LIBRARY).then(({ onCLS, onINP, onLCP }) => {
+        if (!allowed('analytics')) return;
+        const report = ({ name, value, delta, id, rating }) => {
+          if (!allowed('analytics') || !Number.isFinite(value) || !Number.isFinite(delta)) return;
+          // GA4 receives final values (CLS is unitless, INP/LCP milliseconds), not raw
+          // interaction targets, attribution, query parameters, or persistent custom IDs.
+          loadAnalytics();
+          window.gtag?.('event', name, {
+            value: Math.round(name === 'CLS' ? value * 1000 : value),
+            metric_value: value, metric_delta: delta, metric_id: id, metric_rating: rating,
+            page_location: location.origin + location.pathname, non_interaction: true
+          });
+        };
+        onCLS(report);
+        onINP(report);
+        onLCP(report);
+      }).catch(() => { vitalsStarted = false; });
+    };
 
     const loadAnalytics = () => {
       if (!allowed('analytics') || loaded.has('analytics')) return;
       loaded.add('analytics');
 
       // Pixel-only Metricool tracking counts visits and geographic data. It runs only after Analytics consent.
-      const metricoolPixel = new Image(1, 1);
-      metricoolPixel.src = METRICOOL_PIXEL_URL;
+      if (!vitalsOnly) {
+        const metricoolPixel = new Image(1, 1);
+        metricoolPixel.src = METRICOOL_PIXEL_URL;
+      }
 
       window.dataLayer = window.dataLayer || [];
       window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
       window.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
       window.gtag('consent', 'update', googleConsent());
       window.gtag('js', new Date());
-      window.gtag('config', GA_MEASUREMENT_ID);
+      window.gtag('config', GA_MEASUREMENT_ID, vitalsOnly ? { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false } : {});
       const google = document.createElement('script');
       google.async = true;
       google.dataset.sammyGoogle = 'true';
       google.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
       document.head.appendChild(google);
+      startWebVitals();
+      if (vitalsOnly) return;
 
       if (!window.clarity && !document.querySelector('script[data-sammy-clarity]')) {
         window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
@@ -240,6 +269,10 @@
     });
     pageLoaded.then(() => runWhenIdle(sendPageEvents));
     pageLoaded.then(() => runWhenIdle(loadAds));
+    // With a previous affirmative choice, observe buffered metrics on first load even for readers
+    // who never click. The Google tag itself still starts after load/idle or the first interaction.
+    startWebVitals();
+    pageLoaded.then(() => runWhenIdle(loadAnalytics));
 
     ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
       window.addEventListener(eventName, loadBrowserAnalytics, { once: true, passive: true });
@@ -321,7 +354,7 @@
                   },
                   {
                     title: say('Analytics'),
-                    description: say('Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Metricool counts website visits and country data through a tracking pixel that does not set cookies. Sentry reports errors in the site’s scripts and sets none.'),
+                    description: say('Microsoft Clarity records how pages are used, such as clicks and scrolling. Google Analytics counts visits and the pages viewed. Metricool counts website visits and country data through a tracking pixel that does not set cookies. Sentry reports errors in the site’s scripts and sets none.') + ' ' + say("Google Analytics also measures Core Web Vitals: loading, responsiveness and layout stability."),
                     linkedCategory: 'analytics'
                   },
                   {
@@ -377,3 +410,4 @@
       });
     }, { passive: true });
   })();
+

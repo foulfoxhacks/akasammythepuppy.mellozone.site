@@ -45,6 +45,7 @@ export const messagesFile = (code) => path.join(root, 'src/i18n/messages', `${co
 // loads, exactly as they appear there; {name} placeholders are filled in the browser.
 // test-i18n.mjs checks each one is still in one of those scripts.
 export const CLIENT_STRINGS = [
+  "Google Analytics also measures Core Web Vitals: loading, responsiveness and layout stability.",
   // The header live badge, which names the platform it can see
   'LIVE now on Twitch',
   'LIVE now on TikTok',
@@ -649,3 +650,4 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main();
+

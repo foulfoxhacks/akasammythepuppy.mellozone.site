@@ -89,7 +89,6 @@ a {
   color: #080715;
   font-weight: 850;
   text-decoration: none;
-  transition: top .2s ease;
 }
 .skip-link:focus {
   top: 1rem;
@@ -270,8 +269,8 @@ a {
   color: #fff;
   text-decoration: none;
 }
-/* The badge says Sammy is live on Twitch, TikTok or both. Its ring alternates green and red so it
-   reads as a live signal at a glance, beside the red dot that pulses inside it. */
+/* The badge says Sammy is live on Twitch, TikTok or both. Its green outline stays static;
+   the red dot pulses with transform and opacity to avoid painting the outline each frame. */
 .site-header .live-badge {
   display: inline-flex;
   align-items: center;
@@ -289,17 +288,6 @@ a {
   text-transform: uppercase;
   outline: 2px solid #3ddc97;
   outline-offset: 2px;
-  animation: live-ring 2.4s linear infinite;
-}
-@keyframes live-ring {
-  0%,
-  49.99% {
-    outline-color: #3ddc97;
-  }
-  50%,
-  100% {
-    outline-color: #ff3b5c;
-  }
 }
 .site-header .live-badge[hidden] {
   display: none;
@@ -317,13 +305,8 @@ a {
   animation: live-pulse 1.6s ease-out infinite;
 }
 @keyframes live-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 59, 92, .7);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 .5rem rgba(255, 59, 92, 0);
-  }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.32); opacity: .66; }
 }
 .brand-mark {
   width: 2.55rem;
@@ -3486,3 +3469,4 @@ html:not(.js) .footer-cookie-choices {
   cursor: pointer;
 }
 .age-gate-leave { color: var(--muted); }
+

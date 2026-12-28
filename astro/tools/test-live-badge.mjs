@@ -35,8 +35,8 @@ const combined = (platforms, polledAt = new Date().toISOString()) => ({
   tiktok: { live: platforms.includes('tiktok'), polledAt }
 });
 
-async function open(browser, route, { width = 1024, theme = 'dark', answer }) {
-  const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+async function open(browser, route, { width = 1024, theme = 'dark', reducedMotion = 'reduce', answer }) {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion });
   await context.addInitScript((saved) => localStorage.setItem('sammy-display', saved), JSON.stringify({ theme }));
   const page = await context.newPage();
   await page.route('**/api/feeds/live', answer);
@@ -147,16 +147,34 @@ try {
     checks += 1;
   }
 
-  // The ring alternates green and red, so the badge reads as live at a glance.
-  {
-    const { context, page } = await open(browser, '/about/', { answer: answerWith(fresh()) });
+  // The outline is a static green signal. Only the red dot pulses via transform/opacity,
+  // and reduced-motion visitors must not receive ongoing motion.
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const { context, page } = await open(browser, '/about/', { reducedMotion, answer: answerWith(fresh()) });
     const ring = await page.evaluate(() => {
-      const style = getComputedStyle(document.querySelector('[data-live-badge]'));
-      return { name: style.animationName, line: style.outlineStyle, color: style.outlineColor };
+      const badge = document.querySelector('[data-live-badge]');
+      const style = getComputedStyle(badge);
+      const dot = getComputedStyle(badge, '::before');
+      const pulse = badge.getAnimations({ subtree: true }).find(animation => animation.animationName === 'live-pulse');
+      const properties = pulse?.effect?.getKeyframes().flatMap(frame =>
+        Object.keys(frame).filter(key => !['offset', 'computedOffset', 'easing', 'composite'].includes(key))) ?? [];
+      return { name: style.animationName, line: style.outlineStyle, color: style.outlineColor,
+        width: style.outlineWidth, dotColor: dot.backgroundColor, pulse: dot.animationName,
+        duration: parseFloat(dot.animationDuration), iterations: dot.animationIterationCount, properties };
     });
-    assert.match(ring.name, /live-ring/, 'the badge has no alternating ring');
+    assert.equal(ring.name, 'none', 'the outline must not animate and repaint');
     assert.equal(ring.line, 'solid');
-    assert.ok(['rgb(61, 220, 151)', 'rgb(255, 59, 92)'].includes(ring.color), `unexpected ring colour ${ring.color}`);
+    assert.equal(ring.width, '2px');
+    assert.equal(ring.color, 'rgb(61, 220, 151)');
+    assert.equal(ring.dotColor, 'rgb(255, 59, 92)');
+    if (reducedMotion === 'no-preference') {
+      assert.equal(ring.pulse, 'live-pulse');
+      assert.equal(ring.iterations, 'infinite');
+      assert.deepEqual([...new Set(ring.properties)].sort(), ['opacity', 'transform']);
+    } else {
+      assert.ok(ring.pulse === 'none' || (ring.iterations === '1' && ring.duration <= 0.001),
+        'reduced motion must not keep the dot pulsing');
+    }
     await context.close();
     checks += 1;
   }

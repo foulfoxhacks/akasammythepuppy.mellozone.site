@@ -672,6 +672,16 @@
         "tools/test-crawlers.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "auth-access-security-history",
+      "invariant": "Full IPs are encrypted and never listed in plaintext, expire after 30 days, and access history expires after 90 days. Community registration requires verified membership; screening, role checks and scoped revocation are preserved.",
+      "regression": "Untrusted network headers, silent joining, raw address disclosure, unbounded retention, or unauthorized access could expose private information.",
+      "firstSeen": "2026-12-28",
+      "enforcedBy": [
+        "tools/test-auth-access.mjs"
+      ],
+      "suite": "test:worker"
     }
   ]
 }

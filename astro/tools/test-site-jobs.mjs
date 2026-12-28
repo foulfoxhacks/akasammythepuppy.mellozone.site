@@ -344,7 +344,9 @@ test('the event migration is additive, idempotent, and matches the database snap
     db.exec(change);
     reference.exec(schema);
     const definition = "SELECT sql FROM sqlite_schema WHERE name='automation_event_outbox'";
-    assert.deepEqual(db.prepare(definition).get(), reference.prepare(definition).get());
+    // SQLite preserves line endings from the CREATE statement; compare the same schema on
+    // Windows CRLF checkouts and Linux without treating line endings as a schema change.
+    assert.equal(db.prepare(definition).get().sql.replace(/\r\n/g,'\n'), reference.prepare(definition).get().sql.replace(/\r\n/g,'\n'));
     assert.equal(db.prepare("SELECT value FROM counters WHERE name='boops'").get().value,17);
   } finally { db.close(); reference.close(); }
 });

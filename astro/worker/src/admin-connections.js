@@ -56,6 +56,7 @@ import { changeFeeder, openFeeder } from './feeder.js';
 import { changeRestricted, openRestricted } from './restricted.js';
 import { KINDS, RECORD_FILES, applyRecordChange, isKind, readRecordForm, recordProblems, serializeRecords } from './records.js';
 import { CRON_TICK_PATH, audit, forwardToConsole, isConsolePath, recordSession, revokeSessionRecord, safeNext, sessionStillValid } from './admin-console.js';
+import { AUTH_NOTICE, listAccess, moderateAccess, recordAuth, revealAccessIp, sessionReference } from './auth-access.js';
 import { CLEAR_SITE_PASS, withSitePass } from './maintenance.js';
 import { probePath } from './redirects.js';
 import { refreshNow, setHidden, setPlatformShown, socialStatus } from './social-feed.js';
@@ -336,7 +337,7 @@ async function readSession(request, env) {
   if (session.login !== ADMIN_LOGIN) return null;
   if (!Number.isFinite(session.exp) || session.exp * 1000 <= Date.now()) return null;
   // Signed out from the console's Sessions page, or a session from before sessions were recorded.
-  if (!await sessionStillValid(env, session)) return null;
+  if (!await sessionStillValid(env, session, request)) return null;
   return session;
 }
 
@@ -355,6 +356,7 @@ async function issueSession(env, login, githubToken = null, via = 'github', requ
   if (request) {
     await recordSession(env, request, session);
     await audit(env, request, {actor: login, via, action: 'sign-in', target: via});
+    await recordAuth(env,request,{surface:'admin',provider:via,outcome:'success',accountId:login,registered:'yes',sessionRef:await sessionReference(session.sid)});
   }
   return `${payload}.${await sign(env.ADMIN_SESSION_KEY, payload)}`;
 }
@@ -374,6 +376,7 @@ async function completeSignIn(env, request, {login, githubToken = null, via, nex
     ...(githubToken ? {gh: await seal(env, {token: githubToken})} : {})};
   const payload = base64url(encoder.encode(JSON.stringify(pending)));
   await audit(env, request, {actor: login, via, action: 'sign-in.second-step', target: via});
+  await recordAuth(env,request,{surface:'admin',provider:via,outcome:'mfa',accountId:login,registered:'yes'});
   return redirect('/admin/verify', {cookies: [setCookie(MFA_COOKIE, `${payload}.${await sign(env.ADMIN_SESSION_KEY, payload)}`, PENDING_TTL_SECONDS), setCookie(STATE_COOKIE, '', 0)]});
 }
 
@@ -443,6 +446,7 @@ async function verifyRequest(request, env, path) {
     const result = challenge ? await verifyAuthentication(answer, challenge, rp, factors.passkeys) : {error: 'The passkey request expired. Try again.'};
     if (result.error) {
       const over = await failedTry(env, pending);
+      await recordAuth(env,request,{surface:'admin',provider:pending.via,outcome:'failure',accountId:pending.login,registered:'yes'});
       return json({error: over ? 'Too many tries. Start again from the admin page.' : result.error}, over ? 401 : 400);
     }
     await writeFactors(env, {...factors, passkeys: result.passkeys});
@@ -470,6 +474,7 @@ async function verifyRequest(request, env, path) {
       return redirect(pending.next, {cookies: await verifiedCookies(env, request, pending, 'backup-code')});
     }
   }
+  await recordAuth(env,request,{surface:'admin',provider:pending.via,outcome:'failure',accountId:pending.login,registered:'yes'});
   if (await failedTry(env, pending)) return expired();
   return verifyPage(factors, {error: code ? 'That code didn’t match. Codes change every 30 seconds.' : 'That backup code isn’t valid or was already used.', status: 400});
 }
@@ -845,6 +850,7 @@ ${reauth ? '<p class="note">This change needs a sign-in from the last 15 minutes
 <div class="sign-in-choices"><button name="provider" value="github">Sign in with GitHub</button>${providers.map(([id, label]) => `<button class="ghost" name="provider" value="${id}">Sign in with ${label}</button>`).join('')}</div>
 </form>
 <details><summary>Why is this taking longer?</summary><p>This can happen on an older computer or a slow connection. Give it a moment, and if it still doesn’t finish, refresh this page.</p></details>
+<p class="note">${AUTH_NOTICE} <a href="/privacy/">Privacy policy</a>.</p>
 <p class="gate-foot">${ray ? `Ray ID: <code>${escapeHtml(ray)}</code> · ` : ''}Protected by Cloudflare Turnstile</p>
 </div>
 <script async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>`);
@@ -1420,6 +1426,21 @@ export async function backendRequest(request, env) {
   const isPost = request.method === 'POST';
   const body = isPost ? await request.json().catch(() => ({})) : {};
 
+  if (path === '/auth-access' && request.method === 'GET') {
+    return json(await listAccess(env,{before:Number(url.searchParams.get('before')),surface:url.searchParams.get('surface'),outcome:url.searchParams.get('outcome'),account:url.searchParams.get('account')}));
+  }
+  if (path === '/auth-access' && isPost) {
+    if (!freshSignIn(session) || !body.csrf || body.csrf !== session.csrf) return json({error:'stale_sign_in_or_csrf'},403);
+    const id = Number(body.id);
+    const safeAction = ['reveal','flag','unflag','revoke','block','unblock'].includes(body.action) ? body.action : null;
+    if (!safeAction) return json({error:'invalid_action'},400);
+    // The sensitive read must itself have an audit row before any full IP is released.
+    const target = safeAction === 'revoke' ? 'community-session' : Number.isSafeInteger(id) && id > 0 ? `event ${id}` : /^\d{17,20}$/.test(body.uid ?? '') ? `community ${body.uid}` : 'community';
+    await env.SITE_DB.prepare('INSERT INTO audit_log(at,actor,via,action,target) VALUES (?,?,?,?,?)').bind(new Date().toISOString(),session.login,session.via,`auth-access.${safeAction}`,target).run();
+    if (safeAction === 'reveal') return json({ip:await revealAccessIp(env,id)});
+    return json({ok:await moderateAccess(env,{action:safeAction,id,uid:body.uid,ref:body.ref})});
+  }
+
   if (path === '/overview' && !isPost) return json(await overviewData(env));
   if (path === '/mfa' && !isPost || path.startsWith('/mfa/') && isPost) {
     const [answer, status] = await mfaBackend(env, session, path, body);
@@ -1718,13 +1739,18 @@ export async function adminRequest(request, env) {
       const submitted = await request.clone().formData().catch(() => null);
       provider = String(submitted?.get('provider') ?? 'github');
       next = String(submitted?.get('next') ?? '/admin/');
-      const failed = async (message, status) => html(gatePage(request, {error: message, providers: await readyProviders(env)}), status, {'content-security-policy': GATE_CSP});
+      const failed = async (message, status) => {
+        await recordAuth(env,request,{surface:'admin',provider,outcome:'denied'});
+        return html(gatePage(request, {error: message, providers: await readyProviders(env)}), status, {'content-security-policy': GATE_CSP});
+      };
       try {
         if (!await passesGate(request, env)) return failed('The security check didn’t finish. Please try again.', 403);
       } catch {
         return failed('The security check could not be reached. Please try again.', 503);
       }
     }
+    if (request.method === 'HEAD') return redirect('/admin/');
+    await recordAuth(env,request,{surface:'admin',provider:Object.hasOwn(SIGN_IN,provider)?provider:'github',outcome:'attempt'});
     if (Object.hasOwn(SIGN_IN, provider)) return startProviderLogin(request, env, provider, next);
     return startGithubLogin(request, env, next);
   }
@@ -1732,13 +1758,23 @@ export async function adminRequest(request, env) {
   if (path === '/admin/reauth') {
     const next = safeNext(url.searchParams.get('next'));
     if (env.TURNSTILE_SECRET_KEY) return html(gatePage(request, {providers: await readyProviders(env), next, reauth: true}), 200, {'content-security-policy': GATE_CSP});
-    return html(page('Sign in again', `<h1>Sign in again</h1><p class="sub">This change needs a sign-in from the last 15 minutes.</p>
+    return html(page('Sign in again', `<h1>Sign in again</h1><p class="sub">This change needs a sign-in from the last 15 minutes.</p><p class="note">${AUTH_NOTICE} <a href="/privacy/">Privacy policy</a>.</p>
 <form method="get" action="/admin/login"><input type="hidden" name="next" value="${escapeHtml(next)}"/><button name="provider" value="github">Sign in with GitHub</button>${(await readyProviders(env)).map(([id, label]) => ` <button class="ghost" name="provider" value="${id}">Sign in with ${label}</button>`).join('')}</form>`));
   }
-  if (path === '/admin/callback') return finishGithubLogin(request, env);
+  if (path === '/admin/callback') {
+    if (request.method === 'HEAD') return redirect('/admin/');
+    const response = await finishGithubLogin(request, env);
+    if (response.status >= 400) await recordAuth(env,request,{surface:'admin',provider:'github',outcome:response.status===403?'denied':'failure',registered:response.status===403?'no':'unknown'});
+    return response;
+  }
   if (path === '/admin/verify' || path.startsWith('/admin/verify/')) return verifyRequest(request, env, path);
   const providerCallback = path.match(/^\/admin\/callback\/([a-z]+)$/);
-  if (providerCallback && Object.hasOwn(SIGN_IN, providerCallback[1])) return finishProviderLogin(request, env, providerCallback[1]);
+  if (providerCallback && Object.hasOwn(SIGN_IN, providerCallback[1])) {
+    if (request.method === 'HEAD') return redirect('/admin/');
+    const response=await finishProviderLogin(request,env,providerCallback[1]);
+    if (response.status>=400) await recordAuth(env,request,{surface:'admin',provider:providerCallback[1],outcome:response.status===403?'denied':'failure',registered:response.status===403?'no':'unknown'});
+    return response;
+  }
 
   const session = await readSession(request, env);
   if (!session) {
@@ -1747,7 +1783,7 @@ export async function adminRequest(request, env) {
     }
     if (path === '/admin') {
       return html(page('Sign in', `<h1>Platform connections</h1>
-<p class="sub">This page holds the credentials the content pipeline uses. Sign in with the ${ADMIN_LOGIN} GitHub account.</p>
+<p class="sub">This page holds the credentials the content pipeline uses. Sign in with the ${ADMIN_LOGIN} GitHub account.</p><p class="note">${AUTH_NOTICE} <a href="/privacy/">Privacy policy</a>.</p>
 <form method="get" action="/admin/login"><button name="provider" value="github">Sign in with GitHub</button>${(await readyProviders(env)).map(([id, label]) => ` <button class="ghost" name="provider" value="${id}">Sign in with ${label}</button>`).join('')}</form>`));
     }
     return redirect('/admin/');
@@ -1761,6 +1797,7 @@ export async function adminRequest(request, env) {
     if (request.method !== 'POST') return redirect('/admin/');
     await revokeSessionRecord(env, session.sid, session.login);
     await audit(env, request, {actor: session.login, via: session.via, action: 'sign-out', target: session.via});
+    await recordAuth(env,request,{surface:'admin',provider:session.via,outcome:'logout',accountId:session.login,registered:'yes',sessionRef:await sessionReference(session.sid)});
     return redirect('/admin/', {cookies: [setCookie(SESSION_COOKIE, '', 0), CLEAR_SITE_PASS]});
   }
 

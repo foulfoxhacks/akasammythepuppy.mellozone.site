@@ -1,0 +1,59 @@
+---
+import { env } from 'cloudflare:workers';
+import { backendAnswer, backendJson } from '../lib/backend.js';
+import { can } from '../lib/permissions.js';
+const identity = Astro.locals.identity;
+const params = Astro.url.searchParams;
+const filter = {surface:params.get('surface') || '',outcome:params.get('outcome') || '',account:params.get('account') || ''};
+const before = params.get('before') || '';
+const href = (extra = {}) => `/admin/activity?${new URLSearchParams({view:'access',...filter,...extra})}`;
+const allowed = can(identity,'users:manage:all');
+let result = null, error = '', reveal = null;
+if (Astro.request.method === 'POST') {
+  Astro.locals.audit = false; // Creator backend records the attempted sensitive operation before returning data.
+  const form = await Astro.request.formData();
+  if (allowed) {
+    const body = {action:String(form.get('action')||''),id:Number(form.get('id')),uid:String(form.get('uid')||''),ref:String(form.get('ref')||''),csrf:identity.csrf};
+    const answer = await backendAnswer(env,Astro.request,'/auth-access',{method:'POST',body});
+    if (answer.status === 403) error = 'This operation requires a fresh sign-in. Sign in again and retry.';
+    else if (answer.status !== 200) error = 'The security operation could not be completed.';
+    else if (body.action === 'reveal') { reveal = answer.data?.ip ? {id:body.id,ip:answer.data.ip} : null; result = reveal ? 'IP revealed for this response only; the access was audited.' : 'No recoverable full IP is available.'; }
+    else result = answer.data?.ok ? 'Security action recorded.' : 'No matching record was changed.';
+  } else error = 'Not permitted.';
+}
+let page = {rows:[],next:null};
+try { page = await backendJson(env,Astro.request,`/auth-access?${new URLSearchParams({...filter,before})}`); }
+catch { error ||= 'Authentication history could not be loaded.'; }
+const outcomes = ['attempt','success','denied','failure','mfa','logout','access','revoked','blocked'];
+---
+<section aria-label="Authentication and access history">
+  <p class="sub">Sign-in attempts, results and active access. Full IPs are encrypted for 30 days; history is kept for 90 days. Device details are browser-reported, and an unknown VPN status is not evidence of a safe or unsafe connection.</p>
+  <form class="filters" method="get">
+    <input type="hidden" name="view" value="access" />
+    <label>Surface <select name="surface"><option value="">All</option><option value="admin" selected={filter.surface==='admin'}>Admin</option><option value="community" selected={filter.surface==='community'}>Community</option></select></label>
+    <label>Outcome <select name="outcome"><option value="">All</option>{outcomes.map(o=><option value={o} selected={filter.outcome===o}>{o}</option>)}</select></label>
+    <label>Account ID <input name="account" value={filter.account} maxlength="64" /></label>
+    <button class="ghost" type="submit">Filter</button><a class="button ghost" href="/admin/activity?view=access">Clear</a>
+  </form>
+  {error && <p class="error" role="alert">{error} <a href="/admin/reauth?next=%2Fadmin%2Factivity%3Fview%3Daccess">Sign in again</a></p>}
+  {result && <p class="notice" role="status">{result}</p>}
+  {reveal && <p class="notice">Event {reveal.id}: <code>{reveal.ip}</code></p>}
+  {page.rows.length===0 ? <p>No matching history yet.</p> : <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Time and result</th><th scope="col">Account</th><th scope="col">Device</th><th scope="col">Network</th><th scope="col">Review</th></tr></thead>
+    <tbody>{page.rows.map(row=><tr>
+      <td data-label="Time and result"><time datetime={row.at}>{new Date(row.at).toLocaleString('en-US',{timeZone:'America/New_York'})}</time><br/><strong>{row.outcome}</strong> · {row.surface} / {row.provider}</td>
+      <td data-label="Account">{row.account_id || 'Unknown'}<br/><small>Registered: {row.registered}<br/>Mello Zone: {row.membership}</small></td>
+      <td data-label="Device">{row.device}<br/><small>{row.os}<br/>{row.browser}</small></td>
+      <td data-label="Network">{row.ip_prefix || 'Unknown'}<br/><small>{row.network || 'Unknown provider'}{row.asn ? ` (AS${row.asn})` : ''}<br/>{row.country || 'Unknown country'}<br/>VPN/proxy/Tor: {row.vpn}<br/>{row.evidence}</small></td>
+      <td data-label="Review">{row.flagged===1 && <span class="tag bad">Flagged</span>}
+        {allowed && <form method="post" action={href({before})}><input type="hidden" name="_csrf" value={identity.csrf}/><input type="hidden" name="id" value={row.id}/><input type="hidden" name="uid" value={row.surface==='community' ? row.account_id || '' : ''}/><input type="hidden" name="ref" value={row.surface==='community' ? row.session_ref || '' : ''}/>
+          {row.ip_available===1 && <button name="action" value="reveal" class="ghost">Reveal IP</button>}
+          <button name="action" value={row.flagged===1?'unflag':'flag'} class="ghost">{row.flagged===1?'Unflag':'Flag'}</button>
+          {row.surface==='community' && row.session_ref && <button name="action" value="revoke" class="ghost">Revoke session</button>}
+          {row.surface==='community' && row.account_id && row.registered==='yes' && <><button name="action" value="block" class="danger">Block community access</button><button name="action" value="unblock" class="ghost">Unblock</button></>}
+        </form>}
+      </td>
+    </tr>)}</tbody>
+  </table></div>}
+  <nav class="pager" aria-label="History pages">{before && <a class="button ghost" href={href()}>Newest</a>}{page.next && <a class="button ghost" href={href({before:String(page.next)})}>Older</a>}</nav>
+</section>

@@ -24,6 +24,8 @@
 // summary of the previous day once (job "restricted-summary"). The log only records; a failed post
 // never changes a verification.
 
+import { AUTH_NOTICE, MELLO_GUILD, MELLO_INVITE, communityAccount, communitySession, createCommunitySession, recordAuth, revokeCommunitySession } from './auth-access.js';
+
 export const CONFIG_KEY = 'restricted:config';
 export const FEED_KEY = 'restricted:feed';
 export const STATS_PREFIX = 'restricted:stats:';
@@ -55,6 +57,8 @@ export const MAX_LINKS = 12;
 
 export const REASONS = {
   passed: 'Let in',
+  screening: 'Complete Discord membership screening first',
+  blocked: 'Access refused',
   'not-member': 'Not in the server',
   'no-role': 'Missing an allowed role',
   denied: 'Declined on Discord',
@@ -253,7 +257,7 @@ export function gateMain({reason = '', ref = '', configured = true, open = true}
   const action = !open ? '<p class="records-lede">The restricted section is closed for now.</p>'
     : !configured ? '<p class="records-lede">The restricted section isn’t set up yet.</p>'
       : '<a class="button primary" href="/restricted/login" rel="nofollow">Sign in with Discord</a>';
-  return `<header class="records-head flow-shell"><p class="flow-eyebrow">18+ only</p><h1>Restricted section</h1><p class="records-lede">For members of Sammy’s Discord server with an age-verified role. Signing in with Discord shares your Discord name and your roles in that server, nothing else. You stay signed in until you close your browser.</p>${note}<div class="button-row">${action}<a class="button" href="/">Back to the site</a></div></header>`;
+  return `<header class="records-head flow-shell"><p class="flow-eyebrow">18+ only</p><h1>Restricted section</h1><p class="records-lede">For members of Sammy's Discord server with an age-verified role. Signing in with Discord checks your membership and roles. Verified Mello Zone members are registered locally without receiving any additional permissions. ${AUTH_NOTICE} <a href="/privacy/">Privacy policy</a>. You stay signed in until you close your browser.</p>${note}<div class="button-row">${action}<a class="button" href="/">Back to the site</a></div>${configured && open ? `<p class="records-lede">Not a member? If you are 18 or older and want to join Mello Zone, <a href="${MELLO_INVITE}" rel="noopener noreferrer nofollow">open the official Discord invitation</a>, accept it in Discord, complete any screening, and return to sign in. Joining is optional and does not grant restricted access.</p>` : ''}</header>`;
 }
 
 /** One item of the restricted feed. Escaped; https links and images only. */
@@ -325,12 +329,21 @@ export async function restrictedRequest(request, env, ctx = {}, {now = Date.now(
 
   if (url.pathname === BASE) {
     const pass = config.open ? await readPass(env, readCookie(request, PASS_COOKIE), now) : null;
-    if (pass) return html(await inShell(env, sectionMain(await readFeed(env), pass, config.links)));
+    if (pass && (!env.SITE_DB || await communitySession(env, pass, request, now))) return html(await inShell(env, sectionMain(await readFeed(env), pass, config.links)));
     return html(await inShell(env, gateMain({reason: url.searchParams.get('result') ?? '', ref: (url.searchParams.get('ref') ?? '').replace(/[^a-f0-9]/g, '').slice(0, 12), configured, open: config.open})), 200);
   }
-  if (url.pathname === '/restricted/logout') return redirect(BASE, [cookie(PASS_COOKIE, '', 0)]);
+  if (url.pathname === '/restricted/logout') {
+    if (request.method === 'HEAD') return redirect(BASE);
+    const pass = await readPass(env, readCookie(request, PASS_COOKIE), now);
+    if (pass && env.SITE_DB) {
+      await revokeCommunitySession(env, pass.sid, now);
+      await recordAuth(env, request, {surface:'community',provider:'discord',outcome:'logout',accountId:pass.uid,registered:'yes',sessionRef:pass.sid}, now);
+    }
+    return redirect(BASE, [cookie(PASS_COOKIE, '', 0)]);
+  }
   if (url.pathname === '/restricted/login') {
-    if (!configured || !config.open) return redirect(BASE);
+    if (!configured || !config.open || request.method === 'HEAD') return redirect(BASE);
+    await recordAuth(env, request, {surface:'community',provider:'discord',outcome:'attempt'}, now);
     const state = randomHex(16);
     const authorize = new URL('https://discord.com/oauth2/authorize');
     authorize.search = new URLSearchParams({client_id: config.clientId, response_type: 'code', redirect_uri: REDIRECT_URI, scope: SCOPES, state, prompt: 'none'}).toString();
@@ -339,7 +352,9 @@ export async function restrictedRequest(request, env, ctx = {}, {now = Date.now(
   if (url.pathname === CALLBACK_PATH) {
     const ref = randomHex(6);
     const country = request.headers.get('cf-ipcountry') || request.cf?.country || '';
+    let membership = 'unknown', registered = 'unknown', sessionRef = null;
     const finish = async (reason, user = null, role = null, cookies = []) => {
+      await recordAuth(env, request, {surface:'community',provider:'discord',outcome:reason==='passed'?'success':reason==='error'?'failure':reason==='blocked'?'blocked':'denied',accountId:user?.id,registered,membership,sessionRef}, now);
       const at = now;
       const work = (async () => {
         await countVerification(env, reason, user?.id, at).catch(() => {});
@@ -349,35 +364,55 @@ export async function restrictedRequest(request, env, ctx = {}, {now = Date.now(
       console.log(JSON.stringify({type: 'restricted_verification', reason, ref, role: role?.id ?? null}));
       return redirect(reason === 'passed' ? BASE : `${BASE}?result=${reason}&ref=${ref}`, [cookie(STATE_COOKIE, '', 0), ...cookies]);
     };
-    if (!configured || !config.open) return redirect(BASE);
+    if (!configured || !config.open || request.method === 'HEAD') return redirect(BASE);
     const [state, expires] = readCookie(request, STATE_COOKIE).split('.');
-    if (url.searchParams.get('error')) return finish('denied');
     if (!state || state !== url.searchParams.get('state') || !(Number(expires) > now)) return finish('bad-state');
+    if (url.searchParams.get('error')) return finish('denied');
     const code = url.searchParams.get('code') ?? '';
     if (!/^[\w-]{10,100}$/.test(code)) return finish('bad-state');
+    let accessToken = null;
     try {
       const token = await discordJson(fetchImpl, `${DISCORD}/oauth2/token`, {method: 'POST', headers: {'content-type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, client_id: config.clientId, client_secret: env.RESTRICTED_DISCORD_CLIENT_SECRET})});
       const access = token.data?.access_token;
       if (token.status !== 200 || !access) return finish('error');
+      accessToken = access;
       const member = await discordJson(fetchImpl, `${DISCORD}/users/@me/guilds/${config.guildId}/member`, {headers: {authorization: `Bearer ${access}`}});
       let user = member.data?.user ?? null;
       if (member.status === 404 || member.status === 403 || member.status === 401) {
         const me = await discordJson(fetchImpl, `${DISCORD}/users/@me`, {headers: {authorization: `Bearer ${access}`}});
         user = me.status === 200 ? me.data : null;
       }
-      // The token is never kept: revoked as soon as the roles are read.
-      const revoke = fetchImpl(`${DISCORD}/oauth2/token/revoke`, {method: 'POST', headers: {'content-type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({token: access, token_type_hint: 'access_token', client_id: config.clientId, client_secret: env.RESTRICTED_DISCORD_CLIENT_SECRET})}).catch(() => {});
-      if (typeof ctx.waitUntil === 'function') ctx.waitUntil(revoke); else await revoke;
+      // Check the fixed community identity independently of the configurable restricted-role guild.
+      const mello = config.guildId === MELLO_GUILD ? member : await discordJson(fetchImpl, `${DISCORD}/users/@me/guilds/${MELLO_GUILD}/member`, {headers: {authorization: `Bearer ${access}`}});
       user = user && SNOWFLAKE.test(String(user.id ?? '')) ? {id: String(user.id), username: String(user.global_name || user.username || '').slice(0, 64)} : null;
-      if (member.status === 404) return finish('not-member', user);
+      membership = mello.status === 200 && mello.data?.user?.id === user?.id ? (mello.data?.pending === true ? 'pending' : 'yes') : mello.status === 404 ? 'no' : 'unknown';
+      if (user && env.SITE_DB) {
+        const account = await communityAccount(env,user.id,membership,now);
+        registered = account ? 'yes' : 'no';
+        if (account?.blocked_at) return finish('blocked', user);
+      }
+      if (member.status === 404 || membership === 'no') return finish('not-member', user);
+      if (membership === 'pending' || member.data?.pending === true) return finish('screening', user);
+      if (membership !== 'yes') return finish('error', user);
       if (member.status !== 200 || !user) return finish('error', user);
       const roles = Array.isArray(member.data?.roles) ? member.data.roles.map(String) : [];
       const role = config.roles.find((allowed) => roles.includes(allowed.id));
       if (!role) return finish('no-role', user);
-      const pass = await signPass(env, {uid: user.id, exp: now + config.sessionHours * 3600000});
+      const exp = now + config.sessionHours * 3600000;
+      if (env.SITE_DB) {
+        if (registered !== 'yes') return finish('error', user);
+        sessionRef = await createCommunitySession(env,user.id,exp,now);
+      }
+      const pass = await signPass(env, {uid: user.id, exp, ...(sessionRef ? {sid:sessionRef} : {})});
       return finish('passed', user, role, [cookie(PASS_COOKIE, pass)]);
     } catch {
       return finish('error');
+    } finally {
+      // Revoke even when a membership request or database operation fails.
+      if (accessToken) {
+        const revoke = fetchImpl(`${DISCORD}/oauth2/token/revoke`, {method: 'POST', headers: {'content-type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({token: accessToken, token_type_hint: 'access_token', client_id: config.clientId, client_secret: env.RESTRICTED_DISCORD_CLIENT_SECRET})}).catch(() => {});
+        if (typeof ctx.waitUntil === 'function') ctx.waitUntil(revoke); else await revoke;
+      }
     }
   }
   return html(gatePage({configured, open: config.open}), 404);

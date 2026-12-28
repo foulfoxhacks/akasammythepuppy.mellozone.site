@@ -5,14 +5,20 @@ import Admin from '../../layouts/Admin.astro';
 import State from '../../components/State.astro';
 import { auditActions, listAudit } from '../../lib/audit.js';
 import { describeDevice } from '../../lib/sessions.js';
+import AccessHistory from '../../components/AccessHistory.astro';
 
+const accessView = Astro.url.searchParams.get('view') === 'access';
+if (Astro.request.method === 'POST' && !accessView) {
+  Astro.locals.audit = false;
+  return new Response('Method not allowed', {status:405,headers:{allow:'GET, HEAD'}});
+}
 const action = Astro.url.searchParams.get('action') || null;
 const before = Number.parseInt(Astro.url.searchParams.get('before') ?? '', 10) || null;
 let page = null;
 let actions = [];
 let failed = false;
 try {
-  [page, actions] = await Promise.all([listAudit(env.SITE_DB, { before, action }), auditActions(env.SITE_DB)]);
+  if (!accessView) [page, actions] = await Promise.all([listAudit(env.SITE_DB, { before, action }), auditActions(env.SITE_DB)]);
 } catch {
   failed = true;
 }
@@ -27,6 +33,8 @@ const query = (extra) => `?${new URLSearchParams(Object.entries({ action, ...ext
       <p class="sub">Every change made in the console: who, what, when and from where. Entries are kept for 400 days and can’t be edited.</p>
     </div>
   </div>
+  <nav aria-label="Activity views" class="button-row"><a class="button ghost" href="/admin/activity" aria-current={!accessView?'page':undefined}>Console activity</a><a class="button ghost" href="/admin/activity?view=access" aria-current={accessView?'page':undefined}>Login and access history</a></nav>
+  {accessView ? <AccessHistory /> : <>
   <form class="filters" method="get">
     <label>Action
       <select name="action">
@@ -67,4 +75,5 @@ const query = (extra) => `?${new URLSearchParams(Object.entries({ action, ...ext
       </nav>
     </>
   )}
+  </>}
 </Admin>

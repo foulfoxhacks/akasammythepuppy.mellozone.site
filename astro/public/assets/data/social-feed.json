@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T20:56:37.322Z",
+  "generatedAt": "2026-12-29T23:57:49.136Z",
   "polledAt": "2026-12-29",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5trb6v5na2f",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "me: i'm gonna be productive tonight also me, 4 hours later: in VRChat, upside down, in a mirro…",
+      "text": "me: i'm gonna be productive tonight also me, 4 hours later: in VRChat, upside down, in a mirror, saying \"bark\" to strangers no regrets uwu #furry #FurrySky #VRChat",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5trb6v5na2f",
+      "published": "2026-12-29T23:03:55.822Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5thbcpuj22r",
       "platform": "bluesky",
@@ -163,20 +177,6 @@
       "text": "what's the one VRChat world you always end up back in? i need new hangout spots for the new year 👀 drop em below~ #furry #FurrySky #VRChat",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5qwt6vhow2z",
       "published": "2026-12-28T20:05:28.578Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5qmot4byl2k",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "the duality of being a pup: 5 minutes ago: chaotic zoomies now: horizontal.",
-      "text": "the duality of being a pup: 5 minutes ago: chaotic zoomies now: horizontal. unresponsive. please do not perceive #furry #FurrySky #pup",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5qmot4byl2k",
-      "published": "2026-12-28T17:04:04.506Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,

@@ -1,8 +1,59 @@
 {
   "version": 1,
-  "polledAt": "2026-12-26",
-  "count": 75,
+  "polledAt": "2026-12-29",
+  "count": 77,
   "videos": [
+    {
+      "slug": "hotel-lobby-but-it-s-my-fursona",
+      "matchKey": "hotel lobby but it s my",
+      "title": "Hotel Lobby but it's my fursona 🐾",
+      "caption": "Hotel Lobby but it's my fursona 🐾 #Shorts #HotelLobby #Furry",
+      "tags": [
+        "shorts",
+        "hotellobby",
+        "furry"
+      ],
+      "published": "2026-12-29T09:44:10+00:00",
+      "posts": [
+        {
+          "platform": "youtube",
+          "id": "Q1BskFvPy1c",
+          "url": "https://www.youtube.com/shorts/Q1BskFvPy1c",
+          "embed": "https://www.youtube-nocookie.com/embed/Q1BskFvPy1c",
+          "published": "2026-12-29T09:44:10+00:00"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/youtube-Q1BskFvPy1c-76268f237490890cd1.jpg",
+      "thumbnailWidth": 480,
+      "thumbnailHeight": 360
+    },
+    {
+      "slug": "checking-into-the-hotel-lobby-sammy-brought-the",
+      "matchKey": "checking into the hotel lobby sammy",
+      "title": "checking into the hotel lobby 🐾✨ sammy brought the squad og: @bluprint01@jxnmyles ft. @iristhenovabeast @j_j_",
+      "caption": "checking into the hotel lobby 🐾✨ sammy brought the squad og: @bluprint01@jxnmyles ft. @iristhenovabeast @j_j_ninja #hotellobby #hotellobbytrend #furry #vrchat #blender3d #fyp",
+      "tags": [
+        "hotellobby",
+        "hotellobbytrend",
+        "furry",
+        "vrchat",
+        "blender3d",
+        "fyp"
+      ],
+      "published": "2026-12-29T09:42:55.000Z",
+      "posts": [
+        {
+          "platform": "tiktok",
+          "id": "7724658896463301902",
+          "url": "https://www.tiktok.com/@akasammythepuppy/video/7724658896463301902",
+          "embed": "https://www.tiktok.com/embed/v2/7724658896463301902",
+          "published": "2026-12-29T09:42:55.000Z"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/tiktok-7724658896463301902-4f403308143aac2a12.jpg",
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 400
+    },
     {
       "slug": "pov-the-average-vrchat-mirror-dweller-meets-his",
       "matchKey": "pov the average vrchat mirror dweller",

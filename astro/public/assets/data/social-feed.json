@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T08:51:43.187Z",
+  "generatedAt": "2026-12-29T09:51:59.167Z",
   "polledAt": "2026-12-29",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,49 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5servbtq22m",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "Sammy did the Hotel Lobby trend 🛎️🐾 with JJ and Iris in the back.",
+      "text": "Sammy did the Hotel Lobby trend 🛎️🐾 with JJ and Iris in the back. Animated in Blender with our VRChat avatars ✨ trend by BluPrint01 & jxnmyles #furry #furryart #vrchat #blender3d #hotellobby",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5servbtq22m",
+      "published": "2026-12-29T09:48:02.872Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-e29076ec2b6cd7b20b.jpg",
+      "imageWidth": 1080,
+      "imageHeight": 1920,
+      "imageAlt": "Bluesky preview: Sammy did the Hotel Lobby trend 🛎️🐾 with JJ and Iris in the back."
+    },
+    {
+      "id": "Q1BskFvPy1c",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "Hotel Lobby but it's my fursona 🐾 #Shorts #HotelLobby #Furry",
+      "text": "Hotel Lobby but it's my fursona 🐾 #Shorts #HotelLobby #Furry",
+      "url": "https://www.youtube.com/shorts/Q1BskFvPy1c",
+      "published": "2026-12-29T09:44:10+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-76268f237490890cd1.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: Hotel Lobby but it's my fursona 🐾 #Shorts #HotelLobby #Furry"
+    },
+    {
+      "id": "7724658896463301902",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "checking into the hotel lobby 🐾✨ sammy brought the squad og: @bluprint01@jxnmyles ft.",
+      "text": "checking into the hotel lobby 🐾✨ sammy brought the squad og: @bluprint01@jxnmyles ft. @iristhenovabeast @j_j_ninja #hotellobby #hotellobbytrend #furry #vrchat #blender3d #fyp",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7724658896463301902?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-29T09:42:55.000Z",
+      "duration": 27,
+      "image": "/assets/social-cache/tiktok-4f403308143aac2a12.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: checking into the hotel lobby 🐾✨ sammy brought the squad og: @bluprint01@jxnmyles ft."
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5rkru6sb52v",
       "platform": "bluesky",
@@ -141,20 +184,6 @@
       "imageAlt": ""
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5oqccbc4j2t",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "new week tomorrow 🐾 TikTok LIVE Wednesday and Friday at 9 PM Eastern, the last streams of the…",
-      "text": "new week tomorrow 🐾 TikTok LIVE Wednesday and Friday at 9 PM Eastern, the last streams of the year. come hang! #furry #FurrySky #VRChat",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5oqccbc4j2t",
-      "published": "2026-12-27T23:03:19.470Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
       "id": "Alfo961n8z0",
       "platform": "youtube",
       "kind": "video",
@@ -240,35 +269,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: I want a hamburger please sir… A HAMBURGER!"
-    },
-    {
-      "id": "7718544550242929934",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "Avoiding accountability instead deflecting, I saw wrong so I called it out.",
-      "text": "Avoiding accountability instead deflecting, I saw wrong so I called it out. #friendemies #furrycosplay #accountabilitycheck #furryfandom",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7718544550242929934?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-12T22:15:12.000Z",
-      "duration": 8,
-      "image": "/assets/social-cache/tiktok-747eb9e71b6c15c5eb.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: Avoiding accountability instead deflecting, I saw wrong so I called it out."
-    },
-    {
-      "id": "d2c_SAjOZdk",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme",
-      "text": "wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme",
-      "url": "https://www.youtube.com/shorts/d2c_SAjOZdk",
-      "published": "2026-12-09T20:34:44+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-4ebda23acfdfcc2951.jpg",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: wee-woo literally get out the way#viral #firetruck #weewoo #furrycreator #meme"
     }
   ]
 }

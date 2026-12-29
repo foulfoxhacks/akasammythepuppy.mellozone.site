@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T10:52:14.493Z",
+  "generatedAt": "2026-12-29T14:53:03.652Z",
   "polledAt": "2026-12-29",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ssurzo232d",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "rise and shine pups and cuties ☀️ what's everyone's plan for the last few days of the year?",
+      "text": "rise and shine pups and cuties ☀️ what's everyone's plan for the last few days of the year? mine is \"exist adorably\" and maybe edit a skit or two :3 #furry #FurrySky",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ssurzo232d",
+      "published": "2026-12-29T14:00:05.356Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5servbtq22m",
       "platform": "bluesky",
@@ -163,20 +177,6 @@
       "text": "night pups, see you tomorrow 🌙🐾 thank you for hanging out with me this weekend #furry #FurrySky #pup",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5p2bmidrc2d",
       "published": "2026-12-28T02:01:55.934Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ornt3rcx2k",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "testing my autopost connection 🐾 if you can see this, it works!",
-      "text": "testing my autopost connection 🐾 if you can see this, it works!",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ornt3rcx2k",
-      "published": "2026-12-27T23:27:45.888Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,

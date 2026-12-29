@@ -682,6 +682,19 @@
         "tools/test-auth-access.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "indexnow-announces-real-addresses",
+      "invariant": "tools/submit-indexnow.mjs announces a changed blog or changelog entry only at the address its page is built at, never for a draft, and only when search may list it. Every dated address announced before 29 December 2026 answers 301 to its entry's page, and a dated address with no such page is still a 404.",
+      "regression": "The script took the address from the file name, date included, so IndexNow was sent addresses like /changelog/2026-12-26-feeder/ for the page at /changelog/feeder/, and crawlers met a 404 on each one.",
+      "firstSeen": "2026-12-29",
+      "enforcedBy": [
+        "tools/test-indexnow-addresses.mjs"
+      ],
+      "suite": "test:delivery",
+      "alsoEnforcedBy": [
+        "test:worker: tools/test-site-structure.mjs asserts the 301 for GET, HEAD and conditional requests, and the 404 when no page matches"
+      ]
     }
   ]
 }

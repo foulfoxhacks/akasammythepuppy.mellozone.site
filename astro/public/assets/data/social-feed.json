@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T23:47:19.074Z",
+  "generatedAt": "2026-12-29T02:48:40.261Z",
   "polledAt": "2026-12-29",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5rkru6sb52v",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "reminder that you're doing better than you think.",
+      "text": "reminder that you're doing better than you think. drink some water, pet a dog (or a pup), go to bed at a reasonable hour. i won't, but you should 💗 #furry #FurrySky",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5rkru6sb52v",
+      "published": "2026-12-29T02:02:39.134Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5rath5jo62z",
       "platform": "bluesky",
@@ -134,20 +148,6 @@
       "text": "new week tomorrow 🐾 TikTok LIVE Wednesday and Friday at 9 PM Eastern, the last streams of the year. come hang! #furry #FurrySky #VRChat",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5oqccbc4j2t",
       "published": "2026-12-27T23:03:19.470Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ogbyoecd2j",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "shoutout to everyone who made art, skits, avatars or worlds this year.",
-      "text": "shoutout to everyone who made art, skits, avatars or worlds this year. small creators keep this fandom alive 💗 drop yours below so i can see it! #furry #FurrySky #FurryArt",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ogbyoecd2j",
-      "published": "2026-12-27T20:04:07.924Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,

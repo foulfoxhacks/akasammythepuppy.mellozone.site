@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-30T08:00:39.876Z",
+  "generatedAt": "2026-12-30T14:04:30.800Z",
   "polledAt": "2026-12-30",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5vde4e4ca2v",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "it's wednesday, which means LIVE tonight 🐾 9 PM Eastern on TikTok.",
+      "text": "it's wednesday, which means LIVE tonight 🐾 9 PM Eastern on TikTok. what should we do? VRChat world hopping? chill chat? pure nonsense? (it will be pure nonsense) #furry #FurrySky #TikTokLive",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5vde4e4ca2v",
+      "published": "2026-12-30T14:00:20.820Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "XXfIRkdXHjM",
       "platform": "youtube",
@@ -197,20 +211,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: checking into the hotel lobby 🐾✨ sammy brought the squad og: @bluprint01@jxnmyles ft."
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5rkru6sb52v",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "reminder that you're doing better than you think.",
-      "text": "reminder that you're doing better than you think. drink some water, pet a dog (or a pup), go to bed at a reasonable hour. i won't, but you should 💗 #furry #FurrySky",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5rkru6sb52v",
-      "published": "2026-12-29T02:02:39.134Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
     },
     {
       "id": "Alfo961n8z0",

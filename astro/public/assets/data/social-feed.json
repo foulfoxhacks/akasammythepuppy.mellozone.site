@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T23:57:49.136Z",
+  "generatedAt": "2026-12-30T02:59:17.300Z",
   "polledAt": "2026-12-30",
   "itemCount": 16,
   "sources": {
@@ -23,10 +23,11 @@
       "count": 12
     },
     "youtube": {
-      "ok": true,
+      "ok": false,
       "configured": true,
       "shown": true,
-      "count": 15
+      "count": 4,
+      "error": "HTTP 503; cached items preserved"
     },
     "facebook": {
       "ok": true,
@@ -42,6 +43,48 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5u4a3qybk26",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "The furry vibes are immaculate tonight.",
+      "text": "The furry vibes are immaculate tonight. 🐾 I brought the Turn the Lights Off trend into Blender with my Sammy VRChat avatar! What animation should I attempt next? #Furry #VRChat #Blender #FurryArt",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5u4a3qybk26",
+      "published": "2026-12-30T02:20:15.223Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-26c886ece81e48aa23.jpg",
+      "imageWidth": 1080,
+      "imageHeight": 1920,
+      "imageAlt": "Bluesky preview: The furry vibes are immaculate tonight."
+    },
+    {
+      "id": "7724916012558109965",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "When the beat hits and the rest of the world disappears.",
+      "text": "When the beat hits and the rest of the world disappears. 🐾 Turn the Lights Off, but make it a fully rendered VRChat furry animation in Blender. #TurnTheLightsOff #Furry #VRChat #FurryTikTok #Blender3D",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7724916012558109965?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-30T02:19:36.000Z",
+      "duration": 34,
+      "image": "/assets/social-cache/tiktok-ae3c43aa812f6be79e.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: When the beat hits and the rest of the world disappears."
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5u36elnv72r",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "TikTok LIVE tomorrow at 9 PM Eastern 🐾 come hang out, say hi, and help me pick what chaos we g…",
+      "text": "TikTok LIVE tomorrow at 9 PM Eastern 🐾 come hang out, say hi, and help me pick what chaos we get into first. wednesday nights are puppy nights~ #furry #FurrySky #TikTokLive",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5u36elnv72r",
+      "published": "2026-12-30T02:01:18.137Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5trb6v5na2f",
       "platform": "bluesky",
@@ -156,34 +199,6 @@
       "imageAlt": ""
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5rath5jo62z",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "GoodPup.exe has encountered an error 🐾 reason: someone said \"good boy\" status: tail wagging un…",
-      "text": "GoodPup.exe has encountered an error 🐾 reason: someone said \"good boy\" status: tail wagging uncontrollably fix: none. this is permanent #furry #FurrySky #pup",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5rath5jo62z",
-      "published": "2026-12-28T23:04:33.327Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5qwt6vhow2z",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "what's the one VRChat world you always end up back in?",
-      "text": "what's the one VRChat world you always end up back in? i need new hangout spots for the new year 👀 drop em below~ #furry #FurrySky #VRChat",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5qwt6vhow2z",
-      "published": "2026-12-28T20:05:28.578Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
       "id": "Alfo961n8z0",
       "platform": "youtube",
       "kind": "video",
@@ -255,20 +270,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: I want a hamburger please sir… A HAMBURGER!"
-    },
-    {
-      "id": "7719234454115421470",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "I want a hamburger please sir… A HAMBURGER!",
-      "text": "I want a hamburger please sir… A HAMBURGER! 🍔😭 #vrchat #furry #hamburger #skits #meme",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7719234454115421470?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-14T18:52:31.000Z",
-      "duration": 9,
-      "image": "/assets/social-cache/tiktok-e8a4cc3ec833fcf105.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: I want a hamburger please sir… A HAMBURGER!"
     }
   ]
 }

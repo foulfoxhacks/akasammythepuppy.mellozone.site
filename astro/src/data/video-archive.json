@@ -1,8 +1,34 @@
 {
   "version": 1,
-  "polledAt": "2026-12-29",
-  "count": 77,
+  "polledAt": "2026-12-30",
+  "count": 78,
   "videos": [
+    {
+      "slug": "when-the-beat-hits-and-the-rest-of",
+      "matchKey": "when the beat hits and the",
+      "title": "When the beat hits and the rest of the world disappears. 🐾 Turn the Lights Off, but make it a fully rendered ",
+      "caption": "When the beat hits and the rest of the world disappears. 🐾 Turn the Lights Off, but make it a fully rendered VRChat furry animation in Blender. #TurnTheLightsOff #Furry #VRChat #FurryTikTok #Blender3D",
+      "tags": [
+        "turnthelightsoff",
+        "furry",
+        "vrchat",
+        "furrytiktok",
+        "blender3d"
+      ],
+      "published": "2026-12-30T02:19:36.000Z",
+      "posts": [
+        {
+          "platform": "tiktok",
+          "id": "7724916012558109965",
+          "url": "https://www.tiktok.com/@akasammythepuppy/video/7724916012558109965",
+          "embed": "https://www.tiktok.com/embed/v2/7724916012558109965",
+          "published": "2026-12-30T02:19:36.000Z"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/tiktok-7724916012558109965-ae3c43aa812f6be79e.jpg",
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 400
+    },
     {
       "slug": "hotel-lobby-but-it-s-my-fursona",
       "matchKey": "hotel lobby but it s my",

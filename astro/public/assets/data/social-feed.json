@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-30T14:04:30.800Z",
+  "generatedAt": "2026-12-30T17:05:38.425Z",
   "polledAt": "2026-12-30",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,63 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5vnjsn2jo2g",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "tiny reminder that the fandom is better when we lift each other up 💗 compliment a creator toda…",
+      "text": "tiny reminder that the fandom is better when we lift each other up 💗 compliment a creator today, share someone's art, tell a friend they matter. small paws, big impact #furry #FurrySky #furryfandom",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5vnjsn2jo2g",
+      "published": "2026-12-30T17:02:29.646Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5vlhsotw22n",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "VRChat dancers in 2026 ✨🦊 animated Sammy doing the full routine in Blender, every beat timed b…",
+      "text": "VRChat dancers in 2026 ✨🦊 animated Sammy doing the full routine in Blender, every beat timed by hand. the wink at the end is mandatory 😜 #furry #furryart #vrchat #b3d #KeepItMello",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5vlhsotw22n",
+      "published": "2026-12-30T16:25:40.017Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-7ea2a138e12d275514.jpg",
+      "imageWidth": 1080,
+      "imageHeight": 1920,
+      "imageAlt": "Bluesky preview: VRChat dancers in 2026 ✨🦊 animated Sammy doing the full routine in Blender, every beat timed b…"
+    },
+    {
+      "id": "vUcArr1U_m0",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "VRChat Dancers in 2026 🦊 Fox Furry Dance Animation (Blender)",
+      "text": "Sammy the fox-puppy takes on the 2026 dance trend 🐾 Fully animated in Blender 4.2 (Eevee): every move matched to the beat, 3 camera cuts on the drop. 🐾 More Sammy: @akasammythepuppy #VRChat #FurryAnimation #Blender3D",
+      "url": "https://www.youtube.com/shorts/vUcArr1U_m0",
+      "published": "2026-12-30T16:22:02+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-92f2468c0ba6d71c76.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: VRChat Dancers in 2026 🦊 Fox Furry Dance Animation (Blender)"
+    },
+    {
+      "id": "7725132762729958669",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "POV: you're a VRChat dancer in 2026 🦊🐾 wait for the wink 😜fox-puppy VRChat dance animation, ma…",
+      "text": "POV: you're a VRChat dancer in 2026 🦊🐾 wait for the wink 😜fox-puppy VRChat dance animation, made in Blender#vrchat #furrytiktok #vrchatdance #blenderanimation #furry",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7725132762729958669?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-30T16:20:43.000Z",
+      "duration": 14,
+      "image": "/assets/social-cache/tiktok-4f9bf9adc745b81687.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: POV: you're a VRChat dancer in 2026 🦊🐾 wait for the wink 😜fox-puppy VRChat dance animation, ma…"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5vde4e4ca2v",
       "platform": "bluesky",
@@ -156,34 +213,6 @@
       "imageAlt": ""
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5ssurzo232d",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "rise and shine pups and cuties ☀️ what's everyone's plan for the last few days of the year?",
-      "text": "rise and shine pups and cuties ☀️ what's everyone's plan for the last few days of the year? mine is \"exist adorably\" and maybe edit a skit or two :3 #furry #FurrySky",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5ssurzo232d",
-      "published": "2026-12-29T14:00:05.356Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5servbtq22m",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "Sammy did the Hotel Lobby trend 🛎️🐾 with JJ and Iris in the back.",
-      "text": "Sammy did the Hotel Lobby trend 🛎️🐾 with JJ and Iris in the back. Animated in Blender with our VRChat avatars ✨ trend by BluPrint01 & jxnmyles #furry #furryart #vrchat #blender3d #hotellobby",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5servbtq22m",
-      "published": "2026-12-29T09:48:02.872Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-e29076ec2b6cd7b20b.jpg",
-      "imageWidth": 1080,
-      "imageHeight": 1920,
-      "imageAlt": "Bluesky preview: Sammy did the Hotel Lobby trend 🛎️🐾 with JJ and Iris in the back."
-    },
-    {
       "id": "Q1BskFvPy1c",
       "platform": "youtube",
       "kind": "video",
@@ -240,35 +269,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to t…"
-    },
-    {
-      "id": "wNDe5u1FboU",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "my vrchat avatar does the interloper trend ✨#shorts #vrchat #interloper #furry #blender3d",
-      "text": "my vrchat avatar does the interloper trend ✨#shorts #vrchat #interloper #furry #blender3d",
-      "url": "https://www.youtube.com/shorts/wNDe5u1FboU",
-      "published": "2026-12-25T13:48:56+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-6557a8f06f502cec59.jpg",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: my vrchat avatar does the interloper trend ✨#shorts #vrchat #interloper #furry #blender3d"
-    },
-    {
-      "id": "7723026892906908942",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "finally on time for a trend 😳🐾 sammy does interruptor #furry #vrcfurry #VRChat #mmd #interrupt…",
-      "text": "finally on time for a trend 😳🐾 sammy does interruptor #furry #vrcfurry #VRChat #mmd #interruptor",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7723026892906908942?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-25T00:09:03.000Z",
-      "duration": 18,
-      "image": "/assets/social-cache/tiktok-3f2c14632bfc6b819c.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: finally on time for a trend 😳🐾 sammy does interruptor #furry #vrcfurry #VRChat #mmd #interrupt…"
     }
   ]
 }

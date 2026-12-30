@@ -1,8 +1,58 @@
 {
   "version": 1,
   "polledAt": "2026-12-30",
-  "count": 79,
+  "count": 81,
   "videos": [
+    {
+      "slug": "sammy-the-fox-puppy-takes-on-the-2026",
+      "matchKey": "sammy the fox puppy takes on",
+      "title": "Sammy the fox-puppy takes on the 2026 dance trend 🐾 Fully animated in Blender 4.2 (Eevee): every move matched",
+      "caption": "Sammy the fox-puppy takes on the 2026 dance trend 🐾 Fully animated in Blender 4.2 (Eevee): every move matched to the beat, 3 camera cuts on the drop. 🐾 More Sammy: @akasammythepuppy #VRChat #FurryAnimation #Blender3D",
+      "tags": [
+        "vrchat",
+        "furryanimation",
+        "blender3d"
+      ],
+      "published": "2026-12-30T16:22:02+00:00",
+      "posts": [
+        {
+          "platform": "youtube",
+          "id": "vUcArr1U_m0",
+          "url": "https://www.youtube.com/shorts/vUcArr1U_m0",
+          "embed": "https://www.youtube-nocookie.com/embed/vUcArr1U_m0",
+          "published": "2026-12-30T16:22:02+00:00"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/youtube-vUcArr1U_m0-92f2468c0ba6d71c76.jpg",
+      "thumbnailWidth": 480,
+      "thumbnailHeight": 360
+    },
+    {
+      "slug": "pov-you-re-a-vrchat-dancer-in-2026",
+      "matchKey": "pov you re a vrchat dancer",
+      "title": "POV: you're a VRChat dancer in 2026 🦊🐾 wait for the wink 😜fox-puppy VRChat dance animation, made in Blender",
+      "caption": "POV: you're a VRChat dancer in 2026 🦊🐾 wait for the wink 😜fox-puppy VRChat dance animation, made in Blender#vrchat #furrytiktok #vrchatdance #blenderanimation #furry",
+      "tags": [
+        "vrchat",
+        "furrytiktok",
+        "vrchatdance",
+        "blenderanimation",
+        "furry"
+      ],
+      "published": "2026-12-30T16:20:43.000Z",
+      "posts": [
+        {
+          "platform": "tiktok",
+          "id": "7725132762729958669",
+          "url": "https://www.tiktok.com/@akasammythepuppy/video/7725132762729958669",
+          "embed": "https://www.tiktok.com/embed/v2/7725132762729958669",
+          "published": "2026-12-30T16:20:43.000Z"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/tiktok-7725132762729958669-4f9bf9adc745b81687.jpg",
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 400
+    },
     {
       "slug": "when-the-lights-go-out-the-vibes-take",
       "matchKey": "when the lights go out the",

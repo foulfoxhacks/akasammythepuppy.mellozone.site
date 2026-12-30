@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-30T02:59:17.300Z",
+  "generatedAt": "2026-12-30T08:00:39.876Z",
   "polledAt": "2026-12-30",
   "itemCount": 16,
   "sources": {
@@ -23,11 +23,10 @@
       "count": 12
     },
     "youtube": {
-      "ok": false,
+      "ok": true,
       "configured": true,
       "shown": true,
-      "count": 4,
-      "error": "HTTP 503; cached items preserved"
+      "count": 15
     },
     "facebook": {
       "ok": true,
@@ -43,6 +42,21 @@
     }
   },
   "items": [
+    {
+      "id": "XXfIRkdXHjM",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "Turn the Lights Off | VRChat Furry Blender Animation #Shorts",
+      "text": "When the lights go out, the vibes take over. 🐾 My take on the Turn the Lights Off dance trend, featuring Sammy in a fully rendered Blender animation combining VRChat, furry character design and 3D animation. Which trend should I animate next? 🐾 More content: https://akasammythepuppy.me/ #VRChat #Furry #Blender3D #3DAnimation #TurnTheLightsOff #Shorts",
+      "url": "https://www.youtube.com/shorts/XXfIRkdXHjM",
+      "published": "2026-12-30T02:27:42+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-74963a3b4285b24026.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: Turn the Lights Off | VRChat Furry Blender Animation #Shorts"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5u4a3qybk26",
       "platform": "bluesky",
@@ -255,21 +269,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: finally on time for a trend 😳🐾 sammy does interruptor #furry #vrcfurry #VRChat #mmd #interrupt…"
-    },
-    {
-      "id": "lSIxHm4ZuWM",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "I want a hamburger please sir… A HAMBURGER!",
-      "text": "I want a hamburger please sir… A HAMBURGER! 🍔😭#vrchat #furry #hamburger #skits #meme",
-      "url": "https://www.youtube.com/shorts/lSIxHm4ZuWM",
-      "published": "2026-12-14T18:57:59+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-68fb0ebc5b9e8127b6.jpg",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: I want a hamburger please sir… A HAMBURGER!"
     }
   ]
 }

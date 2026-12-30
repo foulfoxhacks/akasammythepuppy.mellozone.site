@@ -1,8 +1,35 @@
 {
   "version": 1,
   "polledAt": "2026-12-30",
-  "count": 78,
+  "count": 79,
   "videos": [
+    {
+      "slug": "when-the-lights-go-out-the-vibes-take",
+      "matchKey": "when the lights go out the",
+      "title": "When the lights go out, the vibes take over. 🐾 My take on the Turn the Lights Off dance trend, featuring Samm",
+      "caption": "When the lights go out, the vibes take over. 🐾 My take on the Turn the Lights Off dance trend, featuring Sammy in a fully rendered Blender animation combining VRChat, furry character design and 3D animation. Which trend should I animate next? 🐾 More content: https://akasammythepuppy.me/ #VRChat #Furry #Blender3D #3DAnimation #TurnTheLightsOff #Shorts",
+      "tags": [
+        "vrchat",
+        "furry",
+        "blender3d",
+        "3danimation",
+        "turnthelightsoff",
+        "shorts"
+      ],
+      "published": "2026-12-30T02:27:42+00:00",
+      "posts": [
+        {
+          "platform": "youtube",
+          "id": "XXfIRkdXHjM",
+          "url": "https://www.youtube.com/shorts/XXfIRkdXHjM",
+          "embed": "https://www.youtube-nocookie.com/embed/XXfIRkdXHjM",
+          "published": "2026-12-30T02:27:42+00:00"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/youtube-XXfIRkdXHjM-74963a3b4285b24026.jpg",
+      "thumbnailWidth": 480,
+      "thumbnailHeight": 360
+    },
     {
       "slug": "when-the-beat-hits-and-the-rest-of",
       "matchKey": "when the beat hits and the",

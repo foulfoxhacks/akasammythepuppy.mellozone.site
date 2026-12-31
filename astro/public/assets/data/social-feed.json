@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T17:17:04.814Z",
+  "generatedAt": "2026-12-31T20:18:07.739Z",
   "polledAt": "2026-12-31",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5yhyprhlb2j",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "new year's resolutions but make it pup: ✅ more zoomies ✅ more skits ✅ drink water (apparently…",
+      "text": "new year's resolutions but make it pup: ✅ more zoomies ✅ more skits ✅ drink water (apparently it's important) ❌ stop being dramatic (impossible) #furry #FurrySky #NewYear",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5yhyprhlb2j",
+      "published": "2026-12-31T20:01:26.970Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5y64cslrg2k",
       "platform": "bluesky",
@@ -153,20 +167,6 @@
       "imageWidth": null,
       "imageHeight": null,
       "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5vlhsotw22n",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "VRChat dancers in 2026 ✨🦊 animated Sammy doing the full routine in Blender, every beat timed b…",
-      "text": "VRChat dancers in 2026 ✨🦊 animated Sammy doing the full routine in Blender, every beat timed by hand. the wink at the end is mandatory 😜 #furry #furryart #vrchat #b3d #KeepItMello",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5vlhsotw22n",
-      "published": "2026-12-30T16:25:40.017Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-7ea2a138e12d275514.jpg",
-      "imageWidth": 1080,
-      "imageHeight": 1920,
-      "imageAlt": "Bluesky preview: VRChat dancers in 2026 ✨🦊 animated Sammy doing the full routine in Blender, every beat timed b…"
     },
     {
       "id": "vUcArr1U_m0",

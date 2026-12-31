@@ -1,8 +1,28 @@
 {
   "version": 1,
-  "polledAt": "2026-12-30",
-  "count": 81,
+  "polledAt": "2026-12-31",
+  "count": 82,
   "videos": [
+    {
+      "slug": "tiktok-video",
+      "matchKey": "tiktok video",
+      "title": "TikTok video",
+      "caption": "TikTok video",
+      "tags": [],
+      "published": "2026-12-31T06:39:10.000Z",
+      "posts": [
+        {
+          "platform": "tiktok",
+          "id": "7725353948088913165",
+          "url": "https://www.tiktok.com/@akasammythepuppy/video/7725353948088913165",
+          "embed": "https://www.tiktok.com/embed/v2/7725353948088913165",
+          "published": "2026-12-31T06:39:10.000Z"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/tiktok-7725353948088913165-d84bee01fd4d1be32c.jpg",
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 400
+    },
     {
       "slug": "sammy-the-fox-puppy-takes-on-the-2026",
       "matchKey": "sammy the fox puppy takes on",

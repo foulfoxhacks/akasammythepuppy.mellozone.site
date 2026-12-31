@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T14:15:27.986Z",
+  "generatedAt": "2026-12-31T17:17:04.814Z",
   "polledAt": "2026-12-31",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5y64cslrg2k",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "2026 for me in one sentence: built things, made skits, met amazing people in VRChat, and got c…",
+      "text": "2026 for me in one sentence: built things, made skits, met amazing people in VRChat, and got called a good boy more than is legally allowed :3 what's yours in one sentence? #furry #FurrySky #VRChat",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5y64cslrg2k",
+      "published": "2026-12-31T17:04:30.022Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5xtvxjd742r",
       "platform": "bluesky",
@@ -197,20 +211,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: Turn the Lights Off | VRChat Furry Blender Animation #Shorts"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5u4a3qybk26",
-      "platform": "bluesky",
-      "kind": "video",
-      "title": "The furry vibes are immaculate tonight.",
-      "text": "The furry vibes are immaculate tonight. 🐾 I brought the Turn the Lights Off trend into Blender with my Sammy VRChat avatar! What animation should I attempt next? #Furry #VRChat #Blender #FurryArt",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5u4a3qybk26",
-      "published": "2026-12-30T02:20:15.223Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-26c886ece81e48aa23.jpg",
-      "imageWidth": 1080,
-      "imageHeight": 1920,
-      "imageAlt": "Bluesky preview: The furry vibes are immaculate tonight."
     },
     {
       "id": "7724916012558109965",

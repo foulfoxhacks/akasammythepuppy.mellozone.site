@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T08:12:08.991Z",
+  "generatedAt": "2026-12-31T10:13:16.259Z",
   "polledAt": "2026-12-31",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,34 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5xfp4qca22v",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "Something i did to see a fren smile, and also because what good femboy doesnt look good with s…",
+      "text": "Something i did to see a fren smile, and also because what good femboy doesnt look good with something that looks this adorable. #vrchat #friendships #avatar #fandomforward #goodpup",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5xfp4qca22v",
+      "published": "2026-12-31T09:47:42.450Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-0ea74d00fc6c1e7309.webp",
+      "imageWidth": 1000,
+      "imageHeight": 525,
+      "imageAlt": "Bluesky preview: Something i did to see a fren smile, and also because what good femboy doesnt look good with s…"
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5xfhftvq22v",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "Running a Winterpaw 2.0 marvel for my friends friend cause i got bored but this one i think sh…",
+      "text": "Running a Winterpaw 2.0 marvel for my friends friend cause i got bored but this one i think shines the most with its colors. #vrchat #blender #avatar #winterpawavatar",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5xfhftvq22v",
+      "published": "2026-12-31T09:43:23.575Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-a68408807bb167d564.webp",
+      "imageWidth": 590,
+      "imageHeight": 288,
+      "imageAlt": "Bluesky preview: Running a Winterpaw 2.0 marvel for my friends friend cause i got bored but this one i think sh…"
+    },
     {
       "id": "7725353948088913165",
       "platform": "tiktok",
@@ -192,34 +220,6 @@
       "text": "TikTok LIVE tomorrow at 9 PM Eastern 🐾 come hang out, say hi, and help me pick what chaos we get into first. wednesday nights are puppy nights~ #furry #FurrySky #TikTokLive",
       "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5u36elnv72r",
       "published": "2026-12-30T02:01:18.137Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5trb6v5na2f",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "me: i'm gonna be productive tonight also me, 4 hours later: in VRChat, upside down, in a mirro…",
-      "text": "me: i'm gonna be productive tonight also me, 4 hours later: in VRChat, upside down, in a mirror, saying \"bark\" to strangers no regrets uwu #furry #FurrySky #VRChat",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5trb6v5na2f",
-      "published": "2026-12-29T23:03:55.822Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5thbcpuj22r",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "still a little proud of KineForge: full-body tracking from just your headset and controllers,…",
-      "text": "still a little proud of KineForge: full-body tracking from just your headset and controllers, no extra trackers. free and open source 🦊 if you try it in VRChat, tell me how your legs behave lol #furry #FurrySky #VRChat",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5thbcpuj22r",
-      "published": "2026-12-29T20:05:01.518Z",
       "author": "akasammythepuppy.me",
       "image": null,
       "imageWidth": null,

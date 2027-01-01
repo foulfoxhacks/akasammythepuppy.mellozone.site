@@ -169,6 +169,29 @@ test('paths are stored and looked up in one form, so a link written either way m
   ]) assert.match(normalisePath(bad).error, reason, JSON.stringify(bad));
 });
 
+test('an entry’s dated address goes to its page, and only when there is one', async () => {
+  const env = environment();
+  const conditional = {headers: {'if-none-match': '"old"'}};
+  for (const form of ['/blog/2026-01-02-a-post/', '/blog/2026-01-02-a-post', '/blog/2026-01-02-a-post/index.html']) {
+    for (const options of [{}, {method: 'HEAD'}, conditional]) {
+      const response = await fetchAs(env, form, options);
+      assert.equal(response.status, 301, `${form} ${JSON.stringify(options)}`);
+      assert.equal(response.headers.get('location'), `${SITE}/blog/a-post/`);
+    }
+  }
+  assert.equal((await fetchAs(env, '/blog/2026-01-02-a-post/?utm_source=x')).headers.get('location'), `${SITE}/blog/a-post/?utm_source=x`);
+  for (const missing of ['/blog/2026-01-02-no-such-post/', '/changelog/2026-01-02-a-post/', '/about/2026-01-02-a-post/', '/blog/2026-01-02-a-post/more/']) {
+    for (const options of [{}, {method: 'HEAD'}, conditional]) {
+      const response = await fetchAs(env, missing, options);
+      assert.equal(response.status, 404, missing);
+      assert.equal(response.headers.get('x-robots-tag'), 'noindex, follow');
+    }
+  }
+  assert.equal((await fetchAs(env, '/blog/a-post/')).status, 200, 'the page itself is untouched');
+  await addRedirect(env, {from: '/blog/2026-01-02-a-post/', to: '/new-page/', status: 301});
+  assert.equal((await fetchAs(env, '/blog/2026-01-02-a-post/')).headers.get('location'), `${SITE}/new-page/`, 'a redirect saved in the console wins');
+});
+
 test('a redirect may never take a canonical page, robots.txt, the sitemap, the console, the API or a built file', () => {
   for (const route of INDEXABLE_PATHS) assert.match(reservedReason(route), /one of the site’s own pages/, route);
   for (const route of ['/es/', '/es/about/', '/zh-cn/live/']) assert.match(reservedReason(route), /site’s own pages/, route);

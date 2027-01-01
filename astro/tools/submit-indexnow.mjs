@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import { toolFetch } from './lib/http.mjs';
+import { entryRoute } from './lib/entry-route.mjs';
 import { archiveNoindex } from '../src/lib/search-inventory.mjs';
 
 const BASE='https://akasammythepuppy.me';
@@ -23,6 +24,19 @@ function sitemapCanonicalUrls(xml){
 
 function slugify(value){
   return String(value||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+}
+
+// Where a changed entry is served, or null when it has no page: a draft, or a file that was deleted
+// (the sitemap comparison below reports the address that went away).
+function publishedRoute(section,name){
+  let source;
+  try {
+    source=readFileSync(new URL(`../src/content/${section}/${name}`,import.meta.url),'utf8');
+  } catch (error) {
+    if(error.code==='ENOENT') return null;
+    throw error;
+  }
+  return entryRoute(section,name,source);
 }
 
 function gitDiffFiles(from,to){
@@ -120,12 +134,12 @@ for(const changedFile of changedFiles()){
     }
   }
 
-  const sourceEntry=file.match(/^src\/content\/(blog|changelog)\/([^/]+)\.md$/);
+  const sourceEntry=file.match(/^src\/content\/(blog|changelog)\/([^/]+\.md)$/);
   if(sourceEntry){
     const section=sourceEntry[1];
-    const slug=slugify(sourceEntry[2]);
+    const route=publishedRoute(section,sourceEntry[2]);
     urls.add(`${BASE}/${section}/`);
-    if(slug) urls.add(`${BASE}/${section}/${slug}/`);
+    if(route) urls.add(BASE+route);
   }
 
   if(file==='src/pages/blog/index.astro') urls.add(`${BASE}/blog/`);

@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-66 invariants across 8 suites.
+67 invariants across 8 suites.
 
 ## audit
 
@@ -418,6 +418,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-page-studio.mjs`  
 **First recorded:** 2026-12-26
+
+### indexnow-announces-real-addresses
+
+**Must hold:** tools/submit-indexnow.mjs announces a changed blog or changelog entry only at the address its page is built at, never for a draft, and only when search may list it. Every dated address announced before 29 December 2026 answers 301 to its entry's page, and a dated address with no such page is still a 404.
+
+**What went wrong:** The script took the address from the file name, date included, so IndexNow was sent addresses like /changelog/2026-12-26-feeder/ for the page at /changelog/feeder/, and crawlers met a 404 on each one.
+
+**Enforced by:** `tools/test-indexnow-addresses.mjs`, plus `test:worker: tools/test-site-structure.mjs asserts the 301 for GET, HEAD and conditional requests, and the 404 when no page matches`  
+**First recorded:** 2026-12-29
 
 
 ## test:interactions

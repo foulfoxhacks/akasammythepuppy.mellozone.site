@@ -8,7 +8,7 @@ import { BACKEND_HOST, adminRequest, backendRequest } from './admin-connections.
 import { feedResponse } from './feeds.js';
 import { mergePlans, serveFeedPage, serveStaticPage } from './feed-pages.js';
 import { readSettings, settingsPagePlan } from './site-settings.js';
-import { MOVED_PATHS, isIndexablePath, movedTarget } from './site-paths.js';
+import { MOVED_PATHS, datedEntryTarget, isIndexablePath, movedTarget } from './site-paths.js';
 import { archiveNoindex } from '../../src/lib/search-inventory.mjs';
 import { managedRedirect } from './redirects.js';
 import { hasSitePass, isMaintainedPath, maintenanceActive, maintenanceNoticePlan, maintenanceResponse } from './maintenance.js';
@@ -472,6 +472,12 @@ export const siteHandler = {
       if (redirect) {
         await response.body?.cancel();
         return redirect;
+      }
+      // An entry's old dated address goes to its page, if that page exists (site-paths.js).
+      const entry = datedEntryTarget(url);
+      if (entry && (await env.ASSETS.fetch(new Request(new URL(entry.pathname, entry), {method: 'HEAD'}))).ok) {
+        await response.body?.cancel();
+        return new Response(null, {status: 301, headers: {location: entry.href, 'cache-control': 'public, max-age=86400'}});
       }
     }
     const served = applyPageHeaders(response, url.pathname);

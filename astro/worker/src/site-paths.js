@@ -52,6 +52,19 @@ export const MOVED_PATHS = new Map([
   // Served for about four hours on 24 October 2026 as a bare Markdown page, before the post
   // joined the blog collection under its own slug.
   ['/blog/2026-10-24-life-update-after-moving/', '/blog/life-update-after-streaming/'],
+  // Until 29 December 2026 tools/submit-indexnow.mjs announced entries at their file names. These
+  // are the ones whose slug is worded differently; datedEntryTarget below covers the rest.
+  ['/blog/2026-11-07-a-new-chapter-creating-and-growing/', '/blog/new-chapter-creating-and-growing/'],
+  ['/blog/2026-11-07-a-new-chapter-rebuilding-creating/', '/blog/new-chapter-creating-and-growing/'],
+  ['/changelog/2026-08-23-creator-page-redesign/', '/changelog/creator-page-redesign-and-local-social-feed/'],
+  ['/changelog/2026-08-25-portfolio-and-creator-systems/', '/changelog/portfolio-creator-systems-and-professional-evidence/'],
+  ['/changelog/2026-08-29-creator-search-governance/', '/changelog/creator-search-identity-and-indexing-governance/'],
+  ['/changelog/2026-08-31-astro-cloudflare-release/', '/changelog/astro-and-cloudflare-worker-release/'],
+  ['/changelog/2026-09-05-rendering-resilience-and-static-social-feeds/', '/changelog/rendering-resilience-and-build-rendered-social-feeds/'],
+  ['/changelog/2026-09-07-project-reference-hub/', '/changelog/developer-project-reference-hub/'],
+  ['/changelog/2026-09-08-social-growth-router/', '/changelog/social-growth-router-on-connect/'],
+  ['/changelog/2026-11-16-mellozone-hero-cta/', '/changelog/mellozone-18plus-hero-cta/'],
+  ['/changelog/2026-11-26-mello-zone-control-registry/', '/changelog/mello-zone-control-integration-registry/'],
   // The developer guides moved to foulfoxhacks.dev, Sammy's developer site, in November 2026.
   // /projects/ stays here as the bridge to them.
   ['/projects/seo-index-variscripts/', 'https://foulfoxhacks.dev/tools/seo-index-variscripts/'],
@@ -69,6 +82,19 @@ export function movedTarget(url) {
   const target = MOVED_PATHS.get(key);
   if (!target) return null;
   const location = new URL(target, url);
+  location.search = url.search;
+  return location;
+}
+
+// An entry's file name is its date and then, usually, its slug: /changelog/2026-12-26-feeder/ was
+// announced to search engines for the page at /changelog/feeder/. This only names the address
+// without the date. The Worker redirects to it only when nothing is served at the dated address and
+// a page is served at this one, so it can neither hide a page nor lead to a 404.
+const DATED_ENTRY = /^\/(blog|changelog)\/\d{4}-\d{2}-\d{2}-([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/|\/index\.html)?$/;
+export function datedEntryTarget(url) {
+  const match = url.pathname.match(DATED_ENTRY);
+  if (!match) return null;
+  const location = new URL(`/${match[1]}/${match[2]}/`, url);
   location.search = url.search;
   return location;
 }

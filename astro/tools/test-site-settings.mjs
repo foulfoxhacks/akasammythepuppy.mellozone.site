@@ -238,12 +238,13 @@ test('manual IndexNow submissions honor and set the existing scheduled-job coold
 
 
 test('deployment IndexNow dry run permits more than ten changed URLs without network submission', () => {
-  const changed = Array.from({length:12},(_,i)=>'astro/src/content/blog/test-'+i+'.md').join(',');
+  // Twelve real pages: an entry with no file is no longer announced (tools/test-indexnow-addresses.mjs).
+  const changed = ['about','work','community','schedule','connect','live','privacy','terms','trust','conduct','avatars','guestbook'].map((name)=>`astro/src/page-source/${name}.html`).join(',');
   const output = execFileSync(process.execPath,[fileURLToPath(new URL('./submit-indexnow.mjs',import.meta.url))],{
     encoding:'utf8',env:{...process.env,INDEXNOW_CHANGED_FILES:changed,INDEXNOW_DRY_RUN:'1',INDEXNOW_FORCE_BASELINE:'0',INDEXNOW_BYPASS_PAUSE:'1'}
   });
-  assert.match(output,/dry run 13 URL\(s\)/);
-  assert.match(output,/\/blog\/test-11\//);
+  assert.match(output,/dry run 12 URL\(s\)/);
+  assert.match(output,/\/guestbook\//);
 });
 test('static HTML fallback ETag hashes bytes and honors conditional GET and HEAD', async () => {
   let html = '<html>first</html>';

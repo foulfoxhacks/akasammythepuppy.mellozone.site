@@ -1,8 +1,61 @@
 {
   "version": 1,
-  "polledAt": "2026-12-31",
-  "count": 82,
+  "polledAt": "2027-01-01",
+  "count": 84,
   "videos": [
+    {
+      "slug": "sammy-recreate-finalwait-you-understand-me-no-cats",
+      "matchKey": "sammy recreate finalwait you understand me",
+      "title": "Sammy_Recreate_finalwait… you understand me?? 🐶 (no cats allowed >:C) inspo: @azurajayy 💙",
+      "caption": "Sammy_Recreate_finalwait… you understand me?? 🐶 (no cats allowed >:C) inspo: @azurajayy 💙 #furry #vrchat #blender #puppy #fyp",
+      "tags": [
+        "furry",
+        "vrchat",
+        "blender",
+        "puppy",
+        "fyp"
+      ],
+      "published": "2027-01-01T09:11:01.000Z",
+      "posts": [
+        {
+          "platform": "tiktok",
+          "id": "7725764046531677453",
+          "url": "https://www.tiktok.com/@akasammythepuppy/video/7725764046531677453",
+          "embed": "https://www.tiktok.com/embed/v2/7725764046531677453",
+          "published": "2027-01-01T09:11:01.000Z"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/tiktok-7725764046531677453-322df7d20d9429ef78.jpg",
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 400
+    },
+    {
+      "slug": "sammy-has-a-very-important-question-and-a",
+      "matchKey": "sammy has a very important question",
+      "title": "Sammy has a very important question… and a very strong opinion about cats. Headpats appreciated Animated in Bl",
+      "caption": "Sammy has a very important question… and a very strong opinion about cats. Headpats appreciated Animated in Blender with Sammy, my VRChat avatar. #shorts #furry #vrchat #blender #animation #puppy",
+      "tags": [
+        "shorts",
+        "furry",
+        "vrchat",
+        "blender",
+        "animation",
+        "puppy"
+      ],
+      "published": "2027-01-01T09:07:30+00:00",
+      "posts": [
+        {
+          "platform": "youtube",
+          "id": "h1fdl-pThC4",
+          "url": "https://www.youtube.com/shorts/h1fdl-pThC4",
+          "embed": "https://www.youtube-nocookie.com/embed/h1fdl-pThC4",
+          "published": "2027-01-01T09:07:30+00:00"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/youtube-h1fdl-pThC4-989a32f8ca8a480425.jpg",
+      "thumbnailWidth": 480,
+      "thumbnailHeight": 360
+    },
     {
       "slug": "tiktok-video",
       "matchKey": "tiktok video",

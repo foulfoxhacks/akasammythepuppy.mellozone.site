@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T23:19:09.866Z",
-  "polledAt": "2026-12-31",
+  "generatedAt": "2027-01-01T00:20:06.539Z",
+  "polledAt": "2027-01-01",
   "itemCount": 16,
   "sources": {
     "tiktok": {
@@ -125,20 +125,6 @@
       "imageWidth": 590,
       "imageHeight": 288,
       "imageAlt": "Bluesky preview: Running a Winterpaw 2.0 marvel for my friends friend cause i got bored but this one i think sh…"
-    },
-    {
-      "id": "7725353948088913165",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "TikTok video",
-      "text": "",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7725353948088913165?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-31T06:39:10.000Z",
-      "duration": 53,
-      "image": "/assets/social-cache/tiktok-d84bee01fd4d1be32c.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: TikTok video"
     },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5wlnauxb42c",
@@ -269,6 +255,20 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: POV: The Average VRChat Mirror Dweller Meets His Fate 💀 #VRChat #Furry #Shorts"
+    },
+    {
+      "id": "7723427737829985550",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to t…",
+      "text": "POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to touch grass 🍳💫 in fact, he wasn't okay #vrchat #vrchatfurry #mirrordweller #furrytiktok #comedy",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7723427737829985550?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2026-12-26T02:04:25.000Z",
+      "duration": 13,
+      "image": "/assets/social-cache/tiktok-1430e1aa8d4fa4a9e0.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: POV: you've been mirror dwelling in VRChat for 6 hours and the universe decides it's time to t…"
     }
   ]
 }

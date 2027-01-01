@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T14:24:39.800Z",
+  "generatedAt": "2027-01-01T17:26:31.386Z",
   "polledAt": "2027-01-01",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n62ohraemn2k",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "first TikTok LIVE of 2027 tonight at 9 PM Eastern 🐾 bring your resolutions, your hot takes, an…",
+      "text": "first TikTok LIVE of 2027 tonight at 9 PM Eastern 🐾 bring your resolutions, your hot takes, and your best \"arf\". we're starting the year chaotic #furry #FurrySky #TikTokLive",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n62ohraemn2k",
+      "published": "2027-01-01T17:02:28.104Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n62ecaeltj2w",
       "platform": "bluesky",
@@ -168,20 +182,6 @@
       "imageWidth": 1000,
       "imageHeight": 525,
       "imageAlt": "Bluesky preview: Something i did to see a fren smile, and also because what good femboy doesnt look good with s…"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5xfhftvq22v",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "Running a Winterpaw 2.0 marvel for my friends friend cause i got bored but this one i think sh…",
-      "text": "Running a Winterpaw 2.0 marvel for my friends friend cause i got bored but this one i think shines the most with its colors. #vrchat #blender #avatar #winterpawavatar",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5xfhftvq22v",
-      "published": "2026-12-31T09:43:23.575Z",
-      "author": "akasammythepuppy.me",
-      "image": "/assets/social-cache/bluesky-a68408807bb167d564.webp",
-      "imageWidth": 590,
-      "imageHeight": 288,
-      "imageAlt": "Bluesky preview: Running a Winterpaw 2.0 marvel for my friends friend cause i got bored but this one i think sh…"
     },
     {
       "id": "vUcArr1U_m0",

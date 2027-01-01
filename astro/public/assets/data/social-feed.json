@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T09:22:59.618Z",
+  "generatedAt": "2027-01-01T14:24:39.800Z",
   "polledAt": "2027-01-01",
   "itemCount": 16,
   "sources": {
@@ -42,6 +42,20 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n62ecaeltj2w",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "first morning of 2027 and i've already tripped over my own paws.",
+      "text": "first morning of 2027 and i've already tripped over my own paws. off to a strong start :3 happy new year, cuties 💗 #furry #FurrySky #HappyNewYear",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n62ecaeltj2w",
+      "published": "2027-01-01T14:00:31.468Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5zu72ugz22t",
       "platform": "bluesky",
@@ -168,20 +182,6 @@
       "imageWidth": 590,
       "imageHeight": 288,
       "imageAlt": "Bluesky preview: Running a Winterpaw 2.0 marvel for my friends friend cause i got bored but this one i think sh…"
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5wlnauxb42c",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "WE'RE LIVE 🐾 come say hi!!",
-      "text": "WE'RE LIVE 🐾 come say hi!! https://www.tiktok.com/@akasammythepuppy/live #furry #FurrySky #TikTokLive",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5wlnauxb42c",
-      "published": "2026-12-31T02:01:17.871Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
     },
     {
       "id": "vUcArr1U_m0",

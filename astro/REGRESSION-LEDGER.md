@@ -4,7 +4,7 @@ Generated from `tools/regression-ledger.json` by `node tools/regression-ledger.m
 
 Each row is a behaviour that broke, or could break silently, and the check that now holds it. `tools/test-regression-ledger.mjs` fails if a row names a check that does not exist or is not wired into the suite it claims, and if a guard test exists in `tools/` with no row here. `REGRESSION-LOG.md` carries the narrative: the investigation, the wrong turns, and what was ruled out.
 
-66 invariants across 8 suites.
+67 invariants across 8 suites.
 
 ## audit
 
@@ -418,6 +418,15 @@ Each row is a behaviour that broke, or could break silently, and the check that 
 
 **Enforced by:** `tools/test-page-studio.mjs`  
 **First recorded:** 2026-12-26
+
+### public-identity-allowlist
+
+**Must hold:** Public pages name only the agreed creator aliases, the company and creator persona in the copyright line, and the public mailboxes; the contact pages carry no phone number or postal address.
+
+**What went wrong:** Structured data, the footer and the Markdown contact page published personal details beyond the creator persona, and two checks required them.
+
+**Enforced by:** `tools/test-public-identity.mjs`  
+**First recorded:** 2027-01-01
 
 
 ## test:interactions

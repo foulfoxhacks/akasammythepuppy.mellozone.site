@@ -682,6 +682,16 @@
         "tools/test-auth-access.mjs"
       ],
       "suite": "test:worker"
+    },
+    {
+      "id": "public-identity-allowlist",
+      "invariant": "Public pages name only the agreed creator aliases, the company and creator persona in the copyright line, and the public mailboxes; the contact pages carry no phone number or postal address.",
+      "regression": "Structured data, the footer and the Markdown contact page published personal details beyond the creator persona, and two checks required them.",
+      "firstSeen": "2027-01-01",
+      "enforcedBy": [
+        "tools/test-public-identity.mjs"
+      ],
+      "suite": "test:delivery"
     }
   ]
 }

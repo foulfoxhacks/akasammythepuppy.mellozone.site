@@ -6,7 +6,7 @@ import repos from '../data/github-repos.json';
 import { projects } from './shared';
 
 /** Date the About page's own content last changed, for the sitemap. */
-export const ABOUT_UPDATED = '2026-11-04';
+export const ABOUT_UPDATED = '2027-01-01';
 
 /** about.html, The recurring question: Why I build things. */
 export const WHY_I_BUILD = [

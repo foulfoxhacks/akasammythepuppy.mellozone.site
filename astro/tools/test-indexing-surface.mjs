@@ -134,7 +134,7 @@ test('archive policy, sitemap eligibility, and initially discoverable video play
 
 test('the video archive thumbnails have meaningful alt labels and all eligible watch pages are listed', async () => {
   const archiveHtml = await fs.readFile(new URL('../dist/social/index.html',import.meta.url),'utf8');
-  const thumbs = [...archiveHtml.matchAll(/<img\b[^>]*\bsrc="[^"]*\/video-thumbs\/[^"]*"[^>]*>/gi)].map(m=>m[0]);
+  const thumbs = [...archiveHtml.matchAll(/<img\b(?:[^>"]|"[^"]*")*>/gi)].map(m=>m[0]).filter(tag=>/\bsrc="[^"]*\/video-thumbs\//i.test(tag)); // a quoted alt may itself contain ">"
   assert.ok(thumbs.length>0);
   for(const tag of thumbs) assert.match(tag,/\balt="Thumbnail of [^"]+"/i);
   const videoSitemap = await fs.readFile(new URL('../dist/video-sitemap.xml',import.meta.url),'utf8');

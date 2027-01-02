@@ -516,15 +516,13 @@
 .work-jump-nav a:focus-visible {
   color: #ffc857;
 }
-.work-capability-grid,
-.professional-skill-grid {
+.work-capability-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
 }
-.capability-card,
-.professional-skill-grid article {
+.capability-card {
   position: relative;
   min-width: 0;
   padding: clamp(1.35rem, 3vw, 2.2rem);
@@ -537,8 +535,7 @@
       rgba(8, 4, 2, .55));
   transition: transform .3s var(--ease), background .3s ease;
 }
-.capability-card:hover,
-.professional-skill-grid article:hover {
+.capability-card:hover {
   z-index: 1;
   transform: translateY(-.3rem);
   background:
@@ -554,22 +551,19 @@
   font-weight: 900;
   letter-spacing: .12em;
 }
-.capability-card h3,
-.professional-skill-grid h3 {
+.capability-card h3 {
   margin: .45rem 0 .7rem;
   color: #fff7e7;
   font-size: clamp(1.35rem, 2.5vw, 2rem);
   line-height: 1.05;
 }
-.capability-card > p:not(.capability-number):not(.capability-proof),
-.professional-skill-grid article > p {
+.capability-card > p:not(.capability-number):not(.capability-proof) {
   color: #d8c6b0;
 }
 .capability-card .project-tags {
   margin-top: 1rem;
 }
-.capability-proof,
-.professional-evidence {
+.capability-proof {
   display: flex;
   flex-wrap: wrap;
   gap: .45rem 1rem;
@@ -578,16 +572,14 @@
   border-top: 1px solid rgba(255, 200, 87, .15);
   font-size: .9rem;
 }
-.capability-proof strong,
-.professional-evidence strong {
+.capability-proof strong {
   width: 100%;
   color: #aa9277;
   font-size: .72rem;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
-.capability-proof a,
-.professional-evidence a {
+.capability-proof a {
   color: #ffd083 !important;
   font-weight: 780;
   text-underline-offset: .25em;
@@ -641,17 +633,9 @@
 .project-proof strong {
   color: #fff7e7;
 }
-.professional-proof-section,
-.credentials-section,
-.education-section {
+.credentials-section {
   border-top: 1px solid var(--line);
 }
-.experience-feature-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-.experience-card,
 .credential-card {
   min-width: 0;
   padding: clamp(1.3rem, 3vw, 2rem);
@@ -663,64 +647,13 @@
       rgba(184, 115, 51, .11),
       rgba(8, 4, 2, .62));
 }
-.experience-card h3,
 .credential-card h3 {
   margin: .7rem 0;
   color: #fff7e7;
   font-size: clamp(1.45rem, 3vw, 2.2rem);
 }
-.experience-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .35rem 1rem;
-  color: #aa9277;
-  font-size: .75rem;
-  font-weight: 820;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-.experience-meta strong,
 .credential-type {
   color: #ffc857;
-}
-.experience-card .project-tags {
-  margin-top: 1rem;
-}
-.experience-demonstrates,
-.credential-boundary {
-  margin: 1rem 0 0 !important;
-  padding-top: .85rem;
-  border-top: 1px solid rgba(255, 200, 87, .15);
-  color: #bca58c !important;
-  font-size: .88rem;
-}
-.experience-demonstrates strong {
-  color: #fff7e7;
-}
-.earlier-experience-list {
-  border-top: 1px solid var(--line);
-}
-.earlier-experience-list article {
-  display: grid;
-  grid-template-columns: minmax(13rem, .38fr) minmax(0, .62fr);
-  gap: 1.5rem;
-  padding: 1.15rem 0;
-  border-bottom: 1px solid var(--line);
-}
-.earlier-experience-list h3 {
-  margin: 0;
-  color: #fff7e7;
-  font-size: 1.05rem;
-}
-.earlier-experience-list p {
-  margin: .2rem 0 0;
-  color: #aa9277;
-  font-size: .92rem;
-}
-.earlier-experience-list > article > p {
-  margin: 0;
-  color: #d8c6b0;
 }
 .credential-grid {
   display: grid;
@@ -735,7 +668,7 @@
   letter-spacing: .1em;
   text-transform: uppercase;
 }
-.credential-card > p:not(.credential-type):not(.credential-boundary) {
+.credential-card > p:not(.credential-type) {
   color: #d8c6b0;
 }
 .radio-evidence {
@@ -764,51 +697,9 @@
   margin-bottom: .35rem;
   color: #fff7e7;
 }
-.education-section {
-  display: grid;
-  grid-template-columns: minmax(15rem, .35fr) minmax(0, .65fr);
-  gap: clamp(2rem, 7vw, 6rem);
-  align-items: start;
-}
-.education-entry {
-  display: grid;
-  grid-template-columns: minmax(10rem, .35fr) minmax(0, .65fr);
-  gap: 1.5rem;
-  padding-block: 1.25rem;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.education-entry p {
-  margin: 0;
-}
-.education-entry > div > p {
-  color: #ffc857;
-  font-size: .72rem;
-  font-weight: 900;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-.education-entry h3 {
-  margin: .3rem 0 0;
-  color: #fff7e7;
-  font-size: 1.4rem;
-}
-.education-entry > p strong,
-.education-entry > p span {
-  display: block;
-}
-.education-entry > p strong {
-  color: #fff7e7;
-}
-.education-entry > p span {
-  margin-top: .35rem;
-  color: #aa9277;
-  font-size: .88rem;
-}
 @media (max-width: 64rem) {
   .build-method,
-  .radio-evidence,
-  .education-section {
+  .radio-evidence {
     grid-template-columns: 1fr;
   }
   .credential-grid {
@@ -818,14 +709,8 @@
     grid-template-columns: repeat(4, auto);
   }
 }
-@media (max-width: 56rem) {
-  .experience-feature-grid {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 48rem) {
-  .work-capability-grid,
-  .professional-skill-grid {
+  .work-capability-grid {
     grid-template-columns: 1fr;
   }
   .work-jump-nav {
@@ -843,24 +728,15 @@
   .build-steps li {
     grid-template-columns: 2.8rem 1fr;
   }
-  .earlier-experience-list article,
-  .education-entry {
-    grid-template-columns: 1fr;
-    gap: .7rem;
-  }
 }
 .capability-card,
-.professional-skill-grid article,
 .dev-project-card,
-.experience-card,
 .credential-card {
   isolation: isolate;
   overflow: hidden;
 }
 .capability-card:before,
-.professional-skill-grid article:before,
 .dev-project-card:before,
-.experience-card:before,
 .credential-card:before {
   content: "";
   position: absolute;
@@ -876,9 +752,7 @@
   pointer-events: none;
 }
 .capability-card:after,
-.professional-skill-grid article:after,
 .dev-project-card:after,
-.experience-card:after,
 .credential-card:after {
   content: "";
   position: absolute;
@@ -893,7 +767,6 @@
   pointer-events: none;
 }
 .capability-card:nth-child(even):before,
-.professional-skill-grid article:nth-child(even):before,
 .credential-card:nth-child(even):before {
   inset: 30% -20% -55% 54%;
   background:
@@ -920,7 +793,6 @@
       transparent);
 }
 .dev-project-card,
-.experience-card,
 .credential-card {
   position: relative;
   box-shadow: inset 0 1px rgba(255, 225, 166, .08), 0 1.4rem 3.5rem rgba(0, 0, 0, .24);
@@ -931,8 +803,6 @@
 }
 .dev-project-card:hover,
 .dev-project-card:focus-within,
-.experience-card:hover,
-.experience-card:focus-within,
 .credential-card:hover,
 .credential-card:focus-within {
   transform: translateY(-.35rem);
@@ -941,9 +811,7 @@
 }
 @media (max-width: 48rem) {
   .capability-card:after,
-  .professional-skill-grid article:after,
   .dev-project-card:after,
-  .experience-card:after,
   .credential-card:after {
     width: 2.4rem;
     height: 2.4rem;
@@ -984,7 +852,7 @@
     flex-basis: calc((100% - 2rem) / 3);
   }
 }
-/* The résumé (experience, credentials, education) is kept together at the end on one tinted
+/* The credentials are kept at the end on one tinted
    band that runs the full width of the screen. */
 .work-resume {
   position: relative;
@@ -1004,9 +872,9 @@
 .dev-project-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-/* Ten section links: two even rows of five, then a swipeable row on phones. */
+/* Eight section links: two even rows of four, then a swipeable row on phones. */
 .work-jump-nav {
-  grid-template-columns: repeat(5, auto);
+  grid-template-columns: repeat(4, auto);
 }
 @media (max-width: 40rem) {
   .latest-work-section .social-feed-grid,

@@ -1,5 +1,15 @@
 # Screaming Frog follow-up regression log
 
+## Identity, live wording, ws and home links — 2027-01-01
+
+- **Identity:** two checks (`audit.py`, `test-site-chrome.mjs`) required personal details that should not be public. Both now expect the creator persona, and `test-public-identity.mjs` holds an allowlist of aliases, mailboxes and contact-page content. Its first run failed on `connect.html`: an icon outline read as a phone number. Path data is now skipped; planted made-up details still fail it.
+- **Live wording:** TikTok returned no status, so the combined snapshot omitted it and `/live/` said nothing was live. The copy is now true whether or not TikTok answers; `update-live-status.mjs` writes the same text.
+- **ws:** validation stopped at `npm audit` on six high advisories. Overrides raised to 8.23.4 and, under `lighthouse`, 7.5.16; `admin/` to 8.23.4. Both audits report 0.
+- **Archive thumbnails:** `test-indexing-surface.mjs` ended an image tag at a ">" inside its alt text. It now reads quoted values whole.
+- **Home button:** a later `.scene-button` rule removed the new button's fill on dark pages, and the derived light theme ran it from pale to dark. Fixed with a more specific selector and explicit light colours; seen in all three themes.
+- **Local results:** test:delivery 358, test:worker 584, test:built 4,634, test:feeds 7, `audit.py`, every test:browser and test:a11y suite, dev 19 and 593, admin unit 69, built 116 and dry run: all passed. Not run: Lighthouse, Linux CI.
+- **Known, not from this change:** `test:interactions` fails on gallery focus after ArrowRight and on expecting the Meta script before consent. Both also fail against the previous live version; its `/work/` checks pass.
+
 ## Agentic resource discovery — 2026-12-27
 
 - Added a well-known ARD 1.0 catalog pointing to a genuine public, read-only creator-reference Agent Skill; domain identifier, four representative queries, one artifact URL and its matching local file, media-type/robots/cache header structure and Node test syntax checked locally. No MCP/A2A endpoint, private capability or permission to train is implied.

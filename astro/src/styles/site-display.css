@@ -841,3 +841,15 @@ html:not([data-display-ready]) .display-toggle {
 :root[data-motion=reduce] :is(.scene-visual img, .hero-content, .back-to-top) {
   transform: none !important;
 }
+
+/* The hero's filled button keeps a solid fill on light pages, where a converted gradient would run
+   from pale to dark under one text colour. */
+:root[data-theme=light] .hero-actions .hero-watch {
+  background: #8b451d;
+  color: #fff;
+}
+:root[data-theme=light] .hero-actions .hero-watch:hover,
+:root[data-theme=light] .hero-actions .hero-watch:focus-visible {
+  background: #6d3213;
+  color: #fff;
+}

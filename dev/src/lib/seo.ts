@@ -32,7 +32,7 @@ export function personNode() {
     '@type': 'Person',
     '@id': PERSON_ID,
     name: AUTHOR,
-    alternateName: [HANDLE, 'Sammy Belcastro', 'AKASammyThePuppy', 'Sammy The Puppy', 'Sammy The Foxxo'],
+    alternateName: [HANDLE, 'AKASammyThePuppy', 'Sammy The Puppy', 'Sammy The Foxxo'],
     url: `${CREATOR_SITE}/`,
     image: { '@type': 'ImageObject', url: `${CREATOR_SITE}/assets/images/site-logo-512.webp`, width: 512, height: 512 },
     description: PERSON_DESCRIPTION,

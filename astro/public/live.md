@@ -4,7 +4,7 @@
 
 Canonical page: https://akasammythepuppy.me/live/
 
-Sammy is not currently marked live by the site's static status file. Regular streams: TikTok LIVE every Wednesday and Friday at 9 PM Eastern.
+No live stream was detected on Twitch. TikTok LIVE can’t always be checked automatically, so open TikTok to be sure. Regular streams: TikTok LIVE every Wednesday and Friday at 9 PM Eastern.
 
 - [Watch on TikTok LIVE](https://www.tiktok.com/@akasammythepuppy/live)
 - [Watch on Twitch](https://www.twitch.tv/akasammythepuppy)

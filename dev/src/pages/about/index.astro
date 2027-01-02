@@ -6,7 +6,7 @@ import PageHead from '../../components/PageHead.astro';
 import RuledSection from '../../components/RuledSection.astro';
 import { CREDENTIALS, GITHUB, HANDLE, METHOD, SITE_NAME, SKILLS } from '../../lib/profile';
 import { CREATOR_SITE } from '../../lib/shared';
-import { EXPERIENCE_SUMMARY, LANGUAGES, WHY_I_BUILD } from '../../lib/about';
+import { LANGUAGES, WHY_I_BUILD } from '../../lib/about';
 
 const most = LANGUAGES[0]?.[1] ?? 1;
 ---
@@ -66,15 +66,7 @@ const most = LANGUAGES[0]?.[1] ?? 1;
     <ul class="link-rows">{SKILLS.map((skill) => <li>{skill.title}</li>)}</ul>
   </RuledSection>
 
-  <RuledSection id="record" title="Work record" wide>
-    <p slot="note"><a href={`${CREATOR_SITE}/work/#work-professional`}>Role details</a> are on the Work page.</p>
-    <table class="stack">
-      <thead><tr><th scope="col">Role</th><th scope="col">Organization</th><th scope="col">Dates</th></tr></thead>
-      <tbody>{EXPERIENCE_SUMMARY.map(({ role, org, when }) => <tr><th scope="row">{role}</th><td>{org}</td><td class="nowrap">{when}</td></tr>)}</tbody>
-    </table>
-  </RuledSection>
-
-  <RuledSection id="credentials" title="Credentials and education">
+  <RuledSection id="credentials" title="Credentials">
     <ul class="link-rows">{CREDENTIALS.map(({ title, kind }) => <li>{title} <span class="label">({kind})</span></li>)}</ul>
   </RuledSection>
 </BaseLayout>

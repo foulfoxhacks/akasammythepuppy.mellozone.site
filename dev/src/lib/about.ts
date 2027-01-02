@@ -6,7 +6,7 @@ import repos from '../data/github-repos.json';
 import { projects } from './shared';
 
 /** Date the About page's own content last changed, for the sitemap. */
-export const ABOUT_UPDATED = '2026-11-04';
+export const ABOUT_UPDATED = '2027-01-01';
 
 /** about.html, The recurring question: Why I build things. */
 export const WHY_I_BUILD = [
@@ -41,17 +41,6 @@ export const PLATFORMS = [
     text: 'The hosted SEO-INDEX VariScripts workbench for reviewing pasted evidence and CLI reports.',
     tags: ['Technical SEO', 'Diagnostics']
   }
-];
-
-/** work.html, Selected and earlier experience: roles and dates; the detail stays on the Work page. */
-export const EXPERIENCE_SUMMARY = [
-  { role: 'Package Handler', org: 'FedEx', when: 'October–December 2025' },
-  { role: 'Laborer', org: 'LMT Properties', when: 'June–July 2024' },
-  { role: 'Cashier', org: 'Glassman, Marc Inc.', when: '2024' },
-  { role: 'Crew Member', org: "Wendy's S-Group", when: '2024' },
-  { role: 'Crew Member', org: "Primary Aim Wendy's", when: '2022–2023' },
-  { role: 'Employee', org: 'Maple Restaurant Ambridge', when: '2022' },
-  { role: 'Laborer', org: 'Tiger Pause Youth Ministry', when: '2021–2022' }
 ];
 
 type Repo = (typeof repos.repos)[number];

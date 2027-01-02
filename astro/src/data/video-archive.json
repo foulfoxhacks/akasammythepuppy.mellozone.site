@@ -1,8 +1,34 @@
 {
   "version": 1,
-  "polledAt": "2027-01-01",
-  "count": 84,
+  "polledAt": "2027-01-02",
+  "count": 85,
   "videos": [
+    {
+      "slug": "when-the-song-hits-and-reality-just-leaves",
+      "matchKey": "when the song hits and reality",
+      "title": "when the song hits and reality just leaves 🌀👅 ooo eee aaa",
+      "caption": "when the song hits and reality just leaves 🌀👅 ooo eee aaa #furry #ooeeaa #trippy #fyp #furryfandom",
+      "tags": [
+        "furry",
+        "ooeeaa",
+        "trippy",
+        "fyp",
+        "furryfandom"
+      ],
+      "published": "2027-01-02T01:54:52.000Z",
+      "posts": [
+        {
+          "platform": "tiktok",
+          "id": "7726022824493665549",
+          "url": "https://www.tiktok.com/@akasammythepuppy/video/7726022824493665549",
+          "embed": "https://www.tiktok.com/embed/v2/7726022824493665549",
+          "published": "2027-01-02T01:54:52.000Z"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/tiktok-7726022824493665549-97230cf8bc7782fc80.jpg",
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 400
+    },
     {
       "slug": "sammy-recreate-finalwait-you-understand-me-no-cats",
       "matchKey": "sammy recreate finalwait you understand me",

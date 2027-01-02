@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T23:30:46.201Z",
+  "generatedAt": "2027-01-02T02:32:24.187Z",
   "polledAt": "2027-01-02",
   "itemCount": 16,
   "sources": {
@@ -23,10 +23,11 @@
       "count": 12
     },
     "youtube": {
-      "ok": true,
+      "ok": false,
       "configured": true,
       "shown": true,
-      "count": 15
+      "count": 4,
+      "error": "HTTP 503; cached items preserved"
     },
     "facebook": {
       "ok": true,
@@ -42,6 +43,48 @@
     }
   },
   "items": [
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n63mkzdkpo2k",
+      "platform": "bluesky",
+      "kind": "post",
+      "title": "LIVE NOW 🐾 first stream of 2027, come hang!",
+      "text": "LIVE NOW 🐾 first stream of 2027, come hang! https://www.tiktok.com/@akasammythepuppy/live #furry #FurrySky #TikTokLive",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n63mkzdkpo2k",
+      "published": "2027-01-02T02:01:09.538Z",
+      "author": "akasammythepuppy.me",
+      "image": null,
+      "imageWidth": null,
+      "imageHeight": null,
+      "imageAlt": ""
+    },
+    {
+      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n63mewahw22b",
+      "platform": "bluesky",
+      "kind": "video",
+      "title": "made my head sing ooo eee aaa in a car that melts into a neon void 🌀 the mini-head choir has n…",
+      "text": "made my head sing ooo eee aaa in a car that melts into a neon void 🌀 the mini-head choir has no thoughts, only vowels #furry #furryart #3d #blender",
+      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n63mewahw22b",
+      "published": "2027-01-02T01:57:55.248Z",
+      "author": "akasammythepuppy.me",
+      "image": "/assets/social-cache/bluesky-db8acfca3ac4c0a9f0.jpg",
+      "imageWidth": 1080,
+      "imageHeight": 1920,
+      "imageAlt": "Bluesky preview: made my head sing ooo eee aaa in a car that melts into a neon void 🌀 the mini-head choir has n…"
+    },
+    {
+      "id": "7726022824493665549",
+      "platform": "tiktok",
+      "kind": "video",
+      "title": "when the song hits and reality just leaves 🌀👅 ooo eee aaa #furry #ooeeaa #trippy #fyp #furryfa…",
+      "text": "when the song hits and reality just leaves 🌀👅 ooo eee aaa #furry #ooeeaa #trippy #fyp #furryfandom",
+      "url": "https://www.tiktok.com/@akasammythepuppy/video/7726022824493665549?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
+      "published": "2027-01-02T01:54:52.000Z",
+      "duration": 5,
+      "image": "/assets/social-cache/tiktok-97230cf8bc7782fc80.jpg",
+      "imageWidth": 300,
+      "imageHeight": 400,
+      "imageAlt": "TikTok preview: when the song hits and reality just leaves 🌀👅 ooo eee aaa #furry #ooeeaa #trippy #fyp #furryfa…"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n63cnmiesp2d",
       "platform": "bluesky",
@@ -156,34 +199,6 @@
       "imageAlt": ""
     },
     {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5yhyprhlb2j",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "new year's resolutions but make it pup: ✅ more zoomies ✅ more skits ✅ drink water (apparently…",
-      "text": "new year's resolutions but make it pup: ✅ more zoomies ✅ more skits ✅ drink water (apparently it's important) ❌ stop being dramatic (impossible) #furry #FurrySky #NewYear",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5yhyprhlb2j",
-      "published": "2026-12-31T20:01:26.970Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
-      "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n5y64cslrg2k",
-      "platform": "bluesky",
-      "kind": "post",
-      "title": "2026 for me in one sentence: built things, made skits, met amazing people in VRChat, and got c…",
-      "text": "2026 for me in one sentence: built things, made skits, met amazing people in VRChat, and got called a good boy more than is legally allowed :3 what's yours in one sentence? #furry #FurrySky #VRChat",
-      "url": "https://bsky.app/profile/akasammythepuppy.me/post/3n5y64cslrg2k",
-      "published": "2026-12-31T17:04:30.022Z",
-      "author": "akasammythepuppy.me",
-      "image": null,
-      "imageWidth": null,
-      "imageHeight": null,
-      "imageAlt": ""
-    },
-    {
       "id": "vUcArr1U_m0",
       "platform": "youtube",
       "kind": "video",
@@ -255,20 +270,6 @@
       "imageWidth": 480,
       "imageHeight": 360,
       "imageAlt": "YouTube preview: Hotel Lobby but it's my fursona 🐾 #Shorts #HotelLobby #Furry"
-    },
-    {
-      "id": "7724658896463301902",
-      "platform": "tiktok",
-      "kind": "video",
-      "title": "checking into the hotel lobby 🐾✨ sammy brought the squad og: @bluprint01@jxnmyles ft.",
-      "text": "checking into the hotel lobby 🐾✨ sammy brought the squad og: @bluprint01@jxnmyles ft. @iristhenovabeast @j_j_ninja #hotellobby #hotellobbytrend #furry #vrchat #fyp",
-      "url": "https://www.tiktok.com/@akasammythepuppy/video/7724658896463301902?utm_campaign=tt4d_open_api&utm_source=sbaw8odgof2gonlx23",
-      "published": "2026-12-29T09:42:55.000Z",
-      "duration": 27,
-      "image": "/assets/social-cache/tiktok-4f403308143aac2a12.jpg",
-      "imageWidth": 300,
-      "imageHeight": 400,
-      "imageAlt": "TikTok preview: checking into the hotel lobby 🐾✨ sammy brought the squad og: @bluprint01@jxnmyles ft."
     }
   ]
 }

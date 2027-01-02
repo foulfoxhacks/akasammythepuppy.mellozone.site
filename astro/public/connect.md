@@ -53,14 +53,10 @@ The creator directory is intentionally not a one-way funnel. The creator and com
 
 ## Direct contact
 
-Email: sammy.belcastro@mellozone.site
+Email: [contact@akasammythepuppy.me](mailto:contact@akasammythepuppy.me)
 
-## Professional and business verification
+## Professional profile
 
 - [LinkedIn](https://www.linkedin.com/in/foulfoxhacks/) — professional developer/creator profile.
 - Mello Zone Furry Community — DBA / brand: Nexium Development Group.
-- Business mailing contact: 682 Deer Lane Extension, Rochester, Pennsylvania 15074, United States.
-- Business phone: +1 (614) 924-0610.
 - Business email: contactus@mellozone.site.
-
-The mailing address is published for professional verification and correspondence and is not represented as a public storefront.

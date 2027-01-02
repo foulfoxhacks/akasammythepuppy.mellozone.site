@@ -221,7 +221,7 @@ export function renderSiteFooter({ activePath, sectionPath }: FooterOptions = {}
     renderPrivacySignal(),
     // Cookie choices, beside Privacy and Terms, reopens the consent panel (site-analytics.js), so
     // taking consent back is as easy as giving it, from every page.
-    `<p class="footer-legal"><span class="footer-legal-main"><span translate="no">© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy Belcastro. All Rights Reserved.</span><span class="footer-policy">${LEGAL_NAV.map(link).join('')}<button class="footer-cookie-choices" data-cookie-choices type="button">Cookie choices</button></span></span><span class="footer-build">Site build <span data-build translate="no">dev</span></span></p></div></footer>`,
+    `<p class="footer-legal"><span class="footer-legal-main"><span translate="no">© <span data-current-year>2026</span> Nexium Development Group, LLC // Sammy The Femboy Puppy. All Rights Reserved.</span><span class="footer-policy">${LEGAL_NAV.map(link).join('')}<button class="footer-cookie-choices" data-cookie-choices type="button">Cookie choices</button></span></span><span class="footer-build">Site build <span data-build translate="no">dev</span></span></p></div></footer>`,
     renderFloaters()
   ].join('\n');
 }

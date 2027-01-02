@@ -16,7 +16,7 @@ keywords:
 ## Creator identity
 
 - Separated the creator site's search intent from Mello Zone's community and editorial intent.
-- Standardized Sammy The Femboy Puppy as the publisher and creator identity, with AKASammyThePuppy and Sammy Belcastro as alternate names.
+- Standardized Sammy The Femboy Puppy as the publisher and creator identity, with AKASammyThePuppy as an alternate name.
 - Standardized the canonical origin as `https://akasammythepuppy.me`.
 - Kept public creator, project, profile, and authorship relationships consistent across metadata and structured data.
 

@@ -27,7 +27,7 @@ const crumbs = [{name:'Home',item:SITE+'/'},...(records?.parent?[{name:records.p
 if(project) crumbs.push({name:project.name,item:canonical});
 const schema = {'@context':'https://schema.org','@graph':[
   {'@type':'WebSite','@id':SITE+'/#website',url:SITE+'/',name:AUTHOR,publisher:{'@id':SITE+'/#sammy'}},
-  {'@type':'Person','@id':SITE+'/#sammy',name:AUTHOR,alternateName:['AKASammyThePuppy','Sammy The Puppy','Sammy The Foxxo','Sammy Belcastro'],url:SITE+'/',email:'mailto:contact@akasammythepuppy.me',sameAs:['https://github.com/foulfoxhacks','https://bsky.app/profile/akasammythepuppy.me','https://x.com/akasammythepup']},
+  {'@type':'Person','@id':SITE+'/#sammy',name:AUTHOR,alternateName:['AKASammyThePuppy','Sammy The Puppy','Sammy The Foxxo'],url:SITE+'/',email:'mailto:contact@akasammythepuppy.me',sameAs:['https://github.com/foulfoxhacks','https://bsky.app/profile/akasammythepuppy.me','https://x.com/akasammythepup']},
   {'@type':project||records?.webPage?'WebPage':'CollectionPage','@id':canonical+'#page',url:canonical,name:title,description,keywords,inLanguage:'en-US',isPartOf:{'@id':SITE+'/#website'},author:{'@id':SITE+'/#sammy'},publisher:{'@id':SITE+'/#sammy'},primaryImageOfPage:{'@id':canonical+'#primaryimage'},image:{'@id':canonical+'#primaryimage'},breadcrumb:{'@id':canonical+'#breadcrumb'},mainEntity:{'@id':entity['@id']},...(project?{lastReviewed:project.reviewed}:{})},
   {'@type':'ImageObject','@id':canonical+'#primaryimage',url:image,contentUrl:image,width:imageWidth,height:imageHeight,caption:imageAlt},
   {'@type':'BreadcrumbList','@id':canonical+'#breadcrumb',itemListElement:crumbs.map((crumb,index)=>({'@type':'ListItem',position:index+1,...crumb}))},

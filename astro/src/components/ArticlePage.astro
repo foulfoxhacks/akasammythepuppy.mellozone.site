@@ -44,7 +44,7 @@ const schema = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: AUTHOR, publisher: { '@id': `${SITE}/#sammy` } },
-    { '@type': 'Person', '@id': `${SITE}/#sammy`, name: AUTHOR, alternateName: ['AKASammyThePuppy', 'Sammy Belcastro'], url: `${SITE}/`, email: 'mailto:contact@akasammythepuppy.me', image: { '@type': 'ImageObject', url: `${SITE}/assets/images/site-logo-512.webp`, width: 512, height: 512 } },
+    { '@type': 'Person', '@id': `${SITE}/#sammy`, name: AUTHOR, alternateName: ['AKASammyThePuppy'], url: `${SITE}/`, email: 'mailto:contact@akasammythepuppy.me', image: { '@type': 'ImageObject', url: `${SITE}/assets/images/site-logo-512.webp`, width: 512, height: 512 } },
     { '@type': 'WebPage', '@id': pageId, url: canonical, name: pageTitle, description, keywords: entry.data.keywords, inLanguage: 'en-US', isPartOf: { '@id': `${SITE}/#website` }, author: { '@id': `${SITE}/#sammy` }, publisher: { '@id': `${SITE}/#sammy` }, primaryImageOfPage: { '@id': imageId }, image: { '@id': imageId }, breadcrumb: { '@id': breadcrumbId }, mainEntity: { '@id': articleId } },
     imageSchema,
     { '@type': section === 'blog' ? 'BlogPosting' : 'Article', '@id': articleId, url: canonical, headline: entry.data.title, description, keywords: entry.data.keywords, datePublished: published, dateModified: modified, articleSection: label, inLanguage: 'en-US', mainEntityOfPage: { '@id': pageId }, isPartOf: { '@id': `${SITE}/${section}/#page` }, author: { '@id': `${SITE}/#sammy` }, publisher: { '@id': `${SITE}/#sammy` }, image: { '@id': imageId } },

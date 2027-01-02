@@ -22,7 +22,6 @@ const PAGE_KEYWORDS: Record<string, readonly string[]> = {
   [`${SITE}/about/`]: [
     'About Sammy The Femboy Puppy',
     'AKASammyThePuppy',
-    'Sammy Belcastro',
     'creator history',
     'furry journey',
     'VRChat',

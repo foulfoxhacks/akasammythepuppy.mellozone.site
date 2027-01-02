@@ -21,7 +21,7 @@ const base='https://akasammythepuppy.me';
 const graph=[
  {"@type":"WebSite","@id":`${base}/#website`,url:`${base}/`,name:'Sammy The Femboy Puppy',inLanguage:'en-US',publisher:{"@id":`${base}/#sammy`}},
  {"@type":"WebPage","@id":`${base}/live/#webpage`,url:`${base}/live/`,name:'Sammy Live | Twitch & VRChat Streams',description:'Current live status for Sammy The Femboy Puppy, with Twitch, VRChat and creator-stream links.',inLanguage:'en-US',about:{"@id":`${base}/#sammy`},publisher:{"@id":`${base}/#sammy`},isPartOf:{"@id":`${base}/#website`},primaryImageOfPage:{"@type":"ImageObject","url":`${base}/assets/images/sammy-live-1920.webp`,width:1920,height:1080}},
- {"@type":"Person","@id":`${base}/#sammy`,name:'Sammy The Femboy Puppy',alternateName:['AKASammyThePuppy','Sammy Belcastro','Sammy The Puppy','Sammy The Foxxo'],url:`${base}/`,email:'mailto:contact@akasammythepuppy.me'},
+ {"@type":"Person","@id":`${base}/#sammy`,name:'Sammy The Femboy Puppy',alternateName:['AKASammyThePuppy','Sammy The Puppy','Sammy The Foxxo'],url:`${base}/`,email:'mailto:contact@akasammythepuppy.me'},
  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,name:'Home',item:`${base}/`},{"@type":"ListItem","position":2,name:'Live',item:`${base}/live/`}]}
 ];
 if(live){

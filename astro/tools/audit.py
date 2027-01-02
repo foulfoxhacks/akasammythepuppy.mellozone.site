@@ -511,7 +511,7 @@ for relative, route in ROUTES.items():
                 errors.append(f"{relative}: WebSite publisher identity mismatch")
             person = next((node for node in nodes if "Person" in node_types(node)), {})
             aliases = set(person.get("alternateName") or [])
-            if person.get("name") != "Sammy The Femboy Puppy" or person.get("url") != f"{BASE}/" or person.get("email") != "mailto:contact@akasammythepuppy.me" or not {"AKASammyThePuppy", "Sammy Belcastro"}.issubset(aliases):
+            if person.get("name") != "Sammy The Femboy Puppy" or person.get("url") != f"{BASE}/" or person.get("email") != "mailto:contact@akasammythepuppy.me" or not ("AKASammyThePuppy" in aliases and aliases <= {"AKASammyThePuppy", "Sammy The Puppy", "Sammy The Foxxo"}):
                 errors.append(f"{relative}: Person identity mismatch")
 
             breadcrumbs = [node for node in nodes if "BreadcrumbList" in node_types(node)]

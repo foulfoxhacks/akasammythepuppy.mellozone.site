@@ -121,6 +121,5 @@ export const METHOD = {
 export const CREDENTIALS = [
   { title: 'OSHA 10-Hour', kind: 'Workplace safety training' },
   { title: 'Amateur Radio Operator', kind: 'Radio communications' },
-  { title: 'General Mobile Radio Service Operator', kind: 'Radio communications' },
-  { title: 'High School Diploma', kind: 'Harborcreek Youth Services High School' }
+  { title: 'General Mobile Radio Service Operator', kind: 'Radio communications' }
 ];

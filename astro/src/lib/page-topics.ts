@@ -36,7 +36,6 @@ const PAGE_KEYWORDS: Record<string, readonly string[]> = {
     'VRChat development',
     'creator automation',
     'creator integrations',
-    'professional experience',
     'Mello Zone'
   ],
   [`${SITE}/community/`]: [

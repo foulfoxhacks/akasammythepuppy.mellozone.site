@@ -43,17 +43,6 @@ export const PLATFORMS = [
   }
 ];
 
-/** work.html, Selected and earlier experience: roles and dates; the detail stays on the Work page. */
-export const EXPERIENCE_SUMMARY = [
-  { role: 'Package Handler', org: 'FedEx', when: 'October–December 2025' },
-  { role: 'Laborer', org: 'LMT Properties', when: 'June–July 2024' },
-  { role: 'Cashier', org: 'Glassman, Marc Inc.', when: '2024' },
-  { role: 'Crew Member', org: "Wendy's S-Group", when: '2024' },
-  { role: 'Crew Member', org: "Primary Aim Wendy's", when: '2022–2023' },
-  { role: 'Employee', org: 'Maple Restaurant Ambridge', when: '2022' },
-  { role: 'Laborer', org: 'Tiger Pause Youth Ministry', when: '2021–2022' }
-];
-
 type Repo = (typeof repos.repos)[number];
 
 const reviewedRepositories = new Set(projects.map((project) => project.repository.toLowerCase()));

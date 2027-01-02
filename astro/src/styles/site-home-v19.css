@@ -496,8 +496,52 @@ main [id] {
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: .9rem;
   margin-top: 1.8rem;
+}
+.hero-actions-more {
+  margin-top: .9rem;
+}
+.hero-actions .scene-button {
+  margin-top: 0;
+}
+/* The one filled button in the hero: where Sammy is live most often. */
+.hero-actions .hero-watch {
+  border-color: var(--gold);
+  background: linear-gradient(105deg, #8b451d, #a8480f 55%, #b3420e);
+}
+.hero-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-platforms a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .5rem .95rem;
+  border: 1px solid rgba(255, 200, 87, .45);
+  border-radius: 999px;
+  background: rgba(8, 4, 2, .72);
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 760;
+  text-decoration: none;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.hero-platforms a:hover,
+.hero-platforms a:focus-visible {
+  border-color: var(--gold);
+  background: #3a1c0b;
+}
+.hero-platforms svg {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 .split-scene {
   min-height: 0;

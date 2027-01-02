@@ -1,8 +1,33 @@
 {
   "version": 1,
   "polledAt": "2027-01-02",
-  "count": 85,
+  "count": 86,
   "videos": [
+    {
+      "slug": "a-floating-furry-head-sings-ooo-eee-aaa",
+      "matchKey": "a floating furry head sings ooo",
+      "title": "A floating furry head sings ooo-eee-aaa while a night drive melts into neon. It loops forever, good luck. 🦊 A",
+      "caption": "A floating furry head sings ooo-eee-aaa while a night drive melts into neon. It loops forever, good luck. 🦊 Animated in Blender by akasammythepuppy 🔗 akasammythepuppy.me #furry #blender3d #trippy #shorts",
+      "tags": [
+        "furry",
+        "blender3d",
+        "trippy",
+        "shorts"
+      ],
+      "published": "2027-01-02T02:04:04+00:00",
+      "posts": [
+        {
+          "platform": "youtube",
+          "id": "gbZURJ2QBBc",
+          "url": "https://www.youtube.com/shorts/gbZURJ2QBBc",
+          "embed": "https://www.youtube-nocookie.com/embed/gbZURJ2QBBc",
+          "published": "2027-01-02T02:04:04+00:00"
+        }
+      ],
+      "thumbnail": "/assets/video-thumbs/youtube-gbZURJ2QBBc-3a36ea5adf4bcba6f4.jpg",
+      "thumbnailWidth": 480,
+      "thumbnailHeight": 360
+    },
     {
       "slug": "when-the-song-hits-and-reality-just-leaves",
       "matchKey": "when the song hits and reality",

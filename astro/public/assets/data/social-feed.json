@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T07:34:05.680Z",
+  "generatedAt": "2027-01-02T08:34:10.120Z",
   "polledAt": "2027-01-02",
   "itemCount": 16,
   "sources": {
@@ -23,11 +23,10 @@
       "count": 12
     },
     "youtube": {
-      "ok": false,
+      "ok": true,
       "configured": true,
       "shown": true,
-      "count": 4,
-      "error": "HTTP 503; cached items preserved"
+      "count": 15
     },
     "facebook": {
       "ok": true,
@@ -43,6 +42,21 @@
     }
   },
   "items": [
+    {
+      "id": "gbZURJ2QBBc",
+      "platform": "youtube",
+      "kind": "video",
+      "format": "short",
+      "title": "Ooo Eee Aaa but my head left my body 🌀 #shorts",
+      "text": "A floating furry head sings ooo-eee-aaa while a night drive melts into neon. It loops forever, good luck. 🦊 Animated in Blender by akasammythepuppy 🔗 akasammythepuppy.me #furry #blender3d #trippy #shorts",
+      "url": "https://www.youtube.com/shorts/gbZURJ2QBBc",
+      "published": "2027-01-02T02:04:04+00:00",
+      "author": "Sammy The Femboy Puppy",
+      "image": "/assets/social-cache/youtube-3a36ea5adf4bcba6f4.jpg",
+      "imageWidth": 480,
+      "imageHeight": 360,
+      "imageAlt": "YouTube preview: Ooo Eee Aaa but my head left my body 🌀 #shorts"
+    },
     {
       "id": "at://did:plc:5aru47xdhuhnzwpwiw4ufjag/app.bsky.feed.post/3n63mkzdkpo2k",
       "platform": "bluesky",
@@ -255,21 +269,6 @@
       "imageWidth": 300,
       "imageHeight": 400,
       "imageAlt": "TikTok preview: When the beat hits and the rest of the world disappears."
-    },
-    {
-      "id": "Q1BskFvPy1c",
-      "platform": "youtube",
-      "kind": "video",
-      "format": "short",
-      "title": "Hotel Lobby but it's my fursona 🐾 #Shorts #HotelLobby #Furry",
-      "text": "Hotel Lobby but it's my fursona 🐾 #Shorts #HotelLobby #Furry",
-      "url": "https://www.youtube.com/shorts/Q1BskFvPy1c",
-      "published": "2026-12-29T09:44:10+00:00",
-      "author": "Sammy The Femboy Puppy",
-      "image": "/assets/social-cache/youtube-76268f237490890cd1.jpg",
-      "imageWidth": 480,
-      "imageHeight": 360,
-      "imageAlt": "YouTube preview: Hotel Lobby but it's my fursona 🐾 #Shorts #HotelLobby #Furry"
     }
   ]
 }
